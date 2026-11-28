@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -16,11 +17,13 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from sitewise.core.supabase_admin import SupabaseAdminService
+from sitewise.db.models.property_verification import VerificationAudit
 from sitewise.db.session import get_db
 from sitewise.dependencies import AuthenticatedUser, require_agent_mfa, require_property_owner
 from sitewise.domain import rbac
 from sitewise.repositories.fyp_property_repository import FypPropertyRepository
 from sitewise.services.agent_inspection_policy import (
+    OWNERSHIP_EVIDENCE_KEYS,
     REQUIRED_INSPECTION,
     agent_assignment,
     require_ready_for_admin,
@@ -28,8 +31,12 @@ from sitewise.services.agent_inspection_policy import (
     agent_submission_readiness,
     completed_agent_panorama,
     ownership_proof_state,
+    active_ownership_document,
+    ownership_evidence_state,
+    require_current_ownership_confirmation,
     require_submitted_ownership_proof,
 )
+from sitewise.services.notification_service import NotificationService
 from sitewise.services.property_verification_service import (
     PropertyVerificationService,
     listing_completeness_errors,
@@ -131,7 +138,7 @@ def owner_assignment(property_id: int, session: Db, user: Provider) -> dict:
     missing = listing_completeness_errors(listing, require_availability=False)
     row = session.execute(text("""
         SELECT agent_id, workflow_status, requested_at, responded_at, submitted_at,
-               panorama_uploaded_at, inspection_updated_at, decline_reason
+               panorama_uploaded_at, inspection_updated_at, decline_reason, inspection_data
           FROM fyp.agent_listing_assignment WHERE listing_id=:pid
     """), {'pid': property_id}).mappings().first()
     proof_status = session.execute(text("""
@@ -147,10 +154,15 @@ def owner_assignment(property_id: int, session: Db, user: Provider) -> dict:
         proof_status = 'active'
     elif count or proof_status == 'active':
         proof_status = 'missing_file'
+    agent_evidence = ownership_evidence_state(
+        session, {'inspection_data': (dict(row or {}).get('inspection_data') or {})}, property_id
+    )
     summary = {
         'missing_required_fields': missing,
         'ownership_proof_status': proof_status,
         'ownership_review_status': ownership_status or 'not_submitted',
+        'ownership_correction_requested': agent_evidence['correction_requested'],
+        'ownership_confirmed': agent_evidence['confirmed'],
     }
     if row is None:
         return {'data': None, **summary}
@@ -240,6 +252,12 @@ def request_agent(property_id: int, payload: AgentRequest, session: Db, user: Pr
             ELSE NULL END,
           submitted_at=NULL,decline_reason=NULL,updated_at=now()
     """), {'pid':property_id,'aid':agent['agent_id'],'uid':str(user.user_id)})
+    NotificationService(session).assignment_event(
+        property_id, "inspection_requested", recipient=agent.get("agent_user_id"),
+        title="New Inspection Request",
+        message=f"You have been assigned to inspect {(_owner_property(session, property_id, user).get('name') or f'Property #{property_id}') }.",
+        action="view_property",
+    )
     session.commit()
     return {'data': {'property_id': property_id, 'assignment_status':'requested',
                      'agent_name': agent['display_name']}}
@@ -313,6 +331,17 @@ def _respond(property_id: int, session: Session, user: AuthenticatedUser,
          WHERE listing_id=:pid AND agent_id=:aid
            AND workflow_status = 'requested'
     """), {'status': status, 'reason': reason, 'pid': property_id, 'aid':row['agent_id']})
+    owner_id = session.execute(text(
+        "SELECT owner_user_id FROM fyp.rental_properties WHERE id=:pid"
+    ), {"pid": property_id}).scalar_one_or_none()
+    NotificationService(session).assignment_event(
+        property_id, "inspection_accepted" if accept else "inspection_request_declined",
+        recipient=owner_id,
+        title="Agent Accepted Request" if accept else "Agent Declined Request",
+        message=("Your Agent accepted the property inspection request."
+                 if accept else f"Your Agent declined the inspection request. {reason or ''}".strip()),
+        action="view_property",
+    )
     session.commit()
     return {'data': {'property_id': property_id, 'assignment_status':status}}
 
@@ -363,6 +392,7 @@ def inspection_status(property_id: int, session: Db, agent: Agent) -> dict:
     ) else []
     return {'data': {
       'ownership_proof_available': ownership_proof,
+      'ownership_evidence': ownership_evidence_state(session, row, property_id),
       'ownership_documents': [
           {**dict(document), 'document_id': str(document['document_id']),
            'uploaded_at': document['uploaded_at'].isoformat()
@@ -386,6 +416,12 @@ def inspection_status(property_id: int, session: Db, agent: Agent) -> dict:
 def save_inspection(property_id: int, payload: InspectionInput, session: Db, agent: Agent) -> dict:
     row = agent_assignment(session, property_id, agent, writable=True)
     evidence = payload.model_dump()
+    # Ownership review state belongs to the server. Merge it back so saving
+    # the four on-site checks can never erase a confirmation or correction.
+    previous = row.get('inspection_data') or {}
+    for key in OWNERSHIP_EVIDENCE_KEYS:
+        if key in previous:
+            evidence[key] = previous[key]
     result = session.execute(text("""
         UPDATE fyp.agent_listing_assignment
            SET inspection_data=CAST(:data AS jsonb),inspection_updated_at=now(),updated_at=now()
@@ -395,6 +431,181 @@ def save_inspection(property_id: int, payload: InspectionInput, session: Db, age
         raise HTTPException(status_code=409, detail="Assignment changed during inspection; refresh.")
     session.commit()
     return {'data': {'checklist':evidence,'saved':True}}
+
+
+# ---------------------------------------------------------------------------
+# Preliminary ownership-evidence review by the ASSIGNED Agent.
+# This is not Admin verification. It is tied to the exact document id, so a
+# replacement automatically invalidates it. No schema change: the current
+# marker lives in the assignment's existing inspection_data JSON and every
+# transition is recorded in fyp.verification_audit.
+# ---------------------------------------------------------------------------
+
+
+class OwnershipEvidenceDecision(BaseModel):
+    document_id: uuid.UUID
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class OwnershipCorrectionRequest(BaseModel):
+    reason: str = Field(min_length=5, max_length=2000)
+
+
+def _ownership_verification_id(session: Session, property_id: int):
+    return session.execute(text(
+        "SELECT verification_id FROM fyp.property_verification WHERE property_id=:pid"
+    ), {'pid': int(property_id)}).scalar()
+
+
+def _store_ownership_evidence(
+    session: Session, property_id: int, agent_id: int, data: dict,
+    action: str, reason: str | None,
+) -> None:
+    result = session.execute(text("""
+        UPDATE fyp.agent_listing_assignment
+           SET inspection_data=CAST(:data AS jsonb), inspection_updated_at=now(), updated_at=now()
+         WHERE listing_id=:pid AND agent_id=:aid
+    """), {'pid': int(property_id), 'aid': int(agent_id), 'data': json.dumps(data)})
+    if result.rowcount != 1:
+        raise HTTPException(status_code=409, detail='Assignment changed during ownership review; refresh.')
+    session.add(VerificationAudit(
+        property_id=int(property_id),
+        verification_id=_ownership_verification_id(session, property_id),
+        verification_type='ownership',
+        action=action,
+        reason=reason,
+    ))
+
+
+def _agent_ownership_data(assignment: dict) -> dict:
+    data = dict(assignment.get('inspection_data') or {})
+    for key in OWNERSHIP_EVIDENCE_KEYS:
+        data.pop(key, None)
+    return data
+
+
+@router.post('/properties/{property_id}/ownership/confirm')
+def confirm_ownership_evidence(
+    property_id: int, payload: OwnershipEvidenceDecision, session: Db, agent: Agent,
+) -> dict:
+    assignment = agent_assignment(session, property_id, agent, writable=True)
+    document = active_ownership_document(session, property_id)
+    if document is None or str(document['document_id']) != str(payload.document_id):
+        raise HTTPException(
+            status_code=409,
+            detail='This ownership document is no longer the active version; refresh and review the current file.',
+        )
+    readable, _ = ownership_proof_state(session, property_id)
+    if not readable:
+        raise HTTPException(status_code=409, detail='The ownership proof file cannot be opened on this server.')
+    data = _agent_ownership_data(assignment)
+    confirmed_at = datetime.now(UTC).isoformat()
+    data.update({
+        'ownership_confirmed_document_id': str(payload.document_id),
+        'ownership_confirmed_at': confirmed_at,
+        'ownership_confirmed_by': str(agent.user_id),
+    })
+    reason = f"document={payload.document_id}; agent={agent.user_id}"
+    if payload.note:
+        reason += f"; note={payload.note.strip()}"
+    _store_ownership_evidence(session, property_id, assignment['agent_id'], data,
+                             'ownership_evidence_confirmed', reason[:2000])
+    session.commit()
+    return {'data': {'ownership_evidence': ownership_evidence_state(
+        session, {**assignment, 'inspection_data': data}, property_id
+    )}}
+
+
+@router.post('/properties/{property_id}/ownership/request-correction')
+def request_ownership_correction(
+    property_id: int, payload: OwnershipCorrectionRequest, session: Db, agent: Agent,
+) -> dict:
+    assignment = agent_assignment(session, property_id, agent, writable=True)
+    reason = payload.reason.strip()
+    if not reason:
+        raise HTTPException(status_code=422, detail='Enter the ownership correction reason.')
+    data = _agent_ownership_data(assignment)
+    data['ownership_correction_requested'] = reason
+    data['ownership_correction_requested_at'] = datetime.now(UTC).isoformat()
+    _store_ownership_evidence(session, property_id, assignment['agent_id'], data,
+                             'ownership_correction_requested_by_agent', reason)
+    info = session.execute(text(
+        'SELECT name, owner_user_id FROM fyp.rental_properties WHERE id=:pid'
+    ), {'pid': int(property_id)}).mappings().first()
+    title = 'Ownership Evidence Correction Required'
+    message = f"{(info or {}).get('name') or f'Property #{property_id}'}: {reason}"
+    NotificationService(session).assignment_event(
+        property_id, 'ownership_correction_requested',
+        recipient=(info or {}).get('owner_user_id'), title=title, message=message,
+        action='update_ownership_proof',
+    )
+    session.commit()
+    return {'data': {'ownership_evidence': ownership_evidence_state(
+        session, {**assignment, 'inspection_data': data}, property_id
+    )}}
+
+
+@router.post('/properties/{property_id}/ownership/send-to-agent')
+def send_updated_ownership_to_agent(
+    property_id: int, session: Db, user: Provider,
+) -> dict:
+    """Owner hands a replacement proof to the assigned Agent — never to Admin."""
+    _owner_property(session, property_id, user)
+    readable, _ = ownership_proof_state(session, property_id)
+    if not readable:
+        raise HTTPException(status_code=409, detail='Upload a readable ownership proof first.')
+    row = session.execute(text("""
+        SELECT agent_id, workflow_status, inspection_data
+          FROM fyp.agent_listing_assignment WHERE listing_id=:pid FOR UPDATE
+    """), {'pid': int(property_id)}).mappings().first()
+    if row is None or row['agent_id'] is None:
+        raise HTTPException(status_code=409, detail='No assigned Agent is available to review updated proof.')
+    if row['workflow_status'] not in ('accepted', 'needs_correction', 'submitted'):
+        raise HTTPException(status_code=409, detail='The Agent assignment is not active.')
+    data = dict(row['inspection_data'] or {})
+    if not data.get('ownership_correction_requested'):
+        raise HTTPException(status_code=409, detail='There is no outstanding ownership correction to send.')
+    note = str(data['ownership_correction_requested'])
+    for key in OWNERSHIP_EVIDENCE_KEYS:
+        data.pop(key, None)
+    # Keep the assignment open so the Agent reviews the replacement and can
+    # resubmit without repeating the physical inspection or panorama.
+    status = 'accepted' if row['workflow_status'] == 'needs_correction' else row['workflow_status']
+    result = session.execute(text("""
+        UPDATE fyp.agent_listing_assignment
+           SET inspection_data=CAST(:data AS jsonb), workflow_status=:status,
+               inspection_updated_at=now(), updated_at=now()
+         WHERE listing_id=:pid AND agent_id=:aid
+    """), {'pid': int(property_id), 'aid': int(row['agent_id']),
+           'data': json.dumps(data), 'status': status})
+    if result.rowcount != 1:
+        raise HTTPException(status_code=409, detail='Assignment changed while sending proof; refresh.')
+    session.add(VerificationAudit(
+        property_id=int(property_id),
+        verification_id=_ownership_verification_id(session, property_id),
+        verification_type='ownership',
+        action='ownership_proof_sent_to_agent',
+        reason=note[:2000],
+    ))
+    info = session.execute(text(
+        'SELECT name FROM fyp.rental_properties WHERE id=:pid'
+    ), {'pid': int(property_id)}).scalar()
+    try:
+        profile = SupabaseAdminService().get_agent_profile_by_id(int(row['agent_id'])) or {}
+        agent_user_id = profile.get('user_id')
+    except Exception:
+        agent_user_id = None
+    NotificationService(session).assignment_event(
+        property_id, 'ownership_proof_sent_to_agent',
+        recipient=agent_user_id,
+        title='Updated Ownership Proof Ready for Review',
+        message=f"{(info or f'Property #{property_id}')}: the Owner uploaded replacement ownership evidence.",
+        action='review_ownership_proof',
+    )
+    session.commit()
+    return {'data': {'assignment_status': status, 'ownership_evidence': ownership_evidence_state(
+        session, {'inspection_data': data}, property_id
+    )}}
 
 
 @router.post('/properties/{property_id}/submit')
@@ -426,8 +637,10 @@ def submit_verified_property(
     guard_enrichment_before_submit(
         session, property_id, acknowledged=payload.acknowledge_unavailable_population
     )
+    # One complete package: ownership evidence (confirmed by this Agent) and
+    # the listing inspection move to pending in the same transaction.
     result = PropertyVerificationService(session).submit(
-        property_id, agent.user_id, scope='listing', role=agent.role,
+        property_id, agent.user_id, scope='full', role=agent.role,
         panorama_id=evidence['completed_panorama_id'],
     )
     return {'data': result, 'stage': 'pending_admin_review'}

@@ -1,5 +1,6 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:shared_logic/shared_logic.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
@@ -241,7 +242,7 @@ class _BdjObjectiveProposalPanelState
       }
       setState(() => _loading = false);
     } on Object catch (error) {
-      _fail('The research objectives could not be read: $error');
+      _fail(readableFailure(error, fallback: 'The research objectives could not be read. Please try again.'));
     }
   }
 
@@ -263,7 +264,7 @@ class _BdjObjectiveProposalPanelState
       );
       return;
     }
-    _fail(failure.message);
+    _fail(failure.userMessage);
   }
 
   Future<void> _propose() async {
@@ -290,7 +291,7 @@ class _BdjObjectiveProposalPanelState
         // the server's own sentence is shown and nothing is persisted.
         setState(() {
           _proposing = false;
-          _notice = failure.message;
+          _notice = failure.userMessage;
         });
         return;
       }
@@ -311,7 +312,7 @@ class _BdjObjectiveProposalPanelState
     } on Object catch (error) {
       setState(() {
         _proposing = false;
-        _notice = 'The proposal pass could not complete: $error';
+        _notice = readableFailure(error, fallback: 'The proposal pass could not complete. Please try again.');
       });
     }
   }
@@ -340,7 +341,7 @@ class _BdjObjectiveProposalPanelState
         }
         setState(() {
           _busyProposalId = null;
-          _notice = failure.message;
+          _notice = failure.userMessage;
         });
         return;
       }
@@ -361,7 +362,7 @@ class _BdjObjectiveProposalPanelState
     } on Object catch (error) {
       setState(() {
         _busyProposalId = null;
-        _notice = 'The decision could not be recorded: $error';
+        _notice = readableFailure(error, fallback: 'The decision could not be recorded. Please try again.');
       });
     }
   }

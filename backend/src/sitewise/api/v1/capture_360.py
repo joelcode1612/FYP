@@ -21,7 +21,6 @@ import json
 import math
 import os
 import tempfile
-import threading
 import uuid
 from dataclasses import replace
 from datetime import datetime
@@ -52,10 +51,13 @@ from sitewise.panorama.alignment import (
     match_new_frame,
     pairs_for_frame,
 )
+from sitewise.panorama import plan_compatibility
 from sitewise.panorama.sphere_math import Quat
 from sitewise.services import capture_alignment_service
 from sitewise.services import capture_session_service as svc
 from sitewise.services import capture_storage, provider_scope
+from sitewise.services import frame_feature_warmup
+from sitewise.services import frame_image_store
 from sitewise.services.agent_inspection_policy import (
     agent_assignment,
     require_frame_backup,
@@ -94,6 +96,9 @@ def _frame_json(record, created: bool) -> dict[str, Any]:
         "capturePose": record.capture_pose,
         "capturedAt": record.captured_at.isoformat() if record.captured_at else None,
         "uploadStatus": record.upload_status,
+        # NULL on historical rows is reported honestly as "unknown" — it is
+        # resolved from Storage on demand, never assumed to be synced.
+        "cloudSyncStatus": record.cloud_sync_status or "unknown",
         "created": created,
     }
 
@@ -376,28 +381,30 @@ def create_session(
     db: DbSession,
     current: ProviderUser,
 ) -> dict[str, Any]:
-    # The adaptive planner's count is derived from the measured lens. The
-    # reference layout is 44 targets, but a narrow lens may legitimately need
-    # more, so the plan payload is validated by bounds rather than by equality
-    # with 44. The lower bound rejects a truncated plan; the upper bound keeps
-    # a malformed client from opening an unbounded session.
+    # A new session has exactly one plan: the canonical adaptive five-ring
+    # layout. The broad bounds here only reject a malformed payload before the
+    # alignment service performs the exact canonical-table comparison. The
+    # two version fields must agree, or the stored geometry could not be
+    # verified against the version the session claims.
     adaptive_count = len(body.plan.targets) if body.plan is not None else 0
     active_adaptive = (
         body.capture_mode == svc.ADAPTIVE_MODE
-        and body.capture_plan_version == svc.ACTIVE_CAPTURE_PLAN_VERSION
+        and plan_compatibility.is_active_new_session_version(
+            body.capture_plan_version
+        )
         and body.plan is not None
-        and body.plan.plan_version == svc.ACTIVE_CAPTURE_PLAN_VERSION
+        and body.plan.plan_version == body.capture_plan_version
         and 24 <= adaptive_count <= 96
     )
     historical_retry = (
-        body.capture_plan_version in {"1", "2", "3"}
+        plan_compatibility.can_retry_historical_session(body.capture_plan_version)
         and body.idempotency_key is not None
         and body.plan is None
     )
     if not (active_adaptive or historical_retry):
         raise ValidationError(
-            "New 360° capture sessions must use the adaptive five-ring plan "
-            "(version 4) with its generated target geometry."
+            "New 360° capture sessions must use the canonical adaptive "
+            "five-ring plan (version 12) with its generated target geometry."
         )
     provider_scope.require_mutable_listing(
         db, listing_id=body.property_id, role=current.role
@@ -561,6 +568,41 @@ def read_plan(
     )
     plan = capture_alignment_service.stored_plan(db, session_id)
     return {"sessionId": str(session_id), "plan": plan}
+
+
+class SupplementaryTargetsRequest(BaseModel):
+    """The supplementary ceiling/floor targets the agent wants authorised."""
+
+    target_ids: list[int] = Field(min_length=1, max_length=2)
+
+
+@router.post("/sessions/{session_id}/supplements")
+def authorize_supplements(
+    session_id: uuid.UUID,
+    body: SupplementaryTargetsRequest,
+    db: DbSession,
+    current: ProviderUser,
+) -> dict[str, Any]:
+    """Extend a completed canonical session with targets 45/46.
+
+    Only the agent's explicit, evidence-driven decision lands here: 45 is the
+    direct ceiling photograph, 46 the direct floor one. The extension is
+    transactional — geometry, expected frame count and the superseded
+    stitching jobs move together — and refuses to touch a session whose
+    panorama is active or published.
+    """
+    svc.require_capture_session(
+        db, session_id=session_id, user_id=current.user_id, role=current.role
+    )
+    try:
+        result = capture_alignment_service.authorize_supplementary_targets(
+            db, session_id=session_id, target_ids=body.target_ids
+        )
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return result
 
 
 @router.get("/sessions/{session_id}/alignment")
@@ -820,7 +862,6 @@ def confirm_frame(
 #: Server-side frame writes are bounded. The device is already limited to one
 #: active transfer; this is the second guard, for several agents or a retry
 #: storm hitting the same process.
-_FRAME_UPLOAD_SLOTS = threading.BoundedSemaphore(2)
 _UPLOAD_CHUNK_BYTES = 1024 * 1024
 
 
@@ -868,12 +909,20 @@ def upload_frame_photo(
     file: Annotated[UploadFile, File(...)],
     metadata: Annotated[str, Form(...)],
 ) -> dict[str, Any]:
-    """Receive one original photograph, store it, and confirm the frame.
+    """Receive one original photograph, persist it in PostgreSQL, and
+    confirm the frame. Supabase synchronization is handled independently.
 
     This is the only photograph transport for the adaptive capture flow. The
-    device no longer receives Supabase credentials or signed frame-upload URLs;
-    FastAPI writes the object with the service-role client, reads it back to
-    verify the digest, and only then writes ``fyp.capture_frames``.
+    device never receives Supabase credentials or signed frame-upload URLs.
+    PostgreSQL (``fyp.capture_frame_images``, BYTEA) is the PRIMARY store:
+    the frame row and the bytes are committed in ONE transaction and the
+    acknowledgment returns immediately — the request never waits on cloud
+    I/O. Supabase Storage is the secondary exact-bytes copy and recovery
+    source: the durable background sweep in
+    :mod:`sitewise.services.frame_cloud_sync` uploads pending frames,
+    verifies the stored copy against the frame's checksum, and records the
+    true outcome (``synced`` / ``failed``) — a cloud failure never changes
+    what this endpoint reports about PostgreSQL persistence.
     """
     record = svc.require_mutable_capture_session(
         db, session_id=session_id, user_id=current.user_id, role=current.role
@@ -931,21 +980,26 @@ def upload_frame_photo(
             ),
             None,
         )
-        # Idempotent retry: the same bytes already confirmed and still present
-        # in storage need no second upload or row update.
+        # Idempotent retry: the same bytes already confirmed AND valid in
+        # PostgreSQL need no second upload. The response reports the frame's
+        # HONEST cloud state; a pending or failed cloud copy is retried by
+        # the durable background sweep, never by blocking this request.
         if (
             previous is not None
             and previous.upload_status == "confirmed"
             and previous.checksum_sha256
             and previous.checksum_sha256.lower() == checksum
         ):
-            try:
-                if capture_storage.object_exists(storage_path):
-                    result = _frame_json(previous, False)
-                    result["uploadedBytes"] = byte_count
-                    return result
-            except capture_storage.CaptureStorageUnavailable as exc:
-                raise _storage_unavailable(exc) from exc
+            if frame_image_store.local_bytes_valid(
+                db, frame=previous, expected_checksum=checksum
+            ):
+                result = _frame_json(previous, False)
+                result["uploadedBytes"] = byte_count
+                return result
+            # The local copy is missing or fails verification: fall through
+            # and let this upload repair it through the normal path below
+            # (confirm_frame updates in place; store_frame_image replaces
+            # the BYTEA payload).
 
         # Append-only backup may not replace a submitted original.
         if (
@@ -958,22 +1012,10 @@ def upload_frame_photo(
                 "A backed-up original cannot be replaced after submission."
             )
 
-        with _FRAME_UPLOAD_SLOTS:
-            try:
-                capture_storage.upload_file(storage_path, path)
-                stored = capture_storage.download(storage_path)
-            except capture_storage.ObjectMissing as exc:
-                raise ConflictError(
-                    "The photograph did not reach storage; retry the frame."
-                ) from exc
-            except capture_storage.CaptureStorageUnavailable as exc:
-                raise _storage_unavailable(exc) from exc
-            if not capture_storage.verify_checksum(stored, checksum):
-                raise ConflictError(
-                    "The stored photograph does not match the received bytes; "
-                    "retry the frame."
-                )
-
+        # PostgreSQL-first persistence: metadata and bytes in ONE
+        # transaction. If this fails, nothing is half-confirmed; if it
+        # succeeds, the photograph is durably held by this server even if
+        # every subsequent cloud write fails.
         frame, created = svc.confirm_frame(
             db,
             session_id=session_id,
@@ -985,7 +1027,26 @@ def upload_frame_photo(
             capture_pose=body.capture_pose,
             captured_at=body.captured_at,
             append_only=append_only,
+            commit=False,
         )
+        frame_image_store.store_frame_image(
+            db,
+            frame_id=frame.id,
+            data=decoded,
+            checksum_sha256=checksum,
+            content_type="image/jpeg",
+        )
+        frame_image_store.mark_cloud_sync_pending(db, frame_id=frame.id)
+        db.commit()
+
+        # PERSISTENCE ACKNOWLEDGED — this is the moment the device may trust
+        # the photograph is durably held. Supabase synchronization is NOT
+        # part of this request: the frame is recorded as ``pending`` and the
+        # durable background sweep (frame_cloud_sync, driven by the panorama
+        # worker) copies the exact bytes to Storage within seconds. Waiting
+        # for cloud I/O here throttled the whole upload drain to Storage
+        # speed and delayed panorama start by minutes.
+        frame_feature_warmup.submit(frame.id, checksum)
         result = _frame_json(frame, created)
         result["uploadedBytes"] = byte_count
         return result
@@ -1413,6 +1474,33 @@ def accept_panorama_candidate(
     if height * 2 != width:
         raise ValidationError(
             "The candidate panorama is not a 2:1 equirectangular image."
+        )
+    if not 512 <= width <= 8192:
+        raise ValidationError(
+            "The candidate panorama width must be between 512 and 8192 pixels."
+        )
+    # Mandatory technical evidence — the stitcher's OWN hard gates, read from
+    # the stored report. A candidate whose coverage verification failed, or
+    # whose pixels were partly synthesised because no photograph reached that
+    # direction, is not acceptable inspection evidence. These are the same
+    # gates that fail a job at generation time; they are re-checked here
+    # because the unrefined fallback path can still complete a job with
+    # filled pixels recorded. Advisory visual warnings (the ``quality``
+    # block's coverage/seam verdicts) are NOT a gate: they are shown to the
+    # Agent, who decides manually whether to recapture.
+    report = panorama.coverage_report if isinstance(panorama.coverage_report, dict) else {}
+    if report.get("passed") is False:
+        raise ConflictError(
+            "The candidate's coverage verification failed "
+            f"({report.get('coveragePercent', {}).get('single', '?')}% covered); "
+            "it cannot replace the active panorama."
+        )
+    gap_filled = report.get("gapFilledPixels")
+    if isinstance(gap_filled, (int, float)) and gap_filled > 0:
+        raise ConflictError(
+            "The candidate contains synthetically filled pixels with no "
+            "original photograph behind them; recapture the missing areas "
+            "instead of accepting it."
         )
     accepted, job_id = svc.accept_panorama_candidate(
         db,

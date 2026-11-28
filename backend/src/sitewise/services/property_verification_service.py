@@ -40,6 +40,7 @@ from sitewise.db.models.property_verification import (
 )
 from sitewise.repositories.fyp_property_repository import FypPropertyRepository
 from sitewise.services import provider_scope
+from sitewise.services.notification_service import NotificationService
 from sitewise.services import verification_storage as storage
 from sitewise.services.agent_inspection_policy import REQUIRED_INSPECTION
 
@@ -158,6 +159,23 @@ def _lifecycle_of(listing: dict[str, Any]) -> str:
         return "published"
     status = (listing.get("verification_status") or "").strip()
     return status or "unknown"
+
+
+def _verification_lifecycle(verification: PropertyVerification) -> str:
+    """Aggregate both verification dimensions into one operational lifecycle.
+
+    Shared by the submitter and administrator services: a resubmission of one
+    dimension must never hide a still-open correction on the other, and only
+    two verified dimensions make the property approval-eligible.
+    """
+    statuses = (verification.listing_status, verification.ownership_status)
+    if "rejected" in statuses or "information_requested" in statuses:
+        return "rejected"
+    if statuses == ("verified", "verified"):
+        return "approved"
+    if any(value in ("verified", "pending", "under_review") for value in statuses):
+        return "pending"
+    return "draft"
 
 
 def rental_listing(session: Session, property_id: int) -> dict[str, Any] | None:
@@ -585,12 +603,14 @@ class PropertyVerificationService:
         verification.version += 1
         # The listing row and the verification record move in the SAME
         # transaction: a submission never half-lands.
-        if listing_scope:
-            FypPropertyRepository(self.session).set_listing_verification_status(
-                property_id, "pending"
-            )
-        self.session.add(
-            VerificationAudit(
+        # Keep the operational lifecycle in step with BOTH verification
+        # dimensions. An ownership resubmission must not hide a still rejected
+        # listing, and an Agent resubmission must not hide rejected ownership.
+        lifecycle = _verification_lifecycle(verification)
+        FypPropertyRepository(self.session).set_listing_verification_status(
+            property_id, lifecycle, None if lifecycle != "rejected" else verification.latest_note
+        )
+        submitted_audit = VerificationAudit(
                 property_id=property_id,
                 verification_id=verification.verification_id,
                 verification_type=None if scope == "full" else scope,
@@ -598,7 +618,7 @@ class PropertyVerificationService:
                 new_status=verification.ownership_status if scope == "ownership" else verification.listing_status,
                 action="submitted" if scope == "full" else f"{scope}_submitted",
             )
-        )
+        self.session.add(submitted_audit)
         # Agent assignment state changes in this SAME transaction as
         # the property verification submission. No partial handoff.
         #
@@ -643,6 +663,17 @@ class PropertyVerificationService:
             }).scalar()
             if linked_panorama is None:
                 raise ConflictError("Agent assignment changed during submission.")
+        NotificationService(self.session).resubmitted(
+            property_id, scope, submitter_id=submitter_id,
+            listing_status=verification.listing_status,
+            ownership_status=verification.ownership_status,
+            event_reference=submitted_audit.audit_id,
+            assignment_id=property_id if listing_scope and provider_scope.is_agent_role(role) else None,
+            is_resubmission=any(
+                value in RESUBMITTABLE and value != "not_submitted"
+                for value in previous.values()
+            ),
+        )
         self.session.commit()
         self.session.refresh(verification)
         return verification_payload(verification)
@@ -1076,6 +1107,16 @@ class AdminPropertyReviewService:
         ).all()
         assignment = self._agent_assignment(property_id)
         panorama = self._panorama_summary(property_id)
+        from sitewise.services.agent_inspection_policy import ownership_evidence_state
+        assignment_data = self.session.execute(
+            text("SELECT inspection_data FROM fyp.agent_listing_assignment WHERE listing_id = :id"),
+            {"id": property_id},
+        ).mappings().first()
+        agent_ownership_evidence = ownership_evidence_state(
+            self.session,
+            {"inspection_data": dict(assignment_data or {}).get("inspection_data") or {}},
+            property_id,
+        )
         return {
             "property": listing_payload(listing),
             "owner": dict(owner) if owner else None,
@@ -1089,6 +1130,7 @@ class AdminPropertyReviewService:
                 listing, verification, assignment, panorama
             ),
             "agent_assignment": assignment,
+            "agent_ownership_evidence": agent_ownership_evidence,
             "panorama": panorama,
             "workflow": self._workflow_state(verification),
             **self._location_context(property_id),
@@ -1532,6 +1574,10 @@ class AdminPropertyReviewService:
             # Hash the post-decision evidence, excluding workflow-only fields.
             record("property_approved", note=self._evidence_digest(self._final_evidence(property_id)))
             record("property_published")
+            NotificationService(self.session).approved(
+                property_id, event_reference=audit[-2].audit_id,
+                assignment_id=property_id if assignment else None,
+            )
         elif action in ("publish", "unpublish"):
             if action == "publish" and (
                 not verification.publication_eligible or listing["verification_status"] != "approved"
@@ -1555,7 +1601,8 @@ class AdminPropertyReviewService:
             setattr(verification, attr, status)
             verification.latest_note = note
             verification.publication_eligible = False
-            if dimension == "listing" and assignment and assignment["workflow_status"] == "submitted":
+            if (dimension == "listing" and component != "ownership" and assignment
+                    and assignment["workflow_status"] == "submitted"):
                 self.session.execute(text("""
                     UPDATE fyp.agent_listing_assignment SET workflow_status='needs_correction', updated_at=:now
                     WHERE listing_id=:id
@@ -1567,12 +1614,17 @@ class AdminPropertyReviewService:
                     WHERE panorama_id=:id
                 """), {"id": panorama["panorama_id"], "admin": admin_id, "now": now, "reason": note})
             self._set_final_publication(property_id, None, now)
-            aggregate = "rejected" if "rejected" in (verification.listing_status, verification.ownership_status) else "draft"
+            aggregate = _verification_lifecycle(verification)
             FypPropertyRepository(self.session).set_listing_verification_status(
                 property_id, aggregate, note if aggregate == "rejected" else None,
             )
             record(f"{dimension}_{status}", dimension, previous, status, note)
             record("property_rejected" if action == "reject" else "property_information_requested", note=note)
+            NotificationService(self.session).rejected(
+                property_id, component or "property", reason.strip(),
+                event_reference=audit[-2].audit_id,
+                assignment_id=property_id if assignment else None,
+            )
         verification.reviewed_by = admin_id
         verification.updated_at = now
         verification.version += 1
@@ -1713,26 +1765,22 @@ class AdminPropertyReviewService:
             verification.listing_status == "verified"
             and verification.ownership_status == "verified"
         )
+        if (dimension == "listing" and new_status in ("rejected", "information_requested")):
+            self.session.execute(text("""
+                UPDATE fyp.agent_listing_assignment
+                   SET workflow_status='needs_correction', updated_at=:now
+                 WHERE listing_id=:id AND workflow_status='submitted'
+            """), {"id": property_id, "now": verification.updated_at})
         # Mirror the aggregate state onto the canonical listing row INSIDE
         # the same transaction. Publication stays a separate administrative
         # action — approval never publishes by itself.
-        if verification.ownership_status == "rejected" or (
-            verification.listing_status == "rejected"
-        ):
-            mirrored = "rejected"
-        elif verification.publication_eligible:
-            mirrored = "approved"
-        elif verification.listing_status == "not_submitted":
-            mirrored = "draft"
-        else:
-            mirrored = "pending"
+        mirrored = _verification_lifecycle(verification)
         FypPropertyRepository(self.session).set_listing_verification_status(
             property_id,
             mirrored,
             reason if mirrored == "rejected" else None,
         )
-        self.session.add(
-            VerificationAudit(
+        decision_audit = VerificationAudit(
                 property_id=property_id,
                 verification_id=verification.verification_id,
                 verification_type=dimension,
@@ -1742,7 +1790,12 @@ class AdminPropertyReviewService:
                 admin_user_id=admin_id,
                 reason=reason,
             )
-        )
+        self.session.add(decision_audit)
+        if new_status in ("rejected", "information_requested"):
+            NotificationService(self.session).rejected(
+                property_id, "ownership" if dimension == "ownership" else "property",
+                reason or "", event_reference=decision_audit.audit_id,
+            )
         # Single atomic commit: status, note, audit and eligibility land
         # together or not at all.
         self.session.commit()

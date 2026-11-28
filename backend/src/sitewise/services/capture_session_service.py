@@ -46,7 +46,9 @@ from sitewise.db.models.capture_360 import (
     Panorama,
     PanoramaJob,
 )
+from sitewise.panorama import plan_compatibility
 from sitewise.services import capture_storage
+from sitewise.services import frame_image_store
 from sitewise.services import provider_scope
 
 logger = logging.getLogger("sitewise.capture_session")
@@ -59,22 +61,17 @@ logger = logging.getLogger("sitewise.capture_session")
 #: through the panorama endpoints instead of a Python stitching job.
 BACKEND_38_MODE = "device_38_backend"
 
-#: The adaptive workflow. Its target count is not a constant: the five-ring
-#: geometry is generated on the device from the camera's measured field of
-#: view, so two devices in the same room can legitimately need 40 and 48
-#: photographs. The plan therefore travels with the session and supplies
-#: ``expected_frames`` — but it is supplied exactly once, at creation, and
-#: ``capture_alignment_service.save_capture_plan`` refuses to replace it
-#: afterwards. The invariant the fixed table enforced ("a client cannot claim
-#: a plan whose length differs from the photographs it expects") is preserved:
-#: the count and the geometry are now written together instead of the count
-#: being read from a table that no longer exists.
+#: The adaptive workflow. A new session uses the canonical 44-target plan, but
+#: the generated geometry is still persisted with the session: the worker reads
+#: those exact target directions rather than inferring them from a frame count.
+#: ``expected_frames`` is supplied exactly once, at creation, and
+#: ``capture_alignment_service.save_capture_plan`` refuses to replace it later.
 ADAPTIVE_MODE = "device_adaptive"
-#: The adaptive five-ring planner is version 4. Its reference layout is 44
-#: targets (12/12/12 at 0°/±30° plus 4+4 at ±65°), but the plan payload is the
-#: authority for the count: a measured narrow lens may add positions.
-ACTIVE_CAPTURE_PLAN_VERSION = "4"
-ACTIVE_CAPTURE_TARGET_COUNT = 44
+#: Plan identity and compatibility live in one place. A NEW adaptive session
+#: uses only the canonical persisted identifier ("12"); older layouts are
+#: read-only session history and are never offered as capture modes.
+ACTIVE_CAPTURE_PLAN_VERSIONS = plan_compatibility.ACTIVE_NEW_SESSION_VERSIONS
+ACTIVE_CAPTURE_TARGET_COUNT = plan_compatibility.CANONICAL_TARGET_COUNT
 
 #: Modes whose expected frame count comes from the stored plan. The ``0`` in
 #: the table is a sentinel, never a usable count: ``create_capture_session``
@@ -180,14 +177,14 @@ def create_capture_session(
     for an adaptive mode and ignored for the fixed-count modes, which keep
     reading their count from [CAPTURE_MODES].
     """
-    version = str(capture_plan_version or "").strip()
+    version = plan_compatibility.normalize_version(capture_plan_version)
     fixed_id = (
         capture_session_id_for_key(idempotency_key) if idempotency_key else None
     )
-    # Versions 1–3 are historical fixed layouts. They may be resumed only by an
-    # idempotent retry of the exact session already on record and can never
-    # create a new session. Version 4 is the active adaptive plan.
-    if version in {"1", "2", "3"}:
+    # A stored historical session may resolve an idempotent retry only when the
+    # exact row, property, owner, mode and count still agree. This keeps its
+    # photographs recoverable without exposing the old layout as a mode.
+    if plan_compatibility.can_retry_historical_session(version):
         existing = session.get(CaptureSession, fixed_id) if fixed_id is not None else None
         expected_count = (
             expected_frames
@@ -205,9 +202,13 @@ def create_capture_session(
         ):
             return existing
         raise ValidationError("A historical capture may only resume its matching saved session.")
-    if capture_mode != ADAPTIVE_MODE or version != ACTIVE_CAPTURE_PLAN_VERSION:
+    if (
+        capture_mode != ADAPTIVE_MODE
+        or not plan_compatibility.is_active_new_session_version(version)
+    ):
         raise ValidationError(
-            "New 360° capture sessions must use the adaptive five-ring plan (version 4)."
+            "New 360° capture sessions must use the canonical adaptive "
+            "five-ring plan (version 12) with its generated target geometry."
         )
     if capture_mode not in CAPTURE_MODES:
         modes = ", ".join(sorted(CAPTURE_MODES))
@@ -339,12 +340,17 @@ def confirm_frame(
     capture_pose: dict[str, Any] | list[Any] | None,
     captured_at: datetime | None,
     append_only: bool = False,
+    commit: bool = True,
 ) -> tuple[CaptureFrame, bool]:
     """Register one confirmed frame; re-registration updates in place.
 
     Returns ``(frame, created)``. The target index must be inside the
     session's capture plan — a frame outside the plan can never participate
     in stitching, so accepting it would silently corrupt the manifest.
+
+    ``commit=False`` leaves the transaction open for the caller, who commits
+    it together with other writes — the upload endpoint uses this to commit
+    the frame row and its BYTEA payload in ONE transaction.
     """
     record_session = session.get(
         CaptureSession, session_id, populate_existing=True, with_for_update=True
@@ -393,8 +399,11 @@ def confirm_frame(
     ):
         record_session.status = "uploaded"
     session.add(record_session)
-    session.commit()
-    session.refresh(record)
+    if commit:
+        session.commit()
+        session.refresh(record)
+    else:
+        session.flush()
     return record, created
 
 
@@ -432,7 +441,17 @@ def request_processing(
             frame.target_index for frame in frames
             if frame.upload_status == "confirmed" and frame.checksum_sha256
         }
-        expected_targets = set(range(1, record_session.expected_frames + 1))
+        # The session's own stored geometry decides which target ids the
+        # manifest needs — a canonical session that was extended with the
+        # supplementary ceiling/floor targets legitimately expects 1..45 or
+        # 1..46, but the ids are read, never derived from the count.
+        stored = record_session.plan_geometry or []
+        geometry_ids = plan_compatibility.directions_from_geometry(stored)
+        expected_targets = (
+            set(geometry_ids)
+            if len(geometry_ids) == record_session.expected_frames
+            else set(range(1, record_session.expected_frames + 1))
+        )
         if ready_targets != expected_targets:
             raise ValidationError("Confirm every required original frame and checksum before processing.")
     confirmed = confirmed_frame_count(session, session_id)
@@ -1144,6 +1163,55 @@ def list_panoramas(
     return [Panorama.model_validate(dict(row)) for row in rows]
 
 
+def _require_verified_cloud_frames(session: Session, *, session_id: uuid.UUID) -> None:
+    """Every confirmed frame's cloud copy must be verified before approval.
+
+    ``cloud_sync_status = 'synced'`` rows were verified against their
+    checksum when the sync succeeded. NULL rows (written before the
+    PostgreSQL-first change) are resolved on demand: if the Storage object
+    exists, the row is marked synced — backward compatibility without a
+    bulk migration. ``pending`` / ``failed`` rows are unverified evidence:
+    administrative approval refuses them until the cloud sync succeeds.
+    """
+    rows = session.execute(
+        text(
+            "SELECT id, target_index, storage_path, cloud_sync_status "
+            "FROM fyp.capture_frames "
+            "WHERE session_id = :sid AND upload_status = 'confirmed' "
+            "ORDER BY target_index"
+        ),
+        {"sid": str(session_id)},
+    ).all()
+    unverified: list[int] = []
+    storage_down = False
+    for frame_id, target_index, storage_path, cloud_status in rows:
+        if cloud_status == frame_image_store.CLOUD_SYNC_SYNCED:
+            continue
+        if cloud_status is None:
+            try:
+                if storage_path and capture_storage.object_exists(storage_path):
+                    frame_image_store.mark_cloud_synced(session, frame_id=frame_id)
+                    continue
+            except capture_storage.CaptureStorageUnavailable:
+                storage_down = True
+                break
+            unverified.append(int(target_index))
+            continue
+        unverified.append(int(target_index))
+    if storage_down:
+        raise ConflictError(
+            "Cloud storage could not be reached, so the photographs' backup "
+            "cannot be verified; approval is refused until it is reachable."
+        )
+    if unverified:
+        raise ConflictError(
+            f"{len(unverified)} photograph(s) have not been verified in "
+            "cloud storage yet (cloud backup pending or failed). The "
+            "panorama cannot be approved until every photograph's cloud "
+            "copy is verified."
+        )
+
+
 def review_panorama(
     session: Session,
     *,
@@ -1170,6 +1238,12 @@ def review_panorama(
     cleaned = (reason or "").strip()
     if decision == "rejected" and not cleaned:
         raise ValidationError("A rejection reason is required.")
+    # Approval eligibility (§ cloud-verified evidence): an approval is only
+    # recorded when every confirmed frame's Supabase copy is verified. The
+    # panorama itself may well have been stitched from valid PostgreSQL
+    # bytes — this gate is about the permanent cloud copy, not processing.
+    if decision == "approved":
+        _require_verified_cloud_frames(session, session_id=record.session_id)
     record.verification_status = decision
     record.reviewed_by = reviewer_id
     record.reviewed_at = _now()
@@ -1198,6 +1272,10 @@ def publish_panorama(
         raise ConflictError(
             "Only an approved panorama can be published; review it first."
         )
+    # Defence in depth: approval already required verified cloud copies, but
+    # a frame's cloud state can change between approval and publication
+    # (e.g. a failed sync after a re-upload). Publication re-checks.
+    _require_verified_cloud_frames(session, session_id=record.session_id)
     try:
         property_id = int(record.property_id)
     except (TypeError, ValueError) as exc:

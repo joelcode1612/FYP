@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_logic/shared_logic.dart';
 
 import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/core/theme/sitewise_m3.dart';
@@ -101,7 +102,7 @@ class _ProviderTasksMobilePageState
               ProviderMessage(
                 title: 'Your tasks could not be loaded',
                 body:
-                    '$error Your assigned properties are unchanged; this is a '
+                    '${readableFailure(error, fallback: 'Unable to load assigned tasks.')} Your assigned properties are unchanged; this is a '
                     'read failure, not a missing submission.',
                 onRetry: _reload,
               ),

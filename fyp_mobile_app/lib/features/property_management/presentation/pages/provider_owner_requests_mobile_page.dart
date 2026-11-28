@@ -29,6 +29,8 @@ class _OwnerRequestsState
   String? requestError;
   final proofStatuses = <int, String>{};
   final ownershipReviewStatuses = <int, String>{};
+  final ownershipCorrectionRequests = <int, String>{};
+  final ownershipRejectionReasons = <int, String>{};
   final Map<int, String> statuses = {};
   final Map<int, String> agentNames = {};
   final Map<int, List<String>> missingDetails = {};
@@ -127,6 +129,25 @@ class _OwnerRequestsState
         if (ownershipStatus is String) {
           ownershipReviewStatuses[property.id] = ownershipStatus;
         }
+        final agentCorrection = r['ownership_correction_requested'];
+        if (agentCorrection is String && agentCorrection.trim().isNotEmpty) {
+          ownershipCorrectionRequests[property.id] = agentCorrection;
+        } else {
+          ownershipCorrectionRequests.remove(property.id);
+        }
+        try {
+          final verification = await ServiceLocator.propertyVerification
+              .statusForProperty('${property.id}');
+          final reason = verification.requestedCorrections.ownership;
+          if (reason == null || reason.trim().isEmpty) {
+            ownershipRejectionReasons.remove(property.id);
+          } else {
+            ownershipRejectionReasons[property.id] = reason;
+          }
+        } catch (_) {
+          // Keep the rest of the ownership request card available if this
+          // optional feedback refresh is temporarily unavailable.
+        }
         final missing = r['missing_required_fields'];
         missingDetails[property.id] = missing is List
             ? missing.whereType<String>().toList()
@@ -141,7 +162,7 @@ class _OwnerRequestsState
       }
       if (mounted && revision == _refreshRevision) setState(() {});
     } catch (e) {
-      if (mounted && revision == _refreshRevision) setState(() => error = '$e');
+      if (mounted && revision == _refreshRevision) setState(() => error = readableFailure(e, fallback: 'Unable to refresh owner requests.'));
     }
   }
 
@@ -177,11 +198,10 @@ class _OwnerRequestsState
       return;
     }
     if (busy) return; // SITEWISE_AGENT_DETAILS_COMPLETION_V1
-    if (proofStatuses[property.id] != 'active' ||
-        !const {'pending', 'under_review', 'verified'}.contains(
-          ownershipReviewStatuses[property.id],
-        )) {
-      setState(() => requestError = 'Upload and submit ownership proof before requesting an Agent.');
+    // Uploaded, readable proof is required. Admin review status is NOT a
+    // precondition: the Agent reviews the evidence as part of the inspection.
+    if (proofStatuses[property.id] != 'active') {
+      setState(() => requestError = 'Upload readable ownership proof before requesting an Agent.');
       return;
     }
     final selected = await showModalBottomSheet<String>(
@@ -256,7 +276,7 @@ class _OwnerRequestsState
       );
     } catch (e) {
       if (mounted) {
-        setState(() => uploadError = 'Unable to select a document: $e');
+        setState(() => uploadError = readableFailure(e, fallback: 'Unable to select a document. Please try again.'));
       }
       return;
     }
@@ -599,11 +619,18 @@ class _OwnerRequestsState
     if (property.stage == ProviderStage.pending) {
       return 'Administrator review is in progress.';
     }
+    final raw = statuses[property.id]?.trim().toLowerCase() ?? '';
+    final agentCorrection = ownershipCorrectionRequests[property.id];
+    if (agentCorrection != null && agentCorrection.isNotEmpty) {
+      return 'Ownership correction required: $agentCorrection';
+    }
+    if (raw == 'needs_correction') {
+      return 'Awaiting Agent Correction. No action required from you.';
+    }
     final missing = missingDetails[property.id];
     if (missing != null && missing.isNotEmpty) {
       return 'The Agent can collect these missing details: ${missing.join(', ')}.';
     }
-    final raw = statuses[property.id]?.trim().toLowerCase() ?? '';
     if (raw == 'accepted' || raw == 'submitted') return null;
     if (raw == 'requested') {
       return 'Your Agent must accept the request first.';
@@ -645,28 +672,50 @@ class _OwnerRequestsState
     ),
   );
 
-  Future<void> _submitOwnership(ProviderListing property) async {
+  /// Ownership proof upload and formal Admin submission are different
+  /// operations. The Owner only requests an Agent; the Agent submits the
+  /// complete package to the Administrator.
+  Future<void> _sendRequest(ProviderListing property) async {
     if (busy) return;
+    if (proofStatuses[property.id] != 'active') {
+      setState(() => requestError = 'Upload ownership proof first.');
+      return;
+    }
+    await requestAgent(property);
+  }
+
+  /// Replacement proof goes to the assigned Agent, never to the Administrator.
+  Future<void> _sendUpdatedProof(ProviderListing property) async {
+    if (busy) return;
+    if (proofStatuses[property.id] != 'active') {
+      setState(() => requestError = 'Upload replacement ownership proof first.');
+      return;
+    }
     setState(() {
       busy = true;
-      uploadError = null;
+      requestError = null;
     });
     try {
-      await ServiceLocator.propertyVerification.submit(
-        '${property.id}',
-        scope: 'ownership',
+      await ServiceLocator.apiClient.post(
+        '/api/v1/provider-flow/properties/${property.id}/ownership/send-to-agent',
+        <String, dynamic>{},
       );
+      ownershipCorrectionRequests.remove(property.id);
+      ServiceLocator.listingsRevision.value++;
+      await refresh();
       if (mounted) {
-        setState(() => ownershipReviewStatuses[property.id] = 'pending');
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ownership proof submitted for review')),
+          const SnackBar(
+            content: Text('Updated proof sent to your Agent for review.'),
+          ),
         );
       }
-    } catch (error) {
+    } catch (e) {
+      await refresh();
       if (mounted) {
-        setState(() => uploadError = readableFailure(
-          error,
-          fallback: 'Ownership proof could not be submitted.',
+        setState(() => requestError = readableFailure(
+          e,
+          fallback: 'The updated proof could not be sent.',
         ));
       }
     } finally {
@@ -674,74 +723,75 @@ class _OwnerRequestsState
     }
   }
 
-  /// Sends the Agent request. When the uploaded proof has not been submitted
-  /// for verification yet, that submission happens first: the server requires
-  /// an ownership submission status before it accepts a request, and this card
-  /// deliberately exposes only two actions.
-  Future<void> _sendRequest(ProviderListing property) async {
-    if (busy) return;
-    if (proofStatuses[property.id] != 'active') {
-      setState(() => requestError = 'Upload ownership proof first.');
-      return;
-    }
-    final review = ownershipReviewStatuses[property.id] ?? 'not_submitted';
-    if (!const {'pending', 'under_review', 'verified'}.contains(review)) {
-      await _submitOwnership(property);
-      if (!mounted) return;
-      // A failed submission has already published the server's own sentence.
-      if (!const {'pending', 'under_review', 'verified'}.contains(
-        ownershipReviewStatuses[property.id] ?? 'not_submitted',
-      )) {
-        return;
-      }
-    }
-    await requestAgent(property);
-  }
-
   Widget _requestButtons(ProviderListing property) {
     final raw = statuses[property.id]?.trim().toLowerCase() ?? '';
     final outstanding = const <String>{
       'requested',
       'accepted',
+      'needs_correction',
       'submitted',
     }.contains(raw);
     final missing = missingDetails[property.id];
     final ownershipStatus = ownershipReviewStatuses[property.id] ?? 'not_submitted';
     final proofUploaded = proofStatuses[property.id] == 'active';
     final photoReady = _hasPrimaryPhoto(property.id);
+    final agentCorrection = ownershipCorrectionRequests[property.id];
 
-    // Exactly two actions per property: upload the proof, then send the
-    // request. Submitting the proof for verification is folded into
-    // Send request, so no third button is needed.
+    // Formal submission is never an Owner action. The Owner uploads proof and
+    // (when asked) hands a replacement to the assigned Agent.
+    // Drafts upload proof in the Add Property form; this screen only offers
+    // upload when an Agent is already assigned or a correction is outstanding.
+    final ownershipNeedsAction = agentCorrection != null ||
+        outstanding ||
+        const {'rejected', 'information_requested'}.contains(ownershipStatus);
     final actions = <ProviderCardAction>[
       if (!outstanding)
         ProviderCardAction(
-          label: 'Send request',
+          label: 'Request Agent Inspection',
           icon: Icons.send_outlined,
           tooltip: !photoReady
               ? 'Add a property photo in the property details first.'
               : !proofUploaded
-                  ? 'Upload ownership proof first.'
+                  ? 'Upload ownership proof in Add Property first.'
                   : null,
           onPressed: busy || missing == null || !photoReady || !proofUploaded
               ? null
               : () => _sendRequest(property),
           emphasis: ProviderCardActionEmphasis.primary,
         ),
-      ProviderCardAction(
-        label: 'Upload proof',
-        icon: Icons.upload_file_outlined,
-        onPressed: busy ? null : () => uploadOwnershipProof(property),
-        emphasis: outstanding
-            ? ProviderCardActionEmphasis.primary
-            : ProviderCardActionEmphasis.secondary,
-      ),
+      if (outstanding && agentCorrection != null)
+        ProviderCardAction(
+          label: 'Send Updated Proof to Agent',
+          icon: Icons.send_outlined,
+          tooltip: proofUploaded
+              ? null
+              : 'Upload replacement ownership proof first.',
+          onPressed: busy || !proofUploaded
+              ? null
+              : () => _sendUpdatedProof(property),
+          emphasis: ProviderCardActionEmphasis.primary,
+        ),
+      if (ownershipNeedsAction)
+        ProviderCardAction(
+          label: agentCorrection != null ? 'Update Ownership Proof' : 'Upload proof',
+          icon: Icons.upload_file_outlined,
+          onPressed: busy ? null : () => uploadOwnershipProof(property),
+          emphasis: outstanding && agentCorrection == null
+              ? ProviderCardActionEmphasis.primary
+              : ProviderCardActionEmphasis.secondary,
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ProviderCardActions(actions: actions),
-        if (ownershipStatus != 'not_submitted') ...[
+        if (agentCorrection != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            'Agent correction required: $agentCorrection',
+            style: const TextStyle(color: SitewiseColors.danger),
+          ),
+        ] else if (ownershipStatus != 'not_submitted') ...[
           const SizedBox(height: 12),
           Text('Ownership review: ${ownershipStatus.replaceAll('_', ' ')}'),
         ],
@@ -761,6 +811,10 @@ class _OwnerRequestsState
           _propertyOverview(property),
           if (proofStatuses[property.id] case final status?)
             Text('Ownership proof: $status'),
+          if (ownershipRejectionReasons[property.id] case final reason?) ...[
+            const SizedBox(height: 8),
+            Text('Ownership correction: $reason'),
+          ],
           const SizedBox(height: 12),
           const Divider(height: 1, color: SitewiseColors.border),
           const SizedBox(height: 11),
@@ -794,7 +848,7 @@ class _OwnerRequestsState
           children: [
             ProviderMessage(
               title: 'Owned properties unavailable',
-              body: '$e',
+              body: readableFailure(e, fallback: 'Unable to load owner requests.'),
               onRetry: () => ref.invalidate(providerDashboardProvider),
             ),
           ],

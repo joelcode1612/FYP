@@ -8,7 +8,7 @@ import 'package:fyp/features/capture_360/presentation/sphere/widgets/sphere_ring
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/vectors.dart';
 import 'package:fyp/features/capture_360/presentation/widgets/capture_theme.dart';
 
-/// The 38-node capture progress map for the top-right corner.
+/// The canonical capture progress map for the top-right corner.
 ///
 /// It draws the same `buildSphereTargets()` directions the projection and the
 /// shutter use, orthographically and untilted, so each ring projects to a
@@ -65,7 +65,7 @@ class SphereProgressMap extends StatelessWidget {
             left: 0,
             right: 0,
             child: Text(
-              '${controller.capturedCount} / $kSphereTargetCount',
+              '${controller.capturedCount} / ${controller.targetCount}',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.78),

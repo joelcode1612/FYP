@@ -2,12 +2,10 @@
 
 Two responsibilities, both narrow:
 
-* **The plan.** The five-ring layout is generated from the camera's actual
-  field of view, so it cannot be re-derived from a frame count. It is stored
-  with the session and returned verbatim on resume, which is what keeps target
-  identifiers stable across an app restart. A historical session has no stored
-  plan and is never given one — its geometry stays whatever
-  ``capture_plan_version`` says it was.
+* **The plan.** The canonical five-ring layout is validated against one shared
+  table and then stored with the session. The worker reads those exact target
+  directions instead of deriving them from a frame count. A historical session
+  keeps its own stored geometry and is never re-planned as the canonical one.
 * **The matches.** Each verified or refused image pair is one row. Writes are
   upserts on the ordered pair, so re-matching a connection corrects the record
   instead of adding a contradictory second opinion.
@@ -26,8 +24,8 @@ from typing import Any, Iterable
 from sqlalchemy import text
 from sqlmodel import Session
 
-from sitewise.core.exceptions import NotFoundError
-from sitewise.panorama import plan_v11, plan_v12
+from sitewise.core.exceptions import ConflictError, NotFoundError, ValidationError
+from sitewise.panorama import plan_compatibility
 from sitewise.services.capture_session_service import ADAPTIVE_MODES
 
 logger = logging.getLogger("sitewise.services.capture_alignment")
@@ -93,41 +91,49 @@ def save_capture_plan(
     # device owns target generation, and aborting a sweep over a label mismatch
     # would be worse than recording it. The discrepancy is logged here and
     # surfaced in the report through ``plan_summary``.
-    version = str(plan_version or "")
-    if version in {"5", "6", "7", "8", "9", "10"}:
+    version = plan_compatibility.normalize_version(plan_version)
+    if version in plan_compatibility.RETIRED_EXECUTION_VERSIONS:
         raise ValueError(f"Capture plan {version} is no longer supported for execution.")
-    # Version 4 is an earlier adaptive five-ring plan. Its geometry is
-    # generated from the measured lens, so it is not compared against a fixed
-    # table; the stored payload is the authority. Version 11 remains readable
-    # for sessions captured with its fixed staggered layout.
-    if version == plan_v11.PLAN_V11_VERSION and len(geometry) != plan_v11.PLAN_V11_TARGET_COUNT:
-        raise ValueError("Capture plan 11 must contain exactly 44 targets.")
-    # Plan 12 is the canonical plan for every new session. Unlike 4 and 11 it
-    # has a fixed reference table, so a payload claiming 12 must match it
-    # exactly: two different geometries under one version label would silently
-    # mix target identities across sessions.
-    if version == plan_v12.PLAN_V12_VERSION:
-        if len(geometry) != plan_v12.PLAN_V12_TARGET_COUNT:
-            raise ValueError("Capture plan 12 must contain exactly 44 targets.")
-        plan_problems = plan_v12.validate_plan_geometry(geometry, plan_version)
-        if plan_problems:
+    # The compatibility rule book owns every version decision. Only a version
+    # with a fixed reference table (canonical 12, historical 11) is compared;
+    # a measured-lens historical session keeps its stored geometry verbatim.
+    problems = plan_compatibility.validate_plan_geometry(geometry, version)
+    if plan_compatibility.is_canonical_version(version):
+        # 44 is the tour; 45/46 are the supplementary ceiling/floor targets a
+        # session may carry once measured coverage authorised them. Anything
+        # else is not a canonical session.
+        if not plan_compatibility.is_canonical_target_count(len(geometry)):
             raise ValueError(
-                "Capture plan 12 geometry does not match the canonical "
-                f"layout: {plan_problems[0]}"
+                f"Capture plan {version} must contain "
+                f"{plan_compatibility.CANONICAL_TARGET_COUNT} baseline targets, "
+                f"optionally plus targets "
+                f"{sorted(plan_compatibility.CANONICAL_SUPPLEMENTARY_TARGET_IDS)}; "
+                f"{len(geometry)} were received."
+            )
+        if problems:
+            raise ValueError(
+                f"Capture plan {version} geometry does not match the canonical "
+                f"layout: {problems[0]}"
             )
         logger.info(
-            "Capture session %s saved the canonical plan 12 layout.",
+            "Capture session %s saved the canonical plan %s layout "
+            "(%d targets).",
             session_id,
+            version,
+            len(geometry),
         )
-    problems = plan_v11.validate_plan_geometry(geometry, plan_version)
-    if problems:
-        logger.warning(
-            "Capture session %s claims plan version %s but its geometry differs "
-            "from the canonical layout: %s",
-            session_id,
-            plan_version,
-            "; ".join(problems[:4]),
-        )
+    elif version in plan_compatibility.HISTORICAL_FIXED_TARGET_COUNTS:
+        expected_count = plan_compatibility.HISTORICAL_FIXED_TARGET_COUNTS[version]
+        if len(geometry) != expected_count:
+            raise ValueError(f"Capture plan {version} must contain exactly {expected_count} targets.")
+        if problems:
+            logger.warning(
+                "Capture session %s claims plan version %s but its geometry "
+                "differs from that plan's layout: %s",
+                session_id,
+                plan_version,
+                "; ".join(problems[:4]),
+            )
     row = session.execute(
         text(
             "SELECT plan_geometry, capture_mode, expected_frames, "
@@ -198,6 +204,219 @@ def save_capture_plan(
     session.commit()
 
 
+SUPPLEMENT_TARGET_ROWS: dict[int, dict[str, Any]] = {
+    45: {
+        "targetId": 45,
+        "ring": "Ceiling ring",
+        "yawDeg": 0.0,
+        "pitchDeg": 90.0,
+        "captureOrder": 45,
+    },
+    46: {
+        "targetId": 46,
+        "ring": "Floor ring",
+        "yawDeg": 0.0,
+        "pitchDeg": -90.0,
+        "captureOrder": 46,
+    },
+}
+
+
+def authorize_supplementary_targets(
+    session: Session,
+    *,
+    session_id: uuid.UUID,
+    target_ids: Iterable[int],
+) -> dict[str, Any]:
+    """Extend a completed canonical session with targets 45/46, transactionally.
+
+    The agent explicitly initiates this after measured coverage shows the
+    ceiling or floor region needs more photographs. The extension:
+
+    * accepts only the recognised supplementary ids (45 = direct ceiling,
+      46 = direct floor), and only for a canonical adaptive session whose
+      stored geometry is the valid 44-target baseline;
+    * is idempotent — authorising an id the session already carries is a
+      no-op for that id;
+    * refuses while a stitching job is queued or processing (the manifest is
+      mid-flight), and refuses outright when the session's panorama is the
+      property's active or published panorama, because changing that
+      manifest would reinterpret a panorama people are already using;
+    * otherwise cancels the session's existing stitching jobs — including a
+      done job, which ``request_processing`` would otherwise keep returning
+      as live — so a fresh job can be created once the supplementary
+      photographs are captured, and appends the supplementary rows to the
+      stored geometry and raises ``expected_frames`` in one transaction.
+
+    Rows already present stay untouched: only the supplement rows are added,
+    so every photograph captured against the original geometry keeps its
+    identity. Returns a summary the caller can show the agent.
+    """
+    _require_session(session, session_id)
+    requested: list[int] = []
+    for raw in target_ids:
+        target_id = int(raw)
+        if not plan_compatibility.is_supplementary_target_id(target_id):
+            raise ValidationError(
+                f"Target {target_id} is not a supplementary ceiling/floor "
+                "target; only targets "
+                f"{sorted(plan_compatibility.CANONICAL_SUPPLEMENTARY_TARGET_IDS)} "
+                "can be authorised."
+            )
+        if target_id not in requested:
+            requested.append(target_id)
+    if not requested:
+        raise ValidationError("Name at least one supplementary target (45 or 46).")
+
+    record_session = session.execute(
+        text(
+            "SELECT id, capture_mode, status, capture_plan_version, "
+            "       plan_geometry, expected_frames "
+            "FROM fyp.capture_sessions WHERE id = :sid "
+            "FOR UPDATE"
+        ),
+        {"sid": str(session_id)},
+    ).first()
+    if record_session is None:
+        raise NotFoundError("Capture session not found.")
+    (
+        _sid,
+        capture_mode,
+        status,
+        plan_version,
+        geometry,
+        expected_frames,
+    ) = record_session
+    if status == "cancelled":
+        raise ConflictError("A cancelled capture session cannot be extended.")
+    if not plan_compatibility.is_canonical_version(plan_version):
+        raise ConflictError(
+            "Only a canonical adaptive session can take supplementary targets."
+        )
+    if capture_mode not in ADAPTIVE_MODES:
+        raise ConflictError("This capture mode does not carry a target plan.")
+    if not isinstance(geometry, list) or not geometry:
+        raise ConflictError(
+            "This session has no stored target geometry to extend."
+        )
+
+    problems = plan_compatibility.validate_plan_geometry(geometry, plan_version)
+    if problems or len(geometry) < plan_compatibility.CANONICAL_TARGET_COUNT:
+        raise ConflictError(
+            "The stored plan is not the valid canonical baseline; refusing to "
+            f"extend it: {problems[0] if problems else 'baseline incomplete'}"
+        )
+    existing_ids = set(plan_compatibility.directions_from_geometry(geometry))
+    added = [tid for tid in sorted(set(requested)) if tid not in existing_ids]
+    if len(geometry) + len(added) > plan_compatibility.CANONICAL_MAX_TARGET_COUNT:
+        raise ConflictError(
+            "The session already carries every supplementary target it can."
+        )
+
+    # A mid-flight job means the manifest is being read right now; extending
+    # underneath it would race the stitcher's completeness check.
+    live_jobs = session.execute(
+        text(
+            "SELECT id, status FROM fyp.panorama_jobs WHERE session_id = :sid "
+            "AND status IN ('queued', 'processing') "
+            "ORDER BY created_at DESC LIMIT 1"
+        ),
+        {"sid": str(session_id)},
+    ).first()
+    if live_jobs is not None:
+        raise ConflictError(
+            "A panorama job for this session is queued or processing; wait "
+            "for it to finish before authorising supplementary targets."
+        )
+
+    # A candidate panorama is fine to supersede — the agent is recapturing by
+    # definition — but the active or published one is not ours to invalidate.
+    panorama_row = session.execute(
+        text(
+            "SELECT p.panorama_id, p.published_at "
+            "FROM fyp.panoramas p WHERE p.session_id = :sid LIMIT 1"
+        ),
+        {"sid": str(session_id)},
+    ).first()
+    if panorama_row is not None:
+        panorama_id, published_at = panorama_row
+        if published_at is not None:
+            raise ConflictError(
+                "This session's panorama is published; start a new capture "
+                "session instead of extending a published manifest."
+            )
+        active = session.execute(
+            text(
+                "SELECT 1 FROM fyp.agent_listing_assignment "
+                "WHERE panorama_id = :pid LIMIT 1"
+            ),
+            {"pid": str(panorama_id)},
+        ).first()
+        if active is not None:
+            raise ConflictError(
+                "This session's panorama is the listing's active panorama; "
+                "start a new capture session instead."
+            )
+        # The old candidate is superseded by the extended manifest.
+        session.execute(
+            text(
+                "UPDATE fyp.panorama_jobs SET status = 'cancelled', "
+                "       error_message = :reason, updated_at = now() "
+                "WHERE session_id = :sid AND status = 'done'"
+            ),
+            {
+                "reason": "Superseded: the session manifest was extended with "
+                          "supplementary ceiling/floor targets.",
+                "sid": str(session_id),
+            },
+        )
+
+    if added:
+        new_geometry = list(geometry) + [SUPPLEMENT_TARGET_ROWS[tid] for tid in added]
+        problems = plan_compatibility.validate_plan_geometry(
+            new_geometry, plan_version
+        )
+        if problems:
+            raise ConflictError(
+                "The extended plan failed validation: " + problems[0]
+            )
+        session.execute(
+            text(
+                "UPDATE fyp.capture_sessions "
+                "SET plan_geometry = CAST(:geometry AS jsonb), "
+                "    expected_frames = :expected, "
+                "    updated_at = now() "
+                "WHERE id = :sid"
+            ),
+            {
+                "geometry": _json(new_geometry),
+                # Contiguous canonical ids: the baseline is 1..44 and the
+                # supplements are 45/46, so the count is the highest id.
+                "expected": len(new_geometry),
+                "sid": str(session_id),
+            },
+        )
+        logger.info(
+            "Capture session %s authorised supplementary targets %s; the "
+            "manifest now expects %d frames.",
+            session_id,
+            added,
+            len(new_geometry),
+        )
+
+    session.commit()
+    final_geometry = new_geometry if added else list(geometry)
+    return {
+        "sessionId": str(session_id),
+        "authorisedTargetIds": added,
+        "alreadyAuthorisedTargetIds": [
+            tid for tid in sorted(set(requested)) if tid in existing_ids
+        ],
+        "expectedFrames": len(final_geometry),
+        "geometry": final_geometry,
+    }
+
+
 def stored_plan(session: Session, session_id: uuid.UUID) -> dict[str, Any] | None:
     """The persisted plan, or ``None`` for a historical session."""
     row = session.execute(
@@ -216,10 +435,8 @@ def stored_plan(session: Session, session_id: uuid.UUID) -> dict[str, Any] | Non
         "intrinsics": row[1],
         "planVersion": row[2],
         # Additive: lets a report state whether the stored geometry still
-        # matches the canonical layout it claims, without re-deriving it.
-        "summary": plan_v11.plan_summary(row[0], row[2])
-        if plan_v11.is_canonical_version(row[2])
-        else None,
+        # matches the reference layout it claims, without re-deriving it.
+        "summary": plan_compatibility.plan_summary(row[0], row[2]),
     }
 
 
@@ -452,6 +669,7 @@ def _json(value: Any) -> str:
 __all__ = [
     "VERIFIED_CONNECTION_FLOOR",
     "alignment_state",
+    "authorize_supplementary_targets",
     "record_matches",
     "save_alignment_summary",
     "save_capture_plan",

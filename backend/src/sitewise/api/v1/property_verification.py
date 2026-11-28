@@ -142,12 +142,13 @@ def submit_for_verification(
     )
     role = rbac.canonical_role(current.role)
     scope = payload.scope if payload is not None else "full"
-    if role == rbac.ROLE_OWNER and scope == "ownership":
-        return PropertyVerificationService(session).submit(
-            property_id, current.user_id, scope="ownership", role=current.role
-        )
+    # Ownership proof is evidence for the Agent's review, not a direct Admin
+    # submission. Formal submission is the assigned Agent's complete package.
     if role != rbac.ROLE_AGENT or scope == "ownership":
-        raise HTTPException(status_code=403, detail="This verification must be submitted by its Owner or assigned Agent.")
+        raise HTTPException(
+            status_code=403,
+            detail="Only the assigned Agent may submit the complete verification package.",
+        )
     evidence = require_ready_for_admin(session, property_id, current)
     acknowledgement = bool(
         payload.acknowledge_unavailable_population if payload is not None else False

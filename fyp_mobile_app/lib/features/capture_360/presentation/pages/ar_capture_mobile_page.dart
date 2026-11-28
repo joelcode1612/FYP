@@ -20,24 +20,57 @@ import 'package:fyp/features/capture_360/application/backend_capture_coordinator
 import 'package:fyp/features/capture_360/application/capture_panorama_generation_service.dart';
 import 'package:fyp/features/capture_360/application/frame_upload_queue.dart';
 import 'package:fyp/features/capture_360/data/repositories/sitewise_capture_repository.dart';
+import 'package:fyp/features/capture_360/data/screen_awake.dart';
 import 'package:fyp/features/capture_360/data/sphere/equirectangular_stitcher.dart';
 import 'package:fyp/features/capture_360/data/sphere/sitewise_sphere_session_store.dart';
 import 'package:fyp/features/capture_360/domain/sphere/sphere_capture_session.dart';
+import 'package:fyp/features/capture_360/domain/sphere/sphere_supplement_policy.dart';
 import 'package:fyp/features/capture_360/domain/sphere/sphere_target.dart';
+import 'package:fyp/features/capture_360/domain/virtual_tour/math/vectors.dart';
 import 'package:fyp/features/capture_360/guide/presentation/screens/capture_guide_screen.dart';
 import 'package:fyp/features/capture_360/presentation/sphere/screens/panorama_candidate_review_screen.dart';
 import 'package:fyp/features/capture_360/presentation/sphere/screens/sphere_capture_screen.dart';
+import 'package:fyp/features/capture_360/presentation/widgets/capture_theme.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_button.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_confirm_dialog.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_secondary_button.dart';
 
+/// Why the capture screen was opened. The five operations the Agent can
+/// request are distinguished explicitly so a recapture never silently
+/// restores the previous attempt and a resume never re-captures.
+enum CaptureIntent {
+  /// First capture for a property — no previous attempt exists.
+  start,
+
+  /// Continue an unfinished attempt (or the processing it started).
+  /// This is also the [continueProcessing] path: a complete station
+  /// resumes the same durable backend job, never a second one.
+  resume,
+
+  /// Recapture 360° Tour: archive the previous attempt intact and start a
+  /// fresh, independent capture. The active panorama reference is not
+  /// touched before a candidate is accepted.
+  recapture,
+
+  /// Follow the in-flight panorama processing for this attempt.
+  continueProcessing,
+
+  /// Reopen the pending candidate review for a completed attempt.
+  reviewPending,
+}
+
 /// What the capture screen was opened for. [title] names the tour record; a
 /// bare property id (deep link) still works and falls back to a generic title.
 class ArCaptureRequest {
-  const ArCaptureRequest({required this.propertyId, this.title});
+  const ArCaptureRequest({
+    required this.propertyId,
+    this.title,
+    this.intent = CaptureIntent.resume,
+  });
 
   final String propertyId;
   final String? title;
+  final CaptureIntent intent;
 }
 
 /// Guided 38-point 360° capture, driven by device rotation only.
@@ -64,7 +97,8 @@ class ArCaptureMobilePage extends StatefulWidget {
   State<ArCaptureMobilePage> createState() => _ArCaptureMobilePageState();
 }
 
-class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
+class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
+    with WidgetsBindingObserver {
   SiteWiseCaptureRepository? _repository;
   SitewiseSphereSessionStore? _sessions;
 
@@ -85,12 +119,25 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
   Future<void>? _draftFuture;
 
   BackendHandoffStage? _handoffStage;
+  int _captured = 0;
   int _processed = 0;
   int _total = kSphereTargetCount;
   int _requiredTargetCount = kSphereTargetCount;
   int _planVersion = kSphereCapturePlanVersion;
   bool _selectingPlan = false;
-  int? _processingPercent;
+
+  /// The measured ceiling/floor band verdict after the 44-target tour, and
+  /// whether the coverage review screen is currently showing. The review is
+  /// evidence-driven: it runs once, before the first handoff, and only for a
+  /// canonical session that has not been extended yet.
+  SphereSupplementAssessment? _supplementAssessment;
+  bool _coverageReviewActive = false;
+  bool _authorizingSupplements = false;
+  String? _supplementError;
+
+  /// The session's own target geometry, set once the session is extended with
+  /// the authorised supplements so the capture screen resumes under it.
+  List<SphereTargetSpec>? _sessionTargets;
 
   /// The honest sentence for the current backend stage. Never a percentage:
   /// the worker reports stages, not progress within a stage.
@@ -115,9 +162,9 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
 
   bool get _draftRunning => _draftFuture != null;
 
-  /// Whether this capture's panorama comes from the backend worker. Plan-driven
-  /// versions (4, 5, 6, 7, 8) and the retired 56-target plan do; only the
-  /// retired 38-target plan still stitches on the device.
+  /// Whether this capture's panorama comes from the backend worker.
+  /// The canonical plan always does; only retired device-stitched sessions
+  /// keep the old local path, and they are never selected for a new capture.
   bool get _isBackendStitched =>
       (_planVersion == kSphereEnhancedPlanVersion &&
           _requiredTargetCount == 56) ||
@@ -126,7 +173,27 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _prepare();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Keep the display awake for the rest of an active capture after the
+    // app comes back (permission dialogs and task switches pause it).
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ScreenAwake.reassert());
+    }
+  }
+
+  @override
+  void dispose() {
+    // Leaving the capture screen — however it ends (completion return,
+    // candidate cancellation, back navigation) — releases the screen-awake
+    // request through the existing platform channel.
+    unawaited(ScreenAwake.allowSleep());
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   Future<void> _prepare() async {
@@ -283,7 +350,61 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
           .length;
       final shouldResume = MobileConfig.usesLiveApi && present == count;
 
+      // ---- Recapture 360° Tour: an explicit request for a fresh,
+      // independent attempt. The previous attempt is rotated through
+      // [_startFreshCapture] (archived intact, never deleted); the active
+      // panorama reference and the original frames are not touched. An
+      // UNFINISHED attempt is offered back to the Agent first — resume it,
+      // or discard it explicitly before another attempt starts — and a
+      // completed attempt whose candidate is still awaiting acceptance is
+      // routed to the review instead of being archived away.
+      if (widget.request.intent == CaptureIntent.recapture) {
+        final hasAttempt =
+            isSphereEngine &&
+            restoredSession != null &&
+            restoredFrames.isNotEmpty;
+        if (hasAttempt && restoredFrames.length >= count) {
+          final candidate = await _candidateState(tour.id, stationId);
+          if (!mounted) return;
+          if (!candidate.pending) {
+            await _startFreshCapture(resetTourDraft: true);
+            return;
+          }
+          // Candidate pending: fall through — the ready-resume path below
+          // reopens the candidate review for this station.
+        } else if (hasAttempt) {
+          if (!mounted) return;
+          final discard = await showSitewiseConfirmDialog(
+            context,
+            title: 'Resume the unfinished capture?',
+            message:
+                'A recapture attempt is still in progress '
+                '(${restoredFrames.length} of $count photographs captured). '
+                'Discarding archives it intact and starts a brand-new '
+                'capture; resuming keeps every saved photograph.',
+            confirmLabel: 'Discard and start over',
+            destructive: true,
+          );
+          if (!mounted) return;
+          if (!discard) {
+            // Resume the unfinished attempt: ordinary preparation below.
+          } else {
+            await _startFreshCapture(resetTourDraft: true);
+            return;
+          }
+        } else {
+          // Nothing to preserve on this station: rotate so the request
+          // always yields a clean attempt identity.
+          if (!mounted) return;
+          await _startFreshCapture(resetTourDraft: true);
+          return;
+        }
+      }
+
       if (!mounted) return;
+      // The screen stays awake through capture and panorama processing;
+      // released at completion, cancellation, or disposal (see dispose).
+      unawaited(ScreenAwake.keepOn());
       setState(() {
         _tourId = tour.id;
         _stationId = stationId;
@@ -311,6 +432,36 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
             (!backendStitched ||
                 (restoredSession?.localPanoramaPath != null &&
                     File(restoredSession!.localPanoramaPath!).existsSync()))) {
+          // A completed, ready session with an unaccepted candidate reopens
+          // the interactive candidate review instead of returning to the
+          // inspection page — across app restarts, navigation away, and
+          // processing that finished while the app was closed. The verdict
+          // is read from FastAPI, not from local station state alone.
+          if (backendStitched) {
+            final propertyId = int.tryParse(widget.request.propertyId);
+            final candidate = await _candidateState(tour.id, stationId);
+            if (!mounted) return;
+            if (candidate.pending &&
+                candidate.sessionId != null &&
+                candidate.candidatePath != null &&
+                propertyId != null) {
+              await _reviewCandidate(
+                sessionId: candidate.sessionId!,
+                propertyId: propertyId,
+                candidatePath: candidate.candidatePath!,
+                candidatePanoramaId: candidate.candidateId!,
+              );
+              return;
+            }
+            if (candidate.pending) {
+              // A candidate awaits acceptance but cannot be reviewed
+              // directly (unreadable local record). The handoff handshake
+              // re-reads the authoritative backend state and opens the
+              // review from its ready outcome.
+              unawaited(_completeEnhanced());
+              return;
+            }
+          }
           _returnAfterCapture();
         } else {
           unawaited(_resumeDraftFlow(restoredFrames, restoredSession));
@@ -350,7 +501,14 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
   /// Explicit recovery: archive the incompatible station intact, then rebuild
   /// the capture screen against a fresh station in the same tour. No photo,
   /// manifest, panorama, session row or Supabase object is deleted.
-  Future<void> _startFreshCapture() async {
+  ///
+  /// With [resetTourDraft] (the Recapture 360° Tour path) the previous
+  /// attempt is rotated the same way Tour Preview's new-attempt action does:
+  /// pending uploads are flushed best-effort first, the manifest mirror is
+  /// cleared, and the tour record's draft pointer is detached — so the
+  /// replacement capture gets its own attempt identity while the archived
+  /// station and the active panorama reference stay untouched.
+  Future<void> _startFreshCapture({bool resetTourDraft = false}) async {
     if (_freshStartInProgress) return;
     final tourId = _tourId;
     final sessions = _sessions;
@@ -358,8 +516,21 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
     if (tourId == null || sessions == null || repository == null) return;
     setState(() => _freshStartInProgress = true);
     try {
+      if (resetTourDraft) {
+        // 1. Best-effort flush so the previous draft is safely in SiteWise.
+        try {
+          final propertyId = int.tryParse(widget.request.propertyId);
+          await _uploadQueue?.reconcileFrames(
+            await sessions.loadFrames(_stationId ?? tourId),
+            propertyId: propertyId,
+          );
+          await _uploadQueue?.resume();
+        } on Object {
+          // The archive below keeps everything anyway.
+        }
+      }
       final archive = await sessions.archiveStation(
-        reason: 'unreadable-session',
+        reason: resetTourDraft ? 'previous' : 'unreadable-session',
       );
       CaptureLog.log('Previous capture station archived at $archive');
       final freshStationId = 'sphere-${DateTime.now().millisecondsSinceEpoch}';
@@ -373,6 +544,37 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
       // this point reopens the new attempt instead of the archived one. This
       // is a pointer write; nothing is deleted.
       await freshSessions.markActiveStation();
+      if (resetTourDraft) {
+        // 2. Clear the manifest mirror so the capture host starts fresh.
+        await frameStore.saveManifest(
+          tourId,
+          const <int, manifest.CapturedFrame>{},
+        );
+        // 3. Detach the archived panorama from the tour record: the property
+        //    detail reads the CANONICAL row from SiteWise (untouched), and
+        //    the replacement capture attaches the new file after acceptance.
+        try {
+          final saved = await ServiceLocator.tourRepo.tourById(tourId);
+          if (saved != null) {
+            await ServiceLocator.tourRepo.updateTour(
+              VirtualTour(
+                id: saved.id,
+                propertyId: saved.propertyId,
+                title: saved.title,
+                sceneCount: 0,
+                capturedAt: saved.capturedAt,
+                published: saved.published,
+                status: VirtualTourStatus.draft,
+                frameCount: 0,
+              ),
+            );
+          }
+        } on Object catch (error) {
+          // Detaching the local draft pointer is bookkeeping; the archived
+          // station and the canonical panorama are intact either way.
+          CaptureLog.log('Tour draft could not be detached: $error');
+        }
+      }
       setState(() {
         _stationId = freshStationId;
         _sessions = freshSessions;
@@ -395,6 +597,11 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
         _requiredTargetCount = kSphereTargetCount;
         _planVersion = kSphereCapturePlanVersion;
         _total = kSphereTargetCount;
+        _supplementAssessment = null;
+        _coverageReviewActive = false;
+        _authorizingSupplements = false;
+        _supplementError = null;
+        _sessionTargets = null;
         _preparing = false;
       });
     } on Object catch (error) {
@@ -568,7 +775,6 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
         _handoffStage = BackendHandoffStage.processing;
         _processed = _requiredTargetCount;
         _total = _requiredTargetCount;
-        _processingPercent = null;
         _failure = null;
         _failureKind = null;
       });
@@ -592,7 +798,6 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
         if (mounted) {
           setState(() {
             _handoffStage = null;
-            _processingPercent = null;
             _failureKind = 'stitch';
             _failure =
                 'We couldn\u2019t create your panorama. Your photographs are saved.';
@@ -613,7 +818,6 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
       if (mounted) {
         setState(() {
           _handoffStage = null;
-          _processingPercent = null;
           _failureKind = 'stitch';
           _failure =
               'We couldn\u2019t create your panorama. Your photographs are saved.';
@@ -627,8 +831,24 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
   /// The capture engine reports every planned photograph durable. Plan-driven
   /// sessions go straight to the backend handoff; the retired 38-target plan
   /// still finishes through the legacy device stitch on the saved originals.
+  ///
+  /// A canonical session at exactly the 44-target baseline pauses first: the
+  /// coverage review measures the ceiling and floor bands from what was
+  /// actually photographed, and only continues to the handoff when the
+  /// geometry says nothing is missing — or when the agent declines the extra
+  /// photographs. A session already extended (45/46 targets) goes straight
+  /// through: its supplements were authorised deliberately.
   Future<void> _onCaptureEngineComplete() async {
     if (_isBackendStitched) {
+      if (!_coverageReviewDone &&
+          _planVersion == kSphereCapturePlanVersion &&
+          _requiredTargetCount == kCanonicalCapturePlanTargetCount) {
+        final needsReview = await _evaluateSupplementNeed();
+        if (needsReview) {
+          if (mounted) setState(() => _coverageReviewActive = true);
+          return;
+        }
+      }
       await _completeEnhanced();
       return;
     }
@@ -639,6 +859,172 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
       await sessions.loadFrames(id),
       await sessions.getSession(id),
     );
+  }
+
+  /// Whether the coverage decision has already been made for this attempt.
+  bool get _coverageReviewDone =>
+      _requiredTargetCount > kCanonicalCapturePlanTargetCount ||
+      _supplementAssessment != null;
+
+  /// Measures the ceiling/floor bands from the saved frames' plan rows.
+  ///
+  /// Returns `true` when the review screen must be shown (a supplement is
+  /// needed); `false` when the measured geometry needs nothing, in which case
+  /// the assessment is still kept for the record.
+  Future<bool> _evaluateSupplementNeed() async {
+    final sessions = _sessions;
+    final id = _stationId ?? _tourId;
+    if (sessions == null || id == null) return false;
+    try {
+      final frames = await sessions.loadFrames(id);
+      final targets = buildSitewiseSessionTargets(
+        _requiredTargetCount,
+        planVersion: _planVersion,
+      );
+      final directionsBydId = <int, Vec3>{
+        for (final target in targets) target.targetId: target.direction,
+      };
+      final aims = <Vec3>[
+        for (final frame in frames)
+          if (directionsBydId[frame.targetId] != null)
+            directionsBydId[frame.targetId]!,
+      ];
+      final assessment = assessSupplementNeed(
+        aimDirections: aims,
+        alreadyCapturedTargetIds: {
+          for (final frame in frames) frame.targetId,
+        },
+      );
+      _supplementAssessment = assessment;
+      return assessment.anyNeeded;
+    } on Object catch (error) {
+      // A failed pre-check must not block the handoff: the backend worker
+      // measures the real coverage anyway, and its report is the verdict a
+      // panorama is judged against.
+      CaptureLog.log('Coverage pre-check failed: $error');
+      return false;
+    }
+  }
+
+  /// The agent chose to capture the extra ceiling/floor photographs.
+  ///
+  /// Order matters: the backend session must exist (with its stored 44-target
+  /// plan) before the supplements endpoint can extend it, so this opens the
+  /// session idempotently with the SAME attempt key the upload queue uses,
+  /// authorises the targets server-side, then raises the local manifest so
+  /// the capture screen resumes under the extended geometry.
+  Future<void> _authorizeAndCaptureSupplements() async {
+    if (_authorizingSupplements) return;
+    final sessions = _sessions;
+    final tourId = _tourId;
+    final stationId = _stationId ?? _tourId;
+    final propertyId = int.tryParse(widget.request.propertyId);
+    if (sessions == null || tourId == null || stationId == null) return;
+    if (propertyId == null || !MobileConfig.usesLiveApi) {
+      // Without a live backend there is nothing to authorise against; the
+      // honest path is the ordinary handoff, whose report will show the thin
+      // band. Say so instead of silently pretending it worked.
+      if (mounted) {
+        setState(() {
+          _supplementError =
+              'The extra ceiling/floor photographs need the Sitewise '
+              'connection. Your capture continues without them.';
+        });
+      }
+      return;
+    }
+    final requested = _supplementAssessment?.requestedTargetIds ?? const <int>[];
+    if (requested.isEmpty) {
+      await _continueAfterReview();
+      return;
+    }
+    setState(() {
+      _authorizingSupplements = true;
+      _supplementError = null;
+    });
+    try {
+      final coordinator = BackendCaptureCoordinator(
+        client: ServiceLocator.apiClient,
+        store: sessions,
+      );
+      // Open the backend session first — idempotently, under the queue's
+      // attempt key, so the later handoff resolves the SAME session.
+      final attemptKey = await FrameUploadQueue.attemptKeyFor(
+        ServiceLocator.frameStore,
+        tourId,
+        stationId: stationId,
+      );
+      final sessionId = await coordinator.ensureSession(
+        stationId: stationId,
+        propertyId: propertyId,
+        attemptKey: attemptKey,
+        plan: planForSessionTargets(_requiredTargetCount, _planVersion),
+      );
+      final result = await coordinator.authorizeSupplementaryTargets(
+        sessionId: sessionId,
+        targetIds: requested,
+      );
+      if (result == null) {
+        if (mounted) {
+          setState(() {
+            _authorizingSupplements = false;
+            _supplementError =
+                'The extra target could not be authorised. Your photographs '
+                'are safe — you can continue without it or try again.';
+          });
+        }
+        return;
+      }
+      final authorised = result['authorisedTargetIds'];
+      final extendedCount =
+          (result['expectedFrames'] as num?)?.toInt() ??
+          _requiredTargetCount + requested.length;
+      // The local manifest follows the backend's answer, never the request:
+      // an id already carried is a no-op server-side.
+      await sessions.extendRequiredTargetCount(
+        sessionId: stationId,
+        count: extendedCount,
+      );
+      setState(() {
+        _requiredTargetCount = extendedCount;
+        _total = extendedCount;
+        _sessionTargets = buildSitewiseSessionTargets(
+          extendedCount,
+          planVersion: _planVersion,
+        );
+        _supplementAssessment = null;
+        _coverageReviewActive = false;
+        _authorizingSupplements = false;
+        if (authorised is List && authorised.isEmpty) {
+          _supplementError =
+              'The target was already authorised; continue capturing it.';
+        }
+      });
+      CaptureLog.log(
+        'Supplementary targets authorised; the manifest now expects '
+        '$extendedCount frames.',
+      );
+    } on Object catch (error) {
+      CaptureLog.log('Supplement capture could not start: $error');
+      if (mounted) {
+        setState(() {
+          _authorizingSupplements = false;
+          _supplementError =
+              'The extra target could not be authorised: '
+              '${readableFailure(error, fallback: 'service error')}';
+        });
+      }
+    }
+  }
+
+  /// The agent declines the extra photographs: continue to the ordinary
+  /// handoff. The backend's measured coverage report will carry the same thin
+  /// band this review measured — nothing is hidden.
+  Future<void> _continueAfterReview() async {
+    if (mounted) {
+      setState(() => _coverageReviewActive = false);
+    }
+    await _completeEnhanced();
   }
 
   /// The backend handoff driver for a completed plan-driven capture.
@@ -670,13 +1056,25 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
             _handoffStage = BackendHandoffStage.processing;
             _failure = null;
             _failureKind = null;
-            _statusLine = 'Preparing your photographs…';
-            _processed = _requiredTargetCount;
+            _statusLine = 'Saving photographs…';
+            // Counts are read from the device and the queue below; never
+            // present the requirement as if it were already achieved.
+            _processed = 0;
+            _captured = 0;
             _total = _requiredTargetCount;
           });
         }
+        final savedFrames = await sessions.loadFrames(id);
+        final counts = await queue.captureCounts();
+        if (mounted) {
+          setState(() {
+            _captured = counts.captured;
+            _processed = counts.persisted;
+            _total = counts.total;
+          });
+        }
         await queue.reconcileFrames(
-          await sessions.loadFrames(id),
+          savedFrames,
           propertyId: int.tryParse(widget.request.propertyId),
         );
         // Up to three follow passes. A pass returns `pending` when the worker
@@ -748,7 +1146,7 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
             setState(() {
               _failure =
                   outcome.message ?? 'The panorama could not be created.';
-              _failureKind = 'upload';
+              _failureKind = outcome.failureKind ?? _classifyFailure(_failure!);
               _handoffStage = null;
               _statusLine = null;
             });
@@ -760,7 +1158,7 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
         if (mounted) {
           setState(() {
             _failure = 'Your photos are saved. Retry to finish the panorama.';
-            _failureKind = 'upload';
+            _failureKind = _classifyFailure('$error');
             _handoffStage = null;
             _statusLine = null;
           });
@@ -774,6 +1172,78 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
       if (identical(_draftFuture, future)) _draftFuture = null;
       if (mounted) setState(() {});
     }
+  }
+
+  /// Resolves the candidate-review state for one station from the
+  /// authoritative sources: the candidate id comes from the durable queue
+  /// document, the active panorama id comes from FastAPI. `pending` is true
+  /// whenever a confirmed candidate is NOT the active panorama — including
+  /// when the active id could not be read, because reopening the review is
+  /// always the safe direction and never silently skips it. `sessionId` /
+  /// `candidatePath` are null when the candidate cannot be reviewed
+  /// directly, in which case the caller falls back to the handoff
+  /// handshake, which re-reads everything from the backend.
+  Future<
+    ({
+      bool pending,
+      String? candidateId,
+      String? sessionId,
+      String? candidatePath,
+    })
+  >
+  _candidateState(String tourId, String stationId) async {
+    const none = (
+      pending: false,
+      candidateId: null,
+      sessionId: null,
+      candidatePath: null,
+    );
+    if (!MobileConfig.usesLiveApi) return none;
+    String? candidateId;
+    try {
+      final state = await FrameUploadQueue.readState(
+        ServiceLocator.frameStore,
+        tourId,
+        stationId: stationId,
+      );
+      candidateId = state.panorama?.panoramaId;
+    } on Object catch (error) {
+      CaptureLog.log('Candidate queue state could not be read: $error');
+    }
+    if (candidateId == null || candidateId.isEmpty) return none;
+    final propertyId = int.tryParse(widget.request.propertyId);
+    final activeId = propertyId != null
+        ? await _activePanoramaId(propertyId)
+        : null;
+    if (activeId != null && activeId == candidateId) {
+      // The candidate was accepted; it IS the active panorama.
+      return none;
+    }
+    try {
+      final session = await _sessions?.getSession(stationId);
+      final sessionId = session?.backendSessionId;
+      final candidatePath = session?.localPanoramaPath;
+      if (sessionId != null &&
+          sessionId.isNotEmpty &&
+          candidatePath != null &&
+          candidatePath.isNotEmpty &&
+          await File(candidatePath).exists()) {
+        return (
+          pending: true,
+          candidateId: candidateId,
+          sessionId: sessionId,
+          candidatePath: candidatePath,
+        );
+      }
+    } on Object catch (error) {
+      CaptureLog.log('Candidate session record could not be read: $error');
+    }
+    return (
+      pending: true,
+      candidateId: candidateId,
+      sessionId: null,
+      candidatePath: null,
+    );
   }
 
   Future<String?> _activePanoramaId(int propertyId) async {
@@ -793,7 +1263,10 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
   }
 
   /// Shows the interactive candidate preview. Viewing never activates the
-  /// candidate; only the explicit Use this panorama action does.
+  /// candidate; only the explicit Use this panorama action does. Advisory
+  /// quality warnings from the backend's stored verification are fetched
+  /// and displayed — they inform the Agent's manual recapture decision but
+  /// never gate the acceptance, and their absence never blocks the review.
   Future<void> _reviewCandidate({
     required String sessionId,
     required int propertyId,
@@ -804,6 +1277,31 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
     final sessions = _sessions;
     if (sessions == null) return;
     final activeId = await _activePanoramaId(propertyId);
+    // Advisory quality evidence (existing backend verification only — no
+    // new thresholds): a pass is stated plainly, warnings are named so the
+    // Agent can decide whether to recapture. A failed read is not evidence.
+    String? qualityLine;
+    try {
+      final response = await ServiceLocator.apiClient.get(
+        '/api/v1/360/sessions/$sessionId/quality',
+      );
+      final quality = response['quality'];
+      final panoramaQuality = quality is Map ? quality['panorama'] : null;
+      if (panoramaQuality is Map) {
+        final verdict = '${panoramaQuality['verdict'] ?? ''}';
+        final warnings =
+            (panoramaQuality['warning_count'] as num?)?.toInt() ?? 0;
+        final errors = (panoramaQuality['error_count'] as num?)?.toInt() ?? 0;
+        qualityLine = verdict == 'pass' && warnings == 0 && errors == 0
+            ? 'Quality checks passed — no warnings.'
+            : 'Quality advisory: $verdict'
+                  '${warnings > 0 ? ' · $warnings warning(s)' : ''}'
+                  '${errors > 0 ? ' · $errors issue(s)' : ''} — you decide '
+                  'whether to recapture.';
+      }
+    } on Object {
+      // The quality read is advisory; its absence never blocks the review.
+    }
     if (!mounted) return;
     final accepted = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -812,7 +1310,7 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
           candidatePanoramaId: candidatePanoramaId,
           sessionId: sessionId,
           activePanoramaId: activeId,
-          qualityStatus: qualityStatus,
+          qualityStatus: qualityLine ?? qualityStatus,
           onConfirm: () async {
             final coordinator = BackendCaptureCoordinator(
               client: ServiceLocator.apiClient,
@@ -898,7 +1396,6 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
       setState(() {
         _failure = null;
         _failureKind = null;
-        _processingPercent = null;
         _handoffStage = BackendHandoffStage.captured;
         _processed = _requiredTargetCount;
         _total = _requiredTargetCount;
@@ -951,6 +1448,106 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
     );
   }
 
+  /// The single recovery action that fits the ACTUAL failure. A slow but
+  /// healthy job produces no failure at all, so it never offers a button.
+  ({String label, IconData icon, VoidCallback action})? _recoveryAction() {
+    final failure = _failure;
+    if (failure == null) return null;
+    final kind = _failureKind ?? _classifyFailure(failure);
+    final queue = _uploadQueue;
+    switch (kind) {
+      case 'coverage':
+        return (
+          label: 'Capture Missing Areas',
+          icon: Icons.add_a_photo_outlined,
+          action: _resumeCaptureForMissingTargets,
+        );
+      case 'connection':
+        return (
+          label: 'Retry Connection',
+          icon: Icons.wifi_find_outlined,
+          // Reconnect, finish the confirmed manifest, then carry straight on
+          // to processing — no second button for the agent to find.
+          action: () => unawaited(() async {
+            await queue?.resume();
+            await _completeEnhanced();
+          }()),
+        );
+      case 'cloud':
+        return (
+          label: 'Retry Cloud Sync',
+          icon: Icons.cloud_upload_outlined,
+          action: () =>
+              unawaited(queue?.retryCloudSync() ?? Future<int>.value(0)),
+        );
+      case 'download':
+        return (
+          label: 'Retry Download',
+          icon: Icons.download_outlined,
+          action: () => unawaited(_completeEnhanced()),
+        );
+      case 'upload':
+        return (
+          label: 'Retry Upload',
+          icon: Icons.cloud_upload_outlined,
+          action: () => unawaited(() async {
+            await queue?.resume();
+            await _completeEnhanced();
+          }()),
+        );
+      case 'stitch':
+        return (
+          label: 'Retry Panorama Generation',
+          icon: Icons.auto_awesome_outlined,
+          action: () =>
+              unawaited(_resumeDraftFlow(const <CapturedFrame>[], null)),
+        );
+      default:
+        return (
+          label: 'Retry Panorama Generation',
+          icon: Icons.refresh,
+          action: () => unawaited(_completeEnhanced()),
+        );
+    }
+  }
+
+  /// Failure-kind fallback for exceptions the queue did not classify.
+  String _classifyFailure(String message) {
+    final text = message.toLowerCase();
+    if (text.contains('cloud') || text.contains('supabase')) return 'cloud';
+    if (text.contains('download') || text.contains('saved to this device')) {
+      return 'download';
+    }
+    if (text.contains('missing') ||
+        text.contains('coverage') ||
+        text.contains('recapture')) {
+      return 'coverage';
+    }
+    if (text.contains('connect') ||
+        text.contains('network') ||
+        text.contains('service error')) {
+      return 'connection';
+    }
+    if (text.contains('upload')) return 'upload';
+    return 'generation';
+  }
+
+  /// Re-enters the SAME capture station for the targets still missing.
+  /// The controller restores the saved manifest and photographs, so nothing
+  /// is recaptured unnecessarily and no second session is created.
+  void _resumeCaptureForMissingTargets() {
+    if (!mounted) return;
+    setState(() {
+      _resumedComplete = false;
+      _handoffStage = null;
+      _failure = null;
+      _failureKind = null;
+      _statusLine = null;
+      _coverageReviewActive = false;
+      _guideCompleted = true;
+    });
+  }
+
   /// Return to the inspection route after the saved panorama is ready.
   /// The inspection screen owns the review and submission workflow and reloads
   /// its persisted tour data when this route completes.
@@ -961,6 +1558,9 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
       return;
     }
     _returnedAfterCapture = true;
+    // Capture (and its processing follow-up) is complete: the screen-awake
+    // request ends here as well as at disposal.
+    unawaited(ScreenAwake.allowSleep());
     final navigator = Navigator.of(context);
     if (navigator.canPop()) {
       navigator.pop(true);
@@ -1020,29 +1620,21 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
       );
     }
 
-    // A completed capture, an active handoff, a finished tour and a retryable
-    // failure all share one honest progress screen. It replaces the camera
-    // once the device panorama is ready for upload; stitching progress
-    // itself is shown by the capture screen's completion overlay.
+    // Completed capture, real backend processing and a finished tour share
+    // one honest processing screen with the backend's own stage labels.
+    // Recovery actions appear only for an actual failure.
     if (_resumedComplete || _handoffStage != null || _failure != null) {
-      return _HandoffStatusScreen(
-        stage: _handoffStage,
-        processed: _processed,
-        total: _total,
-        percent: _processingPercent,
+      return _ProcessingStatusScreen(
+        isReady: _handoffStage == BackendHandoffStage.ready,
+        capturedCount: _captured,
+        persistedCount: _processed,
+        totalCount: _total,
         statusLine: _statusLine,
         failure: _failure,
-        failureKind: _failureKind,
+        recovery: _recoveryAction(),
         // A plan-driven capture retries by resuming the SAME backend job:
         // uploads that are already confirmed are skipped, and an existing
         // panorama is downloaded rather than generated again.
-        onRetry: _draftRunning || !MobileConfig.usesLiveApi
-            ? null
-            : _isBackendStitched
-            ? () => unawaited(_completeEnhanced())
-            : _panoramaPath == null
-            ? () => unawaited(_resumeDraftFlow(const <CapturedFrame>[], null))
-            : () => unawaited(_onPanoramaReady(_panoramaPath!)),
         onView: _draftRunning ? null : _returnAfterCapture,
         onBack: _draftRunning ? null : () => Navigator.of(context).pop(),
       );
@@ -1058,6 +1650,22 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
         onStartCapture: () => unawaited(_beginCapture()),
       );
     }
+    // The coverage verification screen, shown once between the completed
+    // 44-target tour and the first handoff. It states the measured ceiling
+    // and floor band figures and lets the agent explicitly start (or decline)
+    // the supplementary photographs — never a new capture mode, never a
+    // silent retake.
+    if (_coverageReviewActive && _supplementAssessment != null) {
+      return _SupplementReviewScreen(
+        assessment: _supplementAssessment!,
+        busy: _authorizingSupplements,
+        error: _supplementError,
+        onCaptureSupplements: () =>
+            unawaited(_authorizeAndCaptureSupplements()),
+        onContinue: () => unawaited(_continueAfterReview()),
+      );
+    }
+
     final captureStationId = _stationId ?? _tourId;
     if (captureStationId == null) {
       return const Scaffold(
@@ -1065,12 +1673,24 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
         body: Center(child: CircularProgressIndicator()),
       );
     }
+    // An extended session resumes under its own 45/46-target geometry; the
+    // count in the key forces a fresh controller when the manifest grows, so
+    // the guidance never keeps aiming at the finished 44-target tour.
+    final List<SphereTargetSpec>? sessionTargets =
+        _sessionTargets ??
+        (_requiredTargetCount == kCanonicalCapturePlanTargetCount
+            ? null
+            : buildSitewiseSessionTargets(
+                _requiredTargetCount,
+                planVersion: _planVersion,
+              ));
     return SphereCaptureScreen(
       // A keyed rebuild guarantees an explicit new capture gets a NEW
       // controller instead of reusing the failed one and its subscriptions.
-      key: ValueKey<String>('sphere-$captureStationId'),
+      key: ValueKey<String>('sphere-$captureStationId-$_requiredTargetCount'),
       autoStart: true,
       planVersion: _planVersion,
+      targets: sessionTargets,
       sessionId: captureStationId,
       repository: repository,
       sessions: _sessions,
@@ -1087,89 +1707,273 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage> {
   }
 }
 
+/// The coverage verification screen between the 44-target tour and the
+/// handoff.
+///
+/// It shows the measured ceiling and floor band coverage — the same ±55°
+/// bands the backend report uses — and two explicit actions: capture the
+/// supplementary photograph(s), or continue without them. The wording of the
+/// headline is the specification's: "Additional ceiling or floor photographs
+/// are needed to complete your 360° panorama." Nothing here is invented: the
+/// figures come from the plan geometry and the documented lens, and the final
+/// verdict on the stitched panorama comes from the backend worker.
+class _SupplementReviewScreen extends StatelessWidget {
+  const _SupplementReviewScreen({
+    required this.assessment,
+    required this.busy,
+    required this.error,
+    required this.onCaptureSupplements,
+    required this.onContinue,
+  });
+
+  final SphereSupplementAssessment assessment;
+  final bool busy;
+  final String? error;
+  final VoidCallback onCaptureSupplements;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      backgroundColor: CaptureColors.cameraChrome,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.threesixty,
+                    color: CaptureColors.accentOnDark,
+                    size: 26,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'SiteWise',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Coverage check',
+                    style: TextStyle(color: CaptureColors.mutedOnDark, fontSize: 15),
+                  ),
+                ],
+              ),
+              const Spacer(flex: 1),
+              Icon(
+                assessment.anyNeeded
+                    ? Icons.add_a_photo_outlined
+                    : Icons.check_circle_outline,
+                color: assessment.anyNeeded
+                    ? CaptureColors.accentOnDark
+                    : Colors.greenAccent,
+                size: 52,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                assessment.anyNeeded
+                    ? 'Additional ceiling or floor photographs are needed to '
+                        'complete your 360° panorama.'
+                    : 'Coverage looks complete.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                assessment.message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: CaptureColors.mutedOnDark,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 20),
+              _BandRow(
+                label: 'Ceiling',
+                coverage: assessment.ceiling,
+                needed: assessment.ceilingNeeded,
+              ),
+              const SizedBox(height: 8),
+              _BandRow(
+                label: 'Floor',
+                coverage: assessment.floor,
+                needed: assessment.floorNeeded,
+              ),
+              if (error != null) ...[
+                const SizedBox(height: 16),
+                Text(
+                  error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.orangeAccent,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+              const Spacer(flex: 2),
+              if (assessment.anyNeeded) ...[
+                SitewiseButton(
+                  label: busy
+                      ? 'Authorising the extra target…'
+                      : 'Capture the extra photograph${assessment.requestedTargetIds.length > 1 ? 's' : ''}',
+                  icon: Icons.camera_alt_outlined,
+                  onPressed: busy ? null : onCaptureSupplements,
+                ),
+                const SizedBox(height: 12),
+                SitewiseSecondaryButton(
+                  label: 'Continue without them',
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: busy ? null : onContinue,
+                ),
+              ] else ...[
+                SitewiseButton(
+                  label: 'Continue',
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: busy ? null : onContinue,
+                ),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                'The final coverage figures come from the stitching report, '
+                'measured on the actual photographs.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.55),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One measured band on the review screen: label, single/double coverage and
+/// whether the supplement is suggested.
+class _BandRow extends StatelessWidget {
+  const _BandRow({
+    required this.label,
+    required this.coverage,
+    required this.needed,
+  });
+
+  final String label;
+  final SphereBandCoverage coverage;
+  final bool needed;
+
+  @override
+  Widget build(BuildContext context) {
+    final single = (coverage.single * 100).toStringAsFixed(1);
+    final double2 = (coverage.doubleCoverage * 100).toStringAsFixed(1);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 76,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              'covered $single% · seam overlap $double2%',
+              style: const TextStyle(
+                color: CaptureColors.mutedOnDark,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          Text(
+            needed ? 'extra photo needed' : 'ok',
+            style: TextStyle(
+              color: needed ? Colors.orangeAccent : Colors.greenAccent,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The user-facing progression for the backend handoff. Every message is a
 /// complete sentence the app can show without translating a server exception.
-class _HandoffStatusScreen extends StatelessWidget {
-  const _HandoffStatusScreen({
-    required this.stage,
-    required this.processed,
-    required this.total,
-    this.percent,
-    this.statusLine,
-    this.failure,
-    this.failureKind,
-    this.onRetry,
+class _ProcessingStatusScreen extends StatelessWidget {
+  const _ProcessingStatusScreen({
+    required this.isReady,
+    required this.capturedCount,
+    required this.persistedCount,
+    required this.totalCount,
+    required this.statusLine,
+    required this.failure,
+    required this.recovery,
     this.onView,
     this.onBack,
   });
 
-  final BackendHandoffStage? stage;
-  final int processed;
-  final int total;
-  final int? percent;
+  /// The worker produced a valid candidate; the stage comes from the host,
+  /// never inferred from a status string.
+  final bool isReady;
 
-  /// The real backend stage ("Checking image connections…"). Shown instead of
-  /// an invented percentage.
+  /// Photographs on the device and photographs confirmed in PostgreSQL.
+  final int capturedCount;
+  final int persistedCount;
+  final int totalCount;
+
+  /// The backend's own stage label — never a fabricated percentage.
   final String? statusLine;
   final String? failure;
-
-  /// `'stitch'` or `'upload'` — decides the recovery offered: a stitch
-  /// failure retries the on-device pipeline (originals untouched), an upload
-  /// failure retries the handoff (the panorama is already on disk).
-  final String? failureKind;
-
-  final VoidCallback? onRetry;
+  final ({String label, IconData icon, VoidCallback action})? recovery;
   final VoidCallback? onView;
   final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ready = stage == BackendHandoffStage.ready;
+    final ready = isReady && failure == null;
     final failed = failure != null;
-    final working = !ready && !failed;
-    final stitchFailed = failed && failureKind == 'stitch';
 
     final String title;
     final String message;
     if (ready) {
       title = 'Your 360° panorama is ready';
       message =
-          'Your panorama is saved in SiteWise, and your '
-          'original photographs are backed up.';
+          'Your panorama is saved in SiteWise, and your original photographs '
+          'are stored safely.';
     } else if (failed) {
-      title = stitchFailed
-          ? 'Creating your 360° panorama failed'
-          : 'Upload failed';
+      title = 'Panorama could not be finished';
       message = failure!;
-    } else if (stage == BackendHandoffStage.processing) {
-      title = 'Creating your 360° panorama';
-      message =
-          statusLine ??
-          'Your $total photographs are being stitched into one panorama '
-              'for your property.';
-    } else if (stage == BackendHandoffStage.panoramaUploading) {
-      title = 'Uploading your 360° panorama';
-      message =
-          'The finished panorama is sent to Sitewise first, so the tour is '
-          'ready for review as soon as possible.';
-    } else if (stage == BackendHandoffStage.framesBackingUp) {
-      title = 'Backing up your original photos';
-      message = '$processed of $total photos backed up';
     } else {
-      title = '$total of $total photos captured';
-      message = 'Your photographs are safely saved on this device.';
-    }
-
-    final double? progressValue;
-    if (ready) {
-      progressValue = 1;
-    } else if (failed ||
-        stage == BackendHandoffStage.processing ||
-        stage == BackendHandoffStage.panoramaUploading) {
-      progressValue = null;
-    } else {
-      progressValue = total == 0 ? 0 : (processed / total).clamp(0.0, 1.0);
+      title = _stageLabel(statusLine);
+      message =
+          '$capturedCount of $totalCount photographs captured. '
+          '$persistedCount saved on Sitewise.';
     }
 
     return Scaffold(
@@ -1186,12 +1990,10 @@ class _HandoffStatusScreen extends StatelessWidget {
                 children: [
                   Icon(
                     failed
-                        ? stitchFailed
-                              ? Icons.image_not_supported_outlined
-                              : Icons.cloud_off_outlined
-                        : ready || stage == BackendHandoffStage.processing
+                        ? Icons.error_outline
+                        : ready
                         ? Icons.threesixty
-                        : Icons.cloud_upload_outlined,
+                        : Icons.auto_awesome_outlined,
                     size: 64,
                     color: failed
                         ? theme.colorScheme.error
@@ -1210,29 +2012,17 @@ class _HandoffStatusScreen extends StatelessWidget {
                     message,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(
-                        alpha: 0.78,
-                      ),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.78),
                     ),
                   ),
-                  if (working) ...[
+                  if (!ready && !failed) ...[
                     const SizedBox(height: 28),
-                    LinearProgressIndicator(
-                      value: progressValue,
-                      minHeight: 8,
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                      color: theme.colorScheme.primary,
-                      semanticsLabel: 'Capture progress',
-                    ),
+                    // Indeterminate: the worker reports stages, not a
+                    // percentage within a stage.
+                    const LinearProgressIndicator(minHeight: 8),
                     const SizedBox(height: 12),
                     Text(
-                      statusLine ??
-                          (stage == BackendHandoffStage.framesBackingUp
-                              ? '$processed of $total photos backed up'
-                              : stage == BackendHandoffStage.processing
-                              ? 'Creating the 360° panorama'
-                              : 'Sending to Sitewise'),
+                      statusLine ?? 'Working on your panorama…',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium,
                     ),
@@ -1245,7 +2035,7 @@ class _HandoffStatusScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (ready) ...[
+                  if (ready && onView != null) ...[
                     const SizedBox(height: 32),
                     SitewiseButton(
                       label: 'Back to Property Inspection',
@@ -1253,12 +2043,12 @@ class _HandoffStatusScreen extends StatelessWidget {
                       onPressed: onView,
                     ),
                   ],
-                  if (failed && onRetry != null) ...[
+                  if (failed && recovery != null) ...[
                     const SizedBox(height: 32),
                     SitewiseButton(
-                      label: stitchFailed ? 'Retry Stitching' : 'Retry Handoff',
-                      icon: Icons.refresh,
-                      onPressed: onRetry,
+                      label: recovery!.label,
+                      icon: recovery!.icon,
+                      onPressed: recovery!.action,
                     ),
                   ],
                   if (failed && onBack != null) ...[
@@ -1276,5 +2066,34 @@ class _HandoffStatusScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Maps the backend's real stage sentence to the plain-language stage the
+  /// agent sees. No stage is invented and no percentage is derived.
+  String _stageLabel(String? line) {
+    final text = (line ?? '').toLowerCase();
+    if (text.contains('preview') || text.contains('preparing panorama')) {
+      return 'Preparing panorama preview.';
+    }
+    if (text.contains('uploading your') ||
+        (text.contains('upload') && text.contains('panorama'))) {
+      return 'Preparing panorama preview.';
+    }
+    if (text.contains('saving photograph') ||
+        (text.contains('upload') && !text.contains('panorama'))) {
+      return 'Saving photographs.';
+    }
+    if (text.contains('coverage') || text.contains('spherical')) {
+      return 'Checking capture coverage.';
+    }
+    if (text.contains('quality') ||
+        text.contains('audit') ||
+        text.contains('verif')) {
+      return 'Checking panorama quality.';
+    }
+    if (text.contains('align') || text.contains('connection')) {
+      return 'Aligning photographs.';
+    }
+    return 'Creating panorama.';
   }
 }

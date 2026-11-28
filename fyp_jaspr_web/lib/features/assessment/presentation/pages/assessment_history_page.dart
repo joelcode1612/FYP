@@ -113,17 +113,17 @@ class _AssessmentHistoryPageState extends State<AssessmentHistoryPage> {
       ),
       AssessmentFailureKind.notFound => EmptyState(
         title: 'No history endpoint response',
-        body: failure.message,
+        body: failure.userMessage,
         action: ActionButton('Try again', onClick: () => _reload(_offset)),
       ),
       AssessmentFailureKind.refused => EmptyState(
         title: 'The request was refused',
-        body: failure.message,
+        body: failure.userMessage,
       ),
       AssessmentFailureKind.serviceFailure => EmptyState(
         title: 'The assessment service did not respond',
         body:
-            '${failure.message} Nothing was lost: your saved assessments are '
+            '${failure.userMessage} Nothing was lost: your saved assessments are '
             'still on the server.',
         action: ActionButton('Try again', onClick: () => _reload(_offset)),
       ),

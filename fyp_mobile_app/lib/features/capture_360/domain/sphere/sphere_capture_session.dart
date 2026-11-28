@@ -154,7 +154,7 @@ class CaptureSession {
   int get capturePlanVersion {
     final version = planVersion;
     if (version != null) return version;
-    if (requiredTargetCount == kSpherePlanV11TargetCount ||
+    if (requiredTargetCount == kCanonicalCapturePlanTargetCount ||
         requiredTargetCount == kSphereLegacyTargetCount) {
       throw StateError(
         'This session must record its plan version because multiple plans share its target count.',
@@ -178,7 +178,7 @@ class CaptureSession {
       throw const FormatException('Invalid saved capture plan count');
     }
     final version = _readPlanVersion(row);
-    if ((count == kSpherePlanV11TargetCount ||
+    if ((count == kCanonicalCapturePlanTargetCount ||
             count == kSphereLegacyTargetCount) &&
         version == null) {
       throw const FormatException(
@@ -256,6 +256,7 @@ class CaptureSession {
     String? userId,
     int? propertyId,
     bool clearProperty = false,
+    int? requiredTargetCount,
     CaptureSessionStatus? status,
     DateTime? updatedAt,
     String? localPanoramaPath,
@@ -278,7 +279,12 @@ class CaptureSession {
     sessionId: sessionId,
     userId: userId ?? this.userId,
     propertyId: clearProperty ? null : (propertyId ?? this.propertyId),
-    requiredTargetCount: requiredTargetCount,
+    // Only ever raised, and only to the canonical maximum: a manifest shrink
+    // would orphan photographs already captured against the bigger plan.
+    requiredTargetCount: requiredTargetCount == null ||
+            requiredTargetCount > this.requiredTargetCount
+        ? requiredTargetCount ?? this.requiredTargetCount
+        : this.requiredTargetCount,
     planVersion: planVersion,
     status: status ?? this.status,
     createdAt: createdAt,
@@ -587,6 +593,17 @@ abstract class CaptureSessionStore {
   Future<void> attachProperty({
     required String sessionId,
     required int propertyId,
+  });
+
+  /// Raises the session's required target count to [count], after the backend
+  /// authorised the supplementary ceiling/floor targets.
+  ///
+  /// Only ever an increase, and only within the canonical 44/45/46 range:
+  /// extending re-keys the manifest the photographer is part-way through, so
+  /// a shrink or a non-canonical count is refused rather than applied.
+  Future<CaptureSession> extendRequiredTargetCount({
+    required String sessionId,
+    required int count,
   });
 
   /// All saved frames for [sessionId], ordered by target id.

@@ -371,6 +371,35 @@ class SitewiseSphereSessionStore implements CaptureSessionStore {
   }
 
   @override
+  Future<CaptureSession> extendRequiredTargetCount({
+    required String sessionId,
+    required int count,
+  }) {
+    return _enqueue(() async {
+      final document = await _read();
+      final session = document.session;
+      if (session == null || session.sessionId != sessionId) {
+        throw StateError('No saved capture session to extend.');
+      }
+      if (count < session.requiredTargetCount ||
+          count > kCanonicalMaxTargetCount ||
+          count < kCanonicalCapturePlanTargetCount) {
+        throw StateError(
+          'A capture session can only be extended within the canonical '
+          '$kCanonicalCapturePlanTargetCount–$kCanonicalMaxTargetCount target range.',
+        );
+      }
+      final updated = session.copyWith(
+        requiredTargetCount: count,
+        updatedAt: DateTime.now().toUtc(),
+      );
+      document.session = updated;
+      await _write(document);
+      return updated;
+    });
+  }
+
+  @override
   Future<List<CapturedFrame>> loadFrames(String sessionId) async {
     final document = await _read();
     return List<CapturedFrame>.unmodifiable(document.frames);

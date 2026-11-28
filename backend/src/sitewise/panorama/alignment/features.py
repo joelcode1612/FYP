@@ -22,10 +22,15 @@ neighbours, and the worker re-runs a session after a failure. Re-detecting
 features every time costs about 25 ms (ORB) to 120 ms (SIFT) per 1 MP frame;
 caching them turns the second and later passes into a disk read.
 
-The cache key covers the file's identity (path, size, mtime), the decode
-resolution, the detector and that detector's parameters, so a replaced
-photograph, a switched detector or a changed threshold can never be served a
-stale descriptor set. The cache lives under ``backend/var/alignment_cache`` —
+The cache key covers the file's identity, the decode resolution, the
+detector and that detector's parameters, so a replaced photograph, a
+switched detector or a changed threshold can never be served a stale
+descriptor set. When the caller supplies the content SHA-256 the key is
+built from the CHECKSUM (plus size) instead of the path and mtime: the
+worker stages each job's photographs under a fresh scratch path, so a
+path-keyed entry could never be shared between jobs — and a checksum-keyed
+entry is shared between the incremental ``/match`` path and the worker for
+the same bytes. The cache lives under ``backend/var/alignment_cache`` —
 derived data only, never a source of truth, safe to delete at any time.
 """
 
@@ -85,8 +90,9 @@ ORB_WTA_K = 2
 ORB_MAX_FEATURES = 1_500
 
 #: Bumped when either detector's parameters or the cache layout change, so a
-#: stale descriptor set can never be served to a new pipeline.
-FEATURE_CACHE_VERSION = "orb-sift-v3"
+#: stale descriptor set can never be served to a new pipeline. v4: keys may be
+#: derived from the content checksum instead of the file path.
+FEATURE_CACHE_VERSION = "orb-sift-v4"
 
 _CACHE_ROOT = (
     Path(__file__).resolve().parents[4] / "var" / "alignment_cache"
@@ -141,13 +147,24 @@ def _cache_path(key: str) -> Path:
     return _CACHE_ROOT / key[:2] / f"{key}.npz"
 
 
-def _file_key(path: Path, stat: os.stat_result, kind: str) -> str:
-    payload = json.dumps(
-        {
-            "v": FEATURE_CACHE_VERSION,
+def _file_key(
+    path: Path, stat: os.stat_result, kind: str, content_sha256: str | None = None
+) -> str:
+    # Content identity: a caller-supplied checksum makes the entry shareable
+    # across processes and across per-job scratch paths; without one the
+    # historical path/size/mtime identity still applies.
+    if content_sha256:
+        identity = {"sha256": content_sha256.strip().lower(), "size": stat.st_size}
+    else:
+        identity = {
             "path": str(path.resolve()),
             "size": stat.st_size,
             "mtime_ns": stat.st_mtime_ns,
+        }
+    payload = json.dumps(
+        {
+            "v": FEATURE_CACHE_VERSION,
+            **identity,
             "long_side": MATCHING_LONG_SIDE_PX,
             "kind": kind,
             # Only the parameters of the detector actually used, so an ORB
@@ -319,11 +336,15 @@ def extract_features(
     path: str | Path,
     *,
     kind: str = DESCRIPTOR_SIFT,
+    content_sha256: str | None = None,
 ) -> FeatureSet | None:
-    """Features for [path], served from cache when the file is unchanged.
+    """Features for [path], served from cache when the content is unchanged.
 
     [kind] selects the detector: :data:`DESCRIPTOR_ORB` (the primary path) or
     :data:`DESCRIPTOR_SIFT` (the fallback). Both are cached independently.
+    [content_sha256], when given, keys the cache by content so the same
+    photograph shares one descriptor set no matter which scratch path it was
+    staged under this run.
 
     Returns ``None`` when the file cannot be decoded — the caller records that
     as an unusable frame rather than inventing features for it.
@@ -337,7 +358,7 @@ def extract_features(
         stat = file_path.stat()
     except OSError:
         return None
-    key = _file_key(file_path, stat, kind)
+    key = _file_key(file_path, stat, kind, content_sha256)
     with _lock:
         cached = _load_cache(key)
     if cached is not None:
@@ -372,14 +393,18 @@ def extract_features(
     return features
 
 
-def extract_orb_features(path: str | Path) -> FeatureSet | None:
+def extract_orb_features(
+    path: str | Path, content_sha256: str | None = None
+) -> FeatureSet | None:
     """ORB features — the primary detector. See :func:`extract_features`."""
-    return extract_features(path, kind=DESCRIPTOR_ORB)
+    return extract_features(path, kind=DESCRIPTOR_ORB, content_sha256=content_sha256)
 
 
-def extract_sift_features(path: str | Path) -> FeatureSet | None:
+def extract_sift_features(
+    path: str | Path, content_sha256: str | None = None
+) -> FeatureSet | None:
     """SIFT features — used only where ORB could not verify a required pair."""
-    return extract_features(path, kind=DESCRIPTOR_SIFT)
+    return extract_features(path, kind=DESCRIPTOR_SIFT, content_sha256=content_sha256)
 
 
 def footprint_overlap_fraction(

@@ -26,6 +26,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from . import plan_compatibility
 from .equirect_bounds import equirect_frame_bounds
 from .frame_registration import (
     SphereRegistrationFrame,
@@ -47,13 +48,6 @@ VIEWPORT_GAP_THRESHOLD = 0.25
 
 _STITCHER_SHORT_SIDE_PX = 720
 _STITCHER_BAND_FEATHER_PX = 40.0
-
-#: Plan versions whose layout has no isolated zenith/nadir photograph: the
-#: adaptive five-ring plan (4), the aligned-ring plans (5, 6), the derived grid
-#: (7, 8) and the 48-target interleaved plans (9, 10). A manifest from one of
-#: these that somehow lacks recorded directions must not be given the 38-target
-#: plan's pole ids, which would apply nadir projection to an oblique frame.
-_OBLIQUE_ONLY_PLAN_VERSIONS = frozenset({"4", "11"})
 
 _TWO_PI = 6.283185307179586
 _HALF_PI = 1.5707963267948966
@@ -199,9 +193,9 @@ def _pole_frames(
             ),
         )
 
-    version = str(plan_version or "").strip()
-    if version in _OBLIQUE_ONLY_PLAN_VERSIONS:
-        # Adaptive and interleaved plans: no isolated pole photograph exists.
+    version = plan_compatibility.normalize_version(plan_version)
+    if plan_compatibility.is_oblique_only_version(version):
+        # Canonical and historical adaptive plans: no isolated pole photograph.
         return set(), None
     if version == "3":
         return {19, 56}, None
@@ -470,6 +464,51 @@ def stitch_equirectangular(
     double_coverage = double_area / total_area
     triple_coverage = triple_area / total_area
 
+    # Ceiling/floor band coverage, at the capture spec's ±55° bands, measured
+    # from the same photograph-projection counts — never from the gap-filled
+    # output. These are the numbers a coverage review reads when deciding
+    # whether the supplementary ceiling (45) or floor (46) photograph is
+    # needed: single says whether the band is covered at all, double says
+    # whether there is a seam band to blend in.
+    band_lat_deg = 55.0
+    row_lat = 90.0 - (np.arange(height) + 0.5) / height * 180.0
+    ceiling_rows = row_lat >= band_lat_deg
+    floor_rows = row_lat <= -band_lat_deg
+    if np.any(ceiling_rows):
+        ceiling_weight = float(row_weight[ceiling_rows].sum())
+        ceiling_single = (
+            float((row_weight[ceiling_rows, None] * (hits_grid[ceiling_rows] >= 1)).sum())
+            / ceiling_weight
+            if ceiling_weight > 0
+            else 0.0
+        )
+        ceiling_double = (
+            float((row_weight[ceiling_rows, None] * (hits_grid[ceiling_rows] >= 2)).sum())
+            / ceiling_weight
+            if ceiling_weight > 0
+            else 0.0
+        )
+    else:
+        ceiling_single = 0.0
+        ceiling_double = 0.0
+    if np.any(floor_rows):
+        floor_weight = float(row_weight[floor_rows].sum())
+        floor_single = (
+            float((row_weight[floor_rows, None] * (hits_grid[floor_rows] >= 1)).sum())
+            / floor_weight
+            if floor_weight > 0
+            else 0.0
+        )
+        floor_double = (
+            float((row_weight[floor_rows, None] * (hits_grid[floor_rows] >= 2)).sum())
+            / floor_weight
+            if floor_weight > 0
+            else 0.0
+        )
+    else:
+        floor_single = 0.0
+        floor_double = 0.0
+
     gap_cols, gap_rows = 24, 12
     gap_cells = np.zeros(gap_cols * gap_rows, dtype=np.float64)
     uncovered_y, uncovered_x = np.nonzero(hits_grid == 0)
@@ -526,6 +565,13 @@ def stitch_equirectangular(
             "aspect": "2:1 equirectangular",
         },
         "photographCount": len(frame_records),
+        "supplementaryTargets": {
+            "captured": sorted(
+                record.target_id
+                for record in frame_records
+                if plan_compatibility.is_supplementary_target_id(record.target_id)
+            ),
+        },
         "verticalFovAssumedDeg": vertical_fov_deg,
         "resolution": {
             "requestedWidth": width,
@@ -560,6 +606,15 @@ def stitch_equirectangular(
             "single": single * 100,
             "double": double_coverage * 100,
             "triple": triple_coverage * 100,
+            "ceiling": {
+                "single": ceiling_single * 100,
+                "double": ceiling_double * 100,
+            },
+            "floor": {
+                "single": floor_single * 100,
+                "double": floor_double * 100,
+            },
+            "ceilingFloorBandDeg": band_lat_deg,
         },
         "uncoveredPercent": (1 - single) * 100,
         "coverageMapPath": str(map_path),

@@ -122,6 +122,7 @@ class SphereCaptureController extends ChangeNotifier {
     required String stationId,
     required int planVersion,
     required Future<NormalizedJpeg> Function(Uint8List bytes) normalize,
+    List<SphereTargetSpec>? targets,
     Stream<Vec3>? motion,
     Stream<Vec3>? angularVelocity,
     PermissionService? permissions,
@@ -141,6 +142,7 @@ class SphereCaptureController extends ChangeNotifier {
        _repository = repository,
        _stationId = stationId,
        _planVersion = planVersion,
+       _targetSpecsOverride = targets,
        _motionStream = motion,
        _angularVelocityStream = angularVelocity,
        _permissions = permissions ?? PermissionService(),
@@ -161,6 +163,18 @@ class SphereCaptureController extends ChangeNotifier {
   /// captured with, so its photographs are never reinterpreted under new
   /// geometry.
   final int _planVersion;
+
+  /// Explicit target list, or `null` to build from [_planVersion].
+  ///
+  /// An extended session (one carrying the authorised supplementary ceiling
+  /// and floor targets 45/46) passes its own 45/46-target list here: the
+  /// static builders cannot know a session was extended, so the host — which
+  /// read the session row — supplies the exact geometry.
+  final List<SphereTargetSpec>? _targetSpecsOverride;
+
+  /// The target geometry this session captures, in capture order.
+  late final List<SphereTargetSpec> _targetSpecs =
+      _targetSpecsOverride ?? buildSphereTargets(planVersion: _planVersion);
 
   final Stream<Vec3>? _motionStream;
 
@@ -213,10 +227,7 @@ class SphereCaptureController extends ChangeNotifier {
   StreamSubscription<Vec3>? _gyroSubscription;
 
   late List<SphereTargetState> _targets = <SphereTargetState>[
-    for (final SphereTargetSpec spec in buildSphereTargets(
-      planVersion: _planVersion,
-    ))
-      SphereTargetState(spec: spec),
+    for (final SphereTargetSpec spec in _targetSpecs) SphereTargetState(spec: spec),
   ];
 
   SphereCapturePhase _phase = SphereCapturePhase.idle;
@@ -372,18 +383,24 @@ class SphereCaptureController extends ChangeNotifier {
   /// `Step 3 / 44 — Middle ring (0°)`, or the completion sentence.
   ///
   /// The step is the position in the guided sequence — what the photographer
-  /// is counting — not the target id. For the canonical plan the two coincide
-  /// by construction; for a resumed historical plan they may not.
+  /// is counting — not the target id. The sequence follows **this session's
+  /// own target list**, so an extended session counts through 45 or 46 steps
+  /// instead of pretending the manifest still has 44.
   String get progressLabel {
     final target = guideTarget ?? activeTarget;
     if (target == null) {
       return 'All $_targetCountLabel targets captured';
     }
-    final sequence = sphereCaptureSequence(planVersion: _planVersion);
-    final step = sequence.indexOf(target.spec.targetId) + 1;
+    var step = 0;
+    for (var i = 0; i < _targetSpecs.length; i++) {
+      if (_targetSpecs[i].targetId == target.spec.targetId) {
+        step = i + 1;
+        break;
+      }
+    }
     return target.spec.progressLabel(
       step: step > 0 ? step : null,
-      total: sequence.length,
+      total: _targetSpecs.length,
     );
   }
 
@@ -416,6 +433,19 @@ class SphereCaptureController extends ChangeNotifier {
       return 'Hold steady — capturing ${target.spec.shortName}.';
     }
     final name = target.spec.shortName;
+    // Pole-safe guidance. Near a pole the horizontal component of the aim
+    // collapses, so a yaw bearing is noise: "turn right 170°" at the ceiling
+    // would send the user spinning. Above [kPoleSafePitchDeg] only the tilt is
+    // instructed — the same threshold the stitcher uses to recognise a pole
+    // frame.
+    if (target.spec.pitchDeg.abs() >= kPoleSafePitchDeg) {
+      if (_guidePitchDeg.abs() >= 8) {
+        return 'Tilt ${_guidePitchDeg > 0 ? 'up' : 'down'} '
+            '${_guidePitchDeg.abs().round()}° to $name.';
+      }
+      return 'Point straight ${target.spec.pitchDeg > 0 ? 'up at the ceiling' : 'down at the floor'} '
+          'and hold still.';
+    }
     // Coarse turns are horizontal; once the bearing is close, the remaining
     // error is usually vertical and "tilt up" is the useful instruction.
     final String move;
@@ -825,6 +855,10 @@ class SphereCaptureController extends ChangeNotifier {
         _phase = SphereCapturePhase.complete;
         _notify();
         _notifyComplete();
+        // The tour is finished: stop the camera and sensors NOW instead of
+        // leaving them streaming under the completion overlay while the
+        // host's asynchronous handoff prepares the backend request.
+        unawaited(_releaseCaptureResources());
       } else {
         _phase = SphereCapturePhase.ready;
       }
@@ -864,7 +898,15 @@ class SphereCaptureController extends ChangeNotifier {
       await _camera.close();
       return;
     }
-    if (state == AppLifecycleState.resumed && !_camera.isOpen) {
+    // Reopen only while the session still shows the viewfinder. A completed
+    // tour had its camera deliberately released (see
+    // [_releaseCaptureResources]); reopening it under the completion overlay
+    // would restart a preview nobody can see and hold the camera device —
+    // with its buffer queue — for the rest of the handoff.
+    if (state == AppLifecycleState.resumed &&
+        !_camera.isOpen &&
+        (_phase == SphereCapturePhase.ready ||
+            _phase == SphereCapturePhase.capturing)) {
       try {
         await _camera.open();
         _notify();
@@ -1009,7 +1051,7 @@ class SphereCaptureController extends ChangeNotifier {
     ]..sort();
     if (capturedIds.isNotEmpty) {
       final lastId = capturedIds.last;
-      for (final spec in buildSphereTargets(planVersion: _planVersion)) {
+      for (final spec in _targetSpecs) {
         if (spec.targetId == lastId) {
           _lastCapturedDirection = spec.direction;
           break;
@@ -1056,6 +1098,34 @@ class SphereCaptureController extends ChangeNotifier {
     return frame;
   }
 
+  /// Releases the capture-only hardware once the tour is complete.
+  ///
+  /// The completion overlay covers the viewfinder, so after the final
+  /// photograph neither the preview nor the sensor streams serve any
+  /// purpose — but the host's handoff path is asynchronous (frame-manifest
+  /// reload, upload reconciliation, backend request) and only swaps this
+  /// screen out afterwards. Until that unmount, the camera would keep
+  /// streaming max-resolution buffers into a surface nobody is consuming,
+  /// which Android reports as repeated BLASTBufferQueue acquisition
+  /// warnings and holds an otherwise-idle camera device open. Stopping here
+  /// is deliberate and safe: saved photographs and pending uploads are
+  /// unaffected, and [dispose] remains the final safety net — every step is
+  /// idempotent.
+  Future<void> _releaseCaptureResources() async {
+    _bannerTimer?.cancel();
+    unawaited(_rotationSubscription?.cancel());
+    unawaited(_motionSubscription?.cancel());
+    unawaited(_gyroSubscription?.cancel());
+    _rotationSubscription = null;
+    _motionSubscription = null;
+    _gyroSubscription = null;
+    await _rotation.stop();
+    // Release the exposure locks before closing, in the same order as
+    // [dispose]: the next session must not inherit this room's AE/AF.
+    unawaited(_camera.unlockCaptureSettings());
+    unawaited(_camera.close());
+  }
+
   /// Reports completion exactly once per session lifetime.
   ///
   /// The host decides what happens next (the backend handoff for plan-driven
@@ -1074,10 +1144,13 @@ class SphereCaptureController extends ChangeNotifier {
   }
 
   /// Re-arms the completion notification for a session that [restoreFromStore]
-  /// found already complete.
+  /// found already complete. Its camera was opened by auto-start only to
+  /// discover the finished tour, so the capture-only hardware is released
+  /// exactly as it is after a live final photograph.
   void notifyRestoredComplete() {
     if (_phase != SphereCapturePhase.complete) return;
     _notifyComplete();
+    unawaited(_releaseCaptureResources());
   }
 
   String _describe(Object error) {
@@ -1095,15 +1168,9 @@ class SphereCaptureController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _bannerTimer?.cancel();
-    unawaited(_rotationSubscription?.cancel());
-    unawaited(_motionSubscription?.cancel());
-    unawaited(_gyroSubscription?.cancel());
-    unawaited(_rotation.stop());
-    // Release the locks before closing: the next session must not inherit this
-    // room's exposure.
-    unawaited(_camera.unlockCaptureSettings());
-    unawaited(_camera.close());
+    // Same release path the completed tour already ran (idempotent); this
+    // remains the final safety net for a screen left mid-capture.
+    unawaited(_releaseCaptureResources());
     super.dispose();
   }
 }

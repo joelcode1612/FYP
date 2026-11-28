@@ -34,7 +34,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from sitewise.db.session import Session, engine
-from sitewise.panorama import plan_v11
+from sitewise.panorama import plan_compatibility
 from sitewise.panorama.alignment import (
     FrameAlignmentInput,
     align_session,
@@ -44,7 +44,8 @@ from sitewise.panorama.quality.registration_verification import RegistrationFram
 from sitewise.panorama.stitcher import StitchOutcome, stitch_equirectangular
 from sitewise.panorama.sphere_math import Quat, UNIT_X, UNIT_Y
 from sitewise.services import capture_session_service as svc
-from sitewise.services import capture_storage, panorama_quality_service
+from sitewise.services import capture_storage, frame_cloud_sync, frame_image_store
+from sitewise.services import panorama_quality_service
 
 logger = logging.getLogger("sitewise.panorama_worker")
 
@@ -67,7 +68,7 @@ def _percent_for_stage(message: str) -> int:
     generic "coverage" match, otherwise "Measuring spherical coverage" would
     jump the bar to 88% while matching had barely started.
     """
-    if "Downloading" in message:
+    if "Retrieving" in message or "Downloading" in message:
         return 10
     if "Matching" in message or "Checking image alignment" in message:
         return 30
@@ -112,25 +113,45 @@ def _report_progress(job_id: uuid.UUID, message: str) -> None:
 DOWNLOAD_CONCURRENCY = 4
 
 
-def _download_frames(job_id: uuid.UUID, frames, frame_dir: Path) -> bool | None:
-    """Fetches and verifies every confirmed frame, four at a time.
+def _retrieve_frames(job_id: uuid.UUID, frames, frame_dir: Path) -> dict | None:
+    """PostgreSQL-first verified retrieval of every confirmed frame.
 
-    Returns ``True`` when every file is on disk and verified, or ``None`` after
-    recording a job failure. The original serial loop was the single largest
-    contributor to a five-minute panorama: the stitching could not start until
-    the last of ~120 MB had arrived one request at a time.
+    Each frame's bytes come from ``fyp.capture_frame_images`` (verified by
+    recorded size and SHA-256) and only when that copy is missing or fails
+    verification from Supabase Storage — which also restores the local
+    BYTEA row so the next job finds a valid PostgreSQL copy. Supabase is
+    NEVER downloaded when a valid local copy exists. Files land in the
+    job's own scratch directory, which is deleted when the job ends: this
+    is temporary working state, not a persistent photograph cache.
+
+    Retrieval runs four at a time (``DOWNLOAD_CONCURRENCY``), each thread
+    with its own short database session — binary reads are bounded
+    primary-key reads and no transaction is held into the stitching stages.
+
+    Returns a metrics dict on success, or ``None`` after recording a job
+    failure. Metrics are measurements, never inputs: nothing is skipped or
+    shortened to hit a time target.
     """
     total = len(frames)
     completed = 0
     failure: dict[str, str] = {}
     lock = threading.Lock()
+    metrics = {
+        "sourcePostgres": 0,
+        "sourceSupabaseFallback": 0,
+        "reusedVerifiedScratch": 0,
+        "bytesFromPostgres": 0,
+        "bytesFromSupabase": 0,
+        "postgresRetrievalMs": 0.0,
+        "supabaseRetrievalMs": 0.0,
+    }
 
     def fetch(frame) -> None:
         nonlocal completed
         if failure:
             return
         target = frame_dir / f"frame_{frame.target_index:02d}.jpg"
-        # A retried job keeps its working directory. Re-downloading bytes that
+        # A retried job keeps its working directory. Re-retrieving bytes that
         # are already on disk and still match the manifest digest is pure
         # transfer time — and a resumed job is exactly when that matters.
         if target.exists():
@@ -140,18 +161,42 @@ def _download_frames(job_id: uuid.UUID, frames, frame_dir: Path) -> bool | None:
                 ):
                     with lock:
                         completed += 1
+                        metrics["reusedVerifiedScratch"] += 1
                     return
             except OSError:
                 pass
+        started = time.monotonic()
         try:
-            data = capture_storage.download(frame.storage_path)
-        except Exception as exc:  # noqa: BLE001 - reported as a job failure
+            with Session(engine) as db:
+                retrieved = frame_image_store.fetch_verified_frame_bytes(
+                    db, frame=frame, storage_path=frame.storage_path
+                )
+                if retrieved.restored_from_supabase:
+                    # Persist the on-demand restore so the next job — and
+                    # any cloud outage — finds a valid PostgreSQL copy.
+                    db.commit()
+        except frame_image_store.FrameBytesUnavailable as exc:
             logger.warning(
-                "Frame %s could not be downloaded: %s", frame.target_index, exc
+                "Frame %s could not be retrieved: %s", frame.target_index, exc
             )
             with lock:
-                failure.setdefault("message", "A photograph could not be downloaded.")
+                failure.setdefault(
+                    "message",
+                    "A photograph could not be retrieved from PostgreSQL or "
+                    "cloud storage; retry processing later.",
+                )
             return
+        except Exception as exc:  # noqa: BLE001 - reported as a job failure
+            logger.warning(
+                "Frame %s retrieval failed: %s", frame.target_index, exc
+            )
+            with lock:
+                failure.setdefault(
+                    "message", "A photograph could not be retrieved."
+                )
+            return
+        elapsed_ms = (time.monotonic() - started) * 1000.0
+        data = retrieved.data
         if not capture_storage.verify_checksum(data, frame.checksum_sha256):
             with lock:
                 failure.setdefault(
@@ -160,14 +205,32 @@ def _download_frames(job_id: uuid.UUID, frames, frame_dir: Path) -> bool | None:
                     "check; re-upload it before processing.",
                 )
             return
-        target.write_bytes(data)
+        try:
+            target.write_bytes(data)
+        except OSError as exc:
+            logger.warning(
+                "Frame %s could not be written to the job directory: %s",
+                frame.target_index,
+                exc,
+            )
+            with lock:
+                failure.setdefault(
+                    "message", "A photograph could not be staged for stitching."
+                )
+            return
         with lock:
+            if retrieved.source == "postgres":
+                metrics["sourcePostgres"] += 1
+                metrics["bytesFromPostgres"] += len(data)
+                metrics["postgresRetrievalMs"] += elapsed_ms
+            else:
+                metrics["sourceSupabaseFallback"] += 1
+                metrics["bytesFromSupabase"] += len(data)
+                metrics["supabaseRetrievalMs"] += elapsed_ms
             completed += 1
             done = completed
         if done % DOWNLOAD_CONCURRENCY == 0 or done == total:
-            _report_progress(
-                job_id, f"Downloading frames from storage: {done}/{total}…"
-            )
+            _report_progress(job_id, f"Retrieving photographs: {done}/{total}…")
 
     with ThreadPoolExecutor(max_workers=DOWNLOAD_CONCURRENCY) as pool:
         list(pool.map(fetch, frames))
@@ -175,70 +238,21 @@ def _download_frames(job_id: uuid.UUID, frames, frame_dir: Path) -> bool | None:
         _fail(job_id, message=failure["message"])
         return None
     if completed != total:
-        _fail(job_id, message="Not every photograph could be downloaded.")
+        _fail(job_id, message="Not every photograph could be retrieved.")
         return None
-    return True
+    metrics["postgresRetrievalMs"] = round(metrics["postgresRetrievalMs"], 1)
+    metrics["supabaseRetrievalMs"] = round(metrics["supabaseRetrievalMs"], 1)
+    return metrics
 
 
 def _plan_target(target_id: int, plan_version: str) -> tuple[float, float] | None:
-    """Return the documented yaw/pitch prior for a known capture plan.
+    """Read-only fallback direction for a historical manifest without geometry.
 
-    V4 uses its reference five-ring table only as a fallback: the generated
-    geometry is normally read from the session's persisted plan payload by
-    ``_build_records``. V11 keeps its canonical staggered table. V1–V3 retain
-    their existing fixed layouts.
+    Every fallback table lives in ``plan_compatibility``. A session with stored
+    geometry always uses that geometry first, so canonical plan 12 never has
+    its photographs reinterpreted from a count or a version label.
     """
-    version = str(plan_version or "1")
-    if version == "4":
-        # Reference adaptive layout: upper polar 1–4, upper 5–16, middle 17–28,
-        # lower 29–40, lower polar 41–44. A measured-lens plan overrides this
-        # through ``saved_targets`` in ``_build_records``.
-        if not 1 <= target_id <= 44:
-            return None
-        if target_id <= 4:
-            return float(((target_id - 1) * 90) % 360), 65.0
-        if target_id <= 16:
-            return float(((target_id - 5) * 30) % 360), 30.0
-        if target_id <= 28:
-            return float(((target_id - 17) * 30) % 360), 0.0
-        if target_id <= 40:
-            return float(((target_id - 29) * 30) % 360), -30.0
-        return float(((target_id - 41) * 90) % 360), -65.0
-    if version == plan_v11.PLAN_V11_VERSION:
-        # The enhanced adaptive 44-target layout. Its ids are the capture order,
-        # so a prior taken from the wrong table would rotate every frame of the
-        # session — the table is mirrored, not re-derived.
-        row = plan_v11.target_by_id(target_id)
-        return (row.yaw_deg, row.pitch_deg) if row is not None else None
-    if version == "3":
-        if not 1 <= target_id <= 56:
-            return None
-        middle = tuple(float(((i * 20 + 180) % 360) - 180) for i in range(18))
-        upper = tuple(float(((340 - i * 20 + 180) % 360) - 180) for i in range(18))
-        if target_id <= 18:
-            return middle[target_id - 1], 0.0
-        if target_id == 19:
-            return 0.0, 90.0
-        if target_id <= 37:
-            return upper[target_id - 20], 40.0
-        if target_id <= 55:
-            return middle[target_id - 38], -40.0
-        return 0.0, -90.0
-    if not 1 <= target_id <= 38 or version not in {"1", "2"}:
-        return None
-    middle = (0, 30, 60, 90, 120, 150, 180, -150, -120, -90, -60, -30)
-    upper = (-30, -60, -90, -120, -150, 180, 150, 120, 90, 60, 30, 0)
-    lower = middle
-    pitch = 35.0 if str(plan_version or "1") == "1" else 40.0
-    if target_id <= 12:
-        return float(middle[target_id - 1]), 0.0
-    if target_id == 13:
-        return 0.0, 90.0
-    if target_id <= 25:
-        return float(upper[target_id - 14]), pitch
-    if target_id <= 37:
-        return float(lower[target_id - 26]), -pitch
-    return 0.0, -90.0
+    return plan_compatibility.target_direction(target_id, plan_version)
 
 
 def _plan_orientation(yaw_deg: float, pitch_deg: float) -> Quat:
@@ -261,13 +275,12 @@ def _build_records(
     """
     records: list[dict] = []
     problems: list[str] = []
-    plan = str(getattr(session_row, "capture_plan_version", "1") or "1")
-    saved_geometry = getattr(session_row, "plan_geometry", None)
-    saved_targets = {
-        int(row.get("targetId")): (float(row.get("yawDeg")), float(row.get("pitchDeg")))
-        for row in (saved_geometry or [])
-        if isinstance(row, dict) and row.get("targetId") is not None
-    }
+    plan = plan_compatibility.normalize_version(
+        getattr(session_row, "capture_plan_version", None)
+    )
+    saved_targets = plan_compatibility.directions_from_geometry(
+        getattr(session_row, "plan_geometry", None)
+    )
     measured: dict[int, Quat] = {}
     for frame in frames:
         if frame.upload_status != "confirmed":
@@ -342,6 +355,9 @@ def _build_records(
                 "focalLengthYPx": metadata.get("focalLengthYPx"),
                 "principalPointXPx": metadata.get("principalPointXPx"),
                 "principalPointYPx": metadata.get("principalPointYPx"),
+                # The frame's SHA-256 — lets the alignment stage key its
+                # descriptor cache by content instead of the scratch path.
+                "checksumSha256": frame.checksum_sha256,
             }
         )
     return records, problems
@@ -382,6 +398,7 @@ def _alignment_inputs(records: list[dict]) -> list[FrameAlignmentInput]:
                 focal=focal,
                 cx=record.get("principalPointXPx"),
                 cy=record.get("principalPointYPx"),
+                content_sha256=record.get("checksumSha256"),
             )
         )
     return inputs
@@ -409,7 +426,7 @@ def _apply_global_alignment(
 
 
 def process_job(job_id: uuid.UUID, worker_id: str) -> None:
-    """Run one claimed job end to end: manifest → download → stitch → store."""
+    """Run one claimed job end to end: manifest → retrieve → stitch → store."""
     started = time.monotonic()
     # Measured wall-clock milliseconds per stage, recorded into the stored
     # report. The post-capture screen shows these numbers, so no progress
@@ -436,12 +453,17 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
             db.add(job)
             db.commit()
             return
-        session_plan = str(session_row.capture_plan_version or "")
-        if session_plan not in {"1", "2", "3", "4", "11"}:
+        session_plan = plan_compatibility.normalize_version(
+            session_row.capture_plan_version
+        )
+        if not plan_compatibility.can_process_version(session_plan):
             svc.fail_job(
                 db,
                 job_id=job_id,
-                message="This capture plan is no longer supported for processing.",
+                message=(
+                    f"Capture plan {session_plan or 'unknown'} is not supported "
+                    "for processing."
+                ),
             )
             return
         session_id = session_row.id
@@ -467,7 +489,18 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
     _report_progress(job_id, f"Loading capture manifest: {len(frames)} frames…")
 
     confirmed = [f for f in frames if f.upload_status == "confirmed"]
-    expected = list(range(1, session_row.expected_frames + 1))
+    # The session's stored geometry lists the target ids the manifest must
+    # carry — including any authorised supplementary ceiling/floor targets.
+    # The contiguous range is only a fallback for a session that somehow
+    # reached processing without a stored plan.
+    geometry_ids = plan_compatibility.directions_from_geometry(
+        session_row.plan_geometry or []
+    )
+    expected = (
+        sorted(geometry_ids)
+        if len(geometry_ids) == session_row.expected_frames
+        else list(range(1, session_row.expected_frames + 1))
+    )
     if sorted(frame.target_index for frame in confirmed) != expected:
         _fail(
             job_id,
@@ -485,20 +518,20 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
         frame_dir.mkdir(parents=True, exist_ok=True)
         out_dir.mkdir(parents=True, exist_ok=True)
 
-        download_started = time.monotonic()
-        # Downloads run concurrently: a sweep is 48 photographs of ~1.5 MB, and
-        # fetching them one at a time made the network — not the stitching —
-        # the dominant cost of the whole job. Four at a time matches the
-        # measured storage throughput without competing with the CPU-bound
-        # stages that follow. Checksums are still verified per file, and a
-        # failure fails the job rather than being skipped.
+        retrieval_started = time.monotonic()
+        # PostgreSQL-first retrieval, four frames at a time: bytes are read
+        # from ``fyp.capture_frame_images`` (verified by size and SHA-256)
+        # and only a missing or invalid local copy falls back to Supabase
+        # Storage — which then restores the local BYTEA row. Each frame is
+        # one bounded primary-key read in its own short session; no
+        # transaction is held into the stitching stages below.
         _report_progress(
-            job_id, f"Downloading frames from storage: 0/{len(confirmed)}…"
+            job_id, f"Retrieving photographs: 0/{len(confirmed)}…"
         )
-        downloaded = _download_frames(job_id, confirmed, frame_dir)
-        if downloaded is None:
+        retrieval_metrics = _retrieve_frames(job_id, confirmed, frame_dir)
+        if retrieval_metrics is None:
             return
-        mark("download", download_started)
+        mark("download", retrieval_started)
 
         records, problems = _build_records(session_row, confirmed, frame_dir)
         if problems or len(records) < session_row.expected_frames:
@@ -661,6 +694,10 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
         # a byte. A verifier failure keeps the plain stitcher report.
         stored_report = dict(outcome.report)
         stored_report["stitchingMethod"] = stored_attempt
+        # Where every photograph actually came from — honest retrieval
+        # evidence (PostgreSQL vs Supabase fallback, bytes, per-source
+        # wall-clock), never an input to any decision below.
+        stored_report["frameRetrieval"] = dict(retrieval_metrics)
         stored_report["poseSources"] = {
             "measured": sum(r["poseSource"] == "measured_camera_orientation" for r in records),
             "globalAlignment": sum(r["poseSource"] == "global_alignment" for r in records),
@@ -809,6 +846,19 @@ class PanoramaWorker:
     def _run(self) -> None:
         while True:
             try:
+                # Durable Supabase synchronization, decoupled from the
+                # upload request path: every tick drains a small bounded
+                # batch of confirmed frames whose cloud copy is pending or
+                # failed. State lives in ``capture_frames``, so a backend
+                # restart resumes the sweep with no queue of its own; the
+                # transfer is idempotent and checksum-verified (see
+                # frame_cloud_sync). During a stitch this sweep naturally
+                # yields — generation is never blocked by cloud I/O, and
+                # cloud I/O never monopolises the worker either.
+                frame_cloud_sync.drain_pending_cloud_sync()
+            except Exception:  # noqa: BLE001 - the loop outlives any error
+                logger.exception("Frame cloud-sync sweep failed")
+            try:
                 ran = run_once()
             except Exception:  # noqa: BLE001 - the loop outlives any error
                 logger.exception("Panorama worker tick failed")
@@ -826,4 +876,7 @@ def is_running() -> bool:
 
 def startup() -> str:
     _worker.start()
-    return "durable stitching worker polling every %.0fs" % POLL_SECONDS
+    return (
+        "durable stitching worker polling every %.0fs "
+        "(frame cloud-sync sweep runs each tick)" % POLL_SECONDS
+    )

@@ -3,7 +3,6 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 
-import 'package:sitewise_jaspr_web/features/property_management/data/agent_records.dart';
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
 import 'package:sitewise_jaspr_web/features/authentication/application/workspaces.dart';
@@ -269,37 +268,28 @@ class NotificationControlState extends State<NotificationControl> {
   bool _open = false;
 
   String get _panelTitle => switch (component.role) {
-    AppRole.admin => 'Verification queue',
-    AppRole.owner => 'Your listings',
+    AppRole.admin || AppRole.owner || AppRole.agent => 'Notifications',
     AppRole.entrepreneur => 'Top picks for you',
-    AppRole.agent => 'Assigned listings',
   };
 
-  Future<List<({String title, String subtitle, String id, String route})>>
-  _items() async {
+  Future<List<({String title, String subtitle, String id, String route, String timestamp, bool isRead, String? notificationId})>> _items() async {
     switch (component.role) {
-      case AppRole.admin:
-        final queue = await AppLocator.verification.queue();
+      case AppRole.admin || AppRole.owner || AppRole.agent:
+        final items = await AppLocator.notifications.notifications(limit: 50);
         return [
-          for (final p in queue.take(5))
+          for (final item in items)
             (
-              title: p.title,
-              subtitle: '${p.city} · ${p.rentalDisplay}',
-              id: p.id,
-              route: '/admin/listing-detail',
-            ),
-        ];
-      case AppRole.owner:
-        final items = await AppLocator.properties.ownerListings(
-          DemoData.demoOwnerId,
-        );
-        return [
-          for (final p in items.take(5))
-            (
-              title: p.title,
-              subtitle: p.verification.label,
-              id: p.id,
-              route: '/owner/property-detail',
+              title: item.title,
+              subtitle: '${item.message}${item.propertyName == null ? '' : ' · ${item.propertyName}'}',
+              id: '${item.propertyId ?? ''}',
+              route: component.role == AppRole.admin
+                  ? '/admin/listing-detail'
+                  : component.role == AppRole.agent
+                      ? '/agent/property-detail'
+                      : '/owner/property-detail',
+              timestamp: item.createdAt.toLocal().toString(),
+              isRead: item.isRead,
+              notificationId: item.id,
             ),
         ];
       case AppRole.entrepreneur:
@@ -313,42 +303,41 @@ class NotificationControlState extends State<NotificationControl> {
               subtitle: r.reason,
               id: r.property.id,
               route: '/entrepreneur/property-detail',
+              timestamp: '',
+              isRead: true,
+              notificationId: null,
             ),
         ];
-      case AppRole.agent:
-        // The SAME authorized source as the dashboard and the listings page
-        // (`/api/v1/staff/me/listings`), so the bell and the pages can never
-        // disagree about what this agent is holding.
-        final assigned = await AgentRecords.assignedListings();
-        return [
-          for (final assignment in assigned.take(5))
-            (
-              title: assignment.displayTitle.isEmpty
-                  ? assignment.displayId
-                  : assignment.displayTitle,
-              subtitle: AgentRecords.wireStatusLabel(
-                AgentRecords.wireStatus(assignment),
-              ),
-              id: '${assignment.listingId}',
-              route: '/agent/property-detail',
-            ),
-        ];
+    }
+  }
+
+  Future<int> _unreadCount() => component.role == AppRole.entrepreneur
+      ? Future.value(0)
+      : AppLocator.notifications.unreadCount();
+
+  void _markRead(String id) async {
+    try {
+      await AppLocator.notifications.markRead(id);
+    } catch (_) {
+      // Navigation still works if the acknowledgement is temporarily offline.
     }
   }
 
   @override
   Component build(BuildContext context) {
     return div([
-      button(
+      FutureBuilder<int>(future: _unreadCount(), builder: (context, snapshot) => button(
         classes: 'icon-btn',
         attributes: {
           'type': 'button',
-          'aria-label': _panelTitle,
+          'aria-label': snapshot.hasData && snapshot.data! > 0
+              ? '$_panelTitle · ${snapshot.data} unread'
+              : _panelTitle,
           'aria-haspopup': 'dialog',
         },
         events: events(onClick: () => setState(() => _open = true)),
-        [Icon('notifications')],
-      ),
+        [Icon('notifications'), if ((snapshot.data ?? 0) > 0) span(classes: 'badge', [Component.text('${snapshot.data}')])],
+      )),
       if (_open)
         div(
           classes: 'overlay',
@@ -372,7 +361,7 @@ class NotificationControlState extends State<NotificationControl> {
               },
               [
                 div(classes: 'dialog__title', [Component.text(_panelTitle)]),
-                _NotificationList(future: _items(), role: component.role),
+                _NotificationList(future: _items(), role: component.role, onNotificationTap: _markRead),
               ],
             ),
           ],
@@ -382,19 +371,24 @@ class NotificationControlState extends State<NotificationControl> {
 }
 
 class _NotificationList extends StatelessComponent {
-  final Future<List<({String title, String subtitle, String id, String route})>>
-  future;
+  final Future<List<({String title, String subtitle, String id, String route, String timestamp, bool isRead, String? notificationId})>> future;
   final AppRole role;
-  const _NotificationList({required this.future, required this.role});
+  final void Function(String)? onNotificationTap;
+  const _NotificationList({required this.future, required this.role, this.onNotificationTap});
 
   @override
   Component build(BuildContext context) {
     return FutureBuilder<
-      List<({String title, String subtitle, String id, String route})>
+      List<({String title, String subtitle, String id, String route, String timestamp, bool isRead, String? notificationId})>
     >(
       future: future,
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
+          if (snapshot.hasError) {
+            return div(classes: 'dialog__empty', [
+              Component.text('Notifications are temporarily unavailable.'),
+            ]);
+          }
           return div(classes: 'dialog__loading', [Component.text('Loading…')]);
         }
         if (snapshot.data!.isEmpty) {
@@ -405,7 +399,11 @@ class _NotificationList extends StatelessComponent {
         return ul(classes: 'result-list', [
           for (final item in snapshot.data!)
             li([
-              AppLink(
+              div(
+                events: item.notificationId == null
+                    ? null
+                    : events(onClick: () => onNotificationTap?.call(item.notificationId!)),
+                [AppLink(
                 to: '${item.route}?id=${item.id}',
                 classes: 'result-list__item',
                 children: [
@@ -414,11 +412,12 @@ class _NotificationList extends StatelessComponent {
                       Component.text(item.title),
                     ]),
                     div(classes: 'small muted', [
-                      Component.text(item.subtitle),
+                      Component.text(item.timestamp.isEmpty ? item.subtitle : '${item.isRead ? '' : 'Unread · '}${item.subtitle} · ${item.timestamp}'),
                     ]),
                   ]),
                   span(classes: 'ms', [Component.text('chevron_right')]),
                 ],
+              )],
               ),
             ]),
         ]);

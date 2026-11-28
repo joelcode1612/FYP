@@ -19,8 +19,8 @@ import 'package:fyp/features/capture_360/domain/sphere/sphere_capture_session.da
 import 'package:fyp/features/capture_360/domain/sphere/sphere_target.dart'
     show
         kSphereEnhancedPlanVersion,
-        kSpherePlanV11TargetCount,
-        planForVersion,
+        kCanonicalCapturePlanTargetCount,
+        planForSessionTargets,
         planIsBackendStitched,
         sitewisePlanVersionForCount;
 
@@ -279,11 +279,10 @@ class FrameUploadQueue {
 
   /// Whether the backend worker produces this session's panorama.
   ///
-  /// True for the 56-target enhanced plan and for the adaptive five-ring plan
-  /// — both upload originals and wait on the worker, and neither may upload a
-  /// device panorama, which the panorama endpoint refuses. The check is by
-  /// plan version rather than by count because the adaptive count is derived
-  /// from the camera, not fixed.
+  /// True for the canonical adaptive plan and for the historical backend-
+  /// stitched plans: they upload originals and wait on the worker, and must
+  /// never upload a device panorama. The stored plan version is authoritative;
+  /// count alone is not safe when historical plans share a target count.
   static bool _backendStitched(int? requiredTargetCount, {int? planVersion}) {
     if (requiredTargetCount == null) return false;
     if (planVersion != null) {
@@ -291,9 +290,9 @@ class FrameUploadQueue {
               requiredTargetCount == 56 ||
           planIsBackendStitched(planVersion);
     }
-    // V4 and V11 both contain 44 targets. An absent version must never pick
-    // either geometry based on count alone.
-    if (requiredTargetCount == kSpherePlanV11TargetCount) return false;
+    // Canonical and historical plans can share 44 targets. An absent version
+    // must never pick geometry from count alone.
+    if (requiredTargetCount == kCanonicalCapturePlanTargetCount) return false;
     if (requiredTargetCount == 56) return true;
     return planIsBackendStitched(
       sitewisePlanVersionForCount(requiredTargetCount),
@@ -784,20 +783,37 @@ class FrameUploadQueue {
         attemptKey: doc.attemptKey,
         // The plan decides how many photographs the session expects and which
         // directions they were taken at, so the exact geometry must reach the
-        // server before the session exists. `planForVersion` selects the same
-        // plan the capture screen guided: the adaptive five-ring plan for new
-        // sessions or the explicit saved geometry when resuming a backup.
+        // server before the session exists. `planForSessionTargets` selects
+        // the same plan the capture screen guided — including a canonical
+        // session's authorised 45/46-target extension, whose target count the
+        // backend checks the replay against.
         plan:
             _backendStitched(
               plan.requiredTargetCount,
               planVersion: plan.capturePlanVersion,
             )
-            ? planForVersion(plan.capturePlanVersion)
+            ? planForSessionTargets(
+                plan.requiredTargetCount,
+                plan.capturePlanVersion,
+              )
             : null,
       );
     } on Object catch (error) {
       CaptureLog.log('Upload queue could not open a session: $error');
-      // Offline or unauthorized: everything stays pending for the next wake.
+      // Record WHY, so the handoff screen reports the real cause (rejected
+      // plan, expired sign-in, unreachable service) instead of leaving every
+      // photograph pending with no error at all. Everything stays pending for
+      // the next wake.
+      final reason = readableFailure(error, fallback: 'service error');
+      try {
+        await _sessions.saveBackendHandoff(
+          sessionId: _stationId,
+          syncStatus: FrameSyncStatus.uploading,
+          error: 'The capture session could not be opened: $reason',
+        );
+      } on Object catch (recordError) {
+        CaptureLog.log('Session failure could not be recorded: $recordError');
+      }
       return;
     }
 
@@ -908,7 +924,7 @@ class FrameUploadQueue {
 
     // 1. Uploads. `resume()` returns once every photograph is confirmed (or a
     //    real upload failure parked it), never while the stitch runs.
-    onStage?.call(PanoramaJobStage.processing, 'Finishing photo uploads…');
+    onStage?.call(PanoramaJobStage.processing, 'Saving photographs…');
     final uploadsStarted = DateTime.now();
     try {
       await resume();
@@ -924,15 +940,29 @@ class FrameUploadQueue {
     final confirmed = frames
         .where((record) => record.status == FrameUploadState.confirmed)
         .length;
+    // A frame missing on the device needs the agent to capture that area;
+    // a saved frame that has not reached Sitewise only needs an upload
+    // retry — the recovery actions must differ.
+    final missingOnDevice = frames.length < plan.requiredTargetCount;
     if (frames.length < plan.requiredTargetCount ||
         confirmed < plan.requiredTargetCount) {
       final missing = frames.length < plan.requiredTargetCount
           ? plan.requiredTargetCount - frames.length
           : plan.requiredTargetCount - confirmed;
+      // The persisted failure reason — written by the drain when the session
+      // could not be opened, or by the last failed frame — is the honest
+      // cause. A fixed "connection" sentence misreported rejected plans and
+      // expired sign-ins as network problems.
+      final cause =
+          (await _sessions.getSession(_stationId))?.lastError ??
+          frames
+              .map((record) => record.lastError)
+              .firstWhere((e) => e != null && e.isNotEmpty, orElse: () => null);
       return PanoramaHandoffOutcome.failed(
         '$confirmed of ${plan.requiredTargetCount} photographs are on '
-        'Sitewise. $missing still need to upload — your photos are kept, '
-        'retry when the connection is back.',
+        'Sitewise. $missing still need to upload — your photos are kept. '
+        '${cause == null || cause.isEmpty ? '' : 'Reason: $cause'}',
+        failureKind: missingOnDevice ? 'coverage' : 'upload',
       );
     }
 
@@ -943,14 +973,21 @@ class FrameUploadQueue {
         stationId: _stationId,
         propertyId: propertyId,
         attemptKey: doc.attemptKey,
-        // The session's own saved version, never just its target count.
-        plan: planForVersion(plan.capturePlanVersion),
+        // The session's OWN manifest: an extended 45/46-target session must
+        // replay its supplementary ceiling/floor targets too, never the bare
+        // 44-target plan (which the server would reject as a plan change).
+        plan: planForSessionTargets(
+          plan.requiredTargetCount,
+          plan.capturePlanVersion,
+        ),
       );
     } on Object catch (error) {
       CaptureLog.log('Handoff could not open the session: $error');
       return PanoramaHandoffOutcome.failed(
-        'Sitewise could not be reached. Your photos are saved — retry the '
-        'panorama when the connection is back.',
+        'The capture session could not be opened: '
+        '${readableFailure(error, fallback: 'service error')}. '
+        'Your photos are saved — retry to continue.',
+        failureKind: 'connection',
       );
     }
     String? jobId;
@@ -966,11 +1003,13 @@ class FrameUploadQueue {
         'The panorama could not be queued: '
         '${readableFailure(error, fallback: 'service error')} '
         'Your photographs are saved — retry to continue.',
+        failureKind: 'generation',
       );
     }
     if (jobId == null) {
       return const PanoramaHandoffOutcome.failed(
         'The capture is not complete yet. Your photographs are saved.',
+        failureKind: 'coverage',
       );
     }
 
@@ -979,12 +1018,17 @@ class FrameUploadQueue {
       sessionId: sessionId,
       jobId: jobId,
       directory: await frameStore.tourRoot(tourId),
-      onStage: (stage, job) => onStage?.call(
-        stage,
-        stage == PanoramaJobStage.queued
-            ? 'Your photos are saved. Panorama processing will begin shortly.'
-            : 'Creating your 360° panorama…',
-      ),
+      onStage: (stage, job) {
+        // The backend's own safe stage label, not a guessed percentage.
+        final backendStage = job['processingStage'] as String?;
+        onStage?.call(
+          stage,
+          backendStage ??
+              (stage == PanoramaJobStage.queued
+                  ? 'Your photos are saved. Panorama processing will begin shortly.'
+                  : 'Creating your 360° panorama…'),
+        );
+      },
     );
     if (result.ready) {
       final saved = await _persistPanorama(
@@ -1000,6 +1044,7 @@ class FrameUploadQueue {
           'property. Retry to finish saving it — it does not need to be '
           'generated again.',
           panoramaId: result.panoramaId,
+          failureKind: 'generation',
         );
       }
       CaptureLog.log(
@@ -1020,9 +1065,13 @@ class FrameUploadQueue {
         result.failureMessage ?? 'Your panorama is still being created.',
       );
     }
+    // A completed job with a panorama id only needs a fresh download;
+    // a job that failed before that id needs generation retried.
+    final failedKind = result.panoramaId != null ? 'download' : 'generation';
     return PanoramaHandoffOutcome.failed(
       result.failureMessage ?? 'The panorama could not be created.',
       panoramaId: result.panoramaId,
+      failureKind: failedKind,
     );
   }
 
@@ -1411,6 +1460,78 @@ class FrameUploadQueue {
   // Recovery.
   // ------------------------------------------------------------------
 
+  /// Honest counts for the processing screen: photographs on the device,
+  /// photographs confirmed by FastAPI (metadata + BYTEA in PostgreSQL), and
+  /// the session's required target count including any supplements.
+  Future<({int captured, int persisted, int total})> captureCounts() async {
+    final doc = await _loadOrCreate();
+    final plan = await _sessions.getSession(_stationId);
+    final frames = await _safeLoadFrames();
+    return (
+      captured: frames.length,
+      persisted: doc.frames.values
+          .where((record) => record.status == FrameUploadState.confirmed)
+          .length,
+      total: plan?.requiredTargetCount ?? frames.length,
+    );
+  }
+
+  /// Re-triggers Supabase sync for photographs already confirmed locally.
+  ///
+  /// The upload endpoint's idempotent retry path sees a valid PostgreSQL
+  /// copy, skips re-uploading the original bytes and retries only the cloud
+  /// object — no duplicate frame rows, sessions or storage objects.
+  Future<int> retryCloudSync() async {
+    final plan = await _sessions.getSession(_stationId);
+    if (plan == null) return 0;
+    final doc = await _loadOrCreate();
+    var sessionId = plan.backendSessionId;
+    if (sessionId == null) {
+      final propertyId =
+          doc.propertyId ?? plan.propertyId ?? await _resolvePropertyId();
+      if (propertyId == null) return 0;
+      try {
+        sessionId = await _coordinator.ensureSession(
+          stationId: _stationId,
+          propertyId: propertyId,
+          attemptKey: doc.attemptKey,
+          plan: planForSessionTargets(
+            plan.requiredTargetCount,
+            plan.capturePlanVersion,
+          ),
+        );
+      } on Object catch (error) {
+        CaptureLog.log('Cloud sync retry could not open the session: $error');
+        return 0;
+      }
+    }
+    final byTarget = <int, CapturedFrame>{
+      for (final frame in await _safeLoadFrames()) frame.targetId: frame,
+    };
+    var retried = 0;
+    for (final record in doc.frames.values) {
+      if (record.status != FrameUploadState.confirmed) continue;
+      final frame = byTarget[record.targetId];
+      if (frame == null || !await File(frame.imagePath).exists()) continue;
+      try {
+        final result = await _coordinator.sendFrameToBackend(
+          sessionId: sessionId,
+          frame: frame,
+          checksum: record.checksumSha256,
+          qualityReport: FrameQualityReport.tryDecode(
+            frame.qualityJson,
+          )?.toJson(),
+        );
+        if (result['cloudSyncStatus'] == 'synced') retried++;
+      } on Object catch (error) {
+        CaptureLog.log(
+          'Cloud sync retry for target ${record.targetId} failed: $error',
+        );
+      }
+    }
+    return retried;
+  }
+
   /// Adds every saved photograph the queue document does not know about —
   /// frames captured before the queue existed, or a frame whose record was
   /// lost with a corrupt document. Already-confirmed targets are untouched,
@@ -1604,6 +1725,7 @@ class PanoramaHandoffOutcome {
     this.sessionId,
     this.verificationStatus,
     this.message,
+    this.failureKind,
   });
 
   const PanoramaHandoffOutcome.ready({
@@ -1624,13 +1746,20 @@ class PanoramaHandoffOutcome {
   const PanoramaHandoffOutcome.pending(String message)
     : this._(ready: false, pending: true, supported: true, message: message);
 
-  const PanoramaHandoffOutcome.failed(String message, {String? panoramaId})
-    : this._(
+  /// [failureKind] is the recovery action the UI may offer: `connection`,
+  /// `upload`, `generation`, `cloud`, `download` or `coverage`. It is set
+  /// where the failure is detected, never guessed from a displayed message.
+  const PanoramaHandoffOutcome.failed(
+    String message, {
+    String? panoramaId,
+    String? failureKind,
+  }) : this._(
         ready: false,
         pending: false,
         supported: true,
         message: message,
         panoramaId: panoramaId,
+        failureKind: failureKind,
       );
 
   /// This plan's panorama is produced on the device, not by the worker.
@@ -1645,6 +1774,7 @@ class PanoramaHandoffOutcome {
   final String? sessionId;
   final String? verificationStatus;
   final String? message;
+  final String? failureKind;
 
   bool get failed => !ready && !pending && supported;
 }

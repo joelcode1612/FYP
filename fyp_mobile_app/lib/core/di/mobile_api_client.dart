@@ -106,8 +106,7 @@ class MobileApiClient implements ApiClient {
         outcomeUnknown: method != 'GET',
       );
     } on TimeoutException {
-      throw NetworkFailure.transport(
-        'The Sitewise service took too long to respond.',
+      throw RequestTimeoutFailure(
         outcomeUnknown: method != 'GET',
       );
     }

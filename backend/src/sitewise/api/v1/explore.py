@@ -225,6 +225,7 @@ def explore_research_evidence(
 def explore_analysis(
     _user: CurrentUser,
     service: ExploreServiceImpl,
+    session: Annotated[Session, Depends(get_db)],
     analytics: Annotated[Session, Depends(get_analytics_db)],
     ref: str = Query(max_length=120),
 ) -> dict:

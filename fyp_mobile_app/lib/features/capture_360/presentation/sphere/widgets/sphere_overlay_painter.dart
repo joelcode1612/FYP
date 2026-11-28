@@ -7,7 +7,7 @@ import 'package:fyp/features/capture_360/domain/sphere/sphere_projection.dart';
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/quaternions.dart';
 import 'package:fyp/features/capture_360/presentation/widgets/capture_theme.dart';
 
-/// Paints the 38 projected targets, the aiming ring and the hold arc.
+/// Paints the canonical projected targets, the aiming ring and the hold arc.
 ///
 /// Repaints directly from the controller ([CustomPainter.repaint]) so a 50 Hz
 /// sensor stream does not rebuild any widget: only this canvas is repainted.

@@ -48,6 +48,8 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   List<String> missingPropertyDetails = const [];
   List<Map<String, dynamic>> ownershipDocuments = const [];
   bool ownershipDocumentsLoaded = false;
+  Map<String, dynamic>? ownershipEvidence;
+  String? ownershipCorrectionReason;
   final Set<String> openingOwnershipDocuments = <String>{};
   // SITEWISE_READINESS_V1: authoritative prerequisites from FastAPI.
   bool serverReadinessKnown = false;
@@ -157,6 +159,14 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             .map((document) => Map<String, dynamic>.from(document))
             .toList(growable: false);
         ownershipDocumentsLoaded = true;
+        final evidence = data['ownership_evidence'];
+        ownershipEvidence = evidence is Map
+            ? Map<String, dynamic>.from(evidence)
+            : null;
+        final correction = ownershipEvidence?['correction_requested'];
+        ownershipCorrectionReason = correction is String && correction.isNotEmpty
+            ? correction
+            : null;
         updateTourEligibility(data);
         updateSubmissionReadiness(data);
         if (!loadChecklist) return;
@@ -184,6 +194,88 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       if (mounted && revision == _refreshRevision) {
         setState(() => loading = false);
       }
+    }
+  }
+
+  /// Preliminary verification only. The confirmation is bound to the exact
+  /// document id by the backend; a replacement requires a fresh review.
+  Future<void> confirmOwnershipEvidence() async {
+    final documentId = ownershipEvidence?['current_document_id']?.toString();
+    if (documentId == null || documentId.isEmpty || busy) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await ServiceLocator.apiClient.post(
+        '/api/v1/provider-flow/properties/${widget.propertyId}/ownership/confirm',
+        {'document_id': documentId},
+      );
+      await refresh();
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = readableFailure(
+          e,
+          fallback: 'The ownership evidence could not be confirmed.',
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> requestOwnershipCorrection() async {
+    if (busy) return;
+    final controller = TextEditingController();
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Request ownership correction'),
+        content: TextField(
+          controller: controller,
+          maxLines: 4,
+          maxLength: 2000,
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            hintText: 'Explain what must be corrected and why.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = controller.text.trim();
+              if (value.length >= 5) Navigator.of(dialogContext).pop(value);
+            },
+            child: const Text('Request correction'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (reason == null) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await ServiceLocator.apiClient.post(
+        '/api/v1/provider-flow/properties/${widget.propertyId}/ownership/request-correction',
+        {'reason': reason},
+      );
+      await refresh();
+    } catch (e) {
+      if (mounted) {
+        setState(() => error = readableFailure(
+          e,
+          fallback: 'The correction request could not be sent.',
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -416,17 +508,20 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     await save();
   }
 
-  Future<void> openCapture() async {
+  Future<void> openCapture(CaptureIntent intent) async {
     if (!canUseCapture) return;
     setState(() => _captureOpen = true);
     try {
-      // The property capture route resumes an unfinished attempt or creates a
-      // separate draft. A completed tour stays available during replacement.
+      // The operation is explicit: Recapture 360° Tour archives the previous
+      // attempt and starts fresh, Resume continues an unfinished attempt, and
+      // Review reopens a pending candidate — the capture screen never guesses
+      // between them. A completed tour stays available during replacement.
       await Navigator.of(context).pushNamed(
         '/owner/capture',
         arguments: ArCaptureRequest(
           propertyId: '${widget.propertyId}',
           title: widget.listing?.displayTitle,
+          intent: intent,
         ),
       );
     } finally {
@@ -668,7 +763,9 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             ready: serverReadinessKnown && submissionBlockers.isEmpty,
             blockers: submissionBlockers,
             panoramaId: panoramaId,
+            awaitingOwner: ownershipCorrectionReason != null,
           ),
+          _completionChecklist(),
           ownershipEvidenceCard(),
           if (editable) ...[const SizedBox(height: 12), propertyDetailsCard()],
           const SizedBox(height: 16),
@@ -741,7 +838,13 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                             ? null
                             : submitInspection,
                         icon: const Icon(Icons.send_outlined, size: 18),
-                        label: const Text('Submit inspection to Admin'),
+                        label: Text(
+                          ownershipCorrectionReason != null
+                              ? 'Awaiting Owner Correction'
+                              : status == 'needs_correction'
+                              ? 'Resubmit to Admin'
+                              : 'Submit to Admin',
+                        ),
                       ),
                     ),
                   ],
@@ -785,6 +888,43 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         ? const Text('No ownership document is available for this request.')
         : Column(
             children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  ownershipCorrectionReason != null
+                      ? 'Awaiting Owner Correction: $ownershipCorrectionReason'
+                      : ownershipEvidence?['confirmed'] == true
+                      ? 'Reviewed and confirmed by you. Confirmation is tied to this exact document.'
+                      : 'Not yet reviewed — confirm the current document before submitting.',
+                  style: TextStyle(
+                    color: ownershipCorrectionReason != null
+                        ? SitewiseColors.danger
+                        : SitewiseM3.muted,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (editable &&
+                  ownershipDocuments.isNotEmpty &&
+                  ownershipCorrectionReason == null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.tonal(
+                        onPressed: busy ? null : confirmOwnershipEvidence,
+                        child: const Text('Confirm Ownership Evidence'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: busy ? null : requestOwnershipCorrection,
+                        child: const Text('Request Ownership Correction'),
+                      ),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 8),
               for (final document in ownershipDocuments)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -820,6 +960,49 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             ],
           ),
   );
+
+  Widget _completionChecklist() {
+    final addressReady = !serverReadinessKnown ||
+        !submissionBlockers.any(
+          (blocker) => blocker.toLowerCase().contains('address') ||
+              blocker.toLowerCase().contains('geospatial'),
+        );
+    final photoCount = widget.listing?.photoCount ??
+        (widget.listing?.imageUrl != null ? 1 : 0);
+    final items = <(String, bool)>[
+      ('Ownership evidence', ownershipEvidence?['confirmed'] == true &&
+          ownershipCorrectionReason == null),
+      ('Property information', missingPropertyDetails.isEmpty),
+      ('Address and location', addressReady),
+      ('Physical property inspection', allConfirmed),
+      ('Property photographs', photoCount > 0),
+      ('360° panorama', panoramaId != null),
+    ];
+    final done = items.where((item) => item.$2).length;
+    return ProviderCard(
+      title: 'Inspection progress',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('$done of ${items.length} requirements complete'),
+          const SizedBox(height: 6),
+          LinearProgressIndicator(value: done / items.length),
+          const SizedBox(height: 8),
+          for (final item in items)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                item.$2 ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: item.$2 ? SitewiseColors.success : SitewiseM3.muted,
+                size: 18,
+              ),
+              title: Text(item.$1),
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget checklist(BuildContext context) => ProviderCard(
     title: standalone ? 'Inspection checklist' : 'Property verification',
@@ -1052,8 +1235,9 @@ class _InspectionWorkflow extends StatelessWidget {
 }
 
 class _InspectionStatusCard extends StatelessWidget {
-  const _InspectionStatusCard({required this.status, required this.completed, required this.total, required this.ready, required this.blockers, required this.panoramaId});
+  const _InspectionStatusCard({required this.status, required this.completed, required this.total, required this.ready, required this.blockers, required this.panoramaId, this.awaitingOwner = false});
   final String status;
+  final bool awaitingOwner;
   final int completed;
   final int total;
   final bool ready;
@@ -1062,7 +1246,9 @@ class _InspectionStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = switch (status) {
+    final label = awaitingOwner
+        ? 'Awaiting Owner Correction'
+        : switch (status) {
       'requested' => 'Awaiting Inspection',
       'submitted' => 'Awaiting Administrator Review',
       'needs_correction' => 'Corrections Required',

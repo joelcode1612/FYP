@@ -1,6 +1,6 @@
 """Canonical 360° capture metadata models (``fyp`` schema).
 
-The backend is the authoritative panorama processor; these four tables are
+The backend is the authoritative panorama processor; these tables are
 its only canonical records. ``fyp.capture_sessions``/``capture_frames``/
 ``panorama_jobs`` predate this module (created out-of-band, empty until the
 capture API went live) — the models document the EXTENDED shape after
@@ -20,6 +20,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy import LargeBinary
 from sqlmodel import JSON, Column, Field, SQLModel
 
 _FYP_SCHEMA = {"schema": "fyp", "info": {"externally_managed": True}}
@@ -79,6 +80,39 @@ class CaptureFrame(SQLModel, table=True):
     matching_status: str | None = Field(default=None)
     matching_confidence: float | None = Field(default=None)
     coverage_contribution: float | None = Field(default=None)
+    # Cloud-sync truth, kept separate from local persistence: ``upload_status``
+    # records that the original is PERSISTED (since the PostgreSQL-first
+    # change, in ``capture_frame_images``), while ``cloud_sync_status`` tracks
+    # the exact-bytes copy in Supabase Storage — 'pending' | 'synced' |
+    # 'failed'. NULL on rows written before this column existed; NULL is read
+    # as 'unknown' and resolved on demand (revision 0021_capture_frame_images).
+    cloud_sync_status: str | None = Field(default=None)
+    cloud_synced_at: datetime | None = Field(default=None)
+    cloud_sync_error: str | None = Field(default=None)
+
+
+class CaptureFrameImage(SQLModel, table=True):
+    """The original photograph bytes, persisted in PostgreSQL (BYTEA).
+
+    Exactly one row per confirmed frame, keyed 1:1 by ``capture_frames.id``.
+    This table is the PRIMARY retrieval source for panorama processing;
+    Supabase Storage remains the secondary exact-bytes copy and the recovery
+    mechanism. Metadata queries never join this table — binary retrieval is
+    a separate bounded path, and the binary column carries no index.
+    """
+
+    __tablename__ = "capture_frame_images"
+    __table_args__ = _FYP_SCHEMA
+
+    frame_id: uuid.UUID = Field(
+        foreign_key="fyp.capture_frames.id", primary_key=True
+    )
+    image_data: bytes = Field(sa_column=Column(LargeBinary))
+    checksum_sha256: str = Field()
+    content_type: str = Field(default="image/jpeg")
+    size_bytes: int = Field()
+    created_at: datetime = Field(default_factory=_utcnow)
+    updated_at: datetime = Field(default_factory=_utcnow)
 
 
 class CaptureFrameMatch(SQLModel, table=True):

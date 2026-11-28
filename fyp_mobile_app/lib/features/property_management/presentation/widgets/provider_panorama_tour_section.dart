@@ -13,6 +13,8 @@ import 'package:fyp/core/utils/capture_log.dart';
 import 'package:fyp/features/capture_360/application/frame_upload_queue.dart';
 import 'package:fyp/features/capture_360/data/api_panorama_viewer_repository.dart';
 import 'package:fyp/features/capture_360/data/sphere/sitewise_sphere_session_store.dart';
+import 'package:fyp/features/capture_360/presentation/pages/ar_capture_mobile_page.dart'
+    show CaptureIntent;
 import 'package:fyp/features/panorama_viewer/presentation/pages/panorama_fullscreen_page.dart';
 import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 
@@ -48,9 +50,12 @@ class ProviderPanoramaTourSection extends StatefulWidget {
   final int propertyId;
   final bool readOnly;
 
-  /// Opens the capture flow, which resumes an unfinished attempt or starts
-  /// a separate draft for a first capture or a replacement.
-  final VoidCallback? onStartCapture;
+  /// Opens the capture flow with an explicit operation. The section derives
+  /// the intent from its own verified state so the operations are never
+  /// confused: a pending candidate opens its review, an unfinished attempt
+  /// resumes, a completed tour is recaptured as a fresh attempt, and a
+  /// property without a tour starts its first capture.
+  final ValueChanged<CaptureIntent>? onStartCapture;
   final Future<bool> Function()? beforeSync;
   final Future<void> Function()? onSynced;
   final String? captureHint;
@@ -262,6 +267,15 @@ class _ProviderPanoramaTourSectionState
 
   bool get _hasPanorama => _canonical != null || _viewableLocalPath != null;
 
+  /// The operation the section's state actually calls for. The label next to
+  /// each action always matches this intent, so "Recapture 360° tour" can
+  /// never silently resume a completed attempt.
+  CaptureIntent get _captureIntent {
+    if (_candidateAwaitingConfirmation) return CaptureIntent.reviewPending;
+    if (_unfinishedCapture) return CaptureIntent.resume;
+    return _hasPanorama ? CaptureIntent.recapture : CaptureIntent.start;
+  }
+
   bool get _canOpenCapture =>
       !widget.readOnly && !_syncing && widget.onStartCapture != null;
 
@@ -430,7 +444,8 @@ class _ProviderPanoramaTourSectionState
                         ? 'Open 360° capture'
                         : 'Recapture 360° tour',
                     icon: Icons.replay_outlined,
-                    onPressed: widget.onStartCapture,
+                    onPressed: () =>
+                        widget.onStartCapture?.call(_captureIntent),
                   ),
               ],
             ),
@@ -479,7 +494,8 @@ class _ProviderPanoramaTourSectionState
                         ? 'Open 360° capture'
                         : 'Start 360° capture',
                     icon: Icons.camera_alt_outlined,
-                    onPressed: widget.onStartCapture,
+                    onPressed: () =>
+                        widget.onStartCapture?.call(_captureIntent),
                     emphasis: ProviderCardActionEmphasis.primary,
                   ),
               ],

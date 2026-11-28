@@ -52,6 +52,11 @@ from .camera import (
 HOLE_RASTER_STEP_DEG = 0.5
 #: A latitude band this close to a pole is reported as "zenith"/"nadir".
 POLE_BAND_DEG = 75.0
+#: The ceiling/floor regions the capture spec measures: everything at or above
+#: +55° latitude is the ceiling band, at or below −55° the floor band. These
+#: are the bands the supplementary ceiling/floor photographs exist to improve,
+#: so they are reported separately from the wider zenith/nadir summary.
+CEILING_FLOOR_BAND_DEG = 55.0
 #: The horizon band whose coverage decides horizontal loop continuity.
 HORIZON_BAND_DEG = 20.0
 #: Below this double-coverage fraction the seam band is reported as thin.
@@ -108,6 +113,13 @@ class CoverageReport:
     grid_cells: int
     resolution_deg: float
     tolerance: float
+    # Supplementary ceiling/floor band coverage (plan-12 targets 45/46).
+    # Defaulted and placed AFTER every required field: a dataclass cannot
+    # declare a non-default field following a defaulted one.
+    ceiling_single: float = 0.0
+    ceiling_double: float = 0.0
+    floor_single: float = 0.0
+    floor_double: float = 0.0
     per_frame_fraction: dict[int, float] = field(default_factory=dict)
     total_footprint_sr: float = 0.0
 
@@ -150,6 +162,14 @@ class CoverageReport:
             "lowerHemisphere": round(self.lower_hemisphere, 5),
             "zenith": round(self.zenith, 5),
             "nadir": round(self.nadir, 5),
+            "ceiling": {
+                "single": round(self.ceiling_single, 5),
+                "double": round(self.ceiling_double, 5),
+            },
+            "floor": {
+                "single": round(self.floor_single, 5),
+                "double": round(self.floor_double, 5),
+            },
             "horizonBand": round(self.horizon_band, 5),
             "gridCells": self.grid_cells,
             "resolutionDeg": round(self.resolution_deg, 3),
@@ -291,6 +311,25 @@ def measure_coverage(
         if np.any(lat <= -POLE_BAND_DEG)
         else 0.0
     )
+    # The spec's ceiling/floor bands: single coverage says whether the region
+    # is covered at all, double says whether a seam band exists to blend in.
+    # The floor band is where plan 12's evidence showed the real weakness
+    # (double coverage collapses long before single does), which is exactly
+    # what the supplementary floor photograph is authorised against.
+    ceiling_mask = lat >= CEILING_FLOOR_BAND_DEG
+    floor_mask = lat <= -CEILING_FLOOR_BAND_DEG
+    ceiling_single = (
+        float(np.mean((counts >= 1)[ceiling_mask])) if np.any(ceiling_mask) else 0.0
+    )
+    ceiling_double = (
+        float(np.mean((counts >= 2)[ceiling_mask])) if np.any(ceiling_mask) else 0.0
+    )
+    floor_single = (
+        float(np.mean((counts >= 1)[floor_mask])) if np.any(floor_mask) else 0.0
+    )
+    floor_double = (
+        float(np.mean((counts >= 2)[floor_mask])) if np.any(floor_mask) else 0.0
+    )
     horizon = (
         float(np.mean((counts >= 1)[np.abs(lat) <= HORIZON_BAND_DEG]))
         if np.any(np.abs(lat) <= HORIZON_BAND_DEG)
@@ -317,6 +356,10 @@ def measure_coverage(
         lower_hemisphere=lower,
         zenith=zenith,
         nadir=nadir,
+        ceiling_single=ceiling_single,
+        ceiling_double=ceiling_double,
+        floor_single=floor_single,
+        floor_double=floor_double,
         horizon_band=horizon,
         grid_cells=resolved.cells,
         resolution_deg=resolved.resolution_deg,
@@ -350,6 +393,7 @@ def suggest_extra_directions(
 
 
 __all__ = [
+    "CEILING_FLOOR_BAND_DEG",
     "CoverageRegion",
     "CoverageReport",
     "FrameFootprint",

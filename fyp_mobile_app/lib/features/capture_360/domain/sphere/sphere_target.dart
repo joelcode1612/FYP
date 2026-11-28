@@ -1,18 +1,18 @@
 import 'dart:math' as math;
 
 import 'package:fyp/features/capture_360/domain/sphere/adaptive_sphere_plan.dart';
-import 'package:fyp/features/capture_360/domain/sphere/sphere_plan_v11.dart';
-import 'package:fyp/features/capture_360/domain/sphere/sphere_plan_v12.dart';
+import 'package:fyp/features/capture_360/domain/sphere/legacy/sphere_plan_v11.dart';
+import 'package:fyp/features/capture_360/domain/sphere/sphere_capture_plan.dart';
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/quaternions.dart';
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/scalars.dart';
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/vectors.dart';
 
-// Plans 5, 7 and 9 live in their own libraries (their canonical tables are
-// long), but every caller reaches plan versions through this file.
-// Re-exporting keeps a single import for the plan vocabulary instead of asking
-// each screen to know which file a constant is declared in.
-export 'package:fyp/features/capture_360/domain/sphere/sphere_plan_v11.dart';
-export 'package:fyp/features/capture_360/domain/sphere/sphere_plan_v12.dart';
+// This file is the single plan façade: screens import it instead of knowing
+// which file declares a symbol. The canonical table comes from
+// `sphere_capture_plan.dart`; the only other table is the read-only V11
+// compatibility source under `legacy/`, used solely to restore old sessions.
+export 'package:fyp/features/capture_360/domain/sphere/legacy/sphere_plan_v11.dart';
+export 'package:fyp/features/capture_360/domain/sphere/sphere_capture_plan.dart';
 
 // The sphere of the 3DoF capture architecture.
 //
@@ -42,32 +42,20 @@ export 'package:fyp/features/capture_360/domain/sphere/sphere_plan_v12.dart';
 //
 // ## Layouts
 //
-// **Plan 4 (current)** — the adaptive five-ring layout generated in
-// `adaptive_sphere_plan.dart`. For the documented 65° vertical field of view
-// it is 44 targets: 4 upper polar (+65°), 12 upper (+30°), 12 middle (0°),
-// 12 lower (−30°), 4 lower polar (−65°). The three main rings share the same
-// yaw positions and the polar rings sit directly above and below middle
-// targets, which is what gives the vertical connections their overlap. A
-// camera with a different field of view gets a different count and different
-// spacing — the layout is measured, not assumed.
+// **Plan 12 (canonical, persisted as "12")** — the single active five-ring
+// layout in `sphere_capture_plan.dart`: 4 upper polar (+65°), 12 upper (+30°),
+// 12 middle (0°), 12 lower (−30°) and 4 lower polar (−65°), with target ids
+// equal to the connected-sector capture order. Every new capture and recapture
+// uses this plan.
 //
-// **Plan 3** — the retired 56-target experiment (18 per ring). Readable so
-// historical sessions keep their geometry, never selected for a new capture.
-//
-// **Plan 2** — the retired 38-target layout (12 per ring at ±40° plus zenith
-// and nadir). Readable for the same reason.
-//
-// **Plan 1** — the retired ±35° rings. Readable.
-//
-// Historical sessions persist each frame's intended yaw/pitch, so recovery and
-// stitching never depend on the current constant matching the layout the older
-// photographs were taken with.
+// Plans 1, 2, 3, 4 and 11 are historical only. They are never selectable and
+// are never reinterpreted as plan 12. Their stored target directions, not the
+// current table, remain the authority for old photographs.
 
-/// The adaptive five-ring plan version (current).
+/// The retired measured-lens five-ring plan version (historical only).
 ///
-/// Declared here rather than in the planner so both libraries can name it
-/// without a const-initialisation cycle: the planner imports this file for
-/// [SphereTargetSpec], and this file imports the planner for the layout.
+/// Kept so a stored V4 session can still be read. New sessions always use
+/// [kCanonicalCapturePlanVersion].
 const int kAdaptiveSpherePlanVersion = 4;
 
 /// The canonical adaptive five-ring capture plan for every new session.
@@ -76,15 +64,14 @@ const int kAdaptiveSpherePlanVersion = 4;
 /// 0°/±30° rings plus 8 polar targets at ±65° — with target ids equal to the
 /// connected-sector capture order. Plans 4 and 11 remain readable for
 /// historical sessions; they are never selected for a new capture.
-const int kSphereCanonicalPlanVersion = kSpherePlanV12Version;
+const int kSphereCanonicalPlanVersion = kCanonicalCapturePlanVersion;
 
-/// Reference target count of the current capture plan.
+/// Reference target count of the canonical capture plan.
 ///
-/// The adaptive five-ring planner starts from the 44-target reference layout
-/// (12/12/12 at 0°/±30° plus 4+4 polar targets at ±65°) and may add positions
-/// when the measured lens cannot satisfy coverage. V11 is retained read-only
-/// for sessions captured with its fixed staggered geometry.
-const int kSphereTargetCount = 44;
+/// The value comes from [kCanonicalCapturePlanTargetCount] rather than being
+/// repeated here, so the guide, progress view and session store cannot drift
+/// away from the plan table. Historical layouts are read-only.
+const int kSphereTargetCount = kCanonicalCapturePlanTargetCount;
 
 /// The retired 38-target layout (plan 2), still readable.
 const int kSphereLegacyTargetCount = 38;
@@ -97,11 +84,11 @@ const int kSphereEnhancedPlanVersion = 3;
 const int kSphereLegacyPlanVersion = 2;
 
 int sphereTargetCountForPlan(int version) {
-  if (version == kSpherePlanV12Version) {
-    return kSpherePlanV12TargetCount;
+  if (version == kCanonicalCapturePlanVersion) {
+    return kCanonicalCapturePlanTargetCount;
   }
   if (version == kSpherePlanV11Version) {
-    return kSpherePlanV11TargetCount;
+    return kCanonicalCapturePlanTargetCount;
   }
   if (version == kAdaptiveSpherePlanVersion) {
     return kAdaptiveSpherePlan.targetCount;
@@ -119,7 +106,7 @@ int sphereTargetCountForPlan(int version) {
 }
 
 bool planIsBackendStitched(int version) =>
-    version == kSpherePlanV12Version ||
+    version == kCanonicalCapturePlanVersion ||
     version == kSpherePlanV11Version ||
     version == kAdaptiveSpherePlanVersion;
 
@@ -127,10 +114,10 @@ AdaptiveSpherePlan planForVersion(
   int version, {
   SphereCameraProfile? cameraProfile,
 }) {
-  if (version == kSpherePlanV12Version) {
+  if (version == kCanonicalCapturePlanVersion) {
     return cameraProfile == null
-        ? kSpherePlanV12
-        : buildPlanV12(profile: cameraProfile);
+        ? kCanonicalCapturePlan
+        : buildCanonicalCapturePlan(profile: cameraProfile);
   }
   if (version == kSpherePlanV11Version) {
     return cameraProfile == null
@@ -138,10 +125,8 @@ AdaptiveSpherePlan planForVersion(
         : buildPlanV11(profile: cameraProfile);
   }
   if (version == kAdaptiveSpherePlanVersion) {
-    // Re-plan from the measured lens when one is available. Before the first
-    // photograph this is safe: target ids are regenerated together with the
-    // geometry, and the session persists the resulting plan. Once frames exist
-    // the controller keeps the saved geometry instead of calling this.
+    // Historical V4 read path. A session with frames keeps its saved geometry;
+    // this reference is only a preview fallback for an empty old session.
     return cameraProfile == null
         ? kAdaptiveSpherePlan
         : generateAdaptivePlan(camera: cameraProfile);
@@ -149,6 +134,23 @@ AdaptiveSpherePlan planForVersion(
   throw StateError(
     'Capture plan $version is backup or unsupported for plan evaluation.',
   );
+}
+
+/// The plan a **session with [count] saved targets** hands to the backend.
+///
+/// Unlike [planForVersion], which knows only the version's reference table,
+/// this respects the session's own target count: a canonical session extended
+/// with the supplementary ceiling/floor targets replays its full 45/46-target
+/// geometry, because the backend refuses a plan whose target count disagrees
+/// with the stored session. Pure and deterministic for a given count/version.
+AdaptiveSpherePlan planForSessionTargets(int count, int version) {
+  if (version == kCanonicalCapturePlanVersion) {
+    final supplements = canonicalSupplementaryIdsForCount(count);
+    return supplements.isEmpty
+        ? planForVersion(version)
+        : buildCanonicalCapturePlan(supplementaryTargetIds: supplements);
+  }
+  return planForVersion(version);
 }
 
 /// The vertical field of view **assumed** for the rear camera, in degrees.
@@ -314,13 +316,9 @@ Vec3 sphereDirection(double yawDeg, double pitchDeg) {
 
 /// Builds the target layout for [planVersion], in deterministic target-id order.
 ///
-/// Plan 4 is the adaptive five-ring layout. Its ids are assigned by ring
-/// (upper polar, upper, middle, lower, lower polar, caps) and are therefore
-/// independent of the guided capture order — a target id means the same
-/// direction whether it was the third or the fortieth photograph.
-///
-/// Plans 1–3 are the retired fixed layouts, kept so historical sessions still
-/// resolve their geometry. They are never selected for a new capture.
+/// Plan 12 is the canonical five-ring layout; its ids are the guided capture
+/// order. Plans 1–4 and 11 are historical-only compatibility layouts. None of
+/// them is selected for a new capture.
 ///
 /// Pure and deterministic for a given plan version and camera.
 List<SphereTargetSpec> buildSphereTargets({
@@ -332,12 +330,12 @@ List<SphereTargetSpec> buildSphereTargets({
     kSphereEnhancedPlanVersion,
     kAdaptiveSpherePlanVersion,
     kSpherePlanV11Version,
-    kSpherePlanV12Version,
+    kCanonicalCapturePlanVersion,
   ].contains(planVersion)) {
     throw StateError('Unsupported sphere capture plan version: $planVersion');
   }
-  if (planVersion == kSpherePlanV12Version) {
-    return kSpherePlanV12.targets;
+  if (planVersion == kCanonicalCapturePlanVersion) {
+    return kCanonicalCapturePlan.targets;
   }
   if (planVersion == kSpherePlanV11Version) {
     return kSpherePlanV11.targets;
@@ -499,12 +497,10 @@ List<SphereTargetSpec> buildSphereTargets({
 /// persisted to storage and consumed by the backend; this list only controls
 /// the guided order shown to the photographer.
 ///
-/// Plan 4 uses the connected-sector order from the adaptive planner: two
-/// neighbouring middle frames first, then their upper and lower counterparts
-/// and a polar frame, then sector by sector — so horizontal and vertical
-/// alignment are established before the photographer has walked a quarter of
-/// the way round. The pole caps are placed where they connect to frames
-/// already on the sphere.
+/// Plan 12 uses the connected-sector order: two neighbouring middle frames
+/// first, then their upper and lower counterparts and a polar pair, then
+/// sector by sector. Target ids are that order, so the stored plan and the
+/// guided sequence cannot disagree.
 ///
 /// Historical sessions retain their original sequence.
 List<int> sphereCaptureSequence({int planVersion = kSphereCapturePlanVersion}) {
@@ -514,14 +510,14 @@ List<int> sphereCaptureSequence({int planVersion = kSphereCapturePlanVersion}) {
     kSphereEnhancedPlanVersion,
     kAdaptiveSpherePlanVersion,
     kSpherePlanV11Version,
-    kSpherePlanV12Version,
+    kCanonicalCapturePlanVersion,
   ].contains(planVersion)) {
     throw StateError('Unsupported sphere capture plan version: $planVersion');
   }
-  if (planVersion == kSpherePlanV12Version) {
+  if (planVersion == kCanonicalCapturePlanVersion) {
     // Plan 12's ids ARE the capture order: the connected-sector sequence is
     // 1…44 by construction.
-    return kSpherePlanV12.captureOrder;
+    return kCanonicalCapturePlan.captureOrder;
   }
   if (planVersion == kSpherePlanV11Version) {
     // Ids are the capture order: each middle target is followed by a ceiling or
@@ -656,21 +652,49 @@ const int kSitewiseEnhancedTargetCount = 56;
 /// The version a **new** session with [count] targets is created under.
 ///
 /// The canonical adaptive five-ring plan (12) is returned for the 44-target
-/// reference capture. Historical sessions use the explicit version saved with
-/// the session rather than inferring it from count.
+/// reference capture and for its 45/46-target extensions (the authorised
+/// supplementary ceiling/floor photographs). Historical sessions use the
+/// explicit version saved with the session rather than inferring it from
+/// count.
 int sitewisePlanVersionForCount(int count) {
-  if (count == 44) return kSphereCanonicalPlanVersion;
+  if (count >= kCanonicalCapturePlanTargetCount &&
+      count <= kCanonicalMaxTargetCount) {
+    return kSphereCanonicalPlanVersion;
+  }
   if (count == kSitewiseEnhancedTargetCount) return kSphereEnhancedPlanVersion;
   throw StateError(
     'The saved capture plan version is required for this target count.',
   );
 }
 
+/// Whether a canonical session's stored geometry includes target 45.
+bool sessionCarriesCeilingSupplement(int count) =>
+    count > kCanonicalCapturePlanTargetCount;
+
+/// Whether a canonical session's stored geometry includes target 46.
+///
+/// The supplements are appended in id order, so a session with exactly one
+/// more target than the baseline carries the ceiling only; the floor is
+/// present when both are.
+bool sessionCarriesFloorSupplement(int count) =>
+    count >= kCanonicalMaxTargetCount;
+
+/// The supplementary target ids a canonical session with [count] targets
+/// carries, in id order.
+List<int> canonicalSupplementaryIdsForCount(int count) => <int>[
+  if (sessionCarriesCeilingSupplement(count)) kCanonicalCeilingTargetId,
+  if (sessionCarriesFloorSupplement(count)) kCanonicalFloorTargetId,
+];
+
 bool planVersionMatchesCount(int version, int count) {
-  if (version == kSpherePlanV12Version ||
-      version == kSpherePlanV11Version ||
+  if (version == kCanonicalCapturePlanVersion) {
+    // The 44-target tour plus at most both supplementary pole photographs.
+    return count >= kCanonicalCapturePlanTargetCount &&
+        count <= kCanonicalMaxTargetCount;
+  }
+  if (version == kSpherePlanV11Version ||
       version == kAdaptiveSpherePlanVersion) {
-    return count == kSpherePlanV12TargetCount;
+    return count == kCanonicalCapturePlanTargetCount;
   }
   if (version == kSphereLegacyPlanVersion) {
     return count == kSphereLegacyTargetCount;
@@ -688,9 +712,14 @@ List<SphereTargetSpec> buildSitewiseSessionTargets(
   int count, {
   int? planVersion,
 }) {
-  if (planVersion == null &&
-      (count == kSpherePlanV12TargetCount ||
-          count == kSphereLegacyTargetCount)) {
+  // A bare 44 without a stored version is ambiguous — plans 4, 11 and 12 all
+  // have exactly 44 targets — so the saved session must say which it is. The
+  // 45/46 counts are unambiguous: only the canonical plan carries
+  // supplements, and the legacy 38 has its own count.
+  final ambiguousWithoutVersion =
+      count == kSphereLegacyTargetCount ||
+      count == kCanonicalCapturePlanTargetCount;
+  if (planVersion == null && ambiguousWithoutVersion) {
     throw StateError(
       'This saved session must record its plan version because multiple plans share its target count.',
     );
@@ -699,8 +728,12 @@ List<SphereTargetSpec> buildSitewiseSessionTargets(
   if (!planVersionMatchesCount(version, count)) {
     throw StateError('Plan $version does not have $count targets.');
   }
-  if (version == kSpherePlanV12Version) {
-    return kSpherePlanV12.targets;
+  if (version == kCanonicalCapturePlanVersion) {
+    final supplements = canonicalSupplementaryIdsForCount(count);
+    return supplements.isEmpty
+        ? kCanonicalCapturePlan.targets
+        : buildCanonicalCapturePlan(supplementaryTargetIds: supplements)
+              .targets;
   }
   if (version == kSpherePlanV11Version) {
     return kSpherePlanV11.targets;

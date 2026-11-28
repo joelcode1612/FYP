@@ -25,7 +25,13 @@ from dataclasses import dataclass, field
 
 from ..sphere_math import Quat
 from .camera import PinholeCamera
-from .coverage import CoverageReport, FrameFootprint, measure_coverage, suggest_extra_directions
+from .coverage import (
+    CEILING_FLOOR_BAND_DEG,
+    CoverageReport,
+    FrameFootprint,
+    measure_coverage,
+    suggest_extra_directions,
+)
 from .features import (
     DESCRIPTOR_ORB,
     DESCRIPTOR_SIFT,
@@ -72,6 +78,10 @@ class FrameAlignmentInput:
     focal: float
     cx: float | None = None
     cy: float | None = None
+    # Content checksum of the photograph file, when the caller knows it.
+    # Makes the descriptor cache entry shareable across per-job scratch
+    # paths instead of re-detecting features for an identical byte stream.
+    content_sha256: str | None = None
 
     @property
     def camera(self) -> PinholeCamera:
@@ -199,6 +209,34 @@ def evaluate_completion(
         warnings.append(
             f"Floor coverage is {coverage.nadir * 100:.1f}% of the polar band."
         )
+    # The ±55° capture-spec bands, measured the same honest way: a thin
+    # ceiling or floor double band is exactly the evidence that authorises
+    # the supplementary ceiling/floor photograph — it is a warning, never a
+    # blocker, and the measured figure is reported, not a verdict.
+    if coverage.ceiling_single < 0.999:
+        warnings.append(
+            f"Additional ceiling photographs are needed: the ceiling band "
+            f"(above {CEILING_FLOOR_BAND_DEG:.0f}°) is "
+            f"{coverage.ceiling_single * 100:.1f}% covered."
+        )
+    elif coverage.ceiling_double < 0.50:
+        warnings.append(
+            f"The ceiling band has only {coverage.ceiling_double * 100:.1f}% "
+            "two-photograph overlap; consider the supplementary ceiling "
+            "photograph."
+        )
+    if coverage.floor_single < 0.999:
+        warnings.append(
+            f"Additional floor photographs are needed: the floor band "
+            f"(below −{CEILING_FLOOR_BAND_DEG:.0f}°) is "
+            f"{coverage.floor_single * 100:.1f}% covered."
+        )
+    elif coverage.floor_double < 0.50:
+        warnings.append(
+            f"The floor band has only {coverage.floor_double * 100:.1f}% "
+            "two-photograph overlap; consider the supplementary floor "
+            "photograph."
+        )
     if not coverage.has_seam_band:
         warnings.append(
             f"Only {coverage.double * 100:.1f}% of the sphere has two-photograph "
@@ -291,7 +329,10 @@ def align_session(
         nonlocal extraction_ms
         if target_id not in orb_cache:
             started = time.perf_counter()
-            orb_cache[target_id] = extract_orb_features(by_id[target_id].image_path)
+            orb_cache[target_id] = extract_orb_features(
+                by_id[target_id].image_path,
+                content_sha256=by_id[target_id].content_sha256,
+            )
             extraction_ms += (time.perf_counter() - started) * 1000.0
         return orb_cache[target_id]
 
@@ -299,7 +340,10 @@ def align_session(
         nonlocal extraction_ms
         if target_id not in sift_cache:
             started = time.perf_counter()
-            sift_cache[target_id] = extract_sift_features(by_id[target_id].image_path)
+            sift_cache[target_id] = extract_sift_features(
+                by_id[target_id].image_path,
+                content_sha256=by_id[target_id].content_sha256,
+            )
             extraction_ms += (time.perf_counter() - started) * 1000.0
         return sift_cache[target_id]
 
@@ -468,13 +512,17 @@ def match_new_frame(
     def orb_for(target_id: int) -> FeatureSet | None:
         if target_id not in new_orb_cache:
             item = by_id[target_id]
-            new_orb_cache[target_id] = extract_orb_features(item.image_path)
+            new_orb_cache[target_id] = extract_orb_features(
+                item.image_path, content_sha256=item.content_sha256
+            )
         return new_orb_cache[target_id]
 
     def sift_for(target_id: int) -> FeatureSet | None:
         if target_id not in new_sift_cache:
             item = by_id[target_id]
-            new_sift_cache[target_id] = extract_sift_features(item.image_path)
+            new_sift_cache[target_id] = extract_sift_features(
+                item.image_path, content_sha256=item.content_sha256
+            )
         return new_sift_cache[target_id]
 
     new_features = orb_for(new_frame.target_id)

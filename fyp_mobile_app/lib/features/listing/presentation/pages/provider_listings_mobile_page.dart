@@ -150,7 +150,7 @@ class _ProviderListingsMobilePageState
                 else
                   ProviderMessage(
                     title: 'Your listings could not be loaded',
-                    body: '$error',
+                    body: readableFailure(error, fallback: 'Unable to load your listings.'),
                     onRetry: _load,
                   ),
               ],

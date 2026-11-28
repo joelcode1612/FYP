@@ -360,6 +360,13 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
           'Review the submitted documents before recording an ownership decision.',
         ),
       ]),
+      p(classes: 'body', [
+        Component.text(
+          detail.agentOwnershipEvidence['confirmed'] == true
+              ? 'Agent preliminary review: ownership evidence confirmed for this document.'
+              : 'Agent preliminary review: ownership evidence not yet confirmed.',
+        ),
+      ]),
       _documents(detail),
     ],
   );

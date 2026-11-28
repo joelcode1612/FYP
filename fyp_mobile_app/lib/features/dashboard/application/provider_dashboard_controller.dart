@@ -292,6 +292,19 @@ ProviderAgentTask? _workflowTask(ProviderListing listing, String workflow) {
   // Administrator feedback outranks everything: the records asked for a
   // response and that response is still outstanding.
   if (listing.taskState == 'corrections') return _correctionsTask(listing);
+  if (workflow == 'submitted' &&
+      listing.taskState == 'awaiting_owner_correction') {
+    return ProviderAgentTask(
+      listing: listing,
+      kind: ProviderAgentTaskKind.awaitingReview,
+      category: 'Awaiting Owner Correction',
+      instruction: 'No action required from you.',
+      icon: Icons.hourglass_top_rounded,
+      route: '/provider/property-detail',
+      actionLabel: 'View status',
+      responsibility: 'owner',
+    );
+  }
 
   switch (workflow) {
     case 'requested':

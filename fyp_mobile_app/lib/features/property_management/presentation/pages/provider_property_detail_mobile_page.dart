@@ -202,7 +202,7 @@ class _ProviderPropertyDetailMobilePageState
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not send the proposal: $error')),
+        SnackBar(content: Text(readableFailure(error, fallback: 'Could not send the proposal. Please try again.'))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -238,7 +238,7 @@ class _ProviderPropertyDetailMobilePageState
                 : ProviderMessage(
                     title: 'Inspection unavailable',
                     body:
-                        error?.toString() ??
+                        (error == null ? null : readableFailure(error, fallback: 'Unable to load the inspection.')) ??
                         'Open an assigned property as its agent.',
                     onRetry: _load,
                   ),
@@ -273,7 +273,7 @@ class _ProviderPropertyDetailMobilePageState
                   else
                     ProviderMessage(
                       title: 'This listing could not be opened',
-                      body: '$error',
+                      body: readableFailure(error, fallback: 'Unable to open this listing.'),
                       onRetry: _load,
                     ),
                 ],

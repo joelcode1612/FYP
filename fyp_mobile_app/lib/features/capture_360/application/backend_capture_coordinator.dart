@@ -250,7 +250,13 @@ class BackendCaptureCoordinator {
       // published tour, a cancelled session.
       return BackendHandoffFailure(error.message);
     }
-    return const BackendHandoffFailure(_syncFallback);
+    // Every other AppFailure — validation rejections, missing sessions or
+    // frames, storage and service errors — already carries the backend's own
+    // user-facing detail. Masking it behind a generic "synchronization"
+    // sentence made every failed photograph look like a connection problem,
+    // which hid exactly the distinction the retry decision needs. Unknown
+    // non-failure exceptions still collapse to the generic text.
+    return BackendHandoffFailure(readableFailure(error, fallback: _syncFallback));
   }
 
   Future<BackendHandoffResult> _handOff({
@@ -468,12 +474,11 @@ class BackendCaptureCoordinator {
       throw const BackendHandoffFailure('Save the capture plan before uploading.');
     }
     final count = local.requiredTargetCount;
-    // The stored version, not the count: V4 and V11 both have 44 targets but
-    // use different geometry and capture order.
+    // The stored version, not the count: historical plans can share a target
+    // count with the canonical plan while using different geometry.
     final version = local.capturePlanVersion;
-    // Plan-driven sessions send originals to the worker. V4 (the adaptive
-    // five-ring plan) is used for new sessions; V11 remains readable when a
-    // session captured with its fixed staggered geometry is resumed.
+    // Canonical sessions send originals to the one FastAPI worker. Older
+    // backend-stitched sessions are read-only compatibility cases.
     final planDriven = count != 56 && planIsBackendStitched(version);
     final mode = planDriven
         ? 'device_adaptive'
@@ -574,6 +579,39 @@ class BackendCaptureCoordinator {
       return await _client.get('$_api/sessions/$sessionId/alignment');
     } on Object catch (error) {
       CaptureLog.log('Alignment state read failed: $error');
+      return null;
+    }
+  }
+
+  /// Asks the backend to authorise the supplementary ceiling/floor targets
+  /// (45 = direct ceiling, 46 = direct floor) for a completed session.
+  ///
+  /// The agent's explicit, evidence-driven decision — the local coverage
+  /// review — lands here. The backend re-checks every guard itself (canonical
+  /// baseline present, no mid-flight job, no active or published panorama)
+  /// and extends the manifest transactionally, so this call is safe to retry.
+  /// Returns the endpoint payload (with the extended geometry) or `null` on
+  /// failure, with [onError] carrying a user-facing reason.
+  Future<Map<String, dynamic>?> authorizeSupplementaryTargets({
+    required String sessionId,
+    required List<int> targetIds,
+    void Function(String message)? onError,
+  }) async {
+    try {
+      return await _client.post(
+        '$_api/sessions/$sessionId/supplements',
+        <String, dynamic>{
+          'target_ids': targetIds,
+        },
+      );
+    } on Object catch (error) {
+      CaptureLog.log(
+        'Supplement authorisation failed for targets $targetIds: $error',
+      );
+      onError?.call(
+        'The extra ceiling/floor target could not be authorised: '
+        '${_friendlyFailure(error).message}',
+      );
       return null;
     }
   }

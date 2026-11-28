@@ -1742,6 +1742,9 @@ class VerificationDetail {
   /// Agent inspection progress.
   final AgentAssignmentInfo agentAssignment;
 
+  /// The Agent's preliminary confirmation of the current ownership document.
+  final Map<String, dynamic> agentOwnershipEvidence;
+
   /// The newest 360° panorama for the property.
   final PanoramaSummary panorama;
 
@@ -1784,6 +1787,7 @@ class VerificationDetail {
     this.workflow = VerificationWorkflow.unavailable,
     this.statuses = PropertyStatusAxes.unknown,
     this.agentAssignment = AgentAssignmentInfo.none,
+    this.agentOwnershipEvidence = const {},
     this.panorama = PanoramaSummary.none,
     this.documents = const [],
     this.history = const [],
@@ -1819,6 +1823,9 @@ class VerificationDetail {
         workflow: VerificationWorkflow.fromJson(row['workflow']),
         statuses: PropertyStatusAxes.fromJson(row['statuses']),
         agentAssignment: AgentAssignmentInfo.fromJson(row['agent_assignment']),
+        agentOwnershipEvidence:
+            (row['agent_ownership_evidence'] as Map<String, dynamic>?) ??
+            const {},
         panorama: PanoramaSummary.fromJson(row['panorama']),
         documents: [
           for (final doc

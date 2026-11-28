@@ -70,6 +70,14 @@ final class AssessmentFailure {
     _ => AssessmentFailureKind.serviceFailure,
   };
 
+  /// User-safe translation that keeps deliberate business feedback for
+  /// rejected transitions and invalid fields.
+  String get userMessage => apiOperationFailure(
+    status: status,
+    code: code,
+    message: message,
+  ).userMessage;
+
   bool get isRetryable => kind == AssessmentFailureKind.serviceFailure;
 }
 
@@ -959,13 +967,13 @@ final class AssessmentApi {
     }
     try {
       return ApiResult<T>.success(parse(payload));
-    } on Object catch (error) {
+    } on Object {
       // A malformed payload is reported, not papered over: showing zeros here
       // would be exactly the fabrication the workspace must avoid.
       return ApiResult<T>.error(
         AssessmentFailure(
           code: 'unexpected_response',
-          message: 'The server response could not be read: $error',
+          message: 'The server response could not be read.',
         ),
       );
     }

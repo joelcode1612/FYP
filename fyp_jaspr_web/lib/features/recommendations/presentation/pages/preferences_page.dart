@@ -94,7 +94,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
       setState(() {
         _loading = false;
         _unauthorized = failure.kind == AssessmentFailureKind.unauthorized;
-        _loadError = failure.message;
+        _loadError = failure.userMessage;
       });
       return;
     }
@@ -103,7 +103,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
     setState(() {
       _loading = false;
       _catalogueTypes = types.ok ? types.value : null;
-      _typesError = types.ok ? null : types.failure!.message;
+      _typesError = types.ok ? null : types.failure!.userMessage;
       _savedAt = stored.updatedAt;
       // Nothing stored yet is not an error: the ranking is already using the
       // session preferences, so the form shows those rather than blank fields

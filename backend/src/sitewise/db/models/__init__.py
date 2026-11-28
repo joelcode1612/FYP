@@ -13,6 +13,7 @@ from .fyp_research import (
 )
 from .listing_change_request import ListingChangeAudit, ListingChangeRequest
 from .ml_explanation_cache import MlExplanationCache
+from .notification import Notification
 from .nearby_competitor import NearbyCompetitor
 from .property_foot_traffic import PropertyFootTraffic
 from .property_verification import (
@@ -40,6 +41,7 @@ __all__ = [
     "ListingChangeAudit",
     "ListingChangeRequest",
     "MlExplanationCache",
+    "Notification",
     "NearbyCompetitor",
     "PropertyFootTraffic",
     "PropertyVerification",

@@ -41,6 +41,7 @@ class SphereCaptureScreen extends StatefulWidget {
     super.key,
     this.autoStart = false,
     this.planVersion = kSphereCapturePlanVersion,
+    this.targets,
     this.camera,
     this.rotation,
     required this.repository,
@@ -63,6 +64,13 @@ class SphereCaptureScreen extends StatefulWidget {
   /// canonical adaptive five-ring plan; a resumed session passes the version
   /// it was captured with, so its photographs are never reinterpreted.
   final int planVersion;
+
+  /// The session's own target geometry, when it differs from the plan table.
+  ///
+  /// An extended session — one the backend authorised to carry the
+  /// supplementary ceiling/floor targets 45/46 — passes its full 45/46-target
+  /// list here. Left `null`, the screen builds targets from [planVersion].
+  final List<SphereTargetSpec>? targets;
 
   /// Overridable for tests. Production uses the hardened [PluginSphereCamera].
   final SphereCamera? camera;
@@ -154,6 +162,7 @@ class _SphereCaptureScreenState extends State<SphereCaptureScreen>
         repository: repository,
         stationId: widget.sessionId,
         planVersion: widget.planVersion,
+        targets: widget.targets,
         // The normaliser measures the JPEG's real geometry and keeps the
         // sensor's bytes: nothing in the capture loop decodes a
         // full-resolution still, and no native library is involved.
@@ -232,6 +241,7 @@ class _SphereCaptureScreenState extends State<SphereCaptureScreen>
         starting: _starting,
         error: _startError,
         planVersion: widget.planVersion,
+        targetCount: widget.targets?.length,
       );
     }
     return _LiveCapture(
@@ -250,6 +260,7 @@ class _StartScreen extends StatelessWidget {
     required this.starting,
     this.error,
     required this.planVersion,
+    this.targetCount,
   });
 
   final VoidCallback? onStart;
@@ -257,9 +268,13 @@ class _StartScreen extends StatelessWidget {
   final String? error;
   final int planVersion;
 
+  /// The session's own target count when it differs from the plan's
+  /// reference (an extended 45/46-target session); `null` uses the plan's.
+  final int? targetCount;
+
   @override
   Widget build(BuildContext context) {
-    final targetCount = sphereTargetCountForPlan(planVersion);
+    final effectiveCount = targetCount ?? sphereTargetCountForPlan(planVersion);
     return Scaffold(
       backgroundColor: CaptureColors.cameraChrome,
       body: SafeArea(
@@ -301,7 +316,7 @@ class _StartScreen extends StatelessWidget {
               ),
               const SizedBox(height: 30),
               Text(
-                '360° Capture ($targetCount Targets)',
+                '360° Capture ($effectiveCount Targets)',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.white,

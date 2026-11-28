@@ -31,7 +31,7 @@ class _CapturePlanGuideState extends State<CapturePlanGuide> {
   // canonical adaptive five-ring plan (12); reading the plan object instead of
   // a constant keeps this guide honest when the geometry changes: the numbers
   // below are the numbers the sweep will ask for.
-  AdaptiveSpherePlan get _plan => kSpherePlanV12;
+  AdaptiveSpherePlan get _plan => kCanonicalCapturePlan;
   int get _count => _plan.targetCount;
   String get _spacing => _middleSpacing.toStringAsFixed(0);
 

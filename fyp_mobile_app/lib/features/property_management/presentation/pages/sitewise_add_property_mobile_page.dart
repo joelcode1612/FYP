@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,16 +193,16 @@ class _SitewiseAddPropertyMobilePageState
     'Property details',
     'Location & extras',
     'Property photo',
-    'Review',
-    'Submit to Agent',
+    'Ownership evidence',
+    'Review & request Agent',
   ];
 
   static const List<String> _stepDescriptions = <String>[
     'Enter the basic details of your commercial unit.',
     'Add the address and any optional property details.',
     'Add clear interior and exterior photos of the property.',
-    'Check the property details, rental terms, location and photographs.',
-    'Submit ownership proof and choose an Agent for the inspection.',
+    'Upload readable ownership or authorisation proof for the Agent to review.',
+    'Review the complete package and request an Agent inspection.',
   ];
 
   // The one Agent/Owner Add Property form offers only two property types.
@@ -267,6 +268,8 @@ class _SitewiseAddPropertyMobilePageState
   Map<String, dynamic> _draftBaseline = {};
   bool _draftLoadFailed = false;
   bool _loadingDraft = false;
+  bool _refreshingDraft = false;
+  bool _refreshPromptOpen = false;
 
   // --- Automatic address preview (server-side provider chain) ---------------
   // Debounced auto-search once the required address fields are valid. The
@@ -300,6 +303,10 @@ class _SitewiseAddPropertyMobilePageState
   final List<Map<String, dynamic>> _savedOwnerPhotos = [];
   final Map<String, dynamic> _agentChoices = {};
   XFile? _ownershipProofFile;
+  String? _ownershipDocumentId;
+  String? _ownershipUploadedName;
+  String? _ownershipUploadStatus;
+  bool _uploadingOwnershipProof = false;
   String? _selectedAgentUserId;
   bool _loadingAgentChoices = false;
   bool _submittingToAgent = false;
@@ -377,7 +384,7 @@ class _SitewiseAddPropertyMobilePageState
       }
     } catch (e) {
       if (mounted)
-        setState(() => _photoMessage = 'Could not select photos: $e');
+        setState(() => _photoMessage = readableFailure(e, fallback: 'Could not select photos. Please try again.'));
     } finally {
       if (mounted) setState(() => _photoPicking = false);
     }
@@ -400,7 +407,7 @@ class _SitewiseAddPropertyMobilePageState
       }
     } on Object catch (e) {
       if (mounted)
-        setState(() => _photoMessage = 'Could not take the photo: $e');
+        setState(() => _photoMessage = readableFailure(e, fallback: 'Could not take the photo. Please try again.'));
     } finally {
       if (mounted) setState(() => _photoPicking = false);
     }
@@ -454,8 +461,103 @@ class _SitewiseAddPropertyMobilePageState
     } catch (e) {
       if (mounted)
         setState(
-          () => _submissionError = 'Could not select ownership proof: $e',
+          () => _submissionError = readableFailure(e, fallback: 'Could not select ownership proof. Please try again.'),
         );
+    }
+  }
+
+  /// Uploads the chosen proof as a distinct operation from any Admin review.
+  /// The server return value and a status re-read are both required before the
+  /// evidence is treated as uploaded: a metadata row alone is not proof.
+  Future<bool> _uploadOwnershipProofToServer() async {
+    if (_uploadingOwnershipProof) return false;
+    final draftId = _draftId;
+    if (draftId == null) {
+      setState(() => _submissionError = 'Save the property draft before uploading proof.');
+      return false;
+    }
+    final file = _ownershipProofFile;
+    if (file == null) {
+      setState(() => _submissionError = 'Choose an ownership document first.');
+      return false;
+    }
+    setState(() {
+      _uploadingOwnershipProof = true;
+      _submissionError = null;
+      _ownershipUploadStatus = 'Uploading…';
+    });
+    try {
+      final bytes = await file.readAsBytes();
+      if (bytes.isEmpty) throw StateError('The selected ownership document is empty.');
+      final lower = file.name.toLowerCase();
+      final contentType = lower.endsWith('.pdf')
+          ? 'application/pdf'
+          : lower.endsWith('.png')
+          ? 'image/png'
+          : 'image/jpeg';
+      final uploaded = await ServiceLocator.propertyVerification.uploadDocument(
+        propertyId: draftId.toString(),
+        upload: VerificationDocumentUpload(
+          dimension: VerificationDimension.ownership,
+          documentType: 'ownership_proof',
+          filename: file.name,
+          bytes: bytes,
+          contentType: contentType,
+        ),
+      );
+      final status = await ServiceLocator.propertyVerification
+          .statusForProperty(draftId.toString());
+      final active = status.documents.where(
+        (doc) =>
+            doc.verificationType == VerificationDimension.ownership &&
+            doc.isActive &&
+            doc.documentId == uploaded.documentId,
+      );
+      if (active.isEmpty) {
+        throw StateError('The upload could not be confirmed on the server.');
+      }
+      if (!mounted) return false;
+      setState(() {
+        _ownershipDocumentId = uploaded.documentId;
+        _ownershipUploadedName = uploaded.originalFilename;
+        _ownershipUploadStatus = 'Uploaded — awaiting Agent review';
+      });
+      ServiceLocator.listingsRevision.value++;
+      return true;
+    } catch (e) {
+      if (mounted) {
+        setState(() => _ownershipUploadStatus =
+            'Upload failed — ${readableFailure(e, fallback: 'Try again.')}');
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _uploadingOwnershipProof = false);
+    }
+  }
+
+  Future<void> _loadOwnershipEvidenceState(String propertyId) async {
+    try {
+      final status = await ServiceLocator.propertyVerification
+          .statusForProperty(propertyId);
+      final documents = status.documents
+          .where(
+            (doc) =>
+                doc.verificationType == VerificationDimension.ownership &&
+                doc.isActive,
+          )
+          .toList();
+      if (documents.isEmpty || !mounted) return;
+      documents.sort(
+        (a, b) => (b.uploadedAt ?? '').compareTo(a.uploadedAt ?? ''),
+      );
+      setState(() {
+        _ownershipDocumentId = documents.first.documentId;
+        _ownershipUploadedName = documents.first.originalFilename;
+        _ownershipUploadStatus = 'Uploaded — awaiting Agent review';
+      });
+    } on Object {
+      // A read failure must not block editing; the backend re-checks at the
+      // Agent request and at submission.
     }
   }
 
@@ -654,58 +756,18 @@ class _SitewiseAddPropertyMobilePageState
       }
       if (!await _saveOwnerDraft()) return;
       await _uploadOwnerPhotoQueue();
-      var verification = await ServiceLocator.propertyVerification
+      // Step 4 uploads proof as its own operation. The Agent request never
+      // submits ownership to the Administrator.
+      final verification = await ServiceLocator.propertyVerification
           .statusForProperty(id);
-      var hasOwnershipProof = verification.documents.any(
+      final hasOwnershipProof = verification.documents.any(
         (doc) =>
             doc.verificationType == VerificationDimension.ownership &&
             doc.isActive,
       );
       if (!hasOwnershipProof) {
-        final file = _ownershipProofFile;
-        if (file == null)
-          throw StateError(
-            'Choose ownership or authorisation evidence to continue.',
-          );
-        final filename = file.name;
-        final lower = filename.toLowerCase();
-        final contentType = lower.endsWith('.pdf')
-            ? 'application/pdf'
-            : lower.endsWith('.png')
-            ? 'image/png'
-            : 'image/jpeg';
-        final bytes = await file.readAsBytes();
-        if (bytes.isEmpty)
-          throw StateError('The selected ownership document is empty.');
-        await ServiceLocator.propertyVerification.uploadDocument(
-          propertyId: id,
-          upload: VerificationDocumentUpload(
-            dimension: VerificationDimension.ownership,
-            documentType: 'ownership_proof',
-            filename: filename,
-            bytes: bytes,
-            contentType: contentType,
-          ),
-        );
-        verification = await ServiceLocator.propertyVerification
-            .statusForProperty(id);
-        hasOwnershipProof = verification.documents.any(
-          (doc) =>
-              doc.verificationType == VerificationDimension.ownership &&
-              doc.isActive,
-        );
-      }
-      if (!hasOwnershipProof)
-        throw StateError('Ownership proof upload could not be confirmed.');
-      final ownershipStatus = verification.verification?.ownershipStatus.wire;
-      if (!const {
-        'pending',
-        'under_review',
-        'verified',
-      }.contains(ownershipStatus)) {
-        await ServiceLocator.propertyVerification.submit(
-          id,
-          scope: 'ownership',
+        throw StateError(
+          'Upload readable ownership proof before requesting an Agent.',
         );
       }
 
@@ -906,12 +968,14 @@ class _SitewiseAddPropertyMobilePageState
   Future<void> _loadDraft(
     Future<OwnerListing?> Function() load, {
     String? storageKey,
+    bool refreshing = false,
   }) async {
-    if (_saving) return;
+    if (_saving || _refreshingDraft) return;
     setState(() {
       _saving = true;
-      _loadingDraft = true;
-      _draftLoadFailed = false;
+      _loadingDraft = !refreshing;
+      _refreshingDraft = refreshing;
+      if (!refreshing) _draftLoadFailed = false;
       _serverError = null;
     });
     try {
@@ -941,7 +1005,7 @@ class _SitewiseAddPropertyMobilePageState
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _draftLoadFailed = true;
+        if (!refreshing) _draftLoadFailed = true;
         _serverError = _readableError(
           error,
           fallback: 'Could not load the saved draft.',
@@ -952,6 +1016,7 @@ class _SitewiseAddPropertyMobilePageState
         setState(() {
           _saving = false;
           _loadingDraft = false;
+          _refreshingDraft = false;
         });
       }
     }
@@ -959,6 +1024,60 @@ class _SitewiseAddPropertyMobilePageState
 
   Future<void> _resumeDraft(String id) =>
       _loadDraft(() => ServiceLocator.ownerListings.getListing(id));
+
+  bool get _hasUnsavedDraftChanges {
+    final current = _draftFields();
+    return current.entries.any(
+          (entry) => _draftBaseline[entry.key] != entry.value,
+        ) ||
+        _selectedPropertyPhoto != null ||
+        _ownerPhotoQueue.isNotEmpty ||
+        _ownershipProofFile != null;
+  }
+
+  Future<void> _refreshExistingDraft() async {
+    final id = _draftId;
+    if (id == null ||
+        id.isEmpty ||
+        _saving ||
+        _refreshingDraft ||
+        _refreshPromptOpen) {
+      return;
+    }
+    if (_hasUnsavedDraftChanges) {
+      _refreshPromptOpen = true;
+      bool? reload;
+      try {
+        reload = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Replace unsaved changes?'),
+            content: const Text(
+              'Refreshing will replace your current form values with the latest '
+              'saved property information.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Keep editing'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Refresh property'),
+              ),
+            ],
+          ),
+        );
+      } finally {
+        _refreshPromptOpen = false;
+      }
+      if (reload != true || !mounted) return;
+    }
+    await _loadDraft(
+      () => ServiceLocator.ownerListings.getListing(id),
+      refreshing: true,
+    );
+  }
 
   Future<void> _recoverCreation() async {
     final key = ServiceLocator.draftRequests.accountKey;
@@ -986,6 +1105,7 @@ class _SitewiseAddPropertyMobilePageState
 
   void _applyListing(OwnerListing listing) {
     _draftId = listing.id;
+    unawaited(_loadOwnershipEvidenceState(listing.id.toString()));
     _serverStatus = listing.verificationStatus;
     _agentInspectionActive = listing.agentInspectionActive;
     _rejectionReason = listing.rejectionReason;
@@ -1426,10 +1546,14 @@ class _SitewiseAddPropertyMobilePageState
     if (_step == 1) _collectDetailsErrors();
     if (_step == 2) _collectLocationErrors();
     if (_step == 4) {
-      // Review re-checks everything: navigating back and clearing a field must
-      // not let an incomplete draft reach the confirmation step.
+      // Ownership evidence is mandatory before an Agent can be requested;
+      // the Server re-checks the readable file at request time.
       _collectDetailsErrors();
       _collectLocationErrors();
+      if (_ownershipDocumentId == null) {
+        _fieldErrors['ownership_proof'] =
+            'Upload readable ownership proof before requesting an Agent.';
+      }
     }
     if (_fieldErrors.isNotEmpty) {
       _validationMessage = 'Please correct the highlighted information.';
@@ -1833,52 +1957,56 @@ class _SitewiseAddPropertyMobilePageState
             // way back to the other tabs.
             showBack: false,
             body: SafeArea(
-              child: SingleChildScrollView(
-                // Let the user drag to dismiss the keyboard without forcing
-                // the entire provider wizard through extra input rebuilds.
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 28),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 620),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        const SizedBox(height: 8),
-                        _buildPageHeading(),
-                        const SizedBox(height: 12),
-                        _buildStepper(),
-                        const SizedBox(height: 16),
-                        if (_loadingDraft)
-                          const Center(child: CircularProgressIndicator())
-                        else if (_draftLoadFailed)
-                          OutlinedButton(
-                            onPressed: () {
-                              final id = widget.initialDraftId;
-                              if (id == null) {
-                                unawaited(_recoverCreation());
-                              } else {
-                                unawaited(_resumeDraft(id));
-                              }
-                            },
-                            child: const Text('Retry loading draft'),
-                          )
-                        else
-                          _buildMainCard(),
-                        if (_serverError != null) ...<Widget>[
-                          const SizedBox(height: 14),
-                          _buildServerBanner(_serverError!, success: false),
+              child: RefreshIndicator(
+                onRefresh: _refreshExistingDraft,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  // Let the user drag to dismiss the keyboard without forcing
+                  // the entire provider wizard through extra input rebuilds.
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 28),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 620),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          const SizedBox(height: 8),
+                          _buildPageHeading(),
+                          const SizedBox(height: 12),
+                          _buildStepper(),
+                          const SizedBox(height: 16),
+                          if (_loadingDraft && !_refreshingDraft)
+                            const Center(child: CircularProgressIndicator())
+                          else if (_draftLoadFailed)
+                            OutlinedButton(
+                              onPressed: () {
+                                final id = widget.initialDraftId;
+                                if (id == null) {
+                                  unawaited(_recoverCreation());
+                                } else {
+                                  unawaited(_resumeDraft(id));
+                                }
+                              },
+                              child: const Text('Retry loading draft'),
+                            )
+                          else
+                            _buildMainCard(),
+                          if (_serverError != null) ...<Widget>[
+                            const SizedBox(height: 14),
+                            _buildServerBanner(_serverError!, success: false),
+                          ],
+                          if (_rejectionReason != null &&
+                              _serverStatus == 'rejected') ...<Widget>[
+                            const SizedBox(height: 14),
+                            _buildServerBanner(
+                              'Administrator requested corrections: $_rejectionReason',
+                              success: false,
+                            ),
+                          ],
                         ],
-                        if (_rejectionReason != null &&
-                            _serverStatus == 'rejected') ...<Widget>[
-                          const SizedBox(height: 14),
-                          _buildServerBanner(
-                            'Administrator requested corrections: $_rejectionReason',
-                            success: false,
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -2131,7 +2259,7 @@ class _SitewiseAddPropertyMobilePageState
                           foregroundColor: Colors.white,
                           minimumSize: const Size(0, 46),
                         ),
-                        child: const Text('Next: Submit to Agent'),
+                        child: const Text('Next: Review & Request'),
                       ),
                     ),
                   ] else
@@ -2158,7 +2286,7 @@ class _SitewiseAddPropertyMobilePageState
                           ),
                         ),
                         child: Text(
-                          _step == 5 ? 'Submit to Agent' : 'Continue →',
+                          _step == 5 ? 'Request Agent Inspection' : 'Continue →',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -2407,18 +2535,33 @@ class _SitewiseAddPropertyMobilePageState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text(
-          'Ownership proof',
+          'Request Agent inspection',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Upload a readable ownership or authorisation document. It is stored separately from property photos.',
+          'The Agent reviews the complete package, completes the physical inspection and submits it to the Administrator. You do not submit to the Administrator.',
         ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: _submittingToAgent ? null : _chooseOwnershipProof,
-          icon: const Icon(Icons.description_outlined),
-          label: Text(_ownershipProofFile?.name ?? 'Choose ownership proof'),
+        const SizedBox(height: 12),
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text('Property: ${_display(_propertyName)}'),
+                const SizedBox(height: 6),
+                Text(
+                  'Ownership proof: ${_ownershipUploadedName ?? 'Not uploaded'}',
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Property photos: ${_savedOwnerPhotos.length + _ownerPhotoQueue.length} uploaded',
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 18),
         const Text(
@@ -3243,10 +3386,126 @@ class _SitewiseAddPropertyMobilePageState
     onSelected(picked);
   }
 
+  Widget _buildOwnershipEvidenceSection() {
+    final uploaded = _ownershipDocumentId != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const Text(
+          'Ownership evidence',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Upload a readable ownership or authorisation document. It is stored privately; only the assigned Agent reviews it before Admin submission.',
+        ),
+        const SizedBox(height: 8),
+        if (uploaded) ...<Widget>[
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.description_outlined),
+            title: Text(_ownershipUploadedName ?? 'Ownership proof'),
+            subtitle: const Text('Uploaded and stored privately'),
+            trailing: IconButton(
+              tooltip: 'Preview ownership proof',
+              icon: const Icon(Icons.visibility_outlined),
+              onPressed: _previewUploadedOwnershipProof,
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: _uploadingOwnershipProof
+                  ? null
+                  : () async {
+                      await _chooseOwnershipProof();
+                    },
+              icon: const Icon(Icons.swap_horiz),
+              label: const Text('Replace document'),
+            ),
+          ),
+        ] else ...<Widget>[
+          OutlinedButton.icon(
+            onPressed: _uploadingOwnershipProof ? null : _chooseOwnershipProof,
+            icon: const Icon(Icons.description_outlined),
+            label: Text(_ownershipProofFile?.name ?? 'Choose ownership proof'),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.tonal(
+            onPressed: _uploadingOwnershipProof || _ownershipProofFile == null
+                ? null
+                : () async {
+                    await _uploadOwnershipProofToServer();
+                  },
+            child: Text(_uploadingOwnershipProof
+                ? 'Uploading…'
+                : 'Upload Ownership Proof'),
+          ),
+        ],
+        if (_ownershipUploadStatus case final status?) ...<Widget>[
+          const SizedBox(height: 6),
+          Text(
+            status,
+            style: TextStyle(
+              color: status.startsWith('Upload failed') ? _errorInk : SitewiseColors.success,
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  Future<void> _previewUploadedOwnershipProof() async {
+    final documentId = _ownershipDocumentId;
+    if (documentId == null) return;
+    try {
+      final bytes = await ServiceLocator.propertyVerification
+          .downloadDocument(documentId);
+      if (!mounted) return;
+      final name = (_ownershipUploadedName ?? '').toLowerCase();
+      final image = name.endsWith('.png') ||
+          name.endsWith('.jpg') ||
+          name.endsWith('.jpeg');
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(_ownershipUploadedName ?? 'Ownership proof'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: bytes.isEmpty
+                ? const Text('The stored file is empty.')
+                : image
+                ? Image.memory(Uint8List.fromList(bytes))
+                : Text('Private document downloaded (${bytes.length} bytes).'),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(readableFailure(
+              e,
+              fallback: 'The ownership proof could not be opened.',
+            )),
+          ),
+        );
+      }
+    }
+  }
+
   Widget _buildReview() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        _buildOwnershipEvidenceSection(),
         _buildReviewSection(
           title: 'Property characteristics',
           step: 1,
