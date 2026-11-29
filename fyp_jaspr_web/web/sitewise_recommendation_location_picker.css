@@ -1,15 +1,15 @@
 /* Scoped SiteWise Recommendations location picker */
-.rec2-location {border:1px solid #d7dfe9;border-radius:16px;background:#f9fbff;padding:18px;margin:12px 0 22px;color:#101c30}
+.rec2-location {border:1px solid #d7dfe9;border-radius:12px;background:#f9fbff;padding:18px;margin:12px 0 22px;color:#101c30}
 .rec2-location__title {display:flex;align-items:center;gap:8px;font-size:17px;font-weight:750;margin:0}
 .rec2-location__intro {color:#556577;font-size:14px;line-height:1.55;margin:5px 0 14px}
 .rec2-location__methods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .rec2-location__field {display:flex;flex-direction:column;gap:6px;min-width:0}
 .rec2-location__field--full {grid-column:1/-1}
 .rec2-location__label {font-weight:650;font-size:13px;color:#30405a}
-.rec2-location input,.rec2-location select {height:44px;width:100%;box-sizing:border-box;padding:0 12px;border:1px solid #bfcbd9;border-radius:10px;background:white;color:#111827;font:inherit;font-size:15px}
+.rec2-location input,.rec2-location select {height:48px;width:100%;box-sizing:border-box;padding:0 12px;border:1px solid #bfcbd9;border-radius:10px;background:white;color:#111827;font:inherit;font-size:16px}
 .rec2-location__address {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
 .rec2-location__actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
-.rec2-location__btn {min-height:44px;padding:10px 15px;background:white;border:1px solid #b8c8e2;border-radius:10px;color:#194aac;font-weight:700;cursor:pointer;font-size:14px}
+.rec2-location__btn {min-height:48px;padding:10px 15px;background:white;border:1px solid #b8c8e2;border-radius:10px;color:#194aac;font-weight:700;cursor:pointer;font-size:14px}
 .rec2-location__btn--primary {background:#1d4ed8;border-color:#1d4ed8;color:white}
 .rec2-location__btn:disabled {opacity:.55;cursor:not-allowed}
 .rec2-location__status {font-size:13px;line-height:1.5;color:#4c5f74;margin:9px 0 0}
@@ -17,7 +17,7 @@
 .rec2-location__hint {font-size:12px;line-height:1.5;color:#5b6474;margin:9px 0 0}
 .rec2-location-modal-open {overflow:hidden}
 .rec2-location-backdrop {position:fixed;inset:0;background:rgba(12,23,42,.65);display:grid;place-items:center;z-index:99999;padding:15px;box-sizing:border-box}
-.rec2-location-dialog {background:white;border-radius:18px;width:min(760px,100%);max-height:95vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 65px rgba(0,0,0,.22)}
+.rec2-location-dialog {background:white;border-radius:12px;width:min(760px,100%);max-height:95vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 65px rgba(0,0,0,.22)}
 .rec2-location-dialog__head {padding:15px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .rec2-location-dialog__head h2 {font-size:21px;color:#13213a;margin:0}
 .rec2-location-dialog__head p {font-size:13px;color:#5b6777;margin:4px 0 0}
@@ -33,8 +33,8 @@
 /* SITEWISE_LOCATION_DROPDOWN_V1: compact, keyboard-accessible location accordion. */
 .rec2-location { padding: 0; background: #fff; overflow: visible; }
 .rec2-location__toggle {
-  width: 100%; min-height: 68px; padding: 14px 18px; border: 0;
-  border-radius: 16px; background: transparent; color: #17243a;
+  width: 100%; min-height: 56px; padding: 12px 16px; border: 0;
+  border-radius: 12px; background: transparent; color: #17243a;
   font: inherit; display: flex; align-items: center;
   justify-content: space-between; gap: 16px; text-align: left; cursor: pointer;
 }
@@ -45,7 +45,7 @@
 .rec2-location__toggle-right { display: inline-flex; align-items: center; gap: 10px; color: #52637b; flex-shrink: 0; }
 .rec2-location__toggle-status { font-size: 13px; font-weight: 600; }
 .rec2-location__toggle-icon { color: #234fc0; }
-.rec2-location__panel { border-top: 1px solid #e4eaf3; padding: 14px 18px 18px; }
+.rec2-location__panel { border-top: 1px solid #e4eaf3; padding: 16px 18px 18px; }
 .rec2-location__panel .rec2-location__intro { margin: 0 0 14px; }
 .rec2-location__active { font-size: 13px; color: #294e91; margin: -3px 18px 12px; font-weight: 600; line-height: 1.4; }
 @media (max-width: 700px) {
@@ -60,9 +60,9 @@
   width: min(840px, 100%); max-height: 94vh; max-height: 94dvh;
   overflow-y: auto; color: #13213a; color-scheme: light;
 }
-.rec2-location-dialog__head {padding: 20px 22px 14px; flex-shrink: 0}
-.rec2-location-dialog__head h2 {font-size: 24px; line-height: 1.25}
-.rec2-location-dialog__head p {font-size: 16px; line-height: 1.5; color: #37465d; margin-top: 6px}
+.rec2-location-dialog__head {padding: 16px 18px 12px; flex-shrink: 0}
+.rec2-location-dialog__head h2 {font-size: 22px; line-height: 1.25}
+.rec2-location-dialog__head p {font-size: 15px; line-height: 1.5; color: #37465d; margin-top: 6px}
 .rec2-location-dialog__toolbar {display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 0 22px 14px; flex-shrink: 0}
 .rec2-location-dialog__status {flex: 1 1 240px; font-size: 16px; line-height: 1.45; color: #37465d; margin: 0; overflow-wrap: anywhere}
 .rec2-location-dialog__locate, .rec2-location-dialog__center {background: #edf3ff; color: #173b91; border: 1px solid #a5b8dd; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 700; padding: 10px 14px; min-height: 48px; cursor: pointer}
@@ -107,8 +107,10 @@
 .rec2-location__pin svg { display:block; }
 .rec2-location__map-status { min-height:20px; margin:8px 0 0; }
 .rec2-location__btn:focus-visible,.rec2-location__map:focus-visible { outline:3px solid #2856ce; outline-offset:2px; }
-.rec2-location__map .leaflet-control-zoom a { width:44px; height:44px; line-height:44px; }
+.rec2-location__map .leaflet-control-zoom a { width:48px; height:48px; line-height:48px; }
 @media(max-width:700px) {
+  .rec2-location__toggle { padding:12px 14px; min-height:58px; }
+  .rec2-location__panel { padding:16px 14px; }
   .rec2-location__map-toolbar { align-items:flex-start; }
   .rec2-location__gps { width:100%; }
   .rec2-location__map-shell { height:300px; }

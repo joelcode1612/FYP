@@ -109,8 +109,7 @@ def inspect(settings,base):
             max_output_tokens=4000,max_auto_retries=0,token_usage=None,estimated_cost=None),
         prompts={k:dict(version=PROMPTS[k].version,sha256=PROMPTS[k].fingerprint) for k in ('BDJ','QG_PROPOSAL')},
         flags={k:getattr(settings,k) for k in ('m2_upstream_enabled','m2_bcb_persistence_enabled',
-            'project1_workflow_enabled','tokenharbor_model_identity_exception','project1_rules_version',
-            'project1_bcb_confirmation_validity_days')},
+            'project1_workflow_enabled','tokenharbor_model_identity_exception','project1_rules_version')},
         rules_adoption_receipt_present=bool(settings.project1_rules_adoption_receipt),
         databases={},source_files={},cloud_dispatch_count=0,blockers=[])
     import subprocess
@@ -149,8 +148,9 @@ def inspect(settings,base):
     if not settings.project1_workflow_enabled: result['blockers'].append('Cloud BDJ router not mounted: PROJECT1_WORKFLOW_ENABLED=false')
     if not result['rules_adoption_receipt_present'] or not settings.project1_rules_version:
         result['blockers'].append('BDJ_RULE_ADOPTION_REQUIRED')
-    if settings.project1_bcb_confirmation_validity_days is None:
-        result['blockers'].append('VALIDITY_BASIS_UNAUTHORIZED: no BCB confirmation validity policy configured')
+    # BCB confirmation validity needs no configured policy: the current
+    # contracts bind it to the confirmed revision and snapshot digest, so the
+    # former validity-days blocker has no remaining subject to check.
     result['implementation_gate_probes']={}
     if not settings.project1_workflow_enabled:
         from sitewise.api.v1.project1_workflow import configuration_gate
@@ -162,10 +162,11 @@ def inspect(settings,base):
         from sitewise.project1.contracts import BDJOutput
         try:configured_runner(None,None,PROMPTS).provider.complete([],BDJOutput)
         except Exception as exc:result['implementation_gate_probes']['provider']=dict(code=str(exc),dispatched=False)
-    if settings.project1_bcb_confirmation_validity_days is None:
-        from sitewise.repositories.m2_context_bindings import confirmation_horizon
-        try:confirmation_horizon({},None)
-        except Exception as exc:result['implementation_gate_probes']['bcb_validity']=dict(code=str(exc))
+    from sitewise.services.business_context_v1 import (
+        CURRENT_CONTEXT_VERSION, REVISION_VALIDITY_BASIS, REVISION_VALIDITY_CONTRACTS)
+    result['implementation_gate_probes']['bcb_validity']=dict(code=(
+        REVISION_VALIDITY_BASIS if CURRENT_CONTEXT_VERSION in REVISION_VALIDITY_CONTRACTS
+        else 'VALIDITY_BASIS_UNAUTHORIZED'))
     from sitewise.api.v1 import project1_workflow as workflow_api
     result['source_routing']=dict(dedicated_m2_owner_session=hasattr(workflow_api,'get_workflow_source_db'),
         running_activation='Not demonstrated; workflow router is currently disabled')

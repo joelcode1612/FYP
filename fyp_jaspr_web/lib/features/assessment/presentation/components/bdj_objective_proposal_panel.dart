@@ -1,6 +1,7 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import 'package:shared_logic/shared_logic.dart' show AppFailure;
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
@@ -129,6 +130,26 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
   String? _staleMessage;
   String? _notice;
 
+  /// The last pass that did not complete, kept as its own field rather than in
+  /// [_notice].
+  ///
+  /// A notice is transient prose: it is cleared by the next successful read and
+  /// carries no code. A failed pass is different in two ways that matter to the
+  /// reader. It is *actionable* -- the attempt may not have been spent, so
+  /// retrying is a real choice -- and it has a server code, which is what an
+  /// operator needs. Flattening both into one string made "the pass returned
+  /// nothing" and "the pass was refused" read identically, and left the page
+  /// with no retry affordance for the second.
+  String? _generationFailureMessage;
+  String? _generationFailureCode;
+
+  /// True once a pass has completed and returned no proposal.
+  ///
+  /// Distinct from "no proposal is stored": that is also true before any pass
+  /// has run. Zero is a complete answer from a governed pass, and the page has
+  /// to be able to say so instead of implying the work has not been done.
+  bool _completedWithNoProposal = false;
+
   /// Announces a persisted objective decision on the assessment change bus.
   ///
   /// The panel keeps its own read of the proposal list, so it does not need to
@@ -158,6 +179,9 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
   /// offers the control.
   bool _contextMissing = false;
   bool _buildingContext = false;
+  /// A persistent construction refusal, kept until the stage is re-read. It
+  /// prevents the same POST being replayed automatically after a 409.
+  String? _contextBuildFailureCode;
 
   List<BdjObjectiveProposal> _proposals = const [];
 
@@ -239,7 +263,14 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     super.didUpdateComponent(oldComponent);
     if (oldComponent.marketplaceAssessmentId !=
             component.marketplaceAssessmentId ||
-        oldComponent.m2AssessmentId != component.m2AssessmentId) {
+        oldComponent.m2AssessmentId != component.m2AssessmentId ||
+        oldComponent.expectedRevision != component.expectedRevision ||
+        oldComponent.confirmationId != component.confirmationId) {
+      // A changed revision or confirmation means the parent re-resolved the
+      // source (typically after the entrepreneur re-confirmed in Stage 2 of
+      // the same mounted workspace). The retained proposals, decisions and
+      // context identity all belong to the previous source, so nothing of
+      // this load may survive into the next.
       _decisions.clear();
       _readbacks.clear();
       _proposals = const [];
@@ -267,6 +298,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       if (!quiet) _loading = true;
       _error = null;
       _staleMessage = null;
+      _contextBuildFailureCode = null;
     });
     try {
       final bindingError = component._bindingError;
@@ -304,12 +336,31 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         m2Id = linkedId;
       }
       if (bootstrap) {
-        // The parent already proved this identity is the current confirmation
-        // for this revision; re-reading it would only ask the same question
-        // twice. The values are still checked against the server below, by the
-        // context read that must agree with them.
         revision = component.expectedRevision!;
         confirmationId = component.confirmationId!;
+        // The parent proved this identity when *it* loaded, which can predate
+        // declaration edits made in another stage of the same mounted
+        // workspace: every saved answer bumps the assessment revision, so the
+        // panel can be opened with a revision the server has already moved
+        // past — the exact shape of a persistent objective-proposal 409. One
+        // cheap draft re-read closes that gap before anything is requested;
+        // the confirmation identity itself is still verified against the
+        // server by the context-status read below.
+        final draft = await AppLocator.m2.read(m2Id);
+        if (draft.revision != revision) {
+          // No action control is valid in this state: the build control would
+          // target the superseded confirmation identity retained from a
+          // previous load.
+          _contextMissing = false;
+          _stale(
+            'This stage was loaded for revision $revision, but the assessment '
+            'is now at revision ${draft.revision} (saved declaration changes '
+            'create new revisions). Reload this stage so the current '
+            'confirmation and its business context are resolved before '
+            'objectives are read.',
+          );
+          return;
+        }
       } else {
         final draft = await AppLocator.m2.read(m2Id);
         final confirmation = await AppLocator.m2.currentConfirmation(m2Id);
@@ -492,9 +543,13 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
 
   void _handleFailure(AssessmentFailure failure) {
     if (isStaleSourceCode(failure.code)) {
+      // The server's sentence is kept and the code is appended, not replaced:
+      // the sentence names the action (reload, rebuild) and the code is what
+      // lets the reader match the refusal to the server log line, which now
+      // carries the failing check and the two values that disagreed.
       _stale(
-        'The confirmed source or the business context changed while this page '
-        'was open (${failure.code}). Nothing is shown until it is re-read.',
+        '${failure.message} (${failure.code}). Nothing is shown until the '
+        'confirmed source and its business context are re-read.',
       );
       return;
     }
@@ -512,21 +567,27 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
   /// server's reason instead of retrying by itself. The M2 confirmation is not
   /// touched, so this cannot make a confirmed source stale.
   Future<void> _buildContext() async {
+    if (_buildingContext) return;
     setState(() {
       _buildingContext = true;
       _notice = null;
     });
     try {
       await AppLocator.m2.buildContext(_m2Id, _confirmationId, _revision);
-      _buildingContext = false;
+      setState(() => _buildingContext = false);
       await _load();
-    } on Object {
+    } on Object catch (error) {
+      final code = error is AppFailure ? error.backendCode : null;
+      final detail = code == null
+          ? 'The research objectives could not be built just now, so nothing '
+              'was saved. Try again.'
+          : 'Business context construction was refused ($code). Your '
+              'declaration was not changed; reload this stage before trying '
+              'again.';
       setState(() {
         _buildingContext = false;
-        _stale(
-          'The research objectives could not be built just now, so nothing '
-          'was saved. Try again.',
-        );
+        _contextBuildFailureCode = code;
+        _stale(detail);
       });
     }
   }
@@ -567,6 +628,11 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     setState(() {
       _proposing = true;
       _notice = null;
+      // A retry is a new request: the previous refusal stops being the state of
+      // the page the moment the owner asks again. If it fails again the banner
+      // returns with the new reason.
+      _generationFailureMessage = null;
+      _generationFailureCode = null;
     });
     try {
       final result = await component.api.evaluate(
@@ -588,6 +654,11 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         setState(() {
           _proposing = false;
           _notice = failure.message;
+          // Kept as the page's state as well as a notice, so the banner can
+          // offer a retry and name the code. The attempt may not have been
+          // spent, so retrying is a legitimate choice rather than a loop.
+          _generationFailureMessage = failure.message;
+          _generationFailureCode = failure.code;
         });
         // A refused pass may still have spent its attempt. Re-read the
         // authoritative eligibility quietly, so a spent attempt hides the
@@ -613,6 +684,11 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         _decisions.removeWhere(
           (id, _) => !evaluation.proposals.any((row) => row.proposalId == id),
         );
+        // A completed pass is no longer a failure, and an empty result is a
+        // recorded fact about this pass rather than the absence of one.
+        _generationFailureMessage = null;
+        _generationFailureCode = null;
+        _completedWithNoProposal = evaluation.isEmpty;
         // A repeat is reported by the standing note under the list, not here.
         // Both would be the same sentence twice on one screen, and the standing
         // note is the one that survives the re-read below -- so the transient
@@ -647,6 +723,11 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       setState(() {
         _proposing = false;
         _notice = 'The proposal pass could not complete: $error';
+        // A transport failure is not a server refusal, so it carries no code.
+        // The banner still reports it and still offers the retry, because the
+        // attempt was not reserved if the request never reached the route.
+        _generationFailureMessage = _notice;
+        _generationFailureCode = null;
       });
     }
   }
@@ -818,6 +899,96 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     }
   }
 
+  /// The one state this stage is in, derived from what the server reported.
+  ///
+  /// One banner rather than eight scattered sentences. The reader's first
+  /// question on this page is "where is the business review?", and before this
+  /// the answer had to be assembled from the generation reason, the proposal
+  /// list and a transient notice, each of which said only part of it.
+  ///
+  /// The order is deliberate. An in-flight pass outranks a stale failure, because
+  /// a retry may be what is running; a stored proposal outranks "ready to
+  /// generate", because the server withholds a further pass while one is
+  /// pending. Every branch is a fact the server sent. Nothing is inferred from
+  /// an empty proposal list except where this page itself recorded that a pass
+  /// completed with zero -- which is a different fact from "no pass has run",
+  /// and the distinction the previous copy could not make.
+  _StageState get _stageState {
+    if (_proposing) return _StageState.generating;
+    if (_generationFailureMessage != null) return _StageState.failed;
+    if (_proposals.any((row) => row.reviewState == BdjReviewState.pending)) {
+      return _StageState.readyForReview;
+    }
+    if (_proposals.isNotEmpty) return _StageState.reviewCompleted;
+    if (_completedWithNoProposal) return _StageState.noAdditionalNeeded;
+    if (_generation.reason == BdjGenerationReason.inProgress) {
+      return _StageState.evaluating;
+    }
+    if (_generation.reason.allowsGenerate) return _StageState.readyToGenerate;
+    return _StageState.reviewRequired;
+  }
+
+  /// Where this stage stands, in one line, above everything else on the page.
+  ///
+  /// The technical facts that explain *why* -- the ledger state, the pass
+  /// budget, the contract versions -- stay in the rail's existing "More details"
+  /// disclosure. This banner answers the owner's question; it does not restate
+  /// the bookkeeping that answers an operator's.
+  Component _stageBanner() {
+    final state = _stageState;
+    final pending = _proposals
+        .where((row) => row.reviewState == BdjReviewState.pending)
+        .length;
+    final sentence = switch (state) {
+      _StageState.reviewRequired =>
+        _generation.reason.withheldBecause ??
+            'Objective generation is not available for this confirmation '
+                'right now, so no pass is offered.',
+      _StageState.evaluating =>
+        'A governed pass is recorded for this confirmation and has not '
+            'returned yet. The result appears here when it does.',
+      _StageState.reviewCompleted =>
+        'A governed pass returned ${_proposals.length} '
+            'objective${_proposals.length == 1 ? '' : 's'}. Each one is a '
+            'proposal until you decide it.',
+      _StageState.readyToGenerate =>
+        'Your confirmed declaration is ready for a governed pass, which '
+            'proposes up to ${_capacity.known ? _capacity.propose : 1} '
+            'additional objective(s).',
+      _StageState.generating =>
+        'The governed pass is running now. Nothing is recorded until it '
+            'returns, and it is not dispatched twice.',
+      _StageState.readyForReview =>
+        '$pending proposed objective${pending == 1 ? ' is' : 's are'} waiting '
+            'for your approve or reject decision. Each is judged against the '
+            'scope it would join.',
+      _StageState.noAdditionalNeeded =>
+        'The governed pass completed and proposed no additional objective. '
+            'Zero is a complete answer, so no placeholder objective is shown '
+            'in its place.',
+      _StageState.failed =>
+        'The last generation request did not complete, so nothing was added. '
+            'Your declaration is unchanged and the confirmed source is still '
+            'current.',
+    };
+    return div(classes: 's3o-stage-state', [
+      StatusBadge(state.label, tone: state.tone, dot: true),
+      p(classes: 's3o-stage-state__text', [
+        Component.text(
+          state == _StageState.failed && _generationFailureCode != null
+              ? '$sentence (${_generationFailureCode!})'
+              : sentence,
+        ),
+      ]),
+      if (state == _StageState.failed)
+        ActionButton(
+          'Retry generation',
+          variant: 'secondary',
+          onClick: _proposing ? null : _propose,
+        ),
+    ]);
+  }
+
   /// The whole region while it is loading, stale or failed.
   ///
   /// The page's own cards still render beneath the state, so a read in flight
@@ -876,13 +1047,18 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
           action: ActionButton(
             _buildingContext
                 ? 'Building your research objectives…'
-                : _contextMissing
-                    ? 'Build the research objectives'
-                    : 'Reload this stage',
+                : _contextBuildFailureCode != null
+                    ? 'Reload this stage'
+                    : _contextMissing
+                        ? 'Build the research objectives'
+                        : 'Reload this stage',
             onClick: _buildingContext
                 ? null
                 : () {
-                    if (_contextMissing) {
+                    // A refused construction is not replayed by the same
+                    // button. Reloading re-reads the authoritative confirmation
+                    // before another attempt can be made.
+                    if (_contextMissing && _contextBuildFailureCode == null) {
                       _buildContext();
                     } else {
                       _load();
@@ -988,6 +1164,10 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       _shell(
         // ---------------------------------------------------------- main
         [
+          // First, because it answers "where am I?" before the reader starts
+          // reading counts. It is derived from the same values the sections
+          // below render, so the two cannot disagree.
+          _stageBanner(),
           if (updatedCount > 0) _noticeCard(updatedCount),
           if (_notice != null)
             div(classes: 'card card--flat', [
@@ -1975,4 +2155,48 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         ),
     ]);
   }
+}
+
+/// The eight states Stage 3 can be in, as the owner experiences them.
+///
+/// These are presentation states, not a second contract: each one is derived in
+/// [_BdjObjectiveProposalPanelState._stageState] from values the server already
+/// sent. The enum exists so the page states *one* thing at a time -- the
+/// previous code had a generation reason, a proposal list and a notice that
+/// could each imply a different status, and a reader had to reconcile them.
+enum _StageState {
+  /// Nothing has run and the server is not offering a pass for this
+  /// confirmation. The reason is always stated; it is never left as "unavailable".
+  reviewRequired('Business review required', 'neutral'),
+
+  /// A pass is reserved and its receipt has not arrived. Waiting is the only
+  /// correct action, and a second dispatch would be refused.
+  evaluating('Evaluating your business preferences', 'action'),
+
+  /// A pass returned and its objectives are stored. They are proposals until
+  /// each one is decided.
+  reviewCompleted('Business review completed', 'success'),
+
+  /// The source is current, capacity remains and nothing is pending, so a pass
+  /// may be requested.
+  readyToGenerate('Ready to generate', 'neutral'),
+
+  /// This client's own pass is in flight.
+  generating('Generating', 'action'),
+
+  /// Stored proposals are awaiting an approve or reject decision.
+  readyForReview('Ready for review', 'warning'),
+
+  /// A pass completed and legitimately proposed nothing. Not an error, and not
+  /// the same state as "no pass has run".
+  noAdditionalNeeded('No additional objectives required', 'success'),
+
+  /// The last request did not complete. Retry is offered because the attempt may
+  /// not have been spent.
+  failed('Generation failed', 'danger');
+
+  const _StageState(this.label, this.tone);
+
+  final String label;
+  final String tone;
 }

@@ -15,9 +15,9 @@ Two ways an instrument is usable:
     1. ``settings.m2_synthetic_instrument_scope`` is a non-empty scope name.
     2. ``configured_target()`` resolves to a disposable, explicitly configured
        target: a ``project1_*`` database on a non-default port that is not
-       5432. Against ``Dss`` on 5432 this raises and the scope can never
-       activate, so the mechanism is structurally unavailable in production
-       rather than merely switched off by a flag.
+       5432. Against the consolidated research target this raises and the
+       scope can never activate, so the mechanism is structurally unavailable
+       in production rather than merely switched off by a flag.
     3. The instrument's state is one of the declared synthetic states.
 
 The candidate instrument therefore stays ``PROPOSED_NOT_AUTHORIZED`` in the
@@ -47,7 +47,7 @@ def synthetic_scope_active() -> bool:
         return False
     if port is None or port == 5432:
         return False
-    return bool(name) and name != "Dss"
+    return bool(name) and name != settings.m2_expected_database
 
 
 def instrument_is_usable(instrument: dict | None) -> bool:

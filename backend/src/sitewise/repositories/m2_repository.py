@@ -1262,7 +1262,14 @@ class SqlModelM2Repository:
     def latest_confirmation(self, assessment_id, actor_id):
         """Read-only: the most recent confirmation snapshot for an owned
         assessment. RESTORES panel state after reload (CP-10 DEF-06); performs
-        no write and no state transition."""
+        no write and no state transition.
+
+        "Most recent" is a *timestamp* answer, not a currentness answer: it can
+        return a snapshot for a revision the assessment has since moved past.
+        Callers that need the confirmation of a specific revision must use
+        :meth:`confirmation_for_revision` instead, which is the only predicate
+        that agrees with the one the Business Context Builder applies.
+        """
         from sqlalchemy import text
         return self.session.execute(text("""
             SELECT s.id, s.assessment_id, s.assessment_revision, s.actor_user_id,
@@ -1273,8 +1280,54 @@ class SqlModelM2Repository:
             JOIN public.m2_assessments a
               ON a.id = s.assessment_id AND a.owner_user_id = s.actor_user_id
             WHERE s.assessment_id = :aid AND a.owner_user_id = :actor
-            ORDER BY s.created_at DESC LIMIT 1
+            ORDER BY s.created_at DESC NULLS LAST, s.assessment_revision DESC
+            LIMIT 1
         """), dict(aid=assessment_id, actor=actor_id)).mappings().first()
+
+    def confirmation_for_revision(self, assessment_id, actor_id, revision):
+        """The confirmation snapshot that is *current for* ``revision``.
+
+        This exists because two services read "the confirmation" for the same
+        assessment and disagreed about which row that is:
+
+        * the source projector (``project1_workflow.source``) used
+          ``latest_confirmation`` — newest by ``created_at``, across every
+          revision the assessment ever had;
+        * the persisted Business Context Builder binds its packet to
+          ``selection.confirmation_id``, and only accepts it when
+          ``confirmation.assessment_revision == assessment.revision ==
+          assessment.confirmed_revision``.
+
+        Whenever those two answers differ, the source packet carries
+        confirmation A while the stored context carries confirmation B, and the
+        objective-proposal read refuses with
+        ``BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH`` even though both halves are
+        individually correct. The disagreement is not a source conflict at all,
+        so no reload could ever resolve it.
+
+        The predicate here is the same one the builder and the owner
+        authorization apply — the snapshot's revision equals the requested
+        revision AND the assessment is at, and confirmed at, that revision —
+        expressed as a single owner-scoped read. Nothing is inferred: a
+        revision whose confirmation is not current returns ``None`` rather than
+        an older row that happens to be newer by timestamp.
+        """
+        from sqlalchemy import text
+        return self.session.execute(text("""
+            SELECT s.id, s.assessment_id, s.assessment_revision, s.actor_user_id,
+                   s.created_at,
+                   (s.assessment_revision = a.confirmed_revision AND
+                    s.assessment_revision = a.revision) AS is_current
+            FROM public.m2_confirmation_snapshots s
+            JOIN public.m2_assessments a
+              ON a.id = s.assessment_id AND a.owner_user_id = s.actor_user_id
+            WHERE s.assessment_id = :aid AND a.owner_user_id = :actor
+              AND s.assessment_revision = :rev
+              AND a.revision = :rev
+              AND a.confirmed_revision = :rev
+            LIMIT 1
+        """), dict(aid=assessment_id, actor=actor_id,
+                   rev=revision)).mappings().first()
 
     def workflow_overview(self, assessment_id, actor_id, sequence):
         from sqlalchemy import text

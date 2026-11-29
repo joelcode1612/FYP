@@ -168,8 +168,9 @@ class PersistedBusinessContextService:
             raise ConflictError('Confirmation revision mismatch.')
 
     @staticmethod
-    def _build(unit, selection, actor, contract):
-        inputs = unit.resolve_inputs(selection, actor)
+    def _build(unit, selection, actor, contract, *, stored_valid_until=None):
+        inputs = unit.resolve_inputs(
+            selection, actor, contract=contract, stored_valid_until=stored_valid_until)
         request = inputs.request
         if (request.viewer_id != actor.user_id or request.role != actor.role or
                 request.assessment_id != selection.assessment_id or
@@ -273,6 +274,17 @@ class PersistedBusinessContextService:
                 # fully rolled back. Never commit a partial context.
                 self._record_failure(selection, actor)
             raise ContextOperationHeld('BCB_PERSISTENCE_UNAVAILABLE', 503) from exc
+
+    @staticmethod
+    def _historical_valid_until(context_row):
+        """The retired ISO horizon on a historical packet, when one was recorded.
+
+        Current revision-bound contracts carry no such value. Readback passes
+        this back to the resolver only so frozen packets rebuild byte-for-byte.
+        """
+        packet = (context_row or {}).get('packet_json') or {}
+        concept = packet.get('concept') or {}
+        return concept.get('valid_until')
 
     @staticmethod
     def _bound_objective_id(context_row):
@@ -384,7 +396,9 @@ class PersistedBusinessContextService:
                 if row['builder_version'] not in CONTRACTS:
                     raise ContextOperationHeld('BCB_CONTRACT_VERSION_UNSUPPORTED')
                 try:
-                    packet = self._build(unit, selection, actor, row['builder_version'])
+                    packet = self._build(
+                        unit, selection, actor, row['builder_version'],
+                        stored_valid_until=self._historical_valid_until(row))
                 except (ContextBindingUnavailable, ContextRefused) as exc:
                     # A superseded objective version surfaces from the builder as
                     # an unverified objective source, because the version is no
@@ -452,7 +466,9 @@ class PersistedBusinessContextService:
                 context_row['assessment_revision'],
                 self._current_objective_id(unit, context_row, actor))
             self._select(unit, selection, actor, initialize_build=False)
-            rebuilt = self._build(unit, selection, actor, context_row['builder_version'])
+            rebuilt = self._build(
+                unit, selection, actor, context_row['builder_version'],
+                stored_valid_until=self._historical_valid_until(context_row))
             if rebuilt['packet_hash'] == context_row['packet_hash']:
                 return None
             failure = 'PACKET_HASH_MISMATCH'

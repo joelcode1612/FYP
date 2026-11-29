@@ -46,30 +46,56 @@ CONTEXT_VERSION = "BCB-V1-1.0.0-SANDBOX"
 GEO_EXCLUDED_SCHEMA_VERSION = "business-context-package/1.1"
 GEO_EXCLUDED_CONTEXT_VERSION = "BCB-V1-1.1.0"
 #: Adds the three separable M2 V2 outputs (business description, research
-#: context, questionnaire stimuli). Opt-in: ``CURRENT_CONTEXT_VERSION`` stays at
-#: 1.1 so every existing 1.0/1.1 packet still rebuilds byte-identically.
+#: context, questionnaire stimuli). Historical 1.0/1.1/1.2 labels are frozen;
+#: ``CURRENT_CONTEXT_VERSION`` now names the revision-bound non-sections
+#: contract, and ``SECTIONS_CONTEXT_VERSION`` the revision-bound V2 contract.
 SECTIONS_SCHEMA_VERSION = "business-context-package/1.2"
 #: Frozen shape. Research-intention topics carry no per-topic ``ref`` here, so a
 #: packet persisted under this label must keep rebuilding byte-identically even
 #: though the current builder emits refs under a newer label. Never change the
 #: projection for this contract: that is what silently invalidated history.
 SECTIONS_CONTEXT_VERSION_V1_2_0 = "BCB-V1-1.2.0"
-#: Current sections contract. Identical to 1.2.0 except that each
+#: Frozen time-validity sections contract: identical to 1.2.0 except that each
 #: ``research_intentions.topics[*]`` carries the M2V2-09 trace reference.
-SECTIONS_CONTEXT_VERSION = "BCB-V1-1.2.1"
+SECTIONS_CONTEXT_VERSION_V1_2_1 = "BCB-V1-1.2.1"
+#: Current sections contract. Same sections projection as 1.2.1, but the
+#: confirmation's validity is bound to the confirmed revision and source digest
+#: instead of an externally configured number of days.
+SECTIONS_CONTEXT_VERSION = "BCB-V1-1.2.2"
+#: Non-sections contract with the same revision-bound validity rule. The old
+#: 1.1 label is preserved unchanged so historical packets still reproduce.
+REVISION_CONTEXT_VERSION = "BCB-V1-1.1.1"
 #: Every sections contract, newest last. A builder-semantics change must add a
 #: new label here rather than alter an existing one; that is the whole point of
 #: versioning the projection.
-SECTIONS_CONTRACTS = (SECTIONS_CONTEXT_VERSION_V1_2_0, SECTIONS_CONTEXT_VERSION)
+SECTIONS_CONTRACTS = (
+    SECTIONS_CONTEXT_VERSION_V1_2_0,
+    SECTIONS_CONTEXT_VERSION_V1_2_1,
+    SECTIONS_CONTEXT_VERSION,
+)
 #: Sections contracts that stay readable but are no longer produced for new
 #: packets. A packet recorded under one of these is historical, not current.
-HISTORICAL_SECTIONS_CONTRACTS = frozenset({SECTIONS_CONTEXT_VERSION_V1_2_0})
-CURRENT_CONTEXT_VERSION = GEO_EXCLUDED_CONTEXT_VERSION
+HISTORICAL_SECTIONS_CONTRACTS = frozenset({
+    SECTIONS_CONTEXT_VERSION_V1_2_0,
+    SECTIONS_CONTEXT_VERSION_V1_2_1,
+})
+NON_SECTIONS_CONTRACTS = frozenset({
+    CONTEXT_VERSION, GEO_EXCLUDED_CONTEXT_VERSION, REVISION_CONTEXT_VERSION,
+})
+CURRENT_CONTEXT_VERSION = REVISION_CONTEXT_VERSION
+#: Marker carried instead of a wall-clock expiry under revision-bound contracts.
+REVISION_VALIDITY_BASIS = "M2_CONFIRMED_REVISION"
+#: Contracts whose confirmation validity is revision-bound rather than timed.
+REVISION_VALIDITY_CONTRACTS = frozenset({
+    REVISION_CONTEXT_VERSION, SECTIONS_CONTEXT_VERSION,
+})
 #: context_version -> (schema_version, requires an approved GEO catalogue binding)
 CONTRACTS = {
     CONTEXT_VERSION: (SCHEMA_VERSION, True),
     GEO_EXCLUDED_CONTEXT_VERSION: (GEO_EXCLUDED_SCHEMA_VERSION, False),
+    REVISION_CONTEXT_VERSION: (GEO_EXCLUDED_SCHEMA_VERSION, False),
     SECTIONS_CONTEXT_VERSION_V1_2_0: (SECTIONS_SCHEMA_VERSION, False),
+    SECTIONS_CONTEXT_VERSION_V1_2_1: (SECTIONS_SCHEMA_VERSION, False),
     SECTIONS_CONTEXT_VERSION: (SECTIONS_SCHEMA_VERSION, False),
 }
 PURPOSES = frozenset({"EXPLANATION", "QJ_CONTEXT", "EE01_CONTEXT"})
@@ -191,7 +217,9 @@ class BusinessContextBuilderV1:
                                                      request.role, request.concept_version)), "INVALID_REQUEST")
         require(request.purpose in PURPOSES and request.confirmed_revision >= 0
                 and bool(request.tenant_id) and bool(request.concept_version), "INVALID_REQUEST")
-        # All authorization, including expiry, is checked BEFORE opening content.
+        # All authorization, including confirmation validity, is checked BEFORE
+        # opening content. Revision-bound contracts use the confirmed source
+        # identity; historical contracts keep their recorded time horizon.
         d = json_value(self.authorization.authorize(request))
         require(isinstance(d, dict), "ACCESS_DENIED")
         scope = {"viewer_id": str(request.viewer_id), "tenant_id": request.tenant_id,
@@ -204,7 +232,10 @@ class BusinessContextBuilderV1:
                 and request.role in {"entrepreneur", "admin"}
                 and bool(d.get("decision_id")) and bool(d.get("policy_version")), "ACCESS_DENIED")
         text_fields(d, ("owner_id", "decision_id", "policy_version"), "ACCESS_DENIED")
-        self._fresh(d.get("valid_until"), "ACCESS_DENIED")
+        if self.contract in REVISION_VALIDITY_CONTRACTS:
+            require(d.get("validity_basis") == REVISION_VALIDITY_BASIS, "ACCESS_DENIED")
+        else:
+            self._fresh(d.get("valid_until"), "ACCESS_DENIED")
         try:
             with self.snapshots.open_read(request, d) as view:
                 return self._build(request, d, scope, view)
@@ -314,14 +345,23 @@ class BusinessContextBuilderV1:
         concept = b["concept"]
         require(concept is not None, "CONCEPT_MISSING")
         self._scoped(concept, r)
+        revision_validity = self.contract in REVISION_VALIDITY_CONTRACTS
+        validity_field = "validity_basis" if revision_validity else "valid_until"
         text_fields(concept, ("version", "confirmation_event_id", "confirmed_by", "source_hash",
-                             "m2_snapshot_digest", "valid_until"), "CONCEPT_SOURCE_INVALID")
+                             "m2_snapshot_digest", validity_field), "CONCEPT_SOURCE_INVALID")
         require(concept["version"] == r.concept_version == b["current_concept_version"]
                 and concept["confirmation_id"] == c["id"] and concept["assessment_revision"] == rev
                 and concept["status"] == "ENTREPRENEUR_CONFIRMED"
                 and concept["confirmed_by"] == a["owner_user_id"]
                 and bool(concept["confirmation_event_id"]), "CONCEPT_STALE")
-        self._fresh(concept["valid_until"], "CONCEPT_STALE")
+        if revision_validity:
+            require(concept["validity_basis"] == REVISION_VALIDITY_BASIS
+                    and concept["confirmation_id"] == c["id"]
+                    and concept["assessment_revision"] == rev
+                    and concept["m2_snapshot_digest"] == c["snapshot_digest"],
+                    "CONCEPT_STALE")
+        else:
+            self._fresh(concept["valid_until"], "CONCEPT_STALE")
         require(concept["source_hash"] == source_hash(concept["content"])
                 and concept["m2_snapshot_digest"] == c["snapshot_digest"], "CONCEPT_SOURCE_INVALID")
         require(isinstance(concept["content"], dict) and set(concept["content"]) == {"description"}
@@ -329,7 +369,7 @@ class BusinessContextBuilderV1:
                 and bool(concept["content"]["description"].strip()), "CONCEPT_SOURCE_INVALID")
         concept = {k: concept[k] for k in ("tenant_id", "assessment_id", "version", "confirmation_id",
             "assessment_revision", "status", "confirmed_by", "confirmation_event_id", "content",
-            "valid_until", "m2_snapshot_digest", "source_hash")}
+            validity_field, "m2_snapshot_digest", "source_hash")}
         geo = b["geography"]
         if requires_geography:
             self._scoped(geo, r)

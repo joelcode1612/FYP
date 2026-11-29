@@ -80,7 +80,7 @@ def verify_startup(overrides: dict[str, str]) -> None:
     """Connect through the real application settings and prove where we landed."""
     # Settings are read from backend/.env, which pydantic resolves relative to the
     # working directory. Without this chdir the process would silently load the
-    # built-in defaults (m2_upstream_enabled=False, database_url=Dss) and mount a
+    # built-in defaults (no provider credential, no DATABASE_URL) and mount a
     # different router set than the one configured.
     os.chdir(BACKEND)
     sys.path.insert(0, str(BACKEND / "src"))

@@ -60,29 +60,20 @@ class PostgresAttemptLedger:
     def _scope(self, session):
         # Restricted execution-principal contract (migration 20261117_01).
         # Statements MUST execute as the NOLOGIN restricted role p1ai_runtime,
-        # and the login principal MUST be a non-superuser, non-BYPASSRLS role.
-        # Two permitted paths reach that state:
-        #   * direct restricted login (used only by disposable test clones), or
-        #   * the dedicated execution principal p1ai_engine (member of
-        #     p1ai_runtime) issuing SET LOCAL ROLE p1ai_runtime.
-        # A superuser, a BYPASSRLS login, or the ordinary app role that never
-        # switches role must fail closed.
-        session_user, current_user, rolsuper, rolbypassrls = session.execute(text(
-            'SELECT session_user, current_user, '
-            '(SELECT rolsuper FROM pg_roles WHERE rolname=session_user), '
-            '(SELECT rolbypassrls FROM pg_roles WHERE rolname=session_user)')).one()
-        if rolsuper or rolbypassrls:
-            raise WorkflowHeld('RESTRICTED_WORKFLOW_PRINCIPAL_REQUIRED')
-        if current_user != 'p1ai_runtime':
-            try:
-                session.execute(text('SET LOCAL ROLE p1ai_runtime'))
-            except SQLAlchemyError:
-                raise WorkflowHeld('RESTRICTED_WORKFLOW_PRINCIPAL_REQUIRED') from None
-            current_user = session.execute(text('SELECT current_user')).scalar()
-        if current_user != 'p1ai_runtime':
-            raise WorkflowHeld('RESTRICTED_WORKFLOW_PRINCIPAL_REQUIRED')
-        from sitewise.db.m2_session import bind_m2_actor
-        bind_m2_actor(session, self.actor_id)
+        # and that effective role must be non-superuser and non-BYPASSRLS.
+        #
+        # This used to be a second, hand-copied implementation that tested the
+        # LOGIN (``session_user``) instead of the effective principal. On the
+        # consolidated deployment the login is the application's own one and
+        # assumes a restricted role per transaction — the same mode the BCB
+        # store and the proposal adapter use — so the copy refused every
+        # reservation with RESTRICTED_WORKFLOW_PRINCIPAL_REQUIRED while the
+        # shared contract in ``project1.principal`` accepted the same session.
+        # Two guards that disagree about one fact is exactly the drift the
+        # extraction was meant to prevent, so the ledger now calls the shared
+        # contract rather than keeping a divergent duplicate.
+        from sitewise.project1.principal import restricted_scope
+        restricted_scope(session, self.actor_id)
 
     def reserve(self, stage, prompt_version, prompt_hash, request_hash,
                 *, attempt_slot=1, authorization_id=None, authorization_receipt=None):
@@ -171,11 +162,8 @@ class PostgresAttemptLedger:
         most recent match, or ``None``. ``outcome`` is the receipt's outcome, or
         ``None`` when no receipt exists yet -- which is how a caller tells a
         still-running duplicate submission from a finished unproductive pass.
-<<<<<<< Updated upstream
-=======
         ``None`` also covers an unreadable ledger: a guard that cannot read
         history must not invent a refusal.
->>>>>>> Stashed changes
         """
         if not isinstance(request_hash, str) or not request_hash:
             return None
@@ -216,12 +204,6 @@ class PostgresAttemptLedger:
         primary attempt has already taken one, so a hardcoded slot 2 collides
         with ``attempts_run_stage_slot_key`` on the second and third pass of a
         run and turns a provider hiccup into an integrity error (E4).
-<<<<<<< Updated upstream
-=======
-
-        Raises ``MODEL_ATTEMPT_BUDGET_EXHAUSTED`` when the run has no slot left,
-        which the caller treats as "the fallback cannot run", not as a crash.
->>>>>>> Stashed changes
         """
         try:
             with Session(self.engine) as session:

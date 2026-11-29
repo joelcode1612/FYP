@@ -229,11 +229,11 @@ class RoutingDesignDispatcher:
         """The configured TokenHarbor client.
 
         ``enabled=True`` is passed explicitly, exactly as the existing cloud
-        evaluation harness does. The global ``settings.tokenharbor_enabled``
-        switch stays off: provider enablement is a separate control from this
-        evaluation's authorization, and flipping the deployment-wide switch to
-        run a bounded research round would widen the act far beyond what the
-        owner approved. The evidence record states which of the two enabled it.
+        evaluation harness does. Provider enablement is derived from the
+        configured credential elsewhere in the system; this evaluation's
+        authorization is a separate control, and running a bounded research
+        round must never widen the deployment-wide act beyond what the owner
+        approved. The evidence record states which of the two enabled it.
 
         The output ceiling comes from the authorization, never from a default:
         a call approved at 12,000 tokens must not silently run at the
@@ -548,9 +548,16 @@ class RoutingDesignDispatcher:
 
     # -- bookkeeping -------------------------------------------------------
     def _global_switch(self) -> bool | None:
+        """Whether the deployment's provider credential is configured.
+
+        Reported as evidence next to ``provider_enabled_by``: the field records
+        that the deployment-wide credential existed, while the authorization
+        record states which authority actually enabled this call. There is no
+        separate deployment-wide switch to read any more.
+        """
         try:
             from sitewise.core.config import settings
-            return bool(settings.tokenharbor_enabled)
+            return bool(settings.tokenharbor_api_key.get_secret_value().strip())
         except Exception:  # noqa: BLE001 - reporting only
             return None
 

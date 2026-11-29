@@ -16,7 +16,7 @@ Usage
     from sitewise.core.db_identity import describe, verify_or_raise
 
     identity = describe(engine)                 # dict, never raises on a live connection
-    verify_or_raise(engine, expected="Dss")     # raises DatabaseIdentityMismatch
+    verify_or_raise(engine, expected=settings.m2_expected_database)
 
 Both are safe to call at startup and from a health endpoint.
 """
@@ -28,9 +28,11 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+from sitewise.core.config import settings
+
 #: Databases this application is allowed to write PROJECT1 records into. Anything else is
 #: either the legacy marketplace database or a disposable clone, and must be labelled as such.
-AUTHORITATIVE_DATABASES = frozenset({"Dss"})
+AUTHORITATIVE_DATABASES = frozenset({settings.m2_expected_database})
 
 
 class DatabaseIdentityMismatch(RuntimeError):

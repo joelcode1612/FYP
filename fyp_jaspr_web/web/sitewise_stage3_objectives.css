@@ -16,9 +16,9 @@
    ========================================================================== */
 
 .s3o {
-  --s3o-tile: #f4f7fb;
-  --s3o-tile-line: #e4eaf3;
-  --s3o-track: #e9eef6;
+  --s3o-tile: var(--asw-soft,#f7f9fd);
+  --s3o-tile-line: var(--asw-border,#e1e8f1);
+  --s3o-track: var(--asw-border,#e1e8f1);
   --s3o-radius: 14px;
 
   display: block;
@@ -30,9 +30,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 18px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin: 0 0 16px;
+  margin: 0 0 12px;
 }
 
 .s3o-head__text {
@@ -41,17 +41,17 @@
 
 .s3o-title {
   margin: 0;
-  font-size: 1.3rem;
-  line-height: 1.2;
+  font-size: 1.15rem;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .s3o-sub {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   max-width: 72ch;
   font-size: 0.84rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -65,15 +65,15 @@
 /* ---------- shell ---------- */
 .s3o-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 14px;
   align-items: start;
 }
 
 .s3o-main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -82,7 +82,7 @@
   top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -90,11 +90,9 @@
 .s3o-section {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--s3o-radius);
-  padding: 16px;
-  box-shadow:
-    0 1px 2px rgba(16, 24, 40, 0.04),
-    0 10px 26px -20px rgba(16, 24, 40, 0.28);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: none;
   min-width: 0;
 }
 
@@ -620,6 +618,36 @@
   color: var(--warning);
 }
 
+/* ---------- stage state ----------
+   One banner, at the top of the reading column, that says where the business
+   review stands. It replaced three partial statements — the generation reason,
+   the proposal count and a transient notice — that each described a different
+   part of the same state and could be read as disagreeing.
+
+   Flex with `wrap` so the badge, the sentence and the retry control reflow
+   independently: the retry button must not be pushed off the row by a long
+   refusal sentence on a narrow viewport. */
+.s3o-stage-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--asw-border, #e1e8f1);
+  border-radius: var(--s3o-radius, 14px);
+  background: var(--asw-soft, #f7f9fd);
+}
+
+.s3o-stage-state__text {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--asw-muted, #5b6675);
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1180px) {
   .s3o-shell {
@@ -680,10 +708,10 @@
    --------------------------------------------------------------------------- */
 .aip {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--asw-border-strong,#cbd5e1);
   border-radius: 14px;
   padding: 16px 18px;
-  color: #0f2744;
+  color: var(--asw-ink,#182235);
 }
 
 .aip__head {
@@ -698,7 +726,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #0f2744;
+  color: var(--asw-ink,#182235);
   letter-spacing: 0.01em;
 }
 
@@ -707,9 +735,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #b45309;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  color: var(--asw-warning,#854d0e);
+  background: var(--asw-warning-soft,#fef3c7);
+  border: 1px solid var(--asw-warning,#854d0e);
   border-radius: 999px;
   padding: 2px 8px;
   white-space: nowrap;
@@ -736,7 +764,7 @@
   top: 22px;
   bottom: -4px;
   width: 2px;
-  background: #e2e8f0;
+  background: var(--asw-border-strong,#cbd5e1);
 }
 
 .aip__row--last::before {
@@ -744,7 +772,7 @@
 }
 
 .aip__row--completed::before {
-  background: #86efac;
+  background: var(--asw-success,#0f766e);
 }
 
 .aip__marker {
@@ -766,32 +794,32 @@
   line-height: 1;
   border: 2px solid #cbd5e1;
   background: #ffffff;
-  color: #94a3b8;
+  color: var(--asw-faint,#5b6b85);
   z-index: 1;
 }
 
 .aip__dot--completed {
-  border-color: #15803d;
-  background: #15803d;
+  border-color: var(--asw-success,#0f766e);
+  background: var(--asw-success,#0f766e);
   color: #ffffff;
 }
 
 .aip__dot--active {
-  border-color: #1d4ed8;
-  color: #1d4ed8;
-  background: #eff6ff;
+  border-color: var(--asw-action,#1744bf);
+  color: var(--asw-action,#1744bf);
+  background: var(--asw-action-soft,#edf3ff);
   animation: aip-pulse 1.4s ease-in-out infinite;
 }
 
 .aip__dot--failed {
-  border-color: #b45309;
-  background: #fffbeb;
-  color: #b45309;
+  border-color: var(--asw-warning,#854d0e);
+  background: var(--asw-warning-soft,#fef3c7);
+  color: var(--asw-warning,#854d0e);
 }
 
 .aip__dot--unknown {
-  border-color: #b45309;
-  color: #b45309;
+  border-color: var(--asw-warning,#854d0e);
+  color: var(--asw-warning,#854d0e);
   background: #ffffff;
 }
 
@@ -800,7 +828,7 @@
    work is happening, and the whole point is that none is. */
 .aip__dot--not_reached {
   border-color: #cbd5e1;
-  color: #94a3b8;
+  color: var(--asw-faint,#5b6b85);
   background: #ffffff;
 }
 
@@ -825,7 +853,7 @@
 }
 
 .aip__toggle:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--asw-action,#1744bf);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -833,41 +861,41 @@
 .aip__name {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #0f2744;
+  color: var(--asw-ink,#182235);
 }
 
 .aip__row--pending .aip__name {
-  color: #64748b;
+  color: var(--asw-muted,#475569);
   font-weight: 500;
 }
 
 .aip__status {
   font-size: 0.76rem;
-  color: #64748b;
+  color: var(--asw-muted,#475569);
   white-space: nowrap;
 }
 
 .aip__row--completed .aip__status {
-  color: #15803d;
+  color: var(--asw-success,#0f766e);
 }
 
 .aip__row--active .aip__status {
-  color: #1d4ed8;
+  color: var(--asw-action,#1744bf);
 }
 
 .aip__row--failed .aip__status,
 .aip__row--unknown .aip__status {
-  color: #b45309;
+  color: var(--asw-warning,#854d0e);
 }
 
 .aip__row--not_reached .aip__status {
-  color: #94a3b8;
+  color: var(--asw-faint,#5b6b85);
 }
 
 .aip__detail {
   margin: 4px 0 8px;
   padding: 10px 12px;
-  background: #f8fafc;
+  background: var(--asw-soft,#f7f9fd);
   border-left: 3px solid #cbd5e1;
   border-radius: 0 8px 8px 0;
 }
@@ -876,7 +904,7 @@
   margin: 0 0 6px;
   font-size: 0.82rem;
   line-height: 1.5;
-  color: #334155;
+  color: var(--asw-muted,#475569);
 }
 
 .aip__detail p:last-child {
@@ -892,9 +920,9 @@
   margin: 8px 0 0;
   font-size: 0.82rem;
   line-height: 1.5;
-  color: #92400e;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  color: var(--asw-warning,#854d0e);
+  background: var(--asw-warning-soft,#fef3c7);
+  border: 1px solid var(--asw-warning,#854d0e);
   border-radius: 8px;
   padding: 8px 10px;
 }
@@ -902,7 +930,7 @@
 .aip__note {
   margin: 8px 0 0;
   font-size: 0.76rem;
-  color: #64748b;
+  color: var(--asw-muted,#475569);
 }
 
 .aip__unavailable p {
@@ -915,8 +943,8 @@
   font: inherit;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #1d4ed8;
-  background: #eff6ff;
+  color: var(--asw-action,#1744bf);
+  background: var(--asw-action-soft,#edf3ff);
   border: 1px solid #bfdbfe;
   border-radius: 8px;
   padding: 6px 12px;
@@ -924,7 +952,7 @@
 }
 
 .aip__refresh:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--asw-action,#1744bf);
   outline-offset: 2px;
 }
 
@@ -934,7 +962,7 @@
 .aip__pending-line {
   margin: 0 0 10px;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--asw-faint,#5b6b85);
 }
 
 .aip__pending-row {
@@ -949,14 +977,14 @@
   height: 18px;
   flex: none;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--asw-border-strong,#cbd5e1);
 }
 
 .aip__pending-bar {
   height: 10px;
   flex: 1 1 auto;
   border-radius: 999px;
-  background: linear-gradient(90deg, #eef2f7 0%, #e2e8f0 50%, #eef2f7 100%);
+  background: linear-gradient(90deg, var(--asw-soft,#f7f9fd) 0%, var(--asw-border-strong,#cbd5e1) 50%, var(--asw-soft,#f7f9fd) 100%);
   background-size: 200% 100%;
   animation: aip-shimmer 1.6s ease-in-out infinite;
 }
@@ -975,7 +1003,7 @@
    without a custom handler and announces its own expanded state. */
 .aip__more {
   margin-top: 12px;
-  border-top: 1px solid #e8edf6;
+  border-top: 1px solid var(--asw-soft,#f7f9fd);
   padding-top: 10px;
 }
 
@@ -1007,7 +1035,7 @@
 }
 
 .aip__more-summary:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--asw-action,#1744bf);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -1021,20 +1049,20 @@
 
 .aip__fact-label {
   font-size: 0.74rem;
-  color: #64748b;
+  color: var(--asw-muted,#475569);
 }
 
 .aip__fact-value {
   margin: 0;
   font-size: 0.74rem;
-  color: #334155;
+  color: var(--asw-muted,#475569);
   word-break: break-word;
 }
 
 .aip__more-note {
   margin: 10px 0 0;
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: var(--asw-faint,#5b6b85);
 }
 
 /* Indeterminate only. No width is ever set from elapsed time: the system does
@@ -1044,7 +1072,7 @@
   height: 4px;
   margin-top: 10px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--asw-border-strong,#cbd5e1);
   overflow: hidden;
 }
 
@@ -1055,7 +1083,7 @@
   bottom: 0;
   width: 35%;
   border-radius: 999px;
-  background: #1d4ed8;
+  background: var(--asw-action,#1744bf);
   animation: aip-slide 1.6s ease-in-out infinite;
 }
 
@@ -1096,7 +1124,7 @@
 }
 
 .s3o-section--history > summary.s3o-section__head:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--asw-action,#1744bf);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -1112,7 +1140,7 @@
   align-items: flex-start;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid var(--s3o-line, #e6e9ef);
+  border-top: 1px solid var(--s3o-line, var(--asw-soft,#f7f9fd));
 }
 
 .s3o-generate .s3o-section__help {
@@ -1129,9 +1157,9 @@
   gap: 6px;
   margin-top: 14px;
   padding: 12px 14px;
-  border: 1px solid var(--s3o-line, #e6e9ef);
+  border: 1px solid var(--s3o-line, var(--asw-soft,#f7f9fd));
   border-radius: 10px;
-  background: var(--s3o-surface-alt, #f8fafc);
+  background: var(--s3o-surface-alt, var(--asw-soft,#f7f9fd));
 }
 
 .s3o-select__row {
@@ -1144,7 +1172,7 @@
 .s3o-select__meta {
   margin: 0;
   font-size: 12.5px;
-  color: var(--s3o-muted, #5b6472);
+  color: var(--s3o-muted, var(--asw-muted,#475569));
 }
 
 .s3o-select .s3o-section__help {
@@ -1158,7 +1186,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--s3o-muted, #5b6472);
+  color: var(--s3o-muted, var(--asw-muted,#475569));
   cursor: pointer;
   user-select: none;
 }
@@ -1168,7 +1196,7 @@
   height: 15px;
   margin: 0;
   cursor: pointer;
-  accent-color: var(--s3o-action, #2563eb);
+  accent-color: var(--s3o-action, var(--asw-action,#1744bf));
 }
 
 .s3o-prop__select input[type='checkbox']:disabled {

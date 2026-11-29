@@ -34,7 +34,7 @@ def main():
     result['retirement_decision']=dict(path=str(decision),sha256=hashlib.sha256(decision.read_bytes()).hexdigest(),
         decision='D02: RETIRE; re-opening requires a new reviewed decision, not an invented receipt')
     flags=('TOKENHARBOR_ENABLED','PROJECT1_WORKFLOW_ENABLED','PROJECT1_RULES_VERSION','PROJECT1_RULES_SHA256',
-           'PROJECT1_BCB_CONFIRMATION_VALIDITY_DAYS','TOKENHARBOR_STRUCTURED_MODE','TOKENHARBOR_TIMEOUT_SECONDS',
+           'TOKENHARBOR_STRUCTURED_MODE','TOKENHARBOR_TIMEOUT_SECONDS',
            'TOKENHARBOR_MODEL_IDENTITY_EXCEPTION')
     result['environment_file_flags']={}
     for path in (bootstrap.BACKEND/'.env',bootstrap.BACKEND/'.env.local'):

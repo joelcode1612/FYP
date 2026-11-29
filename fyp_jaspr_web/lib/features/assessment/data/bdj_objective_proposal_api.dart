@@ -40,13 +40,45 @@ abstract final class BdjObjectiveCodes {
   static const candidateRejected = 'BDJ_OBJECTIVE_CANDIDATE_REJECTED';
   static const executionHeld = 'BDJ_OBJECTIVE_EXECUTION_HELD';
   static const contractDisabled = 'BDJ_OBJECTIVE_CONTRACT_NOT_ENABLED';
+
+  /// The persisted context and the confirmed source disagree about *which*
+  /// confirmation they describe, or about one of its binding fields. The server
+  /// names the failing check in `reason` and the two values in `conflicts`; the
+  /// page's part is to stop showing objectives and re-read, because the pair is
+  /// only repairable by resolving the current confirmation and context again.
+  static const contextSourceMismatch =
+      'BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH';
+
+  /// The stored packet could not be read as a context at all.
+  static const contextInvalid = 'BDJ_OBJECTIVE_CONTEXT_INVALID';
+
+  /// The context rebuild no longer reproduces the recorded packet. Named by the
+  /// business-context service, not by this route, so it arrives as the code
+  /// itself rather than under the `BDJ_OBJECTIVE_` prefix.
+  static const bcbContextSourceChanged = 'BCB_CONTEXT_SOURCE_CHANGED';
+  static const bcbContextHistoricalIncompatible =
+      'BCB_CONTEXT_HISTORICAL_INCOMPATIBLE';
+  static const bcbUncertaintySuperseded =
+      'BCB_CONTEXT_UNCERTAINTY_SUPERSEDED';
+  static const bcbUncertaintyAbsent = 'BCB_CONTEXT_UNCERTAINTY_ABSENT';
 }
 
-/// The stale-source family: the M2 revision or the business context moved, so
-/// the client must re-read rather than retry blindly.
+/// The stale-source family: the M2 revision, the confirmation binding or the
+/// business context moved, so the client must re-read rather than retry blindly.
+///
+/// `BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH` belongs here rather than in the
+/// generic failure path: the server's own message for it says to reload the
+/// stage, and reloading re-resolves the authoritative confirmation and context.
+/// Before it was registered here the panel showed a bare error with no reload
+/// control, which made a repairable state look like a dead end.
 bool isStaleSourceCode(String? code) =>
     code == BdjObjectiveCodes.sourceNotCurrent ||
-    code == BdjObjectiveCodes.contextNotCurrent;
+    code == BdjObjectiveCodes.contextNotCurrent ||
+    code == BdjObjectiveCodes.contextSourceMismatch ||
+    code == BdjObjectiveCodes.bcbContextSourceChanged ||
+    code == BdjObjectiveCodes.bcbContextHistoricalIncompatible ||
+    code == BdjObjectiveCodes.bcbUncertaintySuperseded ||
+    code == BdjObjectiveCodes.bcbUncertaintyAbsent;
 
 /// Transport port for the five governed objective-proposal operations.
 ///

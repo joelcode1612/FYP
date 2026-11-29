@@ -736,7 +736,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
         : _wizard(),
   );
 
-  Component _wizard() => div(classes: 'stack stack--md', [
+  Component _wizard() => div(classes: 'stack stack--md sw-reg', [
     div(classes: 'sw-reg-stepper', [
       for (var i = 0; i < 5; i++)
         div(

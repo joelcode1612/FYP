@@ -7,7 +7,6 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from sitewise.core.config import settings
 from sitewise.domain import rbac
 from sitewise.dependencies import (
     AuthenticatedUser, require_entrepreneur, get_persisted_business_context_service,
@@ -22,10 +21,12 @@ Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
 
 
 def enabled_service(service=Depends(get_persisted_business_context_service)):
-    if not settings.m2_bcb_persistence_enabled:
-        raise HTTPException(503, detail={'code':'BCB_PERSISTENCE_NOT_CONFIGURED',
-            'message':'BCB persistence requires its reviewed schema and verified source bindings.'},
-            headers={'Cache-Control':'no-store'})
+    """BCB persistence is always operational.
+
+    There is no persistence switch: the store is part of the current assessment
+    workflow, and its safety is the restricted M2 principal, owner-scoped RLS
+    and the authority adapters the service carries -- not a deployment flag.
+    """
     return service
 
 

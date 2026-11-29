@@ -1716,8 +1716,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       // Left: the instrument's own item list.
       aside(classes: 'asw-qnav', [
         div(classes: 'asw-qnav__head', [
-          h3(classes: 'asw-qnav__title', [
-            Component.text('Questions (${items.length})'),
+          div(classes: 'asw-qnav__headrow', [
+            h3(classes: 'asw-qnav__title', [
+              Component.text('Questions (${items.length})'),
+            ]),
+            span(classes: 'asw-qnav__position', [
+              Component.text('${index + 1} of ${items.length}'),
+            ]),
           ]),
           p(
             classes: 'small asw-muted',
@@ -1765,6 +1770,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                   span(classes: 'asw-qnav__label', [
                     Component.text(item['item_key'] as String? ?? '—'),
                   ]),
+                  if ((item['question_text'] as String? ?? '').isNotEmpty)
+                    span(classes: 'asw-qnav__text', [
+                      Component.text(item['question_text'] as String),
+                    ]),
                   span(classes: 'asw-qnav__state', [
                     Component.text(
                       _isDirty(item)
@@ -2103,12 +2112,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       h2(classes: 'asw-qcard__prompt', [
         Component.text(item['question_text'] as String? ?? ''),
       ]),
-      p(classes: 'asw-qcard__help', [
-        Component.text(
-          'Requiredness ${item['requiredness'] ?? '—'} · input '
-          '${kind.isEmpty ? '—' : kind}${saved ? ' · saved ✓' : ''}',
-        ),
-      ]),
       div(classes: 'asw-qcard__meta', [
         span(classes: 'asw-qcard__required', [
           Component.text(_cardStatusLabel(item, mode)),
@@ -2117,8 +2120,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           Component.text(
             mode == 'answerable'
                 ? (multi
-                      ? 'Select every answer that applies'
-                      : 'Choose one answer')
+                      ? 'Select all that apply.'
+                      : 'Choose one answer only.')
                 : '',
           ),
         ]),

@@ -59,13 +59,10 @@ def main():
     env = os.environ.copy()
     fake = 'postgresql+psycopg2://disabled:disabled@127.0.0.1:1/project1_offline'
     env.update(DATABASE_URL=fake, ANALYTICS_DATABASE_URL=fake,
-        PROJECT1_CP07_ENABLED='false', PROJECT1_WORKFLOW_ENABLED='false',
-        M2_UPSTREAM_ENABLED='false', P1_OFFLINE_GUARD='1', PYTHONDONTWRITEBYTECODE='1',
-        M2_BCB_PERSISTENCE_ENABLED='false',
+        PROJECT1_CP07_ENABLED='false', P1_OFFLINE_GUARD='1', PYTHONDONTWRITEBYTECODE='1',
         PYTHONIOENCODING='utf-8', PYTHONPATH=str(root/'src')+os.pathsep+str(root))
     codes = []
     for suite in ([args.suite] if args.suite else suites):
-        env['M2_UPSTREAM_ENABLED'] = 'true' if suite == 'integration' else 'false'
         env['P1_CONTRACT_OUTPUT'] = str(args.output.resolve()/'readiness_contract.json')
         result = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve()),
             '--worker', '--suite', suite, '--output', str(args.output.resolve())],

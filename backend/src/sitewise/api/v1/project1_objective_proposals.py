@@ -27,8 +27,8 @@ source to a cloud model. The repository owner has since directed that the
 objective route use TokenHarbour outright; that direction is recorded here
 rather than silently encoded. The simulator is retained in
 ``objective_simulation`` for offline verification and the test suite, but it is
-no longer reachable from this route. Consequence: with
-``tokenharbor_enabled`` false or no key configured, the route fails closed with
+no longer reachable from this route. Consequence: with no provider key
+configured (``TOKENHARBOR_API_KEY`` unset), the route fails closed with
 ``PROVIDER_NOT_CONFIGURED`` rather than falling back to the simulator.
 
 Two database principals, two engines
@@ -56,13 +56,16 @@ it is not obtained by loosening these constants here.
 from typing import Annotated, Callable, Literal
 from uuid import UUID, uuid4
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from sitewise.core.config import (
-    provider_timeout_seconds, selected_bdj_contract, settings)
+    provider_timeout_seconds, selected_bdj_contract, settings,
+    tokenharbor_available)
 from sitewise.core.exceptions import ConflictError, NotFoundError
 from sitewise.dependencies import (
     AuthenticatedUser, get_persisted_business_context_service, require_entrepreneur)
@@ -80,6 +83,13 @@ from sitewise.domain import rbac
 
 router = APIRouter()
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
+
+#: Conflict/refusal logger for the objective-proposal surface. Every refusal
+#: carries its structured code, the request identities and the server-observed
+#: facts an operator needs to name the failed prerequisite. Values logged here
+#: are UUIDs, revision integers and stable reason tokens only — never
+#: credentials, never declaration content, never packet fragments.
+logger = logging.getLogger('sitewise.objective_proposals')
 
 #: Approved isolated targets and the principals allowed there.
 #:
@@ -166,12 +176,10 @@ def get_objective_context_service(
     ``get_persisted_business_context_service()`` directly leaves that marker in
     place and every read fails with "'Depends' object is not callable" (observed
     as BDJ_OBJECTIVE_CONTEXT_UNAVAILABLE on the first live request).
+
+    There is no persistence switch: BCB storage is always operational, and its
+    safety is the restricted M2 principal and owner-scoped RLS, not a flag.
     """
-    if not settings.m2_bcb_persistence_enabled:
-        raise HTTPException(503, detail={
-            'code': 'BCB_PERSISTENCE_NOT_CONFIGURED',
-            'message': 'A verified persisted business context is required.'},
-            headers={'Cache-Control': 'no-store'})
     return service
 
 
@@ -230,6 +238,79 @@ def _refused(code: str, status_code: int = 409,
                          headers={'Cache-Control': 'no-store'})
 
 
+def _log_conflict(code: str, *, assessment_id, expected_revision, context_id,
+                  reason: str, **facts) -> None:
+    """Log one refusal with its structured code and non-leaking facts.
+
+    The log is the operator's only view of *which* prerequisite failed: the
+    structured code, the reason token(s), the request identities and the
+    server-observed revision facts. Nothing here logs credentials, answers,
+    declarations or packet content.
+    """
+    fields = ' '.join(f'{key}={value}' for key, value in facts.items() if value is not None)
+    logger.warning(
+        'objective-proposal refusal code=%s reason=%s assessment=%s '
+        'expected_revision=%s context_id=%s%s',
+        code, reason, assessment_id, expected_revision, context_id,
+        f' {fields}' if fields else '')
+
+
+def _prefix(value, length: int = 12):
+    """A hash prefix, or the value itself when it is not a string.
+
+    Digests are compared whole, but a refusal that prints two 64-character
+    hashes is unreadable in a log line and adds nothing: a differing prefix is
+    already proof that the two digests differ.
+    """
+    if isinstance(value, str):
+        return value[:length]
+    return value
+
+
+def _same_revision(left, right) -> bool:
+    """True when two revision values denote the same revision.
+
+    A revision is an integer identity, but it reaches this module from three
+    places that do not share a type: a strict Pydantic ``int`` from the query
+    string, a ``jsonb`` number from the persisted packet, and an ``integer``
+    column from the context row. Comparing them as values rather than as
+    objects keeps a representation difference from being reported as a moved
+    source; a genuinely different revision still fails.
+    """
+    try:
+        return int(left) == int(right)
+    except (TypeError, ValueError):
+        return False
+
+
+def _conflict_summary(conflicts) -> str:
+    """One compact, non-leaking log token per failed check."""
+    return ' | '.join(
+        f"{row['check']}(expected={row['expected']!r},"
+        f"observed={row['observed']!r})"
+        for row in conflicts)
+
+
+def _server_revision_facts(session, user, assessment_id) -> dict:
+    """Best-effort current revision facts for conflict logging, never fatal.
+
+    Read on a refusal path only, owner-scoped, so an operator can see the gap
+    between the revision the client sent and the one the server considers
+    current. Any failure here is swallowed: logging must never replace the
+    original refusal.
+    """
+    from sitewise.repositories.m2_repository import SqlModelM2Repository
+    try:
+        assessment = SqlModelM2Repository(session).get_assessment(
+            assessment_id, user.user_id)
+        if assessment is None:
+            return {'server_assessment': 'NOT_FOUND'}
+        return {'server_revision': assessment.get('revision'),
+                'server_confirmed_revision': assessment.get('confirmed_revision')}
+    except Exception:  # noqa: BLE001 - diagnostics only
+        return {}
+
+
 def _require_objective_contract() -> None:
     try:
         selected = selected_bdj_contract()
@@ -243,6 +324,13 @@ def _require_objective_contract() -> None:
 def _current_inputs(*, assessment_id: UUID, payload: ProposalRequest,
                     user: AuthenticatedUser, session, packet_source: Callable,
                     context_service):
+    """Verify the source packet and the persisted context for this revision.
+
+    Every refusal names its structured code AND a stable ``reason`` token (or
+    token list) that says which prerequisite failed, and logs the same facts.
+    The HTTP status semantics are unchanged: a moved source or context is still
+    a 409 the client must resolve by re-reading, not an error to retry.
+    """
     try:
         packet = packet_source(session, user, assessment_id,
                               payload.expected_revision)
@@ -250,13 +338,37 @@ def _current_inputs(*, assessment_id: UUID, payload: ProposalRequest,
         raise
     except NotFoundError:
         # The owner-scoped projection cannot see another owner's assessment.
+        _log_conflict('BDJ_OBJECTIVE_ASSESSMENT_NOT_FOUND',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason='NOT_OWNER_VISIBLE')
         raise _refused('BDJ_OBJECTIVE_ASSESSMENT_NOT_FOUND', 404) from None
-    except ConflictError:
-        # No current confirmation, a superseded revision, or an assessment the
-        # caller does not own. All three are the same refusal on purpose: the
-        # response must not confirm that a foreign assessment exists.
-        raise _refused('BDJ_OBJECTIVE_SOURCE_NOT_CURRENT', 409) from None
+    except ConflictError as exc:
+        # No current confirmation, a superseded revision (the confirmed source
+        # moved, or answer edits are pending a re-confirmation), or an
+        # assessment the caller does not own. All three are the same refusal on
+        # purpose: the response must not confirm that a foreign assessment
+        # exists. The reason and the server's own revision facts go to the log.
+        facts = _server_revision_facts(session, user, assessment_id)
+        _log_conflict('BDJ_OBJECTIVE_SOURCE_NOT_CURRENT',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id,
+                      reason='CONFIRMATION_NOT_CURRENT_FOR_REVISION',
+                      detail=str(exc), **facts)
+        raise _refused(
+            'BDJ_OBJECTIVE_SOURCE_NOT_CURRENT', 409,
+            'The confirmed business declaration is no longer current for this '
+            'revision. Reload the assessment, complete any pending '
+            'confirmation, and reopen this stage.',
+            reason='CONFIRMATION_NOT_CURRENT_FOR_REVISION') from None
     except Exception:
+        facts = _server_revision_facts(session, user, assessment_id)
+        _log_conflict('BDJ_OBJECTIVE_SOURCE_UNAVAILABLE',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason='SOURCE_READ_FAILED',
+                      **facts)
         raise _refused('BDJ_OBJECTIVE_SOURCE_UNAVAILABLE', 503) from None
 
     confirmation = packet.get('confirmation') or {}
@@ -268,31 +380,94 @@ def _current_inputs(*, assessment_id: UUID, payload: ProposalRequest,
     try:
         resolve_source_contract(packet.get('schema_version'))
     except ConflictError:
-        raise _refused('BDJ_OBJECTIVE_SOURCE_NOT_CURRENT') from None
-    if (str(packet.get('assessment_id')) != str(assessment_id) or
-            packet.get('assessment_revision') != payload.expected_revision or
-            packet.get('confirmed') is not True or
-            not isinstance(source_fingerprint, str) or
-            len(source_fingerprint) != 64 or
-            not confirmation.get('confirmation_id') or
+        _log_conflict('BDJ_OBJECTIVE_SOURCE_NOT_CURRENT',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id,
+                      reason='SOURCE_SCHEMA_UNRECOGNIZED',
+                      schema_version=repr(packet.get('schema_version')))
+        raise _refused('BDJ_OBJECTIVE_SOURCE_NOT_CURRENT',
+                       reason='SOURCE_SCHEMA_UNRECOGNIZED') from None
+
+    source_failures = []
+    if str(packet.get('assessment_id')) != str(assessment_id):
+        source_failures.append('ASSESSMENT_MISMATCH')
+    if packet.get('assessment_revision') != payload.expected_revision:
+        source_failures.append('REVISION_MISMATCH')
+    if packet.get('confirmed') is not True:
+        source_failures.append('SOURCE_NOT_CONFIRMED')
+    if (not isinstance(source_fingerprint, str) or
+            len(source_fingerprint) != 64):
+        source_failures.append('FINGERPRINT_INVALID')
+    if (not confirmation.get('confirmation_id') or
             not confirmation.get('snapshot_digest')):
-        raise _refused('BDJ_OBJECTIVE_SOURCE_NOT_CURRENT')
+        source_failures.append('CONFIRMATION_IDENTITY_MISSING')
+    if source_failures:
+        reason = ';'.join(source_failures)
+        facts = _server_revision_facts(session, user, assessment_id)
+        _log_conflict('BDJ_OBJECTIVE_SOURCE_NOT_CURRENT',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason=reason, **facts)
+        raise _refused(
+            'BDJ_OBJECTIVE_SOURCE_NOT_CURRENT',
+            message=('The confirmed business declaration is no longer current '
+                     'for this revision. Reload the assessment, complete any '
+                     'pending confirmation, and reopen this stage.')
+            if 'REVISION_MISMATCH' in source_failures or
+            'SOURCE_NOT_CONFIRMED' in source_failures else
+            'The objective proposal could not be verified.',
+            reason=reason)
 
     actor = ContextActor(user.user_id, rbac.canonical_role(user.role))
     try:
         stored = context_service.retrieve(assessment_id, payload.context_id, actor)
     except ContextOperationHeld as exc:
+        _log_conflict(str(exc.code), assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason='BCB_CONTEXT_HELD',
+                      held_status=exc.status_code)
         raise _refused(exc.code, exc.status_code) from None
     except NotFoundError:
+        _log_conflict('BDJ_OBJECTIVE_CONTEXT_NOT_FOUND',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason='CONTEXT_ROW_MISSING')
         raise _refused('BDJ_OBJECTIVE_CONTEXT_NOT_FOUND', 404) from None
-    except ConflictError:
-        raise _refused('BDJ_OBJECTIVE_CONTEXT_NOT_CURRENT', 409) from None
+    except ConflictError as exc:
+        # The stored context belongs to a revision the assessment has moved
+        # past (typically the entrepreneur re-confirmed after changing a
+        # business preference). The client resolves this by re-reading the
+        # current confirmation and rebuilding the context — never by retrying.
+        facts = _server_revision_facts(session, user, assessment_id)
+        _log_conflict('BDJ_OBJECTIVE_CONTEXT_NOT_CURRENT',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id,
+                      reason='CONTEXT_SUPERSEDED_BY_REVISION',
+                      detail=str(exc), **facts)
+        raise _refused(
+            'BDJ_OBJECTIVE_CONTEXT_NOT_CURRENT', 409,
+            'The persisted business context belongs to an earlier revision of '
+            'this assessment. Rebuild the business context for the current '
+            'confirmation, then reopen this stage.',
+            reason='CONTEXT_SUPERSEDED_BY_REVISION') from None
     except Exception:
+        _log_conflict('BDJ_OBJECTIVE_CONTEXT_UNAVAILABLE',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason='CONTEXT_READ_FAILED')
         raise _refused('BDJ_OBJECTIVE_CONTEXT_UNAVAILABLE', 503) from None
 
     context_packet = stored.get('packet') if isinstance(stored, dict) else None
     if not isinstance(context_packet, dict):
-        raise _refused('BDJ_OBJECTIVE_CONTEXT_INVALID')
+        _log_conflict('BDJ_OBJECTIVE_CONTEXT_INVALID',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason='PACKET_NOT_OBJECT')
+        raise _refused('BDJ_OBJECTIVE_CONTEXT_INVALID',
+                       message='The persisted business context could not be read.',
+                       reason='PACKET_NOT_OBJECT')
 
     from sitewise.services.business_context_v1 import source_hash
     packet_body = {k: v for k, v in context_packet.items() if k != 'packet_hash'}
@@ -302,34 +477,136 @@ def _current_inputs(*, assessment_id: UUID, payload: ProposalRequest,
     stored_digest = str(confirmation.get('snapshot_digest'))
 
     context_packet_hash = context_packet.get('packet_hash')
-    if (not isinstance(context_packet_hash, str) or
-            source_hash(packet_body) != context_packet_hash or
-            stored.get('contract_version') != 'persisted-business-context/1' or
-            str(stored.get('context_id')) != str(payload.context_id) or
-            str(stored.get('assessment_id')) != str(assessment_id) or
-            str(stored.get('confirmation_id')) != stored_confirmation or
-            stored.get('assessment_revision') != payload.expected_revision or
-            stored.get('lifecycle_status') != 'PERSISTED' or
-            stored.get('qj_execution_authorized') is not False or
-            stored.get('qg_execution_authorized') is not False or
-            str(identity.get('assessment_id')) != str(assessment_id) or
-            str(identity.get('owner_id')) != str(user.user_id) or
-            str(context_confirmation.get('id')) != stored_confirmation or
-            context_confirmation.get('revision') != payload.expected_revision or
-            context_confirmation.get('digest') != stored_digest or
-            context_confirmation.get('status') != 'CURRENT_CONFIRMED'):
-        raise _refused('BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH')
+    consistency_failures: list[str] = []
+    #: One entry per failed check, naming the two values that disagreed. A
+    #: refusal that says only *which* rule failed still leaves the operator
+    #: guessing which side moved, and the values below are identities, revision
+    #: integers, contract labels, booleans and 12-character hash prefixes —
+    #: never declaration content, never a packet fragment, never a credential.
+    conflicts: list[dict] = []
+
+    def _check(token: str, ok: bool, *, expected=None, observed=None) -> None:
+        if ok:
+            return
+        consistency_failures.append(token)
+        conflicts.append({'check': token, 'expected': expected, 'observed': observed})
+
+    recomputed_hash = (
+        source_hash(packet_body) if isinstance(context_packet_hash, str) else None)
+    _check('PACKET_HASH_INVALID',
+           isinstance(context_packet_hash, str) and
+           recomputed_hash == context_packet_hash,
+           expected=_prefix(context_packet_hash),
+           observed=_prefix(recomputed_hash))
+    _check('CONTRACT_UNSUPPORTED',
+           stored.get('contract_version') == 'persisted-business-context/1',
+           expected='persisted-business-context/1',
+           observed=stored.get('contract_version'))
+    _check('CONTEXT_ID_MISMATCH',
+           str(stored.get('context_id')) == str(payload.context_id),
+           expected=str(payload.context_id),
+           observed=str(stored.get('context_id')))
+    _check('ASSESSMENT_MISMATCH',
+           str(stored.get('assessment_id')) == str(assessment_id),
+           expected=str(assessment_id),
+           observed=str(stored.get('assessment_id')))
+    _check('CONFIRMATION_MISMATCH',
+           str(stored.get('confirmation_id')) == stored_confirmation,
+           expected=stored_confirmation,
+           observed=str(stored.get('confirmation_id')))
+    _check('CONTEXT_REVISION_MISMATCH',
+           _same_revision(stored.get('assessment_revision'),
+                          payload.expected_revision),
+           expected=payload.expected_revision,
+           observed=stored.get('assessment_revision'))
+    _check('CONTEXT_NOT_PERSISTED',
+           stored.get('lifecycle_status') == 'PERSISTED',
+           expected='PERSISTED',
+           observed=stored.get('lifecycle_status'))
+    _check('EXECUTION_AUTHORITY_INVALID',
+           stored.get('qj_execution_authorized') is False and
+           stored.get('qg_execution_authorized') is False,
+           expected='qj=false,qg=false',
+           observed=(f"qj={stored.get('qj_execution_authorized')},"
+                     f"qg={stored.get('qg_execution_authorized')}"))
+    _check('CONTEXT_IDENTITY_MISMATCH',
+           str(identity.get('assessment_id')) == str(assessment_id) and
+           str(identity.get('owner_id')) == str(user.user_id),
+           expected=f'assessment={assessment_id},owner={user.user_id}',
+           observed=(f"assessment={identity.get('assessment_id')},"
+                     f"owner={identity.get('owner_id')}"))
+    # The binding is checked field by field so the reason names the field, not
+    # just the rule. This is the one predicate the context *status* read cannot
+    # detect: status rebuilds the context from its own confirmation, so a
+    # source/context confirmation disagreement is invisible there and only
+    # surfaces here.
+    binding_expected_full = {
+        'id': stored_confirmation,
+        'revision': payload.expected_revision,
+        'digest': stored_digest,
+        'status': 'CURRENT_CONFIRMED',
+    }
+    binding_observed_full = {
+        'id': str(context_confirmation.get('id')),
+        'revision': context_confirmation.get('revision'),
+        'digest': str(context_confirmation.get('digest')),
+        'status': context_confirmation.get('status'),
+    }
+    # Compared on the full values, never on the shortened form used for
+    # reporting: a digest that differs only after the twelfth character is still
+    # a different confirmation snapshot.
+    binding_failed = [
+        name for name in binding_expected_full
+        if not (_same_revision(binding_expected_full[name],
+                               binding_observed_full[name])
+                if name == 'revision'
+                else binding_expected_full[name] == binding_observed_full[name])
+    ]
+    binding_expected = {**binding_expected_full,
+                        'digest': _prefix(stored_digest)}
+    binding_observed = {**binding_observed_full,
+                        'digest': _prefix(binding_observed_full['digest'])}
+    _check('CONFIRMATION_BINDING_INVALID', not binding_failed,
+           expected=binding_expected, observed=binding_observed)
+    if binding_failed:
+        # Appended as its own entry so the failing fields survive even when the
+        # generic check above is read in isolation.
+        conflicts[-1]['fields'] = binding_failed
+    if consistency_failures:
+        reason = ';'.join(consistency_failures)
+        facts = _server_revision_facts(session, user, assessment_id)
+        _log_conflict('BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id, reason=reason,
+                      conflicts=_conflict_summary(conflicts), **facts)
+        raise _refused(
+            'BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH',
+            message='The persisted business context does not match the current '
+                    'confirmed source. Reload this stage so the current '
+                    'context is resolved before objectives are read.',
+            reason=reason,
+            # The client shows the code and this list, so the next failure is
+            # actionable without reading the server log.
+            conflicts=conflicts)
 
     return packet, stored, context_packet
 
 
 def assert_proposal_storage_target(engine) -> None:
-    """Refuse storage outside the approved disposable proposal database.
+    """Prove the storage target is approved AND can hold the restricted principal.
 
-    Stricter than the adapter's name allowlist: this also proves the *server*
-    identity and that the connection really is the restricted M2 principal. A
-    superuser or BYPASSRLS login would make the ``owner_scope`` policies inert,
-    so it is refused rather than silently trusted.
+    The adapter binds ``p1_m2_runtime`` on every connection it uses
+    (``bind_restricted_principal``), so the guarantee that matters is the
+    EFFECTIVE principal at statement time — never a superuser or BYPASSRLS
+    role, whether by direct login or by a role switch that cannot happen. This
+    preflight proves exactly that, the same way the adapter will: it switches
+    to ``p1_m2_runtime`` on a real connection, refuses unless the switch
+    succeeded and the effective role holds neither ``rolsuper`` nor
+    ``rolbypassrls``, and verifies the server's own identity against the URL.
+    A bare login check would contradict the consolidated deployment, where the
+    application login legitimately assumes the restricted role per transaction
+    — the same mode every BCB transaction already runs in.
     """
     try:
         url = make_url(str(engine.url))
@@ -339,24 +616,53 @@ def assert_proposal_storage_target(engine) -> None:
         # allowlist can never become a way to reach one of them.
         permitted = proposal_target_policy.approved_principals(
             url.database, url.port)
-        if permitted is None:
+        if permitted is None or PROPOSAL_PRINCIPAL not in permitted:
             raise ValueError
         with engine.connect() as connection:
-            database, server_port, current_user, privileged = connection.execute(text(
-                'SELECT current_database(), inet_server_port(), current_user,'
-                ' (SELECT rolsuper OR rolbypassrls FROM pg_roles'
-                '  WHERE rolname = current_user)')).one()
-        # The server's answer must agree with the URL we were handed, and must
-        # itself not be a protected database.
-        if (database, server_port) != (url.database, url.port):
-            raise ValueError
-        if database in PROTECTED_DATABASES:
-            raise ValueError
-        if current_user not in permitted or privileged is not False:
-            raise ValueError
+            database, server_port = connection.execute(text(
+                'SELECT current_database(), inet_server_port()')).one()
+            # The server's answer must agree with the URL we were handed, and
+            # must itself not be a protected database.
+            if (database, server_port) != (url.database, url.port):
+                raise ValueError
+            if database in PROTECTED_DATABASES:
+                raise ValueError
+            # Establish the effective principal exactly as the adapter's
+            # per-connection binding does, and refuse anything privileged.
+            current = connection.execute(text('SELECT current_user')).scalar()
+            if current != PROPOSAL_PRINCIPAL:
+                try:
+                    connection.execute(
+                        text(f'SET LOCAL ROLE {PROPOSAL_PRINCIPAL}'))
+                except Exception:
+                    raise ValueError from None
+                current = connection.execute(text('SELECT current_user')).scalar()
+            if current != PROPOSAL_PRINCIPAL:
+                raise ValueError
+            privileged = connection.execute(text(
+                'SELECT rolsuper OR rolbypassrls FROM pg_roles'
+                ' WHERE rolname = current_user')).scalar()
+            if privileged is not False:
+                raise ValueError
     except Exception:
-        raise _refused('PROPOSAL_DB_TARGET_REFUSED', 503,
-                       'Proposal storage is not on the approved disposable target.') from None
+        # Name the deployment fact that failed — the database the engine
+        # resolved to and the principal the policy requires — without ever
+        # logging the DSN or its credentials.
+        resolved = 'unknown'
+        try:
+            resolved = make_url(str(engine.url)).database
+        except Exception:  # noqa: BLE001 - diagnostics only
+            pass
+        logger.warning(
+            'objective-proposal storage refused database=%s '
+            'required_principal=%s approved_targets=%s',
+            resolved, PROPOSAL_PRINCIPAL, sorted(
+                f'{database}:{port}' for database, port in APPROVED_TARGETS))
+        raise _refused(
+            'PROPOSAL_DB_TARGET_REFUSED', 503,
+            'Proposal storage is not on an approved research database, or the '
+            'restricted p1_m2_runtime principal could not be established on '
+            'it. Check the research database configuration and reload.') from None
 
 
 def assert_ledger_target(engine) -> None:
@@ -382,8 +688,20 @@ def assert_ledger_target(engine) -> None:
         if database in PROTECTED_DATABASES:
             raise ValueError
     except Exception:
-        raise _refused('LEDGER_DB_TARGET_REFUSED', 503,
-                       'The attempt ledger is not on the approved disposable target.') from None
+        resolved = 'unknown'
+        try:
+            resolved = make_url(str(engine.url)).database
+        except Exception:  # noqa: BLE001 - diagnostics only
+            pass
+        logger.warning(
+            'objective-proposal ledger refused database=%s approved_targets=%s',
+            resolved, sorted(
+                f'{database}:{port}' for database, port in APPROVED_TARGETS))
+        raise _refused(
+            'LEDGER_DB_TARGET_REFUSED', 503,
+            'The attempt ledger is not on an approved research database. '
+            'Configure the runtime target for the consolidated research '
+            'database and reload.') from None
 
 
 # --------------------------------------------------------------------------
@@ -1255,13 +1573,13 @@ def evaluate_objective_proposals(
             capacity=capacity)
 
     # The adopted cloud adapter. The credential is read from settings and is not
-    # caller-selectable; ``enabled`` and the key together decide whether a
-    # dispatch can happen at all. With either missing the adapter raises
-    # ``PROVIDER_NOT_CONFIGURED``, which surfaces below as a 503 hold — the route
-    # does not fall back to the offline simulator.
+    # caller-selectable; the key's presence decides whether a dispatch can
+    # happen at all. Without it the adapter raises ``PROVIDER_NOT_CONFIGURED``,
+    # which surfaces below as a 503 hold — the route does not fall back to the
+    # offline simulator.
     provider = TokenHarbor(
         settings.tokenharbor_api_key,
-        enabled=settings.tokenharbor_enabled,
+        enabled=tokenharbor_available(),
         structured_mode=settings.tokenharbor_structured_mode,
         timeout=provider_timeout_seconds(),
         identity_exception=settings.tokenharbor_model_identity_exception)
@@ -1308,7 +1626,6 @@ def evaluate_objective_proposals(
     except WorkflowHeld as exc:
         raise _held(exc, _EXECUTION_HELD, 503, 'LEDGER_STORAGE_UNAVAILABLE') from None
 
-<<<<<<< Updated upstream
     # Owner decision, 2026-11-30: the cumulative attempt ceiling is WITHDRAWN.
     #
     # E2 briefly made the three-slot budget revision-wide, which is what refused
@@ -1328,32 +1645,6 @@ def evaluate_objective_proposals(
     # that made an assessment with three spent attempts un-generatable is gone.
     try:
         pass_epoch = prior_for_revision // ATTEMPT_SLOTS_PER_RUN
-=======
-    # E2: the attempt budget belongs to the *revision*, not to a run. A pass
-    # epoch used to open a fresh run with three new slots, so the ceiling
-    # replenished itself every third pass and an unchanged request could be
-    # dispatched without limit (rev 37 reached six attempts on one request
-    # hash). The ceiling is now enforced across every run that belongs to this
-    # confirmed revision, before a run is provisioned -- `runs` is append-only,
-    # so a refusal after the insert would leave an orphan row.
-    #
-    # `pass_epoch` is therefore pinned to 0 rather than derived. Deriving it
-    # would still be arithmetically correct, but it would leave the
-    # replenishment reachable the moment this ceiling is relaxed; pinning it
-    # makes "one revision, one execution binding" structural.
-    if prior_for_revision >= ATTEMPT_SLOTS_PER_RUN:
-        raise _refused(
-            'BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED', 409,
-            'The generation attempts for this confirmed declaration are spent '
-            f'({prior_for_revision} of {ATTEMPT_SLOTS_PER_RUN}). A further pass '
-            'needs a changed declaration, or an approval that frees capacity.',
-            budget={'allowance': ATTEMPT_SLOTS_PER_RUN,
-                    'used': prior_for_revision,
-                    'scope': 'ASSESSMENT_REVISION'})
-
-    try:
-        pass_epoch = 0
->>>>>>> Stashed changes
         run_id = ensure_objective_run(
             ledger_engine, user.user_id, assessment_id, revision,
             source_fingerprint, context_packet_hash,
@@ -1411,12 +1702,6 @@ def evaluate_objective_proposals(
     #
     # The prior attempt is captured rather than passed through the exception, so
     # the refusal can say whether an identical request is still in flight (a
-<<<<<<< Updated upstream
-    # duplicate submission) or already finished without adding anything.
-=======
-    # duplicate submission) or already finished without adding anything (a
-    # request that cannot produce a different answer).
->>>>>>> Stashed changes
     identical: dict = {}
 
     def _guard_identical_request(stage, request_hash):
@@ -1466,7 +1751,6 @@ def evaluate_objective_proposals(
     except WorkflowHeld as exc:
         if str(exc) == _IDENTICAL_RETRY:
             in_flight = identical.get('outcome') is None
-<<<<<<< Updated upstream
             # Why the previous attempt produced nothing. A refusal that says
             # only "repeating would return the same answer" is true and useless:
             # the owner cannot tell a duplicate from a validator refusal, and
@@ -1495,29 +1779,15 @@ def evaluate_objective_proposals(
                     'answer. Approve or reject the objective on record, change '
                     'the confirmed declaration, or free a slot, and a further '
                     'pass will be a genuinely different request.')
-=======
->>>>>>> Stashed changes
             raise _refused(
                 _IDENTICAL_RETRY, 409,
                 ('An identical generation request is already in flight for this '
                  'confirmation. Nothing was dispatched a second time.'
-<<<<<<< Updated upstream
                  if in_flight else message),
                 prior=identical, prior_ending=prior_ending,
                 execution={'run_id': str(run_id),
                            'attempt_no': prior_attempts,
                            'dispatched': False}) from None
-=======
-                 if in_flight else
-                 'This exact request has already been evaluated and added no new '
-                 'objective, so repeating it would return the same answer. '
-                 'Approve or reject the objective on record, change the '
-                 'confirmed declaration, or free a slot, and a further pass '
-                 'will be a genuinely different request.'),
-                prior=identical, execution={'run_id': str(run_id),
-                                            'attempt_no': prior_attempts,
-                                            'dispatched': False}) from None
->>>>>>> Stashed changes
         raise _held(exc, _EXECUTION_HELD, 503, 'BDJ_OBJECTIVE_EXECUTION_HELD') from None
 
     execution = _execution_block(
@@ -1539,24 +1809,6 @@ def evaluate_objective_proposals(
                        execution=execution)
     if outcome != 'reviewed':
         code = _checkpoint_reason(result, 4) or 'CANDIDATE_VALIDATION_FAILED'
-<<<<<<< Updated upstream
-        # DD-212: keep what the model proposed and which field the validator
-        # rejected. Without this the owner is told "validation refused" and
-        # nothing else -- the raw response is not retained on this path, so the
-        # refusal was uninvestigable after the fact.
-        _record_objective_disposition(
-            ledger_engine, user.user_id, execution,
-            assessment_id=assessment_id, prior_attempts=prior_attempts,
-            disposition='VALIDATION_REFUSED', validation_detail=str(code)[:200],
-            detail={'diagnostics': list(result.get('diagnostics') or [])[:12],
-                    'refused_objectives': list(
-                        result.get('refused_objectives') or [])[:3]})
-=======
-        _record_objective_disposition(
-            ledger_engine, user.user_id, execution,
-            assessment_id=assessment_id, prior_attempts=prior_attempts,
-            disposition='VALIDATION_REFUSED', validation_detail=str(code)[:200])
->>>>>>> Stashed changes
         raise _refused('BDJ_OBJECTIVE_CANDIDATE_REJECTED', 422, reason=code,
                        execution=execution)
 
@@ -1619,16 +1871,6 @@ def evaluate_objective_proposals(
     # The comparison is revision-aware and deliberately narrow: only approved or
     # pending history blocks, because a rejected objective may legitimately be
     # proposed again once the source has changed. The entry keeps ``basis``
-<<<<<<< Updated upstream
-    # 'TEXT' -- the disposition store's CHECK accepts only TEXT and CONSTRUCT --
-    # and carries ``origin_revision`` beside it, so the page can say *which*
-    # revision the repeated objective came from.
-=======
-    # 'TEXT' — the disposition store's CHECK accepts only TEXT and CONSTRUCT —
-    # and carries ``origin_revision`` beside it, so the page can say *which*
-    # revision the objective it repeated came from rather than reporting a bare
-    # duplicate.
->>>>>>> Stashed changes
     historical = [row for row in prior_objectives
                   if str(row.get('review_state') or '').upper()
                   in ('APPROVED', 'CANDIDATE')]
@@ -1653,11 +1895,6 @@ def evaluate_objective_proposals(
 
     # DD-209/DD-210: an attempt that produced no row is a *disposition*, not a
     # persistence failure. Distinguish "the duplicate guard withheld everything"
-<<<<<<< Updated upstream
-    # from "the model legitimately proposed nothing" -- both spend a slot, and
-=======
-    # from "the model legitimately proposed nothing" — both spend a slot, and
->>>>>>> Stashed changes
     # until now both were reported as RETURNED_NOT_PERSISTED.
     if not bound.proposals:
         ending = ('DUPLICATE_WITHHELD' if duplicates else 'ZERO_RECOMMENDATION')
@@ -1746,7 +1983,6 @@ def _record_objective_disposition(ledger_engine, actor_id, execution, *,
                                   assessment_id, prior_attempts, disposition,
                                   proposal_count=0, withheld_count=None,
                                   duplicate_basis=None,
-<<<<<<< Updated upstream
                                   validation_detail=None, detail=None) -> dict | None:
     """Record how this attempt actually ended (DD-209/DD-210).
 
@@ -1756,18 +1992,6 @@ def _record_objective_disposition(ledger_engine, actor_id, execution, *,
     attempt already has its receipt, and a 503 here would discard a real
     provider answer to save a diagnostic. ``recorded=False`` is the observable
     signal that the disposition store is absent or refused the write.
-=======
-                                  validation_detail=None) -> dict | None:
-    """Record how this attempt actually ended (DD-209/DD-210).
-
-    Returns the echo for the response — ``{'disposition': …, 'recorded': …}`` —
-    or ``None`` when the attempt identity is unknown (a refusal that happened
-    before any reservation). Recording failure never fails the request: the
-    attempt already has its receipt, and a 503 here would discard a real
-    provider answer to save a diagnostic. ``recorded=False`` is the observable
-    signal that the disposition store is absent (migration unapplied) or
-    refused the write.
->>>>>>> Stashed changes
     """
     from sitewise.project1 import objective_disposition
 
@@ -1782,11 +2006,7 @@ def _record_objective_disposition(ledger_engine, actor_id, execution, *,
         attempt_no=attempt_no, assessment_id=assessment_id,
         disposition=disposition, proposal_count=proposal_count,
         withheld_count=withheld_count, duplicate_basis=duplicate_basis,
-<<<<<<< Updated upstream
         validation_detail=validation_detail, detail=detail)
-=======
-        validation_detail=validation_detail)
->>>>>>> Stashed changes
     return {'disposition': disposition, 'recorded': bool(written)}
 
 

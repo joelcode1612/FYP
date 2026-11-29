@@ -33,7 +33,7 @@
 }
 
 .app-shell.app-shell--admin .sw-admin-review-v2 .sw-review-reference .vd-hero__title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 750;
   overflow-wrap: anywhere;
 }
@@ -95,7 +95,7 @@
 .app-shell.app-shell--admin .vd .vd-row__label { font-size: var(--admin-label); color: var(--vd-readable-muted); }
 .app-shell.app-shell--admin .vd .vd-row__value { font-size: var(--admin-body); color: var(--vd-readable-text); font-weight: 650; }
 
-.app-shell.app-shell--admin .vd .vd-metric { min-width: 0; min-height: 0; padding: 12px; }
+.app-shell.app-shell--admin .vd .vd-metric { min-width: 0; min-height: 0; padding: 14px; }
 .app-shell.app-shell--admin .vd .vd-metric__value { font-size: var(--admin-section); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .app-shell.app-shell--admin .vd :is(.vd-metric__label,.vd-metric__note) { font-size: var(--admin-small); }
 
@@ -156,7 +156,7 @@
   border: 1px solid var(--border);
   border-radius: var(--admin-radius);
   background: var(--surface);
-  gap: 10px;
+  gap: 14px;
 }
 
 .app-shell--admin .li-dashboard-head {
@@ -306,9 +306,9 @@
   z-index: 2;
   inset-inline: 0;
   top: 100%;
-  padding: 8px 10px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--alt-surface);
   color: var(--ink);
   font-size: var(--admin-small);
@@ -337,13 +337,13 @@
 .app-shell--admin .li-stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 .app-shell--admin .li-stat {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 9px 10px;
+  gap: 10px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--alt-surface);
@@ -356,7 +356,7 @@
 .app-shell--admin .li-income {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 8px var(--admin-gap);
+  gap: 12px var(--admin-gap);
 }
 .app-shell--admin .li-section dd { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
 .app-shell--admin .li-income > div { min-width: 0; padding-block: 5px; }
@@ -388,7 +388,7 @@
 }
 @media (max-width: 640px) {
   .app-shell.app-shell--admin .sw-admin-review-v2 .sw-review-reference .vd-tab { flex: 1 1 45%; }
-  .app-shell.app-shell--admin .sw-admin-review-v2 .sw-review-reference .vd-hero__title { font-size: 20px; }
+  .app-shell.app-shell--admin .sw-admin-review-v2 .sw-review-reference .vd-hero__title { font-size: 22px; }
   .app-shell.app-shell--admin .sw-review-reference .sw-r4-people { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .app-shell.app-shell--admin .sw-review-reference .sw-r4-people:has(.sw-r4-assignment-panel) { grid-template-columns: minmax(0,1fr); }
   .app-shell.app-shell--admin .sw-admin-review-v2 .sw-review-reference :is(.vd-row,#vd-panel-overview .vd-row) {

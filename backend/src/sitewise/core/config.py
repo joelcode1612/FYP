@@ -6,13 +6,77 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[3]
 
+#: Settings that have been removed from this deployment, each mapped to the
+#: action an operator must take. ``extra='ignore'`` keeps unrelated process
+#: variables from breaking startup, but it would also drop a stale line for one
+#: of these silently — exactly the failure the DD-128 class of bugs came from,
+#: where pydantic discarded an undeclared value and code raised AttributeError.
+#: Presence in .env (or the process environment) is therefore refused at startup
+#: with this guidance instead of being ignored.
+REMOVED_SETTINGS: dict[str, str] = {
+    'PROJECT1_WORKFLOW_ENABLED': (
+        'Assessment workflow routes are mounted unconditionally; delete the line.'),
+    'M2_UPSTREAM_ENABLED': (
+        'QG candidate surfaces are mounted unconditionally; delete the line.'),
+    'M2_BCB_PERSISTENCE_ENABLED': (
+        'BCB persistence is always operational; delete the line.'),
+    'CQ_PUBLICATION_ENABLED': (
+        'Publication is gated by the p1_cq_publisher DSN '
+        '(CQ_PUBLICATION_DATABASE_URL); delete the line.'),
+    'TOKENHARBOR_ENABLED': (
+        'The provider is enabled by the presence of TOKENHARBOR_API_KEY; '
+        'delete the line.'),
+    'PROJECT1_BCB_CONFIRMATION_VALIDITY_DAYS': (
+        'BCB confirmation validity is bound to the confirmed revision; '
+        'delete the line.'),
+}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(_BACKEND_ROOT / ".env", _BACKEND_ROOT / ".env.local"),
+        # .env is the single environment file for this deployment. There is no
+        # .env.local layer: a second file made "which value is live" ambiguous.
+        env_file=_BACKEND_ROOT / ".env",
         extra="ignore",
         hide_input_in_errors=True,
     )
+
+    @model_validator(mode='before')
+    @classmethod
+    def _refuse_removed_or_unknown_switches(cls, values):
+        """Name stale or misspelled switches instead of silently ignoring them.
+
+        The dotenv source hands every key of ``.env`` through here (``extra``
+        handling happens later), so removed lines and unknown ``*_ENABLED``
+        switches are refused by name. Removed names are additionally refused in
+        the process environment itself, because ``os.environ`` exports are not
+        part of the values this validator receives.
+        """
+        import os
+
+        problems: list[str] = []
+        for name, guidance in REMOVED_SETTINGS.items():
+            if name in os.environ:
+                problems.append(f'{name} (environment variable): {guidance}')
+        if isinstance(values, dict):
+            declared = {name.upper() for name in cls.model_fields}
+            for key in values:
+                upper = str(key).upper()
+                if upper in REMOVED_SETTINGS:
+                    problems.append(f'{upper} (configuration source): {REMOVED_SETTINGS[upper]}')
+                elif (upper.endswith('_ENABLED') and upper not in declared
+                      and not upper.startswith('HTTP_')):
+                    problems.append(
+                        f'{upper} (configuration source): not a declared switch. '
+                        'Declared switches: '
+                        + ', '.join(sorted(
+                            name for name in declared if name.endswith('_ENABLED'))))
+        if problems:
+            raise ValueError(
+                'Removed or unknown assessment settings are present in the '
+                'configuration. Fix them before the application starts:\n  - '
+                + '\n  - '.join(problems))
+        return values
 
     # --- Databases ---------------------------------------------------------
     # Schema creation at startup is an explicit operator decision. With this
@@ -52,15 +116,21 @@ class Settings(BaseSettings):
     sitewise_capture_frame_retention_days: int = 0
 
     # --- M2 upstream research feature --------------------------------------
-    # The core /m2 assessment and business-declaration routes are normal
-    # application routes and are always registered. This legacy flag now gates
-    # only the optional QG/candidate research surfaces, which remain default-off
-    # and keep their own authorization checks. It is intentionally not part of
-    # the manually maintained environment template.
-    m2_upstream_enabled: bool = False
-    # Persisted BCB remains default-off pending reviewed migration and real
-    # tenant/concept/GEO/purpose authority adapters. No downstream activation.
-    m2_bcb_persistence_enabled: bool = False
+    # The /m2 assessment, business-declaration, AI-execution-status and
+    # QG/candidate research routes are all registered unconditionally. There is
+    # no mount switch: an entrepreneur must never see 404 because a flag is
+    # absent, and every research surface keeps its own request-time holds
+    # (adopted rulesets, consent, single-use authorization, provider
+    # credential). The former M2_UPSTREAM_ENABLED switch is refused at startup
+    # if a stale line remains; see REMOVED_SETTINGS.
+    # Persisted business context is likewise part of the current assessment
+    # workflow: Stage 3 reads the current confirmation's context status before
+    # proposing objectives, so the store is always operational. It still
+    # enforces owner-scoped RLS, the restricted M2 principal and the
+    # tenant/concept/GEO/purpose authority adapters; the routes grant no
+    # research authority by themselves. The former M2_BCB_PERSISTENCE_ENABLED
+    # switch is refused at startup if a stale line remains; see
+    # REMOVED_SETTINGS.
     # Separate only when needed: never silently move property/auth modules.
     # Blank reuses DATABASE_URL only if it already names the expected target.
     m2_database_url: SecretStr = SecretStr('')
@@ -88,11 +158,6 @@ class Settings(BaseSettings):
     m2_pool_size: int = 5
     m2_pool_max_overflow: int = 5
     m2_pool_recycle_seconds: int = 1800
-    # BCB confirmation validity horizon, in days. There is NO default: when
-    # this is absent the resolver fails closed with
-    # VALIDITY_BASIS_UNAUTHORIZED instead of assuming a 90-day window. Any
-    # 90-day value used in tests is a test value, not a product rule.
-    project1_bcb_confirmation_validity_days: int | None = None
     # CQ engineering adapter is separate from scientific/fielding authorization.
     cq_runtime_enabled: bool = False
     # No fallback to property/analytics or superuser connections for reporting.
@@ -123,18 +188,17 @@ class Settings(BaseSettings):
     cq_synthetic_interactive_enabled: bool = False
     # --- CQ publication (DD-096) -------------------------------------------
     # Publication is a distinct operation from respondent runtime, performed by
-    # a distinct database principal (`p1_cq_publisher`). It is therefore gated
-    # by its own switch and its own DSN: `cq_runtime_enabled` stays false while
-    # publication works, and publication never implies fielding authority.
+    # a distinct database principal (`p1_cq_publisher`). Publication never
+    # implies fielding authority: `cq_runtime_enabled` stays false while
+    # publication works, and fielding needs its own authorisation.
     #
-    # Defaults: the switch is ON because the directive is that the Publish
-    # Questionnaire button must not be permanently disabled, and because the
-    # real gate is the database principal. `cq_publication_database_url` is
-    # empty by default, so `get_publication_engine()` refuses until an operator
-    # names the publisher DSN -- a deployment that has not installed the
-    # principal fails closed with CQ_PUBLICATION_TARGET_UNVERIFIED rather than
-    # publishing as some other role.
-    cq_publication_enabled: bool = True
+    # There is no publication switch. The real gate is the database principal:
+    # `cq_publication_database_url` is empty by default, so
+    # `get_publication_engine()` refuses until an operator names the publisher
+    # DSN -- a deployment that has not installed the principal fails closed
+    # with CQ_PUBLICATION_TARGET_UNVERIFIED rather than publishing as some
+    # other role. The former CQ_PUBLICATION_ENABLED switch is refused at
+    # startup if a stale line remains; see REMOVED_SETTINGS.
     cq_publication_database_url: SecretStr = SecretStr('')
     cq_publication_expected_database: str = ''
 
@@ -142,14 +206,30 @@ class Settings(BaseSettings):
     project1_cp07_enabled: bool = False
     project1_cp07_uc_database_url: SecretStr = SecretStr("")
 
-    # Candidate AI workflow: explicit migrations and authority reconciliation only.
-    project1_workflow_enabled: bool = False
+    # Candidate AI workflow routers are mounted unconditionally; the
+    # configuration gate verifies the consolidated research database identity
+    # per request instead of reading a switch. The former
+    # PROJECT1_WORKFLOW_ENABLED switch is refused at startup if a stale line
+    # remains; see REMOVED_SETTINGS.
     # BDJ output contract selector. 'findings' is the historical behaviour and
     # stays the default so nothing changes until a gate is explicitly passed.
     # 'shadow' evaluates both without persisting; 'objective' serves the
     # objective-proposal contract. Read through selected_bdj_contract(), which refuses
     # an unknown value instead of falling back.
     project1_bdj_contract: str = "findings"
+    # BDJ *evaluation policy* selector: which mechanism decides the findings.
+    # Read through `bdj_policy.active()`, which refuses an unrecognised value
+    # rather than coercing it, and which defaults to the historical `RULES_V1`
+    # when this is empty.
+    #
+    # This field has to exist for the selector to be usable at all. It did not,
+    # and because the settings model ignores unknown keys, `PROJECT1_BDJ_POLICY`
+    # was silently dropped from the environment: `bdj_policy.active()` then fell
+    # back to the canonical constant, which its own parser did not accept, so
+    # every call raised `BDJ_EVALUATION_POLICY_UNKNOWN` and no BDJ evaluation of
+    # any kind could run. Declaring the field is what makes both the default and
+    # an explicit operator choice reachable.
+    project1_bdj_policy: str = ""
     # Explicit private-lab opt-in. Neither field changes the default Dss target.
     project1_isolated_database_name: str = ""
     project1_isolated_database_port: int = 0
@@ -231,7 +311,12 @@ class Settings(BaseSettings):
     project1_findings_prompt_sha256: str = ""
     project1_findings_prompt_adoption_receipt: str = ""
     tokenharbor_api_key: SecretStr = SecretStr("")
-    tokenharbor_enabled: bool = False
+    # There is no separate provider switch: the provider is enabled exactly
+    # when the credential above is configured (see tokenharbor_available()).
+    # "The key exists but the provider is off" cannot happen, and dispatch
+    # paths refuse with PROVIDER_NOT_CONFIGURED while the key is absent. The
+    # former TOKENHARBOR_ENABLED switch is refused at startup if a stale line
+    # remains; see REMOVED_SETTINGS.
     tokenharbor_structured_mode: str = "json_schema"
     tokenharbor_timeout_seconds: int = 30
     #: Provisional Direct-QG evaluation cap only. The code default stays at the
@@ -501,6 +586,19 @@ MAX_TOKENHARBOR_MAX_TOKENS = 12_000
 #: this is refused rather than clamped: silently lowering someone's stated budget
 #: would hide that the deployment disagrees with the authorization.
 MAX_TOKENHARBOR_COST_CEILING_USD = 0.50
+
+
+def tokenharbor_available() -> bool:
+    """Whether the governed provider is usable in this deployment.
+
+    Provider enablement is derived from the credential alone: a configured
+    ``TOKENHARBOR_API_KEY`` enables dispatch, and an unconfigured one holds
+    every dispatch path with ``PROVIDER_NOT_CONFIGURED``. There is no separate
+    switch, so "the key exists but the provider is off" cannot happen, and
+    flipping enablement is a deployment act on the secret, never a request
+    parameter.
+    """
+    return bool(settings.tokenharbor_api_key.get_secret_value().strip())
 
 
 def provider_cost_ceiling_usd() -> float:

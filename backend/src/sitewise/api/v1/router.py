@@ -140,38 +140,39 @@ router.include_router(explore.router, prefix="/explore", tags=["explore"])
 # PU model coverage/prediction reporting (implemented; was never registered).
 router.include_router(ml_predictions.router, prefix="/ml", tags=["ml_predictions"])
 
-# UPSTREAM M2 RESEARCH FEATURE: disabled by default, no QJ/QG activation.
-# Requires separately reviewed schema migration and authorized instrument
-# version before it may be enabled in a controlled environment.
+# Candidate AI workflow: mounted unconditionally. There is no mount switch --
+# an entrepreneur must never see 404 because a flag is absent. Every route
+# keeps its request-time configuration gate, which verifies the consolidated
+# research database identity (verify_workflow_database) and refuses with a
+# named hold when the deployment is not ready.
 from sitewise.core.config import settings
-if settings.project1_workflow_enabled:
-    from sitewise.api.v1 import project1_workflow
-    # Questionnaire Preview and the composed questionnaire are the fixed-path
-    # release surface. They were implemented but never registered, so the client
-    # (``stage4_preview_api.dart`` / ``stage5_composed_api.dart``, both on
-    # ``/api/v1/project1-workflow``) received 404 for a route that exists. The
-    # fixed Q01-Q13 path must be reachable without any optional AI execution, so
-    # these are mounted beside the workflow router they belong to.
-    from sitewise.api.v1 import project1_stage4_preview
-    from sitewise.api.v1 import project1_stage5_composed
-    # Governed BDJ objective proposals. Same defect class as the two routers
-    # above: the module, its persistence adapter and its complete Dart client
-    # (``bdj_objective_proposal_api.dart``, base ``/api/v1/project1-workflow/
-    # assessments``) all existed, but the router was never registered, so every
-    # objective request answered 404. Without it the Stage 3 objective panel
-    # cannot execute, review, approve or reject anything -- and an approved
-    # objective is the only route by which an additional question can become
-    # eligible for Section B.
-    from sitewise.api.v1 import project1_objective_proposals
-    router.include_router(project1_workflow.router, prefix="/project1-workflow",
-                          tags=["project1_candidate_review"])
-    router.include_router(project1_stage4_preview.router, prefix="/project1-workflow",
-                          tags=["project1_stage4_preview"])
-    router.include_router(project1_stage5_composed.router, prefix="/project1-workflow",
-                          tags=["project1_stage5_composed"])
-    router.include_router(project1_objective_proposals.router,
-                          prefix="/project1-workflow",
-                          tags=["project1_objective_proposals"])
+from sitewise.api.v1 import project1_workflow
+# Questionnaire Preview and the composed questionnaire are the fixed-path
+# release surface. They were implemented but never registered, so the client
+# (``stage4_preview_api.dart`` / ``stage5_composed_api.dart``, both on
+# ``/api/v1/project1-workflow``) received 404 for a route that exists. The
+# fixed Q01-Q13 path must be reachable without any optional AI execution, so
+# these are mounted beside the workflow router they belong to.
+from sitewise.api.v1 import project1_stage4_preview
+from sitewise.api.v1 import project1_stage5_composed
+# Governed BDJ objective proposals. Same defect class as the two routers
+# above: the module, its persistence adapter and its complete Dart client
+# (``bdj_objective_proposal_api.dart``, base ``/api/v1/project1-workflow/
+# assessments``) all existed, but the router was never registered, so every
+# objective request answered 404. Without it the Stage 3 objective panel
+# cannot execute, review, approve or reject anything -- and an approved
+# objective is the only route by which an additional question can become
+# eligible for Section B.
+from sitewise.api.v1 import project1_objective_proposals
+router.include_router(project1_workflow.router, prefix="/project1-workflow",
+                      tags=["project1_candidate_review"])
+router.include_router(project1_stage4_preview.router, prefix="/project1-workflow",
+                      tags=["project1_stage4_preview"])
+router.include_router(project1_stage5_composed.router, prefix="/project1-workflow",
+                      tags=["project1_stage5_composed"])
+router.include_router(project1_objective_proposals.router,
+                      prefix="/project1-workflow",
+                      tags=["project1_objective_proposals"])
 
 if settings.project1_cp07_enabled:
     from sitewise.api.v1 import project1_cp07
@@ -184,33 +185,37 @@ if settings.project1_cp07_enabled:
 # activation flag is absent.
 from sitewise.api.v1 import m2
 from sitewise.api.v1 import m2_business_context
+from sitewise.api.v1 import ai_execution_status_live
 router.include_router(m2.router, prefix="/m2", tags=["m2_upstream"])
 router.include_router(m2_business_context.router, prefix="/m2", tags=["m2_business_context"])
+# The AI execution status card is part of the assessment workflow: it reads the
+# ledger and reports "not started" when no attempt exists. It must not depend on
+# the optional Direct-QG research gate.
+router.include_router(ai_execution_status_live.router, prefix="/m2",
+                      tags=["m2_ai_execution_status"])
 
-# Optional Direct-QG and candidate research surfaces remain behind their own
-# explicit gate. They are not needed to initialize, answer, save or confirm the
+# Direct-QG and candidate research surfaces are mounted unconditionally, for
+# the same reason as the workflow routers: a 503 hold that names the missing
+# configuration is discoverable and diagnosable, while a silent 404 looks like
+# a defect. They are not needed to initialize, answer, save or confirm the
 # business-declaration questionnaire, and every generation route keeps its
 # measurement/authorization checks.
-if settings.m2_upstream_enabled:
-    from sitewise.api.v1 import qg_candidate
-    from sitewise.api.v1 import qg_candidate_read
-    from sitewise.api.v1 import qg_candidate_live
-    from sitewise.api.v1 import qg_authorization_live
-    from sitewise.api.v1 import ai_execution_status_live
-    from sitewise.api.v1 import qg_explanation
-    router.include_router(qg_candidate.router, prefix="/m2", tags=["m2_qg_candidate"])
-    # Order is load-bearing: the literal recovery path must be mounted before
-    # the parameterised candidate path.
-    router.include_router(qg_candidate_live.router, prefix="/m2",
-                          tags=["m2_qg_candidate_live"])
-    router.include_router(qg_candidate_read.router, prefix="/m2",
-                          tags=["m2_qg_candidate_read"])
-    router.include_router(qg_authorization_live.router, prefix="/m2",
-                          tags=["m2_qg_authorization_live"])
-    router.include_router(qg_explanation.router, prefix="/m2",
-                          tags=["m2_qg_explanation"])
-    router.include_router(ai_execution_status_live.router, prefix="/m2",
-                          tags=["m2_ai_execution_status"])
+from sitewise.api.v1 import qg_candidate
+from sitewise.api.v1 import qg_candidate_read
+from sitewise.api.v1 import qg_candidate_live
+from sitewise.api.v1 import qg_authorization_live
+from sitewise.api.v1 import qg_explanation
+router.include_router(qg_candidate.router, prefix="/m2", tags=["m2_qg_candidate"])
+# Order is load-bearing: the literal recovery path must be mounted before
+# the parameterised candidate path.
+router.include_router(qg_candidate_live.router, prefix="/m2",
+                      tags=["m2_qg_candidate_live"])
+router.include_router(qg_candidate_read.router, prefix="/m2",
+                      tags=["m2_qg_candidate_read"])
+router.include_router(qg_authorization_live.router, prefix="/m2",
+                      tags=["m2_qg_authorization_live"])
+router.include_router(qg_explanation.router, prefix="/m2",
+                      tags=["m2_qg_explanation"])
 
 # Additive OPTIONAL selected research PU model (Layer-1 alternate). Mounted
 # BESIDE the default /ml routes — nothing existing is replaced. Same

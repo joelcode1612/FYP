@@ -30,7 +30,8 @@ import json
 from pathlib import Path
 from uuid import UUID
 
-from sitewise.core.config import provider_timeout_seconds, settings
+from sitewise.core.config import (
+    provider_timeout_seconds, settings, tokenharbor_available)
 from sitewise.project1 import budget
 from sitewise.project1.contracts import WorkflowHeld
 from sitewise.project1.disclosure import (
@@ -134,7 +135,7 @@ class QgLiveRunner:
     def provider(self):
         if self._provider is None:
             self._provider = TokenHarbor(settings.tokenharbor_api_key,
-                enabled=settings.tokenharbor_enabled,
+                enabled=tokenharbor_available(),
                 structured_mode=settings.tokenharbor_structured_mode,
                 timeout=provider_timeout_seconds(),
                 identity_exception=settings.tokenharbor_model_identity_exception)

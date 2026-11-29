@@ -391,14 +391,11 @@ def get_confirmed_review_service(
 
 
 def get_bcb_bindings_resolver_factory():
-    from datetime import timedelta
-    from functools import partial
     from sitewise.repositories.m2_context_bindings import M2ContextBindings
-    # No default window: an absent setting leaves validity=None and the
-    # resolver refuses with VALIDITY_BASIS_UNAUTHORIZED.
-    days = settings.project1_bcb_confirmation_validity_days
-    validity = timedelta(days=days) if days is not None else None
-    return partial(M2ContextBindings, validity=validity)
+    # Confirmation validity is revision-bound, not time-bound. No external
+    # horizon is supplied; the resolver derives currency from the confirmed
+    # revision, snapshot digest and current assessment state.
+    return M2ContextBindings
 
 
 def get_persisted_business_context_service(

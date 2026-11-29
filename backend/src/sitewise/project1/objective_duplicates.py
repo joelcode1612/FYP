@@ -112,11 +112,7 @@ def brief_history(rows, limit: int = BRIEF_LIMIT) -> list[dict]:
     """The model-facing view of objectives from *earlier* confirmations (E7).
 
     Same shape as :func:`brief`, plus ``origin_revision`` and ``in_force``, and
-<<<<<<< Updated upstream
     deliberately a separate function because the two lists mean different
-=======
-    deliberately kept a separate function because the two lists mean different
->>>>>>> Stashed changes
     things:
 
     * ``brief`` is the current confirmation's set. Those rows hold capacity and
@@ -129,11 +125,7 @@ def brief_history(rows, limit: int = BRIEF_LIMIT) -> list[dict]:
       near-identical approvals accumulated across revisions 29 to 37.
 
     ``in_force`` is always ``False`` and is stated rather than implied, so a
-<<<<<<< Updated upstream
     reader cannot mistake comparison material for live scope.
-=======
-    reader (model or human) cannot mistake comparison material for live scope.
->>>>>>> Stashed changes
     """
     order = {'APPROVED': 0, 'CANDIDATE': 1, 'REJECTED': 2}
     kept = []

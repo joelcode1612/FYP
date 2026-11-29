@@ -3,23 +3,23 @@
 .swcx-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
   min-width: 0;
 }
 
 .swcx-filters {
-  padding: 24px;
-  border-radius: 16px;
+  padding: 16px;
+  border-radius: var(--radius-lg, 12px);
 }
 
 .swcx-filters .filters {
-  padding-top: 20px;
+  padding-top: 14px;
 }
 
 .swcx-toolbar {
-  padding: 20px 24px;
-  gap: 20px;
-  border-radius: 14px;
+  padding: 14px 16px;
+  gap: 12px;
+  border-radius: var(--radius, 10px);
 }
 
 .swcx-toolbar-copy {
@@ -27,29 +27,29 @@
 }
 
 .swcx-tools {
-  gap: 12px;
+  gap: 8px;
 }
 
 .swcx-layout {
-  gap: 24px;
-}
-
-.swcx-panel-head {
-  padding: 20px 24px;
   gap: 16px;
 }
 
+.swcx-panel-head {
+  padding: 14px 16px;
+  gap: 12px;
+}
+
 .swcx-list-scroll {
-  padding: 20px;
+  padding: 14px;
 }
 
 .swcx-property-grid.pgrid {
-  gap: 20px;
+  gap: 12px;
 }
 
 .swcx-insights-layout {
-  padding: 24px;
-  gap: 24px;
+  padding: 16px;
+  gap: 16px;
 }
 
 @media (max-width: 768px) {

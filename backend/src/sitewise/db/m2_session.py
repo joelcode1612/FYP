@@ -5,6 +5,7 @@ from uuid import UUID
 
 from sqlalchemy import event, text
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 from sqlmodel import Session, create_engine
 
 from sitewise.core.config import settings
@@ -26,30 +27,43 @@ def _engine(url):
 def _verified_engine(raw: str):
     try:
         url = make_url(raw)
-        valid = (url.drivername == 'postgresql+psycopg2' and
-                 url.database == settings.m2_expected_database and bool(url.database))
-    except (ValueError, TypeError):
-        valid = False
+    except (ArgumentError, ValueError, TypeError):
+        raise AssessmentError('The dedicated M2 database target has not been verified.',
+            code='M2_DATABASE_TARGET_UNVERIFIED', status_code=503) from None
+    valid = (url.drivername == 'postgresql+psycopg2' and
+             url.database == settings.m2_expected_database and bool(url.database))
     if not valid:
         raise AssessmentError('The dedicated M2 database target has not been verified.',
             code='M2_DATABASE_TARGET_UNVERIFIED', status_code=503)
     return _engine(raw)
 
 
+def resolved_m2_database_url() -> str:
+    """The single resolution path for every M2 target connection.
+
+    An explicit ``M2_DATABASE_URL`` still selects a dedicated runtime login when
+    one is deployed. When it is absent, the consolidated research database named
+    by ``DATABASE_URL`` is used. This is not a privileged fallback:
+    :func:`sitewise.repositories.m2_context_bindings.bind_restricted_principal`
+    establishes ``p1_m2_runtime`` on every BCB transaction and refuses a
+    superuser, a BYPASSRLS login, or a login that cannot assume that role before
+    any row is read.
+    """
+    return settings.m2_database_url.get_secret_value() or settings.database_url
+
+
 def get_m2_engine():
-    raw = settings.m2_database_url.get_secret_value() or settings.database_url
-    return _verified_engine(raw)
+    return _verified_engine(resolved_m2_database_url())
 
 
 def get_bcb_engine():
-    """BCB persistence engine: dedicated ``M2_DATABASE_URL`` only.
+    """BCB persistence engine on the resolved M2 target.
 
-    ``DATABASE_URL`` is deliberately not a fallback here. The BCB transaction
-    must run as the M2 runtime login, never as the application's ordinary
-    (possibly privileged) role. The restricted principal is still verified on
-    the transaction itself before any source row is read.
+    The restricted M2 principal is bound transaction-locally by the BCB store,
+    so the connection target and the effective principal are verified
+    independently. No superuser or BYPASSRLS session is ever accepted.
     """
-    return _verified_engine(settings.m2_database_url.get_secret_value())
+    return _verified_engine(resolved_m2_database_url())
 
 
 

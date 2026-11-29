@@ -7,10 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text, create_engine
 from sqlalchemy.engine import make_url
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import ArgumentError, SQLAlchemyError
 from sqlmodel import Session
 
-from sitewise.core.config import settings
+from sitewise.core.config import settings, tokenharbor_available
 from sitewise.db.m2_session import get_m2_db, m2_session_for
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur, require_admin_mfa
 from sitewise.project1.bdj import BDJEngine, load_rules
@@ -27,9 +27,13 @@ from sitewise.core.exceptions import ConflictError
 
 
 def configuration_gate(session: Annotated[Session, Depends(get_m2_db)]):
+    """Per-request configuration gate for the mounted workflow routers.
+
+    There is no mount switch: the gate that decides readiness is the identity
+    of the consolidated research database itself. A deployment pointed at the
+    wrong target is refused before any route body runs.
+    """
     from sitewise.project1.database_identity import verify_workflow_database
-    if not settings.project1_workflow_enabled:
-        raise HTTPException(503, detail={'code': 'WORKFLOW_CONFIGURATION_REQUIRED'})
     try:
         verify_workflow_database(session)
     except WorkflowHeld:
@@ -59,18 +63,18 @@ Database = Annotated[Session, Depends(get_workflow_source_db)]
 def model_assisted_gate():
     """Second gate: the model-assisted path needs its own configuration.
 
-    ``configuration_gate`` already requires the workflow flag and the Dss
-    principal. This one additionally requires an enabled provider and a
-    non-empty adopted rules version/hash/receipt. A partial configuration is a
-    hold, not a reason to dispatch under unknown terms.
+    ``configuration_gate`` already verifies the research database identity and
+    the M2 principal. This one additionally requires a configured provider
+    credential and a non-empty adopted rules version/hash/receipt. A partial
+    configuration is a hold, not a reason to dispatch under unknown terms.
     """
     if settings.project1_synthetic_bdj_trial_enabled:
         from sitewise.project1.database_identity import configured_target
         if (configured_target()[1] is None or not settings.m2_protected_identity_enabled
-                or not settings.tokenharbor_enabled):
+                or not tokenharbor_available()):
             raise HTTPException(503, detail={'code': 'BDJ_TRIAL_DISABLED'})
         return
-    if not (settings.tokenharbor_enabled and _any_ruleset_adopted()):
+    if not (tokenharbor_available() and _any_ruleset_adopted()):
         raise HTTPException(503, detail={
             'code': 'MODEL_ASSISTED_NOT_CONFIGURED',
             'message': 'Model-assisted review is waiting for its required setup.'})
@@ -109,8 +113,19 @@ def runtime_engine(secret):
 
 
 def get_runtime_engine():
-    secret = settings.project1_runtime_database_url.get_secret_value()
-    if not secret:
+    # A dedicated restricted runtime DSN is still honoured when deployed.
+    # Otherwise the consolidated research database is the runtime target; the
+    # ledger and result-store adapters bind p1ai_runtime transaction-locally
+    # and refuse a superuser/BYPASSRLS session, so this is not a privileged
+    # application-role fallback.
+    secret = settings.project1_runtime_database_url.get_secret_value() or settings.database_url
+    try:
+        url = make_url(secret)
+    except (ArgumentError, ValueError, TypeError):
+        raise HTTPException(503, detail={
+            'code': 'MODEL_ASSISTED_NOT_CONFIGURED',
+            'message': 'Model-assisted review is waiting for its required setup.'}) from None
+    if url.drivername != 'postgresql+psycopg2' or url.database != settings.m2_expected_database:
         raise HTTPException(503, detail={
             'code': 'MODEL_ASSISTED_NOT_CONFIGURED',
             'message': 'Model-assisted review is waiting for its required setup.'})
@@ -133,7 +148,21 @@ def source(session, user, assessment_id, revision, *, include_inventory=False):
         verify_workflow_database(session)
         # Explicit owner SQL checks remain necessary even if existing RLS grants deny.
         repo = SqlModelM2Repository(session)
-        confirmation = repo.latest_confirmation(assessment_id, user.user_id)
+        # The confirmation is resolved FOR THIS REVISION, not "the newest row by
+        # timestamp". The two are not the same question: ``latest_confirmation``
+        # orders by ``created_at`` across every revision the assessment ever had,
+        # so after any history it can name a snapshot the assessment has moved
+        # past. The persisted Business Context Builder binds its packet to the
+        # confirmation of the revision it built, and only accepts it while that
+        # revision is still the current *and* confirmed one. Using a
+        # timestamp-chosen row here therefore produced a receipt whose
+        # confirmation differed from the stored context's, and the objective
+        # read refused with BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH — a conflict
+        # no reload could resolve, because the source half was wrong, not stale.
+        # This lookup applies the builder's own predicate, so both services now
+        # resolve the same confirmation by construction.
+        confirmation = repo.confirmation_for_revision(
+            assessment_id, user.user_id, revision)
         if confirmation is None:
             raise ConflictError('Confirm the current M2 declarations before BDJ evaluation.')
         with M2Service(repo).locked_confirmed_source(assessment_id, user.user_id,

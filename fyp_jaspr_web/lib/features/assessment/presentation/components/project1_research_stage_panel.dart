@@ -785,9 +785,9 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
       final result = await component.stageFourFive.executionStatus(
         assessmentId: assessmentId,
       );
-      // A refused read is a failed read, never a failed execution. The poller
-      // keeps the last good reading and backs off.
-      if (!result.ok) throw StateError('execution status read failed');
+      // Preserve the typed AppFailure: a persistent configuration refusal must
+      // stop the timer, while a transport failure still gets bounded backoff.
+      if (!result.ok) throw result.failure!;
       return result.value;
     },
     onChanged: _onExecutionChanged,

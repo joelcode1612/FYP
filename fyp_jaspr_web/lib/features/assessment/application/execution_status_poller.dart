@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:shared_logic/shared_logic.dart' show AppFailure;
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
 
 // The constructor's parameters are named, and a named parameter cannot be an
@@ -80,6 +81,20 @@ bool purposeIsActive(AiExecutionPurpose purpose) =>
     purpose.state == 'PROCESSING' ||
     purpose.state == 'RETURNED' ||
     purpose.state == 'VALIDATING';
+
+/// A response that will not become useful by asking again on a short timer.
+///
+/// 404 means the status route is not registered or the assessment is unknown;
+/// 500/503 mean a persistent configuration or service failure. Repeating those
+/// reads only floods the server. The manual refresh remains available, and a
+/// genuine execution is still polled at the normal cadence because a successful
+/// reading never enters this branch.
+const _persistentReadStatusCodes = {404, 500, 503};
+
+bool _persistentReadFailure(Object? error) =>
+    error is AppFailure &&
+    error.statusCode != null &&
+    _persistentReadStatusCodes.contains(error.statusCode);
 
 /// Reads one assessment's AI execution status and re-reads it while any purpose
 /// is still producing evidence.
@@ -210,11 +225,14 @@ class ExecutionStatusPoller {
 
     AiExecutionReading? reading;
     var failed = false;
+    Object? readFailure;
     try {
       reading = await _read(assessmentId);
-    } catch (_) {
-      // A transport failure is a failed *read*, never a failed execution.
+    } catch (error) {
+      // A refused read is a failed *read*, never a failed execution. Keep the
+      // typed failure so a persistent configuration refusal can stop the timer.
       failed = true;
+      readFailure = error;
     } finally {
       if (_inFlightFor == assessmentId) _inFlightFor = null;
     }
@@ -234,7 +252,10 @@ class ExecutionStatusPoller {
       // execution, and must not overwrite facts the server already returned.
       if (_reading == null) _readState = RailReadState.failed;
       _notify();
-      if (_failures <= _maxConsecutiveFailures) _scheduleTick(assessmentId);
+      if (!_persistentReadFailure(readFailure) &&
+          _failures <= _maxConsecutiveFailures) {
+        _scheduleTick(assessmentId);
+      }
       return;
     }
 

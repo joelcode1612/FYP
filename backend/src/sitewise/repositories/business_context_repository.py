@@ -22,7 +22,9 @@ class SqlBusinessContextUnit:
     def __init__(self, session, resolver):
         self.session, self.resolver = session, resolver
         self.m2 = SqlModelM2Repository(session)
-    def resolve_inputs(self, selection, actor): return self.resolver.resolve(selection, actor)
+    def resolve_inputs(self, selection, actor, *, contract=None, stored_valid_until=None):
+        return self.resolver.resolve(
+            selection, actor, contract=contract, stored_valid_until=stored_valid_until)
     def commit(self): self.session.commit()
     def rollback(self): self.session.rollback()
     def ensure_build(self, confirmation_id, owner_id, assessment_id, revision):

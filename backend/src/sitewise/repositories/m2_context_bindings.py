@@ -22,7 +22,9 @@ fails closed on them with its own specific code.
 Determinism: identical persisted state must yield an identical packet, otherwise
 repeated builds would create new contexts instead of replaying one. The access
 decision is therefore a pure function of the confirmation, never of wall-clock
-time, and its validity horizon is an explicit input -- never an invented default.
+time. Current contracts bind validity to the confirmed revision and snapshot
+digest; historical packets keep their recorded horizon only for byte-identical
+rebuilds.
 """
 from __future__ import annotations
 
@@ -35,8 +37,8 @@ from sitewise.db.models.m2_schema import uncertainties
 from sitewise.repositories.m2_repository import SqlModelM2Repository
 from sitewise.services.instrument_authorization import instrument_is_usable
 from sitewise.services.business_context_v1 import (
-    PURPOSES, UTCClock, ContextRefused, current_business_description, json_value, require,
-    source_hash,
+    PURPOSES, ContextRefused, REVISION_VALIDITY_BASIS, REVISION_VALIDITY_CONTRACTS,
+    current_business_description, json_value, require, source_hash,
 )
 from sitewise.services.ports.business_context_store_port import (
     ContextBindingUnavailable, GovernedContextInputs,
@@ -94,12 +96,12 @@ def bind_restricted_principal(session, actor_id) -> None:
 
 
 def confirmation_horizon(confirmation: dict, validity: timedelta | None) -> str:
-    """Deterministic end of the confirmation's validity window.
+    """Historical time-horizon helper, retained only for old tooling.
 
-    ``validity`` is an explicit input. There is NO default: an unset or
-    non-positive basis is a configuration refusal, not an assumed 90-day
-    policy. (The only 90-day figure elsewhere in the project is raw-response
-    retention, ``B3-04``, which concerns a different object.)
+    Runtime BCB contracts no longer call this: confirmation validity is bound
+    to the confirmed revision and source digest. It remains here so historical
+    verification scripts that inspect the retired time-based mechanism still
+    have a source of truth.
     """
     if not isinstance(validity, timedelta) or validity <= timedelta(0):
         raise ContextRefused("VALIDITY_BASIS_UNAUTHORIZED")
@@ -107,6 +109,21 @@ def confirmation_horizon(confirmation: dict, validity: timedelta | None) -> str:
     if not isinstance(created, datetime) or created.tzinfo is None:
         raise ContextBindingUnavailable("BCB_CONFIRMATION_TIMESTAMP_UNVERIFIED")
     return (created + validity).astimezone(timezone.utc).isoformat()
+
+
+def _validity_fields(contract: str | None, stored_valid_until: str | None) -> dict:
+    """Validity representation for one BCB contract.
+
+    Revision-bound contracts carry a stable marker; the builder verifies the
+    confirmation identity, revision and snapshot digest separately. Historical
+    contracts keep their recorded ISO horizon so their packets still rebuild
+    byte-for-byte when read back.
+    """
+    if contract is None or contract in REVISION_VALIDITY_CONTRACTS:
+        return {'validity_basis': REVISION_VALIDITY_BASIS}
+    if not isinstance(stored_valid_until, str) or not stored_valid_until:
+        raise ContextRefused('VALIDITY_BASIS_UNAUTHORIZED')
+    return {'valid_until': stored_valid_until}
 
 
 def confirmed_description(instrument: dict, items: list[dict], answers: dict,
@@ -143,50 +160,47 @@ class M2OwnershipAuthorization:
     POLICY_VERSION = "M2-OWNER-AUTHZ/1"
     ROLES = frozenset({"entrepreneur", "admin"})
 
-    def __init__(self, repository, clock=None, validity: timedelta | None = None):
+    def __init__(self, repository):
         self.repository = repository
-        self.clock = clock or UTCClock()
-        self.validity = validity
 
-    def authorize(self, request: ContextRequest) -> dict:
+    def authorize(self, request: ContextRequest, *, contract: str | None = None,
+                  stored_valid_until: str | None = None) -> dict:
         if request.role not in self.ROLES or request.purpose not in PURPOSES:
             return {"allowed": False, "reason": "ROLE_OR_PURPOSE_NOT_PERMITTED"}
         assessment = self.repository.get_assessment(request.assessment_id, request.viewer_id)
         if assessment is None or assessment["owner_user_id"] != request.viewer_id:
             return {"allowed": False, "reason": "OWNERSHIP_NOT_VERIFIED"}
         confirmation = self.repository.get_confirmation(request.confirmation_id, request.viewer_id)
-        if confirmation is None or confirmation["assessment_revision"] != request.confirmed_revision:
+        if (confirmation is None
+                or confirmation["assessment_revision"] != request.confirmed_revision
+                or assessment["revision"] != request.confirmed_revision
+                or assessment["confirmed_revision"] != request.confirmed_revision):
             return {"allowed": False, "reason": "CONFIRMATION_NOT_CURRENT"}
         scope = {"viewer_id": str(request.viewer_id), "tenant_id": request.tenant_id,
                  "assessment_id": str(request.assessment_id), "purpose": request.purpose,
                  "role": request.role, "confirmation_id": str(request.confirmation_id),
                  "confirmed_revision": request.confirmed_revision,
                  "concept_version": request.concept_version}
-        return {"allowed": True, "scope": scope, "owner_id": str(request.viewer_id),
-                "decision_id": "m2-owner-access:" + source_hash(
-                    {**scope, "policy_version": self.POLICY_VERSION})[:32],
-                "policy_version": self.POLICY_VERSION,
-                "valid_until": confirmation_horizon(confirmation, self.validity)}
+        decision = {"allowed": True, "scope": scope, "owner_id": str(request.viewer_id),
+                    "decision_id": "m2-owner-access:" + source_hash(
+                        {**scope, "policy_version": self.POLICY_VERSION})[:32],
+                    "policy_version": self.POLICY_VERSION}
+        decision.update(_validity_fields(contract, stored_valid_until))
+        return decision
 
 
 class M2ContextBindings:
     """Resolve governed context inputs from confirmed M2 records only."""
 
-    def __init__(self, session, purpose: str = "EXPLANATION",
-                 validity: timedelta | None = None):
+    def __init__(self, session, purpose: str = "EXPLANATION"):
         require(purpose in PURPOSES, "INVALID_REQUEST")
         self.session = session
-        self.validity = validity
         self.repository = SqlModelM2Repository(session)
-        self.authorization = M2OwnershipAuthorization(
-            self.repository, validity=validity)
+        self.authorization = M2OwnershipAuthorization(self.repository)
         self.purpose = purpose
 
-    def resolve(self, selection, actor) -> GovernedContextInputs:
-        # No silent window: an unset basis is a configuration refusal before any
-        # source row is read.
-        if self.validity is None:
-            raise ContextRefused("VALIDITY_BASIS_UNAUTHORIZED")
+    def resolve(self, selection, actor, *, contract: str | None = None,
+                stored_valid_until: str | None = None) -> GovernedContextInputs:
         # Owner policies are keyed on project1.actor_id; without this the read
         # is owner_user_id = NULL and every source row disappears.
         bind_restricted_principal(self.session, actor.user_id)
@@ -200,7 +214,9 @@ class M2ContextBindings:
         if confirmation is None:
             raise ContextRefused("M2_CONFIRMATION_MISSING")
         if (confirmation["assessment_id"] != assessment["id"]
-                or confirmation["assessment_revision"] != selection.revision):
+                or confirmation["assessment_revision"] != selection.revision
+                or assessment["revision"] != selection.revision
+                or assessment["confirmed_revision"] != selection.revision):
             raise ContextRefused("M2_CONFIRMATION_STALE")
         instrument = repo.get_instrument(assessment["instrument_id"])
         if not instrument_is_usable(instrument):
@@ -219,7 +235,8 @@ class M2ContextBindings:
             assessment_id=selection.assessment_id, purpose=self.purpose,
             confirmation_id=selection.confirmation_id,
             confirmed_revision=selection.revision, concept_version=concept_version)
-        decision = json_value(self.authorization.authorize(request))
+        decision = json_value(self.authorization.authorize(
+            request, contract=contract, stored_valid_until=stored_valid_until))
         if not isinstance(decision, dict) or decision.get("allowed") is not True:
             raise ContextRefused("ACCESS_DENIED")
         concept = {
@@ -228,8 +245,8 @@ class M2ContextBindings:
             "assessment_revision": selection.revision,
             "status": "ENTREPRENEUR_CONFIRMED", "confirmed_by": str(owner),
             "confirmation_event_id": str(confirmation["id"]), "content": content,
-            "valid_until": confirmation_horizon(confirmation, self.validity),
             "m2_snapshot_digest": digest, "source_hash": source_hash(content)}
+        concept.update(_validity_fields(contract, stored_valid_until))
         bindings = {
             "scope": {"tenant_id": tenant_id, "assessment_id": str(selection.assessment_id)},
             "snapshot_id": f"m2-confirmation:{confirmation['id']}:{digest}",

@@ -49,20 +49,56 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Response
-from sqlalchemy import text
+from functools import lru_cache
 
+from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import create_engine as sa_create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
+from sitewise.core.config import settings
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.project1 import runs
 from sitewise.project1 import objective_disposition as objective_disposition_module
 from sitewise.project1.contracts import WorkflowHeld
-from sitewise.api.v1.project1_objective_proposals import (
-    AuthorizedLedgerEngine, AuthorizedProposalStorageEngine,
-)
 
 router = APIRouter()
 
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
+
+
+@lru_cache(maxsize=2)
+def _status_engine(url: str):
+    return sa_create_engine(url, hide_parameters=True, pool_pre_ping=True)
+
+
+def get_status_ledger_engine():
+    """Read-only ledger engine for the consolidated research database.
+
+    The write-side objective-proposal guards pin a disposable target and are
+    deliberately not reused here: a status read must work against an assessment
+    whose attempts were recorded in the consolidated database. ``runs.execution_status``
+    still switches every transaction to ``p1ai_runtime`` and refuses a
+    superuser/BYPASSRLS session, so this read grants no write authority and
+    bypasses no row-level security.
+    """
+    raw = settings.project1_runtime_database_url.get_secret_value() or settings.database_url
+    try:
+        url = make_url(raw)
+    except (ArgumentError, ValueError, TypeError):
+        raise HTTPException(503, detail={'code': 'AI_EXECUTION_LEDGER_UNAVAILABLE'}) from None
+    if url.drivername != 'postgresql+psycopg2' or url.database != settings.m2_expected_database:
+        raise HTTPException(503, detail={'code': 'AI_EXECUTION_LEDGER_UNAVAILABLE'})
+    return _status_engine(raw)
+
+
+def get_status_m2_engine():
+    from sitewise.db.m2_session import get_m2_engine
+    return get_m2_engine()
+
+
+StatusLedgerEngine = Annotated[object, Depends(get_status_ledger_engine)]
+StatusM2Engine = Annotated[object, Depends(get_status_m2_engine)]
 
 #: Contract identity. Bumped when a consumer-visible field changes meaning.
 #: ``/2`` adds attempt-bound persistence, the revision guard, per-milestone
@@ -318,8 +354,8 @@ def _domain_counts(engine, actor_id, assessment_id, *, qg_run_id, qg_attempt_no,
 
 @router.get('/assessments/{assessment_id}/ai-execution-status')
 def read_execution_status(assessment_id: UUID, user: Owner, response: Response,
-                          ledger_engine: AuthorizedLedgerEngine,
-                          m2_engine: AuthorizedProposalStorageEngine,
+                          ledger_engine: StatusLedgerEngine,
+                          m2_engine: StatusM2Engine,
                           revision: int | None = None,
                           objective_id: str | None = None):
     """Per-purpose execution state, derived from the persisted ledger.

@@ -1,0 +1,2 @@
+/* Only buttons identified inside recommendation result action groups. */
+[data-sw-rec-hide-assess="true"] { display: none !important; }

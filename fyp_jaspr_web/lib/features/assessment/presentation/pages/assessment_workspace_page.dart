@@ -2601,14 +2601,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           : '${property.title} · ${property.address}, ${property.city}',
       actions: [
         if (_openedInPlace)
-          ActionButton('Back to assessments', onClick: _closeAssessment),
+          ActionButton(
+            'Back to assessments',
+            icon: 'arrow_back',
+            onClick: _closeAssessment,
+          ),
         ActionLink(
           'Assessment History',
+          icon: 'history',
           href: '/entrepreneur/assessments/history',
           variant: 'secondary',
         ),
         ActionLink(
           'Property detail',
+          icon: 'domain',
           href: '/entrepreneur/property-detail?id=${record.propertyId}',
           variant: 'secondary',
         ),

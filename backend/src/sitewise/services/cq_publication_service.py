@@ -68,7 +68,6 @@ from uuid import UUID
 
 from sqlalchemy import text
 
-from sitewise.core.config import settings
 from sitewise.domain.cq_runtime import CqRefused
 from sitewise.domain.customer_questionnaire import digest
 from sitewise.repositories.cq_repository import (
@@ -657,7 +656,6 @@ class PublicationService:
         id, and whether it is already published -- rather than a spinner and a
         receipt.
         """
-        self._require_enabled()
         aid, actor = self._identities(assessment_id, actor_id)
         with self.store.open(actor, role=PUBLICATION_ROLE) as unit:
             prepared = self._prepare(unit, aid, str(actor))
@@ -685,7 +683,6 @@ class PublicationService:
         request behaves exactly as it did, which is what keeps the ``{}`` body
         working.
         """
-        self._require_enabled()
         aid, actor = self._identities(assessment_id, actor_id)
         from sitewise.project1 import cq_entrepreneur_adapter as adapter
 
@@ -1024,25 +1021,6 @@ class PublicationService:
             'excluded_candidates': excluded,
             'requirements': requirements,
         }
-
-    @staticmethod
-    def _require_enabled() -> None:
-        if settings.cq_publication_enabled:
-            return
-        # CP-TEMP-03: the interim testing policy may authorize a TEST ONLY
-        # release while the deployment's own publication switch is off. It is a
-        # second, independent condition -- `test_publication_allowed()` requires
-        # both the interim policy and its own publication switch -- so this can
-        # never turn into a standing publication policy by accident.
-        from sitewise.services import interim_testing_policy as interim
-        if interim.test_publication_allowed():
-            return
-        raise CqRefused(
-            'CQ_PUBLICATION_DISABLED', 503,
-            message='Publication is switched off in this deployment. An '
-                    'operator must enable CQ publication, or authorize the '
-                    'interim TEST ONLY policy, before anything can be '
-                    'published.')
 
     @staticmethod
     def _identities(assessment_id, actor_id) -> tuple[str, UUID]:

@@ -210,7 +210,7 @@ class _AiRecommendationsPageState extends State<AiRecommendationsPage> {
                     'gap': '8px',
                     'flex-wrap': 'wrap',
                     'color': '#475569',
-                    'font-size': '13px',
+                    'font-size': '14px',
                     'font-weight': '600',
                   }),
                   [
@@ -269,9 +269,11 @@ class _AiRecommendationsPageState extends State<AiRecommendationsPage> {
               if (page == current) 'aria-current': 'page',
             },
             styles: Styles(raw: {
-              'min-width': '40px',
-              'min-height': '40px',
+              'min-width': '48px',
+              'min-height': '48px',
               'padding': '8px 12px',
+              'font-size': '14px',
+              'line-height': '1.2',
               'border-radius': '10px',
               'border': page == current
                   ? '1px solid #1D4ED8'

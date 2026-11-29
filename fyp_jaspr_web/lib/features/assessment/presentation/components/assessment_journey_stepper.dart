@@ -3,7 +3,6 @@ import 'package:jaspr/jaspr.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
-import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
 /// Navigation only; these capabilities never authorize writes or completion.
 bool canViewAssessmentStage(String key, Map<String, dynamic>? readiness) =>
@@ -64,9 +63,13 @@ class AssessmentJourneyStepper extends StatelessComponent {
       [
         div(classes: 'sw-assessment-journey__heading', [
           div(classes: 'sw-assessment-journey__heading-text', [
-            Icon('layers', size: 'sm'),
-            span(classes: 'sw-assessment-journey__eyebrow', [
-              Component.text('Assessment progress'),
+            div(classes: 'sw-assessment-journey__heading-copy', [
+              span(classes: 'sw-assessment-journey__eyebrow', [
+                Component.text('Assessment progress'),
+              ]),
+              span(classes: 'sw-assessment-journey__sub', [
+                Component.text('Track your progress through the 5 steps.'),
+              ]),
             ]),
           ]),
           div(classes: 'sw-assessment-journey__count', [
@@ -99,7 +102,7 @@ class AssessmentJourneyStepper extends StatelessComponent {
         // stage list.
         div(classes: 'sw-assessment-journey__footer', [
           span(classes: 'sw-assessment-journey__hint', [
-            Component.text('Progress is saved to your account'),
+            Component.text('Overall progress'),
           ]),
           strong(classes: 'sw-assessment-journey__percentage', [
             Component.text('$progress%'),

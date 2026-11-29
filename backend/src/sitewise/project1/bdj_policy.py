@@ -78,6 +78,28 @@ def family(instrument_version) -> str:
     return head or 'UNKNOWN'
 
 
+#: Every accepted spelling, normalised to upper case, mapped to its constant.
+#:
+#: Keyed by the *upper-cased* form because ``active()`` normalises before
+#: lookup. The canonical constants are already upper case, so they appear here
+#: verbatim; that is deliberate -- a reader comparing this table against
+#: ``contracts.py`` should be able to see the constant, not a re-spelling of it.
+_SPELLINGS = {
+    '': POLICY_RULES_V1,
+    'RULES_V1': POLICY_RULES_V1,
+    'RULES-V1': POLICY_RULES_V1,
+    POLICY_RULES_V1: POLICY_RULES_V1,
+    'APPROACH_B': POLICY_APPROACH_B,
+    'APPROACH-B': POLICY_APPROACH_B,
+    POLICY_APPROACH_B: POLICY_APPROACH_B,
+    'EXPANDED_A': POLICY_EXPANDED_A,
+    'EXPANDED-A': POLICY_EXPANDED_A,
+    'EXPANDED_A_2': POLICY_EXPANDED_A,
+    'EXPANDED-A-2': POLICY_EXPANDED_A,
+    POLICY_EXPANDED_A: POLICY_EXPANDED_A,
+}
+
+
 def active() -> str:
     """The configured policy, or a refusal.
 
@@ -87,16 +109,29 @@ def active() -> str:
     ``EXPANDED_A`` is spelled out rather than matched loosely: a value like
     ``A`` or ``EXPANDED`` is ambiguous enough that guessing it could silently
     change which mechanism produced a stored finding.
+
+    Two spellings are accepted for each policy, and both are needed. The
+    *canonical* constants in :mod:`sitewise.project1.contracts` are the names
+    that reach the database, the run identity and the audit trail
+    (``BDJ-POLICY-RULES-V1``); the short tokens (``RULES_V1``) are what an
+    operator types into an environment file. Accepting only the short tokens is
+    what made this function unsatisfiable: an unset setting fell back to the
+    canonical constant, which the parser did not recognise, so it raised
+    ``BDJ_EVALUATION_POLICY_UNKNOWN`` on *every* call and no BDJ evaluation --
+    findings or objective -- could run. A resolver that cannot resolve its own
+    default is a resolver that has never been exercised on the default path.
+
+    The mapping is total over ``POLICIES``: a policy constant that is added to
+    that tuple without being added here would fail
+    ``test_every_policy_constant_resolves``, which is the check that keeps this
+    function from silently going unsatisfiable again.
     """
     configured = str(getattr(core_config.settings, 'project1_bdj_policy',
                              POLICY_RULES_V1) or '').strip().upper()
-    if configured in ('', 'RULES_V1', 'RULES-V1'):
-        return POLICY_RULES_V1
-    if configured in ('APPROACH_B', 'APPROACH-B'):
-        return POLICY_APPROACH_B
-    if configured in ('EXPANDED_A', 'EXPANDED-A', 'EXPANDED_A_2', 'EXPANDED-A-2'):
-        return POLICY_EXPANDED_A
-    raise WorkflowHeld(UNKNOWN_POLICY)
+    resolved = _SPELLINGS.get(configured)
+    if resolved is None:
+        raise WorkflowHeld(UNKNOWN_POLICY)
+    return resolved
 
 
 #: Families this build knows how to evaluate. A packet whose label is outside

@@ -10,7 +10,9 @@ from the same port and refuses everything it was not given.
 Two layers, deliberately separate
 ---------------------------------
 **The BCB layer** is the governed context: a real packet produced by
-``BusinessContextBuilderV1`` under contract ``BCB-V1-1.1.0``. This adapter does
+``BusinessContextBuilderV1`` under a registered contract -- a historical packet
+keeps its recorded label, and the current contracts bind confirmation validity
+to the confirmed revision instead of a configured day count. This adapter does
 not trust the caller's word for that -- it re-checks the exact builder shape
 (key set, ``schema_version`` for the declared contract, recomputed
 ``packet_hash``, access/confirmation/instrument/concept blocks, permissions,
@@ -33,8 +35,8 @@ Refused, in this order:
   4. any assessment id / confirmation id / confirmed revision / context version
      / builder version / packet hash that differs from the immutable references;
   5. a missing, unconfirmed or mis-bound research uncertainty;
-  6. a purpose other than ``QJ_CONTEXT``, a non-null geography, an old contract,
-     or a concept/confirmation that is no longer current;
+  6. a purpose other than ``QJ_CONTEXT``, a non-null geography, a sections
+     contract, or a concept/confirmation that is no longer current;
   7. any endpoint/model other than the adopted provider/model;
   8. a missing, expired, or over-scoped test authorization.
 
@@ -52,7 +54,10 @@ from datetime import datetime, timezone
 
 from sitewise.project1.contracts import WorkflowHeld, digest
 from sitewise.project1.provider import ENDPOINT, MODEL
-from sitewise.services.business_context_v1 import CONTRACTS, CURRENT_CONTEXT_VERSION
+from sitewise.services.business_context_v1 import (
+    CONTRACTS, NON_SECTIONS_CONTRACTS, REVISION_VALIDITY_BASIS,
+    REVISION_VALIDITY_CONTRACTS,
+)
 
 QJ_STAGE = 'QJ'
 QJ_CONTEXT_PURPOSE = 'QJ_CONTEXT'
@@ -105,6 +110,11 @@ BCB_CONCEPT_KEYS = frozenset({
     'tenant_id', 'assessment_id', 'version', 'confirmation_id',
     'assessment_revision', 'status', 'confirmed_by', 'confirmation_event_id',
     'content', 'valid_until', 'm2_snapshot_digest', 'source_hash',
+})
+BCB_CONCEPT_KEYS_REVISION = frozenset({
+    'tenant_id', 'assessment_id', 'version', 'confirmation_id',
+    'assessment_revision', 'status', 'confirmed_by', 'confirmation_event_id',
+    'content', 'validity_basis', 'm2_snapshot_digest', 'source_hash',
 })
 BCB_DECLARATION_KEYS = frozenset({
     'item_key', 'answer_revision_id', 'item_version_id', 'answer_state', 'value',
@@ -304,7 +314,10 @@ def _require_builder_output(context):
         raise WorkflowHeld('QJ_DISCLOSURE_NOT_BUILDER_OUTPUT')
 
     concept = context['concept']
-    _exact_keys(concept, BCB_CONCEPT_KEYS, 'QJ_DISCLOSURE_NOT_BUILDER_OUTPUT')
+    expected_concept_keys = (
+        BCB_CONCEPT_KEYS_REVISION if contract in REVISION_VALIDITY_CONTRACTS
+        else BCB_CONCEPT_KEYS)
+    _exact_keys(concept, expected_concept_keys, 'QJ_DISCLOSURE_NOT_BUILDER_OUTPUT')
     _exact_keys(concept['content'], {'description'}, 'QJ_DISCLOSURE_NOT_BUILDER_OUTPUT')
     if (not isinstance(concept['content']['description'], str)
             or not concept['content']['description'].strip()
@@ -444,7 +457,14 @@ def validate_qj_synthetic(*, stage, packet, endpoint, model, authorization,
     if context['geography'] is not None:
         raise WorkflowHeld('QJ_DISCLOSURE_GEOGRAPHY_NOT_EXCLUDED')
     concept = context['concept']
-    if (context['context_version'] != CURRENT_CONTEXT_VERSION
+    revision_validity = context['context_version'] in REVISION_VALIDITY_CONTRACTS
+    stale_concept = (
+        (concept['validity_basis'] != REVISION_VALIDITY_BASIS
+         or concept['confirmation_id'] != confirmation['id']
+         or concept['assessment_revision'] != references.confirmed_revision
+         or concept['m2_snapshot_digest'] != confirmation['digest'])
+        if revision_validity else _is_expired(concept['valid_until'], now))
+    if (context['context_version'] not in NON_SECTIONS_CONTRACTS
             or confirmation['status'] != 'CURRENT_CONFIRMED'
             or concept['status'] != 'ENTREPRENEUR_CONFIRMED'
             or concept['confirmation_id'] != confirmation['id']
@@ -452,7 +472,7 @@ def validate_qj_synthetic(*, stage, packet, endpoint, model, authorization,
             or concept['confirmed_by'] != identity['owner_id']
             or concept['tenant_id'] != identity['tenant_id']
             or concept['assessment_id'] != identity['assessment_id']
-            or _is_expired(concept['valid_until'], now)):
+            or stale_concept):
         raise WorkflowHeld('QJ_DISCLOSURE_CONTEXT_STALE')
 
     # 7. Endpoint and model. The authorization cannot widen what the runner sends.

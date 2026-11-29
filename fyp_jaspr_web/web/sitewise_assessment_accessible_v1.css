@@ -1,0 +1,109 @@
+/* SiteWise assessment UI v1: route-scoped, no business logic.
+   Compact a11y retune: the accessible scale now matches the module-wide
+   compact spec (26px page heading, 18px section headings, 16px body,
+   48px interaction targets, 16px card padding). Mechanics unchanged. */
+[data-sw-assessment-root] {
+  --sw-text: #182235; --sw-muted: #475569; --sw-border: #cbd5e1;
+  --sw-blue: #1744bf; --sw-blue-soft: #edf3ff; --sw-white: #fff;
+  box-sizing: border-box; width: 100%; max-width: 1200px !important;
+  min-width: 0; margin-inline: auto; color: var(--sw-text);
+  font-family: var(--font-body, "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
+  font-size: 16px !important; line-height: 1.55 !important;
+  container: sw-assessment / inline-size;
+}
+[data-sw-assessment-root] *, [data-sw-assessment-root] *::before,
+[data-sw-assessment-root] *::after { box-sizing: border-box; }
+[data-sw-assessment-root] :is(p, label, li, input, select, textarea, button, a) {
+  font-family: inherit !important; line-height: 1.5; font-size: 16px;
+}
+[data-sw-assessment-root] :is(button, input, select, textarea) { font-size: 16px !important; }
+[data-sw-assessment-root] :is(button, [role="button"], select, input:not([type="radio"]):not([type="checkbox"]), textarea) {
+  min-height: 48px; max-width: 100%;
+}
+[data-sw-assessment-root] :is(button, [role="button"]) { white-space: normal; }
+[data-sw-assessment-root] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #1744bf !important; outline-offset: 3px !important;
+}
+[data-sw-assessment-root] :is(button:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+[data-sw-assessment-title] {font-size: 26px !important; line-height: 1.25 !important; font-weight: 700 !important; color: var(--sw-text) !important; letter-spacing: -.02em; overflow-wrap: anywhere;}
+[data-sw-assessment-header] {display: flex !important; align-items: center !important; justify-content: space-between; gap: 12px !important; flex-wrap: wrap; min-width: 0; margin-bottom: 12px;}
+[data-sw-assessment-header] > * {min-width: 0;}
+[data-sw-assessment-actions] {display: flex !important; align-items: center; gap: 8px !important; flex-wrap: wrap;}
+[data-sw-assessment-actions] :is(a,button) {min-height: 48px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px !important; padding: 10px 16px !important; border-radius: 8px !important;}
+[data-sw-assessment-progress], [data-sw-assessment-panel] {
+  background: var(--sw-white) !important; border: 1px solid var(--sw-border) !important;
+  border-radius: 10px !important; box-shadow: none !important;
+  padding: 16px !important; min-width: 0; margin-block: 0 !important;
+}
+[data-sw-assessment-section-title], [data-sw-assessment-progress-title], [data-sw-assessment-panel-title] {
+  font-size: 18px !important; line-height: 1.35 !important; font-weight: 650 !important;
+  color: var(--sw-text) !important; letter-spacing: -.01em; overflow-wrap: anywhere;
+}
+[data-sw-assessment-progress] :is(p,small), [data-sw-assessment-panel] :is(p,small) {font-size: 14px !important; line-height: 1.5 !important; color: var(--sw-muted);}
+[data-sw-assessment-steps] {min-width: 0; gap: 6px;}
+[data-sw-assessment-step-label] {font-size: 14px !important; line-height: 1.4 !important; font-weight: 600 !important; overflow-wrap: anywhere; color: var(--sw-text) !important;}
+[data-sw-assessment-step-label] a {color: inherit;}
+[data-sw-assessment-layout] {
+  display: grid !important; grid-template-columns: minmax(208px, 260px) minmax(0, 1fr) !important;
+  align-items: start !important; gap: 14px !important; width: 100% !important; max-width: 100% !important;
+  min-width: 0 !important; margin-top: 12px;
+}
+[data-sw-assessment-layout] > * {min-width: 0 !important; max-width: 100% !important;}
+[data-sw-assessment-nav], [data-sw-assessment-question] {
+  background: #fff !important; border: 1px solid var(--sw-border) !important;
+  border-radius: 10px !important; box-shadow: none !important; min-width: 0 !important; width: 100% !important;
+}
+[data-sw-assessment-nav] {padding: 14px !important;}
+[data-sw-assessment-nav-title] {font-size: 18px !important; font-weight: 650 !important; color: var(--sw-text) !important;}
+[data-sw-assessment-nav-list] {max-height: 32rem; overflow-y: auto; overscroll-behavior: contain; padding: 4px !important; scrollbar-gutter: stable;}
+[data-sw-assessment-nav-item] {min-height: 48px !important; width: 100%; padding: 10px 12px !important; border-radius: 6px !important; font-size: 15px !important; line-height: 1.4 !important; overflow-wrap: anywhere;}
+[data-sw-assessment-nav-item]:is([aria-current="true"], [aria-current="step"], [aria-selected="true"], [class*="active"]:not([class*="inactive"]), [class*="selected"]:not([class*="unselected"]):not([class*="not-selected"])) {background: var(--sw-blue-soft) !important; color: #173b9d !important; box-shadow: inset 3px 0 #1744bf; font-weight: 650;}
+[data-sw-assessment-nav-item]:hover {background: var(--asw-soft,#f7f9fd);}
+[data-sw-assessment-question] {padding: 16px !important; overflow-wrap: anywhere;}
+[data-sw-assessment-question-title] {font-size: 18px !important; line-height: 1.35 !important; font-weight: 650 !important; color: var(--sw-text) !important; letter-spacing: -.01em; margin-block: 10px !important;}
+[data-sw-assessment-position], [data-sw-assessment-code], [data-sw-assessment-status] {font-size: 14px !important; line-height: 1.5 !important; color: var(--sw-muted) !important;}
+[data-sw-assessment-code] {color: #173b9d !important; font-weight: 600 !important;}
+[data-sw-assessment-option] {
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  min-height: 48px !important; width: 100% !important; padding: 10px 14px !important;
+  border: 1px solid var(--asw-faint,#5b6b85) !important; border-radius: 8px !important;
+  background: #fff !important; color: var(--sw-text) !important; margin-block: 6px !important;
+  font-size: 16px !important; font-weight: 500 !important; line-height: 1.5 !important;
+  white-space: normal !important; text-align: start; cursor: pointer;
+}
+[data-sw-assessment-option] :is(span,label) {font-size: inherit !important; color: inherit !important;}
+[data-sw-assessment-option]:hover {border-color: var(--sw-blue) !important;}
+[data-sw-assessment-option]:is(:has(input:checked), [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [class*="selected"]:not([class*="unselected"]):not([class*="not-selected"]), [class*="checked"]:not([class*="unchecked"])) {
+  background: var(--sw-blue-soft) !important; border: 2px solid var(--sw-blue) !important; padding: 9px 13px !important;
+}
+[data-sw-assessment-option]:has(input:disabled), [data-sw-assessment-option][aria-disabled="true"] {cursor: not-allowed;}
+[data-sw-assessment-question] :is(input[type="radio"],input[type="checkbox"]) {accent-color: var(--sw-blue); inline-size: 20px; block-size: 20px; flex: 0 0 auto;}
+[data-sw-assessment-question] :is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), select, textarea) {font-size: 16px !important; max-width: 100% !important; min-width: 0;}
+[data-sw-assessment-question] :is(input,select,textarea) {scroll-margin: 16px;}
+[data-sw-assessment-question] :is([role="radiogroup"], [role="group"], fieldset) {min-width: 0; max-width: 100%;}
+[data-sw-assessment-footer] {display: flex !important; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px !important; margin-top: 16px !important; padding-top: 14px !important; border-top: 1px solid var(--sw-border) !important;}
+[data-sw-assessment-footer] :is(button,a), [data-sw-assessment-pause] {font-size: 16px !important; min-height: 48px !important; padding: 10px 18px !important; border-radius: 8px !important; font-weight: 600 !important;}
+[data-sw-assessment-next]:not(:disabled):not([aria-disabled="true"]) {background: var(--sw-blue) !important; border-color: var(--sw-blue) !important; color: #fff !important;}
+[data-sw-assessment-previous]:not(:disabled):not([aria-disabled="true"]), [data-sw-assessment-pause]:not(:disabled):not([aria-disabled="true"]) {background: #fff !important; color: var(--sw-text) !important; border: 1px solid var(--asw-faint,#5b6b85) !important;}
+@media (max-width: 900px) {
+  [data-sw-assessment-layout] {grid-template-columns: minmax(0, 1fr) !important; gap: 14px !important;}
+  [data-sw-assessment-nav-list] {max-height: 12rem;}
+}
+@container sw-assessment (max-width: 760px) {
+  [data-sw-assessment-layout] {grid-template-columns: minmax(0, 1fr) !important; gap: 14px !important;}
+  [data-sw-assessment-nav-list] {max-height: 12rem;}
+  [data-sw-assessment-header] {align-items: flex-start !important;}
+  [data-sw-assessment-steps] {overflow-x: auto;}
+}
+@media (max-width: 540px) {
+  [data-sw-assessment-progress], [data-sw-assessment-panel] {padding: 12px !important; border-radius: 8px !important;}
+  [data-sw-assessment-question] {padding: 16px !important;}
+  [data-sw-assessment-actions] {width: 100%;}
+  [data-sw-assessment-actions] :is(a,button) {flex: 1 1 100%;}
+  [data-sw-assessment-footer] > * {flex: 1 1 100%; width: 100%;}
+  [data-sw-assessment-step-label] {font-size: 14px !important;}
+  [data-sw-assessment-steps] {overflow-x: auto;}
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sw-assessment-root] *, [data-sw-assessment-root] *::before, [data-sw-assessment-root] *::after {animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important;}
+}

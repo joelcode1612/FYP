@@ -35,7 +35,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sitewise.core.config import (
     MAX_TOKENHARBOR_COST_CEILING_USD, provider_cost_ceiling_usd,
-    provider_timeout_seconds, settings,
+    provider_timeout_seconds, tokenharbor_available,
 )
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.project1 import qg_active_question as active_question
@@ -487,12 +487,13 @@ def generate_candidate(assessment_id: UUID, payload: GenerationRequest,
                        context_service: ContextService):
     """One governed attempt. Exactly one candidate, or a named refusal."""
     response.headers['Cache-Control'] = 'no-store'
-    if not settings.tokenharbor_enabled:
-        # The application ships with the provider off. Enabling it is a
-        # deployment decision, never a request parameter.
+    if not tokenharbor_available():
+        # The application ships with no provider credential. Configuring it is
+        # a deployment decision, never a request parameter.
         raise HTTPException(503, detail={
             'code': 'PROVIDER_NOT_CONFIGURED',
-            'message': 'TokenHarbour is not enabled for this deployment.'})
+            'message': 'The TokenHarbour provider credential is not configured '
+                       'for this deployment.'})
 
     # A ceiling nothing reads is a comment. This refuses an attempt whose
     # configured budget the deployment has not adopted, before any work is done.
@@ -1121,10 +1122,11 @@ def generate_for_approved_objective(assessment_id: UUID,
     and does not fall back to a simulated candidate.
     """
     response.headers['Cache-Control'] = 'no-store'
-    if not settings.tokenharbor_enabled:
+    if not tokenharbor_available():
         raise HTTPException(503, detail={
             'code': 'PROVIDER_NOT_CONFIGURED',
-            'message': 'TokenHarbour is not enabled for this deployment.'})
+            'message': 'The TokenHarbour provider credential is not configured '
+                       'for this deployment.'})
 
     ceiling = provider_cost_ceiling_usd()
     if ceiling is None:
@@ -1171,10 +1173,11 @@ def generate_for_selected_objectives(assessment_id: UUID,
     unmeasurable.
     """
     response.headers['Cache-Control'] = 'no-store'
-    if not settings.tokenharbor_enabled:
+    if not tokenharbor_available():
         raise HTTPException(503, detail={
             'code': 'PROVIDER_NOT_CONFIGURED',
-            'message': 'TokenHarbour is not enabled for this deployment.'})
+            'message': 'The TokenHarbour provider credential is not configured '
+                       'for this deployment.'})
 
     ceiling = provider_cost_ceiling_usd()
     if ceiling is None:

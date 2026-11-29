@@ -14,18 +14,18 @@
    the dialog painted fully transparent over the page. */
 .sr-workspace,
 .sr-json-backdrop {
-  --sr-blue: var(--action, #1d4ed8);
-  --sr-blue-dark: var(--action, #1d4ed8);
-  --sr-accent: var(--accent, #3b82f6);
-  --sr-ink: var(--ink, #182b49);
-  --sr-text: var(--text, #1e293b);
-  --sr-secondary: var(--text, #455b79);
-  --sr-muted: var(--muted, #5d708b);
-  --sr-border: var(--border, #dce5f1);
-  --sr-border-strong: var(--border-strong, #ccd8e8);
-  --sr-soft: var(--alt-surface, #f5f8fd);
+  --sr-blue: var(--asw-action,#1744bf);
+  --sr-blue-dark: var(--asw-action,#1744bf);
+  --sr-accent: var(--accent, var(--asw-action,#1744bf));
+  --sr-ink: var(--asw-ink,#182235);
+  --sr-text: var(--text, var(--asw-text,#1e293b));
+  --sr-secondary: var(--text, var(--asw-muted,#475569));
+  --sr-muted: var(--asw-muted,#475569);
+  --sr-border: var(--border, var(--asw-border,#e1e8f1));
+  --sr-border-strong: var(--border-strong, var(--asw-border-strong,#cbd5e1));
+  --sr-soft: var(--alt-surface, var(--asw-soft,#f7f9fd));
   --sr-white: var(--surface, #fff);
-  --sr-selected: var(--geo-wash, #eaf1ff);
+  --sr-selected: var(--geo-wash, var(--asw-action-soft,#edf3ff));
   --sr-selected-border: var(--geo-border, #bfdbfe);
   --sr-radius: 14px;
 }
@@ -142,10 +142,10 @@
 .sr-event-summary { color: var(--sr-secondary); font-size: 12px; margin-top: 6px !important; overflow-wrap: anywhere; }
 .sr-status { display: inline-flex; align-items: center; flex: none; border-radius: 999px; padding: 4px 9px;
   font-size: 11px; line-height: 1.45; font-weight: 800; white-space: nowrap; }
-.sr-status--success { background: var(--success-wash, #e6f6ed); color: var(--success-text, #13643b); }
-.sr-status--warning { background: var(--warning-wash, #fff2d9); color: var(--warning, #8c5711); }
-.sr-status--danger { background: var(--danger-wash, #ffeded); color: var(--danger, #b33138); }
-.sr-status--neutral { background: var(--neutral-wash, #eef2f7); color: var(--sr-secondary); }
+.sr-status--success { background: var(--success-wash, var(--asw-success-soft,#d1fae5)); color: var(--success-text, #0f766e); }
+.sr-status--warning { background: var(--warning-wash, var(--asw-warning-soft,#fef3c7)); color: var(--asw-warning,#854d0e); }
+.sr-status--danger { background: var(--danger-wash, var(--asw-danger-soft,#fee2e2)); color: var(--asw-danger,#b91c1c); }
+.sr-status--neutral { background: var(--neutral-wash, var(--asw-soft,#f7f9fd)); color: var(--sr-secondary); }
 .sr-pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 18px; border-top: 1px solid var(--sr-border); font-size: 12px; color: var(--sr-muted); font-weight: 600; }
 .sr-pagination .sr-button { height: 38px; }
 .sr-list-message, .sr-empty-history { margin: 18px; padding: 22px 17px; background: var(--sr-soft); border-radius: 10px; color: var(--sr-secondary); }
