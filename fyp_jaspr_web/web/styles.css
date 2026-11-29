@@ -21549,3 +21549,66 @@ body:has(.dialog--sa-event-details) { overflow: hidden; }
   .app-shell.app-shell--admin .sw-admin-review-v2 .sw-review-reference .vd-side:not(.sw-r4-side) { position:static; max-height:none; overflow:visible; }
 }
 /* END SITEWISE_LISTING_REFERENCE_V4 */
+
+/* BEGIN SITEWISE SAVED PROPERTY MEDIUM CARDS */
+/* Saved page only. Keep the shared PropertyCard and other grids unchanged. */
+.pgrid.sw-saved-property-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 340px));
+  justify-content: start;
+  align-items: start;
+  gap: 16px;
+}
+.pgrid.sw-saved-property-grid > .pcard {
+  width: 100%;
+  min-width: 0;
+  max-width: 340px;
+  box-sizing: border-box;
+}
+.pgrid.sw-saved-property-grid > .pcard .pcard-media {
+  width: 100%;
+  height: 180px;
+  aspect-ratio: auto;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+.pgrid.sw-saved-property-grid > .pcard .pcard-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pgrid.sw-saved-property-grid > .pcard .pcard-media .cover {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.pgrid.sw-saved-property-grid > .pcard .body {
+  padding: 12px 14px 14px;
+  gap: 8px;
+  min-width: 0;
+}
+.pgrid.sw-saved-property-grid > .pcard h3,
+.pgrid.sw-saved-property-grid > .pcard .addr,
+.pgrid.sw-saved-property-grid > .pcard .pcard-attrs {
+  overflow-wrap: anywhere;
+}
+.pgrid.sw-saved-property-grid > .pcard .actions {
+  gap: 6px;
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+.pgrid.sw-saved-property-grid > .pcard .actions .btn {
+  min-height: 48px;
+  min-width: 48px;
+  box-sizing: border-box;
+}
+@media (max-width: 380px) {
+  .pgrid.sw-saved-property-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pgrid.sw-saved-property-grid > .pcard .pcard-media {
+    height: 160px;
+  }
+}
+/* END SITEWISE SAVED PROPERTY MEDIUM CARDS */

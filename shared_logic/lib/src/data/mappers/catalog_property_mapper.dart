@@ -9,10 +9,9 @@ import '../../domain/entities/commercial_property.dart';
 abstract final class CatalogPropertyMapper {
   /// Catalogue row → entity.
   ///
-  /// Provenance notes carried over verbatim:
-  ///  * dataset quality checks are NOT administrator verification, so every
-  ///    catalogue row maps to [VerificationStatus.pending] — the catalogue
-  ///    table has no status column to read;
+  /// Operational verification is read from the canonical rental-property row
+  /// joined by the catalogue view's `rental_property_id`. Research dataset
+  /// validation is separate and never grants approval.
   ///  * `suitability_score` is the expanded64 research index, when available;
   ///  * `ownerId` is genuinely unknown for imported rows and stays ''.
   /// Photo URLs from the detail endpoint's `photos` list.
@@ -65,7 +64,10 @@ abstract final class CatalogPropertyMapper {
       latitude: (row['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (row['longitude'] as num?)?.toDouble() ?? 0,
       propertyType: row['property_type'] as String,
-      verification: VerificationStatus.pending,
+      verification: _verification(
+        row['verification_status'],
+        row['is_published'],
+      ),
       suitabilityScore: score ?? 0,
       hasSuitabilityScore: score != null,
       ownerId: '',
@@ -107,5 +109,20 @@ abstract final class CatalogPropertyMapper {
           'Quality: ${row['dataset_validation']}',
       ],
     );
+  }
+
+  static VerificationStatus _verification(Object? raw, Object? published) {
+    final status = raw?.toString().trim().toLowerCase();
+    return switch (status) {
+      'approved' || 'verified' => published == true
+          ? VerificationStatus.verified
+          : VerificationStatus.pending,
+      'pending' || 'under_review' || 'in_review' =>
+        VerificationStatus.pending,
+      'rejected' => VerificationStatus.rejected,
+      'draft' => VerificationStatus.draft,
+      // Missing operational state must never be interpreted as approval.
+      _ => VerificationStatus.pending,
+    };
   }
 }

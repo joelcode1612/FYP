@@ -1365,15 +1365,31 @@ def worst_viewport_gap(
     )
 
 
-def _encode_jpeg(path: Path, width: int, height: int, rgb: np.ndarray) -> bool:
+def _encode_jpeg(
+    path: Path,
+    width: int,
+    height: int,
+    rgb: np.ndarray,
+    *,
+    quality: int = 95,
+    full_chroma: bool = True,
+) -> bool:
     if rgb.ndim == 1:
         image = rgb.reshape(height, width, 3)
     else:
         image = rgb
     bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    params = [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)]
+    if full_chroma:
+        # 4:4:4 keeps chroma edges crisp at the ceiling line, door frames and
+        # furniture boundaries — 4:2:0 subsampling is what smears red and blue
+        # structure across a wide seam band. The panorama is the deliverable,
+        # so it pays the extra bytes; diagnostic maps are not encoded here.
+        params.append(int(cv2.IMWRITE_JPEG_SAMPLING_FACTOR))
+        params.append(int(cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444))
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not cv2.imwrite(str(path), bgr):
+        if not cv2.imwrite(str(path), bgr, params):
             return False
     except Exception:
         return False

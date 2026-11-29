@@ -39,7 +39,10 @@ abstract final class ExplorePropertyMapper {
       latitude: lat ?? 0,
       longitude: lon ?? 0,
       propertyType: _s(row['property_type']),
-      verification: verification(_s(row['verification_status'])),
+      verification: verification(
+        _s(row['verification_status']),
+        isPublished: row['is_published'] == true,
+      ),
       suitabilityScore: score ?? 0,
       hasSuitabilityScore: score != null,
       ownerId: '',
@@ -74,10 +77,17 @@ abstract final class ExplorePropertyMapper {
   /// `verification_status` → shared enum. The explore API only serves
   /// `approved` rows (server-gated), but the mapping stays total so a
   /// contract change surfaces as a visible state instead of a crash.
-  static VerificationStatus verification(String? raw) => switch (raw) {
-    'approved' || 'verified' => VerificationStatus.verified,
-    'pending' || 'in_review' => VerificationStatus.pending,
+  static VerificationStatus verification(
+    String? raw, {
+    required bool isPublished,
+  }) => switch (raw?.trim().toLowerCase()) {
+    'approved' || 'verified' => isPublished
+        ? VerificationStatus.verified
+        : VerificationStatus.pending,
+    'pending' || 'under_review' || 'in_review' =>
+      VerificationStatus.pending,
     'rejected' => VerificationStatus.rejected,
+    'draft' => VerificationStatus.draft,
     _ => VerificationStatus.draft,
   };
 

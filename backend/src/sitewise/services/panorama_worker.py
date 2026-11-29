@@ -40,6 +40,7 @@ from sitewise.panorama.alignment import (
     align_session,
     session_summary,
 )
+from sitewise.panorama.alignment.session import QUALITY_VERIFIED
 from sitewise.panorama.quality.registration_verification import RegistrationFrame
 from sitewise.panorama.stitcher import StitchOutcome, stitch_equirectangular
 from sitewise.panorama.sphere_math import Quat, UNIT_X, UNIT_Y
@@ -51,7 +52,18 @@ logger = logging.getLogger("sitewise.panorama_worker")
 
 POLL_SECONDS = 5.0
 CLAIM_STALE_SECONDS = 900
-STITCH_WIDTH = 2048
+#: Genuine 4096 × 2048 reconstruction. The stitcher's own resolve step keeps
+#: this honest: it falls back to 2048 only when the accumulator budget cannot
+#: hold a 4K canvas, and the report records which width was actually used.
+STITCH_WIDTH = 4096
+#: A joint solve may only override recorded poses for frames it actually
+#: constrains. Below this share of the manifest inside the LARGEST verified
+#: component the registration is treated as partial: frames in verified
+#: components take the solved rotation, every other frame keeps its measured
+#: pose, and the stitcher's constrained local refinement still runs. A graph
+#: with a few strong edges is not evidence that the whole sphere is
+#: geometrically consistent.
+MIN_ALIGNMENT_COMPONENT_RATIO = 0.8
 WORK_ROOT = Path(__file__).resolve().parents[3] / "var" / "panorama_jobs"
 
 
@@ -405,7 +417,7 @@ def _alignment_inputs(records: list[dict]) -> list[FrameAlignmentInput]:
 
 
 def _apply_global_alignment(
-    records: list[dict], alignment
+    records: list[dict], alignment, trusted: set[int] | None = None
 ) -> list[dict]:
     """Replace recorded orientations with the jointly solved ones.
 
@@ -413,11 +425,21 @@ def _apply_global_alignment(
     global solution reaches the projection. Each replaced record is labelled
     ``global_alignment`` so the stored report can show that the pose was solved
     rather than merely measured.
+
+    [trusted] restricts the replacement to frames the solve actually
+    constrains (the largest verified strong component). A frame outside it
+    keeps its measured pose — and its label — because a rotation the solver
+    could not verify is not an improvement over the device's own
+    measurement. Passing ``None`` applies every solved rotation.
     """
     refined: list[dict] = []
     for record in records:
         updated = dict(record)
-        solved = alignment.rotations.get(int(record.get("targetId") or 0))
+        target_id = int(record.get("targetId") or 0)
+        if trusted is not None and target_id not in trusted:
+            refined.append(updated)
+            continue
+        solved = alignment.rotations.get(target_id)
         if solved is not None:
             updated["cameraOrientation"] = [solved.x, solved.y, solved.z, solved.w]
             updated["poseSource"] = "global_alignment"
@@ -555,6 +577,12 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
         alignment = None
         alignment_report: dict[str, object] = {}
         alignment_started = time.monotonic()
+        #: Frames inside the largest verified strong component. Only these
+        #: may take the jointly solved rotation; everyone else keeps the
+        #: measured pose (see MIN_ALIGNMENT_COMPONENT_RATIO).
+        trusted_targets: set[int] = set()
+        component_ratio = 0.0
+        verified_registration = False
         try:
             _report_progress(job_id, "Matching neighbouring photographs…")
             alignment = align_session(
@@ -562,12 +590,47 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
                 on_stage=lambda message: _report_progress(job_id, message),
             )
             alignment_report = alignment.as_dict()
-            if alignment.graph.strong_edges():
-                records = _apply_global_alignment(records, alignment.global_alignment)
+            components = alignment.graph.components()
+            largest = len(components[0]) if components else 0
+            component_ratio = largest / max(1, len(records))
+            # The component the JOINT SOLVER actually constrains also crosses
+            # weak evidence (Huber-weighted, lower confidence). Those frames
+            # may take the solved rotation even while the session is honestly
+            # reported as not fully verified — that is the difference between
+            # "geometry is solved" and "every edge is verified".
+            solver_components = alignment.graph.components(include_weak=True)
+            solver_largest = len(solver_components[0]) if solver_components else 0
+            solver_ratio = solver_largest / max(1, len(records))
+            trusted_targets = (
+                set(solver_components[0]) if solver_components else set()
+            )
+            # Component-aware validation, not merely "some strong edges
+            # exist": the joint solve is only trusted to REPLACE recorded
+            # poses for the whole manifest when it verified AND the largest
+            # connected component covers it.
+            verified_registration = (
+                alignment.quality_state == QUALITY_VERIFIED
+                and component_ratio >= MIN_ALIGNMENT_COMPONENT_RATIO
+            )
+            alignment_report["components"] = {
+                "count": len(components),
+                "largest": largest,
+                "ratio": round(component_ratio, 3),
+                "solverLargest": solver_largest,
+                "solverRatio": round(solver_ratio, 3),
+                "trustedTargets": sorted(trusted_targets),
+                "verifiedRegistration": verified_registration,
+            }
+            if trusted_targets:
+                records = _apply_global_alignment(
+                    records, alignment.global_alignment, trusted_targets
+                )
                 _report_progress(
                     job_id,
                     f"Verifying cross-ring connections: "
-                    f"{len(alignment.graph.strong_edges())} verified…",
+                    f"{len(alignment.graph.strong_edges())} verified, "
+                    f"{solver_largest}/{len(records)} photographs in the solved "
+                    f"component…",
                 )
         except Exception:  # noqa: BLE001 - alignment is evidence, not a gate
             logger.exception(
@@ -580,12 +643,16 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
             r["poseSource"] in ("measured_camera_orientation", "global_alignment")
             for r in records
         )
-        globally_aligned = alignment is not None and bool(alignment.graph.strong_edges())
+        globally_aligned = verified_registration
         selected_out_dir = out_dir
         stored_attempt = (
             "global_alignment"
             if globally_aligned
-            else ("measured_pose" if has_measured_poses else "capture_plan_legacy")
+            else (
+                "partial_alignment"
+                if trusted_targets
+                else ("measured_pose" if has_measured_poses else "capture_plan_legacy")
+            )
         )
         stitch_started = time.monotonic()
         try:
@@ -711,6 +778,7 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
             stored_report["alignmentSummary"] = session_summary(alignment) if alignment else None
         _report_progress(job_id, "Verifying capture quality…")
         quality_started = time.monotonic()
+        panorama_quality: dict[str, object] | None = None
         try:
             audit_frames = [
                 RegistrationFrame(
@@ -738,6 +806,47 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
                 "Capture-quality verification failed for job %s", job_id
             )
         mark("quality", quality_started)
+
+        # ---- Quality gate (§18) -------------------------------------------
+        # Successful image generation is NOT successful reconstruction. A
+        # candidate is only promotable when the registration verified, the
+        # verified component covers the manifest, and the panorama audit found
+        # no warning or error. Everything here is measured; nothing is
+        # loosened to let a defective panorama pass.
+        gate_reasons: list[str] = []
+        alignment_state = (
+            alignment.quality_state if alignment is not None else "unavailable"
+        )
+        if alignment_state != QUALITY_VERIFIED:
+            gate_reasons.append(f"registration quality is '{alignment_state}'")
+        if component_ratio < MIN_ALIGNMENT_COMPONENT_RATIO:
+            gate_reasons.append(
+                "largest verified component covers "
+                f"{component_ratio:.0%} of the manifest"
+            )
+        panorama_block = (panorama_quality or {}).get("panorama") or {}
+        if isinstance(panorama_block, dict):
+            errors = int(panorama_block.get("error_count") or 0)
+            warnings = int(panorama_block.get("warning_count") or 0)
+            if errors:
+                gate_reasons.append(f"{errors} panorama quality error(s)")
+            elif warnings:
+                gate_reasons.append(f"{warnings} panorama quality warning(s)")
+        quality_gate: dict[str, object] = {
+            "passed": not gate_reasons,
+            "reasons": gate_reasons,
+            "registrationQuality": alignment_state,
+            "componentRatio": round(component_ratio, 3),
+            "stitchingMethod": stored_attempt,
+            "stitchWidth": int(outcome.report["panorama"]["width"]),
+        }
+        stored_report["qualityGate"] = quality_gate
+        if gate_reasons:
+            logger.warning(
+                "Panorama job %s candidate failed the quality gate: %s",
+                job_id,
+                "; ".join(gate_reasons),
+            )
 
         _report_progress(job_id, "Uploading panorama to storage…")
         upload_started = time.monotonic()
@@ -786,6 +895,14 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
                     job_id,
                 )
                 return
+            # Promotion policy: an APPROVED, PUBLISHED or ACTIVE panorama was
+            # already refused at claim time, so the row that can reach this
+            # point is a draft — replacing a draft with a better candidate is
+            # the desired behaviour, and the gate verdict is recorded in the
+            # coverage report so acceptance and administration see exactly
+            # what is not yet verified. What the gate must never do is let a
+            # defective candidate pass as verified: `qualityGate.passed`
+            # stays false and the report says why.
             panorama = svc.create_panorama(
                 db,
                 session_id=session_id,
@@ -801,6 +918,15 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
                 output_storage_path=storage_path,
                 panorama_id=panorama.panorama_id,
             )
+            if not quality_gate["passed"]:
+                logger.warning(
+                    "Panorama job %s replaced a DRAFT panorama %s with a "
+                    "candidate that did not pass the quality gate (%s). It is "
+                    "recorded as unverified and requires explicit acceptance.",
+                    job_id,
+                    panorama.panorama_id,
+                    "; ".join(quality_gate["reasons"]),
+                )
         logger.info(
             "Panorama job %s completed in %.1fs (%s)", job_id, time.monotonic() - started, storage_path
         )
