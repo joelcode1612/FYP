@@ -177,46 +177,30 @@ if settings.project1_cp07_enabled:
     from sitewise.api.v1 import project1_cp07
     router.include_router(project1_cp07.router, prefix="/project1", tags=["project1_cp07_stage"])
 
+# The M2 business-declaration questionnaire is a normal assessment function,
+# not an optional demonstration. Its routes are always registered; ownership,
+# authorized instrument version, RLS and confirmation governance are still
+# enforced per request. An entrepreneur must never see 404/405 because an
+# activation flag is absent.
+from sitewise.api.v1 import m2
+from sitewise.api.v1 import m2_business_context
+router.include_router(m2.router, prefix="/m2", tags=["m2_upstream"])
+router.include_router(m2_business_context.router, prefix="/m2", tags=["m2_business_context"])
+
+# Optional Direct-QG and candidate research surfaces remain behind their own
+# explicit gate. They are not needed to initialize, answer, save or confirm the
+# business-declaration questionnaire, and every generation route keeps its
+# measurement/authorization checks.
 if settings.m2_upstream_enabled:
-    from sitewise.api.v1 import m2
-    from sitewise.api.v1 import m2_business_context
-    # QG candidate generation rides the same opt-in gate: it reads the same M2
-    # records and persists versions into the same review tables, so a separate
-    # flag would only create a state in which half the surface is mounted.
     from sitewise.api.v1 import qg_candidate
-    # Stage 4 readback for a persisted Direct-QG candidate. Mounted on the same
-    # opt-in gate because it reads the same M2 records the candidate writer
-    # produced; a separate flag would allow a state in which a candidate exists
-    # but cannot be reviewed.
     from sitewise.api.v1 import qg_candidate_read
-    # Authenticated Direct-QG generation. Same gate as the two above: it writes
-    # the candidates the Stage 4 readback reads, so mounting it separately would
-    # allow a reviewer surface with nothing that can produce a candidate.
     from sitewise.api.v1 import qg_candidate_live
-    # The authorization the generation route requires. Mounted on the same gate
-    # as the route that spends it: an authorization surface without the ability
-    # to generate would be a permission nobody can use, and the generation
-    # route without this is the dead end DD-040 recorded.
     from sitewise.api.v1 import qg_authorization_live
     from sitewise.api.v1 import ai_execution_status_live
-    # QG explanation readback. Read-only and mounted on the same gate as the
-    # candidate readback it explains: an explanation surface without the
-    # candidate it explains would have nothing to read, and the reverse — a
-    # candidate a reviewer can see but cannot have explained — is the gap this
-    # closes. Its path carries one more segment than
-    # ``/qg-candidates/{candidate_id}``, so include order cannot shadow it.
     from sitewise.api.v1 import qg_explanation
-    router.include_router(m2.router, prefix="/m2", tags=["m2_upstream"])
-    router.include_router(m2_business_context.router, prefix="/m2", tags=["m2_business_context"])
     router.include_router(qg_candidate.router, prefix="/m2", tags=["m2_qg_candidate"])
-    # Order is load-bearing. ``qg_candidate_live`` declares the literal
-    # ``/qg-candidates/recovery``, and ``qg_candidate_read`` declares
-    # ``/qg-candidates/{candidate_id}``. FastAPI matches in include order, so
-    # mounting the parameterised router first made ``recovery`` parse as a UUID
-    # and the endpoint answered 422 instead of reporting recovery state. The
-    # literal router must therefore be included first; its other paths
-    # (``/qg-candidates``, ``/qg-candidates/generate``) do not collide with any
-    # ``{candidate_id}`` shape, so nothing is shadowed in return.
+    # Order is load-bearing: the literal recovery path must be mounted before
+    # the parameterised candidate path.
     router.include_router(qg_candidate_live.router, prefix="/m2",
                           tags=["m2_qg_candidate_live"])
     router.include_router(qg_candidate_read.router, prefix="/m2",
@@ -225,9 +209,6 @@ if settings.m2_upstream_enabled:
                           tags=["m2_qg_authorization_live"])
     router.include_router(qg_explanation.router, prefix="/m2",
                           tags=["m2_qg_explanation"])
-    # Real execution progress for the existing AI Execution Status card, read
-    # from the ledger that already records it. Mounted beside the QG routes for
-    # the same reason they are grouped: the card reports on the same attempts.
     router.include_router(ai_execution_status_live.router, prefix="/m2",
                           tags=["m2_ai_execution_status"])
 

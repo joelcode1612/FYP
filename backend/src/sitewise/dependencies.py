@@ -519,7 +519,9 @@ def get_qg_candidate_service(
         authority=MeasurementAuthority(
             QJ_INVARIANTS_POLICY, lab_scope_record='P1-WORKFLOW-2.0-DIRECT-QG'),
         runner=runner,
-        enabled=settings.m2_upstream_enabled,
+        # The M2 business-declaration stage is always available; candidate
+        # generation keeps its own measurement and authorization gates.
+        enabled=True,
         fixed_policy_resolver=fixed_policy_resolver)
 
 

@@ -21987,3 +21987,74 @@ body:has(.dialog--sa-event-details) { overflow: hidden; }
   .app-shell.app-shell--admin .sw-admin-review-v2 .sw-review-reference .vd-side:not(.sw-r4-side) { position:static; max-height:none; overflow:visible; }
 }
 /* END SITEWISE_LISTING_REFERENCE_V4 */
+
+/* BEGIN SITEWISE SAVED PROPERTY COMPACT V2 */
+/* Saved page only: compact cards, unchanged shared component and actions. */
+.pgrid.sw-saved-property-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(100%, 270px));
+  justify-content: start;
+  align-items: start;
+  gap: 16px;
+}
+.pgrid.sw-saved-property-grid > .pcard {
+  width: 100%;
+  min-width: 0;
+  max-width: 270px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pgrid.sw-saved-property-grid > .pcard .pcard-media {
+  width: 100%;
+  height: 145px;
+  aspect-ratio: auto;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+.pgrid.sw-saved-property-grid > .pcard .pcard-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pgrid.sw-saved-property-grid > .pcard .pcard-media .cover {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.pgrid.sw-saved-property-grid > .pcard .body {
+  padding: 12px;
+  gap: 7px;
+  min-width: 0;
+}
+.pgrid.sw-saved-property-grid > .pcard h3,
+.pgrid.sw-saved-property-grid > .pcard .addr,
+.pgrid.sw-saved-property-grid > .pcard .pcard-attrs {
+  overflow-wrap: anywhere;
+}
+.pgrid.sw-saved-property-grid > .pcard .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 6px;
+}
+.pgrid.sw-saved-property-grid > .pcard .actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 0;
+  width: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+@media (max-width: 380px) {
+  .pgrid.sw-saved-property-grid {
+    grid-template-columns: minmax(0, 270px);
+    gap: 12px;
+  }
+}
+/* END SITEWISE SAVED PROPERTY COMPACT V2 */

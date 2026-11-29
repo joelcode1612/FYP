@@ -386,6 +386,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
   String? _m2LinkError;
   String _m2LinkFor = '';
   int _m2LinkRequest = 0;
+  // Which operation produced the current error state. A failed lookup is safe
+  // to repeat as a lookup; a failed initialization must be retried as the
+  // same idempotent POST, not converted into another read-only lookup.
+  bool _m2RetryInitialization = false;
 
   /// Whether the collapsed location-scoring inputs are expanded.
   bool _showScoringForm = false;
@@ -2946,6 +2950,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
       _m2LinkStatus = 'idle';
       _m2LinkId = '';
       _m2LinkError = null;
+      _m2RetryInitialization = false;
       Future.microtask(() => _resolveM2Link(record.assessmentId));
     }
     return section(classes: 'panel asw-inline', [
@@ -3030,7 +3035,12 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
         return _m2Notice(
           'The M2 questionnaire could not be resolved',
           _m2LinkError ?? 'The M2 service did not answer.',
-          action: ('Try again', () => _resolveM2Link(record.assessmentId)),
+          action: _m2RetryInitialization
+              ? (
+                  'Retry initialization',
+                  () => _initializeM2Link(record.assessmentId),
+                )
+              : ('Try again', () => _resolveM2Link(record.assessmentId)),
         );
       case 'unlinked':
         return _m2Notice(
@@ -3075,6 +3085,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     setState(() {
       _m2LinkStatus = 'loading';
       _m2LinkError = null;
+      _m2RetryInitialization = false;
     });
     try {
       final link = await AppLocator.m2.linkForMarketplace(assessmentId);
@@ -3107,6 +3118,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     setState(() {
       _m2LinkStatus = 'initializing';
       _m2LinkError = null;
+      _m2RetryInitialization = true;
     });
     try {
       final link = await AppLocator.m2.initializeForMarketplace(assessmentId);
@@ -3124,6 +3136,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
       setState(() {
         _m2LinkId = id;
         _m2LinkStatus = 'linked';
+        _m2RetryInitialization = false;
       });
     } catch (error) {
       if (!mounted || _m2LinkFor != assessmentId || request != _m2LinkRequest) {

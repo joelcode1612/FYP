@@ -379,7 +379,13 @@ final class ApiM2Repository {
         assessmentId,
       );
     } on AppFailure catch (failure) {
-      if (failure.statusCode == 404) return null;
+      // A route that is not registered also answers 404. Only the backend's
+      // explicit link verdict means "not initialized"; treating every 404 as
+      // that state hid a disabled M2 surface behind the Initialize action.
+      if (failure.statusCode == 404 &&
+          failure.backendCode == 'ASSESSMENT_NOT_LINKED') {
+        return null;
+      }
       rethrow;
     }
   }

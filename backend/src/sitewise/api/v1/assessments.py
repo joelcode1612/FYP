@@ -531,7 +531,6 @@ def assessment_report_composition(
     the composition cannot disagree with the document it describes. It adds one
     read the report never needed: the Section B question-design records.
     """
-    from sitewise.core.config import settings
     from sitewise.db.m2_session import get_m2_engine
     from sitewise.project1 import a10_decisions, a10_gates
     from sitewise.services import report_composition
@@ -551,29 +550,20 @@ def assessment_report_composition(
     # Section 02's own source. A held state here is data for the composition,
     # never an error: the section reports the absence with its reason code.
     description: dict | None = None
-    if settings.m2_upstream_enabled:
-        try:
-            description = description_service.for_assessment(
-                marketplace_assessment_id=assessment_id,
-                user_id=user.user_id,
-                role=user.role,
-                verified_email=user.email,
-            )
-        except Exception as exc:  # noqa: BLE001 - a section state, not a 500
-            description = {
-                'status': 'UNAVAILABLE',
-                'reason_code': 'BUSINESS_DESCRIPTION_UNAVAILABLE',
-                'detail': ('The confirmed business description could not be read '
-                           'while this report was composed '
-                           f'({type(exc).__name__}).'),
-            }
-    else:
+    try:
+        description = description_service.for_assessment(
+            marketplace_assessment_id=assessment_id,
+            user_id=user.user_id,
+            role=user.role,
+            verified_email=user.email,
+        )
+    except Exception as exc:  # noqa: BLE001 - a section state, not a 500
         description = {
             'status': 'UNAVAILABLE',
-            'reason_code': 'M2_STAGE_NOT_ENABLED',
-            'detail': ('The upstream business-declaration stage is not enabled '
-                       'for this deployment, so no confirmed business context '
-                       'exists to read.'),
+            'reason_code': 'BUSINESS_DESCRIPTION_UNAVAILABLE',
+            'detail': ('The confirmed business description could not be read '
+                       'while this report was composed '
+                       f'({type(exc).__name__}).'),
         }
 
     # Section B. The M2 tables are RLS-scoped on ``project1.actor_id``, so this
