@@ -1,0 +1,255 @@
+# Node.js / React / Vue
+node_modules/
+dist/
+build/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Large media / OS specific
+.DS_Store
+*.mp4
+*.zip
+
+# Windows reserved device names
+# A shell redirect like `cmd > nul` can create a literal 0-byte file named
+# `nul`. Windows resolves the path to the NUL device instead, so `git add`
+# fails with `open(".../nul"): No such file or directory` and aborts the
+# entire staging operation. These names are illegal on Windows regardless.
+nul
+con
+prn
+aux
+com1
+com2
+com3
+com4
+com5
+com6
+com7
+com8
+com9
+lpt1
+lpt2
+lpt3
+lpt4
+lpt5
+lpt6
+lpt7
+lpt8
+lpt9
+
+# Test artifacts and scratch output
+.pytest_cache/
+pytest-of-*/
+pytest_cache/
+report.xml
+backend/tmp*/
+coverage.xml
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Perch generated index (large, rebuilt locally)
+.perch/index.json
+
+# FVM Version Cache
+.fvm/
+
+# Dart / Flutter generated artifacts — MUST NOT be committed.
+# These are (re)written by `pub get`, `flutter test`, `flutter build` and the
+# native-asset hook runner on every invocation, so tracking them produces a
+# permanently-dirty working tree. Matches at any depth.
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Force ignore all dart_tool and build folders anywhere in the workspace
+**/.dart_tool/
+**/build/
+
+# Local runtime config (never commit generated keys)
+backend/.env.local
+*.carto-prepatch.bak
+
+# ---------------------------------------------------------------------------
+# Sensitive local artifacts — MUST NOT be committed.
+#
+# `backend/backups/` is written by scripts/ and holds, among other things:
+#   * raw cloud-model completions (`result.json`, `bdj_output.json`, `probe.json`)
+#   * full logical database dumps (`*.dump`, one `pg_restore` from plaintext)
+#   * a copy of a local `.env` containing live connection strings
+# None of it belongs in version control. Note that three files under this path
+# were committed before this rule existed; ignoring does not untrack them, and
+# removing them from history is a separate, owner-authorised decision.
+# ---------------------------------------------------------------------------
+backend/backups/
+
+# Environment backups anywhere (`.env.local.XXXXXXXX.bak`). Scoped to `.env`
+# so the `.py.bak` / `.dart.bak` source snapshots this project keeps remain
+# trackable.
+.env*.bak
+**/.env*.bak
+
+# CP-04A: the suffix list above was too narrow. `backend/.env.env.bak.execprincipal`
+# was created during CP-04A and matched none of it, so `git add -A` would have
+# staged SECRET_KEY, SUPABASE_SECRET_KEY and four database URLs. Ignore the whole
+# `.env*` family instead of enumerating suffixes, and re-permit only the examples.
+**/.env
+**/.env.*
+!**/.env.example
+
+# CP-03F browser/backend journey harness output: contains declared M2 answer
+# text. Untracked and previously unignored, so `git add -A` would have staged it.
+backend/var/cp03f_*/
+
+# Runtime E2E / browser scratch output (regenerated; holds Chrome profiles,
+# test keys and app.env copies). Zero tracked files in these paths.
+backend/var/e2e/
+var/backup_build/
+
+# More runtime output: hash-named verification PDFs, test JUNIT/evidence
+# dumps and a throwaway ES256 test key. Tracked files remain tracked.
+backend/var/verification-documents/
+backend/var/evidence/
+backend/var/test-auth/
+
+# Owner decision 2026-11-23: hand-off docs, evidence bundles and test modules
+# in these folders stay local. Files already tracked remain tracked.
+deliverables/
+artifacts/
+backend/tests/
+
+# Local credentials, signing material and runtime snapshots
+*.env
+*.env.*
+!*.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+*.tfstate*
+credentials.json
+credentials.local.json
+service-account*.json
+local.properties
+key.properties
+.netrc
+.npmrc.local
+.pypirc
+/backend/var/key-custody/
+/var/checkpoints/
+/out/
+/fyp_mobile_app/assets/config/dev.json
+/fyp_mobile_app/assets/config/sitewise_dev.json
+# Repair backups written by tool/ensure_sitewise_dev_config.js when the local
+# config is unparseable. Per-machine by definition, never committed.
+/fyp_mobile_app/assets/config/sitewise_dev.json.invalid-*.bak
+/fyp_jaspr_web/web/auth-config.json
+/fyp_jaspr_web/web/map-config.js
+
+/backend/var/db_sync_audit_ref/
+
+# Local migration backups
+/backend/var/static_pu_migration/
+
+# ---------------------------------------------------------------------------
+# Owner-local development artefacts (end of development, 2026-11-26).
+#
+# These were committed by accident while iterating. They are per-machine
+# scratch, not source:
+#   .sitewise_patch_backups/  pre-edit source snapshots written by the patch tool
+#   var/evidence/             pytest JUnit dumps from `--out ../var/evidence/`
+#                             (see backend/scripts/p3_regression_junit.py:15)
+#   backups/                  one-off frontend / pre-migration snapshots
+#   analysis_output/          ad-hoc residential-density analysis
+# The tracked copies were removed from the index with `git rm --cached`, so the
+# files still exist on disk. This rule only stops them being re-added.
+# ---------------------------------------------------------------------------
+/backups/
+/.sitewise_patch_backups/
+/var/evidence/
+/analysis_output/
+/.kombai/
+/jaspr_provider_compat/
+/synthetic_report.json
+/synthetic_report.md
+/ee01_registry_results.txt
+*.pid
+
+# ---------------------------------------------------------------------------
+# Runtime scratch inside backend/var that was never tracked (2026-11-27).
+# `backend/var` itself IS tracked (707 files), so it cannot be ignored as a
+# whole -- only these two generated subtrees:
+#   backend/var/perf/   CDP browser profiles + ad-hoc probe/measure scripts
+#                       (464 files = chrome-profile, 138 MB)
+#   backend/var/_chk/   pip --target install used to probe an isolated env
+#   .workbuddy-ai/tmp/  agent scratch; .workbuddy-ai/memory is kept separate
+# These are untracked, so an ignore rule is enough -- no `git rm --cached`
+# needed. The files stay on disk.
+# ---------------------------------------------------------------------------
+/backend/var/perf/
+/backend/var/_chk/
+/.workbuddy-ai/tmp/
+
+# ---------------------------------------------------------------------------
+# Personal architecture diagrams (owner's own understanding, 2026-11-27).
+# 13 files / 5.0 MB, all dated 2026-11-05, never tracked. Generated from
+# docs/visuals/build_master_architecture.py -> .svg/.png/.html renders.
+# If the generator itself should ship with the project, re-add it explicitly:
+#   !/docs/visuals/build_master_architecture.py
+# ---------------------------------------------------------------------------
+/docs/visuals/
+
+# ---------------------------------------------------------------------------
+# Evidence / capture output under docs/ (owner's call, 2026-11-27). The
+# Markdown specs in docs/ stay tracked -- these are the raw artifacts behind
+# them. All untracked, so an ignore rule is enough; the files stay on disk.
+#   cp00_integration/cp07_e2e2a_bcb_isolated.json/  run output (14 files, 1.1 MB).
+#                                                   A directory misnamed .json.
+#   cp00_integration/snapshots/                     TREE_BEFORE/AFTER dumps,
+#                                                   structure_data.json, 3 PNGs
+#   activity_history/snapshots/                     9 UI captures + 2 JSON
+#   docs/screenshots/                               agent_manage_* PNGs
+# ---------------------------------------------------------------------------
+/docs/cp00_integration/cp07_e2e2a_bcb_isolated.json/
+/docs/cp00_integration/snapshots/
+/docs/architecture/activity_history/snapshots/
+/docs/screenshots/
+
+# ---------------------------------------------------------------------------
+# Agent working notes (owner's call, 2026-11-27). MEMORY.md + DETAIL-*.md +
+# daily logs: how the work was done, not a project deliverable.
+# NOTE: 2026-11-24/25/26.md were already tracked, so the rule alone would not
+# hide them -- they were removed from the index with `git rm --cached`. The
+# files still exist on disk; this only stops them being published/updated.
+# ---------------------------------------------------------------------------
+/.workbuddy-ai/memory/
+
+# ---------------------------------------------------------------------------
+# Root /tool/ -- browser probe scripts (34 files), already deleted from the
+# repo with `git rm -r tool/` and archived to ../FYP_archive_20261126/tool/.
+# The rule is a GUARD: an old branch or PR that still contains tool/ would
+# otherwise resurrect it on merge. Leading `/` is essential -- it anchors to
+# the repo root only, so fyp_jaspr_web/tool/, fyp_mobile_app/tool/ and
+# backend/tools/ stay tracked.
+# ---------------------------------------------------------------------------
+/tool/
+
+# ---------------------------------------------------------------------------
+# Deployed build output at the repo root (2026-11-29). 166 files / 8.4 MB,
+# a copy of fyp_jaspr_web/build/jaspr/ produced by run-sitewise.ps1.
+# The sibling backend/var/e2e/frontend_demo was already covered by the
+# `backend/var/e2e/` rule; this one sits at the root and was not.
+# Never tracked, so no `git rm --cached` needed -- the files stay on disk.
+# ---------------------------------------------------------------------------
+/frontend_demo/

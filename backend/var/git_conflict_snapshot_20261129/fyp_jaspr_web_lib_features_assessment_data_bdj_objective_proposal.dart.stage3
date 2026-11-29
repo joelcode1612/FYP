@@ -1,0 +1,968 @@
+/// Typed model of the governed BDJ research-objective proposal contract
+/// (`bdj-objective-proposal/1`).
+///
+/// Everything here is decoded from a persisted server response. Nothing is
+/// defaulted into existence: a proposal that the server did not return is not
+/// rendered, and a field the server omitted stays `null` rather than being
+/// filled with a plausible value.
+///
+/// Two vocabularies matter and must not be conflated:
+///
+/// * [BdjRecommendationStatus] — how strongly the *source* supports the
+///   proposal (`MOST_SUGGESTED` needs a confirmed information gap,
+///   `SUGGESTED` is exploratory).
+/// * [BdjReviewState] / [BdjAdmission] — what the *entrepreneur* decided, and
+///   separately whether the objective may proceed downstream. An `APPROVED`
+///   decision is never an admission: admission is computed server-side and
+///   currently reports `HELD` with `M2_UNCERTAINTY_LINK_REQUIRED`.
+library;
+
+/// `MOST_SUGGESTED` | `SUGGESTED`. The server also uses these as the two
+/// allowed `recommendation_status` values; any other string is preserved
+/// verbatim so an unexpected value is visible rather than silently coerced.
+enum BdjRecommendationStatus {
+  mostSuggested,
+  suggested,
+  unrecognised;
+
+  static BdjRecommendationStatus parse(String? raw) => switch (raw) {
+    'MOST_SUGGESTED' => BdjRecommendationStatus.mostSuggested,
+    'SUGGESTED' => BdjRecommendationStatus.suggested,
+    _ => BdjRecommendationStatus.unrecognised,
+  };
+
+  String get wire => switch (this) {
+    BdjRecommendationStatus.mostSuggested => 'MOST_SUGGESTED',
+    BdjRecommendationStatus.suggested => 'SUGGESTED',
+    BdjRecommendationStatus.unrecognised => 'UNRECOGNISED',
+  };
+
+  /// Only a source-confirmed gap may be shown as the stronger category.
+  bool get isSourceConfirmed =>
+      this == BdjRecommendationStatus.mostSuggested;
+}
+
+/// `PENDING` | `APPROVED` | `REJECTED`, as the proposal row records it.
+enum BdjReviewState {
+  pending,
+  approved,
+  rejected,
+  unrecognised;
+
+  /// The persisted vocabulary is the database check constraint
+  /// ``ck_proposal_review_state``: ``CANDIDATE | APPROVED | REJECTED |
+  /// REVIEWED | WITHDRAWN``. ``CANDIDATE`` is the undecided state and is what an
+  /// unreviewed proposal actually carries, so it maps to [pending].
+  ///
+  /// ``PENDING`` is kept as an accepted synonym for forward compatibility, but
+  /// it is not what the database stores. Before this mapping every unreviewed
+  /// proposal rendered as "Review state unreadable", because the parser only
+  /// knew ``PENDING``.
+  static BdjReviewState parse(String? raw) => switch (raw) {
+    'CANDIDATE' || 'PENDING' => BdjReviewState.pending,
+    'APPROVED' => BdjReviewState.approved,
+    'REJECTED' => BdjReviewState.rejected,
+    _ => BdjReviewState.unrecognised,
+  };
+
+  bool get hasDecision =>
+      this == BdjReviewState.approved || this == BdjReviewState.rejected;
+}
+
+/// `HELD` | `NOT_ADMISSIBLE`. Deliberately not a boolean: "held" means the
+/// approval is valid but a separate requirement is unmet, which is not the
+/// same as "not admissible".
+enum BdjAdmissionState {
+  /// The owner's approval has been recorded as an admission for this proposal.
+  ///
+  /// It is deliberately **not** an authority: an admission says the cited gap is
+  /// worth researching, while question generation additionally needs its own
+  /// exact-bound authorization. That distinction lives in `qgExecution` and in
+  /// the QG authorization row, never in this state.
+  admitted,
+  held,
+  notAdmissible,
+  unrecognised;
+
+  static BdjAdmissionState parse(String? raw) => switch (raw) {
+    'ADMITTED' => BdjAdmissionState.admitted,
+    'HELD' => BdjAdmissionState.held,
+    'NOT_ADMISSIBLE' => BdjAdmissionState.notAdmissible,
+    _ => BdjAdmissionState.unrecognised,
+  };
+
+  /// Admission was never granted, whatever the review state says.
+  ///
+  /// This stays `false` for [admitted] on purpose. Before 2026-11-25 the enum
+  /// had no `admitted` member at all, so an admitted objective parsed as
+  /// [unrecognised] and the Stage 3 card said "Admission unreadable" about a
+  /// state the server had reported plainly. Adding the member fixes the
+  /// reporting without turning an admission into a permission.
+  bool get grantsDownstreamAuthority => false;
+}
+
+/// One citation from a proposal back to a confirmed M2 declaration.
+///
+/// `quote` is optional: the objective contract cites by identifier, and only
+/// the legacy findings contract carries a verbatim quote.
+final class BdjSourceRef {
+  final String itemKey;
+  final String answerRevisionId;
+  final String itemVersionId;
+  final String? quote;
+
+  const BdjSourceRef({
+    required this.itemKey,
+    required this.answerRevisionId,
+    required this.itemVersionId,
+    this.quote,
+  });
+
+  factory BdjSourceRef.fromJson(Map<String, dynamic> json) => BdjSourceRef(
+    itemKey: (json['item_key'] ?? '') as String,
+    answerRevisionId: (json['answer_revision_id'] ?? '') as String,
+    itemVersionId: (json['item_version_id'] ?? '') as String,
+    quote: json['quote'] as String?,
+  );
+
+  /// Short form for dense UI: the item key plus the first block of the id.
+  String get shortLabel =>
+      '$itemKey · ${answerRevisionId.length > 8 ? answerRevisionId.substring(0, 8) : answerRevisionId}';
+}
+
+/// The model-authored content of one proposal, before any review state.
+final class BdjRecommendation {
+  final BdjRecommendationStatus status;
+  final String problemType;
+
+  /// Null for `SUGGESTED`. A non-null value here is the gap the source proves.
+  final String? problem;
+
+  final String researchObjective;
+  final String reason;
+  final List<BdjSourceRef> sourceRefs;
+
+  const BdjRecommendation({
+    required this.status,
+    required this.problemType,
+    required this.researchObjective,
+    required this.reason,
+    required this.sourceRefs,
+    this.problem,
+  });
+
+  factory BdjRecommendation.fromJson(Map<String, dynamic> json) {
+    final raw = json['source_refs'];
+    return BdjRecommendation(
+      status: BdjRecommendationStatus.parse(
+        json['recommendation_status'] as String?,
+      ),
+      problemType: (json['problem_type'] ?? '') as String,
+      problem: json['problem'] as String?,
+      researchObjective: (json['research_objective'] ?? '') as String,
+      reason: (json['reason'] ?? '') as String,
+      sourceRefs: raw is List
+          ? raw
+                .whereType<Map>()
+                .map((row) => BdjSourceRef.fromJson(row.cast<String, dynamic>()))
+                .toList(growable: false)
+          : const [],
+    );
+  }
+
+  /// A `MOST_SUGGESTED` proposal is only trustworthy when it names the answer
+  /// that establishes the gap. The server enforces this; the UI re-checks so a
+  /// malformed payload can never be presented as source-confirmed.
+  bool get isProperlySourced =>
+      !status.isSourceConfirmed || (problem != null && sourceRefs.isNotEmpty);
+}
+
+/// One persisted proposal plus the entrepreneur's review state for it.
+/// One ``{code, label}`` pair the owner selected or the registry defines.
+final class BdjCodeLabel {
+  final String code;
+  final String label;
+  const BdjCodeLabel({required this.code, required this.label});
+
+  static BdjCodeLabel? parse(Object? raw) {
+    if (raw is! Map) return null;
+    final code = '${raw['code'] ?? ''}';
+    if (code.isEmpty) return null;
+    final label = '${raw['label'] ?? ''}';
+    return BdjCodeLabel(code: code, label: label.isEmpty ? code : label);
+  }
+}
+
+/// A cited declaration, with the value the owner actually gave.
+final class BdjObjectiveDeclaration {
+  final String itemKey;
+  final String question;
+  final String valueText;
+  final String answerState;
+
+  const BdjObjectiveDeclaration({
+    required this.itemKey,
+    required this.question,
+    required this.valueText,
+    required this.answerState,
+  });
+
+  factory BdjObjectiveDeclaration.fromJson(Map<String, dynamic> json) =>
+      BdjObjectiveDeclaration(
+        itemKey: '${json['item_key'] ?? ''}',
+        question: '${json['question'] ?? ''}',
+        valueText: '${json['value_text'] ?? ''}',
+        answerState: '${json['answer_state'] ?? ''}',
+      );
+}
+
+/// One rendered line of the owner-intention block, already scoped by the
+/// server.
+///
+/// [scope] is `OBJECTIVE_SPECIFIC` when this proposal's own `source_refs` names
+/// the declaration the value came from, and `ASSESSMENT_LEVEL` otherwise. The
+/// grouping is decided on the server because the citation is a record; a client
+/// that re-derived it would be answering the same question a second time.
+final class BdjIntentionRow {
+  final String label;
+  final String value;
+  final String scope;
+  final bool emphasis;
+
+  const BdjIntentionRow({
+    required this.label,
+    required this.value,
+    required this.scope,
+    this.emphasis = false,
+  });
+
+  bool get isObjectiveSpecific => scope == 'OBJECTIVE_SPECIFIC';
+
+  static BdjIntentionRow? parse(Object? raw) {
+    if (raw is! Map) return null;
+    final value = '${raw['value'] ?? ''}';
+    if (value.isEmpty) return null;
+    return BdjIntentionRow(
+      label: '${raw['label'] ?? ''}',
+      value: value,
+      scope: '${raw['scope'] ?? 'ASSESSMENT_LEVEL'}',
+      emphasis: raw['emphasis'] == true,
+    );
+  }
+}
+
+/// The owner's own recorded research intention, read from the declarations.
+///
+/// Kept as its own object because it must never be confused with a customer
+/// answer: [hypothesis] is what the owner expects, and the card says so.
+final class BdjOwnerIntention {
+  final bool recorded;
+  final int declarationCount;
+
+  /// `NOT_RECORDED`, `OBJECTIVE_SPECIFIC` or `ASSESSMENT_LEVEL_ONLY`.
+  final String scope;
+  final List<String> citedItems;
+  final List<BdjIntentionRow> rows;
+  final List<BdjCodeLabel> investigationTopics;
+  final BdjCodeLabel? primaryTopic;
+  final BdjCodeLabel? position;
+  final String? hypothesis;
+  final String? hypothesisStatus;
+  final BdjCodeLabel? businessStage;
+  final String note;
+
+  const BdjOwnerIntention({
+    required this.recorded,
+    required this.declarationCount,
+    required this.note,
+    this.scope = '',
+    this.citedItems = const [],
+    this.rows = const [],
+    this.investigationTopics = const [],
+    this.primaryTopic,
+    this.position,
+    this.hypothesis,
+    this.hypothesisStatus,
+    this.businessStage,
+  });
+
+  bool get hasAnything =>
+      rows.isNotEmpty ||
+      investigationTopics.isNotEmpty ||
+      primaryTopic != null ||
+      position != null ||
+      hypothesis != null ||
+      businessStage != null;
+
+  /// True when the objective cites at least one of the owner's declarations.
+  bool get hasObjectiveSpecific =>
+      rows.any((row) => row.isObjectiveSpecific);
+
+  List<BdjIntentionRow> get objectiveSpecificRows =>
+      rows.where((row) => row.isObjectiveSpecific).toList(growable: false);
+
+  List<BdjIntentionRow> get assessmentLevelRows =>
+      rows.where((row) => !row.isObjectiveSpecific).toList(growable: false);
+
+  factory BdjOwnerIntention.fromJson(Map<String, dynamic> json) {
+    List<BdjCodeLabel> pairs(Object? raw) => raw is List
+        ? raw
+              .map(BdjCodeLabel.parse)
+              .whereType<BdjCodeLabel>()
+              .toList(growable: false)
+        : const [];
+    final rows = json['rows'] is List
+        ? (json['rows'] as List)
+              .map(BdjIntentionRow.parse)
+              .whereType<BdjIntentionRow>()
+              .toList(growable: false)
+        : const <BdjIntentionRow>[];
+    final intention = BdjOwnerIntention(
+      recorded: json['recorded'] == true,
+      declarationCount: (json['declaration_count'] as num?)?.toInt() ?? 0,
+      scope: '${json['scope'] ?? ''}',
+      citedItems: json['cited_items'] is List
+          ? (json['cited_items'] as List).map((item) => '$item').toList(growable: false)
+          : const [],
+      rows: rows,
+      investigationTopics: pairs(json['investigation_topics']),
+      primaryTopic: BdjCodeLabel.parse(json['primary_topic']),
+      position: BdjCodeLabel.parse(json['position']),
+      hypothesis: json['hypothesis'] as String?,
+      hypothesisStatus: json['hypothesis_status'] as String?,
+      businessStage: BdjCodeLabel.parse(json['business_stage']),
+      note: '${json['note'] ?? ''}',
+    );
+    // A payload written before scoping existed has no `rows`. Deriving them
+    // keeps such a payload readable, and scopes every line as assessment-level
+    // because nothing in it records a citation.
+    if (intention.rows.isNotEmpty) return intention;
+    return intention._withDerivedRows();
+  }
+
+  BdjOwnerIntention _withDerivedRows() {
+    final derived = <BdjIntentionRow>[
+      if (primaryTopic != null)
+        BdjIntentionRow(
+          label: 'Most important to investigate',
+          value: primaryTopic!.label,
+          scope: 'ASSESSMENT_LEVEL',
+        ),
+      if (position != null)
+        BdjIntentionRow(
+          label: 'Your position',
+          value: position!.label,
+          scope: 'ASSESSMENT_LEVEL',
+        ),
+      if (investigationTopics.isNotEmpty)
+        BdjIntentionRow(
+          label: 'Topics you want to investigate',
+          value: investigationTopics.map((topic) => topic.label).join(' · '),
+          scope: 'ASSESSMENT_LEVEL',
+        ),
+      if (businessStage != null)
+        BdjIntentionRow(
+          label: 'Business stage',
+          value: businessStage!.label,
+          scope: 'ASSESSMENT_LEVEL',
+        ),
+      if (hypothesis != null)
+        BdjIntentionRow(
+          label: 'Your recorded expectation',
+          value: hypothesis!,
+          scope: 'ASSESSMENT_LEVEL',
+          emphasis: true,
+        ),
+    ];
+    return BdjOwnerIntention(
+      recorded: recorded,
+      declarationCount: declarationCount,
+      scope: scope.isEmpty ? 'ASSESSMENT_LEVEL_ONLY' : scope,
+      citedItems: citedItems,
+      rows: derived,
+      investigationTopics: investigationTopics,
+      primaryTopic: primaryTopic,
+      position: position,
+      hypothesis: hypothesis,
+      hypothesisStatus: hypothesisStatus,
+      businessStage: businessStage,
+      note: note,
+    );
+  }
+}
+
+/// The measurement *approach*, explicitly separated from an approved one.
+///
+/// [basis] is one of five server-decided states. The card renders the badge
+/// from it rather than inferring a state from the absence of an approved
+/// specification, because "no approved specification" covers three different
+/// situations: nothing proposed, something proposed, and something drafted but
+/// not approved.
+final class BdjMeasurementApproach {
+  final String basis;
+  final bool approvedSpecification;
+  final String? construct;
+  final String? responseFormat;
+  final String? specificationId;
+
+  /// Raw `m2_measurement_specs.status` when a row exists — `DRAFT`,
+  /// `CANDIDATE_REVIEW`, `APPROVED`. Kept for the audit trail; the statement
+  /// carries the wording a reader sees.
+  final String? specificationStatus;
+  final String statement;
+
+  const BdjMeasurementApproach({
+    required this.basis,
+    required this.approvedSpecification,
+    required this.statement,
+    this.construct,
+    this.responseFormat,
+    this.specificationId,
+    this.specificationStatus,
+  });
+
+  /// A specification record exists, approved or not.
+  bool get hasSpecification => specificationId != null;
+
+  factory BdjMeasurementApproach.fromJson(Map<String, dynamic> json) =>
+      BdjMeasurementApproach(
+        basis: '${json['basis'] ?? ''}',
+        approvedSpecification: json['approved_specification'] == true,
+        construct: json['construct'] as String?,
+        responseFormat: json['response_format'] as String?,
+        specificationId: json['specification_id'] as String?,
+        specificationStatus: json['specification_status'] as String?,
+        statement: '${json['statement'] ?? ''}',
+      );
+}
+
+/// Everything the Stage 3 card shows beyond the proposal's own fields.
+///
+/// Projected server-side from records that already exist, so the card never
+/// asks the owner for a fact they have already confirmed.
+final class BdjObjectiveReview {
+  final String objectiveId;
+  final String objectiveKind;
+  final String? descriptiveLabel;
+  final bool mandatory;
+  final BdjCodeLabel? mandatoryObjective;
+  final String? mandatoryConstruct;
+  final List<BdjObjectiveDeclaration> declarations;
+  final BdjOwnerIntention ownerIntention;
+  final BdjMeasurementApproach measurement;
+  final String expectedEvidence;
+  final bool expectedEvidenceAvailable;
+  final String limitations;
+  final bool limitationsRecorded;
+
+  /// True when the proposal recorded the same sentence as its research
+  /// justification. The card then says the limitation was not stated
+  /// separately instead of printing the same paragraph twice.
+  final bool limitationsDuplicateJustification;
+
+  /// True when the server could not project this block. The card then says so
+  /// rather than rendering an empty one.
+  final bool unavailable;
+
+  const BdjObjectiveReview({
+    required this.objectiveId,
+    required this.objectiveKind,
+    required this.mandatory,
+    required this.declarations,
+    required this.ownerIntention,
+    required this.measurement,
+    required this.expectedEvidence,
+    required this.expectedEvidenceAvailable,
+    required this.limitations,
+    required this.limitationsRecorded,
+    this.limitationsDuplicateJustification = false,
+    required this.unavailable,
+    this.descriptiveLabel,
+    this.mandatoryObjective,
+    this.mandatoryConstruct,
+  });
+
+  bool get isAdditional => objectiveKind == 'ADDITIONAL_ASSESSMENT_OBJECTIVE';
+
+  factory BdjObjectiveReview.fromJson(Map<String, dynamic> json) {
+    if (json['unavailable'] == true) {
+      return BdjObjectiveReview.unavailable();
+    }
+    final objective = json['objective'] is Map
+        ? Map<String, dynamic>.from(json['objective'] as Map)
+        : const <String, dynamic>{};
+    final mandatoryObjective = json['mandatory_objective'] is Map
+        ? Map<String, dynamic>.from(json['mandatory_objective'] as Map)
+        : null;
+    final measurement = json['measurement'] is Map
+        ? Map<String, dynamic>.from(json['measurement'] as Map)
+        : const <String, dynamic>{};
+    final evidence = json['expected_evidence'] is Map
+        ? Map<String, dynamic>.from(json['expected_evidence'] as Map)
+        : const <String, dynamic>{};
+    final limitations = json['limitations'] is Map
+        ? Map<String, dynamic>.from(json['limitations'] as Map)
+        : const <String, dynamic>{};
+
+    return BdjObjectiveReview(
+      objectiveId: '${objective['objective_id'] ?? ''}',
+      objectiveKind: '${objective['objective_kind'] ?? ''}',
+      descriptiveLabel: objective['descriptive_label'] as String?,
+      mandatory: objective['mandatory'] == true,
+      mandatoryObjective: mandatoryObjective == null
+          ? null
+          : BdjCodeLabel.parse({
+              'code': mandatoryObjective['objective_id'],
+              'label': mandatoryObjective['name'],
+            }),
+      mandatoryConstruct: mandatoryObjective?['construct'] as String?,
+      declarations: json['declarations'] is List
+          ? (json['declarations'] as List)
+                .whereType<Map>()
+                .map(
+                  (row) => BdjObjectiveDeclaration.fromJson(
+                    Map<String, dynamic>.from(row),
+                  ),
+                )
+                .toList(growable: false)
+          : const [],
+      ownerIntention: BdjOwnerIntention.fromJson(
+        json['owner_intention'] is Map
+            ? Map<String, dynamic>.from(json['owner_intention'] as Map)
+            : const <String, dynamic>{},
+      ),
+      measurement: BdjMeasurementApproach.fromJson(measurement),
+      expectedEvidence: '${evidence['statement'] ?? ''}',
+      expectedEvidenceAvailable: evidence['available'] == true,
+      limitations: '${limitations['statement'] ?? ''}',
+      limitationsRecorded: limitations['is_recorded'] == true,
+      limitationsDuplicateJustification:
+          limitations['duplicates_justification'] == true,
+      unavailable: false,
+    );
+  }
+
+  factory BdjObjectiveReview.unavailable() => const BdjObjectiveReview(
+    objectiveId: '',
+    objectiveKind: '',
+    mandatory: false,
+    declarations: [],
+    ownerIntention: BdjOwnerIntention(
+      recorded: false,
+      declarationCount: 0,
+      investigationTopics: [],
+      note: '',
+    ),
+    measurement: BdjMeasurementApproach(
+      basis: '',
+      approvedSpecification: false,
+      statement: '',
+    ),
+    expectedEvidence: '',
+    expectedEvidenceAvailable: false,
+    limitations: '',
+    limitationsRecorded: false,
+    unavailable: true,
+  );
+}
+
+final class BdjObjectiveProposal {
+  final String proposalId;
+  final BdjRecommendation recommendation;
+  final BdjReviewState reviewState;
+
+  /// Everything the Stage 3 card needs beyond the proposal's own fields.
+  /// Null when the response did not carry it, which the card reports.
+  final BdjObjectiveReview? review;
+
+  /// True when this evaluate call inserted the row, false when it already
+  /// existed. Null when the response came from a list/read rather than an
+  /// evaluation.
+  final bool? created;
+
+  const BdjObjectiveProposal({
+    required this.proposalId,
+    required this.recommendation,
+    required this.reviewState,
+    this.review,
+    this.created,
+  });
+
+  factory BdjObjectiveProposal.fromJson(Map<String, dynamic> json) =>
+      BdjObjectiveProposal(
+        proposalId: (json['proposal_id'] ?? '') as String,
+        recommendation: BdjRecommendation.fromJson(json),
+        reviewState: BdjReviewState.parse(json['review_state'] as String?),
+        review: json['review'] is Map
+            ? BdjObjectiveReview.fromJson(
+                Map<String, dynamic>.from(json['review'] as Map),
+              )
+            : null,
+        created: json['created'] as bool?,
+      );
+
+  /// Rebuilds the same proposal with a new review state, so a decision can be
+  /// reflected without refetching and without inventing any other field.
+  BdjObjectiveProposal withReviewState(BdjReviewState state) =>
+      BdjObjectiveProposal(
+        proposalId: proposalId,
+        recommendation: recommendation,
+        reviewState: state,
+        review: review,
+        created: created,
+      );
+}
+
+/// How the governed attempt was produced. `dispatched` is false for every
+/// simulated run, which is the only mode currently authorised.
+final class BdjExecution {
+  final String executionMode;
+  final String modelProvider;
+  final bool dispatched;
+  final String runId;
+  final int? attemptNo;
+  final String promptVersion;
+  final String? promptSha256;
+  final String? requestSha256;
+  final String? outputSha256;
+  final String? receiptOutcome;
+  final bool reused;
+  final String? contextPacketHash;
+
+  const BdjExecution({
+    required this.executionMode,
+    required this.modelProvider,
+    required this.dispatched,
+    required this.runId,
+    required this.promptVersion,
+    required this.reused,
+    this.attemptNo,
+    this.promptSha256,
+    this.requestSha256,
+    this.outputSha256,
+    this.receiptOutcome,
+    this.contextPacketHash,
+  });
+
+  factory BdjExecution.fromJson(Map<String, dynamic> json) => BdjExecution(
+    executionMode: (json['execution_mode'] ?? '') as String,
+    modelProvider: (json['model_provider'] ?? '') as String,
+    dispatched: json['dispatched'] == true,
+    runId: (json['run_id'] ?? '') as String,
+    attemptNo: (json['attempt_no'] as num?)?.toInt(),
+    promptVersion: (json['prompt_version'] ?? '') as String,
+    promptSha256: json['prompt_sha256'] as String?,
+    requestSha256: json['request_sha256'] as String?,
+    outputSha256: json['output_sha256'] as String?,
+    receiptOutcome: json['receipt_outcome'] as String?,
+    reused: json['reused'] == true,
+    contextPacketHash: json['context_packet_hash'] as String?,
+  );
+
+  /// A simulated attempt never reaches a provider; the UI must say so rather
+  /// than implying a live model produced the text.
+  bool get isSimulated => executionMode.toUpperCase() == 'SIMULATED';
+}
+
+/// The envelope returned by `POST …/objective-proposals[/evaluate]`.
+final class BdjObjectiveEvaluation {
+  final String contractVersion;
+  final String assessmentId;
+  final String confirmationId;
+  final int confirmationRevision;
+  final String contextId;
+  final String? contextPacketHash;
+  final String sourceFingerprint;
+  final String outcome;
+  final int proposalCount;
+  final List<BdjObjectiveProposal> proposals;
+  final BdjExecution? execution;
+  final String findingAuthority;
+  final String statusContract;
+
+  const BdjObjectiveEvaluation({
+    required this.contractVersion,
+    required this.assessmentId,
+    required this.confirmationId,
+    required this.confirmationRevision,
+    required this.contextId,
+    required this.sourceFingerprint,
+    required this.outcome,
+    required this.proposalCount,
+    required this.proposals,
+    required this.findingAuthority,
+    required this.statusContract,
+    this.contextPacketHash,
+    this.execution,
+  });
+
+  factory BdjObjectiveEvaluation.fromJson(Map<String, dynamic> json) {
+    final raw = json['proposals'];
+    final execution = json['execution'];
+    return BdjObjectiveEvaluation(
+      contractVersion: (json['contract_version'] ?? '') as String,
+      assessmentId: (json['assessment_id'] ?? '') as String,
+      confirmationId: (json['confirmation_id'] ?? '') as String,
+      confirmationRevision:
+          (json['confirmation_revision'] as num?)?.toInt() ?? 0,
+      contextId: (json['context_id'] ?? '') as String,
+      contextPacketHash: json['context_packet_hash'] as String?,
+      sourceFingerprint: (json['source_fingerprint'] ?? '') as String,
+      outcome: (json['outcome'] ?? '') as String,
+      proposalCount: (json['proposal_count'] as num?)?.toInt() ?? 0,
+      proposals: raw is List
+          ? raw
+                .whereType<Map>()
+                .map(
+                  (row) => BdjObjectiveProposal.fromJson(
+                    row.cast<String, dynamic>(),
+                  ),
+                )
+                .toList(growable: false)
+          : const [],
+      execution: execution is Map
+          ? BdjExecution.fromJson(execution.cast<String, dynamic>())
+          : null,
+      findingAuthority: (json['finding_authority'] ?? '') as String,
+      statusContract: (json['status_contract'] ?? '') as String,
+    );
+  }
+
+  /// Nothing was proposed. Distinct from a failure: the source may simply
+  /// contain no information gap, which is a valid outcome.
+  bool get isEmpty => proposals.isEmpty;
+}
+
+/// The list envelope from `GET …/objective-proposals`. It carries no execution
+/// block because it reads persisted rows rather than performing a run.
+final class BdjObjectiveProposalList {
+  final String assessmentId;
+  final String contextId;
+  final int proposalCount;
+  final List<BdjObjectiveProposal> proposals;
+
+  const BdjObjectiveProposalList({
+    required this.assessmentId,
+    required this.contextId,
+    required this.proposalCount,
+    required this.proposals,
+  });
+
+  factory BdjObjectiveProposalList.fromJson(Map<String, dynamic> json) {
+    final raw = json['proposals'];
+    return BdjObjectiveProposalList(
+      assessmentId: (json['assessment_id'] ?? '') as String,
+      contextId: (json['context_id'] ?? '') as String,
+      proposalCount: (json['proposal_count'] as num?)?.toInt() ?? 0,
+      proposals: raw is List
+          ? raw
+                .whereType<Map>()
+                .map(
+                  (row) => BdjObjectiveProposal.fromJson(
+                    row.cast<String, dynamic>(),
+                  ),
+                )
+                .toList(growable: false)
+          : const [],
+    );
+  }
+}
+
+/// Single-proposal readback. Adds the stored validation status and the
+/// execution mode that produced the row.
+final class BdjProposalReadback {
+  final String contractVersion;
+  final String proposalId;
+  final String assessmentId;
+  final int confirmationRevision;
+  final String contextId;
+  final String? contextPacketHash;
+  final String sourceFingerprint;
+  final BdjRecommendation recommendation;
+  final String executionMode;
+  final String validationStatus;
+  final BdjReviewState reviewState;
+
+  /// Persisted provenance of the row being displayed. `null` when the server
+  /// did not report it (an older payload), never guessed from the page context.
+  final String? modelProvider;
+  final String? modelRequested;
+  final String? modelReturned;
+  final String? promptVersion;
+
+  const BdjProposalReadback({
+    required this.contractVersion,
+    required this.proposalId,
+    required this.assessmentId,
+    required this.confirmationRevision,
+    required this.contextId,
+    required this.sourceFingerprint,
+    required this.recommendation,
+    required this.executionMode,
+    required this.validationStatus,
+    required this.reviewState,
+    this.contextPacketHash,
+    this.modelProvider,
+    this.modelRequested,
+    this.modelReturned,
+    this.promptVersion,
+  });
+
+  factory BdjProposalReadback.fromJson(Map<String, dynamic> json) {
+    final recommendation = json['recommendation'];
+    return BdjProposalReadback(
+      contractVersion: (json['contract_version'] ?? '') as String,
+      proposalId: (json['proposal_id'] ?? '') as String,
+      assessmentId: (json['assessment_id'] ?? '') as String,
+      confirmationRevision:
+          (json['confirmation_revision'] as num?)?.toInt() ?? 0,
+      contextId: (json['context_id'] ?? '') as String,
+      contextPacketHash: json['context_packet_hash'] as String?,
+      sourceFingerprint: (json['source_fingerprint'] ?? '') as String,
+      recommendation: recommendation is Map
+          ? BdjRecommendation.fromJson(
+              recommendation.cast<String, dynamic>(),
+            )
+          : BdjRecommendation.fromJson(const {}),
+      executionMode: (json['execution_mode'] ?? '') as String,
+      validationStatus: (json['validation_status'] ?? '') as String,
+      reviewState: BdjReviewState.parse(json['review_state'] as String?),
+      modelProvider: _executionText(json, 'model_provider'),
+      modelRequested: _executionText(json, 'model_requested'),
+      modelReturned: _executionText(json, 'model_returned'),
+      promptVersion: _executionText(json, 'prompt_version'),
+    );
+  }
+
+  /// Reads one provenance field from the additive `execution` block, falling
+  /// back to the top level so a payload without the block still parses.
+  static String? _executionText(Map<String, dynamic> json, String key) {
+    final block = json['execution'];
+    if (block is Map) {
+      final value = block[key];
+      if (value is String && value.isNotEmpty) return value;
+    }
+    final top = json[key];
+    return top is String && top.isNotEmpty ? top : null;
+  }
+}
+
+/// Approval and admission, kept as two separate facts.
+///
+/// `admissionState` is `HELD` while the approved objective has no confirmed
+/// uncertainty link, and `NOT_ADMISSIBLE` when the proposal was not approved.
+/// In both cases every downstream authority flag is false.
+final class BdjAdmission {
+  final BdjAdmissionState state;
+  final String? reason;
+  final String? pendingRequirement;
+  final String? uncertaintyLink;
+  final bool qjExecution;
+  final bool qgExecution;
+  final bool fieldingAuthorized;
+
+  const BdjAdmission({
+    required this.state,
+    required this.qjExecution,
+    required this.qgExecution,
+    required this.fieldingAuthorized,
+    this.reason,
+    this.pendingRequirement,
+    this.uncertaintyLink,
+  });
+
+  factory BdjAdmission.fromJson(Map<String, dynamic> json) => BdjAdmission(
+    state: BdjAdmissionState.parse(json['admission_state'] as String?),
+    reason: json['admission_reason'] as String?,
+    pendingRequirement: json['pending_requirement'] as String?,
+    uncertaintyLink: json['uncertainty_link'] as String?,
+    qjExecution: json['qj_execution'] == true,
+    qgExecution: json['qg_execution'] == true,
+    fieldingAuthorized: json['fielding_authorized'] == true,
+  );
+
+  /// The one sentence a reviewer must see next to any APPROVED badge.
+  String get summary => switch (state) {
+    BdjAdmissionState.admitted =>
+      'Approved by you and admitted for question generation'
+          '${reason == null ? '' : ' ($reason)'}. Admission is not a fielding '
+          'or publication permission.',
+    BdjAdmissionState.held =>
+      'Approved by you, but not admitted for question generation yet'
+          '${reason == null ? '' : ' ($reason)'}.',
+    BdjAdmissionState.notAdmissible =>
+      'Not admissible${reason == null ? '' : ' ($reason)'}.',
+    BdjAdmissionState.unrecognised =>
+      'Admission state could not be read from the server.',
+  };
+}
+
+/// The envelope returned by `POST …/{proposal_id}/decision` and by its GET.
+final class BdjObjectiveDecision {
+  final String contractVersion;
+  final String proposalId;
+  final String assessmentId;
+  final int confirmationRevision;
+  final String contextId;
+  final String sourceFingerprint;
+
+  /// `APPROVED` | `REJECTED` exactly as stored.
+  final String decision;
+
+  final String decisionId;
+  final String? decidedAt;
+  final String? note;
+
+  /// True when this call inserted the decision, false when the same decision
+  /// already existed. Null for a read.
+  final bool? decisionCreated;
+
+  final BdjReviewState reviewState;
+  final BdjAdmission admission;
+
+  const BdjObjectiveDecision({
+    required this.contractVersion,
+    required this.proposalId,
+    required this.assessmentId,
+    required this.confirmationRevision,
+    required this.contextId,
+    required this.sourceFingerprint,
+    required this.decision,
+    required this.decisionId,
+    required this.reviewState,
+    required this.admission,
+    this.decidedAt,
+    this.note,
+    this.decisionCreated,
+  });
+
+  factory BdjObjectiveDecision.fromJson(Map<String, dynamic> json) {
+    final admission = json['admission'];
+    return BdjObjectiveDecision(
+      contractVersion: (json['contract_version'] ?? '') as String,
+      proposalId: (json['proposal_id'] ?? '') as String,
+      assessmentId: (json['assessment_id'] ?? '') as String,
+      confirmationRevision:
+          (json['confirmation_revision'] as num?)?.toInt() ?? 0,
+      contextId: (json['context_id'] ?? '') as String,
+      sourceFingerprint: (json['source_fingerprint'] ?? '') as String,
+      decision: (json['decision'] ?? '') as String,
+      decisionId: (json['decision_id'] ?? '') as String,
+      decidedAt: json['decided_at'] as String?,
+      note: json['note'] as String?,
+      decisionCreated: json['decision_created'] as bool?,
+      reviewState: BdjReviewState.parse(json['review_state'] as String?),
+      admission: admission is Map
+          ? BdjAdmission.fromJson(admission.cast<String, dynamic>())
+          : const BdjAdmission(
+              state: BdjAdmissionState.unrecognised,
+              qjExecution: false,
+              qgExecution: false,
+              fieldingAuthorized: false,
+            ),
+    );
+  }
+
+  bool get isApproved => decision == 'APPROVED';
+  bool get isRejected => decision == 'REJECTED';
+}

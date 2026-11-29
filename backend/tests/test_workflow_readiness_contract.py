@@ -111,11 +111,113 @@ class ReadinessTests(unittest.TestCase):
         self.assertNotIn("location_evidence", blocked)
         self.assertIn("ai_explanation", blocked)
 
-    def test_stage_five_rule_is_proposed_not_applied(self):
+    def test_stage_five_rule_is_applied_not_proposed(self):
+        """CP-INT-07: stage 5's rule is implemented, so it is *applied*.
+
+        Until 2026-11-29 this test asserted the opposite -- that stage 5's rule
+        was still a proposal -- because no adopted questionnaire-preview contract
+        existed and the rule could not be enforced. ``sitewise-stage5-completion/1``
+        replaced the proposal, so the two keys swapped roles. The distinction is
+        kept in the payload precisely so a rule that is merely reported can never
+        read as one that is enforced; that property is what is asserted here.
+        """
         result = self.run_read()
         self.assertFalse(result["stage_5"]["complete"])
-        self.assertIn("stage_5", result["proposed_completion_rules"])
-        self.assertTrue(result["proposed_completion_rules"]["stage_5"])
+        self.assertIn("stage_5", result["applied_completion_rules"])
+        self.assertTrue(result["applied_completion_rules"]["stage_5"])
+        # Nothing is left reported-but-unenforced.
+        self.assertEqual(result["proposed_completion_rules"], {})
+        # Every stage names an applied rule.
+        for key in ("stage_3", "stage_4", "stage_5"):
+            self.assertIn(key, result["applied_completion_rules"])
+
+    # -- Readiness contract: valid, blocked, malformed -----------------------
+    #
+    # One decision (CP-TEMP-02: is completion enforcement suspended?) is carried
+    # twice: as a policy report (`interim_testing.completion_enforced`) and as a
+    # per-stage echo (`stage_N.enforcement`). The client accepts an enterable
+    # stage over unmet prerequisites *only* when both carriers say DEFERRED, and
+    # rejects a payload where they disagree. These tests pin the server half of
+    # that agreement: the server must always emit both, always in agreement, and
+    # must never leave `enterable` open over unmet prerequisites without saying
+    # why.
+
+    def _read_with_enforcement(self, deferred):
+        with patch("sitewise.services.interim_testing_policy.active",
+                   return_value=deferred):
+            return self.run_read()
+
+    def test_valid_deferred_enforcement_declares_itself_on_both_carriers(self):
+        """Navigation may open while stage 1 is unmet -- and says so."""
+        self.assessment.property_selected_at = None
+        result = self._read_with_enforcement(True)
+        self.assertFalse(result["stage_1"]["complete"])
+        self.assertTrue(result["stage_3"]["enterable"])
+        # Navigation opened; completion did not move.
+        self.assertFalse(result["stage_3"]["complete"])
+        self.assertEqual(result["stage_3"]["enforcement"], "DEFERRED")
+        self.assertIs(result["interim_testing"]["completion_enforced"], False)
+        self.assertIs(result["interim_testing"]["active"], True)
+        self.assertEqual(result["interim_testing"]["policy_version"],
+                         "project1-interim-testing/1")
+
+    def test_blocked_enforcement_keeps_the_stage_closed(self):
+        """With enforcement active, an unmet prerequisite closes navigation."""
+        self.assessment.property_selected_at = None
+        result = self._read_with_enforcement(False)
+        self.assertFalse(result["stage_1"]["complete"])
+        self.assertFalse(result["stage_3"]["enterable"])
+        self.assertEqual(result["stage_3"]["enforcement"], "ENFORCED")
+        self.assertIs(result["interim_testing"]["completion_enforced"], True)
+        self.assertIs(result["interim_testing"]["active"], False)
+
+    def test_enterable_over_unmet_prerequisites_always_declares_deferral(self):
+        """The invariant the client enforces, asserted at the source.
+
+        For both policy states and every prerequisite combination the server can
+        produce, an enterable stage over an incomplete stage 1/2 must carry the
+        deferral declaration on both carriers. This is what makes the client's
+        stricter parser safe rather than merely lenient.
+        """
+        for deferred in (False, True):
+            for stage_one_done in (False, True):
+                self.setUp()
+                if not stage_one_done:
+                    self.assessment.property_selected_at = None
+                result = self._read_with_enforcement(deferred)
+                enterable = result["stage_3"]["enterable"]
+                prerequisites = (result["stage_1"]["complete"]
+                                 and result["stage_2"]["complete"])
+                if enterable and not prerequisites:
+                    self.assertIs(
+                        result["interim_testing"]["completion_enforced"], False,
+                        "enterable over unmet prerequisites without a policy declaration")
+                    self.assertEqual(
+                        result["stage_3"]["enforcement"], "DEFERRED",
+                        "enterable over unmet prerequisites without a stage declaration")
+
+    def test_the_two_deferral_carriers_cannot_disagree(self):
+        """Both carriers derive from one call, so a malformed pairing is impossible."""
+        for deferred in (False, True):
+            self.setUp()
+            result = self._read_with_enforcement(deferred)
+            report = result["interim_testing"]
+            self.assertEqual(report["completion_enforced"], not report["active"])
+            expected = "DEFERRED" if report["completion_enforced"] is False else "ENFORCED"
+            self.assertEqual(result["stage_3"]["enforcement"], expected)
+            self.assertEqual(result["stage_4"]["enforcement"], expected)
+            self.assertEqual(result["stage_3"]["enforcement"],
+                             result["stage_4"]["enforcement"])
+
+    def test_deferral_never_reports_a_stage_complete(self):
+        """CP-TEMP-02 is navigation only: the stage flags are untouched."""
+        deferred = self._read_with_enforcement(True)
+        enforced = self._read_with_enforcement(False)
+        for key in ("stage_1", "stage_2", "stage_3", "stage_4", "stage_5"):
+            self.assertEqual(deferred[key]["complete"], enforced[key]["complete"],
+                             f"{key} completion moved when enforcement was deferred")
+            self.assertEqual(deferred[key]["state"], enforced[key]["state"])
+        self.assertEqual(deferred["progress"], enforced["progress"])
 
     def test_unlinked_assessment_reports_no_progress_beyond_stage_one(self):
         self.link.resolve = lambda **kw: (_ for _ in ()).throw(

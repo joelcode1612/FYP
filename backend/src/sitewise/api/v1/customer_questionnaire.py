@@ -81,6 +81,28 @@ def _ee01_engine(raw):
 Ee01=Annotated[object,Depends(get_ee01_service)]
 
 
+def _compile_routing_gates(*, policy, assessment_id, revision, question_ids,
+                           expected_versions):
+    """Compile adopted routing rules into this release's policy.
+
+    Runs on the application principal, in its own short transaction, *before* the
+    publication transaction opens: ``p1_cq_publisher`` holds no privilege on
+    schema ``project1``, and widening it so it could read design records would
+    undo the separation DD-096 introduced. The result is frozen into the release,
+    so nothing is re-read while a respondent is answering.
+    """
+    from sqlmodel import Session
+
+    from sitewise.db.session import engine
+    from sitewise.project1 import routing_design_compiler as compiler
+
+    with Session(engine) as session:
+        return compiler.resolve_and_derive(
+            policy, session=session, assessment_id=assessment_id,
+            revision=revision, question_ids=question_ids,
+            expected_versions=expected_versions)
+
+
 def get_publication_service():
     """Publication, deliberately independent of ``cq_runtime_enabled``.
 
@@ -95,7 +117,8 @@ def get_publication_service():
     """
     from sitewise.repositories.cq_repository import PostgresCqStore,get_publication_engine
     from sitewise.services.cq_publication_service import PublicationService
-    return PublicationService(PostgresCqStore(get_publication_engine()))
+    return PublicationService(PostgresCqStore(get_publication_engine()),
+                              rule_reader=_compile_routing_gates)
 
 
 def get_collection_state_service():

@@ -1,0 +1,1493 @@
+
+/* SiteWise — Assessment Journey Stepper */
+
+.sw-assessment-journey {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 10px rgba(20, 38, 71, .035);
+}
+
+.sw-assessment-journey__heading,
+.sw-assessment-journey__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sw-assessment-journey__heading-text {
+  min-width: 0;
+}
+
+.sw-assessment-journey__eyebrow {
+  color: var(--action, #1d4ed8);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.sw-assessment-journey__title {
+  margin: 5px 0 0;
+  color: var(--ink, #111827);
+  font-size: clamp(15px, 1.6vw, 19px);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+.sw-assessment-journey__count {
+  white-space: nowrap;
+  color: var(--muted, #64748b);
+  font-size: 12px;
+}
+
+.sw-assessment-journey__count strong {
+  color: var(--ink, #111827);
+  font-size: 18px;
+}
+
+.sw-assessment-journey__scroll {
+  overflow-x: auto;
+  padding-top: 24px;
+  padding-bottom: 8px;
+}
+
+.sw-assessment-journey__steps {
+  min-width: 580px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sw-assessment-journey__step {
+  position: relative;
+  min-width: 0;
+}
+
+.sw-assessment-journey__step:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: #d7dee9;
+}
+
+.sw-assessment-journey__step--complete::before,
+.sw-assessment-journey__step--current::before {
+  background: var(--success, #0d9488);
+}
+
+.sw-assessment-journey__control {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-height: 94px;
+  padding: 0 7px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+  width: 100%;
+  text-align: center;
+}
+
+button.sw-assessment-journey__control,
+a.sw-assessment-journey__control {
+  cursor: pointer;
+}
+
+button.sw-assessment-journey__control:hover
+.sw-assessment-journey__step-title,
+a.sw-assessment-journey__control:hover
+.sw-assessment-journey__step-title {
+  color: var(--action, #1d4ed8);
+}
+
+.sw-assessment-journey__control:focus-visible {
+  outline: 3px solid var(--action, #1d4ed8);
+  outline-offset: 3px;
+  border-radius: 9px;
+}
+
+.sw-assessment-journey__circle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #c8d2df;
+  background: #f3f6fa;
+  color: #8593a6;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.sw-assessment-journey__step--complete
+.sw-assessment-journey__circle {
+  background: var(--success, #0d9488);
+  border-color: var(--success, #0d9488);
+  color: #fff;
+}
+
+.sw-assessment-journey__step--current
+.sw-assessment-journey__circle {
+  background: var(--action, #1d4ed8);
+  border-color: var(--action, #1d4ed8);
+  color: #fff;
+}
+
+.sw-assessment-journey__step--unavailable
+.sw-assessment-journey__circle {
+  background: #fff8ed;
+  border-color: #c9b28a;
+  color: #8a641f;
+}
+
+.sw-assessment-journey__step-title {
+  color: var(--ink, #111827);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.sw-assessment-journey__step-status {
+  color: var(--muted, #64748b);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.sw-assessment-journey__step--current
+.sw-assessment-journey__step-title {
+  color: var(--action, #1d4ed8);
+}
+
+.sw-assessment-journey__step--unavailable
+.sw-assessment-journey__step-status {
+  color: #8a641f;
+}
+
+.sw-assessment-journey__footer {
+  margin: 4px 0 9px;
+}
+
+.sw-assessment-journey__hint {
+  color: var(--muted, #64748b);
+  font-size: 12px;
+}
+
+.sw-assessment-journey__percentage {
+  color: var(--action, #1d4ed8);
+  font-size: 13px;
+}
+
+.sw-assessment-journey__progress {
+  height: 7px;
+  background: #e6ecf6;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.sw-assessment-journey__progress-fill {
+  height: 100%;
+  background: var(--action, #1d4ed8);
+  border-radius: inherit;
+  transition: width .2s ease;
+}
+
+@media (max-width: 680px) {
+  .sw-assessment-journey {
+    padding: 16px;
+  }
+
+  .sw-assessment-journey__title {
+    font-size: 16px;
+  }
+
+  .sw-assessment-journey__steps {
+    min-width: 590px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-assessment-journey__progress-fill {
+    transition: none;
+  }
+}
+
+/* --- Standalone M2 page: Stage 2 / Stage 3 switch ----------------------
+   The standalone M2 route presents two governed stages. Stage 2 is the
+   declaration and its confirmation; Stage 3 is the research-objective review
+   the confirmation unlocks. Presentation only — no workflow state lives here. */
+.asw-stage-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.asw-stage-switch .tab {
+  cursor: pointer;
+  border: 1px solid var(--border-strong, #cfd8e6);
+  border-radius: var(--radius-pill, 999px);
+  padding: 9px 16px;
+  background: var(--surface, #fff);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text, #15233b);
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.asw-stage-switch .tab.is-active {
+  background: var(--action, #1d4ed8);
+  border-color: var(--action, #1d4ed8);
+  color: #fff;
+}
+
+.asw-stage-switch .tab.is-disabled,
+.asw-stage-switch .tab[disabled] {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.asw-stage-switch .tab:focus-visible {
+  outline: 2px solid var(--action, #1d4ed8);
+  outline-offset: 2px;
+}
+
+/* --- Stage 4 / Stage 5: question review and draft preview ----------------
+   Presentation only. Every string these classes wrap came from a persisted
+   server row; the styling never implies acceptance, fielding or publication. */
+.s4-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.s4-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border-strong, #cfd8e6);
+  border-radius: var(--radius-pill, 999px);
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  line-height: 1.4;
+  background: var(--surface, #fff);
+  color: var(--text, #15233b);
+  white-space: nowrap;
+}
+
+.s4-badge--objective {
+  border-color: var(--action, #1d4ed8);
+  color: var(--action, #1d4ed8);
+}
+
+.s4-badge--muted {
+  color: var(--text-muted, #5b6b85);
+  border-style: dashed;
+}
+
+.s4-question {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text, #15233b);
+}
+
+.s4-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s4-option {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-sm, 8px);
+  padding: 7px 11px;
+  background: var(--surface-soft, #f8fafc);
+}
+
+.s4-option__code {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--text-muted, #5b6b85);
+  min-width: 2.2ch;
+}
+
+.s4-option__label {
+  flex: 1 1 12ch;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text, #15233b);
+}
+
+.s4-candidate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-md, 12px);
+  padding: 12px 14px;
+  background: var(--surface, #fff);
+}
+
+.s4-candidate__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* A blocker is a stated reason, not an error banner: it names the gate that is
+   holding the stage. Amber rather than red so it reads as "not yet". */
+.s4-blocked {
+  margin: 0;
+  border-left: 3px solid #b45309;
+  background: #fffbeb;
+  padding: 8px 12px;
+  border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #7c2d12;
+}
+
+.s4-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px dashed var(--border-strong, #cfd8e6);
+  padding-top: 12px;
+}
+
+.s4-review__block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s4-review__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--text-muted, #5b6b85);
+}
+
+.sr-button--quiet {
+  background: var(--surface, #fff);
+  color: var(--text, #15233b);
+  border-color: var(--border-strong, #cfd8e6);
+  height: 36px;
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.sr-button--quiet.is-selected {
+  background: var(--action, #1d4ed8);
+  border-color: var(--action, #1d4ed8);
+  color: #fff;
+}
+
+/* --- Stage 4: Direct-QG candidate provenance ------------------------------
+   The metadata grid is deliberately dense and monospaced on the value side: a
+   reviewer compares hashes and ids here, so tabular alignment matters more than
+   whitespace. Nothing in this block conveys authority. */
+.s4-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 4px 18px;
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-sm, 8px);
+  padding: 10px 12px;
+  background: var(--surface-soft, #f8fafc);
+}
+
+.s4-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.s4-meta__label {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-muted, #5b6b85);
+}
+
+.s4-meta__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text, #15233b);
+  overflow-wrap: anywhere;
+}
+
+/* One eligibility requirement. Status, title and code sit on one line so the
+   reader can scan which gate failed without reading prose. */
+.s4-eligibility {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px dashed var(--border-strong, #cfd8e6);
+  border-radius: var(--radius-sm, 8px);
+  padding: 10px 12px;
+}
+
+.s4-check {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.s4-check__title {
+  flex: 1 1 18ch;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text, #15233b);
+}
+
+.s4-check__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted, #5b6b85);
+  overflow-wrap: anywhere;
+}
+
+/* Status badges. PASS is quiet, FAIL is emphatic, UNVERIFIED is distinct from
+   both because "not established" is not "wrong". */
+.s4-badge--pass {
+  border-color: #15803d;
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+.s4-badge--warn {
+  border-color: #b45309;
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.s4-badge--fail {
+  border-color: #b91c1c;
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+/* --- Stage 5: four-status ladder ------------------------------------------
+   One row per claim, with the owner of that claim named on the left. The rows
+   are deliberately not merged into a single readiness badge: "generated",
+   "reviewed", "scientifically accepted" and "published" are four different
+   facts and a reader must be able to see which of them is still outstanding. */
+.s5-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-sm, 8px);
+  padding: 9px 12px;
+  background: var(--surface-soft, #f8fafc);
+}
+
+.s5-ladder__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.s5-ladder__label {
+  flex: 1 1 14ch;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #5b6b85);
+}
+
+/* --- Stage 4: generated-question cards -----------------------------------
+   A candidate card leads with the question it is asking. Provenance, the
+   eligibility report and the 21 audit fields all sit below it, because the
+   thing being judged is the wording — the previous layout printed the audit
+   grid open and it outweighed the question by roughly four to one.
+   Nothing here implies acceptance: the decision buttons post a review record,
+   and fielding stays unauthorised regardless of what they record. */
+.s4-card {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-md, 14px);
+  padding: 14px 16px 15px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+.s4-card__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* The id is a server value and must stay legible in full: two candidates that
+   differ in their last character are two different records. */
+.s4-id {
+  flex: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--accent-soft, #eef2fe);
+  color: var(--action, #1d4ed8);
+  border-radius: 6px;
+  padding: 2px 7px;
+  overflow-wrap: anywhere;
+}
+
+.s4-card__meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-muted, #5b6b85);
+}
+
+.s4-card__spacer {
+  flex: 1 1 auto;
+}
+
+.s4-pill {
+  flex: none;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  border-radius: var(--radius-pill, 999px);
+  padding: 2px 9px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.s4-pill--done {
+  background: #eef7f5;
+  color: #0f766e;
+}
+
+/* A simulated candidate is a simulator artifact that looks identical to a live
+   one apart from this pill, so it is the loudest thing on the card. */
+.s4-pill--risk {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #f0d9a8;
+}
+
+.s4-pill--live {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.s4-q {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -.1px;
+  color: var(--text, #15233b);
+  overflow-wrap: anywhere;
+}
+
+/* --- options: the row is the expectation control -------------------------- */
+.s4-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.s4-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-sm, 8px);
+  padding: 6px 9px;
+  background: #fafbfd;
+  color: inherit;
+  cursor: pointer;
+}
+
+.s4-opt:hover {
+  border-color: #dbe4f2;
+}
+
+.s4-opt:focus-visible {
+  outline: 2px solid var(--action, #1d4ed8);
+  outline-offset: 1px;
+}
+
+.s4-opt.is-chosen {
+  border-color: #bcd0f7;
+  background: var(--accent-soft, #eef2fe);
+}
+
+.s4-opt__radio {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #c3cddd;
+  background: #fff;
+  position: relative;
+}
+
+.s4-opt.is-chosen .s4-opt__radio {
+  border-color: var(--action, #1d4ed8);
+  background: var(--action, #1d4ed8);
+}
+
+.s4-opt.is-chosen .s4-opt__radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* A multiple-choice option. Square, because the measurement admits more
+   than one selection; a radio here would state a constraint the question
+   does not have. It is a real control: the owner's intention for a
+   multiple-choice question is a set, and the set is what the publication
+   gate validates. */
+.s4-opt__checkbox {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  border-radius: 3px;
+  border: 1.5px solid #c3cddd;
+  background: #fff;
+  position: relative;
+}
+
+.s4-opt.is-chosen .s4-opt__checkbox {
+  border-color: var(--action, #1d4ed8);
+  background: var(--action, #1d4ed8);
+}
+
+.s4-opt.is-chosen .s4-opt__checkbox::after {
+  content: "";
+  position: absolute;
+  left: 2.5px;
+  top: 0.5px;
+  width: 4px;
+  height: 7px;
+  border: solid #fff;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* Shown when the record itself forbids a change — an approved candidate whose
+   intention is already part of the review record. */
+.s4-opt--readonly {
+  cursor: default;
+}
+
+.s4-opt--readonly:hover {
+  border-color: #dfe5ef;
+  background: #fff;
+}
+
+.s4-opt__code {
+  flex: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted, #5b6b85);
+}
+
+.s4-opt__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text, #15233b);
+  overflow-wrap: anywhere;
+}
+
+.s4-opt__mark {
+  flex: none;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--action, #1d4ed8);
+}
+
+.s4-opts__hint {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #8492a6;
+}
+
+/* --- execution provenance ------------------------------------------------- */
+.s4-exec {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted, #5b6b85);
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-sm, 8px);
+  background: #fafbfd;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.s4-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  margin-top: 5px;
+}
+
+.s4-dot.is-live {
+  background: var(--success, #0d9488);
+}
+
+.s4-dot.is-risk {
+  background: var(--warning, #b45309);
+}
+
+/* --- a recorded review ---------------------------------------------------- */
+.s4-record {
+  border-left: 3px solid var(--success, #0d9488);
+  background: #f6fbfa;
+  border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+  padding: 8px 11px;
+  margin-bottom: 10px;
+}
+
+.s4-record__label {
+  margin: 0 0 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #0f766e;
+}
+
+.s4-record__body {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text, #15233b);
+  overflow-wrap: anywhere;
+}
+
+/* A muted fact line. Never a number the page invented — every string here is
+   a server field printed as it arrived. */
+.s4-muted {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted, #5b6b85);
+  overflow-wrap: anywhere;
+}
+
+/* --- decision controls ---------------------------------------------------- */
+.s4-decide {
+  margin-top: 10px;
+}
+
+.s4-decide__btns {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.s4-btn {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong, #cfd8e6);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface, #fff);
+  color: var(--text, #15233b);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.s4-btn:focus-visible {
+  outline: 2px solid var(--action, #1d4ed8);
+  outline-offset: 1px;
+}
+
+.s4-btn--primary {
+  background: var(--action, #1d4ed8);
+  border-color: var(--action, #1d4ed8);
+  color: #fff;
+}
+
+.s4-btn--ghost {
+  border-style: dashed;
+  color: var(--text-muted, #5b6b85);
+}
+
+.s4-btn[disabled] {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.s4-decide__note {
+  margin: 7px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #8492a6;
+}
+
+/* Why approval is not available yet. Amber rather than red: nothing failed, a
+   required input is simply absent, and the control that fixes it is above. */
+.s4-decide__note--hold {
+  color: #8a5a12;
+}
+
+/* --- provenance disclosure ------------------------------------------------ */
+.s4-aud {
+  margin-top: 11px;
+  border-top: 1px solid var(--border, #e3e9f2);
+  padding-top: 9px;
+}
+
+.s4-aud__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted, #5b6b85);
+  cursor: pointer;
+  list-style: none;
+}
+
+.s4-aud__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.s4-aud__toggle::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 4px solid #94a3b8;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform .15s;
+}
+
+.s4-aud[open] .s4-aud__toggle::before {
+  transform: rotate(90deg);
+}
+
+.s4-aud__n {
+  margin-left: auto;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* Provenance values are never truncated. Two ids differing in their last
+   character would render identically under an ellipsis, so long values wrap
+   instead. */
+.s4-aud__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  margin-top: 9px;
+  border: 1px solid var(--border, #e3e9f2);
+  border-radius: var(--radius-sm, 8px);
+  padding: 9px 11px;
+  background: #fafbfd;
+}
+
+.s4-aud__cell {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.s4-aud__k {
+  flex: none;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.s4-aud__v {
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.s4-aud__v.is-empty {
+  color: #b6c0cf;
+  font-style: italic;
+}
+
+@media (max-width: 720px) {
+  .s4-aud__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* --- Stage 4: the generated question card --------------------------------
+   The order on the card is the order the judgement is made in: what the
+   question is for (subdued), the question itself (the loudest text), the
+   options, the owner's intended answer, the execution that produced it, the
+   gaps the record leaves, then the decision. The objective reference used to
+   be a peer of the question in a separate panel at the same weight, and the
+   two were read as the same thing. */
+
+/* The objective is context, not content: quieter than the question in every
+   dimension, and labelled so it cannot be read as respondent-facing wording. */
+.s4-objref {
+  border-left: 3px solid var(--border, #e3e9f2);
+  padding: 1px 0 1px 10px;
+  margin: 0 0 12px;
+}
+
+.s4-objref__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.s4-objref__k {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted, #5b6b85);
+}
+
+.s4-objref__text {
+  margin: 0 0 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #46536b;
+  overflow-wrap: anywhere;
+}
+
+.s4-objref__text--absent {
+  font-style: italic;
+  color: #8492a6;
+}
+
+.s4-objref__note {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #8492a6;
+}
+
+.s4-qhead__label {
+  flex: none;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--action, #1d4ed8);
+}
+
+/* The wording is the thing being judged, so it is the largest text on the
+   card. It used to match the objective paragraph in weight and size. */
+.s4-q {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.42;
+  margin: 0 0 6px;
+}
+
+.s4-qhint {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #8492a6;
+}
+
+/* The chosen option is marked, but the mark is a marker, not the label: the
+   named field below carries the meaning. */
+.s4-opt__mark {
+  flex: none;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--action, #1d4ed8);
+  background: #fff;
+  border: 1px solid #bcd0f7;
+  border-radius: var(--radius-pill, 999px);
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+/* --- the owner's intended answer -----------------------------------------
+   Warning-tinted on purpose. This is the one control on the card that writes
+   something about the owner's own belief, and it must not be mistaken for a
+   respondent answer or for a review decision. */
+.s4-answer {
+  border: 1px solid #f0d9a8;
+  background: #fffbeb;
+  border-radius: var(--radius-sm, 8px);
+  padding: 8px 10px;
+  margin: 0 0 10px;
+}
+
+.s4-answer__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.s4-answer__k {
+  flex: 1 1 auto;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #92400e;
+}
+
+.s4-answer__clear {
+  flex: none;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  color: #92400e;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.s4-answer__v {
+  margin: 0 0 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #7c3a06;
+  overflow-wrap: anywhere;
+}
+
+.s4-answer__note {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #92400e;
+}
+
+/* The question's own selection rule, restated where the owner is choosing.
+   Muted: it is a constraint, not a warning. */
+.s4-answer__rule {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #8a5a12;
+}
+
+/* --- gaps the record leaves ---------------------------------------------- */
+.s4-flags {
+  border-left: 3px solid var(--warning, #b45309);
+  background: #fffdf7;
+  border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+  padding: 7px 11px;
+  margin: 0 0 10px;
+}
+
+.s4-flags__k {
+  margin: 0 0 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #92400e;
+}
+
+.s4-flags__i {
+  margin: 0 0 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #6b4a12;
+  overflow-wrap: anywhere;
+}
+
+.s4-flags__i:last-child {
+  margin-bottom: 0;
+}
+
+/* --- the three authorities this card does not carry ----------------------- */
+.s4-auth {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 10px;
+}
+
+.s4-auth__i {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  border-radius: var(--radius-pill, 999px);
+  padding: 2px 9px;
+  background: #f6f8fb;
+  color: #6b7a90;
+  border: 1px solid var(--border, #e3e9f2);
+  white-space: nowrap;
+}
+
+/* Set only when the server reported authority it is not supposed to have. */
+.s4-auth__i.is-on {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #f3c9c9;
+}
+
+.s4-auth__i.is-off {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #f0d9a8;
+}
+
+<<<<<<< Updated upstream
+/* ---- QG explanation panel ------------------------------------------------
+   Supporting evidence attached to a candidate card, not a primary object.
+   The label row states the origin ("Deterministic QG Explanation") and the
+   standing statement repeats in every state, so a reader who scrolls to a
+   single block still sees that nothing here is approved. */
+
+.s4-expl {
+  margin-top: 0.75rem;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 0.5rem;
+}
+
+.s4-expl__toggle {
+  background: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  color: #334155;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.625rem;
+}
+
+.s4-expl__toggle:hover {
+  background: #f8fafc;
+}
+
+.s4-expl__status {
+  font-size: 0.8125rem;
+  padding: 0.5rem 0 0;
+}
+
+.s4-expl__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.s4-expl__label {
+  color: #0f172a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.s4-expl__field {
+  padding: 0.375rem 0;
+}
+
+.s4-expl__field-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.s4-expl__field-label {
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0 0 0.125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.s4-expl__field-value {
+  color: #1e293b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.s4-expl__verdict {
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.0625rem 0.5rem;
+}
+
+.s4-expl__verdict--ok {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.s4-expl__verdict--warn {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.s4-expl__verdict--neutral {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.s4-expl__reqgroup {
+  padding: 0.25rem 0 0;
+}
+
+.s4-expl__reqgroup-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+
+.s4-expl__req--fail {
+  color: #b91c1c;
+}
+
+.s4-expl__req--unverified {
+  color: #92400e;
+}
+
+.s4-expl__req--ok {
+  color: #047857;
+}
+
+.s4-expl__req {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  padding: 0.0625rem 0;
+}
+
+.s4-expl__req-id {
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+}
+
+.s4-expl__req-source {
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  margin-left: auto;
+}
+
+.s4-expl__fact {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  padding: 0.0625rem 0;
+}
+
+.s4-expl__fact-kind {
+  color: #64748b;
+  font-size: 0.6875rem;
+  min-width: 7rem;
+  text-transform: uppercase;
+}
+
+.s4-expl__fact-value {
+  color: #1e293b;
+  word-break: break-all;
+}
+
+.s4-expl__bullet {
+  color: #1e293b;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  margin: 0;
+  padding-left: 0.875rem;
+  position: relative;
+}
+
+.s4-expl__bullet::before {
+  content: "–";
+  left: 0;
+  position: absolute;
+}
+
+.s4-expl__error,
+.s4-expl__withheld {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.375rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.s4-expl__error-title {
+  color: #0f172a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.s4-expl__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+}
+
+.s4-expl__retry {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  margin-top: 0.375rem;
+  padding: 0.1875rem 0.625rem;
+}
+
+.s4-expl__standing {
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding-top: 0.375rem;
+}
+=======
+/* --- a labelled fact about the question (review card, §7) ------------------
+   Measurement purpose and limitations are fields of the record, not gaps and
+   not provenance, so they read as a neutral definition pair: an uppercase key
+   and a sentence. Same typography as the recorded-review block, without its
+   success colouring, which would imply the fact had been accepted. */
+.s4-field {
+  margin: 0 0 10px;
+}
+
+.s4-field__k {
+  margin: 0 0 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted, #5b6b85);
+}
+
+.s4-field__v {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text, #15233b);
+  overflow-wrap: anywhere;
+}
+
+.s4-field__note {
+  margin: 3px 0 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #8492a6;
+  overflow-wrap: anywhere;
+}
+
+/* --- the objective selector for additional questions ----------------------
+   A chooser, not a generator: the row is a radio so the shape says "one of
+   these", and nothing is sent by choosing. The row is top-aligned because a
+   description and a status line make it several lines tall, and a vertically
+   centred radio would read as belonging to the middle line. */
+.s4-genobj {
+  margin-bottom: 14px;
+}
+
+.s4-genobj__row {
+  align-items: flex-start;
+}
+
+.s4-genobj__row .s4-opt__radio {
+  margin-top: 2px;
+}
+
+.s4-genobj__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.s4-genobj__body .s4-opt__label {
+  flex: none;
+  font-weight: 700;
+}
+
+.s4-genobj__description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #46536b;
+  overflow-wrap: anywhere;
+}
+
+.s4-genobj__status {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #8492a6;
+  overflow-wrap: anywhere;
+}
+
+.s4-genobj__status--hold {
+  color: #92400e;
+}
+>>>>>>> Stashed changes

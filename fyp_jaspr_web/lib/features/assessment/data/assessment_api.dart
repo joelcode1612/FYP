@@ -771,6 +771,31 @@ final class AssessmentApi {
     parse: (json) => parseWorkflowReadiness(json, assessmentId),
   );
 
+  /// Whether the server has declared that Stage 3-5 completion enforcement is
+  /// suspended (CP-TEMP-02).
+  ///
+  /// The server makes the same decision twice in one payload: as a policy
+  /// report (`interim_testing.completion_enforced`) and as a per-stage echo
+  /// (`stage_3.enforcement`). Both are read, and *both* must agree, because a
+  /// payload carrying only one of them is not a shape this server emits. Trusting
+  /// a single carrier would let a partially-formed response widen navigation.
+  static bool _declaresDeferredEnforcement(Map<String, dynamic> json) {
+    final interim = json['interim_testing'];
+    final third = json['stage_3'];
+    final byPolicy =
+        interim is Map && interim['completion_enforced'] == false;
+    final byStage = third is Map && third['enforcement'] == 'DEFERRED';
+    return byPolicy && byStage;
+  }
+
+  /// Validates the versioned readiness payload.
+  ///
+  /// Navigation is the server's decision and is never re-derived here: the
+  /// stage panels read `enterable` directly. What this parser still enforces is
+  /// that the payload is *internally consistent*. A stage may be enterable with
+  /// its prerequisites unmet only while completion enforcement is deferred, and
+  /// only when the payload says so explicitly -- otherwise an enterable stage
+  /// over an incomplete prerequisite is a malformed response, not a permission.
   static Map<String, dynamic> parseWorkflowReadiness(
     Map<String, dynamic> json,
     String assessmentId,
@@ -785,9 +810,15 @@ final class AssessmentApi {
         third is! Map ||
         first['complete'] is! bool ||
         second['complete'] is! bool ||
-        third['enterable'] is! bool ||
-        (third['enterable'] == true &&
-            (first['complete'] != true || second['complete'] != true))) {
+        third['enterable'] is! bool) {
+      throw const FormatException(
+        'Unrecognized assessment readiness response.',
+      );
+    }
+    final enterable = third['enterable'] == true;
+    final prerequisitesMet =
+        first['complete'] == true && second['complete'] == true;
+    if (enterable && !prerequisitesMet && !_declaresDeferredEnforcement(json)) {
       throw const FormatException(
         'Unrecognized assessment readiness response.',
       );

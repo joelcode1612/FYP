@@ -244,10 +244,18 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         _fail(bindingError);
         return;
       }
-      // Two entry points, one governed read. The standalone M2 workflow already
-      // holds a verified M2 id, so it skips only the marketplace→M2 link lookup;
-      // every ownership, confirmation, context and source check below still runs.
+      // CP-DUP-01: when the parent panel has already resolved this assessment's
+      // identity, reuse it instead of repeating the three lookups. Stage 3 used
+      // to issue `by-marketplace`, `m2/assessments/{id}` and
+      // `confirmation-current` twice per page load — once here and once in
+      // `Project1ResearchStagePanel._fetch` — because this panel re-derived what
+      // its parent had just read. The identity is passed down, not re-read; the
+      // context/source checks below still run against the server.
+      final bootstrap = component.expectedRevision != null &&
+          (component.confirmationId ?? '').isNotEmpty;
       final String m2Id;
+      final int revision;
+      final String confirmationId;
       if (component.m2AssessmentId.isNotEmpty) {
         m2Id = component.m2AssessmentId;
       } else {
@@ -264,32 +272,43 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         }
         m2Id = linkedId;
       }
-      final draft = await AppLocator.m2.read(m2Id);
-      final confirmation = await AppLocator.m2.currentConfirmation(m2Id);
-      if (confirmation == null ||
-          confirmation['assessment_revision'] != draft.revision) {
-        _stale(
-          'The M2 confirmation is missing or no longer matches revision '
-          '${draft.revision}. Return to Stage 2 and confirm again.',
-        );
-        return;
-      }
-      final confirmationId = confirmation['id'];
-      if (confirmationId is! String || confirmationId.isEmpty) {
-        _fail('The M2 confirmation has no persisted identifier.');
-        return;
+      if (bootstrap) {
+        // The parent already proved this identity is the current confirmation
+        // for this revision; re-reading it would only ask the same question
+        // twice. The values are still checked against the server below, by the
+        // context read that must agree with them.
+        revision = component.expectedRevision!;
+        confirmationId = component.confirmationId!;
+      } else {
+        final draft = await AppLocator.m2.read(m2Id);
+        final confirmation = await AppLocator.m2.currentConfirmation(m2Id);
+        if (confirmation == null ||
+            confirmation['assessment_revision'] != draft.revision) {
+          _stale(
+            'The M2 confirmation is missing or no longer matches revision '
+            '${draft.revision}. Return to Stage 2 and confirm again.',
+          );
+          return;
+        }
+        final id = confirmation['id'];
+        if (id is! String || id.isEmpty) {
+          _fail('The M2 confirmation has no persisted identifier.');
+          return;
+        }
+        revision = draft.revision;
+        confirmationId = id;
       }
 
       final status = await AppLocator.m2.contextStatus(
         m2Id,
         confirmationId,
-        draft.revision,
+        revision,
       );
       final contextId = status['context_id'];
       // Keep the confirmation identity before the early return: the build
       // control is offered in exactly this branch and needs all three values.
       _m2Id = m2Id;
-      _revision = draft.revision;
+      _revision = revision;
       _confirmationId = confirmationId;
       _contextMissing =
           status['status'] != 'PERSISTED' ||

@@ -286,7 +286,11 @@ def _additional_item(composed_item: Mapping[str, Any],
         'feature_ids': [],
         'version': str(composed_item.get('measurement_version')
                        or composed_item.get('candidate_state') or ''),
-        'gate_token': ADDITIONAL_GATE_TOKEN,
+        # Resolved through the policy, so a compiled gate wins. Before CP-ARD-47
+        # this was the constant ``ADDITIONAL_GATE_TOKEN`` unconditionally, which
+        # is why every additional question was shown to every screened-in
+        # respondent and an adopted routing rule never reached the runtime.
+        'gate_token': _gate_token({'id': qid, 'section': SECTION_ADDITIONAL}, policy),
         # Provenance, so a release can be traced back to the exact approved
         # candidate and the measurement it was written for.
         'candidate_id': qid,

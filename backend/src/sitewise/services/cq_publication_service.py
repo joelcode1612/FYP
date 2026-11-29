@@ -155,8 +155,37 @@ ADMITTED_DECISION = 'WORTH_RESEARCHING'
 class PublicationService:
     """Publication bound to one store. Every method is owner-scoped by RLS."""
 
-    def __init__(self, store: PostgresCqStore | None = None):
+    def __init__(self, store: PostgresCqStore | None = None, rule_reader=None):
         self.store = store or PostgresCqStore(get_publication_engine())
+        # Resolves adopted routing rules into gate tokens. Supplied by the caller
+        # because the publication principal holds no privilege on ``project1`` at
+        # all -- granting it would widen a principal whose whole purpose is to be
+        # unable to read respondent or design data. A service built without one
+        # publishes the inherited behaviour, unchanged.
+        self.rule_reader = rule_reader
+
+    def _derive_policy(self, document: dict, policy, assessment_id: str,
+                       revision: int):
+        """The policy this release will carry: the candidate policy plus gates.
+
+        Reads the *composed document*, not the candidate list: what matters is
+        which additional questions this release will actually carry, and the
+        composed item is the record of that. Returns the input policy untouched
+        when no reader is configured, so a deployment without one keeps exactly
+        the behaviour it had.
+        """
+        if self.rule_reader is None:
+            return policy, [], []
+        items = [i for i in (document.get('items') or [])
+                 if str(i.get('section') or '') == builder.SECTION_ADDITIONAL]
+        question_ids = [str(i.get('item_id')) for i in items if i.get('item_id')]
+        if not question_ids:
+            return policy, [], []
+        expected = {str(i['item_id']): str(i.get('version') or '')
+                    for i in items if i.get('item_id')}
+        return self.rule_reader(policy=policy, assessment_id=assessment_id,
+                                revision=revision, question_ids=question_ids,
+                                expected_versions=expected)
 
     # -- composition ------------------------------------------------------
 
@@ -413,6 +442,13 @@ class PublicationService:
         composed, assignment, stimuli, document = self._compose_full(
             records, contract, policy)
         revision = int(records['assessment']['revision'])
+        # The policy the release will carry. Derived *after* composition because
+        # only the composed document knows which additional questions exist, and
+        # *before* the manifest because the manifest pins ``policy_hash``. This is
+        # the whole of CP-ARD-47: a persisted rule becomes a gate token the
+        # runtime already knows how to evaluate.
+        policy, gates, skipped = self._derive_policy(
+            document, policy, assessment_id, revision)
         manifest = builder.build_manifest(
             composed, contract=contract, policy=policy, assignment=assignment,
             stimuli=stimuli,
@@ -423,6 +459,10 @@ class PublicationService:
         return {'contract': contract, 'policy': policy, 'reference': reference,
                 'records': records, 'composed': composed, 'manifest': manifest,
                 'plan': plan,
+                # What shaped the instrument, and what was refused. Reported so a
+                # reader can tell "no rule was adopted" from "a rule was adopted
+                # and could not be applied".
+                'compiled_gates': gates, 'gates_skipped': skipped,
                 # The composed document, not just its items, so the report can
                 # explain *why* Section B is empty instead of only how many
                 # fixed questions were authorised.
@@ -471,6 +511,13 @@ class PublicationService:
                 raise CqRefused('CQ_PUBLICATION_OPTIONS_UNAUTHORISED', 409)
 
             plan = prepared['plan']
+            if prepared.get('gates_skipped'):
+                # Fail closed at the write, and only at the write. Preview reports
+                # the same list so the owner sees *which* design could not be
+                # applied; publishing anyway would fall back to the inherited
+                # screen gate, showing the question to everyone and silently
+                # ignoring an adopted design the report still displays.
+                raise CqRefused('CQ_PUBLICATION_ROUTING_DESIGN_STALE', 409)
             if plan['authorized_count'] < 1:
                 # A release with no authorised question is not a questionnaire.
                 # The builder would happily persist it; refusing here keeps an
@@ -565,6 +612,16 @@ class PublicationService:
             # plain-English sentence, so "Section B is empty" always has a
             # stated cause (e.g. the generated question has not been approved).
             'additional_questions': self._additional_section_report(prepared),
+            # Which persisted routing rules became gates in this instrument, and
+            # which were refused with a reason. Separated from the design cards on
+            # purpose: a card says a design exists, this says the instrument
+            # implements it.
+            'routing_gates': {
+                'compiled': prepared.get('compiled_gates') or [],
+                'not_applied': prepared.get('gates_skipped') or [],
+                'policy_version': manifest['policy_version'],
+                'policy_hash': manifest['policy_hash'],
+            },
             'stimuli': plan['stimuli'],
             'source_class': SOURCE_CLASS,
             'bank_version': manifest['bank_version'],

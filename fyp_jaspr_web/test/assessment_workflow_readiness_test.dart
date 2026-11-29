@@ -81,6 +81,109 @@ void main() {
     expect(() => AssessmentApi.parseWorkflowReadiness({...value, 'stage_2': {'complete': false}}, 'synthetic'), throwsFormatException);
   });
 
+  // -- Readiness contract: valid, blocked, malformed --------------------------
+  //
+  // The payload carries one navigation decision (`stage_3.enterable`) and one
+  // policy decision (`interim_testing.completion_enforced`, echoed per stage as
+  // `stage_3.enforcement`). CP-TEMP-02 deliberately lets navigation be open
+  // while stage 1/2 are incomplete, so the parser must accept exactly that
+  // declared shape -- and must keep rejecting it when the declaration is absent
+  // or self-contradictory.
+  Map<String, dynamic> readiness({
+    required bool stage1,
+    required bool stage2,
+    required bool enterable,
+    String? enforcement,
+    bool? completionEnforced,
+  }) => <String, dynamic>{
+    'contract_version': 'sitewise-assessment-workflow/3',
+    'assessment_id': 'synthetic',
+    'stage_1': {'complete': stage1},
+    'stage_2': {'complete': stage2},
+    'stage_3': {
+      'enterable': enterable,
+      if (enforcement != null) 'enforcement': enforcement,
+    },
+    if (completionEnforced != null)
+      'interim_testing': {'completion_enforced': completionEnforced},
+  };
+
+  test('valid: prerequisites met and enterable with enforcement active', () {
+    final payload = readiness(stage1: true, stage2: true, enterable: true,
+        enforcement: 'ENFORCED', completionEnforced: true);
+    expect(AssessmentApi.parseWorkflowReadiness(payload, 'synthetic'), payload);
+    expect(canViewAssessmentStage('location_evidence', payload), isTrue);
+  });
+
+  test('valid: enterable over incomplete prerequisites while enforcement is deferred', () {
+    // The live CP-TEMP-02 shape: navigation open, stage flags still saying the
+    // work is not done, suspension declared by both carriers.
+    final payload = readiness(stage1: false, stage2: false, enterable: true,
+        enforcement: 'DEFERRED', completionEnforced: false);
+    final parsed = AssessmentApi.parseWorkflowReadiness(payload, 'synthetic');
+    expect(parsed, payload);
+    // Navigation opened; completion did not move. The deferral is navigation
+    // only and must never be read as progress.
+    expect((parsed['stage_1'] as Map)['complete'], isFalse);
+    expect((parsed['stage_2'] as Map)['complete'], isFalse);
+    expect(canViewAssessmentStage('location_evidence', parsed), isTrue);
+  });
+
+  test('blocked: a genuinely blocked stage stays closed and still parses', () {
+    final payload = readiness(stage1: true, stage2: false, enterable: false,
+        enforcement: 'ENFORCED', completionEnforced: true);
+    expect(AssessmentApi.parseWorkflowReadiness(payload, 'synthetic'), payload);
+    expect(canViewAssessmentStage('location_evidence', payload), isFalse);
+    expect(canViewAssessmentStage('ai_explanation', payload), isFalse);
+  });
+
+  test('malformed: enterable over incomplete prerequisites with no declaration', () {
+    expect(
+      () => AssessmentApi.parseWorkflowReadiness(
+          readiness(stage1: false, stage2: true, enterable: true), 'synthetic'),
+      throwsFormatException,
+    );
+  });
+
+  test('malformed: the two deferral carriers must agree', () {
+    // Policy deferred, stage enforced.
+    expect(
+      () => AssessmentApi.parseWorkflowReadiness(
+          readiness(stage1: false, stage2: false, enterable: true,
+              enforcement: 'ENFORCED', completionEnforced: false),
+          'synthetic'),
+      throwsFormatException,
+    );
+    // Stage deferred, policy enforced.
+    expect(
+      () => AssessmentApi.parseWorkflowReadiness(
+          readiness(stage1: false, stage2: false, enterable: true,
+              enforcement: 'DEFERRED', completionEnforced: true),
+          'synthetic'),
+      throwsFormatException,
+    );
+  });
+
+  test('malformed: wrong contract, wrong assessment and non-boolean flags', () {
+    final good = readiness(stage1: true, stage2: true, enterable: true);
+    expect(() => AssessmentApi.parseWorkflowReadiness(
+        {...good, 'stage_1': 'yes'}, 'synthetic'), throwsFormatException);
+    expect(() => AssessmentApi.parseWorkflowReadiness(
+        {...good, 'stage_2': {'complete': 'true'}}, 'synthetic'),
+        throwsFormatException);
+    expect(() => AssessmentApi.parseWorkflowReadiness(
+        {...good, 'stage_3': {'enterable': 'true'}}, 'synthetic'),
+        throwsFormatException);
+    expect(() => AssessmentApi.parseWorkflowReadiness(
+        {...good, 'stage_3': null}, 'synthetic'), throwsFormatException);
+    expect(() => AssessmentApi.parseWorkflowReadiness(
+        {...good, 'assessment_id': 'other'}, 'synthetic'),
+        throwsFormatException);
+    expect(() => AssessmentApi.parseWorkflowReadiness(
+        {...good, 'contract_version': 'sitewise-assessment-workflow/2'},
+        'synthetic'), throwsFormatException);
+  });
+
   test('a blocked checkpoint parses its server state', () {
     final stage = AssessmentStage.fromJson({
       'key': 'location_evidence', 'number': 3, 'title': 'Location evidence',
