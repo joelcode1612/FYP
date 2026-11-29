@@ -119,22 +119,23 @@ def _load_measurement(conn, objective_id):
     return dict(spec), [dict(row) for row in decisions]
 
 
-def _measurement_report(spec: dict | None, decisions: list[dict]) -> ValidationReport:
+def _measurement_report(spec: dict | None, decisions: list[dict], *,
+                        objective_id: str | None,
+                        stimulus: dict | None = None) -> ValidationReport:
     """Run the real resolver, then report its requirements.
 
     The store is an in-memory view of the rows already read, so the resolver
     remains the single decision-maker without a second database round trip.
     """
     if spec is None:
-        resolution = {
-            'resolver_version': ml.RESOLVER_VERSION,
-            'objective_id': None, 'outcome': ml.PROPOSE,
-            'reason': 'NO_APPROVED_MEASUREMENT', 'missing_parameters': [],
-            'measurement_id': None, 'measurement_version': None,
-            'scientifically_approved': False, 'considered_specifications': [],
-            'fielding_authorized': False,
-        }
-        return measurement_validation.evaluate(resolution, None)
+        # No stored specification, but the resolver still decides: it reports a
+        # missing stimulus before the absent approval, which is the order an
+        # owner can act on. Hand-building a PROPOSE resolution here would claim
+        # that no parameter was missing, without having compared any.
+        return measurement_validation.resolve_and_evaluate(
+            ml.InMemoryMeasurementStore(specs=[], decisions=[]),
+            objective_id, stimulus=stimulus,
+            allow_synthetic_test_approval=True)
 
     entity = SimpleNamespace(
         measurement_id=spec['measurement_id'],
@@ -154,7 +155,8 @@ def _measurement_report(spec: dict | None, decisions: list[dict]) -> ValidationR
     # A synthetic-scope approval is reported, never promoted: the resolver labels
     # it REUSE_SYNTHETIC and MV-10 stays UNVERIFIED.
     return measurement_validation.resolve_and_evaluate(
-        store, spec['objective_id'], allow_synthetic_test_approval=True)
+        store, spec['objective_id'], stimulus=stimulus,
+        allow_synthetic_test_approval=True)
 
 
 def _admission_checks(admission: dict | None) -> list:
@@ -298,7 +300,14 @@ def evaluate(conn, *, actor_id, assessment_id, objective_id=None,
     # only a hint for which admission to select.
     bound_objective = admission.get('objective_id') if admission else objective_id
     spec, decisions = _load_measurement(conn, bound_objective)
-    measurement = _measurement_report(spec, decisions)
+    # The confirmed facts the measurement needs, from the same packet the source
+    # fingerprint describes. Omitted, the resolver compares the objective's
+    # required parameters against nothing and abstains on an objective whose
+    # facts the entrepreneur has supplied.
+    from sitewise.project1 import measurement_stimulus
+    measurement = _measurement_report(
+        spec, decisions, objective_id=bound_objective,
+        stimulus=measurement_stimulus.for_assessment(conn, assessment_id))
 
     prepare_checks = _admission_checks(admission) + list(measurement.checks)
     prepare = ValidationReport(subject='qg_prepare',

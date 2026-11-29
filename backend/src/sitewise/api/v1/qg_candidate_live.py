@@ -1022,7 +1022,11 @@ def _attempt_one_objective(*, assessment_id: UUID,
             objective_id=binding['objective_id'],
             objective_text=binding['objective_text'],
             proposal_id=binding['proposal_id'], packet=binding['packet'],
-            stimulus=dict(payload.stimulus or {}),
+            # The stimulus the binding resolved against, not the request's.
+            # ``payload.stimulus`` is None for an ordinary attempt, and passing
+            # it made the adapter re-resolve with nothing and abstain on an
+            # objective the binding had just measured successfully.
+            stimulus=dict(binding.get('stimulus') or {}),
             authorization_id=authorization_id,
             prompt_version=binding['prompt'].version,
             prompt_sha256=binding['prompt'].fingerprint,

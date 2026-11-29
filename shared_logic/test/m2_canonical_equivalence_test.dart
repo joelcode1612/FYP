@@ -237,4 +237,72 @@ void main() {
       }
     });
   });
+
+  // The Dart VM and dart2js disagree about `0 is double`: on the VM it is
+  // false, on dart2js every integral JSON number also satisfies `is double`.
+  // `canonicalSourceJson` branches on `value is double`, so a nested integer
+  // used to be printed as `0.0` on the web build only. The VM suite therefore
+  // could never catch it, and a confirmation that had committed server-side
+  // was rejected in the browser with "The service response could not be
+  // verified. Reload saved confirmation before retrying."
+  //
+  // `canonicalConfirmationJson` now renders the whole snapshot integrally, so
+  // the expected bytes are asserted directly: they are platform-independent
+  // and come from the Python canonicaliser.
+  group('confirmation snapshots are integral (dart2js safety)', () {
+    final snapshot = <String, dynamic>{
+      'assessment_id': '11111111-1111-4111-8111-111111111111',
+      'assessment_revision': 23,
+      'ai_processing': {
+        'decision': 'NOT_GRANTED',
+        'max_attempts': 0,
+        'endpoint': null,
+      },
+      'ai_processing_qg': {'decision': 'NOT_GRANTED', 'max_attempts': 0},
+      'qj_handoff_authorized': false,
+      'snapshot_contract_version': 'm2-confirmation/4',
+    };
+
+    // Produced by sitewise.project1.contracts.canonical on the same mapping.
+    const expected =
+        '{"ai_processing":{"decision":"NOT_GRANTED","endpoint":null,'
+        '"max_attempts":0},"ai_processing_qg":{"decision":"NOT_GRANTED",'
+        '"max_attempts":0},"assessment_id":'
+        '"11111111-1111-4111-8111-111111111111","assessment_revision":23,'
+        '"qj_handoff_authorized":false,'
+        '"snapshot_contract_version":"m2-confirmation/4"}';
+    const expectedDigest =
+        '688657aad15e269ba4c16b437dcb21e6987cea8a1187ee95cf125797b11f20d0';
+
+    test('nested counts render as integers, never as 0.0', () {
+      final text = canonicalConfirmationJson(snapshot);
+      expect(text, expected);
+      expect(text, contains('"max_attempts":0'));
+      expect(text, isNot(contains('0.0')));
+    });
+
+    test('the recomputed digest equals the server digest', () {
+      expect(
+        sha256
+            .convert(utf8.encode(canonicalConfirmationJson(snapshot)))
+            .toString(),
+        expectedDigest,
+      );
+    });
+
+    test('a fractional snapshot number is refused, not truncated', () {
+      expect(
+        () => canonicalConfirmationJson({'assessment_revision': 0.5}),
+        throwsArgumentError,
+      );
+    });
+
+    test('source packets keep float formatting for genuine doubles', () {
+      // The integral rule is scoped to the confirmation snapshot; a BCB or
+      // source packet must still render a real double the Python way.
+      expect(canonicalSourceJson(0.0), '0.0');
+      expect(canonicalSourceJson(1e-6), '1e-06');
+      expect(canonicalSourceJson(0), '0');
+    });
+  });
 }

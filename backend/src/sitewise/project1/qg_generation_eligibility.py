@@ -551,8 +551,20 @@ def evaluate(engine, *, actor_id, assessment_id, proposal_id, context_id=None,
     # registry objective is decided by the resolver, and an additional objective
     # defers measurability to the candidate's own abstention, which is the
     # mechanism that names a missing fact instead of inventing one.
+    # The confirmed facts the measurement needs. Read from the business-context
+    # packet and passed in: without it the resolver compares the objective's
+    # required parameters against an empty dictionary and abstains on an
+    # objective whose facts the entrepreneur has in fact supplied. A parameter
+    # the packet does not record stays absent, so the refusal remains honest.
+    from sitewise.project1 import measurement_stimulus
+    with engine.connect() as conn:
+        _bind(conn, actor_id)
+        stimulus = measurement_stimulus.for_assessment(conn, assessment_id)
+        conn.rollback()
+
     resolution = ml.resolve(ml.PostgresMeasurementStore(engine, actor_id),
                             authority['objective_id'],
+                            stimulus=stimulus,
                             allow_synthetic_test_approval=True)
     outcome = str(resolution.get('outcome') or '')
     if authority['objective_kind'] == ADDITIONAL:

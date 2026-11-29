@@ -202,9 +202,28 @@ def resolve_authorized(engine, actor_id, *, assessment_id, proposal_id,
     facts = facts_from_objective(
         packet, objective_id=objective_id, objective_text=objective_text,
         authority_ref=f'decision:{decision_id}')
+    # The stimulus is derived from the confirmed packet, which is already open
+    # above, rather than from the caller or a placeholder. DD-143 fixed exactly
+    # this in the eligibility path; the binding path still fell back to
+    # ``DEFAULT_STIMULUS`` (``{'concept_name': 'Slow Bar'}``), so every O3
+    # attempt refused with ``REQUIRED_STIMULUS_NOT_INVENTED`` and named
+    # product_name/size_description/price_myr as missing even though M2V2-14
+    # records all three. Taking them from the request instead would let a client
+    # decide what the offer is, which is the substitution this gate prevents.
+    from sitewise.project1 import measurement_stimulus
+
+    derived_stimulus = measurement_stimulus.from_packet(packet)
+    supplied_stimulus = {
+        key: value for key, value in dict(stimulus or {}).items()
+        if value not in (None, '')
+    }
+    # The packet wins on every parameter it records: a caller may add a
+    # parameter the packet lacks, never overwrite one the owner declared.
+    effective_stimulus = {**supplied_stimulus, **derived_stimulus}
+
     measurement = ml.resolve(
         ml.PostgresMeasurementStore(engine, actor_id), objective_id,
-        stimulus=dict(stimulus or DEFAULT_STIMULUS),
+        stimulus=effective_stimulus,
         supported_formats=ml.CANDIDATE_FORMATS,
         allow_synthetic_test_approval=True)
     policy = authority.get('policy') or {}
@@ -225,6 +244,12 @@ def resolve_authorized(engine, actor_id, *, assessment_id, proposal_id,
         'objective_admission_id': None,
         'authority': authority,
         'measurement': measurement,
+        # Returned so the caller can hand the adapter the same stimulus this
+        # resolution was made against. Without it the adapter re-resolved from
+        # ``payload.stimulus`` — which is None — and refused every O3 attempt
+        # with ``REQUIRED_STIMULUS_NOT_INVENTED`` immediately after this
+        # function had resolved it successfully.
+        'stimulus': effective_stimulus,
         'prompt': prompt,
         'prompt_key': prompt_key,
         'facts': facts,

@@ -299,6 +299,53 @@ def _is_recovery_row(conn, *, assessment_id, prior) -> bool:
     return False
 
 
+def _recovery_exception_table_present(conn) -> bool:
+    """True when the narrowly scoped exception store exists on this deployment.
+
+    Checked with ``to_regclass`` rather than by attempting the read and catching
+    the error: a failed statement aborts the surrounding transaction, and this
+    lookup runs inside ``issue``'s write transaction. An absent table means the
+    general policy applies unchanged, which is the correct fail-closed default.
+    """
+    return bool(conn.execute(text(
+        "SELECT to_regclass('public.m2_qg_recovery_exceptions') IS NOT NULL"
+    )).scalar())
+
+
+def _recovery_exception(conn, *, assessment_id, objective_id,
+                        objective_decision_id, prior_authorization_id) -> dict | None:
+    """The active exception naming this exact spent attempt, or ``None``.
+
+    An exception is a property of one prior authorization, one objective and one
+    approval — never of "the objective in general". A row that is revoked, or
+    that names a different assessment, objective or decision, is not a match, so
+    the caller keeps the general refusal.
+
+    Read through the caller's already-bound M2 principal; the owner policy on
+    ``m2_qg_recovery_exceptions`` shows only rows the acting owner authorised.
+    """
+    if not _recovery_exception_table_present(conn):
+        return None
+    row = conn.execute(text("""
+        SELECT exception_id, max_additional_attempts, authorized_by,
+               authorized_at, reason
+          FROM public.m2_qg_recovery_exceptions
+         WHERE assessment_id = :assessment
+           AND objective_id = :objective
+           AND objective_decision_id = :decision
+           AND prior_authorization_id = :prior
+           AND revoked_at IS NULL
+         LIMIT 1
+    """), {
+        'assessment': str(assessment_id),
+        'objective': str(objective_id),
+        'decision': (None if objective_decision_id is None
+                     else str(objective_decision_id)),
+        'prior': str(prior_authorization_id),
+    }).mappings().one_or_none()
+    return dict(row) if row is not None else None
+
+
 def _require_recoverable(conn, *, recovery_of, assessment_id, confirmation_id,
                          assessment_revision, objective_id,
                          objective_decision_id, prompt_version, prompt_sha256,
@@ -339,9 +386,20 @@ def _require_recoverable(conn, *, recovery_of, assessment_id, confirmation_id,
     if not same:
         raise WorkflowHeld('QG_RECOVERY_BINDING_MISMATCH')
     if _is_recovery_row(conn, assessment_id=assessment_id, prior=prior):
-        # The named attempt was already a recovery. One extra attempt is the
-        # remedy; a second recovery would be a retry loop with extra steps.
-        raise WorkflowHeld('QG_RECOVERY_CHAIN_REFUSED')
+        # A recovery of a recovery is refused by the general policy. The single
+        # exception the owner may authorise is recorded against this exact prior
+        # authorization; without a matching, active row the refusal stands. The
+        # exception is read from the prior row's own scope, so a caller cannot
+        # borrow another objective's exception by naming its prior id.
+        exception = _recovery_exception(
+            conn, assessment_id=assessment_id,
+            objective_id=prior['objective_id'],
+            objective_decision_id=prior['objective_decision_id'],
+            prior_authorization_id=prior['authorization_id'])
+        if exception is None:
+            # The named attempt was already a recovery. One extra attempt is the
+            # remedy; a second recovery would be a retry loop with extra steps.
+            raise WorkflowHeld('QG_RECOVERY_CHAIN_REFUSED')
     return dict(prior)
 
 
@@ -977,7 +1035,8 @@ def recovery_state(engine, *, actor_id, assessment_id, confirmation_id,
         _bind(conn, actor_id)
         spent = conn.execute(text("""
             SELECT authorization_id, issued_at, consumed_at, expires_at,
-                   prompt_version, consent_digest, request_id
+                   prompt_version, consent_digest, request_id,
+                   objective_id, objective_decision_id
               FROM public.m2_qg_authorizations
              WHERE assessment_id = :assessment
                AND confirmation_id = :confirmation
@@ -1035,14 +1094,27 @@ def recovery_state(engine, *, actor_id, assessment_id, confirmation_id,
         prior_is_recovery = _is_recovery_row(
             conn, assessment_id=assessment_id, prior=spent)
 
+        # A narrowly scoped exception may authorise exactly one further attempt
+        # when the prior attempt was itself a recovery. Read through the same
+        # helper the dispatch uses, so the offered action and the executed one
+        # cannot disagree.
+        exception = None
+        if prior_is_recovery:
+            exception = _recovery_exception(
+                conn, assessment_id=assessment_id,
+                objective_id=spent['objective_id'],
+                objective_decision_id=spent['objective_decision_id'],
+                prior_authorization_id=spent['authorization_id'])
+
     grant_available = int(grant or 0) > 0
     already_issued = issued is not None
     spent_already = bool(issued is not None and issued['consumed_at'] is not None)
     if spent_already:
         blocked_by = 'QG_RECOVERY_ALREADY_SPENT'
-    elif prior_is_recovery:
+    elif prior_is_recovery and exception is None:
         # The attempt that would be recovered is itself the one extra attempt
-        # the policy allows. There is no second one.
+        # the policy allows. There is no second one unless the owner authorised
+        # a named exception for this exact prior attempt.
         blocked_by = 'QG_RECOVERY_CHAIN_REFUSED'
     elif not grant_available:
         # The honest answer: a recovery is permitted, but the owner's single-use
@@ -1061,6 +1133,11 @@ def recovery_state(engine, *, actor_id, assessment_id, confirmation_id,
         'recovery_already_issued': already_issued,
         'recovery_spent': spent_already,
         'consent_grant_available': grant_available,
+        # The named exception, when one authorises this chain. Reported so the
+        # record shows *why* a normally refused recovery is offered, rather than
+        # the interface appearing to contradict the policy.
+        'recovery_exception_id': (str(exception['exception_id'])
+                                  if exception is not None else None),
         # An already-issued, unspent recovery is *requestable* in the sense that
         # re-asking is idempotent and returns that row — but it grants no new
         # allowance, so ``can_request`` reports the fresh-request case only.

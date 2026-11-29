@@ -475,10 +475,10 @@ def admission_state(engine, proposal_id, *, source_fingerprint, actor_id) -> dic
                         'cited_items': policy['cited_items'],
                         'pending_requirement': (
                             'The candidate policy refuses this gap '
-                            f'({_refusal_basis(policy)}); a customer survey is '
-                            'not the instrument that can answer it, so no '
-                            'objective admission is available. This is a policy '
-                            'result, not a missing owner action.')}
+                            f'({_refusal_basis(policy)}). '
+                            f'{_refusal_consequence(policy)} '
+                            'No objective admission is available. This is a '
+                            'policy result, not a missing owner action.')}
             return {**_state('HELD', 'M2_UNCERTAINTY_LINK_REQUIRED'),
                     'policy_disposition': policy['disposition'],
                     'policy_classification': policy['classification'],
@@ -543,6 +543,56 @@ def _refusal_basis(policy: dict) -> str:
         return f'text resolution {resolution}'
     # Nothing coded fired: the reason code is the only statement available.
     return f"reason {policy.get('reason') or 'UNSPECIFIED'}"
+
+
+#: What a refusal actually means, keyed by the code that carried it.
+#:
+#: The two paths do not say the same thing. The ``NOT_RESEARCH_SUITABLE``
+#: dispositions say a questionnaire is the wrong instrument. The text-resolution
+#: refusals say the objective is not *linked* to the business — which is a fact
+#: about the record, not a verdict about whether customers could answer it.
+#:
+#: Emitting the disposition sentence for both was the same over-claim that was
+#: removed from the card's admission badge (DD-151) and left standing here: for
+#: ``NO_VERIFIED_BUSINESS_ANCHOR`` the card said "Not admitted for research" and
+#: then explained that *a customer survey is not the instrument that can answer
+#: it* — about an objective like "how does foot traffic vary", which a survey
+#: answers perfectly well.
+_REFUSAL_CONSEQUENCE = {
+    'BUSINESS_DECISION_REQUIRED':
+        'A customer survey is not the instrument that can answer it.',
+    'HOLD_REVIEW':
+        'A customer survey is not the instrument that can answer it.',
+    'NO_ACTION':
+        'No research gap was identified, so there is nothing to ask customers.',
+    'NO_VERIFIED_BUSINESS_ANCHOR':
+        'The objective is not linked to anything you have recorded about the '
+        'business, so it cannot be treated as a research gap yet. That is a '
+        'missing link to your declarations, not a finding that customers could '
+        'not answer it.',
+    'UNRELATED_BUSINESS_DOMAIN':
+        'The objective concerns a different business domain from the one being '
+        'assessed, so a questionnaire about this business cannot address it.',
+    'EMPTY_CANDIDATE':
+        'The proposal carried no objective text.',
+}
+
+#: Used when neither the disposition nor the resolution is one this module
+#: names. Deliberately does not claim a questionnaire is unsuitable: an unknown
+#: code is not evidence about the research question.
+_DEFAULT_REFUSAL_CONSEQUENCE = (
+    'The policy did not admit it for customer questionnaire research.')
+
+
+def _refusal_consequence(policy: dict) -> str:
+    """The consequence of a refusal, in terms of the path that refused it."""
+    disposition = policy.get('disposition')
+    if disposition in NOT_RESEARCH_SUITABLE:
+        return _REFUSAL_CONSEQUENCE.get(disposition, _DEFAULT_REFUSAL_CONSEQUENCE)
+    text_reason = (policy.get('text_resolution') or {}).get('reason')
+    return _REFUSAL_CONSEQUENCE.get(
+        str(text_reason or policy.get('resolution') or ''),
+        _DEFAULT_REFUSAL_CONSEQUENCE)
 
 
 def _state(state: str, reason: str) -> dict:

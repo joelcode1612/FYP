@@ -346,8 +346,14 @@ void main() {
 
     expect(find.text('Research objectives'), findsOneComponent);
     // Two source-confirmed gaps and one exploratory suggestion.
-    expect(find.text('Most suggested'), findsNComponents(2));
-    expect(find.text('Suggested'), findsOneComponent);
+    // The category is no longer a per-card badge. The header counts the
+    // source-confirmed objectives, which is the same distinction stated
+    // once instead of repeated on every card.
+    expect(find.textContaining('2 source-confirmed'), findsOneComponent);
+    expect(
+      find.textContaining('still need your decision'),
+      findsOneComponent,
+    );
     // Review state is a second, separate badge.
     expect(find.text('Approved by you'), findsOneComponent);
     expect(find.text('Pending review'), findsNComponents(2));
@@ -360,9 +366,12 @@ void main() {
       ),
       findsOneComponent,
     );
-    // Source references are shown as chips keyed by item and answer revision.
-    expect(find.text('M2V1-01 · 0f1c2d3e'), findsOneComponent);
-    expect(find.text('M2V1-08 · 262fe6ea'), findsOneComponent);
+    // The supporting answer is named by the questionnaire item the owner
+    // answered. The answer-revision hash is an audit identifier and stays in
+    // the provenance record rather than on the review card.
+    expect(find.text('The answer to M2V1-01.'), findsOneComponent);
+    expect(find.text('The answer to M2V1-08.'), findsOneComponent);
+    expect(find.textContaining('0f1c2d3e'), findsNothing);
     // The exploratory proposal has no source, and says so.
     expect(
       find.text(
@@ -374,7 +383,7 @@ void main() {
     // A persisted read carries no execution block, so the panel must not
     // invent a provenance line for it.
     expect(
-      find.textContaining('Simulated pass — no cloud model was called'),
+      find.textContaining('drafted by the built-in simulator'),
       findsNothing,
     );
     // The governed read used the confirmation's revision and context.
@@ -388,7 +397,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Admission held'), findsOneComponent);
+    expect(find.text('Held for question generation'), findsOneComponent);
     expect(
       find.text(
         'Question generation: not authorised · Fielding: not authorised',
@@ -762,7 +771,7 @@ void main() {
     // The badge now reports the stored decision, and the admission card still
     // states that question generation and fielding are not authorised.
     expect(find.text('Approved by you'), findsNComponents(2));
-    expect(find.text('Admission held'), findsNComponents(2));
+    expect(find.text('Held for question generation'), findsNComponents(2));
     expect(
       find.text(
         'Question generation: not authorised · Fielding: not authorised',
@@ -843,7 +852,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(
-      find.textContaining('Simulated pass — no cloud model was called'),
+      find.textContaining('drafted by the built-in simulator'),
       findsNothing,
     );
 
@@ -854,7 +863,7 @@ void main() {
     await tester.pump();
     // A simulated pass must never read like a live model result.
     expect(
-      find.textContaining('Simulated pass — no cloud model was called'),
+      find.textContaining('drafted by the built-in simulator'),
       findsOneComponent,
     );
 
@@ -866,7 +875,7 @@ void main() {
     // The list endpoint returns persisted rows only, so the note cannot outlive
     // the re-read and imply a run that this read did not perform.
     expect(
-      find.textContaining('Simulated pass — no cloud model was called'),
+      find.textContaining('drafted by the built-in simulator'),
       findsNothing,
     );
   });
@@ -895,18 +904,25 @@ void main() {
     await tester.pump();
 
     expect(
-      find.textContaining('Latest governed LLM result updated'),
+      find.textContaining('updated from the latest analysis'),
       findsOneComponent,
     );
+    // The provider is named, and the pass is stated as live rather than
+    // as sample data. The model's own product name is not a sentence the
+    // owner can act on, so it is not the headline.
     expect(
-      find.text(
-        'Source: live model result from TokenHarbour, not synthetic data.',
+      find.textContaining(
+        'Produced by a live AI model from your confirmed business '
+        'information — not sample data.',
       ),
       findsOneComponent,
     );
-    expect(find.text('Updated by latest LLM pass'), findsNComponents(3));
     expect(
-      find.textContaining('Simulated pass — no cloud model was called'),
+      find.textContaining('drafted by an AI model'),
+      findsOneComponent,
+    );
+    expect(
+      find.textContaining('drafted by the built-in simulator'),
       findsNothing,
     );
   });

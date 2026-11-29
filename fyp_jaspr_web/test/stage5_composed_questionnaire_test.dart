@@ -516,7 +516,8 @@ void main() {
       find.textContaining('You have not approved this question for review.'),
       findsOneComponent,
     );
-    expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsOneComponent);
+    // §14: the raw exclusion code is not printed; the English label above is.
+    expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsNothing);
   });
 
   testComponents(
@@ -730,8 +731,8 @@ void main() {
     );
     await tester.pump();
     expect(find.text('How customers can respond'), findsOneComponent);
-    // 13 core items plus the one additional item, all carrying codes.
-    expect(find.textContaining('Answer codes:'), findsNComponents(14));
+    // 13 core items plus the one additional item, all carrying options.
+    expect(find.textContaining('Options:'), findsNComponents(14));
     expect(find.textContaining('Before you share'), findsOneComponent);
   });
 
@@ -779,8 +780,43 @@ void main() {
 
     expect(find.text('Governed core question Q02 wording.'), findsOneComponent);
     expect(find.text('Business context (BCB)'), findsOneComponent);
-    expect(find.text('UNRESOLVED'), findsOneComponent);
+    expect(find.text('Not resolved'), findsOneComponent);
   });
+
+  testComponents(
+    'an additional question never renders an id or an internal token (§14)',
+    (tester) async {
+      AppLocator.m2 = ApiM2Repository(_FakeM2Client());
+      final port = _FakeComposedPort(
+        ApiResult<ComposedQuestionnaire>.success(_document()),
+      );
+
+      tester.pumpComponent(
+        CustomerQuestionnaireStep5(
+          assessmentId: stage5MarketplaceAssessmentId,
+          api: port,
+        ),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump();
+      }
+
+      // The additional question is on screen, named by position and by its
+      // translated decision — not by its UUID.
+      expect(find.text('Section B, question 1'), findsOneComponent);
+      expect(find.text('Approved for review'), findsOneComponent);
+
+      // The durable §14 guard: no UUID-shaped string and no ALL_CAPS token may
+      // reach the rendered output. A future edit that re-introduces an id or a
+      // machine vocabulary fails here rather than in review.
+      final uuid = RegExp(
+        r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
+        r'[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+      );
+      expect(find.textContaining(uuid), findsNothing);
+      expect(find.textContaining(RegExp(r'[A-Z_]{4,}')), findsNothing);
+    },
+  );
 
   testComponents(
     'the respondent preview never preselects the intended option',
@@ -814,7 +850,8 @@ void main() {
       // checkbox carries a `checked` attribute — the owner's intended answer is
       // entrepreneur-only metadata and is never a respondent's preselection.
       expect(find.textContaining('Question 1 of 14'), findsOneComponent);
-      expect(find.textContaining('NOT FIELDED'), findsOneComponent);
+      // §14: the banner reads as a sentence, not an ALL_CAPS token.
+      expect(find.textContaining('not fielded'), findsOneComponent);
       expect(find.text('R1'), findsOneComponent);
     },
   );
