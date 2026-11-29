@@ -30,7 +30,21 @@ class NetworkFailure extends AppFailure {
 
   @override
   String get userMessage =>
-      'Unable to reach Sitewise. Check your connection and try again.';
+      'Unable to connect. Please check your internet connection.';
+}
+
+/// A request exceeded its time budget. Extends [NetworkFailure] so existing
+/// transport retry and recovery handling continues to recognize it.
+class RequestTimeoutFailure extends NetworkFailure {
+  const RequestTimeoutFailure({bool outcomeUnknown = false})
+    : super.transport(
+        'The service is taking longer than expected.',
+        outcomeUnknown: outcomeUnknown,
+      );
+
+  @override
+  String get userMessage =>
+      'The service is taking longer than expected. Please try again.';
 }
 
 /// Thrown when a feature is unavailable because the app is running on static
@@ -41,6 +55,9 @@ class NetworkFailure extends AppFailure {
 /// file only to name the error.
 class DemoModeFailure extends AppFailure {
   const DemoModeFailure() : super('Network is disabled in demo-data mode.');
+
+  @override
+  String get userMessage => 'This feature is unavailable in demo mode.';
 }
 
 /// The request reached the Sitewise service but was refused for lack of a
@@ -275,9 +292,7 @@ class AuthConfigurationFailure extends AuthUnavailableFailure {
 
   @override
   String get userMessage =>
-      'This build has no sign-in configuration. Start Flutter with '
-      '--dart-define-from-file=fyp_mobile_app/config/dev.json — starting '
-      'run-sitewise.cmd alone cannot supply Dart compile-time values.';
+      'Sign-in is unavailable in this app build. Please try again later.';
 }
 
 /// A request that reached the timeout ceiling. Distinct from a refused
@@ -289,8 +304,7 @@ class AuthTimeoutFailure extends AuthUnavailableFailure {
 
   @override
   String get userMessage =>
-      'The SiteWise service took too long to respond. Check that '
-      'run-sitewise.cmd is running, then try again.';
+      'The service is taking longer than expected. Please try again.';
 }
 
 /// TLS handshake / certificate failure. Grouping this with "no internet"
@@ -302,8 +316,7 @@ class AuthTlsFailure extends AuthUnavailableFailure {
 
   @override
   String get userMessage =>
-      'A secure connection to the SiteWise service could not be established. '
-      'Check the API URL scheme and certificate.';
+      'A secure connection could not be established. Please try again later.';
 }
 
 /// Converts *any* thrown object into a readable, non-technical message.
@@ -319,6 +332,10 @@ String readableFailure(Object error, {required String fallback}) {
 class ThrottledFailure extends AppFailure {
   const ThrottledFailure(String message, {String? backendCode})
     : super(message, statusCode: 429, backendCode: backendCode);
+
+  @override
+  String get userMessage =>
+      'Too many requests. Please wait a moment before trying again.';
 }
 
 /// One safe HTTP classification shared by browser, SSR and mobile transports.

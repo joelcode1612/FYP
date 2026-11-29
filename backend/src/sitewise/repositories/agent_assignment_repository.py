@@ -17,6 +17,7 @@ fields the Agent UI needs, and a missing operational row is reported as
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -55,6 +56,15 @@ SELECT
     a.assigned_by_user_id,
     a.created_at,
     a.updated_at,
+    a.workflow_status,
+    a.requested_at,
+    a.responded_at,
+    a.submitted_at,
+    a.decline_reason,
+    a.inspection_data,
+    a.inspection_updated_at,
+    a.panorama_id,
+    a.panorama_uploaded_at,
     p.name,
     p.address,
     p.city,
@@ -156,8 +166,27 @@ def _task_projection(data: dict[str, Any]) -> dict[str, Any]:
         data["editable"] = False
         return data
 
-    if note_bearing or stage == "rejected":
+    inspection = data.get("inspection_data") or {}
+    if isinstance(inspection, str):
+        try:
+            inspection = json.loads(inspection)
+        except (TypeError, ValueError):
+            inspection = {}
+    agent_ownership_correction = inspection.get("ownership_correction_requested")
+    data["ownership_correction_requested"] = agent_ownership_correction or None
+    if agent_ownership_correction and not data.get("correction_reason"):
+        data["correction_reason"] = agent_ownership_correction
+        data["correction_action"] = "ownership_correction_requested_by_agent"
+
+    # A rejected ownership dimension belongs to the Owner. Keep the Agent's
+    # submitted inspection intact and show a waiting state instead of creating
+    # an Agent correction task.
+    if note_bearing:
         state = "corrections"
+    elif agent_ownership_correction and data.get("workflow_status") in ("accepted", "needs_correction", "submitted"):
+        state = "awaiting_owner_correction"
+    elif ownership_status in _NOTE_BEARING and data.get("workflow_status") == "submitted":
+        state = "awaiting_owner_correction"
     elif stage == "pending" or listing_status in _AWAITING_REVIEW:
         state = "awaiting_review"
     elif stage == "approved" or listing_status == "verified":
@@ -175,7 +204,11 @@ def _task_projection(data: dict[str, Any]) -> dict[str, Any]:
 
 def _as_dict(row: Any) -> dict[str, Any]:
     data = dict(row)
-    for key in ("created_at", "updated_at", "correction_at", "verification_submitted_at", "available_from"):
+    for key in (
+        "created_at", "updated_at", "correction_at", "verification_submitted_at",
+        "available_from", "requested_at", "responded_at", "submitted_at",
+        "inspection_updated_at", "panorama_uploaded_at",
+    ):
         value = data.get(key)
         if value is not None and hasattr(value, "isoformat"):
             data[key] = value.isoformat()

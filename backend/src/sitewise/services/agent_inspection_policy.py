@@ -20,6 +20,15 @@ REQUIRED_INSPECTION = (
     "accessibility_verified",
 )
 
+# Server-owned keys in fyp.agent_listing_assignment.inspection_data. They are
+# never accepted from a client inspection payload; saving the checklist keeps
+# them so an ownership review is not silently discarded.
+OWNERSHIP_EVIDENCE_KEYS = (
+    "ownership_confirmed_document_id", "ownership_confirmed_at",
+    "ownership_confirmed_by", "ownership_correction_requested",
+    "ownership_correction_requested_at",
+)
+
 
 def agent_assignment(session: Session, property_id: int, user, *, writable: bool = False) -> dict:
     if rbac.canonical_role(user.role) != rbac.ROLE_AGENT:
@@ -103,6 +112,7 @@ def completed_agent_panorama(
            AND cs.owner_id = :uid
            AND cs.status = 'completed'
            AND a.workflow_status IN ('accepted', 'needs_correction')
+           AND a.panorama_id = p.panorama_id
            AND (CAST(:panorama_id AS text) IS NULL OR CAST(p.panorama_id AS text) = :panorama_id)
            AND p.verification_status IS DISTINCT FROM 'rejected'
            AND p.storage_path IS NOT NULL AND btrim(p.storage_path) <> ''
@@ -116,13 +126,14 @@ def require_ready_for_admin(
 ) -> dict:
     row = agent_assignment(session, property_id, user, writable=True)
     require_submitted_ownership_proof(session, property_id)
+    evidence = require_current_ownership_confirmation(session, property_id, user, row)
     data = row["inspection_data"] or {}
     if not row.get("inspection_updated_at") or any(data.get(key) is not True for key in REQUIRED_INSPECTION):
         raise HTTPException(status_code=409, detail="Save the four on-site verification checks before submitting.")
     panorama_id = completed_agent_panorama(session, property_id, user, panorama_id)
     if not panorama_id:
         raise HTTPException(status_code=409, detail="Complete and upload a 360° tour through the Agent capture pipeline before submitting.")
-    return {**row, "completed_panorama_id": panorama_id}
+    return {**row, "completed_panorama_id": panorama_id, "ownership_evidence": evidence}
 
 
 def require_owner_published_view(session: Session, property_id: int, user) -> None:
@@ -223,12 +234,70 @@ def ownership_submission_status(session: Session, property_id: int) -> str:
     """), {'pid': property_id}).scalar() or 'not_submitted'
 
 
+def active_ownership_document(session: Session, property_id: int) -> dict | None:
+    """The newest active ownership document; the identity an Agent confirms."""
+    row = session.execute(text("""
+        SELECT CAST(document_id AS text) AS document_id, original_filename, storage_key
+          FROM fyp.verification_document
+         WHERE property_id=:pid AND verification_type='ownership'
+           AND status='active'
+         ORDER BY uploaded_at DESC LIMIT 1
+    """), {'pid': int(property_id)}).mappings().first()
+    return dict(row) if row else None
+
+
+def ownership_evidence_state(session: Session, assignment: dict, property_id: int) -> dict:
+    """Preliminary Agent verification of the CURRENT ownership document.
+
+    A confirmation of a replaced document is deliberately not valid: the
+    confirmation is bound to the document id, so a replacement requires a new
+    review. Outstanding corrections are tracked in the same assignment JSON
+    and never cleared by progress on another component.
+    """
+    document = active_ownership_document(session, property_id)
+    data = assignment.get('inspection_data') or {}
+    confirmed = str(data.get('ownership_confirmed_document_id') or '') == (
+        document['document_id'] if document else ''
+    )
+    return {
+        'current_document_id': document['document_id'] if document else None,
+        'current_filename': document['original_filename'] if document else None,
+        'confirmed_document_id': data.get('ownership_confirmed_document_id'),
+        'confirmed': bool(document and confirmed),
+        'confirmed_at': data.get('ownership_confirmed_at'),
+        'confirmed_by': data.get('ownership_confirmed_by'),
+        'correction_requested': data.get('ownership_correction_requested'),
+        'correction_requested_at': data.get('ownership_correction_requested_at'),
+    }
+
+
+def require_current_ownership_confirmation(
+    session: Session, property_id: int, user, assignment: dict,
+) -> dict:
+    state = ownership_evidence_state(session, assignment, property_id)
+    if state['correction_requested']:
+        raise HTTPException(
+            status_code=409,
+            detail='An ownership correction is still awaited from the Owner.',
+        )
+    if not state['confirmed']:
+        raise HTTPException(
+            status_code=409,
+            detail='Review and confirm the current ownership evidence before submitting.',
+        )
+    return state
+
+
 def require_submitted_ownership_proof(session: Session, property_id: int) -> None:
+    """An upload and an Admin submission are different operations.
+
+    Ownership proof only has to be an uploaded, readable private file here.
+    Formal review is started later, by the assigned Agent, as part of the
+    complete verification package.
+    """
     available, _ = ownership_proof_state(session, property_id)
     if not available:
         raise HTTPException(409, 'Upload a readable ownership proof before continuing.')
-    if ownership_submission_status(session, property_id) not in ('pending', 'under_review', 'verified'):
-        raise HTTPException(409, 'Submit the ownership evidence for verification before continuing.')
 
 
 def agent_submission_readiness(
@@ -245,6 +314,12 @@ def agent_submission_readiness(
 
     proof_available, proof_count = ownership_proof_state(session, property_id)
     ownership_status = ownership_submission_status(session, property_id)
+    evidence = ownership_evidence_state(session, assignment, property_id)
+    primary_photo = session.execute(text("""
+        SELECT 1 FROM fyp.property_photos
+         WHERE property_id=:pid AND is_primary IS TRUE
+           AND NULLIF(BTRIM(url), '') IS NOT NULL LIMIT 1
+    """), {'pid': int(property_id)}).first()
 
     enrichment = dict(session.execute(text("""
         SELECT category, status FROM fyp.property_enrichment_category
@@ -271,8 +346,12 @@ def agent_submission_readiness(
         ) + '.')
     if not proof_available:
         blockers.append('The Owner must upload readable ownership proof.')
-    elif ownership_status not in ('pending', 'under_review', 'verified'):
-        blockers.append('The Owner must submit ownership evidence for verification.')
+    elif evidence['correction_requested']:
+        blockers.append('The Owner is correcting the ownership evidence: ' + str(evidence['correction_requested']))
+    elif not evidence['confirmed']:
+        blockers.append('Review and confirm the current ownership evidence.')
+    if primary_photo is None:
+        blockers.append('A primary property photograph is required.')
     if not panorama_id:
         blockers.append(
             'Finish 360 capture and sync the panorama to SiteWise (server confirmed).'
@@ -286,6 +365,9 @@ def agent_submission_readiness(
         'missing_inspection_checks': missing_checks,
         'ownership_proof_uploaded': proof_available,
         'ownership_proof_record_count': proof_count,
+        'ownership_submission_status': ownership_status,
+        'ownership_evidence': evidence,
+        'primary_photo_available': primary_photo is not None,
         'panorama_confirmed': bool(panorama_id),
         'enrichment_running': running,
         'population_acknowledgement_required': population_ack,

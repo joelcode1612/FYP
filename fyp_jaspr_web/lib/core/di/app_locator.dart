@@ -45,6 +45,8 @@ abstract final class AppLocator {
   // token via WebAuth); verification wraps the live property repo. Tours remain
   // demo-data — capture frames exist only on mobile, so there is no web source.
   static final PropertyRepository propertyRepo = ApiPropertyRepository();
+  static final SitewiseNotificationService notifications =
+      SitewiseNotificationService(ApiSitewiseNotificationRepository(const WebApiClient()));
   static final RecommendationRepository recommendationRepo =
       DatasetRecommendationRepository(propertyRepo);
   static final VerificationRepositoryImpl verificationRepo =

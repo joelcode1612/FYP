@@ -2394,12 +2394,12 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
       ),
       AssessmentFailureKind.refused => (
         'The request was refused',
-        failure.message,
+        failure.userMessage,
         null,
       ),
       AssessmentFailureKind.serviceFailure => (
         'The assessment service did not respond',
-        failure.message,
+        failure.userMessage,
         ActionButton('Try again', onClick: () => _reload(_activePropertyId))
             as Component?,
       ),
@@ -2490,7 +2490,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
           else if (failure != null)
             div(classes: 'notice notice-warn', [
               Component.text(
-                'The listing itself could not be loaded (${failure.message}) '
+                'The listing itself could not be loaded (${failure.userMessage}) '
                 'The assessment can still be started; the property panel will '
                 'fill in once the catalogue responds.',
               ),
@@ -4747,7 +4747,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
   Component _errorNotice(AssessmentFailure failure) =>
       div(classes: 'notice notice-danger', [
         div(classes: 'stack stack--xs', [
-          Component.text(failure.message),
+          Component.text(failure.userMessage),
           span(classes: 'small asw-muted', [
             Component.text(
               failure.isRetryable

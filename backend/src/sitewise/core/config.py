@@ -43,6 +43,14 @@ class Settings(BaseSettings):
     verification_storage_dir: str = ""
     verification_max_upload_mb: int = 10
 
+    # --- 360° capture frame retention (operator-invoked only) ---------------
+    # Days a verified frame's local BYTEA copy is kept after its Supabase
+    # object was checksum-verified. 0 (default) keeps every local copy —
+    # nothing is ever reclaimed automatically. Cleanup runs ONLY when an
+    # operator invokes it, and never touches frames whose cloud copy is
+    # pending, failed or unverified.
+    sitewise_capture_frame_retention_days: int = 0
+
     # --- M2 upstream research feature (CORRECTIVE R16 / P0-01) -------------
     # Feature flag referenced by api/v1/router.py:38. Intended as a DEFAULT-OFF
     # gate: the opt-in /m2 router is only registered when this is explicitly

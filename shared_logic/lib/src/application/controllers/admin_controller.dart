@@ -110,7 +110,7 @@ class AdminController extends StateController<AdminState> {
         ),
       );
     } catch (e) {
-      setState(state.copyWith(error: e.toString(), loading: false));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Unable to load the admin dashboard.'), loading: false));
     }
   }
 
@@ -120,7 +120,7 @@ class AdminController extends StateController<AdminState> {
       final users = await _users.getUsers();
       setState(state.copyWith(users: users, loading: false));
     } catch (e) {
-      setState(state.copyWith(error: e.toString(), loading: false));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Unable to load users.'), loading: false));
     }
   }
 
@@ -129,7 +129,7 @@ class AdminController extends StateController<AdminState> {
       final pendingTours = await _tours.pendingTours();
       setState(state.copyWith(pendingTours: pendingTours));
     } catch (e) {
-      setState(state.copyWith(error: e.toString()));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Unable to load pending tours.')));
     }
   }
 
@@ -177,7 +177,7 @@ class AdminController extends StateController<AdminState> {
   bool get _reviewUnavailable => _reviews == null;
 
   void _setReviewError(Object e) =>
-      setState(state.copyWith(error: e.toString()));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Verification review is unavailable.')));
 
   // -- Authoritative dashboard totals ---------------------------------------
 
@@ -197,7 +197,7 @@ class AdminController extends StateController<AdminState> {
   Future<void> loadVerificationSummary() async {
     if (_reviewUnavailable) {
       setState(
-        state.copyWith(summaryError: const DemoModeFailure().toString()),
+        state.copyWith(summaryError: readableFailure(const DemoModeFailure(), fallback: 'Verification summary is unavailable.')),
       );
       return;
     }
@@ -208,7 +208,7 @@ class AdminController extends StateController<AdminState> {
       );
       setState(state.copyWith(verificationSummary: page));
     } catch (e) {
-      setState(state.copyWith(summaryError: e.toString()));
+      setState(state.copyWith(summaryError: readableFailure(e, fallback: 'Unable to load verification summary.')));
     }
   }
 
@@ -229,7 +229,7 @@ class AdminController extends StateController<AdminState> {
       final page = await _reviews!.queue(effective);
       setState(state.copyWith(reviewPage: page, loading: false));
     } catch (e) {
-      setState(state.copyWith(error: e.toString(), loading: false));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Unable to load verification queue.'), loading: false));
     }
   }
 
@@ -246,7 +246,7 @@ class AdminController extends StateController<AdminState> {
       setState(state.copyWith(reviewPage: page));
     } catch (e) {
       // Keep the applied filters visible; the error names the failure.
-      setState(state.copyWith(error: e.toString()));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Unable to update verification filters.')));
       await loadReviewPage(filters: previous);
     }
   }
@@ -263,7 +263,7 @@ class AdminController extends StateController<AdminState> {
     } catch (e) {
       setState(
         state.copyWith(
-          error: e.toString(),
+          error: readableFailure(e, fallback: 'Unable to load verification details.'),
           loading: false,
           clearReviewDetail: true,
         ),
@@ -297,7 +297,7 @@ class AdminController extends StateController<AdminState> {
         await loadReviewDetail('${state.reviewDetail!.property.propertyId}');
       }
     } catch (e) {
-      setState(state.copyWith(error: e.toString(), clearBusyAction: true));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Unable to complete the review action.'), clearBusyAction: true));
     }
   }
 
