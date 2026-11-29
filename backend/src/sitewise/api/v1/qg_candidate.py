@@ -1,7 +1,7 @@
 """Authenticated QG candidate surface: prepare, read, history and revise.
 
-Mounted only with the M2 upstream router (``settings.m2_upstream_enabled``), so
-this route set cannot be reached by flipping an unrelated flag. It adds no
+Mounted only when the optional Direct-QG research gate is enabled, so this
+route set cannot be reached by flipping an unrelated flag. It adds no
 review endpoint: the owner decision (``APPROVE_FOR_REVIEW`` / ``REJECT`` /
 ``REQUEST_REVISION``) remains the single ``POST /research-questions/{version}
 /owner-review`` route in ``m2.py``.

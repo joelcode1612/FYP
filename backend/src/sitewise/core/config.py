@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     database_url: str
     # Analytics database (DOSM statistics, geospatial features). Read-only by
     # convention; the ORM never runs create_all or migrations against it.
-    analytics_database_url: str
+    analytics_database_url: str = ''
 
     # --- Application -------------------------------------------------------
     log_level: str = "INFO"
@@ -51,12 +51,12 @@ class Settings(BaseSettings):
     # pending, failed or unverified.
     sitewise_capture_frame_retention_days: int = 0
 
-    # --- M2 upstream research feature (CORRECTIVE R16 / P0-01) -------------
-    # Feature flag referenced by api/v1/router.py:38. Intended as a DEFAULT-OFF
-    # gate: the opt-in /m2 router is only registered when this is explicitly
-    # true. M2 schema + authorized questionnaire records still require separate
-    # Owner/governance approval and a controlled migration; flipping this flag
-    # alone does NOT activate any M2 endpoint or schema.
+    # --- M2 upstream research feature --------------------------------------
+    # The core /m2 assessment and business-declaration routes are normal
+    # application routes and are always registered. This legacy flag now gates
+    # only the optional QG/candidate research surfaces, which remain default-off
+    # and keep their own authorization checks. It is intentionally not part of
+    # the manually maintained environment template.
     m2_upstream_enabled: bool = False
     # Persisted BCB remains default-off pending reviewed migration and real
     # tenant/concept/GEO/purpose authority adapters. No downstream activation.
@@ -64,13 +64,14 @@ class Settings(BaseSettings):
     # Separate only when needed: never silently move property/auth modules.
     # Blank reuses DATABASE_URL only if it already names the expected target.
     m2_database_url: SecretStr = SecretStr('')
-    m2_expected_database: str = 'Dss'
-    # The instrument a new M2 assessment is created against. The env profile
-    # sets M2_DEFAULT_INSTRUMENT_CODE=M2V2; without this declaration pydantic
-    # discarded it and assessment_link_service fell back to M2V1, which no
-    # longer has a usable instrument row. Declared here so the environment's
-    # selected instrument is actually the one the resolver checks.
-    m2_default_instrument_code: str = 'M2V1'
+    # The consolidated research tables live in the primary application database.
+    # This value is a safety check, not a separate deployment setting: an M2 URL
+    # that points anywhere else is refused before a query is issued.
+    m2_expected_database: str = 'Final_Location_Analysis'
+    # The authorized instrument in the current research database. New M2
+    # assessments bind to M2V2; existing links still report the instrument they
+    # were created with, so historical M2V1 records remain readable.
+    m2_default_instrument_code: str = 'M2V2'
     # Disabled until a reviewed database identity migration is installed.
     # Key is a separately provisioned secret, never the database password.
     m2_protected_identity_enabled: bool = False
@@ -223,14 +224,6 @@ class Settings(BaseSettings):
     m2_synthetic_instrument_scope: str = ""
     project1_runtime_database_url: SecretStr = SecretStr("")
     project1_audit_database_url: SecretStr = SecretStr("")
-    #: Which BDJ evaluation policy the live source-evaluation route runs.
-    #: ``RULES_V1`` is the historical information-gap mechanism and stays the
-    #: default so an unchanged deployment behaves exactly as before.
-    #: ``APPROACH_B`` is the evidence-supported mechanism: five finding
-    #: categories, each grounded in an exact declared value and carrying a
-    #: disposition. It is recorded on every result it produces, so a historical
-    #: zero-finding result is never re-read as an Approach B abstention.
-    project1_bdj_policy: str = "RULES_V1"
     #: Adoption binding for the *findings* prompt, kept separate from the
     #: objective-prompt pins: adopting an evaluation policy must not adopt an
     #: objective-generation prompt as a side effect, and vice versa.
@@ -445,6 +438,20 @@ class Settings(BaseSettings):
     @property
     def jwt_audience_list(self) -> list[str]:
         return [a.strip() for a in self.supabase_jwt_audiences.split(",") if a.strip()]
+
+    @model_validator(mode='after')
+    def derive_shared_database_urls(self):
+        """Reuse the primary database when no separate analytics target is set.
+
+        The deployed analytics datasets live in the same consolidated database
+        as the application tables. Requiring a second copy of the same URL made
+        a restored repository fail before any route could start, so the value is
+        derived here. Operators may still set a distinct URL when a deployment
+        genuinely needs one.
+        """
+        if not self.analytics_database_url:
+            self.analytics_database_url = self.database_url
+        return self
 
 
 settings = Settings()

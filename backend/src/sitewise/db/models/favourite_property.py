@@ -18,10 +18,12 @@ class FavouriteProperty(SQLModel, table=True):
     __tablename__ = "favorite_property"
     __table_args__ = (
         UniqueConstraint("user_id", "property_id", name="uq_favorite_property_user_property"),
-        # ``public``, not ``fyp``: the live table is ``public.favorite_property``
-        # in both databases. ``fyp.favourite_properties`` is a different, legacy
-        # table with bigint ids and must not be confused with this one.
-        {"schema": "public", "info": {"externally_managed": True}},
+        # ``fyp``, not ``public``: the live table carrying the saved catalogue
+        # references is ``fyp.favorite_property``. ``public.favorite_property``
+        # does not exist in the deployed application database, and
+        # ``fyp.favourite_properties`` is a different legacy table with bigint
+        # ids; neither should be substituted for this one.
+        {"schema": "fyp", "info": {"externally_managed": True}},
     )
 
     favorite_id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)

@@ -3,23 +3,20 @@
 Read-only. Returns the confirmed Business Context description bound to this
 assessment, or an explicit held state that says which prerequisite is missing.
 
-Mounted unconditionally so the section always has an answer: when the M2 stage is
-switched off the route reports ``M2_STAGE_NOT_ENABLED`` instead of 404, which is
-what lets the report print "no confirmed business context" rather than an error
-or a blank card.
+Mounted unconditionally so the section always has an answer. A missing or
+unreadable confirmed context is reported as a held state rather than a 404, so
+the report prints "no confirmed business context" instead of an error or a blank
+card. No feature flag is needed to reach the M2 business-declaration stage.
 """
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
 
-from sitewise.core.config import settings
 from sitewise.dependencies import (
     AuthenticatedUser, get_persisted_business_context_service, require_entrepreneur,
 )
-from sitewise.services.report_business_description import (
-    CONTRACT_VERSION, ReportBusinessDescriptionService,
-)
+from sitewise.services.report_business_description import ReportBusinessDescriptionService
 
 router = APIRouter()
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
@@ -58,18 +55,6 @@ Service = Annotated[ReportBusinessDescriptionService,
 def business_description(assessment_id: UUID, user: Owner, response: Response,
                          service: Service):
     response.headers['Cache-Control'] = 'no-store'
-    if not settings.m2_upstream_enabled:
-        # Not an error: the report renders its held state from this answer.
-        return {
-            'contract_version': CONTRACT_VERSION,
-            'status': 'UNAVAILABLE',
-            'reason_code': 'M2_STAGE_NOT_ENABLED',
-            'detail': 'The upstream business-declaration stage is not enabled '
-                      'for this deployment, so no confirmed business context '
-                      'exists to read.',
-            'source': None, 'rows': [], 'uncertainty': None,
-            'limitations': [], 'evidence_class': None,
-        }
     return service.for_assessment(
         marketplace_assessment_id=assessment_id,
         user_id=user.user_id,

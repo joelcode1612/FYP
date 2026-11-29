@@ -1,8 +1,9 @@
-"""Opt-in, authenticated M2 upstream research API; no QJ or QG endpoints.
+"""Authenticated M2 assessment and business-declaration API.
 
-Routes are not registered unless settings.m2_upstream_enabled is explicitly true.
-The database schema and authorized questionnaire records still require
-separate Owner/governance approval and a controlled migration.
+These routes are part of the normal assessment workflow and are always
+registered. Ownership, authorized instrument version, row-level security and
+confirmation governance are still enforced per request; route registration
+alone never authorizes an instrument or grants downstream research authority.
 """
 from datetime import datetime
 import logging

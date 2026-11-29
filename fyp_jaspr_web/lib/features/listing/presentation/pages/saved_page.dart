@@ -107,7 +107,7 @@ class _SavedPageState extends State<SavedPage> {
             future: _loadListings(saved),
             builder: (c, snap) {
               if (snap.connectionState != ConnectionState.done) {
-                return div(classes: 'pgrid', [
+                return div(classes: 'pgrid sw-saved-property-grid', [
                   const Skeleton(variant: 'block', count: 6),
                 ]);
               }
@@ -147,7 +147,7 @@ class _SavedPageState extends State<SavedPage> {
                     ),
                   ]),
                 if (live.isNotEmpty)
-                  div(classes: 'pgrid', [
+                  div(classes: 'pgrid sw-saved-property-grid', [
                     for (final property in live)
                       PropertyCard(
                         property: property,
