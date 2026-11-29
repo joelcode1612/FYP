@@ -1,0 +1,30 @@
+PASS  deployed policy is APPROACH_B (owner instruction §3)          APPROACH_B
+PASS  active() resolves to Approach B                               BDJ-POLICY-APPROACH-B-1
+PASS  three policies registered                                     ['BDJ-POLICY-RULES-V1', 'BDJ-POLICY-APPROACH-B-1', 'BDJ-POLICY-EXPANDED-A-2']
+PASS  EXPANDED_A is not RULES_V1                                    
+PASS  is_deterministic(EXPANDED_A)                                  
+PASS  is_deterministic(APPROACH_B) is False                         
+PASS  is_deterministic(RULES_V1) is False (model-assisted run)      
+PASS  is_expanded_a(EXPANDED_A)                                     
+PASS  is_approach_b(EXPANDED_A) is False                            
+PASS  EXPANDED_A adopted for M2V2                                   M2V2-20261122-1
+PASS  EXPANDED_A refused on M2V1                                    BDJ_EVALUATION_POLICY_NOT_ADOPTED_FOR_INSTRUMENT
+PASS  ruleset version is BDJ-M2V2-A-2.0                             BDJ-M2V2-A-2.0
+PASS  ruleset sha256 is pinned                                      9b570cd571b162fe…
+PASS  catalogue holds 31 rules                                      31
+PASS  rule families present                                         {'IG': 12, 'PI': 6, 'AM': 7, 'UH': 3, 'IE': 3}
+PASS  dispositions are catalogue-only                               {'ENTREPRENEUR_CLARIFICATION': 25, 'CUSTOMER_RESEARCH': 5, 'EXTERNAL_EVIDENCE_REQUIRED': 1}
+PASS  no rule claims existing coverage                              0
+PASS  construct-free rules are exactly the known declaration gaps   6 rules, 25 carry a construct
+PASS  every research construct is one of the catalogue constructs   ['CONCEPT_INTEREST', 'EXPERIENCE_PREFERENCE', 'PRICE_ACCEPTABILITY', 'PRODUCT_PREFERENCE', 'SEGMENT_INTEREST', 'SERVICE_PREFERENCE']
+PASS  ruleset registered in RULE_MODULES                            sitewise.project1.rules.bdj_m2v2_expanded_a
+PASS  model ruleset differs from deterministic ruleset              BDJ-M2V2-IG-0.1-PROP vs BDJ-M2V2-A-2.0
+PASS  model ruleset fingerprint differs                             
+PASS  run_deterministic exists                                      
+PASS  deterministic execution mode is admitted by the store         DETERMINISTIC_RULE_EVALUATION
+PASS  deterministic run declares no model                           
+PASS  deterministic run declares no prompt                          
+PASS  deterministic policy fingerprint is distinct and stable       a0168b7fc3857f10…
+PASS  shared validator accepts a zero-finding deterministic output  
+
+28/28 checks passed

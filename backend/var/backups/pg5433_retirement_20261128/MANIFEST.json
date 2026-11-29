@@ -1,0 +1,21 @@
+{
+  "cluster_port": 5433,
+  "data_directory": "C:/Program Files/PostgreSQL/18/data",
+  "service": "postgresql-x64-18",
+  "pg_version": "18.6",
+  "captured_at": "2026-11-28T13:35+08:00",
+  "globals": {"file": "globals_5433.sql", "roles": 19, "sha256": "5699a791b4c152a6f80b9112d6b13715470e08c5dc26234591149ba5a17d1fe1"},
+  "databases": [
+    {"name": "project1_workflow_tests", "file": "project1_workflow_tests.dump", "bytes": 4060317, "sha256": "5a0165c209ba1203a58f7d8f4f33d6ac7a6e283e6379603ae777b590140a815a", "table_data_entries": 440},
+    {"name": "project1_disposable_app", "file": "project1_disposable_app.dump", "bytes": 283730, "sha256": "fa51e496593bd3a900d3ea8a4efd60c37eb17dd9f844f963ac512b602d810948", "table_data_entries": 172},
+    {"name": "project1_cq_rehearsal_20261124", "file": "project1_cq_rehearsal_20261124.dump", "bytes": 342310, "sha256": "a498e8572c83595f7fe838197cf76aab123f26b07c730abbe16e6d9b9d5fe7c4", "table_data_entries": 81},
+    {"name": "project1_cq_cleaninstall_20261124", "file": "project1_cq_cleaninstall_20261124.dump", "bytes": 334260, "sha256": "3781c1333a31af6f44bbee3b7c17e0d8583849684dac41cd6909ed258c68a0b5", "table_data_entries": 57},
+    {"name": "project1_migration_fresh", "file": "project1_migration_fresh.dump", "bytes": 140162, "sha256": "559329c946fbbc0fa8712764e3a61c9b4d1378e84b0fc78e8293d7fbe40986ba", "table_data_entries": 27},
+    {"name": "dss_uc_stage_tests", "file": "dss_uc_stage_tests.dump", "bytes": 128015, "sha256": "f1f3d0f21ba9d4e1989ad7eafba26a5a554949e93831d6a6ad9a80cd7217fbf6", "table_data_entries": 39},
+    {"name": "p1_phase1_scratch", "file": "p1_phase1_scratch.dump", "bytes": 10781, "sha256": "ca4fc7b5c2a324459c8cefcf5904f7c6cae3034627291f94edc2cd10a63a3bf7", "table_data_entries": 2},
+    {"name": "project1_m2_bcb_test", "file": "project1_m2_bcb_test.dump", "bytes": 4832, "sha256": "397278f24ab81c204433aaad3c4d5845e8479ef0eb6feea59bc785a1e38ddeff", "table_data_entries": 2},
+    {"name": "project1_security_prototype", "file": "project1_security_prototype.dump", "bytes": 9868, "sha256": "d2dee5bfac02f23400ddf2e8d28513001c04e6948ab226fa33ded569e40d276b", "table_data_entries": 3},
+    {"name": "postgres", "file": "postgres.dump", "bytes": 1084, "sha256": "3e20b12aaad60506b228119b76226c21fc6c5ab8201957fec99feed92f537cb0", "table_data_entries": 0}
+  ],
+  "recovery_verified": [{"archive": "project1_workflow_tests.dump", "restored_into": "project1_restore_probe_20261128@5544", "tables": 440, "rows": 16103, "result": "IDENTICAL"}, {"archive": "project1_disposable_app.dump", "restored_into": "project1_restore_probe2_20261128@5544", "tables": 172, "result": "IDENTICAL"}]
+}

@@ -408,6 +408,14 @@ _EXECUTION_HELD = {
     'DISCLOSURE_SOURCE_MISMATCH': (409, 'BDJ_OBJECTIVE_SOURCE_STALE'),
     'DISCLOSURE_ASSESSMENT_BINDING_MISMATCH': (409, 'BDJ_OBJECTIVE_SOURCE_STALE'),
     'PROPOSAL_DB_TARGET_REFUSED': (503, 'PROPOSAL_DB_TARGET_REFUSED'),
+    # Route/adapter contract defect, not an owner action: the route passed
+    # exactly one of run_id/attempt_no, which would write a row that looks
+    # attributable and is not. The owner cannot fix this by retrying, so it
+    # stays a 503 with its own code instead of the generic storage refusal.
+    'PROPOSAL_ATTEMPT_IDENTITY_INCOMPLETE': (503, 'PROPOSAL_ATTEMPT_IDENTITY_INCOMPLETE'),
+    # The owner-supplied history limit failed the 1..100 bound the adapter
+    # enforces: a well-formed request with an invalid value, so 422.
+    'PROPOSAL_READ_LIMIT_INVALID': (422, 'PROPOSAL_READ_LIMIT_INVALID'),
     'PROPOSAL_SOURCE_FINGERPRINT_INVALID': (422, 'BDJ_OBJECTIVE_SOURCE_INVALID'),
     'PROPOSAL_NOT_BOUND_TO_CONTEXT': (409, 'BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH'),
     'PROPOSAL_EXECUTION_MODE_INVALID': (503, 'PROPOSAL_EXECUTION_MODE_INVALID'),
@@ -417,6 +425,28 @@ _EXECUTION_HELD = {
     'PROPOSAL_SOURCE_NOT_ALLOWED': (422, 'BDJ_OBJECTIVE_SOURCE_NOT_ALLOWED'),
     'PROPOSAL_PROBLEM_NOT_ALLOWED': (422, 'BDJ_OBJECTIVE_PROBLEM_NOT_ALLOWED'),
     'RESTRICTED_PRINCIPAL_REQUIRED': (503, 'PROPOSAL_PRINCIPAL_REFUSED'),
+    # The consent gate (ConsentAuthorization.derive, reached through the
+    # composed disclosure) and the binding checks it runs beside. A missing or
+    # declined AI-processing permission is the owner's decision to change, not
+    # a server fault: 409 names an owner action, while 503 would invite
+    # retrying a request that cannot succeed until the permission exists.
+    'AI_PROCESSING_CONSENT_REQUIRED': (409, 'BDJ_OBJECTIVE_AI_CONSENT_REQUIRED'),
+    'AI_PROCESSING_CONSENT_VERSION_UNSUPPORTED':
+        (409, 'BDJ_OBJECTIVE_AI_CONSENT_UNSUPPORTED'),
+    'AI_PROCESSING_CONSENT_TAMPERED': (409, 'BDJ_OBJECTIVE_AI_CONSENT_INVALID'),
+    'AI_PROCESSING_CONSENT_PROVIDER_MISMATCH': (409, 'BDJ_OBJECTIVE_AI_CONSENT_MISMATCH'),
+    'AI_PROCESSING_CONSENT_ENDPOINT_MISMATCH': (409, 'BDJ_OBJECTIVE_AI_CONSENT_MISMATCH'),
+    'AI_PROCESSING_CONSENT_MODEL_MISMATCH': (409, 'BDJ_OBJECTIVE_AI_CONSENT_MISMATCH'),
+    'AI_PROCESSING_CONSENT_PURPOSE_MISMATCH': (409, 'BDJ_OBJECTIVE_AI_CONSENT_MISMATCH'),
+    'AI_PROCESSING_CONSENT_SCOPE_MISMATCH': (409, 'BDJ_OBJECTIVE_AI_CONSENT_MISMATCH'),
+    'AI_PROCESSING_CONSENT_ATTEMPTS_MISMATCH': (409, 'BDJ_OBJECTIVE_AI_CONSENT_MISMATCH'),
+    'AI_PROCESSING_CONSENT_OWNER_MISMATCH': (409, 'BDJ_OBJECTIVE_AI_CONSENT_MISMATCH'),
+    # The grant is bound to the exact source and context it was given for; a
+    # moved revision or an unreproducible context revokes it (consent_authorization).
+    'DISCLOSURE_CURRENT_SOURCE_REQUIRED': (409, 'BDJ_OBJECTIVE_SOURCE_STALE'),
+    'DISCLOSURE_CONTEXT_UNAVAILABLE': (409, 'BDJ_OBJECTIVE_CONTEXT_UNAVAILABLE'),
+    'DISCLOSURE_CONTEXT_NOT_REPRODUCIBLE': (409, 'BDJ_OBJECTIVE_CONTEXT_UNAVAILABLE'),
+    'DISCLOSURE_CONTEXT_NOT_CURRENT': (409, 'BDJ_OBJECTIVE_CONTEXT_UNAVAILABLE'),
 }
 
 _DECISION_HELD = {
@@ -427,6 +457,10 @@ _DECISION_HELD = {
     'PROPOSAL_DECISION_FORBIDDEN': (404, 'BDJ_OBJECTIVE_PROPOSAL_NOT_FOUND'),
     'PROPOSAL_DECISION_STALE': (409, 'BDJ_OBJECTIVE_PROPOSAL_STALE'),
     'PROPOSAL_ALREADY_DECIDED': (409, 'BDJ_OBJECTIVE_ALREADY_DECIDED'),
+    # Six additional objectives may be approved per confirmation. The seventh is
+    # a 409, not a 5xx: the request is well formed and the source is current, the
+    # owner has simply used the budget.
+    'BDJ_OBJECTIVE_APPROVAL_CAP_REACHED': (409, 'BDJ_OBJECTIVE_APPROVAL_CAP_REACHED'),
     'PROPOSAL_DECISION_INVALID': (422, 'BDJ_OBJECTIVE_DECISION_INVALID'),
     'PROPOSAL_OWNER_REQUIRED': (403, 'BDJ_OBJECTIVE_OWNER_REQUIRED'),
     'PROPOSAL_DB_TARGET_REFUSED': (503, 'PROPOSAL_DB_TARGET_REFUSED'),
@@ -465,13 +499,60 @@ _ADMISSION_HELD = {
 }
 
 
+#: Held codes whose default sentence would mislead. The generic
+#: "could not be verified" is true of a verification failure and false of a
+#: permission the owner has not given; each entry here replaces it with the
+#: sentence that names the missing thing and where to give it.
+_CONSENT_TERMS_MISMATCH = (
+    'AI_PROCESSING_CONSENT_PROVIDER_MISMATCH',
+    'AI_PROCESSING_CONSENT_ENDPOINT_MISMATCH',
+    'AI_PROCESSING_CONSENT_MODEL_MISMATCH',
+    'AI_PROCESSING_CONSENT_PURPOSE_MISMATCH',
+    'AI_PROCESSING_CONSENT_SCOPE_MISMATCH',
+    'AI_PROCESSING_CONSENT_ATTEMPTS_MISMATCH',
+)
+_CONTEXT_NOT_USABLE = (
+    'DISCLOSURE_CONTEXT_UNAVAILABLE',
+    'DISCLOSURE_CONTEXT_NOT_REPRODUCIBLE',
+    'DISCLOSURE_CONTEXT_NOT_CURRENT',
+)
+_HELD_MESSAGES = {
+    'AI_PROCESSING_CONSENT_REQUIRED':
+        'This confirmation did not grant the AI-processing permission, so the '
+        'confirmed declarations cannot be sent to the external model. The '
+        'permission is asked when you confirm the business declaration and '
+        'starts unticked: confirm a new revision with it ticked, then generate '
+        'again.',
+    'AI_PROCESSING_CONSENT_VERSION_UNSUPPORTED':
+        'The AI-processing permission on record was given under older terms '
+        'than this release discloses. Confirm a new revision with the '
+        'permission ticked to grant the current terms.',
+    'AI_PROCESSING_CONSENT_TAMPERED':
+        'The AI-processing permission on record does not match its own terms, '
+        'so it cannot be honoured. Confirm a new revision with the permission '
+        'ticked to grant it again.',
+    'AI_PROCESSING_CONSENT_OWNER_MISMATCH':
+        'The AI-processing permission on record belongs to a different owner.',
+    **{code: 'The AI-processing permission on record was given for different '
+             'terms than this dispatch uses. Confirm a new revision with the '
+             'permission ticked to grant the current terms.'
+       for code in _CONSENT_TERMS_MISMATCH},
+    **{code: 'The business context this pass would send is no longer the '
+             'confirmed current one. Re-read the page, and confirm the source '
+             'again if it has changed, before generating.'
+       for code in _CONTEXT_NOT_USABLE},
+}
+
+
 def _held(exc: WorkflowHeld, table: dict, fallback_status: int,
           fallback_code: str) -> HTTPException:
     code = str(exc)
     status, external = table.get(code, (fallback_status, fallback_code))
     # Held codes are fixed identifiers by contract (see project1/bdj.py); they
     # never carry source content, so echoing them is safe and diagnosable.
-    return _refused(external, status, reason=code)
+    return _refused(external, status, reason=code,
+                    message=_HELD_MESSAGES.get(code)
+                    or 'The objective proposal could not be verified.')
 
 
 def _checkpoint_reason(result: dict, checkpoint: int):
@@ -481,10 +562,47 @@ def _checkpoint_reason(result: dict, checkpoint: int):
     return None
 
 
-def _current_rows(engine, *, assessment_id, user, revision, context_id,
-                  source_fingerprint, context_packet_hash) -> list[dict]:
-    """Owner-scoped readback filtered to this exact source and context."""
+def _current_rows(engine, session, *, assessment_id, user, revision, context_id,
+                  confirmation_id, source_fingerprint,
+                  context_packet_hash) -> tuple[list[dict], dict]:
+    """Owner-scoped readback scoped to this exact confirmation, plus applicability.
+
+    The scope predicate used to be whole-fingerprint equality::
+
+        row['source_fingerprint'] == packet['source_fingerprint']
+
+    ``source_fingerprint`` is a hash over the entire confirmed business context,
+    so that test answers a question nobody asked. "Was this row written from
+    byte-identical confirmed content?" is not "does this objective still apply?".
+    The two differ whenever anything at all moved, and the first one fails by
+    dropping rows without saying why.
+
+    Two changes follow from that:
+
+    * **Scope** is now the confirmation identity. A row belongs to the
+      confirmation that produced it; that is exact, and it is the same set the
+      fingerprint test admitted, because a new confirmation always carries a new
+      fingerprint. Naming the real key removes the impression that a content
+      change is what removed the objectives.
+    * **Applicability** is decided per objective by
+      :mod:`sitewise.project1.objective_applicability`, and reported on the row
+      instead of being expressed as absence. An objective that cannot be shown
+      to still apply is returned with the reason it cannot, so the page can say
+      *why* rather than rendering an empty list.
+
+    A fingerprint that disagrees with the current packet inside one confirmation
+    is an integrity fault, not an applicability judgement: the row is kept and
+    reported as unestablishable for that reason, never silently trusted.
+
+    Scope is one confirmation, and nothing is appended to it. A confirmed
+    revision is a rebuild: objectives approved against earlier content are not
+    in force here and do not consume this confirmation's approval budget.
+    :func:`_history_rows` keeps the complete record separately, so a rebuild
+    never looks like data loss.
+    """
     from sitewise.project1 import objective_adapter
+    from sitewise.project1 import objective_applicability as applicability
+    from sitewise.project1 import objective_applicability_reader as reader
     try:
         rows = objective_adapter.read_for_assessment(
             engine, assessment_id, user.user_id, revision, 100)
@@ -493,32 +611,387 @@ def _current_rows(engine, *, assessment_id, user, revision, context_id,
     except Exception:
         raise _refused('PROPOSAL_STORAGE_UNAVAILABLE', 503) from None
 
-    return [row for row in rows
-            if row.get('source_fingerprint') == source_fingerprint
-            and str(row.get('context_id')) == str(context_id)
-            and row.get('context_packet_hash') == context_packet_hash]
+    scoped = []
+    for row in rows:
+        if 'confirmation_id' in row:
+            if str(row.get('confirmation_id')) != str(confirmation_id):
+                continue
+        elif row.get('source_fingerprint') != source_fingerprint:
+            # A projection that does not carry the confirmation id has no
+            # identity better than the fingerprint. Falling back to it is
+            # narrower than admitting the row, and it keeps the scope rule from
+            # silently emptying a list whenever a caller's SELECT omits a column.
+            continue
+        if (str(row.get('context_id')) != str(context_id) or
+                row.get('context_packet_hash') != context_packet_hash):
+            continue
+        scoped.append(row)
+
+    # Scope is this confirmation alone. A confirmed revision is a rebuild: the
+    # owner changed the source, so the objectives approved against the old one
+    # are not in force here and do not consume this confirmation's approval
+    # budget. They are not lost either -- ``scope.history`` carries the complete
+    # record, read-only, with the revision each one came from.
+    decision = reader.evaluate(session, assessment_id=assessment_id,
+                               revision=revision, rows=scoped)
+    for row in scoped:
+        result = decision['by_proposal'].get(str(row['proposal_id']))
+        if row.get('source_fingerprint') != source_fingerprint:
+            result = applicability.unavailable('SOURCE_FINGERPRINT_MISMATCH')
+        row['applicability'] = result
+        # Two axes, kept separate on purpose. ``reserves_capacity`` is a fact
+        # about the applicability outcome; ``holds_slot`` is the composed answer
+        # the reader actually wants, and it is the only one that may be read as
+        # "this objective is using one of the three slots".
+        #
+        # They were collapsed into one field until this pass, which is why a
+        # REJECTED objective reported ``counts_toward_capacity: true`` beside an
+        # approved count of zero. Both statements were true of different things.
+        row['holds_slot'] = (str(row.get('review_state') or '').upper() == 'APPROVED'
+                             and bool(result.get('reserves_capacity')))
+    return scoped, decision
 
 
-def _generation_state(ledger_engine, user, assessment_id, *, revision,
-                      packet) -> dict:
-    """Whether a governed objective pass is still available for this context.
+def _normalise(text) -> str:
+    """Comparison key for "is this the same research question?"."""
+    return ' '.join(str(text or '').split()).casefold()
+
+
+def _history_rows(engine, session, *, assessment_id, user,
+                  confirmation_id) -> list[dict]:
+    """Every objective proposed under an earlier confirmation of this assessment.
+
+    A confirmed revision is a rebuild, not an inheritance: the owner changed the
+    source, so the objectives approved against the old one are no longer in
+    force and do not consume this confirmation's approval budget. They must not
+    disappear either. Scope used to be the confirmation alone, which made the
+    whole record vanish one revision later -- revision 26 reported 0 proposed, 0
+    approved and 0 rejected while nine objectives existed in the table.
+
+    This is the record, not scope. Nothing here is added to ``proposals``, to
+    ``capacity`` or to ``generation``; ``in_force`` is false for every row so a
+    reader cannot mistake history for the live set. Each row keeps its own
+    ``confirmation_id`` and carries ``origin_revision`` so the page can say which
+    revision it came from.
+
+    Revisions are read one at a time because the adapter is revision-scoped.
+    There are as many calls as the assessment has earlier confirmations, which
+    is bounded and small. An unreadable revision is skipped rather than failing
+    the page -- a partial record is reported as partial by ``complete``.
+    """
+    from sitewise.project1 import objective_adapter
+
+    try:
+        earlier = session.execute(text("""
+            SELECT DISTINCT assessment_revision
+              FROM public.m2_business_contexts
+             WHERE assessment_id = :assessment
+               AND confirmation_id <> :confirmation
+             ORDER BY assessment_revision DESC
+        """), {'assessment': str(assessment_id),
+               'confirmation': str(confirmation_id)}).scalars().all()
+    except Exception:  # noqa: BLE001 - an unreadable list is not a page failure
+        return []
+
+    history = []
+    complete = True
+    for revision in earlier:
+        try:
+            rows = objective_adapter.read_for_assessment(
+                engine, assessment_id, user.user_id, int(revision), 100)
+        except Exception:  # noqa: BLE001
+            complete = False
+            continue
+        for row in rows:
+            if str(row.get('confirmation_id')) == str(confirmation_id):
+                continue
+            row = dict(row)
+            row['origin_revision'] = int(revision)
+            row['in_force'] = False
+            history.append(row)
+    history.sort(key=lambda r: (r.get('origin_revision') or 0,
+                                str(r.get('created_at') or '')),
+                 reverse=True)
+    for row in history:
+        row['history_complete'] = complete
+    return history
+
+
+def _history_envelope(engine, session, *, assessment_id, user, confirmation_id,
+                      revision) -> dict:
+    """The read-only record of earlier objectives, as the page consumes it.
+
+    ``counts`` is stated rather than left to the client to derive, because the
+    point of the block is that "0 in force" and "0 ever proposed" are different
+    facts and must not be rendered the same way.
+    """
+    from sitewise.project1 import objective_applicability_reader as reader
+
+    try:
+        rows = _history_rows(engine, session, assessment_id=assessment_id,
+                            user=user, confirmation_id=confirmation_id)
+    except Exception:  # noqa: BLE001 - history must never fail the page
+        return {'contract': 'bdj-objective-history/1', 'available': False,
+                'complete': False, 'counts': {'proposed': 0, 'approved': 0,
+                                              'rejected': 0}, 'objectives': []}
+    if not rows:
+        return {'contract': 'bdj-objective-history/1', 'available': True,
+                'complete': True, 'counts': {'proposed': 0, 'approved': 0,
+                                             'rejected': 0}, 'objectives': []}
+
+    verdicts = reader.evaluate(session, assessment_id=assessment_id,
+                               revision=revision, rows=rows)
+    objectives = []
+    for row in rows:
+        objectives.append({
+            'proposal_id': str(row['proposal_id']),
+            'origin_revision': row.get('origin_revision'),
+            'confirmation_id': str(row.get('confirmation_id')),
+            'research_objective': row.get('research_objective'),
+            'review_state': row.get('review_state'),
+            # Stated per row so a client cannot render history as the live set.
+            'in_force': False,
+            'applicability': verdicts['by_proposal'].get(str(row['proposal_id'])),
+        })
+    state = [str(o['review_state'] or '').upper() for o in objectives]
+    return {
+        'contract': 'bdj-objective-history/1',
+        'available': verdicts.get('available', False),
+        'complete': all(bool(row.get('history_complete')) for row in rows),
+        'counts': {'proposed': len(objectives),
+                   'approved': state.count('APPROVED'),
+                   'rejected': state.count('REJECTED')},
+        'objectives': objectives,
+    }
+
+
+def _countable(rows) -> list[dict]:
+    """Rows that still hold approval capacity, by their applicability outcome.
+
+    One place computes this so the capacity the page displays, the capacity the
+    dispatch route refuses on and the capacity the decision route enforces are
+    the same number.
+    """
+    from sitewise.project1 import objective_applicability_reader as reader
+    by_proposal = {str(row['proposal_id']): row.get('applicability')
+                   for row in rows}
+    return reader.counted(rows, by_proposal)
+
+
+def _scope_block(session, *, assessment_id, revision, confirmation_id, decision,
+                 contract, engine=None, user=None) -> dict:
+    """What is in scope now, what preceded it, and the full record.
+
+    Three populations, deliberately kept apart:
+
+    ``current``
+        This confirmation. It is the only thing that contributes objectives or
+        capacity. A confirmed revision is a rebuild, so objectives approved
+        against earlier content are not in force here and do not consume the
+        three-slot budget.
+
+    ``previous_confirmation``
+        A **disclosure** of the confirmation this one immediately followed: what
+        it approved, and what has become of it. Nothing here is in scope and
+        ``counted_in_capacity`` is false.
+
+    ``history``
+        The **complete record** of every objective proposed under any earlier
+        confirmation of this assessment, with the revision it came from and its
+        recorded decision. Also not in scope, and explicitly ``in_force: false``
+        per row.
+
+        This exists because a rebuild used to look like data loss. Revision 26
+        reported 0 proposed, 0 approved and 0 rejected while nine objectives
+        were sitting in the table. The reader is owed the difference between
+        "nothing was ever approved" and "nine were proposed, six decided, none
+        in force at this revision".
+    """
+    from sitewise.project1 import objective_applicability_reader as reader
+
+    block = {
+        'contract': 'bdj-objective-scope/2',
+        'applicability_contract': contract,
+        'confirmation_id': str(confirmation_id),
+        # Each population carries its own ``changed_items``. A single top-level
+        # list was ambiguous: the current confirmation's rows are generated from
+        # the current revision and have usually moved not at all, while the
+        # interesting changes are the ones between the previous confirmation and
+        # now. Putting one list at the top made the payload read as though
+        # nothing had changed beside verdicts that named the declarations that
+        # had.
+        'current': {**(decision.get('summary') or {}),
+                    'changed_items': decision.get('changed_items') or []},
+        'carry_forward': 'DISABLED',
+        'previous_confirmation': None,
+        'history': None,
+    }
+    if engine is None or user is None:
+        return block
+
+    # The complete record, across every earlier confirmation. Kept outside the
+    # try below so an unreadable predecessor cannot suppress it.
+    block['history'] = _history_envelope(engine, session,
+                                         assessment_id=assessment_id,
+                                         user=user,
+                                         confirmation_id=confirmation_id,
+                                         revision=revision)
+
+    try:
+        previous = _previous_confirmation(session, assessment_id=assessment_id,
+                                          confirmation_id=confirmation_id)
+        if previous is None:
+            block['previous_confirmation'] = {'available': True, 'confirmation_id': None,
+                                              'changed_items': [], 'approved': []}
+            return block
+
+        from sitewise.project1 import objective_adapter
+        rows = objective_adapter.read_for_assessment(
+            engine, assessment_id, user.user_id,
+            previous['assessment_revision'], 100)
+        rows = [row for row in rows
+                if str(row.get('confirmation_id')) == str(previous['confirmation_id'])
+                and str(row.get('review_state') or '').upper() == 'APPROVED']
+        verdicts = reader.evaluate(session, assessment_id=assessment_id,
+                                   revision=revision, rows=rows)
+        block['previous_confirmation'] = {
+            'available': verdicts.get('available', False),
+            'confirmation_id': str(previous['confirmation_id']),
+            'confirmation_revision': previous['assessment_revision'],
+            'counted_in_capacity': False,
+            'changed_items': verdicts.get('changed_items') or [],
+            'approved': [
+                {'proposal_id': str(row['proposal_id']),
+                 'research_objective': row.get('research_objective'),
+                 'review_state': row.get('review_state'),
+                 'applicability': verdicts['by_proposal'].get(str(row['proposal_id']))}
+                for row in rows],
+        }
+    except Exception:
+        # A disclosure that cannot be produced must not fail the page, and it
+        # must not be reported as "nothing to disclose" either.
+        block['previous_confirmation'] = {'available': False, 'changed_items': [],
+                                          'approved': []}
+    return block
+
+
+def _previous_confirmation(session, *, assessment_id, confirmation_id):
+    """The confirmation this one immediately followed, or ``None``.
+
+    Ordered by when the context was persisted, not by revision number: this
+    assessment has three separate confirmations at revision 24, so the revision
+    is not a sequence.
+    """
+    row = session.execute(text("""
+        WITH current AS (
+            SELECT created_at
+              FROM public.m2_business_contexts
+             WHERE assessment_id = :assessment
+               AND confirmation_id = :confirmation
+             ORDER BY created_at DESC
+             LIMIT 1
+        )
+        SELECT c.confirmation_id AS confirmation_id,
+               c.assessment_revision AS assessment_revision
+          FROM public.m2_business_contexts c, current
+         WHERE c.assessment_id = :assessment
+           AND c.confirmation_id <> :confirmation
+           AND c.created_at < current.created_at
+         ORDER BY c.created_at DESC
+         LIMIT 1
+    """), {'assessment': str(assessment_id),
+           'confirmation': str(confirmation_id)}).mappings().one_or_none()
+    return dict(row) if row is not None else None
+
+
+def _objective_autogeneration_authorized(session, user, assessment_id) -> bool:
+    """Whether a live consent grant covers *objective* generation.
+
+    Deliberately not satisfied by the QG grant. ``m2_qg_consent_grants`` records
+    consent to generate fixed-option *questions* -- every row in this database is
+    purpose ``SYNTHETIC_QG_RESEARCH_EVALUATION``, scope
+    ``QG_FIXED_OPTION_CANDIDATE``. A question-generation grant is not consent to
+    send the Business Description to a provider to propose research objectives;
+    treating it as such would widen a grant past the scope it was given for.
+
+    So the predicate is stated as what it actually requires -- a live,
+    unrevoked, unexpired grant for this assessment whose purpose covers
+    objectives -- and today it matches nothing. The consequence is not a broken
+    feature: the automatic pass reports itself owed and not dispatchable, which
+    is the only correct answer when no authorisation exists.
+    """
+    row = session.execute(text("""
+        SELECT 1
+          FROM public.m2_qg_consent_grants
+         WHERE assessment_id = :assessment
+           AND owner_user_id = :actor
+           AND revoked_at IS NULL
+           AND (expires_at IS NULL OR expires_at > now())
+           AND purpose ILIKE '%OBJECTIVE%'
+         LIMIT 1
+    """), {'assessment': str(assessment_id),
+           'actor': str(user.user_id)}).one_or_none()
+    return row is not None
+
+
+def _initial_automatic_state(session, ledger_engine, user, assessment_id) -> dict:
+    """The lifecycle answer for the one automatic pass.
+
+    Isolated in its own try/except on purpose. This answer is diagnostic: it
+    reports whether the automatic pass has been spent. Manual eligibility does
+    not read it, and a failure here must not be allowed to blank the generation
+    block that the Generate control is drawn from -- that would be this module
+    withholding manual generation by accident, which is precisely what it must
+    never do.
+    """
+    from sitewise.project1 import objective_autogeneration as autogeneration
+    try:
+        authorized = _objective_autogeneration_authorized(
+            session, user, assessment_id)
+        return autogeneration.initial_automatic_state(
+            ledger_engine, user.user_id, assessment_id, authorized=authorized)
+    except Exception:
+        return {'contract': 'bdj-objective-autogeneration/1',
+                'owed': False, 'state': 'UNAVAILABLE', 'authorized': False,
+                'may_dispatch': False, 'withheld_reason': 'LEDGER_UNAVAILABLE',
+                'claimed_at': None, 'claimed_revision': None, 'outcome': None}
+
+
+def _generation_state(session, ledger_engine, user, assessment_id, *, revision,
+                      packet, rows=()) -> dict:
+    """Whether a governed objective pass may be offered for this context.
 
     A ledger failure is reported as ``UNAVAILABLE`` instead of being raised. The
     proposal list is readable and useful without this answer, and the control
     that depends on it must fail closed anyway, so raising here would blank a
     page over a fact that only decides whether a button is drawn.
+
+    ``rows`` is the current proposal readback. Eligibility is capacity and
+    decisions, not attempt history -- see ``runs.objective_generation_state``.
     """
     from sitewise.project1.m2v2_projection import resolve_source_contract
     from sitewise.project1.runs import objective_generation_state
     try:
         resolve_source_contract(packet['schema_version'])
-        return objective_generation_state(
+        state = objective_generation_state(
             ledger_engine, user.user_id, assessment_id,
             revision=revision,
-            source_fingerprint=packet.get('source_fingerprint'))
+            source_fingerprint=packet.get('source_fingerprint'),
+            rows=rows)
     except Exception:
-        return {'contract': 'bdj-objective-generation/1', 'eligible': False,
-                'reason': 'UNAVAILABLE', 'attempts': 0, 'run_recorded': None}
+        state = {'contract': 'bdj-objective-generation/2', 'eligible': False,
+                 'reason': 'UNAVAILABLE', 'approved': 0, 'pending': 0,
+                 'approve_cap': 3, 'remaining': 0, 'attempts': 0,
+                 'execution_state': None}
+
+    # Reported beside manual eligibility, never merged into it. ``eligible``
+    # above is capacity and decisions only; this block is the lifecycle ceiling
+    # on the pass the system would perform unasked. A reader can therefore see
+    # that the automatic pass is spent while manual generation is still offered,
+    # which is the exact distinction the two owner instructions turn on.
+    state['initial_automatic'] = _initial_automatic_state(
+        session, ledger_engine, user, assessment_id)
+    return state
 
 
 def _require_current_proposal(engine, proposal_id, user, assessment_id,
@@ -567,7 +1040,17 @@ def evaluate_objective_proposals(
         session: SourceDatabase, packet_source: PacketSource,
         context_service: ContextService, engine: AuthorizedProposalStorageEngine,
         ledger_engine: AuthorizedLedgerEngine, response: Response):
-    """Run one governed simulated objective evaluation, persist, read back.
+    """Run one governed **live** objective evaluation, persist, read back.
+
+    This handler is not a simulation. It composes the adopted ``TokenHarbor``
+    adapter (below), and the attempt it reserves and dispatches is a real
+    outbound POST to the configured provider; ``execution_mode`` is persisted as
+    ``LIVE`` and the row records the provider identity. ``objective_simulation``
+    supplies only the source-binding disclosure gate
+    (``ObjectiveSimulationDisclosure.for_tokenharbour``), which is a name for the
+    gate's origin, not a description of this pathway. The in-process simulator
+    it once contained is retained for offline verification and the test suite,
+    and this route never falls back to it.
 
     Exactly one attempt is dispatched per (source revision, context, policy):
     the run identity is deterministic, and the append-only ledger refuses a
@@ -595,6 +1078,32 @@ def evaluate_objective_proposals(
     except WorkflowHeld as exc:
         raise _refused('BDJ_OBJECTIVE_ARM_REFUSED', 409, reason=str(exc)) from None
 
+    # CP-INT-06 / CP-INT-09: this route dispatches the prompt named above to a
+    # live provider, and until now nothing on this path checked that the prompt
+    # is adopted.
+    #
+    # `model_assisted.run_model_assisted` has enforced adoption since DD-182, but
+    # this route does not go through it: it builds its own run, ledger, adapter
+    # and disclosure. So the gate has to be called here as well. A standalone
+    # probe that calls `require_objective_artifacts_adopted` and reports PASS is
+    # therefore not evidence about this path at all -- it proves the pins agree
+    # with the artefact, not that any execution consults them. This call is what
+    # makes the pins binding.
+    #
+    # Placed before `ensure_objective_run`, matching the findings route's
+    # ordering: `project1_ai.runs` is append-only, so a refusal after the run is
+    # created leaves an orphan row that no later code can delete.
+    from sitewise.project1.artifact_adoption import require_objective_artifacts_adopted
+    try:
+        require_objective_artifacts_adopted(objective_prompt_key)
+    except WorkflowHeld as exc:
+        # The refusal code is a closed identifier, so it is safe to surface. The
+        # adopted prompt is never echoed back to the caller.
+        raise _refused('BDJ_OBJECTIVE_PROMPT_NOT_ADOPTED', 409,
+                       'The objective prompt this workflow would dispatch has no '
+                       'adoption record covering the artefact that would run.',
+                       reason=str(exc)) from None
+
     from sitewise.project1 import objective_adapter
     from sitewise.project1.bdj import BDJEngine
     from sitewise.project1.ledger import PostgresAttemptLedger
@@ -602,10 +1111,10 @@ def evaluate_objective_proposals(
         bind_to_business_context, validate_objective_proposal)
     from sitewise.project1.objective_simulation import ObjectiveSimulationDisclosure
     from sitewise.project1.provider import ModelRunner, TokenHarbor
-    from sitewise.project1.runs import (
-        attempt_count, ensure_objective_run, latest_receipt)
+    from sitewise.project1.runs import attempt_count, ensure_objective_run
 
     source_fingerprint = packet['source_fingerprint']
+    confirmation_id = packet['confirmation']['confirmation_id']
     context_packet_hash = context_packet['packet_hash']
     confirmation = packet['confirmation']
     revision = payload.expected_revision
@@ -623,30 +1132,24 @@ def evaluate_objective_proposals(
     except WorkflowHeld as exc:
         raise _held(exc, _EXECUTION_HELD, 503, 'LEDGER_STORAGE_UNAVAILABLE') from None
 
-    if prior_attempts:
-        # No second dispatch. Report the persisted set and the existing receipt.
-        rows = _current_rows(
-            engine, assessment_id=assessment_id, user=user, revision=revision,
-            context_id=payload.context_id,
-            source_fingerprint=source_fingerprint,
-            context_packet_hash=context_packet_hash)
-        receipt = latest_receipt(ledger_engine, user.user_id, run_id)
-        if not rows:
-            raise _refused(
-                'BDJ_OBJECTIVE_ALREADY_ATTEMPTED', 409,
-                'This source revision already used its objective attempt and '
-                'persisted no proposal.',
-                execution={'run_id': str(run_id), 'reused': True,
-                           'receipt_outcome': receipt[1] if receipt else None})
-        return _evaluation_envelope(
-            packet=packet, payload=payload, rows=rows, created={},
-            execution=_execution_block(
-                runner=None, run_id=run_id, ledger_engine=ledger_engine,
-                actor_id=user.user_id, reused=True,
-                context_packet_hash=context_packet_hash,
-                prompt_key=objective_prompt_key,
-                model_provider=PROVIDER_NAME),
-            checkpoints=[])
+    # D-1: an explicit manual request is a new dispatch, not a replay of the
+    # first one. No automatic pass precedes it — nothing on this route
+    # dispatches one — so every call here is an explicit request, and each one
+    # reserves a fresh attempt beside the earlier ones in the same run. The
+    # count of prior attempts is therefore also the next free slot: the model
+    # fallback never fires on this arm (it is refused before reserving, because
+    # a governed execution spends its grant on the primary), so no attempt ever
+    # lands outside this sequence. The ledger bounds a stage at three slots per
+    # run; past that the refusal names the remedy rather than pretending the
+    # pass did not happen.
+    from sitewise.project1.ledger import MAX_ATTEMPT_SLOT
+    dispatch_slot = int(prior_attempts) + 1
+    if dispatch_slot > MAX_ATTEMPT_SLOT:
+        raise _refused(
+            'BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED', 409,
+            'This confirmed source has used every generation attempt its run '
+            'holds. Confirm a new revision of the source to start a fresh run.',
+            execution={'run_id': str(run_id)})
 
     # The adopted cloud adapter. The credential is read from settings and is not
     # caller-selectable; ``enabled`` and the key together decide whether a
@@ -674,15 +1177,91 @@ def evaluate_objective_proposals(
         confirmation=confirmation, source_fingerprint=source_fingerprint,
         context_packet_hash=context_packet_hash,
         prompt=PROMPTS[objective_prompt_key],
-        provider=provider, packet_source=packet_source, session=session)
+        provider=provider, packet_source=packet_source, session=session,
+        packet=packet)
     ledger = PostgresAttemptLedger(ledger_engine, user.user_id, run_id)
-    runner = ModelRunner(provider, ledger, PROMPTS, disclosure=disclosure)
+    # One bounded fallback attempt on the designated alternative model, built by
+    # the adapter itself so every non-model term is identical. ``None`` here
+    # would be the comparative arm: a prompt comparison must not silently become
+    # a model comparison.
+    from sitewise.project1 import model_fallback
+    with_model = getattr(provider, 'with_model', None)
+    fallback = None
+    if callable(with_model):
+        fallback = model_fallback.build(
+            with_model,
+            enabled=settings.tokenharbor_fallback_enabled,
+            model=settings.tokenharbor_fallback_model)
+    runner = ModelRunner(provider, ledger, PROMPTS, disclosure=disclosure,
+                         fallback=fallback)
     # ``rules=None`` is deliberate and truthful: the deterministic detector does
     # not author objective proposals, and ``bdj-objective-proposal/1`` has no
     # rule_id field, so there is no rule vocabulary to police here. Loading the
     # BDJ findings ruleset would only add an unrelated configuration dependency.
     engine_bdj = BDJEngine(rules=None, model_runner=runner)
 
+    # Findings already recorded for this assessment, offered to the arm as
+    # candidate material. This is a read of a *different* result family, so it is
+    # allowed to fail without stopping generation: an objective can be proposed
+    # with no prior review at all. What it must not do is fail silently -- the
+    # outcome is recorded in the execution block as a code, so "no eligible
+    # finding" and "could not read the findings" never look the same.
+    prior_findings, prior_findings_state = _prior_findings(
+        ledger_engine, user.user_id, run_id, assessment_id)
+
+    # How many objectives this pass may propose, computed from what the owner has
+    # already approved on this exact source. Read from the same rows the readback
+    # renders, so the number the model is asked for and the number the page shows
+    # cannot disagree. A read failure here is a refusal, not a default: proposing
+    # against a guessed capacity would either exceed the cap or waste the pass.
+    from sitewise.project1 import objective_cardinality
+    existing_rows, _ = _current_rows(
+        engine, session, assessment_id=assessment_id, user=user,
+        revision=revision, context_id=payload.context_id,
+        confirmation_id=confirmation_id,
+        source_fingerprint=source_fingerprint,
+        context_packet_hash=context_packet_hash)
+    try:
+        # Capacity is measured over the rows that still hold a slot, not over
+        # every row the readback returned. An objective released by a recorded
+        # withdrawal frees its slot; one that is merely affected does not.
+        countable = _countable(existing_rows)
+        capacity = objective_cardinality.plan(
+            objective_cardinality.approved_count(countable),
+            pending=objective_cardinality.pending_count(countable))
+    except WorkflowHeld as exc:
+        raise _refused('BDJ_OBJECTIVE_CAPACITY_UNAVAILABLE', 409,
+                       reason=str(exc)) from None
+
+    # An objective already awaiting a decision is refused before the attempt is
+    # reserved. Two pending objectives would make "two of three approved" and
+    # "one slot left" true at the same moment, and the owner would be deciding
+    # between two proposals generated without knowing about each other.
+    if capacity['pending'] > 0:
+        raise _refused(
+            'BDJ_OBJECTIVE_AWAITING_DECISION', 409,
+            'A generated objective is still waiting for your approve or reject '
+            'decision. Decide it before requesting another, so each objective '
+            'is judged against the scope it would actually join.',
+            capacity=capacity)
+
+    # A pass with no room to propose anything is refused before the attempt is
+    # reserved. Spending an authorization to return zero objectives by
+    # construction would consume a grant and still leave the owner unable to
+    # approve more.
+    if capacity['propose'] == 0:
+        raise _refused(
+            'BDJ_OBJECTIVE_CAPACITY_EXHAUSTED', 409,
+            'Three additional objectives are already approved for this '
+            'confirmation, which is the maximum. Reject one to free a slot, or '
+            'change the confirmed source.',
+            capacity=capacity)
+
+    # The dispatch slot is passed ONLY above slot 1, so the first dispatch on a
+    # fresh run keeps the exact call shape it always had — the same rule the
+    # engine applies to its own runner call.
+    slot_kwargs = ({'attempt_slot': dispatch_slot}
+                   if dispatch_slot > 1 else {})
     try:
         result = engine_bdj.propose_objectives(
             packet,
@@ -692,7 +1271,13 @@ def evaluate_objective_proposals(
             # The arm the route resolved. Passing it explicitly is what makes the
             # selection real: without it the engine re-derives the adopted prompt
             # from the packet and the caller's choice is discarded.
-            prompt_key=objective_prompt_key)
+            prompt_key=objective_prompt_key,
+            prior_findings=prior_findings,
+            objective_request=capacity,
+            # What the assessment already holds, so the model can avoid repeating
+            # one. The server still refuses a repeat (below); this only makes the
+            # honest answer the easy one.
+            existing_objectives=existing_rows, **slot_kwargs)
     except WorkflowHeld as exc:
         raise _held(exc, _EXECUTION_HELD, 503, 'BDJ_OBJECTIVE_EXECUTION_HELD') from None
 
@@ -701,7 +1286,8 @@ def evaluate_objective_proposals(
         actor_id=user.user_id, reused=False,
         context_packet_hash=context_packet_hash,
         prompt_key=objective_prompt_key,
-        model_provider=PROVIDER_NAME)
+        model_provider=PROVIDER_NAME,
+        prior_findings_state=prior_findings_state)
 
     outcome = result.get('outcome')
     if outcome == 'stale':
@@ -719,10 +1305,14 @@ def evaluate_objective_proposals(
 
     # The engine already validated and bound its own output; re-proving both at
     # the persistence boundary keeps a caller from persisting an unbound set.
+    # The pass ceiling is re-applied here for the same reason: this boundary is
+    # the last place before the rows are written, and a ceiling enforced only
+    # inside the engine would be a ceiling a different engine could ignore.
     try:
         proposal = validate_objective_proposal(
             {'contract_version': result['contract_version'],
-             'recommendations': result['proposals']}, packet)
+             'recommendations': result['proposals']}, packet,
+            max_recommendations=capacity['propose'])
         bound = bind_to_business_context(
             proposal, context_packet=context_packet,
             context_id=str(payload.context_id))
@@ -736,6 +1326,22 @@ def evaluate_objective_proposals(
             str(result.get('context_packet_hash')) != context_packet_hash or
             str(result.get('context_id')) != str(payload.context_id)):
         raise _refused('BDJ_OBJECTIVE_CONTEXT_SOURCE_MISMATCH', 409)
+
+    # An objective the assessment already holds is not stored a second time.
+    # The engine refuses a response that repeats *itself*; this refuses a pass
+    # that repeats an *earlier* pass, against approved, pending and rejected rows
+    # alike. Dropping the repeat rather than refusing the whole pass is
+    # deliberate: the attempt is already spent by the time the output exists, and
+    # a 4xx here would leave the owner with neither the objective nor a way to
+    # ask again at this revision. What was dropped is reported instead, with the
+    # state that blocked it, so the page can say which objective it repeated.
+    from sitewise.project1 import objective_duplicates as duplicates_module
+    duplicates = duplicates_module.find(bound.proposals, existing_rows)
+    if duplicates:
+        dropped = {entry['index'] for entry in duplicates}
+        bound = bound.model_copy(update={
+            'proposals': [rec for position, rec in enumerate(bound.proposals)
+                          if position not in dropped]})
 
     # Truthful provenance. A real dispatch is recorded as LIVE, with the model the
     # adapter requested and — when the provider envelope reported one — the model
@@ -771,15 +1377,17 @@ def evaluate_objective_proposals(
         raise _refused('PROPOSAL_STORAGE_UNAVAILABLE', 503) from None
 
     created = {row['proposal_id']: bool(row['created']) for row in written}
-    rows = _current_rows(
-        engine, assessment_id=assessment_id, user=user, revision=revision,
-        context_id=payload.context_id,
+    rows, _ = _current_rows(
+        engine, session, assessment_id=assessment_id, user=user,
+        revision=revision, context_id=payload.context_id,
+        confirmation_id=confirmation_id,
         source_fingerprint=source_fingerprint,
         context_packet_hash=context_packet_hash)
 
     return _evaluation_envelope(
         packet=packet, payload=payload, rows=rows, created=created,
-        execution=execution, checkpoints=result.get('checkpoints') or [])
+        execution=execution, checkpoints=result.get('checkpoints') or [],
+        capacity=capacity, duplicates=duplicates)
 
 
 class _BothGates:
@@ -803,10 +1411,38 @@ class _BothGates:
                 gate.require_request(provider, prompt, messages, output_type)
 
 
+def _prior_findings(ledger_engine, actor_id, run_id, assessment_id):
+    """Read the assessment's latest reviewed findings for the objective arm.
+
+    Returns ``(findings, state)``. ``state['state']`` is one of ``READ``,
+    ``NONE_RECORDED`` or ``UNAVAILABLE``; when the read held, ``state['reason']``
+    carries the refusal code (a closed identifier, never source text). The arm
+    proceeds in all three cases; only ``READ`` with eligible findings changes its
+    input.
+    """
+    from sitewise.project1.result_store import BdjResultStore
+    from sitewise.project1.key_custody import LocalKeyCustody
+
+    try:
+        # Construction is inside the guard as well: opening the custody root can
+        # fail, and an unwritable key store must not turn into a missing objective.
+        store = BdjResultStore(ledger_engine, actor_id, run_id,
+                               payload_custody=LocalKeyCustody())
+        latest = store.latest_findings(assessment_id)
+    except WorkflowHeld as exc:
+        # Recorded, not swallowed. Generation continues because a missing
+        # findings read must not turn into a missing objective.
+        return (), {'state': 'UNAVAILABLE', 'reason': str(exc)}
+    if latest['result_id'] is None:
+        return (), {'state': 'NONE_RECORDED'}
+    return latest['findings'], {'state': 'READ', 'result_id': str(latest['result_id']),
+                                'finding_count': len(latest['findings'])}
+
+
 def _compose_disclosure(source_disclosure, *, ledger_engine, user,
                         assessment_id, revision, confirmation,
                         source_fingerprint, context_packet_hash, prompt,
-                        provider, packet_source, session):
+                        provider, packet_source, session, packet):
     """Compose every disclosure gate a dispatch must satisfy.
 
     **There is no switch that removes the assessment-bound requirement.** A real
@@ -820,17 +1456,34 @@ def _compose_disclosure(source_disclosure, *, ledger_engine, user,
     is returned with the source-binding gate alone, which is what keeps the test
     suite network-free without weakening the production path. The route builds
     its own provider, so this is not a caller-selectable escape.
+
+    The data class both gates record is **derived from the packet's own
+    instrument authorisation** (``data_classification.for_packet``), never
+    assumed. An assessment whose instrument state cannot be established is
+    refused here rather than described as synthetic.
     """
     if not isinstance(provider, CloudTokenHarbor):
         return source_disclosure
 
     from sitewise.project1.consent_authorization import ConsentAuthorization
+    from sitewise.project1.data_classification import for_packet
     from sitewise.project1.database_identity import verify_workflow_database
     from sitewise.project1.disclosure import RegisteredObjectiveDisclosure
     from sitewise.project1.provider import ENDPOINT
     from sitewise.project1.synthetic_trial_registry import (
         PrivateSyntheticTrialRegistry,
     )
+
+    try:
+        data_class = for_packet(packet)
+    except WorkflowHeld as exc:
+        # Fail closed before anything is composed or dispatched. This is the one
+        # place the class is decided for the objective route, so an
+        # unestablished class cannot reach a gate that would default it.
+        raise _refused('BDJ_OBJECTIVE_DATA_CLASSIFICATION_UNESTABLISHED', 409,
+                       'This assessment\'s data classification could not be '
+                       'established, so no external dispatch was authorised.',
+                       reason=str(exc)) from None
 
     registry = PrivateSyntheticTrialRegistry(
         ledger_engine, user.user_id,
@@ -865,7 +1518,8 @@ def _compose_disclosure(source_disclosure, *, ledger_engine, user,
         confirmation_id=str(confirmation['confirmation_id']),
         source_fingerprint=source_fingerprint,
         context_packet_hash=context_packet_hash,
-        prompt=prompt, endpoint=ENDPOINT, model=provider.model)
+        prompt=prompt, endpoint=ENDPOINT, model=provider.model,
+        data_class=data_class)
 
     return _BothGates(
         source_disclosure,
@@ -877,13 +1531,15 @@ def _compose_disclosure(source_disclosure, *, ledger_engine, user,
             source_fingerprint=source_fingerprint,
             context_packet_hash=context_packet_hash,
             prompt=prompt, endpoint=ENDPOINT, model=provider.model,
+            data_class=data_class,
             consent=consent))
 
 
 def _execution_block(*, runner, run_id, ledger_engine, actor_id,
                      reused: bool, context_packet_hash: str,
                      prompt_key: str = 'BDJ_OBJECTIVE',
-                     model_provider: str | None = None) -> dict:
+                     model_provider: str | None = None,
+                     prior_findings_state: dict | None = None) -> dict:
     from sitewise.project1.prompts import PROMPTS
     from sitewise.project1.runs import latest_receipt
 
@@ -925,11 +1581,17 @@ def _execution_block(*, runner, run_id, ledger_engine, actor_id,
         'receipt_outcome': receipt_outcome,
         'reused': reused,
         'context_packet_hash': context_packet_hash,
+        # Whether the arm was offered prior findings, and if not, why. Present
+        # only on the path that actually composes an intake, so a reused run
+        # does not claim an intake it never performed.
+        **({'prior_findings': prior_findings_state}
+           if prior_findings_state is not None else {}),
     }
 
 
 def _evaluation_envelope(*, packet, payload: ProposalRequest, rows, created,
-                         execution, checkpoints) -> dict:
+                         execution, checkpoints, capacity=None,
+                         duplicates=()) -> dict:
     confirmation = packet['confirmation']
     context_packet_hash = execution.get('context_packet_hash')
     proposals = []
@@ -938,6 +1600,11 @@ def _evaluation_envelope(*, packet, payload: ProposalRequest, rows, created,
                  'created': created.get(str(row['proposal_id']))}
         entry.update(_recommendation(row))
         entry['review_state'] = row['review_state']
+        # Same per-objective verdict the readback carries, so a freshly generated
+        # proposal cannot be rendered with less scope information than one loaded
+        # from the list.
+        entry['applicability'] = row.get('applicability')
+        entry['holds_slot'] = bool(row.get('holds_slot'))
         proposals.append(entry)
     return {
         'contract_version': 'bdj-objective-proposal/2',
@@ -950,6 +1617,14 @@ def _evaluation_envelope(*, packet, payload: ProposalRequest, rows, created,
         'outcome': 'reviewed',
         'proposal_count': len(proposals),
         'proposals': proposals,
+        # Additive: the objectives this pass proposed that the assessment already
+        # held, with the state that blocked each one. They are not stored again,
+        # so a reader who sees an empty proposal list is owed the reason.
+        'duplicates': list(duplicates),
+        # Additive: the cardinality the pass ran under, so a reader of this
+        # response can tell what was asked for from what came back. ``None`` when
+        # the route did not compute it (a reused pass), never a guess.
+        'capacity': capacity,
         'execution': execution,
         'checkpoints': checkpoints,
         'finding_authority': 'CANDIDATE_ONLY',
@@ -1033,6 +1708,8 @@ def list_objective_proposals(
         packet_source=packet_source, context_service=context_service)
 
     from sitewise.project1 import objective_adapter
+    from sitewise.project1 import objective_applicability as applicability
+    from sitewise.project1 import objective_cardinality
     try:
         rows = objective_adapter.read_for_assessment(
             engine, assessment_id, user.user_id, expected_revision, limit)
@@ -1043,28 +1720,61 @@ def list_objective_proposals(
     except Exception:
         raise _refused('PROPOSAL_STORAGE_UNAVAILABLE', 503) from None
 
-    current = []
-    for row in rows:
-        if (row.get('source_fingerprint') != packet.get('source_fingerprint') or
-                str(row.get('context_id')) != str(context_id) or
-                row.get('context_packet_hash') != context_packet.get('packet_hash')):
-            continue
+    confirmation_id = packet['confirmation']['confirmation_id']
+    current, decision = _current_rows(
+        engine, session, assessment_id=assessment_id, user=user,
+        revision=expected_revision, context_id=context_id,
+        confirmation_id=confirmation_id,
+        source_fingerprint=packet.get('source_fingerprint'),
+        context_packet_hash=context_packet.get('packet_hash'))
+
+    entries = []
+    for row in current:
         entry = {'proposal_id': str(row['proposal_id'])}
         entry.update(_recommendation(row))
         entry['review_state'] = row['review_state']
-        current.append(entry)
+        # Why this objective is or is not current scope, per objective. Additive:
+        # a client that ignores it renders exactly what it rendered before, but
+        # one that reads it can say which declaration moved instead of showing a
+        # bare list.
+        entry['applicability'] = row.get('applicability')
+        # The composed answer: decision state AND applicability. The per-outcome
+        # flag says only whether the verdict releases the slot; this says whether
+        # the objective is actually using one.
+        entry['holds_slot'] = bool(row.get('holds_slot'))
+        entries.append(entry)
+
+    # The approval budget for this exact confirmation, derived from the rows
+    # above. The page renders its selection control from this, so it cannot offer
+    # more approvals than the decision route will accept.
+    countable = _countable(current)
+    capacity = objective_cardinality.plan(
+        objective_cardinality.approved_count(countable),
+        pending=objective_cardinality.pending_count(countable))
     return {
         'assessment_id': str(assessment_id),
         'context_id': str(context_id),
-        'proposal_count': len(current),
-        'proposals': current,
+        'proposal_count': len(entries),
+        'proposals': entries,
+        'capacity': capacity,
+        # Scope, stated rather than implied. ``current`` is this confirmation.
+        # ``previous_confirmation`` is a *disclosure*, not a carry-forward: it
+        # lists what the immediately preceding confirmation had approved and what
+        # has become of it, and it contributes to neither the objective list nor
+        # the capacity above. Automatic carry-forward is deliberately not
+        # implemented -- an objective from a superseded confirmation is not
+        # silently promoted, and it is not silently erased either.
+        'scope': _scope_block(
+            session, assessment_id=assessment_id, revision=expected_revision,
+            confirmation_id=confirmation_id, decision=decision,
+            contract=applicability.CONTRACT, engine=engine, user=user),
         # Whether the governed pass can still be performed for *this* exact
         # source revision and context packet. The client renders the generate
         # control from this and nothing else, so the button can never be offered
         # for a pass the route would refuse, nor hidden for one it would perform.
         'generation': _generation_state(
-            ledger_engine, user, assessment_id,
-            revision=expected_revision, packet=packet),
+            session, ledger_engine, user, assessment_id,
+            revision=expected_revision, packet=packet, rows=countable),
         'finding_authority': 'CANDIDATE_ONLY',
         'status_contract': 'UNRECONCILED_PROPOSAL',
         'qj_execution': False,

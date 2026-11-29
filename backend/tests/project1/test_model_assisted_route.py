@@ -335,6 +335,33 @@ def test_transport_failure_persists_unknown_outcome_and_holds(case):
     assert row['finding_count'] == 0
 
 
+# 3b. lost result -----------------------------------------------------------
+def test_dispatched_result_that_cannot_persist_is_a_named_refusal(case, monkeypatch):
+    """A paid dispatch whose row cannot be written must not answer ``held``.
+
+    This is the silent-loss shape behind run ``19611faf`` (three ``returned``
+    receipts, zero ``bdj_results`` rows): the ledger recorded the provider's
+    HTTP 200 while the caller was told only ``held``, so the loss was visible
+    only by counting rows. The guard now raises a named refusal, which the
+    route maps to 503 and the run status can distinguish from a hold that
+    never dispatched.
+    """
+    import sitewise.project1.model_assisted as ma
+    packet = synthetic_packet(case.assessment, case.revision)
+    provider = FixtureProvider(valid_output())
+    client = build_app(case, packet_source=source_for(case, packet), provider=provider)
+    monkeypatch.setattr(ma, '_persist_with_provenance', lambda *a, **k: None)
+    response = post(client, case)
+    assert response.status_code == 503, response.text
+    assert response.json()['detail']['code'] == 'BDJ_RESULT_PERSISTENCE_LOST'
+    with case.admin.connect() as conn:
+        rows = conn.execute(text(
+            'SELECT count(*) FROM project1_ai.bdj_results b '
+            'JOIN project1_ai.runs r ON r.id=b.run_id '
+            'WHERE r.assessment_id=:a'), {'a': case.assessment}).scalar_one()
+    assert rows == 0
+
+
 # 4. stale ------------------------------------------------------------------
 def test_stale_review_drops_findings(case):
     packet = synthetic_packet(case.assessment, case.revision)

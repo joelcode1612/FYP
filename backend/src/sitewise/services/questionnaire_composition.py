@@ -505,6 +505,66 @@ def _sort_key(candidate: Mapping) -> tuple:
     )
 
 
+#: The admission decision the schema actually permits. There is no ``ADMITTED``
+#: value in ``m2_bdj_objective_admissions``; the CHECK constraint allows only
+#: ``WORTH_RESEARCHING``, so counting ``ADMITTED`` would always return zero and
+#: silently misreport why Section B is empty.
+ADMITTED_DECISION = 'WORTH_RESEARCHING'
+
+#: Count the objectives that are actually authorised, from **either** authority.
+#:
+#: Before contract 2.1 this counted manual admissions only, so an objective the
+#: owner had approved in Stage 3 produced ``admitted_objective_count = 0`` and
+#: Section B stayed empty with ``NO_ADMITTED_OBJECTIVE`` -- the composition was
+#: reporting the absence of a step the directive removes. The two sources are
+#: counted as distinct identities rather than merged, because mapping a proposal
+#: to a registry objective is a policy decision made in Python; merging them in
+#: SQL would claim a correspondence this query cannot establish. Only "is
+#: anything authorised" and "how many authorities exist" are asserted here.
+#:
+#: Lives here rather than in the Stage 5 route because two callers now need it:
+#: the route and the progress evaluator (CP-INT-03). Two copies would eventually
+#: disagree about how many objectives are authorised, and the composed document
+#: and the stage verdict would then contradict each other.
+_AUTHORISED_SQL = """
+    SELECT count(*) AS n FROM (
+        SELECT 'admission:' || objective_id AS identity
+          FROM public.m2_bdj_objective_admissions
+         WHERE assessment_id = :assessment_id
+           AND confirmation_id = :confirmation_id
+           AND confirmation_revision = :revision
+           AND decision = :decision
+           AND objective_id IS NOT NULL
+        UNION
+        SELECT 'proposal:' || d.proposal_id::text AS identity
+          FROM public.m2_bdj_objective_decisions d
+          JOIN public.m2_bdj_objective_proposals p
+            ON p.proposal_id = d.proposal_id
+         WHERE p.assessment_id = :assessment_id
+           AND d.confirmation_id = :confirmation_id
+           AND p.confirmation_revision = :revision
+           AND d.decision = 'APPROVED'
+    ) authorised
+"""
+
+
+def count_authorised_objectives(session, *, assessment_id, confirmation_id,
+                                revision: int,
+                                decision: str = ADMITTED_DECISION) -> int:
+    """How many research objectives are authorised for this confirmation.
+
+    Read-only. Owner-scoped by the caller's RLS session.
+    """
+    row = session.execute(
+        text(_AUTHORISED_SQL),
+        {'assessment_id': str(assessment_id),
+         'confirmation_id': str(confirmation_id),
+         'revision': int(revision),
+         'decision': decision},
+    ).mappings().first()
+    return int(row['n']) if row else 0
+
+
 def compose(*, populated: PopulatedCatalogue,
             candidates: Iterable[Mapping],
             assessment_id: str,
@@ -543,6 +603,12 @@ def compose(*, populated: PopulatedCatalogue,
                 # makes an empty Section B legible to the owner. Both are always
                 # present, so an exclusion can never be reported as a bare count.
                 'detail': explain_exclusion(reason),
+                # The rejected candidate's own wording. Without it the owner is
+                # told an opaque id was excluded and cannot tell which question
+                # they declined to approve. It is reported for the owner's
+                # reading only: it is never composed into an item, never enters
+                # Section B, and never reaches a respondent.
+                'question': str(candidate.get('question') or ''),
                 'assessment_revision': candidate.get('assessment_revision'),
             })
 

@@ -23,8 +23,9 @@ approved, accepted or fielded question.
 from __future__ import annotations
 
 from sitewise.project1.contracts import WorkflowHeld, no_authority
-from sitewise.project1.prompts import PROMPTS
+from sitewise.project1.prompts import PROMPTS, QG_PRODUCTION_PROMPT_KEY
 from sitewise.project1.qg_contract import CONTRACT_VERSION
+from sitewise.project1.qg_fixed_options import respondent_admission
 from sitewise.project1.qg_iteration import MAX_ATTEMPTS, run_with_retries
 from sitewise.project1.qj_qg_service import PacketBuilder
 from sitewise.project1.research import ResearchWorkflow
@@ -101,8 +102,10 @@ class DirectQgService:
         # held, so stale or tampered sources retain their specific refusal.
         from sitewise.project1.research import checked_context
         checked_context(PacketBuilder(packet), None)
-        from sitewise.project1.qg_fixed_options import require_verified_respondent_path
-        require_verified_respondent_path()
+        # Drafting is not delivery. Respondent admission is reported on the
+        # result, not required to reach the model: a candidate for entrepreneur
+        # review never reaches a respondent, so the delivery gate does not
+        # apply to producing it.
         workflow = ResearchWorkflow(PacketBuilder(packet), self.authority,
                                     None, self.runner)
         result = workflow.execute_direct_qg(
@@ -123,6 +126,7 @@ class DirectQgService:
                 response.get('qj_execution_authorized'),
             'qg_execution_authorized': False,
         }
+        result['respondent_admission'] = respondent_admission()
         result.update(no_authority())
         return result
 
@@ -142,11 +146,36 @@ class DirectQgService:
         """
         self._check_common()
         if not callable(self.fixed_policy_resolver):
-            from sitewise.project1.qg_fixed_options import require_verified_respondent_path
-            require_verified_respondent_path()
+            # A different prerequisite from respondent admission, with a
+            # different repair: generation needs a server-resolved
+            # source-authority policy (``qg_policy_resolver``), which neither a
+            # request nor a verified respondent format can supply. Naming it
+            # here stops the admission code standing in for missing composition.
+            raise WorkflowHeld('QG_FIXED_POLICY_RESOLVER_MISSING')
         response = self.contexts.retrieve(assessment_id, context_id, actor)
         packet = response['packet']
-        policy = self.fixed_policy_resolver(assessment_id, context_id, actor, objective, packet)
+        # A governance refusal from policy resolution (stale context, no
+        # admission, unapproved measurement) is an input problem, so it takes
+        # the same BLOCKED_INPUT shape as the in-loop refusals instead of
+        # escaping as a raw exception. The code is preserved verbatim so the
+        # caller can tell which prerequisite failed.
+        try:
+            policy = self.fixed_policy_resolver(assessment_id, context_id, actor, objective, packet)
+        except WorkflowHeld as exc:
+            return {'status': 'BLOCKED_INPUT', 'code': str(exc),
+                    'attempts': [], 'attempt_limit': attempt_limit,
+                    'composition': {
+                        'contract_version': self.contract_version,
+                        'qg_contract_version': 'P1-QG-FIXED-OPTION-1.0',
+                        'active_stages': list(ACTIVE_STAGES),
+                        'source': 'persisted-business-context/1',
+                        'context_id': str(context_id),
+                        'bank_required': False,
+                        'qj_executed': False,
+                        'qj_execution_authorized_observed':
+                            response.get('qj_execution_authorized'),
+                        'qg_execution_authorized': False,
+                    }}
         confirmation = packet.get('confirmation') or {}
         packet_assessment = packet.get('assessment_id') or (packet.get('identity') or {}).get('assessment_id')
         if (not isinstance(policy, dict) or not objective or
@@ -172,7 +201,10 @@ class DirectQgService:
         previous_execution=deepcopy(getattr(self.runner,'last_execution',None))
         run = run_with_retries(
             generate, attempt_limit=attempt_limit,
-            prompt_version=PROMPTS['QG_FIXED_OPTION'].version, reserve=reserve)
+            # The ledger label and the dispatched text must be the same prompt.
+            # Both read the one production constant, so a receipt can never name
+            # V4 for a call that sent V6.2.3-PROD (or the reverse).
+            prompt_version=PROMPTS[QG_PRODUCTION_PROMPT_KEY].version, reserve=reserve)
 
         result = {'status': run['status'], 'code': run['code'],
                   'attempts': run['attempts'],
@@ -194,14 +226,18 @@ class DirectQgService:
                 response.get('qj_execution_authorized'),
             'qg_execution_authorized': False,
         }
+        # Delivery stays held, and says so on the result a reviewer reads.
+        result['respondent_admission'] = respondent_admission()
         result.update(no_authority())
         return result
 
 
-def build_service(*, contexts, authority, runner, enabled: bool) -> DirectQgService:
+def build_service(*, contexts, authority, runner, enabled: bool,
+                  fixed_policy_resolver=None) -> DirectQgService:
     """Server composition only; a caller cannot choose a provider or credential."""
     return DirectQgService(contexts=contexts, authority=authority, runner=runner,
-                           enabled=enabled)
+                           enabled=enabled,
+                           fixed_policy_resolver=fixed_policy_resolver)
 
 
 __all__ = ['ACTIVE_STAGES', 'DirectQgService', 'WORKFLOW_CONTRACT_VERSION',

@@ -5,6 +5,7 @@ import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.
 import 'package:sitewise_jaspr_web/features/assessment/application/stage_reason_copy.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/assessment_journey_stepper.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/pages/assessment_report_selector_view.dart';
 
 const _capability = AssessmentCapability(available: false);
 const _capabilities = AssessmentCapabilities(
@@ -25,6 +26,7 @@ const _keys = [
 /// each stage carries the contract's own `state` and `reason`.
 AssessmentRecord recordWith({
   required int completed,
+  int? progressPercent,
   Map<String, ({String state, String? reason})> stageState = const {},
 }) => AssessmentRecord(
   assessmentId: 'synthetic',
@@ -34,7 +36,7 @@ AssessmentRecord recordWith({
   currentStageKey: _keys[completed < 5 ? completed : 4],
   completedStages: completed,
   totalStages: 5,
-  progressPercent: (completed / 5 * 100).round(),
+  progressPercent: progressPercent ?? (completed / 5 * 100).round(),
   reportAvailable: false,
   requirements: null,
   requirementsVersion: 0,
@@ -56,7 +58,8 @@ AssessmentRecord recordWith({
             : i == completed
             ? 'current'
             : 'incomplete',
-        state: stageState[_keys[i]]?.state ??
+        state:
+            stageState[_keys[i]]?.state ??
             (i < completed
                 ? 'COMPLETE'
                 : i == completed
@@ -139,10 +142,17 @@ const _yourAction = <String>{
   'NO_RESEARCH_OBJECTIVE',
   'OBJECTIVE_AUTHORITY_UNVERIFIED',
   'STAGE_2_INCOMPLETE',
-  'STAGE_3_INCOMPLETE',
+  // STAGE_3_INCOMPLETE is deliberately NOT here. The copy attributes it to the
+  // system because this page offers no control that completes stage 3 — the live
+  // blocker there is a governed dispatch (T3-04 / NO_EVALUATION), which the owner
+  // cannot satisfy by acting here. Listing it as the reader's action asked them to
+  // do something this page cannot do.
   'CANDIDATE_REVIEW_PENDING',
   'CANDIDATE_REJECTED',
-  'STAGE_4_INCOMPLETE',
+  // STAGE_4_INCOMPLETE is attributed to the system for the same reason as
+  // STAGE_3_INCOMPLETE: this page offers no control that completes stage 4, and
+  // stage 4 already reports its own reason. Listing it here told the reader to
+  // take an action the page does not offer.
   'NO_CURRENT_CONFIRMATION',
   'CONFIRMATION_STALE',
   'UNDECIDED_PROPOSAL',
@@ -152,25 +162,33 @@ const _yourAction = <String>{
 
 void main() {
   group('stage.reason survives the wire', () {
-    test('a BLOCKED stage keeps its reason even when status is not unavailable', () {
-      // The server only copies a reason into `unavailable_reason` when the
-      // legacy status is `unavailable`. A blocked *current* stage therefore
-      // carried its reason in `reason` alone — the field the model used to drop.
-      final stage = AssessmentStage.fromJson({
-        'key': 'location_evidence',
-        'number': 3,
-        'title': 'Location evidence',
-        'status': 'current',
-        'state': 'BLOCKED',
-        'reason': 'OBJECTIVE_CONTRACT_UNAVAILABLE_FOR_INSTRUMENT',
-        'unavailable_reason': null,
-      });
-      expect(stage.isBlocked, isTrue);
-      expect(stage.isComplete, isFalse);
-      expect(stage.blockerReason,
-          'OBJECTIVE_CONTRACT_UNAVAILABLE_FOR_INSTRUMENT');
-      expect(stageReasonMessage(stage.blockerReason), contains('system contract'));
-    });
+    test(
+      'a BLOCKED stage keeps its reason even when status is not unavailable',
+      () {
+        // The server only copies a reason into `unavailable_reason` when the
+        // legacy status is `unavailable`. A blocked *current* stage therefore
+        // carried its reason in `reason` alone — the field the model used to drop.
+        final stage = AssessmentStage.fromJson({
+          'key': 'location_evidence',
+          'number': 3,
+          'title': 'Location evidence',
+          'status': 'current',
+          'state': 'BLOCKED',
+          'reason': 'OBJECTIVE_CONTRACT_UNAVAILABLE_FOR_INSTRUMENT',
+          'unavailable_reason': null,
+        });
+        expect(stage.isBlocked, isTrue);
+        expect(stage.isComplete, isFalse);
+        expect(
+          stage.blockerReason,
+          'OBJECTIVE_CONTRACT_UNAVAILABLE_FOR_INSTRUMENT',
+        );
+        expect(
+          stageReasonMessage(stage.blockerReason),
+          contains('system contract'),
+        );
+      },
+    );
 
     test('the legacy field is still honoured when reason is absent', () {
       final stage = AssessmentStage.fromJson({
@@ -200,44 +218,47 @@ void main() {
   });
 
   group('one authoritative progress number', () {
-    test('the bar and the count are both functions of the stage list', () {
+    test('the record exposes the server percentage unchanged', () {
       for (var completed = 0; completed <= 5; completed++) {
         final record = recordWith(completed: completed);
-        // The server contract: progress_percent == round(completed / total).
-        expect(record.progressPercent, record.stageProgressPercent,
-            reason: '$completed of 5 must render one percentage');
-        expect(record.stageProgressPercent, (completed / 5 * 100).round());
+        // The server contract for the current rule: progress_percent ==
+        // round(completed / total). The client must not replace this with its
+        // own arithmetic.
+        expect(record.progressPercent, (completed / 5 * 100).round());
       }
     });
 
-    test('a percent that disagrees with the stage list cannot split the card', () {
-      // Defensive: even a malformed payload renders the bar from the stage list,
-      // so the width and the "N / 5" text can never contradict each other.
-      final record = AssessmentRecord(
-        assessmentId: 'x',
-        propertyId: 'x',
-        status: 'in_progress',
-        currentStage: 3,
-        currentStageKey: 'location_evidence',
-        completedStages: 2,
-        totalStages: 5,
-        progressPercent: 99,
-        reportAvailable: false,
-        requirements: null,
-        requirementsVersion: 0,
-        capabilities: _capabilities,
-        nextAction: const AssessmentNextAction(
-          kind: 'continue',
-          stageKey: 'location_evidence',
-          label: '',
-        ),
-        property: null,
-        stages: const [],
-      );
-      expect(record.stageProgressPercent, 40);
-    });
+    test(
+      'a server percentage that is not the simple stage fraction is kept',
+      () {
+        // The server owns the rule. If it ever returns a weighted or partial
+        // percentage, the UI must render that value, not recompute 40%.
+        final record = AssessmentRecord(
+          assessmentId: 'x',
+          propertyId: 'x',
+          status: 'in_progress',
+          currentStage: 3,
+          currentStageKey: 'location_evidence',
+          completedStages: 2,
+          totalStages: 5,
+          progressPercent: 57,
+          reportAvailable: false,
+          requirements: null,
+          requirementsVersion: 0,
+          capabilities: _capabilities,
+          nextAction: const AssessmentNextAction(
+            kind: 'continue',
+            stageKey: 'location_evidence',
+            label: '',
+          ),
+          property: null,
+          stages: const [],
+        );
+        expect(record.progressPercent, 57);
+      },
+    );
 
-    test('no stages means no division by zero', () {
+    test('a record with no stages still carries the server percentage', () {
       final record = AssessmentRecord(
         assessmentId: 'x',
         propertyId: 'x',
@@ -259,7 +280,93 @@ void main() {
         property: null,
         stages: const [],
       );
-      expect(record.stageProgressPercent, 0);
+      expect(record.progressPercent, 0);
+    });
+  });
+
+  group('report selector consumes the server percentage', () {
+    test(
+      'a server percentage is preserved even when it is not the stage fraction',
+      () {
+        final record = recordWith(completed: 2, progressPercent: 57);
+        final item = selectorItemsFrom([record]).single;
+        expect(item.completedStages, 2);
+        expect(item.progressPercent, 57);
+      },
+    );
+
+    test('two assessments keep their own percentages', () {
+      final first = recordWith(completed: 1, progressPercent: 20);
+      final second = recordWith(completed: 2, progressPercent: 57);
+      final items = selectorItemsFrom([first, second]);
+      expect(items[0].progressPercent, 20);
+      expect(items[1].progressPercent, 57);
+      expect(items[0].completedStages, 1);
+      expect(items[1].completedStages, 2);
+    });
+  });
+
+  // The five-stage mapping is a *derived* rule, not five constants. The server
+  // computes `round(completed / total * 100)` and every surface reads that one
+  // number. These tests pin the mapping the rule produces, and the invariant
+  // that the bar, the count and the printed number cannot disagree — the
+  // failure mode the owner reported was a percentage that looked stale while
+  // the stage count had moved.
+  group('all five stage transitions map to one derived percentage', () {
+    const expected = {0: 0, 1: 20, 2: 40, 3: 60, 4: 80, 5: 100};
+
+    test('each completed count maps to the equal-stage percentage', () {
+      for (final entry in expected.entries) {
+        final record = recordWith(completed: entry.key);
+        expect(record.completedStages, entry.key);
+        expect(
+          record.progressPercent,
+          entry.value,
+          reason: '${entry.key} of 5 must read ${entry.value}%',
+        );
+        expect(
+          record.totalStages - record.completedStages,
+          5 - entry.key,
+          reason: '${entry.key} of 5 must leave ${5 - entry.key} remaining',
+        );
+      }
+    });
+
+    test('the percentage is never recomputed away from the server value', () {
+      // A server value that is not the stage fraction must survive untouched.
+      // Recomputing here would be the second calculation the contract forbids.
+      final record = recordWith(completed: 3, progressPercent: 57);
+      expect(record.progressPercent, 57);
+      expect(record.completedStages, 3);
+    });
+
+    testComponents('the stepper prints the count and the number together', (
+      tester,
+    ) async {
+      for (final entry in expected.entries) {
+        final record = recordWith(completed: entry.key);
+        tester.pumpComponent(
+          AssessmentJourneyStepper(
+            record: record,
+            busy: false,
+            governedWorkflow: true,
+            selectedStageKey: record.currentStageKey,
+            onOpenStage: (_) {},
+          ),
+        );
+        await tester.pump();
+
+        expect(
+          find.text('${entry.key} / 5'),
+          findsOneComponent,
+          reason: 'count for ${entry.key} of 5',
+        );
+        expect(
+          find.text('${entry.value}%'),
+          findsOneComponent,
+          reason: 'percentage for ${entry.key} of 5',
+        );
+      }
     });
   });
 
@@ -270,8 +377,11 @@ void main() {
         expect(copy, isNotNull, reason: '$token must have copy');
         // A de-tokenised fallback always ends up as sentence case of the enum
         // name; a real sentence carries a full stop.
-        expect(copy!.message.endsWith('.'), isTrue,
-            reason: '$token fell through to the generic fallback');
+        expect(
+          copy!.message.endsWith('.'),
+          isTrue,
+          reason: '$token fell through to the generic fallback',
+        );
         expect(copy.message, isNot(contains('_')));
       }
     });
@@ -284,25 +394,44 @@ void main() {
       // on the server shows up here instead of on the page.
       for (final token in _stage3PredicateVocabulary) {
         final message = stageReasonMessage(token)!;
-        expect(message.endsWith('.'), isTrue,
-            reason: '$token is still falling through to the fallback');
-        expect(message.length, greaterThan(40),
-            reason: '$token has a stub, not an explanation');
+        expect(
+          message.endsWith('.'),
+          isTrue,
+          reason: '$token is still falling through to the fallback',
+        );
+        expect(
+          message.length,
+          greaterThan(40),
+          reason: '$token has a stub, not an explanation',
+        );
         // The fallback would have produced exactly the de-tokenised token.
-        expect(message.toLowerCase(),
-            isNot('${token.toLowerCase().replaceAll('_', ' ')}.'));
+        expect(
+          message.toLowerCase(),
+          isNot('${token.toLowerCase().replaceAll('_', ' ')}.'),
+        );
       }
-      // The exact state the operator saw, spelled out.
-      expect(stageReasonMessage('NO_EVALUATION'),
-          contains('business evaluation'));
-      expect(stageReasonIsYourAction('NO_EVALUATION'), isFalse,
-          reason: 'the BDJ evaluation is a governed dispatch, not a page action');
+      // The exact state the operator saw, spelled out. The noun is "business
+      // review" because that is what the stepper calls this step and what the
+      // card that starts the dispatch is labelled; the sentence still has to name
+      // the BDJ concept rather than de-tokenise the code.
+      expect(
+        stageReasonMessage('NO_EVALUATION'),
+        contains('business review'),
+      );
+      expect(
+        stageReasonIsYourAction('NO_EVALUATION'),
+        isFalse,
+        reason: 'the BDJ evaluation is a governed dispatch, not a page action',
+      );
     });
 
     test('the owner of each reason matches the contract', () {
       for (final token in _serverReasonVocabulary) {
-        expect(stageReasonIsYourAction(token), _yourAction.contains(token),
-            reason: 'wrong owner for $token');
+        expect(
+          stageReasonIsYourAction(token),
+          _yourAction.contains(token),
+          reason: 'wrong owner for $token',
+        );
       }
     });
 
@@ -349,30 +478,41 @@ void main() {
         for (final key in _keys) {
           final deSpaced = key.replaceAll('_', ' ');
           if (labels.contains(deSpaced)) continue;
-          expect(message.contains(deSpaced), isFalse,
-              reason: '$token prints the wire key "$deSpaced" instead of the '
-                  'step name "${stageLabels[key]}"');
+          expect(
+            message.contains(deSpaced),
+            isFalse,
+            reason:
+                '$token prints the wire key "$deSpaced" instead of the '
+                'step name "${stageLabels[key]}"',
+          );
         }
       }
     });
 
-    test('every stage has a reader-facing name and an unknown one falls back',
-        () {
-      for (final key in _keys) {
-        expect(stageLabels[key], isNotNull, reason: '$key has no label');
-      }
-      // A stage added on the server before this build knows it still gets the
-      // payload's own label rather than a raw key or a blank.
-      expect(stageDisplayLabel('brand_new_stage', 'Server label'),
-          'Server label');
-      expect(stageDisplayLabel('location_evidence', 'ignored'),
-          'Business review and research goals');
-    });
+    test(
+      'every stage has a reader-facing name and an unknown one falls back',
+      () {
+        for (final key in _keys) {
+          expect(stageLabels[key], isNotNull, reason: '$key has no label');
+        }
+        // A stage added on the server before this build knows it still gets the
+        // payload's own label rather than a raw key or a blank.
+        expect(
+          stageDisplayLabel('brand_new_stage', 'Server label'),
+          'Server label',
+        );
+        expect(
+          stageDisplayLabel('location_evidence', 'ignored'),
+          'Business review and research goals',
+        );
+      },
+    );
   });
 
   group('the stepper shows the count and no blocker sentence', () {
-    testComponents('a blocked current stage moves no count and prints no reason',
-        (tester) async {
+    testComponents('a blocked current stage moves no count and prints no reason', (
+      tester,
+    ) async {
       final record = recordWith(
         completed: 2,
         stageState: const {
@@ -382,13 +522,15 @@ void main() {
           ),
         },
       );
-      tester.pumpComponent(AssessmentJourneyStepper(
-        record: record,
-        busy: false,
-        governedWorkflow: true,
-        selectedStageKey: 'location_evidence',
-        onOpenStage: (_) {},
-      ));
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: record,
+          busy: false,
+          governedWorkflow: true,
+          selectedStageKey: 'location_evidence',
+          onOpenStage: (_) {},
+        ),
+      );
       await tester.pump();
 
       // Requirement 6: the count is the record's, and a blocked stage does not
@@ -400,8 +542,9 @@ void main() {
       // words the page banner and the panel on screen both carried, and on this
       // assessment it named the stage the reader was already looking at.
       expect(
-        find.text(stageReasonMessage(
-            'OBJECTIVE_CONTRACT_UNAVAILABLE_FOR_INSTRUMENT')!),
+        find.text(
+          stageReasonMessage('OBJECTIVE_CONTRACT_UNAVAILABLE_FOR_INSTRUMENT')!,
+        ),
         findsNothing,
       );
       // Nor smuggled into the control's tooltip: an indicator the reader has to
@@ -410,8 +553,9 @@ void main() {
         find.byElementPredicate(
           (element) =>
               element is DomElement &&
-              (element.component.attributes?['title'] ?? '')
-                  .contains('contract'),
+              (element.component.attributes?['title'] ?? '').contains(
+                'contract',
+              ),
           description: 'a control whose tooltip carries the blocker',
         ),
         findsNothing,
@@ -425,13 +569,15 @@ void main() {
           'business_requirements': (state: 'COMPLETE', reason: null),
         },
       );
-      tester.pumpComponent(AssessmentJourneyStepper(
-        record: record,
-        busy: false,
-        governedWorkflow: true,
-        selectedStageKey: 'business_requirements',
-        onOpenStage: (_) {},
-      ));
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: record,
+          busy: false,
+          governedWorkflow: true,
+          selectedStageKey: 'business_requirements',
+          onOpenStage: (_) {},
+        ),
+      );
       await tester.pump();
       expect(find.text('2 / 5'), findsOneComponent);
       // Nothing in the vocabulary is rendered for a completed step.
@@ -440,16 +586,19 @@ void main() {
       }
     });
 
-    testComponents('a missing reason renders nothing rather than a guess',
-        (tester) async {
+    testComponents('a missing reason renders nothing rather than a guess', (
+      tester,
+    ) async {
       final record = recordWith(completed: 1);
-      tester.pumpComponent(AssessmentJourneyStepper(
-        record: record,
-        busy: false,
-        governedWorkflow: true,
-        selectedStageKey: 'business_requirements',
-        onOpenStage: (_) {},
-      ));
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: record,
+          busy: false,
+          governedWorkflow: true,
+          selectedStageKey: 'business_requirements',
+          onOpenStage: (_) {},
+        ),
+      );
       await tester.pump();
       expect(find.text('1 / 5'), findsOneComponent);
       expect(find.textContaining('Held:'), findsNothing);
@@ -471,16 +620,17 @@ void main() {
 
       // Before: one stage, 20%, and the reason the second is not complete.
       expect(before.completedStages, 1);
-      expect(before.stageProgressPercent, 20);
-      expect(before.progressPercent, before.stageProgressPercent);
-      expect(stageReasonIsYourAction(
-              before.stageByKey('business_requirements')!.blockerReason),
-          isTrue);
+      expect(before.progressPercent, 20);
+      expect(
+        stageReasonIsYourAction(
+          before.stageByKey('business_requirements')!.blockerReason,
+        ),
+        isTrue,
+      );
 
       // After the write: the same record type, advanced by exactly one stage.
       expect(after.completedStages, 2);
-      expect(after.stageProgressPercent, 40);
-      expect(after.progressPercent, after.stageProgressPercent);
+      expect(after.progressPercent, 40);
       expect(after.stagesRemaining, 3);
       // The completed stage carries no blocker, so nothing explains a stage
       // that is done.
@@ -488,55 +638,98 @@ void main() {
       expect(after.stageByKey('business_requirements')!.blockerReason, isNull);
     });
 
-    testComponents('the stepper prints the new count after the write',
-        (tester) async {
-      tester.pumpComponent(AssessmentJourneyStepper(
-        record: recordWith(completed: 1),
-        busy: false,
-        governedWorkflow: true,
-        onOpenStage: (_) {},
-      ));
+    testComponents('the stepper prints the new count after the write', (
+      tester,
+    ) async {
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: recordWith(completed: 1),
+          busy: false,
+          governedWorkflow: true,
+          onOpenStage: (_) {},
+        ),
+      );
       await tester.pump();
       expect(find.text('1 / 5'), findsOneComponent);
 
-      tester.pumpComponent(AssessmentJourneyStepper(
-        record: recordWith(completed: 2),
-        busy: false,
-        governedWorkflow: true,
-        onOpenStage: (_) {},
-      ));
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: recordWith(completed: 2),
+          busy: false,
+          governedWorkflow: true,
+          onOpenStage: (_) {},
+        ),
+      );
       await tester.pump();
       expect(find.text('2 / 5'), findsOneComponent);
       expect(find.text('1 / 5'), findsNothing);
+      expect(find.text('20%'), findsNothing);
+      expect(find.text('40%'), findsOneComponent);
     });
+
+    testComponents(
+      'the stepper renders the server percentage, not a local fraction',
+      (tester) async {
+        // The server owns the rule. A payload whose percentage is not the simple
+        // completed/total fraction must still be rendered as the server sent it.
+        tester.pumpComponent(
+          AssessmentJourneyStepper(
+            record: recordWith(completed: 2, progressPercent: 57),
+            busy: false,
+            governedWorkflow: true,
+            onOpenStage: (_) {},
+          ),
+        );
+        await tester.pump();
+        expect(find.text('57%'), findsOneComponent);
+        expect(find.text('40%'), findsNothing);
+        expect(
+          find.byElementPredicate(
+            (element) =>
+                element is DomElement &&
+                element.component.attributes?['role'] == 'progressbar' &&
+                element.component.attributes?['aria-valuenow'] == '57',
+            description: 'the stepper progress bar at the server percentage',
+          ),
+          findsOneComponent,
+        );
+      },
+    );
   });
 
   group('stale readiness cannot rewrite the record', () {
-    test('a readiness map that lags behind the record does not lower the count',
-        () {
-      // The post-write sequence is: record replaced, then readiness re-read.
-      // Between those two moments readiness still describes the old state.
-      // Completeness must come from the record, so the bar cannot regress and
-      // then jump back — that flicker is what made the bar look broken.
-      final record = recordWith(completed: 2);
-      const laggingReadiness = <String, dynamic>{
-        'stage_1': {'complete': true},
-        'stage_2': {'complete': false},
-        'stage_3': {'enterable': false},
-        'stage_4': {'enterable': false},
-        'stage_5': {'preview_enterable': false},
-      };
+    test(
+      'a readiness map that lags behind the record does not lower the count',
+      () {
+        // The post-write sequence is: record replaced, then readiness re-read.
+        // Between those two moments readiness still describes the old state.
+        // Completeness must come from the record, so the bar cannot regress and
+        // then jump back — that flicker is what made the bar look broken.
+        final record = recordWith(completed: 2);
+        const laggingReadiness = <String, dynamic>{
+          'stage_1': {'complete': true},
+          'stage_2': {'complete': false},
+          'stage_3': {'enterable': false},
+          'stage_4': {'enterable': false},
+          'stage_5': {'preview_enterable': false},
+        };
 
-      expect(record.completedStages, 2);
-      expect(record.stageProgressPercent, 40);
-      // Readiness still governs entry, and it says "not yet" — which is exactly
-      // why it must not also be allowed to govern the count.
-      expect(canViewAssessmentStage('location_evidence', laggingReadiness),
-          isFalse);
-      expect(canViewAssessmentStage('location_evidence', const {
-        'stage_3': {'enterable': true},
-      }), isTrue);
-    });
+        expect(record.completedStages, 2);
+        expect(record.progressPercent, 40);
+        // Readiness still governs entry, and it says "not yet" — which is exactly
+        // why it must not also be allowed to govern the count.
+        expect(
+          canViewAssessmentStage('location_evidence', laggingReadiness),
+          isFalse,
+        );
+        expect(
+          canViewAssessmentStage('location_evidence', const {
+            'stage_3': {'enterable': true},
+          }),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('completing stage 3 and stage 4 moves the number', () {
@@ -545,10 +738,10 @@ void main() {
       // and research goals) and Stage 4 (question review) finish. Neither is
       // reachable through a stage-write endpoint — they complete on their own
       // evidence — so the number has to come from a re-read of the record.
-      expect(recordWith(completed: 2).stageProgressPercent, 40);
-      expect(recordWith(completed: 3).stageProgressPercent, 60);
-      expect(recordWith(completed: 4).stageProgressPercent, 80);
-      expect(recordWith(completed: 5).stageProgressPercent, 100);
+      expect(recordWith(completed: 2).progressPercent, 40);
+      expect(recordWith(completed: 3).progressPercent, 60);
+      expect(recordWith(completed: 4).progressPercent, 80);
+      expect(recordWith(completed: 5).progressPercent, 100);
     });
 
     test('the count and the remaining figure move with the percentage', () {
@@ -562,7 +755,7 @@ void main() {
       ]) {
         final record = recordWith(completed: done);
         expect(record.completedStages, done);
-        expect(record.stageProgressPercent, pct, reason: '$done/5');
+        expect(record.progressPercent, pct, reason: '$done/5');
         expect(record.stagesRemaining, remaining, reason: '$done/5');
       }
     });
@@ -573,12 +766,13 @@ void main() {
       // not evidence that a stage completed.
       final before = recordWith(completed: 2);
       final after = recordWith(completed: 2);
-      expect(after.stageProgressPercent, before.stageProgressPercent);
+      expect(after.progressPercent, before.progressPercent);
       expect(after.allStagesComplete, isFalse);
     });
   });
 
-  group('a finished bar is painted finished, and only then', () {    test('the finished flag is the same two numbers the width uses', () {
+  group('a finished bar is painted finished, and only then', () {
+    test('the finished flag is the same two numbers the width uses', () {
       // The card and the details panel both switch their fill to the success
       // token on this flag. Deriving it from `completedStages`/`totalStages` —
       // not from `status`, and not from the server's `progress_percent` — is
@@ -588,8 +782,8 @@ void main() {
       expect(recordWith(completed: 4).allStagesComplete, isFalse);
 
       // Far along is not finished. 80% keeps the in-progress colour.
-      expect(recordWith(completed: 4).stageProgressPercent, 80);
-      expect(recordWith(completed: 5).stageProgressPercent, 100);
+      expect(recordWith(completed: 4).progressPercent, 80);
+      expect(recordWith(completed: 5).progressPercent, 100);
       expect(recordWith(completed: 5).stagesRemaining, 0);
     });
 
@@ -618,67 +812,97 @@ void main() {
         stages: const [],
       );
       expect(empty.allStagesComplete, isFalse);
-      expect(empty.stageProgressPercent, 0);
+      expect(empty.progressPercent, 0);
     });
   });
 
   group('a second tap cannot start a second write', () {
-    testComponents('while a write is in flight no step is a click target',
-        (tester) async {
+    testComponents('while a write is in flight no step is a click target', (
+      tester,
+    ) async {
       // Requirement 7, rapid repeated clicks. The page guards with `_busy`, and
       // the stepper takes the same flag: with it set, every control renders as
       // a plain element instead of a button, so there is nothing to click and
       // no second request can be issued against a record that is mid-update.
       final record = recordWith(completed: 1);
 
-      tester.pumpComponent(AssessmentJourneyStepper(
-        record: record,
-        busy: false,
-        governedWorkflow: false,
-        selectedStageKey: 'business_requirements',
-        onOpenStage: (_) {},
-      ));
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: record,
+          busy: false,
+          governedWorkflow: false,
+          selectedStageKey: 'business_requirements',
+          onOpenStage: (_) {},
+        ),
+      );
       await tester.pump();
       final idle = find.byType(button).evaluate().length;
-      expect(idle, greaterThan(0),
-          reason: 'an idle stepper must offer its steps');
+      expect(
+        idle,
+        greaterThan(0),
+        reason: 'an idle stepper must offer its steps',
+      );
 
-      tester.pumpComponent(AssessmentJourneyStepper(
-        record: record,
-        busy: true,
-        governedWorkflow: false,
-        selectedStageKey: 'business_requirements',
-        onOpenStage: (_) {},
-      ));
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: record,
+          busy: true,
+          governedWorkflow: false,
+          selectedStageKey: 'business_requirements',
+          onOpenStage: (_) {},
+        ),
+      );
       await tester.pump();
-      expect(find.byType(button).evaluate(), isEmpty,
-          reason: 'a busy stepper must not accept another tap');
+      expect(
+        find.byType(button).evaluate(),
+        isEmpty,
+        reason: 'a busy stepper must not accept another tap',
+      );
     });
   });
 
-  group('a refused write is reported, never counted', () {    test('the failure kind the page branches on comes from the status', () {
+  group('a refused write is reported, never counted', () {
+    test('the failure kind the page branches on comes from the status', () {
       // The page renders a different state per kind: no retry for an
       // authorization refusal, the server's sentence for a governance refusal,
       // a retry for a service failure. A wrong classification is what turns a
       // refusal into a silently unchanged bar.
-      expect(const AssessmentFailure(status: 401, message: '').kind,
-          AssessmentFailureKind.unauthorized);
-      expect(const AssessmentFailure(status: 403, message: '').kind,
-          AssessmentFailureKind.unauthorized);
-      expect(const AssessmentFailure(status: 404, message: '').kind,
-          AssessmentFailureKind.notFound);
-      expect(const AssessmentFailure(status: 409, message: '').kind,
-          AssessmentFailureKind.refused);
-      expect(const AssessmentFailure(status: 422, message: '').kind,
-          AssessmentFailureKind.refused);
-      expect(const AssessmentFailure(status: 500, message: '').kind,
-          AssessmentFailureKind.serviceFailure);
-      expect(const AssessmentFailure(message: '').kind,
-          AssessmentFailureKind.serviceFailure);
-      expect(const AssessmentFailure(status: 409, message: '').isRetryable,
-          isFalse);
-      expect(const AssessmentFailure(status: 503, message: '').isRetryable,
-          isTrue);
+      expect(
+        const AssessmentFailure(status: 401, message: '').kind,
+        AssessmentFailureKind.unauthorized,
+      );
+      expect(
+        const AssessmentFailure(status: 403, message: '').kind,
+        AssessmentFailureKind.unauthorized,
+      );
+      expect(
+        const AssessmentFailure(status: 404, message: '').kind,
+        AssessmentFailureKind.notFound,
+      );
+      expect(
+        const AssessmentFailure(status: 409, message: '').kind,
+        AssessmentFailureKind.refused,
+      );
+      expect(
+        const AssessmentFailure(status: 422, message: '').kind,
+        AssessmentFailureKind.refused,
+      );
+      expect(
+        const AssessmentFailure(status: 500, message: '').kind,
+        AssessmentFailureKind.serviceFailure,
+      );
+      expect(
+        const AssessmentFailure(message: '').kind,
+        AssessmentFailureKind.serviceFailure,
+      );
+      expect(
+        const AssessmentFailure(status: 409, message: '').isRetryable,
+        isFalse,
+      );
+      expect(
+        const AssessmentFailure(status: 503, message: '').isRetryable,
+        isTrue,
+      );
     });
   });
 }

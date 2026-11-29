@@ -29,7 +29,7 @@ DECLARE
   has_stage_check boolean;
 BEGIN
   IF target_db NOT IN ('Dss', 'project1_workflow_tests', 'project1_disposable_app',
-                       'cp08_qg_retry_tests')
+                       'cp08_qg_retry_tests', 'project1_pg18_migrated_tests')
      OR current_setting('project1.migration_target', true) IS DISTINCT FROM target_db
      OR coalesce(current_setting('project1.migration_receipt', true), '') = '' THEN
     RAISE EXCEPTION 'Explicit reviewed database identity and receipt required';

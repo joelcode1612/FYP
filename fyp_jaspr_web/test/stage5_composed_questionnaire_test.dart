@@ -1,3 +1,4 @@
+import 'package:jaspr/jaspr.dart' show DomElement;
 import 'package:jaspr_test/jaspr_test.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
@@ -9,6 +10,14 @@ import 'package:sitewise_jaspr_web/features/assessment/data/stage5_publication_a
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/customer_questionnaire_step5.dart';
 
 import 'fixtures/stage5_composed_fixtures.dart';
+
+/// Any element carrying [name] in its class list.
+Finder withClass(String name) => find.byElementPredicate(
+  (element) =>
+      element is DomElement &&
+      (element.component.classes ?? '').split(' ').contains(name),
+  description: 'an element with class $name',
+);
 
 /// Serves the three M2 reads the component performs before it may retrieve the
 /// composed document: link → draft → current confirmation.
@@ -305,6 +314,66 @@ void main() {
     expect(isUnreadableAssessment(Stage5ComposedCodes.revisionStale), isFalse);
   });
 
+  // ------------------------------------------------- readiness requirements
+
+  test('each readiness requirement keeps its predicate and missing condition', () {
+    final readiness = QuestionnaireReadiness.fromJson({
+      'questionnaire_available': true,
+      'ready_for_publication': false,
+      'optional_objectives_blocking': false,
+      'requirements': [
+        {
+          'code': 'QR-01',
+          'title': 'Fixed questionnaire available',
+          'status': 'AVAILABLE',
+          'predicate': 'every required population slot is declared',
+          'missing': [],
+          'blocking': false,
+        },
+        {
+          'code': 'QR-04',
+          'title': 'Publication prerequisites satisfied',
+          'status': 'BLOCKED',
+          'predicate': 'release authority exists',
+          'missing': ['release authorization is absent'],
+          'blocking': true,
+        },
+      ],
+    });
+
+    expect(readiness.requirements.length, 2);
+    expect(readiness.requirements.first.isSatisfied, isTrue);
+    expect(readiness.blockers.single.code, 'QR-04');
+    // "Blocked" without "blocked on what" is the verdict the owner called
+    // unclear, so the missing condition must survive parsing.
+    expect(readiness.blockers.single.missing.single, contains('release authorization'));
+    expect(readiness.questionnaireAvailable, isTrue);
+    expect(readiness.readyForPublication, isFalse);
+  });
+
+  test('NOT_APPLICABLE counts as satisfied and says so in words', () {
+    final requirement = ReadinessRequirement.fromJson({
+      'code': 'QR-03',
+      'title': 'Scientific admission requirements satisfied',
+      'status': 'NOT_APPLICABLE',
+      'predicate': 'required only when an additional question is wanted',
+      'blocking': false,
+    });
+
+    expect(requirement.isSatisfied, isTrue);
+    // "N/A" reads as missing data; the label states the decision.
+    expect(requirement.label, 'Not applicable');
+  });
+
+  test('a payload without questionnaire_readiness claims nothing', () {
+    final readiness = QuestionnaireReadiness.fromJson(const {});
+
+    expect(readiness.requirements, isEmpty);
+    expect(readiness.questionnaireAvailable, isFalse);
+    expect(readiness.readyForPublication, isFalse);
+    expect(readiness.blockers, isEmpty);
+  });
+
   // -------------------------------------------------------------- component
 
   testComponents('renders the composed core, the approved question and a '
@@ -350,18 +419,11 @@ void main() {
       findsOneComponent,
     );
 
-    // Publication is stated and refused, not offered. The caption names every
-    // unmet condition, and the control carries no click handler, so its
+    // Publication is stated and refused, not offered. The owner removed the
+    // red requirement rows from this surface; the caption still names the
+    // unmet conditions, and the control carries no click handler, so its
     // presence is a statement about wording, not capability.
-    //
-    // DD-096 changed what those conditions are. The candidate target is no
-    // longer one of them: it was a figure held only in this component's state
-    // and it reached no server, so requiring it made the control look broken
-    // while changing nothing. The conditions are now the document's own verdict
-    // and the server's authorisation count.
     expect(find.text('Publish Questionnaire'), findsOneComponent);
-    expect(find.text('Candidate target'), findsOneComponent);
-    expect(find.text('Not planned'), findsOneComponent);
     expect(find.text('Not set'), findsOneComponent);
     expect(
       find.textContaining('Disabled: the document is not publishable'),
@@ -371,8 +433,6 @@ void main() {
       find.textContaining('no question survived authorisation'),
       findsOneComponent,
     );
-    // The publication row reports the server's answer, not a build flag.
-    expect(find.text('Not ready'), findsOneComponent);
     expect(publication.previews, 1);
     expect(publication.publishes, 0);
 
@@ -405,13 +465,10 @@ void main() {
       await tester.pump();
     }
 
-    // The target starts unset and the row says so -- as a plan, not a gate.
-    expect(find.text('Not planned'), findsOneComponent);
+    // The target starts unset. Its status chip is still present, but the red
+    // requirement row that used to describe it has been removed from this
+    // surface; the target remains a plan, not a publication gate.
     expect(find.text('Not set'), findsOneComponent);
-    expect(
-      find.textContaining('not required to publish'),
-      findsOneComponent,
-    );
 
     // Committing a target relabels the control to Update and flips the chip, so
     // the control never reads as still-unset.
@@ -460,6 +517,73 @@ void main() {
       findsOneComponent,
     );
     expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsOneComponent);
+  });
+
+  testComponents(
+    'a rejected candidate shows the question the owner declined, and Show less '
+    'puts the list away',
+    (tester) async {
+      AppLocator.m2 = ApiM2Repository(_FakeM2Client());
+      final port = _FakeComposedPort(
+        ApiResult<ComposedQuestionnaire>.success(_document(additional: false)),
+      );
+
+      tester.pumpComponent(
+        CustomerQuestionnaireStep5(
+          assessmentId: stage5MarketplaceAssessmentId,
+          api: port,
+        ),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump();
+      }
+
+      // The rejected wording is on screen by default. "2 candidates excluded"
+      // without the questions is an id the owner cannot act on.
+      expect(
+        find.textContaining('SYNTHETIC rejected wording'),
+        findsOneComponent,
+      );
+      expect(find.text('Show less'), findsOneComponent);
+
+      // `click` needs a DOM element, and `find.text` resolves to the text
+      // component inside the button, so the control is addressed directly.
+      await tester.click(withClass('cqr-block__toggle'));
+      await tester.pump();
+
+      // Collapsed: the wording and the reason rows are gone, the count stays,
+      // and the control offers the way back.
+      expect(find.textContaining('SYNTHETIC rejected wording'), findsNothing);
+      expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsNothing);
+      expect(find.text('Show more'), findsOneComponent);
+      expect(find.textContaining('Excluded candidates'), findsOneComponent);
+    },
+  );
+
+  testComponents('the collection card is not part of this page', (
+    tester,
+  ) async {
+    AppLocator.m2 = ApiM2Repository(_FakeM2Client());
+    final port = _FakeComposedPort(
+      ApiResult<ComposedQuestionnaire>.success(_document(additional: true)),
+    );
+
+    tester.pumpComponent(
+      CustomerQuestionnaireStep5(
+        assessmentId: stage5MarketplaceAssessmentId,
+        api: port,
+      ),
+    );
+    for (var i = 0; i < 8; i++) {
+      await tester.pump();
+    }
+
+    // Collection lifecycle is a backend capability (DD-097), not a control on
+    // this page. Removing the card must not leave its wording behind, and the
+    // candidate target — which stays — must not read as a collection.
+    expect(find.text('Collection'), findsNothing);
+    expect(find.text('End Collection'), findsNothing);
+    expect(find.textContaining('eligible respondents submitted'), findsNothing);
   });
 
   testComponents('a stale revision is refused, not rendered', (tester) async {
@@ -724,10 +848,9 @@ void main() {
       await tester.pump();
     }
 
-    expect(find.text('Publication service'), findsOneComponent);
-    // The card header and the gate row both report it, so a reader sees the
-    // state without having to find the row.
-    expect(find.text('Published'), findsNComponents(2));
+    // The requirement rows are hidden; the card header still reports the
+    // already-published state, and the caption explains the idempotent re-publish.
+    expect(find.text('Published'), findsOneComponent);
     expect(find.text('Not publishable'), findsNothing);
     expect(find.textContaining('Already published'), findsOneComponent);
 

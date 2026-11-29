@@ -1,0 +1,17 @@
+server_version=18.6
+database=project1_pg18_migrated_tests user=sitewise_e2e
+relations_in_scope=96
+project1.m2_assessments=ERROR relation "project1.m2_assessments" does not exist
+LINE 1: select count(*) from project1.m2_assessments
+                             ^
+
+project1.m2_answers=ERROR relation "project1.m2_answers" does not exist
+LINE 1: select count(*) from project1.m2_answers
+                             ^
+
+project1_ai.bdj_real_data_authorizations=ERROR permission denied for table bdj_real_data_authorizations
+
+project1_ai.runs=ERROR permission denied for table runs
+
+STATUS=READY
+rc=0

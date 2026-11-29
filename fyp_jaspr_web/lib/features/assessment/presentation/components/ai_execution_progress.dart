@@ -148,6 +148,10 @@ class _AiExecutionProgressPanelState extends State<AiExecutionProgressPanel> {
     'PENDING': 'Pending',
     'FAILED': 'Failed',
     'UNKNOWN': 'Outcome unknown',
+    // A step that cannot be entered because the write carrying its evidence was
+    // lost. It is not "in progress" -- nothing is in flight -- and it is not
+    // "pending" either, because it will never arrive on this attempt.
+    'NOT_REACHED': 'Not reached',
   };
 
   static const _marks = <String, String>{
@@ -156,6 +160,7 @@ class _AiExecutionProgressPanelState extends State<AiExecutionProgressPanel> {
     'PENDING': '○',
     'FAILED': '!',
     'UNKNOWN': '?',
+    'NOT_REACHED': '×',
   };
 
   String _statusFor(String name) {

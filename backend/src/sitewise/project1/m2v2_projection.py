@@ -88,7 +88,10 @@ def expected_projection_schema(instrument_version) -> str:
 
 #: Prompt keys registered for the V2 adaptations (see ``project1.prompts``).
 FINDINGS_PROMPT_KEY = 'BDJ_M2V2'
-OBJECTIVE_PROMPT_KEY = 'BDJ_OBJECTIVE_M2V2'
+#: v8 carries the cardinality contract (one proposed per pass, six approved at
+#: most). It resolves through ``prompts.OBJECTIVE_PROMPT_KEYS``; this constant is
+#: the projection's own copy of the same answer and must stay in step with it.
+OBJECTIVE_PROMPT_KEY = 'BDJ_OBJECTIVE_M2V2_V8'
 
 #: Projection-level state for an item with no stored answer row at all. It is
 #: deliberately *not* one of the instrument's ``allowed_states``: the instrument

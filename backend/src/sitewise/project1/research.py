@@ -11,6 +11,7 @@ from sitewise.project1.contracts import (
 from sitewise.project1 import research_coverage
 from sitewise.project1.disclosure import QG_SCHEMA_VERSION
 from sitewise.project1.measurement_policy import verify_validation_receipt
+from sitewise.project1.prompts import QG_PRODUCTION_PROMPT_KEY
 from sitewise.project1.qg_contract import (
     CONTRACT_VERSION, QGCandidate, facts_from_packet, field_authority,
     validate_candidate,
@@ -155,7 +156,7 @@ class ResearchWorkflow:
         if revision_feedback:
             qg_input['previous_attempt'] = revision_feedback
         raw = _call_runner(self.runner, 'QG', qg_input, FixedOptionCandidate,
-                           prompt_key='QG_FIXED_OPTION')
+                           prompt_key=QG_PRODUCTION_PROMPT_KEY)
         candidate = validate_fixed_candidate(raw, facts,
             supported_formats=frozenset(policy['supported_formats']),
             approved_population=policy['approved_population'],

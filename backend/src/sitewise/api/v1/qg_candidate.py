@@ -16,6 +16,14 @@ Status mapping, stated once so the routes cannot drift apart:
 * authority, contract or composition misconfiguration -> 503.
 * a model that never produced a valid candidate -> 503 with ``MODEL_FAILURE``.
 
+Respondent admission is deliberately **not** in that list. Generating,
+validating, persisting and reviewing a candidate is one lifecycle; putting a
+question in front of a respondent is another, and this route set does the first
+only. A missing source-authority policy is reported as
+``QG_FIXED_POLICY_RESOLVER_MISSING`` — its own prerequisite with its own repair
+— and the still-held delivery state travels in every body as
+``respondent_admission`` rather than as a refusal.
+
 Every read is ``Cache-Control: no-store``: a candidate is review material, not
 a cacheable resource, and its status changes when a reviewer decides.
 """

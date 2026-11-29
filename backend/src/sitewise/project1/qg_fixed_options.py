@@ -13,6 +13,7 @@ from pydantic import Field
 
 from sitewise.project1.contracts import StrictModel, WorkflowHeld
 from sitewise.project1.qg_contract import QGCandidate, ConfirmedFacts, validate_candidate
+from sitewise.project1.qg_measurement_authority import enforce_requested_format
 import re
 
 FIXED_OPTION_CONTRACT = 'P1-QG-FIXED-OPTION-1.0'
@@ -52,15 +53,57 @@ class FixedOptionCandidate(QGCandidate):
     fixed_measurement: FixedOptionMeasurement | None = None
 
 
+#: The delivery-side refusal. One constant so a reader can tell a respondent
+#: admission hold from every generation-side prerequisite that has its own code.
+RESPONDENT_ADMISSION_UNAVAILABLE = 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'
+
+
+def respondent_admission() -> dict:
+    """Report respondent admission as data. Never refuses generation.
+
+    Candidate generation, validation, persistence and owner review produce
+    review material; none of them puts a question in front of a respondent.
+    Requiring a verified respondent path for them conflated two lifecycles and
+    made the whole candidate surface unreachable for a reason that did not
+    apply to it.
+
+    ``admission`` is derived from ``VERIFIED_RESPONDENT_FORMATS`` rather than
+    set beside it, so the report cannot disagree with the enforcement point.
+    ``fielding_authorized`` stays false in every case: verifying a format is not
+    fielding authority, and this function grants nothing.
+    """
+    verified = sorted(VERIFIED_RESPONDENT_FORMATS)
+    return {
+        'admission': 'VERIFIED' if verified else 'HELD',
+        'code': None if verified else RESPONDENT_ADMISSION_UNAVAILABLE,
+        'verified_formats': verified,
+        'fielding_authorized': False,
+        'publication_authorized': False,
+    }
+
+
+def is_respondent_format_verified(response_format: str) -> bool:
+    """Whether one format has completed a respondent round trip.
+
+    The delivery path asks this per format. An unlisted format is not verified,
+    so a newly drafted question cannot inherit another format's verification.
+    """
+    return response_format in VERIFIED_RESPONDENT_FORMATS
+
+
 def require_verified_respondent_path() -> None:
-    """Hold legacy generation until the fixed-option adapter is actually wired.
+    """Enforce respondent admission at the delivery boundary. Never at drafting.
+
+    This is the delivery gate, not a generation gate. A question that has not
+    completed a respondent round trip cannot be fielded, and the empty
+    ``VERIFIED_RESPONDENT_FORMATS`` is what says so. Drafting, validating,
+    persisting and reviewing a candidate do not call this; only delivery does.
 
     Verifying a Flutter format alone must never activate the unvalidated V2
-    candidate path. The hold can be removed with the versioned candidate adapter,
-    source/quality validation and required authority in place; respondent-side
-    testing and fielding are separate gates.
+    candidate path — which is why the format set, not this function's existence,
+    is the thing that has to change before delivery opens.
     """
-    raise WorkflowHeld('QG_FIXED_OPTION_ADMISSION_UNAVAILABLE')
+    raise WorkflowHeld(RESPONDENT_ADMISSION_UNAVAILABLE)
 
 
 def validate_fixed_measurement(raw: dict, *, supported_formats: frozenset[str],
@@ -190,13 +233,27 @@ _FREE_TEXT_REQUEST = re.compile(
     r'|\bplease\s+(?:specify|describe|explain|state|write|type|list|elaborate)\b'
     r'|\b(?:write|type|enter|provide|give|share)\s+(?:in\s+)?your\s+'
     r'(?:answer|response|reason|reasons|comments?|details?|thoughts?|views?)\b'
-    r'|\bdescribe\s+(?:why|how|what|in\s+detail)\b'
     r'|\btell\s+us\s+(?:why|how|more|about)\b'
     r'|\b(?:any\s+)?(?:other\s+)?(?:comments?|remarks?|thoughts?|feedback)\b'
     r'|\bfree[\s-]?text\b'
     r'|\bopen[\s-]?ended\b'
     r'|\belaborate\b'
     r'|\bexplain\s+your\b',
+    re.I,
+)
+
+#: "describe how/what/why" is free text only when it is addressed to the
+#: respondent. In "which statement best describes how you would respond" the
+#: describe clause is a relative clause modifying "statement", and the answer is
+#: one of the options — a closed item. This pattern used to refuse that stem,
+#: which is a false positive against a perfectly answerable question. The
+#: selector check below is what separates the two readings.
+_DESCRIBE_REQUEST = re.compile(r'\bdescribe\s+(?:why|how|what|in\s+detail)\b', re.I)
+_CLOSED_SELECTOR = re.compile(
+    r'\b(?:which|select|choose|pick)\b[^?]{0,60}'
+    r'\b(?:statement|option|answer|response|one)\b'
+    r'|\bbest\s+describes?\b'
+    r'|\bwhich\s+of\s+the\s+following\b',
     re.I,
 )
 
@@ -246,6 +303,8 @@ def validate_structured_wording(question: str, option_labels) -> None:
     """
     text = str(question or '')
     if _FREE_TEXT_REQUEST.search(text):
+        raise WorkflowHeld('QG_FREE_TEXT_REQUESTED')
+    if _DESCRIBE_REQUEST.search(text) and not _CLOSED_SELECTOR.search(text):
         raise WorkflowHeld('QG_FREE_TEXT_REQUESTED')
     if text.count('?') > 1:
         raise WorkflowHeld('QG_DOUBLE_BARRELLED_WORDING')
@@ -309,7 +368,8 @@ def validate_fixed_candidate(raw: dict, facts: ConfirmedFacts, *,
                              supported_formats: frozenset[str],
                              approved_population: str | None,
                              period_required: bool,
-                             population_basis: str = 'APPROVED_SPECIFICATION') -> FixedOptionCandidate:
+                             population_basis: str = 'APPROVED_SPECIFICATION',
+                             measurement_requirements: dict | None = None) -> FixedOptionCandidate:
     """Admit a source-bound proposal; semantic quality remains for review.
 
     Restrict routing to END until a server-authoritative target/version policy is
@@ -322,6 +382,14 @@ def validate_fixed_candidate(raw: dict, facts: ConfirmedFacts, *,
     check self-satisfying, which is the same defect as checking a purpose the
     caller just wrote (DD-034). So the proposed basis requires only that a
     population is declared, and the row records that it is not approved.
+
+    ``measurement_requirements`` (optional, CP-QG-02) carries an approved
+    measurement spec's authoritative response format. Absent — the historical
+    shape — the parameter is inert and every existing call behaves exactly as
+    before. Present, a DRAFT measured in a different format is withheld with
+    ``QG_REQUESTED_FORMAT_VIOLATED``; the check runs after structural
+    measurement validation, so it compares typed values, and an abstention is
+    exempt because it carries no measurement.
     """
     try:
         # The response projection is normalised before validation: see
@@ -343,6 +411,10 @@ def validate_fixed_candidate(raw: dict, facts: ConfirmedFacts, *,
         raise WorkflowHeld('QG_FIXED_MEASUREMENT_REQUIRED')
     spec = validate_fixed_measurement(candidate.fixed_measurement.model_dump(by_alias=True),
         supported_formats=supported_formats, period_required=period_required)
+    # CP-QG-02: an authoritative format requirement outranks the model's choice.
+    # Checked here, not earlier, so the comparison is against the typed spec.
+    if measurement_requirements:
+        enforce_requested_format(candidate, measurement_requirements)
     if population_basis == 'PROPOSED_NOT_CONFIRMED':
         # No approved population exists to compare against. Requiring a declared
         # one keeps the field answerable without pretending it was approved.

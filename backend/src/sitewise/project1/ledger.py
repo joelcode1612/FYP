@@ -13,9 +13,26 @@ from sitewise.project1.contracts import WorkflowHeld
 #: active workflow and no new QJ attempt is expected. ``EXPLANATION`` was added
 #: with migration ``20261122_01``; reserving it still requires its own disclosure
 #: authorization — a registered stage is not permission to call a provider.
-_ALLOWED_STAGES = {'BDJ', 'QJ', 'QG', 'EXPLANATION'}
+#:
+#: ``QG_EXPLANATION`` was added with migration ``20261129_03`` under Owner
+#: decision 2 (2026-11-29, conditional approval). It is a *separate* stage from
+#: ``EXPLANATION`` on purpose: an EE-01 explanation explains an admitted
+#: measurement snapshot, a QG explanation explains an unanswered proposal, and
+#: collapsing them would make the two indistinguishable in the audit trail. The
+#: database CHECK was widened in the same change — registering one half alone
+#: moves the refusal from ``MODEL_STAGE_UNREGISTERED`` to an ``IntegrityError``
+#: raised after the attempt row has already been composed.
+#:
+#: Registration is still not authority. Reserving a ``QG_EXPLANATION`` attempt
+#: requires the purpose grant, the prompt identity and a budget line, none of
+#: which this set supplies.
+_ALLOWED_STAGES = {'BDJ', 'QJ', 'QG', 'EXPLANATION', 'QG_EXPLANATION'}
 _MAX_ATTEMPT_SLOT = 3
 _MAX_ATTEMPTS_PER_RUN = 6
+# Public alias: a caller that chooses its own dispatch slot (the objective
+# route's second explicit request, D-1) reads the bound from here, so the
+# caller's arithmetic and the ledger's enforcement cannot drift apart.
+MAX_ATTEMPT_SLOT = _MAX_ATTEMPT_SLOT
 
 # One probe per reserve() call. information_schema is readable by the
 # restricted execution role, so this works under SET LOCAL ROLE p1ai_runtime.

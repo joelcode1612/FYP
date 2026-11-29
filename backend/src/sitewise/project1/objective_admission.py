@@ -72,6 +72,20 @@ RESEARCH_SUITABLE = frozenset({
 #: clarification exists, which is what ``qg_eligible=False`` encodes.
 CLARIFICATION_PENDING = frozenset({'ENTREPRENEUR_CLARIFICATION'})
 
+#: Admissible, and *not* a questionnaire input.
+#:
+#: ``OTHER_EVIDENCE_REQUIRED`` says the gap is real and worth researching but the
+#: survey is not the instrument that answers it. It sits in ``RESEARCH_SUITABLE``
+#: because the gap is research-worthy, and it must sit outside QG eligibility for
+#: exactly the opposite reason. Before this set existed the eligibility test was
+#: ``objective_id is not None and disposition not in CLARIFICATION_PENDING``, so an
+#: ``OTHER_EVIDENCE_REQUIRED`` admission that *did* bind a fixed objective was
+#: reported as a usable QG input -- the survey being forced onto a gap it cannot
+#: answer. No such row exists today (every ``OTHER_EVIDENCE_REQUIRED`` admission
+#: currently binds no objective), so this closes a latent hole rather than
+#: changing a current verdict.
+OTHER_EVIDENCE_DISPOSITIONS = frozenset({'OTHER_EVIDENCE_REQUIRED'})
+
 #: Refused outright. ``BUSINESS_DECISION_REQUIRED`` and ``HOLD_REVIEW`` mean the
 #: survey is the wrong instrument; ``NO_ACTION`` means there is no gap to admit.
 NOT_RESEARCH_SUITABLE = frozenset({
@@ -483,10 +497,12 @@ def admission_state(engine, proposal_id, *, source_fingerprint, actor_id) -> dic
             return _state('NOT_ADMISSIBLE', 'ADMISSION_PROPOSAL_CHANGED')
 
         # QG eligibility is not the same as admission. An admission that binds no
-        # objective, or one whose policy still requires clarification, is a valid
-        # owner record and an unusable QG input.
+        # objective, one whose policy still requires clarification, or one whose
+        # gap needs evidence the questionnaire cannot produce, is a valid owner
+        # record and an unusable QG input.
         qg_eligible = (record['objective_id'] is not None
-                       and record['policy_disposition'] not in CLARIFICATION_PENDING)
+                       and record['policy_disposition'] not in CLARIFICATION_PENDING
+                       and record['policy_disposition'] not in OTHER_EVIDENCE_DISPOSITIONS)
         return {**_state('ADMITTED', 'ADMISSION_RECORDED'),
                 'admission_id': str(record['admission_id']),
                 'admitted_at': record['created_at'],
@@ -502,7 +518,9 @@ def admission_state(engine, proposal_id, *, source_fingerprint, actor_id) -> dic
                                    or record['policy_resolution'] in _UNSUITABLE_RESOLUTIONS),
                 'qg_eligible': qg_eligible,
                 'qg_blocker': None if qg_eligible else (
-                    'ADMISSION_BINDS_NO_FIXED_OBJECTIVE'
+                    'OTHER_EVIDENCE_REQUIRED'
+                    if record['policy_disposition'] in OTHER_EVIDENCE_DISPOSITIONS
+                    else 'ADMISSION_BINDS_NO_FIXED_OBJECTIVE'
                     if record['objective_id'] is None
                     else 'CLARIFICATION_PENDING')}
 

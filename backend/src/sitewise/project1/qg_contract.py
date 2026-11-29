@@ -76,12 +76,98 @@ PROHIBITED_CLAIM_PATTERNS = (
     (r'\bmarket share\b', 'PROHIBITED_DEMAND_CLAIM'),
 )
 
+#: Sentence boundaries used by ``prohibited_claim_findings``. Deliberately
+#: simple: the text being examined is one to three sentences of generated prose,
+#: not arbitrary documents, and a heavier splitter would add failure modes
+#: without changing a single verdict on real payloads.
+_SENTENCE = re.compile(r'(?<=[.!?])\s+')
+
+#: Words that turn an assertion into a denial *when they precede the term*.
+#: Position matters: "this item establishes demand, not preference" asserts
+#: demand and denies preference, so a marker after the match must not exempt it.
+_NEGATION_MARKERS = (
+    'cannot', 'can not', 'does not', 'do not', 'did not', 'will not',
+    'is not', 'are not', 'was not', 'were not', 'never', 'no claim',
+    'outside what', 'unable to', 'not able to', 'not measure', 'not establish',
+    'not intended', 'not a claim',
+)
+
+
+def prohibited_claim_findings(text: str) -> list[dict]:
+    """Every prohibited-vocabulary hit in ``text``, classified as asserted or denied.
+
+    This exists because the enforcement rule is a bare literal match: it cannot
+    tell "this questionnaire establishes actual demand" from "this questionnaire
+    cannot establish actual demand", and it refuses both. Those sentences have
+    opposite scientific meanings, and the second is the *limitation* the
+    contract requires a candidate to state.
+
+    The function is a **diagnostic**. ``validate_candidate`` keeps the literal
+    rule unchanged, because relaxing an authoritative scientific prohibition is
+    an owner decision, not an implementation detail — see
+    ``deliverables/QG_PRODUCTION_CORRECTION/02_PROMPT_CONTRACT_ALIGNMENT.md``.
+    What this makes possible today is that a refusal can record *which* sentence
+    tripped it and whether the model was asserting or denying, so the defect is
+    measurable rather than anecdotal.
+
+    Deterministic: same text in, same list out, ordered by position.
+    """
+    findings: list[dict] = []
+    lowered = (text or '').casefold()
+    for sentence in _SENTENCE.split(lowered):
+        for pattern, code in PROHIBITED_CLAIM_PATTERNS:
+            for match in re.finditer(pattern, sentence):
+                prefix = sentence[:match.start()]
+                marker = next((m for m in _NEGATION_MARKERS if m in prefix), None)
+                findings.append({
+                    'code': code,
+                    'term': match.group(0),
+                    'sentence': sentence.strip(),
+                    'negated': marker is not None,
+                    'negation_marker': marker,
+                })
+    return findings
+
+
+def prohibited_vocabulary() -> tuple[str, ...]:
+    """The literal terms the validator refuses, spelled the way a prompt can name them.
+
+    Written out rather than derived from the regular expressions: turning
+    ``\\bviab(?:le|ility)\\b`` back into prose programmatically produces
+    something a reader cannot check. The pairing is kept honest by
+    ``test_qg_prompt_registration``, which asserts that every refusal code in
+    ``PROHIBITED_CLAIM_PATTERNS`` is represented here — so adding a rule without
+    updating this list fails a test rather than silently leaving the prompt
+    uninformed.
+    """
+    return ('demand', 'market share', 'forecast', 'viable', 'viability',
+            'profitable', 'profitability', 'optimum price', 'optimal price',
+            'will purchase', 'willingness to pay')
+
+
 #: Facts a question may need but the packet cannot supply. Named so an abstention
 #: is structured rather than free prose.
 MISSING_FACT_CODES = (
     'PRICE', 'PRODUCT', 'PACKAGE_SIZE', 'SERVICE_FORMAT', 'POPULATION',
     'REFERENCE_PERIOD', 'LOCATION', 'OBJECTIVE', 'OTHER',
 )
+
+#: The two abstention reasons the V6-SAFE encoding can express. Exactly two
+#: values exist, and the pairing with ``missing_business_facts`` is fixed:
+#:
+#:   NOT_RESEARCH_SUITABLE  the objective is not a customer question at all.
+#:                          Nothing is missing from the packet, so the fact list
+#:                          MUST be empty. The objective is the defect.
+#:   NOT_MEASURABLE         a legitimate aim that these facts cannot measure.
+#:                          The fact list MUST name at least one code.
+#:
+#: Before this constant existed the contract could not tell the two apart, and
+#: ``validate_candidate`` refused every abstention with an empty fact list --
+#: which made the *correct* answer for a business decision unrepresentable.
+ABSTENTION_CODES = ('QG_OBJECTIVE_NOT_RESEARCH_SUITABLE',
+                    'QG_OBJECTIVE_NOT_MEASURABLE')
+NOT_RESEARCH_SUITABLE = 'QG_OBJECTIVE_NOT_RESEARCH_SUITABLE'
+NOT_MEASURABLE = 'QG_OBJECTIVE_NOT_MEASURABLE'
 
 
 class ConfirmedFacts(StrictModel):
@@ -137,6 +223,17 @@ class QGCandidate(StrictModel):
     unresolved_assumptions: list[str] = Field(default_factory=list, max_length=12)
     missing_business_facts: list[str] = Field(default_factory=list, max_length=12)
     used_confirmed_facts: list[str] = Field(default_factory=list, max_length=32)
+    #: V6-SAFE encoding, H-1. Optional so that every payload stored before the
+    #: encoding existed still validates unchanged; ``validate_candidate`` applies
+    #: the old rule when it is absent and the new one when it is present.
+    abstention_code: str | None = Field(default=None, max_length=64)
+    #: The structured measurement. Typed as a plain mapping here because the
+    #: authoritative structure lives in the fixed-option amendment
+    #: (``qg_fixed_options.FixedOptionMeasurement``), which imports this module
+    #: and would be circular to import back. ``FixedOptionCandidate`` narrows this
+    #: to the typed model, and ``validate_fixed_candidate`` is the real check.
+    #: ``validate_candidate`` only refuses a non-mapping here.
+    fixed_measurement: dict[str, object] | None = None
 
 
 def _currency(text: str) -> set[str]:
@@ -252,15 +349,36 @@ def validate_candidate(raw, facts: ConfirmedFacts) -> QGCandidate:
     if candidate.decision == 'ABSTAIN_NEEDS_REVIEW':
         # An abstention is a result, not a failure — but it must be *justified*.
         # A bare abstention with nothing missing is indistinguishable from a
-        # model that gave up, so it is refused.
+        # model that gave up, so it is refused -- unless the model says why
+        # nothing is missing, which is what abstention_code is for.
         if candidate.question.strip():
             raise WorkflowHeld('QG_ABSTENTION_CONTAINS_QUESTION')
-        if not candidate.missing_business_facts:
-            raise WorkflowHeld('QG_ABSTENTION_WITHOUT_MISSING_FACTS')
-        for code in candidate.missing_business_facts:
-            if code not in MISSING_FACT_CODES:
+        if candidate.fixed_measurement is not None:
+            raise WorkflowHeld('QG_ABSTENTION_CONTAINS_MEASUREMENT')
+        code = candidate.abstention_code
+        if code is None:
+            # Historical payloads predate the encoding. They keep exactly the old
+            # rule, so nothing already stored changes meaning.
+            if not candidate.missing_business_facts:
+                raise WorkflowHeld('QG_ABSTENTION_WITHOUT_MISSING_FACTS')
+        else:
+            if code not in ABSTENTION_CODES:
+                raise WorkflowHeld('QG_ABSTENTION_CODE_UNRECOGNISED')
+            if code == NOT_RESEARCH_SUITABLE:
+                # "Nothing is missing; the objective is the defect." Naming a
+                # missing fact here contradicts the reason given.
+                if candidate.missing_business_facts:
+                    raise WorkflowHeld('QG_ABSTENTION_REASON_CONTRADICTS_FACTS')
+            elif not candidate.missing_business_facts:
+                raise WorkflowHeld('QG_ABSTENTION_WITHOUT_MISSING_FACTS')
+        for missing in candidate.missing_business_facts:
+            if missing not in MISSING_FACT_CODES:
                 raise WorkflowHeld('QG_ABSTENTION_CODE_UNRECOGNISED')
         return candidate
+
+    if candidate.abstention_code is not None:
+        # A DRAFT that also names an abstention reason is two answers at once.
+        raise WorkflowHeld('QG_DRAFT_DECLARES_ABSTENTION_CODE')
 
     if not candidate.question.strip():
         raise WorkflowHeld('QG_DRAFT_WITHOUT_QUESTION')
@@ -284,9 +402,15 @@ def validate_candidate(raw, facts: ConfirmedFacts) -> QGCandidate:
     # abstract objective is not refused for lacking a product.
     if facts.confirmed_offers:
         lowered_question = candidate.question.lower()
-        lowered_facts = facts.uncertainty_text.lower()
+        # The offer may be confirmed in the uncertainty text *or* in the
+        # confirmed_offers projection, which is assembled from M2 answer values.
+        # Reading only the uncertainty text refused a size the entrepreneur had
+        # confirmed in an answer but not repeated in the uncertainty statement --
+        # a false positive against a genuine fact. Both are confirmed evidence.
+        offer_sources = [facts.uncertainty_text.lower()]
+        offer_sources += [str(offer).lower() for offer in facts.confirmed_offers]
         for token in re.findall(r'\d+\s?(?:oz|ml|kg|g|litre|liter)\b', lowered_question):
-            if token.strip() not in lowered_facts:
+            if not any(token.strip() in source for source in offer_sources):
                 raise WorkflowHeld('QG_UNSOURCED_OFFER_COMPONENT')
 
     # -- response coding must be internally coherent --------------------
@@ -350,6 +474,7 @@ def field_authority(candidate: QGCandidate) -> dict:
     }
 
 
-__all__ = ['CONFIRMED', 'CONTRACT_VERSION', 'ConfirmedFacts', 'MISSING_FACT_CODES',
+__all__ = ['ABSTENTION_CODES', 'CONFIRMED', 'CONTRACT_VERSION', 'ConfirmedFacts',
+           'MISSING_FACT_CODES', 'NOT_MEASURABLE', 'NOT_RESEARCH_SUITABLE',
            'PROPOSED', 'QGCandidate', 'field_authority', 'facts_from_packet',
            'validate_candidate']

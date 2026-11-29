@@ -221,8 +221,25 @@ class QgLiveRunner:
             operator_receipt=auth['operator_receipt'],
             max_attempts=int(auth['max_attempts'])))
         ledger = PostgresAttemptLedger(self.engine, actor, run_id)
+        # The same one-attempt fallback every other dispatch path uses. It is
+        # composed here rather than re-implemented: the policy lives in
+        # ``model_fallback`` and the enforcement lives in ``ModelRunner``.
+        #
+        # Note what this does *not* do: the QG authorization binds a model
+        # identity, so the disclosure check below refuses the alternative model
+        # unless the authorization names it. That refusal is the correct
+        # fail-closed outcome, not a missing wire -- widening it is an owner act.
+        from sitewise.project1 import model_fallback
+        from sitewise.core.config import settings
+        fallback = None
+        with_model = getattr(self.provider, 'with_model', None)
+        if callable(with_model):
+            fallback = model_fallback.build(
+                with_model,
+                enabled=settings.tokenharbor_fallback_enabled,
+                model=settings.tokenharbor_fallback_model)
         runner = ModelRunner(self.provider, ledger, self.prompts,
-                             disclosure=disclosure)
+                             disclosure=disclosure, fallback=fallback)
         try:
             return runner('QG', packet, output_type, prompt_key=key,
                           attempt_slot=attempt_slot)

@@ -583,6 +583,41 @@ PROMPTS = {
         'be no stronger than the EE-01 evidence authorized for this claim.'),
 }
 
+# -- Routing design: a third act, registered by the owner's 2026-11-29 direction --
+#
+# Why this entry is here and not only in ``routing_design_prompt``
+# ---------------------------------------------------------------
+# ``PROMPTS`` is the dispatch registry. A key in it is an authorisation to put a
+# packet on the provider transport, so the entry has to live where the dispatcher
+# looks. The instruction and the response contract stay in
+# ``routing_design_prompt`` so there is one source for the wording; only the
+# registry entry is added here.
+#
+# The import is deferred to the bottom of the module because
+# ``routing_design_prompt`` must not import ``PROMPTS`` at module scope (it would
+# be circular). ``is_registered()`` imports it inside the function instead, so
+# both directions work and the identity is single-sourced rather than copied.
+from sitewise.project1 import routing_design_prompt as _routing_design  # noqa: E402
+
+PROMPTS['ROUTING_DESIGN'] = Prompt(
+    _routing_design.PROMPT_VERSION,
+    _routing_design.ROLE,
+    _routing_design.INSTRUCTION)
+
+# -- QG explanation: a separate prompt for a separate object ------------------
+# This explains a *proposal*, not a measurement snapshot, so it is registered
+# under its own key rather than reusing ``EXPLANATION`` (which is EE-01's stage).
+# Registering the text is not permission to dispatch: the QG explanation stage is
+# not in the attempt ledger's allowed stages, no disclosure purpose exists for it,
+# and no authorization artifact is bound to this version. The pilot preflight
+# reports all three as CLOSED.
+from sitewise.project1 import qg_explanation_prompt as _qg_explanation  # noqa: E402
+
+PROMPTS['QG_EXPLANATION'] = Prompt(
+    _qg_explanation.PROMPT_VERSION,
+    _qg_explanation.ROLE,
+    _qg_explanation.INSTRUCTION)
+
 
 # -- CP-06: the objective prompt revision, measured before it is adopted -------
 # The eight criteria below are the adopted research standard's
@@ -674,10 +709,11 @@ _V6_FIRST_EXAMPLE = (
                    'purchases, and one morning occasion would not establish frequency.',
          'authority': 'CANDIDATE_ONLY'}]})
 
-#: CP-06 candidate. **Not wired into production**: ``objective_prompt_key`` still
-#: resolves M2V2 to ``BDJ_OBJECTIVE_M2V2``. Adopting an unmeasured prompt revision
-#: would claim the improvement before the experiment that is supposed to show it
-#: (CP-10 executes, CP-11 evaluates). Adoption is a separate, evidence-led decision.
+#: CP-06 candidate. **Not the production default**: M2V2 now resolves to
+#: ``BDJ_OBJECTIVE_M2V2_V7`` (the cardinality revision), and v5/v6 remain the two
+#: registered arms of the CP-06 comparison. Adopting v6 as production would claim
+#: its improvement before the experiment that is supposed to show it (CP-10
+#: executes, CP-11 evaluates). Adoption is a separate, evidence-led decision.
 #:
 #: The revision is two changes and they are inseparable: the eight principles, and a
 #: corrected first example. Either alone is incoherent — principles with the old
@@ -694,6 +730,121 @@ PROMPTS['BDJ_OBJECTIVE_M2V2_V6'] = Prompt(
 #: invent a third spelling of either arm.
 BDJ_OBJECTIVE_ARMS = {'baseline': 'BDJ_OBJECTIVE_M2V2',
                       'revised': 'BDJ_OBJECTIVE_M2V2_V6'}
+
+# -- v7: the cardinality contract --------------------------------------------
+# v5 told the model "Return at most six additional objectives. Four to six is
+# preferred when the source genuinely supports that many distinct gaps". That is
+# a preference, and it produced passes that proposed as many objectives as the
+# schema allowed. The owner's instruction (2026-11-27) is a different policy: a
+# first pass proposes **three**, and the ceiling of six applies to *approvals*,
+# which the entrepreneur grants one at a time.
+#
+# v7 therefore replaces exactly one sentence of v5 and adds nothing else. The
+# replacement is a literal substitution with an assertion, not a rewrite: v5 must
+# stay byte-identical, because it is the registered baseline arm of the CP-06
+# comparison and because every stored proposal names the prompt version that
+# produced it. A v5 instruction edited in place would relabel historical rows.
+#
+# The number itself is not hard-coded here. It arrives in the packet as
+# ``source_data.objective_request``, computed from the persisted approvals
+# (``objective_cardinality.plan``), so the prompt cannot disagree with what the
+# server will actually accept.
+_V5_CARDINALITY_SENTENCE = (
+    'Return at most six additional objectives. Four to six is preferred when the source '
+    'genuinely supports that many distinct gaps, but it is neither a target nor a '
+    'minimum: three well-supported objectives are better than six padded ones. ')
+
+_V7_CARDINALITY_SENTENCE = (
+    'The number of additional objectives is bounded by source_data.objective_request, and '
+    'you must read it before deciding how many to return. '
+    'objective_request.propose is how many this pass is asked for: return exactly that '
+    'many when the source supports them, return fewer when it does not, and never return '
+    'more. It is a ceiling on this response, not a quota to fill: three well-supported '
+    'objectives are better than three padded ones, and zero is a complete answer when no '
+    'confirmed declaration establishes a gap. '
+    'objective_request.approved is how many additional objectives the entrepreneur has '
+    'already approved and objective_request.approve_cap is the most that may ever be '
+    'approved, so a pass proposes at most approve_cap minus approved. '
+    'Never propose an objective that restates one already approved, and never return a '
+    'number larger than propose in order to give the entrepreneur a wider choice. ')
+
+assert _V5_CARDINALITY_SENTENCE in PROMPTS['BDJ_OBJECTIVE_M2V2'].instruction, (
+    'v7 is defined as v5 with one sentence replaced; v5 no longer contains it, so the '
+    'revision would silently be a different change')
+
+PROMPTS['BDJ_OBJECTIVE_M2V2_V7'] = Prompt(
+    'BDJ-OBJECTIVE-7-M2V2-CAND',
+    PROMPTS['BDJ_OBJECTIVE_M2V2'].role,
+    PROMPTS['BDJ_OBJECTIVE_M2V2'].instruction.replace(
+        _V5_CARDINALITY_SENTENCE, _V7_CARDINALITY_SENTENCE),
+    PROMPTS['BDJ_OBJECTIVE_M2V2'].examples)
+
+
+# -- v8: one objective per pass -----------------------------------------------
+# The owner's instruction of 2026-11-28 reduces the pass ceiling from three to
+# one (``objective_cardinality.PER_PASS``). v7 is not edited in place for the
+# same reason v5 was not: every stored proposal names the prompt version that
+# produced it, and the prompt's own content is fingerprinted for the adoption
+# binding, so an in-place edit would relabel history and silently change an
+# adopted artifact.
+#
+# Only one clause changes. v7 justified the ceiling with a worked contrast that
+# named the number -- "three well-supported objectives are better than three
+# padded ones". With the ceiling at one that sentence is false, and a prompt that
+# states a false number is worse than one that states none: a model reading it
+# would be told the target is three while ``objective_request.propose`` says one.
+#
+# The replacement is deliberately *cardinality-neutral*, so the next change to
+# ``PER_PASS`` does not need another prompt revision. The number continues to
+# arrive from the packet, which is the only place it can be authoritative.
+_V7_NUMERIC_SENTENCE = (
+    'It is a ceiling on this response, not a quota to fill: three well-supported '
+    'objectives are better than three padded ones, and zero is a complete answer when no '
+    'confirmed declaration establishes a gap. ')
+
+_V8_NEUTRAL_SENTENCE = (
+    'It is a ceiling on this response, not a quota to fill: fewer well-supported '
+    'objectives are always better than more padded ones, and zero is a complete answer '
+    'when no confirmed declaration establishes a gap. ')
+
+assert _V7_NUMERIC_SENTENCE in PROMPTS['BDJ_OBJECTIVE_M2V2_V7'].instruction, (
+    'v8 is defined as v7 with one sentence replaced; v7 no longer contains it, so '
+    'the revision would silently be a different change')
+
+PROMPTS['BDJ_OBJECTIVE_M2V2_V8'] = Prompt(
+    'BDJ-OBJECTIVE-8-M2V2-CAND',
+    PROMPTS['BDJ_OBJECTIVE_M2V2_V7'].role,
+    PROMPTS['BDJ_OBJECTIVE_M2V2_V7'].instruction.replace(
+        _V7_NUMERIC_SENTENCE, _V8_NEUTRAL_SENTENCE),
+    PROMPTS['BDJ_OBJECTIVE_M2V2_V7'].examples)
+
+
+# -- v9: do not re-propose an objective already on record ----------------------
+# Prepared, and deliberately **not** adopted here.
+#
+# The constraint is one appended sentence: the pass is shown the objectives the
+# assessment already holds (``objective_duplicates.MODEL_FIELD``) and told not to
+# propose one of them again. It is a *yield* improvement, not the enforcement --
+# the server refuses to store a repeat regardless, and that refusal is what the
+# regression tests pin.
+#
+# Adoption is not a text edit. The prompt's content digest is part of the
+# authorization binding for a live pass, so re-pointing
+# ``OBJECTIVE_PROMPT_KEYS['M2V2']`` at v9 would leave every existing grant bound
+# to v8 and make the next live pass fail closed. That is the lifecycle working as
+# designed, and it is why the re-point is left to the owner as an explicit step
+# rather than folded into this revision.
+_V9_EXISTING_SENTENCE = (
+    ' The objectives already on record for this confirmation are listed in '
+    'source_data.existing_objectives; do not propose one of them again, including one '
+    'that was rejected, because a rejected objective may only be returned after the '
+    'confirmed source changes.')
+
+PROMPTS['BDJ_OBJECTIVE_M2V2_V9'] = Prompt(
+    'BDJ-OBJECTIVE-9-M2V2-CAND',
+    PROMPTS['BDJ_OBJECTIVE_M2V2_V8'].role,
+    PROMPTS['BDJ_OBJECTIVE_M2V2_V8'].instruction + _V9_EXISTING_SENTENCE,
+    PROMPTS['BDJ_OBJECTIVE_M2V2_V8'].examples)
 
 
 # -- CP-07: the Direct-QG prompt revision --------------------------------------
@@ -761,6 +912,84 @@ QG_FIXED_OPTION_ARMS = {'baseline': 'QG_FIXED_OPTION',
                         'revised': 'QG_FIXED_OPTION_V5'}
 
 
+# -- CP-QG-R01: the evaluated V6.2.2 candidate and its contract-alignment child --
+# Until this block existed, the whole V6.2/V6.2.1/V6.2.2 programme lived only in
+# ``prompt_eval/scripts/run_cloud_arms.py`` and one test, so the application
+# dispatched V4 no matter what had been measured. Both texts are generated from
+# the artifacts that were actually evaluated (see
+# ``backend/scripts/build_qg_prompt_modules.py``), and both digests are asserted
+# here at import: a corrupted constant must fail loudly rather than be sent to a
+# provider under a version identifier it no longer matches.
+from sitewise.project1 import qg_prompt_v622 as _qg_v622  # noqa: E402
+from sitewise.project1 import qg_prompt_v623 as _qg_v623  # noqa: E402
+
+for _module in (_qg_v622, _qg_v623):
+    _prompt = Prompt(_module.VERSION, _module.ROLE, _module.INSTRUCTION, ())
+    if _prompt.fingerprint != _module.FINGERPRINT:
+        raise WorkflowHeld('QG_PROMPT_CONSTANT_DIGEST_MISMATCH')
+
+#: The evaluated candidate, unchanged. Registering it is not adoption: the
+#: evidence published for this version describes exactly these bytes.
+PROMPTS['QG_FIXED_OPTION_V6_2_2'] = Prompt(
+    _qg_v622.VERSION, _qg_v622.ROLE, _qg_v622.INSTRUCTION, ())
+
+#: The contract-alignment derivative. The parent instruction is a strict prefix,
+#: so ``qg_prompt_v623.AMENDMENT`` is the whole difference. Its measured
+#: behaviour is its own; it does not inherit the parent's results.
+PROMPTS['QG_FIXED_OPTION_V6_2_3_PROD'] = Prompt(
+    _qg_v623.VERSION, _qg_v623.ROLE, _qg_v623.INSTRUCTION, ())
+
+QG_FIXED_OPTION_ARMS.update({
+    'v622': 'QG_FIXED_OPTION_V6_2_2',
+    'v623_prod': 'QG_FIXED_OPTION_V6_2_3_PROD',
+})
+
+#: CP-QG-R01/R10: the single place the application decides which QG prompt it
+#: dispatches. Every caller that used to hardcode ``'QG_FIXED_OPTION'`` — the
+#: HTTP route's request default, ``qg_binding.resolve`` and
+#: ``qg_binding.resolve_authorized`` — now defaults to this constant, so an
+#: entrepreneur never chooses a version and there is one answer to "what did we
+#: run".
+#:
+#: Activation and rollback are both this value. ``'QG_FIXED_OPTION'`` restores
+#: the V4 behaviour the previous programme measured; nothing else about the
+#: execution path changes. The environment override exists for exactly that
+#: rollback: a rebuild must not be a prerequisite for withdrawing a prompt that
+#: turns out to behave worse in production than in the harness.
+#:
+#: Only registered QG keys are accepted. A typo must not dispatch an
+#: unregistered or unrelated prompt, and a silent fallback to V4 would hide the
+#: misconfiguration.
+QG_PRODUCTION_PROMPT_KEY_DEFAULT = 'QG_FIXED_OPTION_V6_2_2'
+
+#: Keys an operator may select through the environment override. Deliberately a
+#: closed set: the override is a rollback lever, not a general prompt switch.
+QG_SELECTABLE_PROMPT_KEYS = (
+    'QG_FIXED_OPTION',              # V4 — the pre-correction behaviour
+    'QG_FIXED_OPTION_V5',
+    'QG_FIXED_OPTION_V6_2_2',
+    'QG_FIXED_OPTION_V6_2_3_PROD',
+)
+
+
+def _resolve_production_prompt_key() -> str:
+    import os
+
+    chosen = (os.environ.get('SITEWISE_QG_PROMPT_KEY')
+              or QG_PRODUCTION_PROMPT_KEY_DEFAULT).strip()
+    if chosen not in QG_SELECTABLE_PROMPT_KEYS:
+        raise WorkflowHeld('QG_PROMPT_KEY_NOT_SELECTABLE')
+    if chosen not in PROMPTS:
+        raise WorkflowHeld('PROVIDER_PROMPT_NOT_REGISTERED')
+    return chosen
+
+
+#: Read once at import so the effective key cannot differ between two requests
+#: served by the same process, and so it appears in a start-up log line rather
+#: than being inferred from a persisted row after the fact.
+QG_PRODUCTION_PROMPT_KEY = _resolve_production_prompt_key()
+
+
 # -- supersession -----------------------------------------------------------
 # A stage can be registered here and still not be the prompt the system
 # dispatches. `EXPLANATION` is that case: this module holds the V1.0 candidate
@@ -806,7 +1035,14 @@ def dispatchable_prompt(stage: str) -> Prompt:
 # made, so provenance, the run's work identity and the dispatched prompt cannot
 # disagree about which contract is running.
 SOURCE_PROMPT_KEYS = {'M2V1': 'BDJ', 'M2V2': 'BDJ_M2V2'}
-OBJECTIVE_PROMPT_KEYS = {'M2V1': 'BDJ_OBJECTIVE', 'M2V2': 'BDJ_OBJECTIVE_M2V2'}
+#: The objective prompt each source family runs in production.
+#:
+#: M2V2 resolves to **v7**, the cardinality revision (three per pass, six
+#: approvals at most). v5 and v6 stay registered and unchanged beside it: v5 is
+#: the CP-06 comparison's baseline arm and v6 its revised arm, and a stored
+#: proposal names the prompt version that produced it, so re-pointing the default
+#: must not edit either of them.
+OBJECTIVE_PROMPT_KEYS = {'M2V1': 'BDJ_OBJECTIVE', 'M2V2': 'BDJ_OBJECTIVE_M2V2_V8'}
 
 
 def instrument_family(instrument_version: str) -> str:
@@ -843,6 +1079,12 @@ def objective_prompt_key(instrument_version: str) -> str:
 # class of change the single-use controls exist to make visible.
 
 _OBJECTIVE_KEY_FAMILY = {key: family for family, key in OBJECTIVE_PROMPT_KEYS.items()}
+# The CP-06 arms stay resolvable after the production default moved to v7. They
+# are M2V2 derivatives of ``BDJ_OBJECTIVE_M2V2`` -- which is no longer in
+# ``OBJECTIVE_PROMPT_KEYS`` -- so the family is stated here rather than looked up
+# through the baseline key. Without this the registry would raise at import time
+# the moment the default changed, which is a crash, not a refusal.
+_OBJECTIVE_KEY_FAMILY['BDJ_OBJECTIVE_M2V2'] = 'M2V2'
 _OBJECTIVE_KEY_FAMILY.update({
     key: _OBJECTIVE_KEY_FAMILY[BDJ_OBJECTIVE_ARMS['baseline']]
     for key in BDJ_OBJECTIVE_ARMS.values()})
@@ -899,4 +1141,116 @@ def resolve_objective_arm(prompt_key: str | None, *, default: str) -> str:
     if objective_arm_family(prompt_key) != objective_arm_family(default):
         raise WorkflowHeld('BDJ_OBJECTIVE_ARM_FAMILY_MISMATCH')
     return prompt_key
+
+
+# ---------------------------------------------------------------------------
+# BDJ-SOURCE-4-M2V2-CAND -- the evidence-supported (Approach B) reviewer.
+#
+# A separate entry, not a rewrite of BDJ-SOURCE-3. A stored result names the
+# prompt that produced it, so replacing the old text in place would relabel
+# every historical information-gap result as an Approach B evaluation. The two
+# vocabularies also differ: v3 could only cite a catalogue rule the detector
+# had already fired, which is why an assessment with no undecided values
+# correctly produced zero findings. v4 asks for grounded uncertainty across
+# five categories and requires a disposition for each one.
+# ---------------------------------------------------------------------------
+PROMPTS['BDJ_M2V2_APPROACH_B'] = Prompt(
+    'BDJ-SOURCE-4-M2V2-CAND',
+    'You are a bounded business-uncertainty reviewer for a cafe business plan.',
+    'The source is one confirmed M2 V2 revision containing all nineteen registered'
+    ' M2V2-* items in source_data.declarations. Each has an item_key, answer_state,'
+    ' value, answer_revision_id and item_version_id.'
+    ' Your job is to identify business uncertainty that the declarations themselves'
+    ' support. A confirmed decision is not a validated hypothesis: the entrepreneur'
+    ' having decided something does not establish that the decision is correct.'
+    ' Use exactly these categories in `kind`:'
+    ' INFORMATION_GAP -- the entrepreneur explicitly records information as missing,'
+    ' undecided, unknown or unresolved. Cite the declaration that says so.'
+    ' POTENTIAL_INCONSISTENCY -- two or more declarations that cannot all hold at'
+    ' once. Cite every declaration involved (at least two different item_keys) and'
+    ' state the specific incompatibility. Two merely different preferences are not'
+    ' an inconsistency.'
+    ' AMBIGUITY -- a declaration too imprecise for the decision it is meant to'
+    ' support: the reader cannot tell what would be delivered, to whom, or how it'
+    ' would be judged. Do not report a declaration as ambiguous merely because it'
+    ' omits something the concept does not need.'
+    ' UNVERIFIED_HYPOTHESIS -- the entrepreneur states an expectation about customers'
+    ' that has not been measured: that a price will be accepted, that a format will'
+    ' be preferred, that a group will be interested, that a concept will be received'
+    ' well. Report it as unverified, never as false.'
+    ' INSUFFICIENT_EVIDENCE -- the declared basis for a decision cannot establish it.'
+    ' Say which basis was declared: personal observation, informal feedback, stated'
+    ' expectation, or measured customer evidence. Do not claim evidence is absent'
+    ' when it may simply not be available to you.'
+    ' For each finding, set `rule_id` to your own stable label (BF-01, BF-02, ...).'
+    ' There is no rule catalogue to copy from, and you must not imitate a catalogue'
+    ' identifier. Set `business_attribute` to the business decision or attribute the'
+    ' finding is about. `observed_condition` states the concern. `nature_of_uncertainty`'
+    ' states what is unknown and why it matters. `evidence_limitations` states what the'
+    ' current evidence cannot show. `decision_relevance` states which business decision'
+    ' depends on resolving it. `counterargument` states what would show the concern is'
+    ' unfounded. `justification` explains why the cited declarations support the'
+    ' finding. `next_action` is one short sentence.'
+    ' Set `disposition` to exactly one of:'
+    ' ENTREPRENEUR_CLARIFICATION -- the entrepreneur must clarify, correct or complete'
+    ' the declaration. Use this when the answer is in the entrepreneur hands.'
+    ' CUSTOMER_RESEARCH -- the uncertainty can be investigated by asking customers, and'
+    ' you can name a construct respondents could actually answer. Never use it for a'
+    ' question a respondent cannot meaningfully answer.'
+    ' EXTERNAL_EVIDENCE_REQUIRED -- resolving it needs evidence outside a customer'
+    ' questionnaire: operating costs, rent, footfall, competitor pricing, licensing.'
+    ' EXISTING_RESEARCH_COVERAGE -- source_data.research_coverage already contains an'
+    ' objective that addresses this uncertainty. Prefer this over CUSTOMER_RESEARCH'
+    ' whenever an existing objective covers it, and set `covered_by` to that'
+    " entry's `id` copied exactly as it appears in research_coverage. A reference"
+    ' to an entry that is not there is refused, so copy it rather than paraphrase.'
+    ' Do not propose a second objective for a covered need.'
+    ' NO_FURTHER_ACTION -- the finding is real but does not justify correction or'
+    ' investigation now.'
+    ' For each source reference, `quote` must be an exact substring copied from that'
+    ' declaration value field, character for character: for a list value copy one'
+    ' element verbatim, for a scalar copy the scalar verbatim, and for a structured'
+    ' value copy an exact substring of one string field inside it.'
+    ' Never quote the question text, never quote answer_display, and never quote a'
+    ' label from response_meanings; those are renderings, not declared values.'
+    ' An item whose answer_state is NOT_ANSWERED holds no declared text, so nothing'
+    ' can be quoted from it.'
+    ' Never state or imply that the business will succeed or fail, that it will be'
+    ' profitable or unprofitable, that demand exists or does not, what customers'
+    ' prefer, or what competitors charge. Never treat a personal observation or'
+    ' informal feedback as representative customer evidence. Never propose a customer'
+    ' research objective for something respondents cannot answer.'
+    ' Returning zero findings is a valid and complete answer when the declarations'
+    ' support no uncertainty. Do not invent a finding to fill the list, and do not'
+    ' restate the same uncertainty twice in different words.'
+    ' Write `overall_note` as one or two plain sentences describing what was reviewed.'
+    ' Never use approval, publication or viability language.',
+    (({'declarations': [], 'research_coverage': {'permanent': []}, 'example_only': True},
+      {'issues': [], 'overall_note': 'No declarations were available; no business judgment is possible.'}),
+     ({'declarations': [
+          {'item_key': 'M2V2-14', 'answer_state': 'ANSWERED',
+           'value': {'decision': 'PRICED', 'price': 'RM9.50'},
+           'answer_revision_id': 'example-14', 'item_version_id': 'example-v14'},
+          {'item_key': 'M2V2-18', 'answer_state': 'ANSWERED',
+           'value': {'hypothesis_status': 'HYPOTHESIS_IDENTIFIED',
+                     'statement': 'Office workers will accept RM9.50 when pre-order collection is available.'},
+           'answer_revision_id': 'example-18', 'item_version_id': 'example-v18'}],
+       'research_coverage': {'permanent': [
+          {'id': 'O2', 'construct': 'Price acceptability of the proposed offer'}]}},
+      {'issues': [{'rule_id': 'BF-01', 'kind': 'UNVERIFIED_HYPOTHESIS',
+                   'business_attribute': 'Price acceptability',
+                   'source_refs': [
+                       {'item_key': 'M2V2-18', 'answer_revision_id': 'example-18',
+                        'item_version_id': 'example-v18',
+                        'quote': 'Office workers will accept RM9.50 when pre-order collection is available.'}],
+                   'observed_condition': 'The entrepreneur expects office workers to accept the proposed price when pre-order collection is offered.',
+                   'nature_of_uncertainty': 'Whether customers will actually pay RM9.50 is an expectation, not a measured result.',
+                   'evidence_limitations': 'No customer response to the price has been collected for this offer.',
+                   'decision_relevance': 'The permanent price-acceptability objective already covers this uncertainty.',
+                   'disposition': 'EXISTING_RESEARCH_COVERAGE',
+                   'counterargument': 'A measured response to this price from the intended customers would settle it.',
+                   'justification': 'The declaration states the expectation directly and records it as a hypothesis.',
+                   'next_action': 'Resolve through the existing price-acceptability research rather than a new objective.'}],
+       'overall_note': 'One unverified price expectation was identified; it is already covered by an existing objective.'}),),
+)
 

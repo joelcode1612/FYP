@@ -21,6 +21,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/qg_explanation_panel.dart';
 
 class StageFourQuestionReview extends StatefulComponent {
   const StageFourQuestionReview({
@@ -94,6 +95,14 @@ class _StageFourState extends State<StageFourQuestionReview> {
   final Map<String, QgEligibility> _eligibility = {};
   final Map<String, String> _qgError = {};
   bool _qgBusy = false;
+  /// The selection this screen just recorded, so the confirmation is shown
+  /// against the act that produced it rather than against a guess about which
+  /// candidate is live.
+  String? _selectedSelectionId;
+  /// The candidate that selection was recorded for. Without it the confirmation
+  /// printed under every card on the page, which read as several questions
+  /// having been selected.
+  String? _selectedCandidateId;
 
   @override
   void initState() {
@@ -495,6 +504,29 @@ class _StageFourState extends State<StageFourQuestionReview> {
 
   /// One persisted version.
   ///
+  /// The persisted candidate behind a history version, or null.
+  ///
+  /// The history projection carries a version label but not the candidate's
+  /// UUID, and the explanation route is keyed by UUID. Rather than widen the
+  /// history contract — which would change a payload other readers depend on —
+  /// the UUID is resolved from the candidate list already loaded for this
+  /// objective. The question text is the join: a version and the persisted
+  /// candidate that produced it share it verbatim.
+  ///
+  /// Returning null is a supported outcome. A version that has no matching
+  /// candidate row simply gets no explanation panel, which is honest: there is
+  /// nothing to explain.
+  QgCandidate? _candidateFor(String objectiveId, String question) {
+    for (final candidate in _candidates) {
+      if (candidate.objectiveId == objectiveId &&
+          candidate.question == question &&
+          candidate.candidateId.isNotEmpty) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
   /// When the review view for this version loaded, its options are used instead
   /// of the history projection: only that read carries the server's per-option
   /// `eligible` flag and the recorded expectation, so rendering history's
@@ -502,8 +534,10 @@ class _StageFourState extends State<StageFourQuestionReview> {
   Component _candidateCard(
     ResearchQuestionCandidate candidate,
     QuestionReviewDetail? detail,
+    String objectiveId,
   ) {
     final options = detail?.options ?? candidate.options;
+    final persisted = _candidateFor(objectiveId, candidate.question);
     return div(
       classes: 's4-candidate',
       [
@@ -528,6 +562,14 @@ class _StageFourState extends State<StageFourQuestionReview> {
           p(classes: 'sr-muted', [
             Component.text('Recorded rationale: ${candidate.rationale!}'),
           ]),
+        // The explanation of this candidate, loaded on demand. Only mounted when
+        // the persisted candidate is known, because the route is keyed by its
+        // UUID and a guessed id would 404 for a reason that is not the record's.
+        if (persisted != null)
+          QgExplanationPanel(
+            assessmentId: component.m2AssessmentId,
+            candidateId: persisted.candidateId,
+          ),
       ],
     );
   }
@@ -853,6 +895,36 @@ class _StageFourState extends State<StageFourQuestionReview> {
             Component.text(report.measurementVersion!),
           ]),
       ]),
+      // The attempt budget, shown only where a cap exists. A fixed objective
+      // reports `applies: false`, and printing "0 / 5" for O1 would invent a
+      // limit the server does not impose on it.
+      if (report.questionStatus.attempts.applies) ...[
+        div(classes: 's4-row', [
+          span(classes: 's4-badge s4-badge--muted', [
+            Component.text(
+              'Generation Attempts: '
+              '${report.questionStatus.attempts.fraction ?? '-'}',
+            ),
+          ]),
+          span(classes: 's4-badge s4-badge--muted', [
+            Component.text(
+              'Remaining: ${report.questionStatus.attempts.remaining ?? '-'}',
+            ),
+          ]),
+          if (report.questionStatus.pendingCandidateCount > 0)
+            span(classes: 's4-badge s4-badge--objective', [
+              Component.text(
+                'pending ${report.questionStatus.pendingCandidateCount}',
+              ),
+            ]),
+        ]),
+        // The blocker is named as an action, not as a code. A reader who is
+        // told `ATTEMPT_CEILING_REACHED` still has to work out what to do.
+        if (report.questionStatus.blockerLabel != null)
+          p(classes: 's4-blocked', [
+            Component.text(report.questionStatus.blockerLabel!),
+          ]),
+      ],
       // The server's own refusal codes, verbatim. They are the reason a
       // generation button would be refused, and paraphrasing them would remove
       // the only string an operator can search the logs for.
@@ -972,6 +1044,55 @@ class _StageFourState extends State<StageFourQuestionReview> {
     component.onStageProgressChanged?.call();
   }
 
+  /// Records that this question is the one in scope for its objective.
+  ///
+  /// A separate act from [_decideQg]. Review says the question is fit to be
+  /// considered; selection says it is the one that will be asked. The server
+  /// keeps them apart because several candidates for one objective can be
+  /// approved at once and only one may be live — and because an approval that
+  /// silently became a selection would put a question into the questionnaire
+  /// that the owner never chose.
+  ///
+  /// The candidate is re-read afterwards rather than patched locally: the
+  /// selection lives in its own append-only record, and the candidate envelope
+  /// is what tells the screen which question is live.
+  Future<void> _selectQg(QgCandidate candidate) async {
+    setState(() {
+      _qgBusy = true;
+      _qgError.remove(candidate.candidateId);
+    });
+    final result = await component.api.selectCandidate(
+      assessmentId: component.m2AssessmentId,
+      candidateId: candidate.candidateId,
+      // No rationale is collected here, for the same reason the review sends
+      // none: the act is the record, and an invented reason would be a claim.
+      rationale: '',
+    );
+    if (!mounted) return;
+    if (!result.ok) {
+      // The server's refusal code is the actionable part — "already has an
+      // active selected question", "not validated", "revision stale" — so it is
+      // shown instead of a generic sentence.
+      setState(() {
+        _qgBusy = false;
+        _qgError[candidate.candidateId] =
+            result.failure?.message ?? 'The question could not be selected.';
+      });
+      return;
+    }
+    final refreshed = await component.api.candidates(
+      assessmentId: component.m2AssessmentId,
+    );
+    if (!mounted) return;
+    setState(() {
+      _qgBusy = false;
+      if (refreshed.ok) _candidates = refreshed.value!;
+      _selectedSelectionId = result.value!.selectionId;
+      _selectedCandidateId = candidate.candidateId;
+    });
+    component.onStageProgressChanged?.call();
+  }
+
   Future<void> _expectQg(QgCandidate candidate, List<String>? codes) async {
     setState(() {
       _qgBusy = true;
@@ -1038,6 +1159,18 @@ class _StageFourState extends State<StageFourQuestionReview> {
           onClick: _qgBusy ? null : () => _decideQg(candidate, 'REJECT'),
           [Component.text('Reject')],
         ),
+        // Selection is offered only where the server can accept it, so the
+        // control never invites a refusal it can predict: the cap applies to
+        // additional objectives only (a fixed objective answers
+        // QG_ACTIVE_QUESTION_REQUIRES_ADDITIONAL_OBJECTIVE), and only a
+        // VALIDATED candidate may be selected.
+        if (_isSelectable(candidate))
+          button(
+            classes: 's4-btn s4-btn--primary',
+            attributes: {'type': 'button'},
+            onClick: _qgBusy ? null : () => _selectQg(candidate),
+            [Component.text('Select this question')],
+          ),
       ]),
       p(classes: 's4-decide__note', [
         Component.text(
@@ -1045,9 +1178,35 @@ class _StageFourState extends State<StageFourQuestionReview> {
           'scientifically and does not authorise fielding.',
         ),
       ]),
+      if (_isSelectable(candidate))
+        p(classes: 's4-decide__note', [
+          Component.text(
+            'Selecting records that this question is the one in scope for its '
+            'objective. One question per additional objective can be in scope '
+            'at a time.',
+          ),
+        ]),
+      if (_selectedSelectionId != null &&
+          _selectedCandidateId == candidate.candidateId)
+        p(classes: 's4-decide__note', [
+          Component.text(
+            'Selection recorded: $_selectedSelectionId. The questionnaire '
+            'composition is unchanged until the stage is recomposed.',
+          ),
+        ]),
       if (failure != null) p(classes: 's4-blocked', [Component.text(failure)]),
     ]);
   }
+
+  /// Whether the server would accept a selection for this candidate.
+  ///
+  /// Both conditions are the server's own: the cap is scoped to the
+  /// `proposal:<uuid>` identity space, and `select()` refuses a candidate whose
+  /// state is not `VALIDATED`. Offering the control on anything else would
+  /// produce a 409 the screen could have predicted.
+  bool _isSelectable(QgCandidate candidate) =>
+      candidate.objectiveId.startsWith('proposal:') &&
+      candidate.candidateState == 'VALIDATED';
 
   /// One answer option, and the expectation control at the same time.
   ///
@@ -1584,7 +1743,14 @@ class _StageFourState extends State<StageFourQuestionReview> {
             _consentControl(proposal),
           if (history != null && history.versions.isNotEmpty) ...[
             for (final candidate in history.versions.reversed)
-              _candidateCard(candidate, _details[candidate.version]),
+              _candidateCard(
+                candidate,
+                _details[candidate.version],
+                // An absent objective id cannot match a persisted candidate
+                // (those with an empty id are filtered out when loading), so the
+                // empty string yields no explanation panel rather than a guess.
+                objectiveId ?? '',
+              ),
             _reviewControls(history, history.versions.last),
           ],
         ]),

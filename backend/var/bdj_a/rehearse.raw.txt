@@ -1,0 +1,24 @@
+healthy: outcome=reviewed findings=0 digest=b04d4e794f66
+defect : outcome=reviewed findings=1 ids=['M2V2-A2-IG-12']
+
+PASS  real engine emits zero findings for a healthy revision           reviewed / 0
+PASS  real engine emits at least one finding for a defective revision  1 finding(s)
+PASS  a real zero-finding result is ACCEPTED, not fallback-eligible    ACCEPTED
+PASS  a real zero-finding result triggers no second evaluation         fallback_used=False calls=0
+PASS  a real zero-finding result is reported as model-assisted         MODEL_ASSISTED
+PASS  a real finding-bearing result is also ACCEPTED, not a failure    ACCEPTED
+PASS  a primary that produced nothing falls back                       PRIMARY_EXECUTION_FAILED
+PASS  the fallback result is the real deterministic evaluation         DETERMINISTIC_RULE_EVALUATION
+PASS  the fallback claims no provider dispatch                         False
+PASS  requested policy and executed mechanism stay distinguishable     BDJ-POLICY-APPROACH-B-1 / DETERMINISTIC_RULE_EVALUATION
+PASS  the superseded primary identity is recorded                      rehearsal-b04d4e794f66
+PASS  an unknown provider outcome is classified UNKNOWN_OUTCOME        UNKNOWN_OUTCOME
+PASS  an unknown outcome is replaced by a deterministic evaluation     PRIMARY_OUTCOME_UNKNOWN
+PASS  an escaping primary exception is not converted into a fallback   propagated=True fallback_calls=0
+PASS  B_ONLY never falls back                                          MODEL_ASSISTED
+PASS  A_ONLY never runs the primary                                    primary_calls=0
+PASS  a late primary completion is refused after an accepted fallback  refused
+PASS  an unrelated completion is still allowed                         allowed
+PASS  deterministic provenance carries no token or model claim         none
+
+19/19 checks passed

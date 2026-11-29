@@ -90,6 +90,35 @@ abstract interface class BdjObjectiveProposalPort {
     required int expectedRevision,
     required String contextId,
   });
+
+  /// Records the owner's admission that the cited gap is worth researching.
+  ///
+  /// A second, separate act from approval. Approval says "this objective is one
+  /// I want"; admission says "the gap it cites is worth spending research on".
+  /// Without the second record Stage 3's `T3-05` predicate reports
+  /// `APPROVED_NOT_ADMITTED` and no downstream stage can open, so the control
+  /// this method backs is what makes the objective operative.
+  ///
+  /// [objectiveId] names the fixed objective the owner admits this gap under
+  /// (O1–O6). The server's policy accepts an explicit objective only when
+  /// nothing it derives itself contradicts it, so sending one is a declaration,
+  /// never an override; a contradiction comes back as
+  /// `ADMISSION_OBJECTIVE_CONFLICT` and is reported verbatim. Omitted (null)
+  /// the policy derives the objective from the cited declarations — which for
+  /// most proposals derives nothing, leaving the admission admissible but never
+  /// QG-eligible. Before 2026-11-29 the client could not send this field at
+  /// all, so no UI admission could ever bind a fixed objective.
+  ///
+  /// The response is the server's admission envelope. The caller re-reads the
+  /// decision afterwards rather than reconstructing state from it, because the
+  /// admission block is derived from the persisted record.
+  Future<ApiResult<Map<String, dynamic>>> admit({
+    required String assessmentId,
+    required String proposalId,
+    required int expectedRevision,
+    required String contextId,
+    String? objectiveId,
+  });
 }
 
 final class BdjObjectiveProposalApi implements BdjObjectiveProposalPort {
@@ -171,6 +200,37 @@ final class BdjObjectiveProposalApi implements BdjObjectiveProposalPort {
       parse: BdjObjectiveDecision.fromJson,
     );
   }
+
+  /// Records the owner's admission for an approved objective.
+  ///
+  /// Idempotent on the server: a repeat returns the existing record with
+  /// `admission_created == false` instead of writing a second one, so a double
+  /// click cannot create two admissions. The server also re-checks that the
+  /// proposal is still approved and still bound to the current source, and
+  /// refuses with `PROPOSAL_SOURCE_STALE` rather than admitting a stale gap.
+  ///
+  /// [objectiveId] is the owner's explicit fixed-objective declaration
+  /// (O1–O6), carried in the body as `objective_id`. Null omits the field so
+  /// the request is byte-identical to the pre-selector behaviour.
+  @override
+  Future<ApiResult<Map<String, dynamic>>> admit({
+    required String assessmentId,
+    required String proposalId,
+    required int expectedRevision,
+    required String contextId,
+    String? objectiveId,
+  }) => _call<Map<String, dynamic>>(
+    '$_base/${Uri.encodeComponent(assessmentId)}/objective-proposals/'
+    '${Uri.encodeComponent(proposalId)}/admission',
+    method: 'POST',
+    body: {
+      'expected_revision': expectedRevision,
+      'context_id': contextId,
+      if (objectiveId != null && objectiveId.isNotEmpty)
+        'objective_id': objectiveId,
+    },
+    parse: (json) => json,
+  );
 
   /// Decision plus admission. A 404 here is the normal state for a proposal the
   /// entrepreneur has not reviewed yet, not an error.

@@ -1,0 +1,12 @@
+{
+ "candidate_id": "ba295750-8fa2-5a68-a334-009da4b6d107",
+ "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+ "objective_id": "proposal:c6083655-cce1-50c2-bc72-41a3b763fd94",
+ "objective_kind": "ADDITIONAL_ASSESSMENT_OBJECTIVE",
+ "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+ "confirmation_id": "84cfd51a-6aab-4bb3-8b18-154006444863",
+ "assessment_revision": "20",
+ "context_id": "cc15636c-cd66-5c5d-8c1e-6c963e5a199f",
+ "context_packet_hash": "e0e58b463cec60f8a939ca4aa5a88d7a634f521a71ccad4278bf3e6f94f36a0f",
+ "source_fingerprint": "b404a3c8c0d821f4672f211afb97e61bda67c8ec8359e8f52ff9711df1e16625"
+}

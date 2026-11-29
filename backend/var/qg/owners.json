@@ -1,0 +1,19 @@
+{
+  "confirmation_tables": [
+    "m2_confirmation_snapshots",
+    "m2_confirmed_uncertainties"
+  ],
+  "user_count": 146,
+  "owners": [
+    {
+      "actor": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "role": "entrepreneur",
+      "assessments": 14,
+      "proposals": 20,
+      "decisions": 13,
+      "consent_grants": 16,
+      "authorizations": 80,
+      "candidates": 11
+    }
+  ]
+}

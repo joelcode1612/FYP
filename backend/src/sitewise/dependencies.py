@@ -474,11 +474,44 @@ def get_qg_candidate_service(
     authorized document exists in this tree. It supplies the server-authored
     uncertainty version and the packet-integrity recheck, and it issues no
     scientific acceptance, so a generated candidate is review material only.
+
+    CP-QG-R03: the composition now ships **with** a ``fixed_policy_resolver``.
+    Without one, every request to the legacy QG candidate route failed with
+    ``QG_FIXED_POLICY_RESOLVER_MISSING`` — a wiring defect, not a policy
+    refusal, and one that hid the real prerequisite behind it.
+
+    The earlier note here claimed the bridge was impossible because
+    ``m2_bdj_objective_admissions`` binds objectives through ``proposal_id`` and
+    has no ``objective_id`` column. The column exists (it was added with the
+    contract-2.1 work) and two rows bind ``O1``, so that reasoning is stale. What
+    is still true is that the column stores ``WORTH_RESEARCHING`` while the
+    resolver compares against ``ADMITTED``. ``qg_policy_sources`` bridges the two
+    vocabularies by applying the eligibility rule ``objective_admission`` already
+    applies — an objective binding plus a disposition that is not pending
+    clarification — so the owner's verdict alone still authorises nothing.
+
+    What remains blocked, and is *not* a wiring defect: ``build_policy`` requires
+    ``scientifically_approved is True``, and the only approved measurement is
+    ``P1-MEAS-O1-SIMQG`` at ``SYNTHETIC_TEST`` scope. This route therefore still
+    fails closed, now with ``QG_MEASUREMENT_NOT_APPROVED`` — the precise
+    prerequisite, which is a scientific-review decision.
     """
     from sitewise.project1.measurement_policy import (
         QJ_INVARIANTS_POLICY, MeasurementAuthority,
     )
+    from sitewise.project1.qg_policy_resolver import make_fixed_policy_resolver
+    from sitewise.project1.qg_policy_sources import (
+        postgres_admission_loader, postgres_measurement_resolver,
+    )
     from sitewise.services.qg_candidate_service import QgCandidateService
+
+    secret = settings.project1_runtime_database_url.get_secret_value()
+    policy_engine = _qg_runtime_engine(secret) if secret else None
+    fixed_policy_resolver = None
+    if policy_engine is not None:
+        fixed_policy_resolver = make_fixed_policy_resolver(
+            load_admission=postgres_admission_loader(policy_engine),
+            measurement_resolver=postgres_measurement_resolver(policy_engine))
 
     return QgCandidateService(
         contexts=contexts,
@@ -486,7 +519,8 @@ def get_qg_candidate_service(
         authority=MeasurementAuthority(
             QJ_INVARIANTS_POLICY, lab_scope_record='P1-WORKFLOW-2.0-DIRECT-QG'),
         runner=runner,
-        enabled=settings.m2_upstream_enabled)
+        enabled=settings.m2_upstream_enabled,
+        fixed_policy_resolver=fixed_policy_resolver)
 
 
 def get_project1_read_service(

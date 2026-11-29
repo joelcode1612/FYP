@@ -1,0 +1,43 @@
+CONNECTED
+server_version=18.6
+database=project1_pg18_migrated_tests user=sitewise_e2e
+m2_and_bdj_relations=38
+  project1_ai.bdj_authorization_consumptions
+  project1_ai.bdj_raw_responses
+  project1_ai.bdj_real_data_authorizations
+  project1_ai.bdj_result_findings
+  project1_ai.bdj_result_sources
+  project1_ai.bdj_result_validations
+  project1_ai.bdj_results
+  public.m2_answer_revisions
+  public.m2_assessment_links
+  public.m2_assessments
+  public.m2_bdj_evaluations
+  public.m2_bdj_findings
+  public.m2_bdj_objective_admissions
+  public.m2_bdj_objective_decisions
+  public.m2_bdj_objective_proposals
+  public.m2_business_context_builds
+  public.m2_business_contexts
+  public.m2_candidate_owner_reviews
+  public.m2_candidate_review_assignments
+  public.m2_clarification_events
+  public.m2_confirmation_snapshots
+  public.m2_confirmed_uncertainties
+  public.m2_desired_options
+  public.m2_instrument_versions
+  public.m2_item_versions
+  public.m2_measurement_decisions
+  public.m2_measurement_specs
+  public.m2_qg_authorizations
+  public.m2_qg_candidate_reviews
+  public.m2_qg_candidates
+  public.m2_qg_consent_consumptions
+  public.m2_qg_consent_grants
+  public.m2_qg_recovery_exceptions
+  public.m2_research_clarifications
+  public.m2_research_objective_sources
+  public.m2_research_revisions
+  public.m2_review_events
+  public.m2_review_question_versions
+STATUS=READY

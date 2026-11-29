@@ -216,6 +216,9 @@ Map<String, dynamic> stage5ComposedDocument({
             'objective_id': 'aa11bb22-cc33-4dd4-8ee5-ff6677889900',
             'reason': 'CANDIDATE_NOT_APPROVED',
             'assessment_revision': stage5Revision,
+            'question':
+                'SYNTHETIC rejected wording: would you pay RM 8.50 for a 12 oz '
+                'filter coffee?',
           },
         ];
 

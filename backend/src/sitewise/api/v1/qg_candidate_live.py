@@ -38,7 +38,9 @@ from sitewise.core.config import (
     provider_timeout_seconds, settings,
 )
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
+from sitewise.project1 import qg_active_question as active_question
 from sitewise.project1 import qg_authorization, source_currentness
+from sitewise.project1 import qg_candidate_cardinality
 from sitewise.project1 import measurement_library as ml
 from sitewise.project1.contracts import WorkflowHeld
 from sitewise.project1.objective_admission import admission_state
@@ -67,6 +69,38 @@ router = APIRouter()
 
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
 ContextService = Annotated[object, Depends(get_objective_context_service)]
+
+
+@router.get('/qg-response-formats')
+def qg_response_formats(user: Owner, response: Response) -> dict:
+    """The structured formats the governed adapter can author today.
+
+    Stage 4 renders this list as its format legend. It is served from the same
+    ``CANDIDATE_FORMATS`` authority the adapter validates against, so the UI
+    cannot advertise a format the backend would refuse. The list is capability,
+    not fielding approval: ``Verified respondent formats`` remain separately
+    governed and are deliberately not claimed here.
+
+    CP-ACT-02: the response also carries the prompt this process resolves, read
+    from the same constant the binding and the dispatch use. Registration alone
+    does not prove activation — a process started before an edit keeps serving
+    the old registry — so the entrepreneur's client can state what the backend
+    will actually send rather than infer it from a start time.
+    """
+    from sitewise.project1.prompts import QG_PRODUCTION_PROMPT_KEY, PROMPTS
+
+    resolved = PROMPTS[QG_PRODUCTION_PROMPT_KEY]
+    response.headers['Cache-Control'] = 'no-store'
+    return {
+        'contract_version': 'sitewise-qg-response-formats/1',
+        'formats': sorted(ml.CANDIDATE_FORMATS),
+        'fielding_verified_formats': [],
+        'resolved_prompt': {
+            'key': QG_PRODUCTION_PROMPT_KEY,
+            'version': resolved.version,
+            'fingerprint': resolved.fingerprint,
+        },
+    }
 
 #: Codes that mean "the caller must change something" rather than "the server
 #: failed". Everything else surfaces as a 503 hold, which is the honest answer
@@ -118,6 +152,10 @@ _CONFLICT_CODES = {
     'QG_CONSENT_NOT_FOUND': 404,
     'QG_CONSENT_OWNER_MISMATCH': 403,
     'PROVIDER_PROMPT_NOT_REGISTERED': 409,
+    # The request named a registered prompt that this deployment has not
+    # adopted. A state the caller must resolve by using the adopted prompt, not
+    # a server failure.
+    'QG_PROMPT_KEY_NOT_ADOPTED': 409,
     # DD-034: the attempt is refused because the *authority* does not cover it,
     # which is a state the caller must change (grant the QG permission, or issue
     # a correctly bound authorization), not a server failure.
@@ -147,6 +185,24 @@ _CONFLICT_CODES = {
     'QG_AUTHORIZATION_DECISION_NOT_FOUND': 403,
     'QG_AUTHORIZATION_DECISION_NOT_APPROVED': 409,
     'QG_AUTHORIZATION_DECISION_STALE': 409,
+    # Five generation attempts per additional objective. The budget is spent by
+    # issuance, so this is a state the owner must resolve by choosing a
+    # different objective — not a transient failure to retry.
+    'QG_OBJECTIVE_GENERATION_ATTEMPT_CEILING_REACHED': 409,
+    # A pending question is waiting for review. Generating again would produce a
+    # second unreviewed candidate for the same objective.
+    'QG_OBJECTIVE_PENDING_QUESTION_EXISTS': 409,
+}
+
+#: Refusals whose fixed generic sentence would hide the reason. Keyed by code so
+#: the status map above stays a pure status map.
+_REFUSAL_MESSAGES = {
+    'QG_OBJECTIVE_GENERATION_ATTEMPT_CEILING_REACHED': (
+        'This research objective has used all five generation attempts. '
+        'A further question requires a different objective.'),
+    'QG_OBJECTIVE_PENDING_QUESTION_EXISTS': (
+        'This research objective already has a question awaiting review. '
+        'Review it before generating another.'),
 }
 
 
@@ -161,7 +217,7 @@ class GenerationRequest(BaseModel):
     objective_id: str = Field(min_length=1, max_length=64)
     proposal_id: UUID
     authorization_id: UUID
-    prompt_key: str = 'QG_FIXED_OPTION'
+    prompt_key: str | None = None
     stimulus: dict | None = None
     # Only used when no approved measurement exists, where there is no format to
     # inherit. Validated against the five supported formats by the adapter.
@@ -171,8 +227,10 @@ class GenerationRequest(BaseModel):
 def _held(exc: WorkflowHeld) -> HTTPException:
     code = str(exc)
     status = _CONFLICT_CODES.get(code, 503)
-    return HTTPException(status, detail={'code': code,
-                                         'message': 'The Direct-QG attempt was refused.'})
+    return HTTPException(status, detail={
+        'code': code,
+        'message': _REFUSAL_MESSAGES.get(
+            code, 'The Direct-QG attempt was refused.')})
 
 
 def _as_text(value):
@@ -275,7 +333,8 @@ def _dispatch_evidence(execution: dict) -> bool:
     return bool(execution)
 
 
-def _record_refusal(exc, *, assessment_id, authorization_id, runner) -> None:
+def _record_refusal(exc, *, assessment_id, authorization_id, runner,
+                    engine=None, prompt=None, owner_user_id=None) -> None:
     """Leave one durable line naming what refused, and whether money was spent.
 
     The refusal body answers the caller and then disappears with the request.
@@ -284,6 +343,12 @@ def _record_refusal(exc, *, assessment_id, authorization_id, runner) -> None:
     status alone cannot discriminate between the gates that follow a
     successful dispatch. One line, content-free, makes the next attempt
     diagnosable from the log without widening what is stored.
+
+    CP-QG-R06: when the widened ledger columns exist and the runner reports the
+    receipt it wrote, the same facts are stored rather than only logged. The log
+    line is kept unconditionally — it is the fallback for a deployment that has
+    not adopted ``20261129_01_qg_dispatch_outcome.sql``, and the two are written
+    from one place so they cannot disagree.
     """
     execution = getattr(runner, 'last_execution', None) or {}
     logging.getLogger('sitewise').warning(
@@ -292,6 +357,28 @@ def _record_refusal(exc, *, assessment_id, authorization_id, runner) -> None:
         exc, assessment_id, authorization_id,
         execution.get('dispatched'), execution.get('http_status'),
         execution.get('model_returned'), execution.get('finish_reason'))
+
+    if engine is None:
+        return
+    try:
+        from sitewise.project1 import qg_dispatch_outcome as outcome_store
+
+        outcome_store.record(
+            engine,
+            run_id=execution.get('run_id'),
+            attempt_no=(execution.get('attempt_no')
+                        or outcome_store.latest_attempt_no(
+                            engine, execution.get('run_id'))),
+            outcome=outcome_store.REFUSED,
+            refusal_code=str(exc),
+            prompt_version=getattr(prompt, 'version', None),
+            prompt_fingerprint=getattr(prompt, 'fingerprint', None),
+            model_identity=execution.get('model_returned')
+            or execution.get('model_requested'),
+            owner_user_id=owner_user_id)
+    except Exception:  # noqa: BLE001 - a diagnostic must not replace the refusal
+        logging.getLogger('sitewise').exception(
+            'direct-qg refusal outcome could not be stored code=%s', exc)
 
 
 #: The three columns contract 2.1 adds to the two QG tables. Their presence is
@@ -413,6 +500,17 @@ def generate_candidate(assessment_id: UUID, payload: GenerationRequest,
             authority=authority, prompt_key=payload.prompt_key,
             stimulus=payload.stimulus)
 
+        # Question cardinality, before the authorization is read or spent. This
+        # route accepts a pre-issued authorization, so without this check a
+        # caller could spend one that was issued before the objective acquired a
+        # selected question or an undecided candidate — the authorization would
+        # still be valid, and the cap would still be broken.
+        _cardinality_gate(
+            m2_engine, actor=actor, assessment_id=assessment_id,
+            objective_id=binding['objective_id'],
+            confirmation_id=binding['confirmation_id'],
+            assessment_revision=binding['assessment_revision'])
+
         context_actor = ContextActor(user.user_id,
                                      rbac.canonical_role(user.role))
         verdict = source_currentness.current_source(
@@ -483,9 +581,14 @@ def generate_candidate(assessment_id: UUID, payload: GenerationRequest,
                     'timeout_seconds': provider_timeout_seconds()}
 
         runner = QgLiveRunner(engine=ledger_engine, authorization_verifier=authority)
+        # ``binding['prompt_key']`` is the key the binding already resolved and
+        # validated (from the client's choice, or the production default when the
+        # client sends none). Passing ``payload.prompt_key`` instead forwarded a
+        # literal ``None``, which overrode the generator's default and refused
+        # every attempt with PROVIDER_PROMPT_NOT_REGISTERED.
         generate = live_fixed_option_generator(
             runner, policy_version=binding['policy_version'],
-            prompt_key=payload.prompt_key)
+            prompt_key=binding['prompt_key'])
         adapter = QgCandidateAdapter(
             engine=m2_engine, actor_id=actor,
             store=ml.PostgresMeasurementStore(m2_engine, actor),
@@ -534,7 +637,9 @@ def generate_candidate(assessment_id: UUID, payload: GenerationRequest,
         # refusal comes from the authority or the binding itself. The path
         # parameter is the same assessment id and is always bound.
         _record_refusal(exc, assessment_id=assessment_id,
-                        authorization_id=payload.authorization_id, runner=runner)
+                        authorization_id=payload.authorization_id, runner=runner,
+                        engine=ledger_engine, prompt=binding.get('prompt'),
+                        owner_user_id=user.user_id)
         raise refusal from None
     # The adapter's envelope carries the governed outcome; this block carries
     # the provider-side facts needed to verify the single real call (output cap,
@@ -557,7 +662,7 @@ class AutomaticGenerationRequest(BaseModel):
     confirmation_id: UUID
     context_id: UUID
     proposal_id: UUID
-    prompt_key: str = 'QG_FIXED_OPTION'
+    prompt_key: str | None = None
     stimulus: dict | None = None
     # Required only when no approved measurement exists. The adapter refuses a
     # proposed basis without a supported format rather than inventing one.
@@ -609,8 +714,101 @@ class BatchGenerationRequest(BaseModel):
     confirmation_id: UUID
     context_id: UUID
     proposal_ids: list[UUID] = Field(min_length=1, max_length=MAX_BATCH_OBJECTIVES)
-    prompt_key: str = 'QG_FIXED_OPTION'
+    prompt_key: str | None = None
     response_format: str = 'MULTIPLE_CHOICE'
+
+
+def _active_question_refusal(conn, *, assessment_id, objective_id):
+    """One active selected question per additional objective (DD-186).
+
+    Returns the 409 detail to raise, or ``None`` when generation may proceed.
+
+    ``None`` is also the answer for a fixed objective, and deliberately so: the
+    cap belongs to the additional-objective identity space, so asking about
+    O1-O6 would be answering a question the policy does not ask. The module
+    reports ``NOT_ADDITIONAL`` with ``generation_allowed=False`` for a registry
+    code, and treating that as a refusal would block every fixed objective.
+
+    The caller must bind the owner on ``conn`` first. RLS hides every selection
+    row otherwise, and an unbound read reports "available" for an objective that
+    already has one -- a false pass on the one check this function exists for.
+    """
+    if not active_question.is_additional(objective_id):
+        return None
+    gate = active_question.eligibility(
+        conn, assessment_id=assessment_id, objective_id=objective_id)
+    if gate['generation_allowed']:
+        return None
+    selection = gate.get('selection') or {}
+    return {
+        'code': active_question.ALREADY_SELECTED,
+        'message': ('This objective already has an active selected question. '
+                    'Replacing it is a separate, explicit act.'),
+        'check_id': 'DD-186',
+        'objective_id': gate['objective_id'],
+        'selection_id': selection.get('selection_id'),
+    }
+
+
+def _cardinality_gate(m2_engine, *, actor, assessment_id, objective_id,
+                      confirmation_id, assessment_revision) -> None:
+    """Refuse generation when the objective's question cardinality is full.
+
+    Two rules, two different acts, checked together because every generation
+    path needs both and a path that remembers only one is how the two drifted
+    apart before:
+
+    * one **active selected** question per additional objective — generating
+      another candidate would compete with the question already in scope;
+    * one **unresolved** candidate per additional objective — generating another
+      would leave two questions nobody has chosen between.
+
+    Both are additional-objective rules. ``_active_question_refusal`` and
+    ``qg_candidate_cardinality.refusal`` each return ``None`` for a fixed
+    objective, so O1-O6 pass through untouched.
+
+    ``assessment_revision=None`` means "the binding is not resolved yet": only
+    the selection half is answered, because the candidate half is scoped to a
+    revision and answering it without one would apply a stricter rule than the
+    owner stated.
+
+    Raises ``HTTPException(409)`` with the detail the refusal produced. The
+    owner is bound on a single connection for both reads: without it RLS reports
+    "nothing here" for a row that exists, which would turn the check into a
+    false pass.
+    """
+    # Both caps are properties of the additional-objective identity space, so a
+    # fixed objective is answered here rather than by two reads that would each
+    # have to say "not applicable". This is not only an optimisation: opening a
+    # connection to answer a question the policy does not ask makes the six
+    # permanent objectives depend on a database round trip for nothing, and it
+    # is what the "do not apply the additional-objective restriction to the
+    # permanent fixed objectives" instruction rules out.
+    if not active_question.is_additional(objective_id):
+        return
+
+    with m2_engine.connect() as conn:
+        active_question.bind_actor(conn, actor)
+        refusal = _active_question_refusal(
+            conn, assessment_id=assessment_id, objective_id=objective_id)
+        if refusal is not None:
+            raise HTTPException(409, detail=refusal)
+        # The candidate half needs the revision to mean anything. Asked without
+        # one, it would answer "is any candidate unresolved at any revision",
+        # which is not the rule: a candidate left undecided at a revision that
+        # can no longer be reviewed would block the objective for ever, and the
+        # review route refuses a stale candidate, so nobody could clear it. The
+        # caller passes the revision once the binding is resolved; until then
+        # this half stays silent rather than answering a stricter question than
+        # the owner asked.
+        if assessment_revision is None:
+            return
+        pending = qg_candidate_cardinality.refusal(
+            conn, assessment_id=assessment_id, objective_id=objective_id,
+            confirmation_id=confirmation_id,
+            assessment_revision=assessment_revision)
+    if pending is not None:
+        raise HTTPException(409, detail=pending)
 
 
 def _attempt_one_objective(*, assessment_id: UUID,
@@ -638,6 +836,10 @@ def _attempt_one_objective(*, assessment_id: UUID,
     # issuance (eligibility, binding, consent) has no authorization to name, and
     # the refusal logger must not fail on that absence.
     authorization_id: str | None = None
+    # The objective the budget refusal is about, set as soon as eligibility
+    # names it. The refusal body reports the numbers so the owner can see
+    # "5 of 5" instead of being told only that the attempt was refused.
+    objective_key: str | None = None
     try:
         # 1-2. Authority and eligibility. ``authorization_present=None`` is
         # deliberate: G-06 is the step this route is about to perform, so asking
@@ -645,6 +847,7 @@ def _attempt_one_objective(*, assessment_id: UUID,
         eligibility = evaluate_eligibility(
             m2_engine, actor_id=actor, assessment_id=assessment_id,
             proposal_id=payload.proposal_id, context_id=payload.context_id)
+        objective_key = eligibility['objective_id']
         blocking = [c for c in eligibility['generation_checks']
                     if c['check_id'] != 'G-06' and c['status'] != 'PASS']
         if blocking:
@@ -655,6 +858,28 @@ def _attempt_one_objective(*, assessment_id: UUID,
                 'check_id': first['check_id'],
                 'generation_status': eligibility['generation_status'],
                 'scientific_status': eligibility['scientific_status']})
+
+        # 2b. Question cardinality for this objective (DD-186 /
+        # CP-M2-REV-GEN-22/23). Checked before any authorization is issued, so a
+        # second pass costs nothing and cannot produce a second candidate for an
+        # objective that already has a live selection or an undecided question.
+        #
+        # This is the generation side of the caps, not the selection side: the
+        # database already refuses a second live *selection* (trigger
+        # ``m2_qg_active_question_one_live`` plus the unique index on
+        # ``supersedes``) and a second unresolved candidate (partial unique index
+        # ``m2_qg_candidates_one_unresolved_additional``). The two guard
+        # different acts, and a request can reach this one without ever reaching
+        # those -- which is exactly the hole the legacy ``QgCandidateService``
+        # path closed and this route did not.
+        #
+        # The selection half is asked here with no revision, because the binding
+        # is not resolved yet; the unresolved half is asked again below, once
+        # the exact confirmation and revision are known.
+        _cardinality_gate(
+            m2_engine, actor=actor, assessment_id=assessment_id,
+            objective_id=eligibility['objective_id'],
+            confirmation_id=None, assessment_revision=None)
 
         # 3. Schema adoption. A decision-backed authorization cannot be written
         # without these columns, and an INSERT that fails on UndefinedColumn
@@ -670,6 +895,25 @@ def _attempt_one_objective(*, assessment_id: UUID,
             proposal_id=payload.proposal_id, context_id=payload.context_id,
             authority=authority, prompt_key=payload.prompt_key,
             stimulus=payload.stimulus)
+
+        # 3b. The unresolved-candidate half of the cardinality rule, scoped to
+        # *this* confirmation and revision (CP-M2-REV-GEN-23).
+        #
+        # Scoped rather than global because the owner's reconciliation clause
+        # says two candidates are not a violation "unless both remain unresolved
+        # and applicable". An unresolved candidate left at an older revision is
+        # a real record, but it cannot be decided any more — the review route
+        # refuses a stale candidate — so letting it block generation would
+        # deadlock the objective behind a question nobody can resolve.
+        #
+        # Placed after the binding is known, so the predicate uses the exact
+        # revision this attempt will be written against, and before issuance, so
+        # a refusal costs no attempt.
+        _cardinality_gate(
+            m2_engine, actor=actor, assessment_id=assessment_id,
+            objective_id=binding['objective_id'],
+            confirmation_id=binding['confirmation_id'],
+            assessment_revision=binding['assessment_revision'])
 
         # 4. Consent is read, never assumed. A missing block is a refusal even
         # though the provider and the schema are both ready.
@@ -738,9 +982,14 @@ def _attempt_one_objective(*, assessment_id: UUID,
 
         runner = QgLiveRunner(engine=ledger_engine,
                               authorization_verifier=authority_callable)
+        # ``binding['prompt_key']`` is the key the binding already resolved and
+        # validated (from the client's choice, or the production default when the
+        # client sends none). Passing ``payload.prompt_key`` instead forwarded a
+        # literal ``None``, which overrode the generator's default and refused
+        # every attempt with PROVIDER_PROMPT_NOT_REGISTERED.
         generate = live_fixed_option_generator(
             runner, policy_version=binding['policy_version'],
-            prompt_key=payload.prompt_key)
+            prompt_key=binding['prompt_key'])
         adapter = QgCandidateAdapter(
             engine=m2_engine, actor_id=actor,
             store=ml.PostgresMeasurementStore(m2_engine, actor),
@@ -798,8 +1047,17 @@ def _attempt_one_objective(*, assessment_id: UUID,
                 m2_engine, actor=actor, assessment_id=assessment_id,
                 confirmation_id=payload.confirmation_id,
                 authority=authority, ceiling=ceiling)
+        if str(exc) == qg_authorization.ATTEMPT_CEILING_REACHED and objective_key:
+            # Read after the refusal, on a fresh connection: the budget the
+            # owner needs to see is the committed one, not the aborted
+            # transaction's view of it.
+            refusal.detail['attempts'] = qg_authorization.attempt_budget(
+                m2_engine, actor_id=actor, assessment_id=assessment_id,
+                objective_id=objective_key)
         _record_refusal(exc, assessment_id=assessment_id,
-                        authorization_id=authorization_id, runner=runner)
+                        authorization_id=authorization_id, runner=runner,
+                        engine=ledger_engine, prompt=binding.get('prompt'),
+                        owner_user_id=user.user_id)
         raise refusal from None
 
     envelope['authorization_id'] = authorization_id

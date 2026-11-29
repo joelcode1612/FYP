@@ -95,8 +95,15 @@ def _bank_version(assessment_id: str, revision: int) -> str:
 
 
 def _title(slots) -> str:
-    return (f"Entrepreneur-specific questionnaire — {slots['named_area']}, "
+    base = (f"Entrepreneur-specific questionnaire — {slots['named_area']}, "
             f"{slots['exact_rm_price']}")
+    # CP-TEMP-03: a release created under the interim testing policy carries the
+    # marker in its own title, so it is identifiable in the release table and in
+    # anything that lists releases, not only in the API response that made it.
+    from sitewise.services import interim_testing_policy as interim
+    if interim.test_publication_allowed():
+        return f"{interim.TEST_RELEASE_MARKER} — {base}"
+    return base
 
 
 #: Slots without which no questionnaire can be rendered. ``[named area]`` and
@@ -264,14 +271,26 @@ class PublicationService:
 
         Two rules, in order, and both are stated rather than inferred:
 
-        1. **Stability.** If this assessment already has a release, the context
-           *that release bound* is the authority for this assessment. The
-           instrument a respondent may already be answering is not swapped for
-           a rebuild of the same revision under a different package version --
-           which is what supersession would be, and supersession is a migration
-           decision (DD-095), not something pressing Publish may do.
+        1. **Stability, within one revision.** If this assessment already has a
+           release *for the revision being published*, the context that release
+           bound is the authority. The instrument a respondent may already be
+           answering is not swapped for a rebuild of the same revision under a
+           different package version -- which is what supersession would be, and
+           supersession is a migration decision (DD-095), not something pressing
+           Publish may do.
         2. **Determinism.** Otherwise the most recent PERSISTED build for the
            confirmed revision, ordered explicitly.
+
+        Rule 1 used to be scoped to the *assessment* rather than to the
+        revision: any release at all pinned the context, so once revision 24 had
+        been published the assessment could never publish revision 37. The bound
+        context still says ``assessment_revision = 24``, the caller compares it
+        with the confirmed revision, and the answer was always
+        ``CQ_PUBLICATION_CONTEXT_STALE`` -- a permanent refusal that no owner
+        action could clear, produced by a rule whose stated purpose ("not
+        swapped for a rebuild of the *same revision*") never covered a later
+        revision. A new revision is a new instrument by definition; DD-095
+        supersession is exactly the act of publishing it beside the old one.
 
         Neither rule invents a context: both select an existing PERSISTED row.
         """
@@ -279,7 +298,9 @@ class PublicationService:
             "SELECT manifest_json -> 'assignment' ->> 'bcb_context_id' AS cid "
             "  FROM cq_manifest_releases "
             " WHERE manifest_json -> 'assignment' ->> 'assessment_id' = :aid "
-            " ORDER BY created_at LIMIT 1"), {'aid': assessment_id}).scalar()
+            "   AND manifest_json -> 'assignment' ->> 'assessment_revision' = :rev "
+            " ORDER BY created_at LIMIT 1"),
+            {'aid': assessment_id, 'rev': str(revision)}).scalar()
         if bound:
             row = session.execute(text(
                 "SELECT c.context_id, c.confirmation_id, c.assessment_revision, "
@@ -469,19 +490,29 @@ class PublicationService:
     # -- helpers ----------------------------------------------------------
 
     def _bind_campaign(self, unit, assessment_id: str, actor: UUID, release_id) -> dict:
-        """Bind the release to the assessment's one campaign, or refuse.
+        """Bind the release to the campaign that carries it.
 
-        ``UNIQUE(assessment_id)`` means a republish reuses the campaign that
-        already exists. A campaign pointing at a *different* release is refused,
-        not adopted: adopting it would rebind a questionnaire that may already
-        have respondents to a different instrument, and supersession is a
-        migration decision (DD-095), not a side effect of pressing Publish.
+        The campaign's identity is the **release**, not the assessment. One
+        campaign per assessment made a second revision unpublishable: the
+        existing campaign already pointed at revision 24's release, so every
+        attempt on revision 37 was refused ``CQ_PUBLICATION_RELEASE_SUPERSEDED``
+        -- and adopting the old campaign would have rebound an instrument that
+        may already have respondents, which is the thing DD-095 forbids.
+
+        ``UNIQUE(release_id)`` keeps both properties that mattered:
+
+        * publishing the *same* revision twice reuses the same release (its
+          manifest hash is the idempotency key) and therefore the same campaign,
+          so a duplicate publication cannot create a second campaign;
+        * a *new* revision creates a new release and a new campaign beside the
+          old one. The old campaign, its sessions, answers and measurement
+          snapshots are untouched, because nothing updates them.
+
+        The historical binding is never rewritten: no UPDATE, no rebind.
         """
-        existing = unit.campaign_for_assessment(assessment_id)
+        existing = unit.campaign_for_release(release_id)
         if existing is not None:
-            if str(existing['release_id']) == str(release_id):
-                return existing
-            raise CqRefused('CQ_PUBLICATION_RELEASE_SUPERSEDED', 409)
+            return existing
         campaign = unit.create_campaign(assessment_id, actor, release_id)
         if campaign is None:
             # `create_campaign` inserts ON CONFLICT DO NOTHING and re-reads. A
@@ -496,7 +527,8 @@ class PublicationService:
         plan, manifest = prepared['plan'], prepared['manifest']
         release_id = builder.release_id_for(plan['manifest_hash'])
         stored = unit.release_by_manifest_hash(plan['manifest_hash'])
-        existing_campaign = unit.campaign_for_assessment(assessment_id)
+        existing_campaign = (unit.campaign_for_release(stored['id'])
+                             if stored is not None else None)
         report = {
             'contract_version': CONTRACT_VERSION,
             'state': state,
@@ -598,6 +630,9 @@ class PublicationService:
                 'objective_id': entry.get('objective_id'),
                 'reason': reason,
                 'detail': entry.get('detail') or composition.explain_exclusion(reason),
+                # Carried through, not recomputed: the publish preview and the
+                # composed document must name the same rejected wording.
+                'question': entry.get('question') or '',
                 'assessment_revision': entry.get('assessment_revision'),
             })
         return {
@@ -609,8 +644,17 @@ class PublicationService:
 
     @staticmethod
     def _require_enabled() -> None:
-        if not settings.cq_publication_enabled:
-            raise CqRefused('CQ_PUBLICATION_DISABLED', 503)
+        if settings.cq_publication_enabled:
+            return
+        # CP-TEMP-03: the interim testing policy may authorize a TEST ONLY
+        # release while the deployment's own publication switch is off. It is a
+        # second, independent condition -- `test_publication_allowed()` requires
+        # both the interim policy and its own publication switch -- so this can
+        # never turn into a standing publication policy by accident.
+        from sitewise.services import interim_testing_policy as interim
+        if interim.test_publication_allowed():
+            return
+        raise CqRefused('CQ_PUBLICATION_DISABLED', 503)
 
     @staticmethod
     def _identities(assessment_id, actor_id) -> tuple[str, UUID]:

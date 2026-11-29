@@ -1,0 +1,66 @@
+........................................................................ [ 13%]
+............................F.....FFF................................... [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 52%]
+.....FFFFF...................................sss........s............... [ 65%]
+........................................................................ [ 78%]
+........................................................................ [ 91%]
+.......................................EEEEEEF                           [100%]
+=================================== ERRORS ====================================
+________ ERROR at setup of test_01_discover_real_persisted_assessment _________
+E   AssertionError: the real assessment must have a persisted BDJ evaluation
+    assert None is not None
+____ ERROR at setup of test_02_confirm_objective_from_persisted_responses _____
+E   AssertionError: the real assessment must have a persisted BDJ evaluation
+    assert None is not None
+_______ ERROR at setup of test_03_test_only_context_from_persisted_data _______
+E   AssertionError: the real assessment must have a persisted BDJ evaluation
+    assert None is not None
+_________________ ERROR at setup of test_04_prepare_candidate _________________
+E   AssertionError: the real assessment must have a persisted BDJ evaluation
+    assert None is not None
+_________________ ERROR at setup of test_05_read_and_history __________________
+E   AssertionError: the real assessment must have a persisted BDJ evaluation
+    assert None is not None
+____________ ERROR at setup of test_06_owner_reviews_and_revision _____________
+E   AssertionError: the real assessment must have a persisted BDJ evaluation
+    assert None is not None
+================================== FAILURES ===================================
+E   Failed: DID NOT RAISE WorkflowHeld
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\project1\test_qg_consent_store.py:261: Failed: DID NOT RAISE WorkflowHeld
+E   sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\qg_authorization.py:425: sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+E   sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\qg_authorization.py:425: sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+E   sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\qg_authorization.py:425: sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+E   sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\direct_qg_service.py:154: sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+E   sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\direct_qg_service.py:154: sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+E   sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\direct_qg_service.py:154: sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+E   sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\direct_qg_service.py:154: sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+E   sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\direct_qg_service.py:154: sitewise.project1.contracts.WorkflowHeld: QG_FIXED_POLICY_RESOLVER_MISSING
+E   assert []
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\v31\test_track_a_persisted_workflow.py:845: assert []
+=========================== short test summary info ===========================
+FAILED tests/project1/test_qg_consent_store.py::test_the_same_request_id_cannot_record_two_permissions
+FAILED tests/project1/test_qg_consent_store.py::test_the_single_attempt_can_only_be_reserved_once
+FAILED tests/project1/test_qg_consent_store.py::test_a_second_authorization_cannot_spend_the_same_grant
+FAILED tests/project1/test_qg_consent_store.py::test_a_spent_grant_is_reported_as_consumed
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_generates_from_facts_without_a_measurement
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_retries_a_recoverable_failure_end_to_end
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_returns_an_abstention_without_retrying
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_reports_blocked_input_for_a_stale_context
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_respects_an_exhausted_budget
+FAILED tests/v31/test_track_a_persisted_workflow.py::test_07_evidence_files_and_rollback
+ERROR tests/v31/test_track_a_persisted_workflow.py::test_01_discover_real_persisted_assessment
+ERROR tests/v31/test_track_a_persisted_workflow.py::test_02_confirm_objective_from_persisted_responses
+ERROR tests/v31/test_track_a_persisted_workflow.py::test_03_test_only_context_from_persisted_data
+ERROR tests/v31/test_track_a_persisted_workflow.py::test_04_prepare_candidate
+ERROR tests/v31/test_track_a_persisted_workflow.py::test_05_read_and_history
+ERROR tests/v31/test_track_a_persisted_workflow.py::test_06_owner_reviews_and_revision
+10 failed, 530 passed, 4 skipped, 6 errors in 16.90s

@@ -1,0 +1,40 @@
+
+PASS  current source still has exactly one run_deterministic signature                count=1
+PASS  the resolution line is not unique file-wide (must anchor the hunk)              count=2
+PASS  the in-memory patch touches only the run_deterministic body                     round-trips to the original source
+PASS  in-memory patched signature accepts optional keyword policy                     (*, packet: 'dict', actor_id: 'UUID', runtime_engine, current_fingerprint: 'Callable[[], str]', policy: 'str | None' = None) -> 'dict'
+PASS  1a real deterministic binding resolves                                          BDJ-M2V2-A-2.0 / 9b570cd571b162fe469ea7b43d9e57902eee0d81febe840eab48586078e4725b
+PASS  1b binding is the real module BDJ-M2V2-A-2.0                                    module=sitewise.project1.rules.bdj_m2v2_expanded_a RULE_VERSION=BDJ-M2V2-A-2.0
+PASS  1c recomputed file SHA-256 equals the adoption pin                              9b570cd571b162fe469ea7b43d9e57902eee0d81febe840eab48586078e4725b
+PASS  1d explicit EXPANDED_A survives resolution despite APPROACH_B pin               resolved=BDJ-POLICY-EXPANDED-A-2 deployment=BDJ-POLICY-APPROACH-B-1
+PASS  1e resolved policy is deterministic and names no provider prompt                prompt_key=None
+PASS  1f real engine dispatches the deterministic branch, no provider                 outcome=reviewed policy=BDJ-POLICY-EXPANDED-A-2 cp3=deterministic_no_provider findings=0
+PASS  1g verdict carries no provider/model identity claim                             none
+PASS  1h patched run_deterministic proceeds past the policy gate to run provisioning  reached ensure_run
+PASS  2a explicit APPROACH_B refused with BDJ_POLICY_NOT_DETERMINISTIC                BDJ_POLICY_NOT_DETERMINISTIC
+PASS  2b refusal happens before run provisioning (no DB reachable)                    ensure_run not reached
+PASS  3a missing deterministic pins refuse with BDJ_RULE_ADOPTION_REQUIRED            BDJ_RULE_ADOPTION_REQUIRED
+PASS  3b patched function propagates the adoption refusal before policy               BDJ_RULE_ADOPTION_REQUIRED
+PASS  4a wrong SHA-256 pin refuses with BDJ_RULE_FINGERPRINT_MISMATCH                 BDJ_RULE_FINGERPRINT_MISMATCH
+PASS  4b patched function propagates the fingerprint refusal before policy            BDJ_RULE_FINGERPRINT_MISMATCH
+PASS  5a deployment pin reads back as APPROACH_B                                      BDJ-POLICY-APPROACH-B-1
+PASS  5b no-override resolution equals the deployment pin                             BDJ-POLICY-APPROACH-B-1
+PASS  5c real unpatched caller with no override follows the APPROACH_B pin            BDJ_POLICY_NOT_DETERMINISTIC
+PASS  5d same call follows the pin when it is flipped (not hardcoded)                 REACHED
+PASS  6a exactly one call site reaches run_deterministic                              [('sitewise/api/v1/project1_workflow.py', 307, ['actor_id', 'current_fingerprint', 'packet', 'runtime_engine'])]
+PASS  6b that call site passes no policy keyword                                      sitewise/api/v1/project1_workflow.py:307 kwargs=['actor_id', 'current_fingerprint', 'packet', 'runtime_engine']
+PASS  6c execute_deterministic_source has exactly one caller                          [('sitewise/services/m2_bdj_execution.py', 22, ['assessment_id', 'packet_source', 'revision', 'runtime', 'session', 'user'])]
+PASS  6d that caller passes no policy keyword                                         sitewise/services/m2_bdj_execution.py:22 kwargs=['assessment_id', 'packet_source', 'revision', 'runtime', 'session', 'user']
+PASS  6e request model allows only expected_revision                                  ['expected_revision']
+PASS  6f request model is extra='forbid'                                              forbid
+PASS  6g a body field named policy is rejected (422), not ignored                     rejected
+PASS  6h the route exposes no policy parameter                                        ['assessment_id', 'payload', 'user', 'service']
+
+30/30 checks passed
+
+binding used:
+  instrument      = M2V2-20261122-1
+  version         = BDJ-M2V2-A-2.0
+  sha256          = 9b570cd571b162fe469ea7b43d9e57902eee0d81febe840eab48586078e4725b
+  receipt (head)  = Owner directed 2026-11-27 that Approach B be replaced by expanded deterministic ...
+  deployment pin  = APPROACH_B

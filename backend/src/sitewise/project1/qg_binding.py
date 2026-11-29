@@ -24,7 +24,7 @@ from sitewise.project1.objective_admission import (
     WORTH_RESEARCHING, admission_state,
 )
 from sitewise.project1.objective_registry import get as objective_get
-from sitewise.project1.prompts import PROMPTS
+from sitewise.project1.prompts import PROMPTS, QG_PRODUCTION_PROMPT_KEY
 from sitewise.project1.qg_candidate_adapter import facts_from_objective
 
 DEFAULT_STIMULUS = {'concept_name': 'Slow Bar'}
@@ -57,8 +57,29 @@ def operative_admission(conn, proposal_id, actor_id) -> dict:
     return dict(row)
 
 
+def _adopted_prompt_key(requested: str | None) -> str:
+    """The one prompt this deployment dispatches, or a refusal.
+
+    A caller may name a prompt, but only the one the operator has adopted.
+    ``QG_PRODUCTION_PROMPT_KEY`` is the single place the application decides
+    which prompt it runs, and it is the only thing ``SITEWISE_QG_PROMPT_KEY``
+    moves. Naming any other *registered* prompt is therefore a request to
+    dispatch a version this deployment has not adopted.
+
+    This distinction matters because ``AUTHORIZED_PROMPT_KEYS`` is deliberately
+    wider than the adopted prompt: it is the set the *runner* may dispatch, so
+    that the operator's rollback lever and the production pin can both work.
+    Reading membership in that set as the client's permission to choose a
+    version would let a request select, say, the V5 prompt and produce a
+    candidate whose wording no adoption decision ever covered.
+    """
+    if requested and requested != QG_PRODUCTION_PROMPT_KEY:
+        raise WorkflowHeld('QG_PROMPT_KEY_NOT_ADOPTED')
+    return QG_PRODUCTION_PROMPT_KEY
+
+
 def resolve(engine, actor_id, *, assessment_id, objective_id, proposal_id,
-            context_id, prompt_key: str = 'QG_FIXED_OPTION',
+            context_id, prompt_key: str | None = None,
             stimulus: dict | None = None) -> dict:
     """Everything one attempt is bound to, or a named refusal.
 
@@ -66,9 +87,16 @@ def resolve(engine, actor_id, *, assessment_id, objective_id, proposal_id,
     snapshot it intends to use, and the source gate then proves that snapshot is
     the workflow's current one. Deriving it here would let the assembly and the
     gate agree on the wrong context.
+
+    ``prompt_key`` defaults to ``prompts.QG_PRODUCTION_PROMPT_KEY`` rather than
+    to the literal ``'QG_FIXED_OPTION'`` it used to hardcode. That literal was
+    the reason registering V6.2.2 changed nothing: the assembly resolved V4 no
+    matter what the registry held. Passing ``None`` is the ordinary path — the
+    entrepreneur does not choose a prompt, the backend resolves the approved one.
     """
     from sitewise.repositories.m2_context_bindings import bind_restricted_principal
 
+    prompt_key = _adopted_prompt_key(prompt_key)
     prompt = PROMPTS.get(prompt_key)
     if prompt is None:
         raise WorkflowHeld('PROVIDER_PROMPT_NOT_REGISTERED')
@@ -129,7 +157,7 @@ def resolve(engine, actor_id, *, assessment_id, objective_id, proposal_id,
 
 def resolve_authorized(engine, actor_id, *, assessment_id, proposal_id,
                        context_id, authority: dict,
-                       prompt_key: str = 'QG_FIXED_OPTION',
+                       prompt_key: str | None = None,
                        stimulus: dict | None = None) -> dict:
     """Binding set for a contract 2.1 attempt, derived from the owner's approval.
 
@@ -146,6 +174,7 @@ def resolve_authorized(engine, actor_id, *, assessment_id, proposal_id,
     """
     from sitewise.repositories.m2_context_bindings import bind_restricted_principal
 
+    prompt_key = _adopted_prompt_key(prompt_key)
     prompt = PROMPTS.get(prompt_key)
     if prompt is None:
         raise WorkflowHeld('PROVIDER_PROMPT_NOT_REGISTERED')

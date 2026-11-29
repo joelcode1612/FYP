@@ -24,7 +24,8 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from sitewise.api.v1.m2_route import M2SourceRoute
@@ -97,6 +98,20 @@ def _raise_for(exc: WorkflowHeld) -> None:
                       'never withdrawn on your behalf.')
     if code in INVALID_CODES:
         raise failure(422, code, 'The review request is not acceptable.')
+    # Objective-authority refusals. A rejected, stale or unapproved objective is
+    # a state the owner resolves at Stage 3, not a server fault: answering 503
+    # would invite a retry that can never succeed and would hide the reason. The
+    # code is passed through unchanged so the caller can tell
+    # QG_OBJECTIVE_DECISION_NOT_APPROVED from QG_OBJECTIVE_REVISION_STALE.
+    if code.startswith('QG_OBJECTIVE_'):
+        raise failure(409, code,
+                      'The research objective for this question is no longer '
+                      'current. Resolve it at Stage 3 before deciding again.')
+    # Selection refusals are conflicts about the record's state, not server
+    # faults: a second selection, a non-VALIDATED candidate, a binding mismatch
+    # or a fixed objective are all answers the caller can act on.
+    if code.startswith(('QG_ACTIVE_QUESTION_', 'QG_SELECTION_')):
+        raise failure(409, code, 'This question cannot be selected as requested.')
     raise failure(503, code, 'The candidate review could not be completed.')
 
 
@@ -250,6 +265,53 @@ def read_qg_eligibility(
                       'The eligibility report could not be produced.') from None
 
 
+def _refuse_unless_objective_current(engine, *, actor_id, assessment_id,
+                                     candidate_id):
+    """Refuse a modifying QG act on an objective that is no longer current.
+
+    Approving a question, rejecting it and recording the owner's intended answer
+    are *modifying* acts on the objective that produced it. Generation already
+    refuses a rejected or revision-stale objective through
+    ``derive_objective_authority``; these two routes did not, so a candidate
+    under a rejected or stale objective could still be approved and given an
+    intended answer -- the operations Phase 2 requires to be disabled.
+
+    The authority engine is reused rather than reimplemented, so the refusal
+    codes stay identical to the generation route's: a caller can tell
+    ``QG_OBJECTIVE_DECISION_NOT_APPROVED`` from ``QG_OBJECTIVE_REVISION_STALE``
+    without learning a second vocabulary.
+
+    Only the additional-objective identity space is checked. ``O1..O6`` are
+    registry objectives with no proposal to derive authority from, and their
+    candidates are already bound to a revision by ``record_review`` itself.
+    """
+    from sitewise.project1.qg_generation_eligibility import (
+        derive_objective_authority,
+    )
+
+    with engine.connect() as conn:
+        conn.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
+                     {'actor': str(actor_id)})
+        row = conn.execute(text("""
+            SELECT objective_id
+              FROM public.m2_qg_candidates
+             WHERE candidate_id = :candidate AND assessment_id = :assessment
+        """), {'candidate': str(candidate_id),
+               'assessment': str(assessment_id)}).mappings().first()
+
+    # An unknown candidate is left to the service, which already refuses it with
+    # its own code. Reporting it here as a governance refusal would name the
+    # wrong cause.
+    if row is None:
+        return
+    objective_id = str(row['objective_id'] or '')
+    if not objective_id.startswith(_PROPOSAL_PREFIX):
+        return
+    derive_objective_authority(
+        engine, actor_id=actor_id, assessment_id=assessment_id,
+        proposal_id=UUID(objective_id[len(_PROPOSAL_PREFIX):]))
+
+
 @router.post('/assessments/{assessment_id}/qg-candidates/{candidate_id}/review',
              status_code=201)
 def review_qg_candidate(
@@ -259,6 +321,9 @@ def review_qg_candidate(
     response.headers.update(NO_STORE)
     codes = _selection(payload.expected_option_codes, payload.expected_option_code)
     try:
+        _refuse_unless_objective_current(
+            _engine(session), actor_id=user.user_id,
+            assessment_id=assessment_id, candidate_id=candidate_id)
         return readback.record_review(
             _engine(session), actor_id=user.user_id, assessment_id=assessment_id,
             candidate_id=candidate_id, decision=payload.decision,
@@ -284,6 +349,9 @@ def set_expected_answer(
     response.headers.update(NO_STORE)
     codes = _selection(payload.option_codes, payload.option_code)
     try:
+        _refuse_unless_objective_current(
+            _engine(session), actor_id=user.user_id,
+            assessment_id=assessment_id, candidate_id=candidate_id)
         return readback.set_expected_answer(
             _engine(session), actor_id=user.user_id, assessment_id=assessment_id,
             candidate_id=candidate_id,
@@ -302,6 +370,172 @@ def set_expected_answer(
                           'storage schema is provisioned.') from None
         raise failure(503, 'QG_CANDIDATE_REVIEW_UNAVAILABLE',
                       'The expected answer could not be recorded.') from None
+
+
+class SelectionRequest(BaseModel):
+    """The only field a selection takes from the caller.
+
+    Every authority binding -- objective, decision, confirmation, revision,
+    context, packet hash, source fingerprint -- is read from the server's own
+    candidate and authorization rows. Accepting any of them from the body would
+    let a caller assert an authority it was never granted.
+    """
+    model_config = ConfigDict(extra='forbid')
+    # The append-only selection record requires a non-empty, non-whitespace
+    # reason. Validate it here so a blank UI submission is a readable 422,
+    # never a database integrity error disguised as M2_SOURCE_UNAVAILABLE.
+    rationale: str = Field(min_length=1, max_length=1000)
+
+    @field_validator('rationale')
+    @classmethod
+    def _rationale_required(cls, value: str) -> str:
+        trimmed = value.strip()
+        if not trimmed:
+            raise ValueError('A reason is required to select a question.')
+        return trimmed
+
+
+def _selection_bindings(conn, *, actor_id, assessment_id, candidate_id):
+    """Server-owned bindings for one selection, or a refusal.
+
+    ``m2_qg_active_question.context_id`` is NOT NULL, and
+    ``derive_objective_authority()`` returns ``context_id=None`` when it is not
+    given one, so the context must come from a record. The record is
+    ``m2_qg_authorizations``: the row that authorised the generation attempt
+    which produced this candidate, reached through
+    ``m2_qg_candidates.qg_authorization_id``. It carries the same seven bindings
+    the selection table requires, so no value has to be invented or trusted.
+
+    The candidate's columns and the authorization's columns are then required to
+    agree. They were written by different statements, so a disagreement means the
+    candidate is not the one that authorization produced -- which is exactly the
+    case where a selection must not be committed.
+    """
+    row = conn.execute(text("""
+        SELECT c.objective_id, c.confirmation_id, c.assessment_revision,
+               c.owner_user_id, c.candidate_state, c.qg_authorization_id,
+               r.decision              AS review_decision,
+               a.context_id, a.context_packet_hash, a.source_fingerprint,
+               a.objective_id          AS auth_objective_id,
+               a.confirmation_id       AS auth_confirmation_id,
+               a.assessment_revision   AS auth_revision,
+               a.objective_decision_id AS auth_decision_id
+          FROM public.m2_qg_candidates c
+          LEFT JOIN public.m2_qg_authorizations a
+                 ON a.authorization_id = c.qg_authorization_id
+          LEFT JOIN public.m2_qg_candidate_reviews r
+                 ON r.candidate_id = c.candidate_id AND r.reviewer_id = :actor
+         WHERE c.candidate_id = :candidate
+           AND c.assessment_id = :assessment
+    """), {'candidate': str(candidate_id),
+           'assessment': str(assessment_id),
+           'actor': str(actor_id)}).mappings().first()
+
+    if row is None:
+        raise WorkflowHeld('QG_CANDIDATE_NOT_FOUND')
+    if str(row['owner_user_id']) != str(actor_id):
+        raise WorkflowHeld('QG_ACTIVE_QUESTION_OWNER_REQUIRED')
+    if str(row['candidate_state'] or '') != 'VALIDATED':
+        # VALIDATED is the technical gate, not the selection: an abstention has
+        # no question, and a non-terminal state has not been judged yet.
+        raise WorkflowHeld('QG_ACTIVE_QUESTION_CANDIDATE_NOT_VALIDATED')
+    # Technical validation is not the owner's approval, and it must not stand in
+    # for it. A candidate can be VALIDATED — structurally sound, semantically
+    # clean, provenance intact — and still be one the owner has never accepted.
+    # Selecting it would put an unapproved question into the questionnaire on
+    # the strength of a machine check, which is the substitution this refusal
+    # exists to prevent. `APPROVE_FOR_REVIEW` is the only decision that counts;
+    # `REJECT` and `REQUEST_REVISION` do not, and neither does the absence of
+    # any decision.
+    if str(row['review_decision'] or '') != 'APPROVE_FOR_REVIEW':
+        raise WorkflowHeld('QG_SELECTION_REQUIRES_APPROVAL')
+    if row['qg_authorization_id'] is None or row['context_id'] is None:
+        raise WorkflowHeld('QG_SELECTION_AUTHORIZATION_NOT_RECORDED')
+
+    pairs = (
+        ('objective_id', row['objective_id'], row['auth_objective_id']),
+        ('confirmation_id', row['confirmation_id'], row['auth_confirmation_id']),
+        ('assessment_revision', row['assessment_revision'], row['auth_revision']),
+    )
+    for name, mine, theirs in pairs:
+        if str(mine) != str(theirs):
+            raise WorkflowHeld('QG_SELECTION_BINDING_MISMATCH')
+
+    return {
+        'objective_id': str(row['objective_id']),
+        'confirmation_id': row['confirmation_id'],
+        'assessment_revision': int(row['assessment_revision']),
+        'context_id': row['context_id'],
+        'context_packet_hash': row['context_packet_hash'],
+        'source_fingerprint': row['source_fingerprint'],
+        'objective_decision_id': row['auth_decision_id'],
+    }
+
+
+@router.post('/assessments/{assessment_id}/qg-candidates/{candidate_id}/select',
+             status_code=201)
+def select_qg_candidate(
+        assessment_id: UUID, candidate_id: UUID, payload: SelectionRequest,
+        user: Owner, session: M2Session, response: Response):
+    """Record the entrepreneur's explicit selection of one question (DD-186).
+
+    Selection is a separate act from approval, but it is **not independent of
+    it**: ``APPROVE_FOR_REVIEW`` is required first, and only this act puts the
+    question in scope. The two were previously disconnected — a candidate could
+    be selected on ``VALIDATED`` alone, so a technically sound but never-reviewed
+    question could become the active question. Technical validation is a machine
+    check; approval is the owner's decision; only the second may authorise the
+    first. The database still allows exactly one live selection per additional
+    objective.
+    """
+    response.headers.update(NO_STORE)
+    engine = _engine(session)
+    try:
+        from sitewise.project1.qg_generation_eligibility import (
+            derive_objective_authority,
+        )
+        from sitewise.project1 import qg_active_question as active_question
+
+        with engine.connect() as conn:
+            active_question.bind_actor(conn, user.user_id)
+            bindings = _selection_bindings(
+                conn, actor_id=user.user_id, assessment_id=assessment_id,
+                candidate_id=candidate_id)
+
+        objective_id = bindings['objective_id']
+        if not objective_id.startswith(_PROPOSAL_PREFIX):
+            # The cap is scoped to the additional-objective identity space.
+            raise WorkflowHeld(
+                'QG_ACTIVE_QUESTION_REQUIRES_ADDITIONAL_OBJECTIVE')
+
+        # Re-verified here, not merely trusted from the candidate: the objective
+        # may have been rejected, or the revision superseded, between generation
+        # and selection. Read on its own connection, so this check cannot be
+        # nested inside the transaction that writes the selection.
+        authority = derive_objective_authority(
+            engine, actor_id=user.user_id, assessment_id=assessment_id,
+            proposal_id=UUID(objective_id[len(_PROPOSAL_PREFIX):]))
+
+        if (str(authority['confirmation_id'])
+                != str(bindings['confirmation_id'])
+                or str(authority['source_fingerprint'])
+                != str(bindings['source_fingerprint'])):
+            raise WorkflowHeld('QG_SELECTION_BINDING_MISMATCH')
+
+        with engine.begin() as conn:
+            active_question.bind_actor(conn, user.user_id)
+            return active_question.select(
+                conn, assessment_id=assessment_id, objective_id=objective_id,
+                candidate_id=candidate_id, actor_id=user.user_id,
+                confirmation_id=bindings['confirmation_id'],
+                assessment_revision=bindings['assessment_revision'],
+                context_id=bindings['context_id'],
+                context_packet_hash=bindings['context_packet_hash'],
+                source_fingerprint=bindings['source_fingerprint'],
+                rationale=payload.rationale,
+                objective_decision_id=bindings['objective_decision_id'])
+    except WorkflowHeld as exc:
+        _raise_for(exc)
 
 
 __all__ = ['router']

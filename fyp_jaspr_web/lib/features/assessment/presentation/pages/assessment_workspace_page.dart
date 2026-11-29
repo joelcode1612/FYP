@@ -17,6 +17,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/assessment_report.da
 import 'package:sitewise_jaspr_web/features/assessment/data/business_description.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/explanation_candidate.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/chart_preview.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_composition.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_measurement.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/synthetic_preview_gate.dart';
@@ -60,11 +61,27 @@ class AssessmentWorkspacePage extends StatefulComponent {
   /// Retained for route compatibility; the active M2 workflow owns declarations.
   final String businessType;
 
+  /// Optional `?assessment=` — the standalone report route.
+  ///
+  /// When set, this page resolves that record by its own id and opens the
+  /// assembled report immediately, so the document has an address of its own
+  /// (`/entrepreneur/assessment-report?assessment=…`) instead of existing only
+  /// as an in-place swap reached from "View report".
+  ///
+  /// It deliberately reuses this page rather than a second copy of the report:
+  /// the document needs the record's Step-2 scope, its research objective, the
+  /// governed explanation readback and the (development-gated) chart previews,
+  /// and every one of those is already resolved here. A separate page would
+  /// have to re-derive them, and the first thing to drift would be section 02
+  /// claiming "no saved answers" beside a record that has them.
+  final String reportAssessmentId;
+
   const AssessmentWorkspacePage({
     super.key,
     required this.propertyId,
     this.stage = '',
     this.businessType = '',
+    this.reportAssessmentId = '',
   });
 
   @override
@@ -264,6 +281,35 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     }
   }
 
+  /// Opens a downstream checkpoint through its readiness guard, with the same
+  /// bounded retry [_continueToBusinessReview] already uses.
+  ///
+  /// The guard reads the page's cached readiness snapshot. That snapshot is
+  /// refreshed after in-page writes, but a click can also follow a change the
+  /// page did not make — a confirmation finished inside the panel's own async
+  /// flow, or a stage the backend unlocked between the last fetch and now. A
+  /// guard that only consults the cache silently drops such a click: the button
+  /// appears dead and a manual browser reload is the only way through, which is
+  /// exactly the intermittent "Stage 4 needs a reload" behaviour. So when the
+  /// cache refuses, refresh readiness once and re-check; the server's verdict,
+  /// not the cache's age, decides. If the stage is still not enterable the
+  /// panel's own blocked state stays visible and nothing is opened — viewing
+  /// never grants anything.
+  Future<void> _openStageWhenEnterable(
+    AssessmentRecord record,
+    String key,
+  ) async {
+    if (canViewAssessmentStage(key, _workflowReadiness)) {
+      _openCheckpoint(key);
+      return;
+    }
+    await _refreshWorkflowReadiness(record.assessmentId, afterWrite: true);
+    if (!mounted || _readinessAssessmentId != record.assessmentId) return;
+    if (canViewAssessmentStage(key, _workflowReadiness)) {
+      _openCheckpoint(key);
+    }
+  }
+
   Future<void> _continueToBusinessReview(String assessmentId) async {
     // The click usually follows a confirmation, so allow the bounded retry: a
     // read that lands before the write is visible must not report "confirm the
@@ -396,6 +442,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
   /// (the entry page or the step-5 checkpoint).
   AssessmentRecord? _reportRecord;
 
+  /// Why the standalone report route could not resolve its record, if it
+  /// could not. Non-null renders the failure instead of an endless skeleton.
+  String? _reportByIdError;
+
   // --- Respondents ----------------------------------------------------------
   //
   // Read-only. The panel reports the count the server holds for this
@@ -449,6 +499,30 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     super.initState();
     if (_inlineStages.contains(component.stage)) _openStage = component.stage;
     if (_stageKeys.contains(component.stage)) _checkpoint = component.stage;
+    if (component.reportAssessmentId.isNotEmpty) _openReportById();
+  }
+
+  /// Resolves the standalone report route's record and opens the document.
+  ///
+  /// The read is owner-scoped on the server (`GET /assessments/{id}` answers
+  /// 404 for another owner's record), so a success here is already proof the
+  /// caller may read this report — the page does not re-check ownership.
+  void _openReportById() {
+    final future = _api.byId(component.reportAssessmentId);
+    future.then((result) {
+      if (!mounted) return;
+      setState(() {
+        if (result.ok) {
+          _reportRecord = result.value;
+          _reportByIdError = null;
+        } else {
+          _reportByIdError =
+              result.failure?.message ??
+              'The assessment could not be read, so its report cannot be '
+                  'assembled.';
+        }
+      });
+    });
   }
 
   /// Re-runs the load when the route changes the property.
@@ -460,6 +534,15 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
   @override
   void didUpdateComponent(covariant AssessmentWorkspacePage oldComponent) {
     super.didUpdateComponent(oldComponent);
+    // The standalone report route can change its `?assessment=` while the
+    // router reuses this element (one report → another). Re-resolve rather than
+    // keeping the previous document on screen under the new id.
+    if (oldComponent.reportAssessmentId != component.reportAssessmentId) {
+      _reportRecord = null;
+      _reportByIdError = null;
+      _reportFuture = null;
+      if (component.reportAssessmentId.isNotEmpty) _openReportById();
+    }
     if (oldComponent.propertyId == component.propertyId) {
       if (oldComponent.stage != component.stage) {
         _checkpoint = _stageKeys.contains(component.stage)
@@ -661,8 +744,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     // decide section states, so embedding it costs nothing extra and removes a
     // whole round trip.
     final composition = await _api.reportComposition(record.assessmentId);
-    final embedded =
-        composition.ok ? composition.value?.reportPayload : null;
+    final embedded = composition.ok ? composition.value?.reportPayload : null;
 
     final report = embedded != null
         ? ApiResult<AssessmentReportPayload>.success(
@@ -677,6 +759,12 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
       record,
       report.value?.measurement,
     );
+    // The fixed-question register is read for every report, in every build: it
+    // is an inventory of thirteen questions, and a row that was never measured
+    // is a statement the report owes the reader. Whether any row may be *drawn*
+    // is still the server's decision — with the preview switch off it attaches
+    // no spec, so this call cannot put a chart on the page by itself.
+    final questionCharts = await _loadQuestionCharts(record);
     // A failed composition is never fatal: the view falls back to its own
     // section list, which is what it did before the composition existed. It is
     // not silently "no composition" — the coverage section says the composition
@@ -688,7 +776,27 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
       explanation,
       chartPreviews,
       composition.ok ? composition.value : null,
+      questionCharts,
     );
+  }
+
+  /// The fixed-question register, or `null` when it could not be read.
+  ///
+  /// Deliberately not gated on the synthetic-preview switch, unlike
+  /// [_loadChartPreviews]. The register's inventory half names no count and no
+  /// distribution — it says which of the thirteen questions exist, what each one
+  /// asks and why it is or is not shown — so it is reportable in a production
+  /// build. The disclosure half arrives only as a `spec`, which the server
+  /// attaches under its own switch, so reading this never widens what may be
+  /// disclosed.
+  ///
+  /// A failure is folded into `null` rather than failing the report: a document
+  /// that assembled must not become an error page because a diagnostic register
+  /// was refused. The section then says the register could not be read, which is
+  /// not the same statement as "thirteen questions, none measured".
+  Future<QuestionCharts?> _loadQuestionCharts(AssessmentRecord record) async {
+    final charts = await _api.questionCharts(record.assessmentId);
+    return charts.ok ? charts.value : null;
   }
 
   /// Development-only: the eligible frozen synthetic charts for this campaign.
@@ -1288,7 +1396,18 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     // the tab's content in place and leaves the checkpoint/listing state
     // untouched underneath, so Back returns to exactly the previous view.
     final openReport = _reportRecord;
-    if (openReport != null) return _reportDocument(openReport);
+    if (openReport != null) {
+      return _reportDocument(
+        openReport,
+        standalone: component.reportAssessmentId.isNotEmpty,
+      );
+    }
+    // The standalone report route has no property to fall back to. Until its
+    // record resolves it must not render the listing: falling through would
+    // look like the route quietly changed destination.
+    if (component.reportAssessmentId.isNotEmpty) {
+      return _standaloneReportShell();
+    }
     if (_activePropertyId.isEmpty) {
       return _listing();
     }
@@ -1696,29 +1815,27 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
         ]),
         span(classes: 'asw-ecard__id', [Component.text(record.assessmentId)]),
         div(classes: 'asw-ecard__progress', [
-          // The card bar carried no semantics at all: a coloured div and a
-          // "2/5 stages" string. A screen reader announced the number but not
-          // that it was progress, and nothing exposed the percentage the fill
-          // actually encodes. The roles below make the bar and the text agree
-          // on one value, taken from the same stage list the count is read from
-          // — see [AssessmentRecord.stageProgressPercent].
+          // The card bar carries the server's authoritative percentage. It is
+          // the same `progress_percent` the dashboard renders, so a rule change
+          // cannot leave this card showing a locally recomputed value.
           div(
             [
               span(
                 classes: 'asw-ecard__fill',
                 styles: Styles(
                   width: Unit.percent(
-                    record.stageProgressPercent.toDouble(),
+                    record.progressPercent.clamp(0, 100).toDouble(),
                   ),
                 ),
                 [],
               ),
             ],
-            classes: 'asw-ecard__track'
+            classes:
+                'asw-ecard__track'
                 '${record.allStagesComplete ? ' asw-ecard__track--complete' : ''}',
             attributes: {
               'role': 'progressbar',
-              'aria-valuenow': '${record.stageProgressPercent}',
+              'aria-valuenow': '${record.progressPercent.clamp(0, 100)}',
               'aria-valuemin': '0',
               'aria-valuemax': '100',
               'aria-valuetext':
@@ -1832,14 +1949,15 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
           ]),
           div(classes: 'asw-eprogress__bar', [
             div(
-              classes: 'asw-eprogress__track'
+              classes:
+                  'asw-eprogress__track'
                   '${record.allStagesComplete ? ' asw-eprogress__track--complete' : ''}',
               [
                 span(
                   classes: 'asw-eprogress__fill',
                   styles: Styles(
                     width: Unit.percent(
-                      record.stageProgressPercent.toDouble(),
+                      record.progressPercent.clamp(0, 100).toDouble(),
                     ),
                   ),
                   [],
@@ -1847,7 +1965,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
               ],
             ),
             strong([
-              Component.text('${record.stageProgressPercent}%'),
+              Component.text('${record.progressPercent.clamp(0, 100)}%'),
             ]),
           ]),
           p(classes: 'asw-eprogress__stage', [
@@ -2502,15 +2620,17 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
             marketplaceAssessmentId: record.assessmentId,
             propertyId: record.propertyId,
             stageNumber: 3,
+            // The page's own readiness payload. The panel reads
+            // `stage_3.complete` / `stage_4.complete` from it rather than
+            // computing a verdict, so this page stays the single fetch point.
+            workflowReadiness: _workflowReadiness,
             // Stage 3 completes when an objective is admitted inside this
             // panel. Without this the page never learned about it and the
             // count stayed at 2/5 after the stage had finished.
             onStageProgressChanged: () =>
                 _reloadAfterStagePanel(record.propertyId),
             onOpenStage: (key) {
-              if (canViewAssessmentStage(key, _workflowReadiness)) {
-                _openCheckpoint(key);
-              }
+              _openStageWhenEnterable(record, key);
             },
           ),
           // Stage 3 now mounts the governed BdjObjectiveProposalPanel inside
@@ -2522,6 +2642,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
             marketplaceAssessmentId: record.assessmentId,
             propertyId: record.propertyId,
             stageNumber: 4,
+            // Same payload as Stage 3: `stage_4.complete` is what the rail's
+            // "Question review requirements satisfied" row and the Continue
+            // control read. Publication readiness is not part of this verdict.
+            workflowReadiness: _workflowReadiness,
             // Stage 4 completes when every verified objective carries an
             // approved question. Those decisions are saved inside this panel,
             // so it reports them and the page re-reads the record: 3/5 → 60%
@@ -2531,8 +2655,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
             onOpenStage: (key) {
               if (key == 'location_evidence') {
                 _continueToBusinessReview(record.assessmentId);
-              } else if (canViewAssessmentStage(key, _workflowReadiness)) {
-                _openCheckpoint(key);
+              } else {
+                _openStageWhenEnterable(record, key);
               }
             },
           ),
@@ -2963,7 +3087,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
   }
 
   Future<void> _initializeM2Link(String assessmentId) async {
-    if (_m2LinkFor != assessmentId) return;
+    // The button is rendered for the record on screen. A readiness refresh can
+    // clear `_m2LinkFor` between that render and the click, so binding here is
+    // the difference between an actual POST and a silent no-op. The id is the
+    // record's own id, never a caller-supplied assessment.
+    _m2LinkFor = assessmentId;
     final request = ++_m2LinkRequest;
     setState(() {
       _m2LinkStatus = 'initializing';
@@ -4279,12 +4407,67 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     ];
   }
 
+  /// The standalone report route before its record resolves.
+  ///
+  /// Two states only: still reading, or the read failed. A failure is stated
+  /// with the server's own message rather than an empty document, because a
+  /// report page that renders its nine sections over a missing record would be
+  /// claiming evidence it never read.
+  Component _standaloneReportShell() {
+    final error = _reportByIdError;
+    if (error != null) {
+      return _shell(
+        title: 'Assessment report',
+        eyebrow: 'Entrepreneur workspace',
+        leaf: 'Assessment report',
+        subtitle: 'This report could not be opened.',
+        actions: [
+          ActionLink(
+            'Back to reports',
+            href: '/entrepreneur/reports',
+            variant: 'secondary',
+          ),
+        ],
+        child: EmptyState(
+          title: 'The report could not be opened',
+          body: error,
+          action: ActionButton(
+            'Try again',
+            onClick: () => setState(() {
+              _reportByIdError = null;
+              _openReportById();
+            }),
+          ),
+        ),
+      );
+    }
+    return _shell(
+      title: 'Assessment report',
+      eyebrow: 'Entrepreneur workspace',
+      leaf: 'Assessment report',
+      subtitle: 'Loading the assessment…',
+      child: div(classes: 'stack stack--md', [
+        Skeleton(variant: 'title'),
+        Skeleton(variant: 'block', count: 3),
+      ]),
+    );
+  }
+
   /// The assembled report document, opened in place from "View report".
   ///
   /// It replaces the tab's content (no navigation) and returns to whatever
   /// opened it when Back is pressed — the entry page or this checkpoint.
-  Component _reportDocument(AssessmentRecord record) {
+  Component _reportDocument(
+    AssessmentRecord record, {
+    bool standalone = false,
+  }) {
     final property = record.property;
+    // On the standalone route the document *is* the page. Wrapping it in the
+    // workspace shell prints a second header above the report's own chrome
+    // ("Sitewise · Assessment report" with Print / Save PDF), so the reader
+    // sees the same title twice and two different Back links. In place, the
+    // shell is what makes Back work, so it stays.
+    if (standalone) return _reportBody(record, standalone: true);
     return _shell(
       title: 'Assessment report',
       eyebrow: 'Entrepreneur workspace',
@@ -4305,99 +4488,116 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
           variant: 'secondary',
         ),
       ],
-      child: FutureBuilder<_ReportBundle>(
-        future: _report(record),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return div(classes: 'stack stack--md', [
-              Skeleton(variant: 'title'),
-              Skeleton(variant: 'block', count: 3),
-            ]);
-          }
-          final bundle = snapshot.data;
-          final result = bundle?.report;
-          final payload = result?.ok == true ? result!.value : null;
-          if (payload == null) {
-            return section(classes: 'panel asw-inline', [
-              _panelHead(icon: 'description', title: 'Assessment report'),
-              div(classes: 'panel__body', [
-                EmptyState(
-                  title: 'The report could not be assembled',
-                  body:
-                      result?.failure?.message ??
-                      'The report service returned no readable payload.',
-                  action: ActionButton(
-                    'Try again',
-                    onClick: () => setState(() => _reportFuture = null),
-                  ),
-                ),
-              ]),
-            ]);
-          }
-          return AssessmentReportView(
-            report: payload,
-            record: record,
-            // Legacy in-memory review candidates have no verified provenance.
-            register: const [],
-            decisions: const {},
-            scope: _reportScope(record),
-            objective: _reviewObjective(record),
-            extraQuestions: const [],
-            // Development-only: the synthetic Q01 demonstration appears in this
-            // same report, in the questionnaire section beside R03. `null` in
-            // every production build, because the gate is a compile-time
-            // constant that defaults to false. It grants no admission — the
-            // section it renders stays HELD and non-reportable.
-            // Round 25: the hardcoded demonstration fixtures are no longer
-            // mounted. The report now reads the persisted questionnaire
-            // snapshots through `chartPreviews` below, so showing a second,
-            // fabricated 40-respondent Q01 distribution beside a real
-            // 142-respondent measurement would print two denominators for one
-            // question and invite the reader to confuse them. The fixture code
-            // and its tests remain in the tree; only the live mount is gone.
-            q01Preview: null,
-            // Development-only: the real EE-01 measurement readback for R03.
-            // Same compile-time gate as the Q01 preview, and independently
-            // `null` when the fixture is not a held, non-disclosing payload.
-            //
-            // Passing it does not draw it. The report binds a readback to the
-            // assessment named in its provenance, and this fixture belongs to
-            // the FC4-D synthetic assessment — so on a workspace assessment it
-            // is dropped and R03 keeps its held state. There is no live
-            // campaign→assessment binding to read here yet; see
-            // RT_E2E_01_SOURCE_TRACEABILITY.md.
-            // Same reasoning as `q01Preview`: this fixture belonged to the
-            // FC4-D synthetic assessment and was dropped on a workspace
-            // assessment anyway. The live readback below replaces it.
-            measurementChart: null,
-            // Round 24, Gate 5: the live synthetic chart preview, read from the
-            // server for this assessment's own campaign. `null` in every
-            // production build — the gate is compile-time and the request is
-            // never issued. It is rendered below the held section, never
-            // instead of it, and its slots stay `HELD` / not reportable.
-            chartPreviews: bundle?.chartPreviews,
-            // RP-13: the confirmed business description this assessment is
-            // bound to. `null` when the read failed, which leaves section 02 in
-            // its declared/held state rather than inventing a description.
-            businessDescription: bundle?.business,
-            // CP-RPT-10: the server's own nine-section composition. It decides
-            // each section's availability from the A10 contract, the
-            // measurement association and the confirmed description, so the
-            // coverage the reader sees is the backend's answer rather than the
-            // view's guess. `null` when the read failed: the view then keeps its
-            // own section list and says the composition could not be read.
-            composition: bundle?.composition,
-            // EX-04: the explanation the report may render. `null` when the read
-            // failed or the module is available (no per-item read exists yet), in
-            // which case the report renders no explanation card at all.
-            explanation: bundle?.explanation,
-            backLabel: 'Back to assessment',
-            onBack: _closeReport,
-          );
-        },
-      ),
+      child: _reportBody(record, standalone: false),
     );
   }
+
+  /// The report's own read + document, without the page chrome around it.
+  Component _reportBody(
+    AssessmentRecord record, {
+    required bool standalone,
+  }) => FutureBuilder<_ReportBundle>(
+    future: _report(record),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return div(classes: 'stack stack--md', [
+          Skeleton(variant: 'title'),
+          Skeleton(variant: 'block', count: 3),
+        ]);
+      }
+      final bundle = snapshot.data;
+      final result = bundle?.report;
+      final payload = result?.ok == true ? result!.value : null;
+      if (payload == null) {
+        return section(classes: 'panel asw-inline', [
+          _panelHead(icon: 'description', title: 'Assessment report'),
+          div(classes: 'panel__body', [
+            EmptyState(
+              title: 'The report could not be assembled',
+              body:
+                  result?.failure?.message ??
+                  'The report service returned no readable payload.',
+              action: ActionButton(
+                'Try again',
+                onClick: () => setState(() => _reportFuture = null),
+              ),
+            ),
+          ]),
+        ]);
+      }
+      return AssessmentReportView(
+        report: payload,
+        record: record,
+        // Legacy in-memory review candidates have no verified provenance.
+        register: const [],
+        decisions: const {},
+        scope: _reportScope(record),
+        objective: _reviewObjective(record),
+        extraQuestions: const [],
+        // Development-only: the synthetic Q01 demonstration appears in this
+        // same report, in the questionnaire section beside R03. `null` in
+        // every production build, because the gate is a compile-time
+        // constant that defaults to false. It grants no admission — the
+        // section it renders stays HELD and non-reportable.
+        // Round 25: the hardcoded demonstration fixtures are no longer
+        // mounted. The report now reads the persisted questionnaire
+        // snapshots through `chartPreviews` below, so showing a second,
+        // fabricated 40-respondent Q01 distribution beside a real
+        // 142-respondent measurement would print two denominators for one
+        // question and invite the reader to confuse them. The fixture code
+        // and its tests remain in the tree; only the live mount is gone.
+        q01Preview: null,
+        // Development-only: the real EE-01 measurement readback for R03.
+        // Same compile-time gate as the Q01 preview, and independently
+        // `null` when the fixture is not a held, non-disclosing payload.
+        //
+        // Passing it does not draw it. The report binds a readback to the
+        // assessment named in its provenance, and this fixture belongs to
+        // the FC4-D synthetic assessment — so on a workspace assessment it
+        // is dropped and R03 keeps its held state. There is no live
+        // campaign→assessment binding to read here yet; see
+        // RT_E2E_01_SOURCE_TRACEABILITY.md.
+        // Same reasoning as `q01Preview`: this fixture belonged to the
+        // FC4-D synthetic assessment and was dropped on a workspace
+        // assessment anyway. The live readback below replaces it.
+        measurementChart: null,
+        // Round 24, Gate 5: the live synthetic chart preview, read from the
+        // server for this assessment's own campaign. `null` in every
+        // production build — the gate is compile-time and the request is
+        // never issued. It is rendered below the held section, never
+        // instead of it, and its slots stay `HELD` / not reportable.
+        chartPreviews: bundle?.chartPreviews,
+        // The fixed-question register for section 05: thirteen rows in
+        // instrument order, each carrying its own measurement state. The
+        // server attaches a spec only when its synthetic-preview switch is
+        // on, so this parameter widens what is *described* — never what is
+        // authorized. Every row's admission block stays `HELD`.
+        questionCharts: bundle?.questionCharts,
+        // RP-13: the confirmed business description this assessment is
+        // bound to. `null` when the read failed, which leaves section 02 in
+        // its declared/held state rather than inventing a description.
+        businessDescription: bundle?.business,
+        // CP-RPT-10: the server's own nine-section composition. It decides
+        // each section's availability from the A10 contract, the
+        // measurement association and the confirmed description, so the
+        // coverage the reader sees is the backend's answer rather than the
+        // view's guess. `null` when the read failed: the view then keeps its
+        // own section list and says the composition could not be read.
+        composition: bundle?.composition,
+        // EX-04: the explanation the report may render. `null` when the read
+        // failed or the module is available (no per-item read exists yet), in
+        // which case the report renders no explanation card at all.
+        explanation: bundle?.explanation,
+        backLabel: standalone ? 'Back to reports' : 'Back to assessment',
+        // In place, Back clears the record and returns to the checkpoint.
+        // The standalone route has nothing behind it — clearing the record
+        // there would re-resolve the same id and re-open the same document —
+        // so it names a destination and the control renders as a link.
+        backHref: standalone ? '/entrepreneur/reports' : null,
+        onBack: _closeReport,
+      );
+    },
+  );
 
   /// The declared business as label/value pairs for the report's business
   /// description. Values come from the saved requirements through the
@@ -5560,11 +5760,17 @@ final class _ReportBundle {
   /// only the fallback ordering.
   final ReportComposition? composition;
 
+  /// The fixed-question register for section 05, or `null` when it could not be
+  /// read. It always describes thirteen questions; whether any of them may be
+  /// drawn is decided by the server's `spec` attachment, never by this client.
+  final QuestionCharts? questionCharts;
+
   const _ReportBundle(
     this.report,
     this.business, [
     this.explanation,
     this.chartPreviews,
     this.composition,
+    this.questionCharts,
   ]);
 }

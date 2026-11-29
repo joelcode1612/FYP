@@ -1,0 +1,5 @@
+superuser=(True, True)
+m2_assessments               rls=True force=False
+m2_bdj_evaluations           rls=True force=False
+m2_instrument_versions       rls=True force=False
+m2_qg_consent_grants         rls=True force=False

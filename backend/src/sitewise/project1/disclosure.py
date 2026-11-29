@@ -52,6 +52,26 @@ EXPLANATION_SCHEMA_VERSION = 'ee01-explanation-request/1'
 #: ``explanation_prompt.PROMPT_VERSION``, so the two cannot drift silently.
 EXPLANATION_PROMPT_VERSION = 'EE01-EXPLANATION-2-CAND'
 
+#: Research-only purpose for a synthetic routing-design evaluation. Distinct from
+#: BDJ, QG and EXPLANATION so no authorization for one stage can be presented as
+#: authority for another. Note that ``ai_processing_consent.RD_PURPOSE`` is the
+#: *sentence* the owner is shown; this is the *code* the packet carries. The two
+#: are deliberately separate names, matching the existing QG pair.
+RD_PURPOSE = 'SYNTHETIC_ROUTING_DESIGN_EVALUATION'
+#: The schema a routing-design packet must carry, so a QG facts packet or a BDJ
+#: projection cannot be relabelled into this stage. The ``-candidate`` suffix
+#: matches the repository's convention for a non-authoritative packet.
+#:
+#: 2 adds ``citable_source_refs``: the exact ``GOVERNED:<FACT_ID>`` citations the
+#: packet can verify. A v1 packet has no such list, so a citation in it could
+#: only be shape-checked, which is defect D-12. The version moves with the packet
+#: so a stored packet is always readable against the shape it was built for.
+RD_SCHEMA_VERSION = 'project1-routing-design-context/2-citable'
+#: The prompt version an authorization may cover. Literal, not imported, so this
+#: module stays free of a prompt dependency; ``test_routing_design_cloud.py``
+#: asserts it equals ``routing_design_prompt.PROMPT_VERSION``.
+RD_PROMPT_VERSION = 'AR-LT-PROMPT-3'
+
 
 @dataclass(frozen=True)
 class SyntheticBdjAuthorization:
@@ -404,11 +424,17 @@ class RegisteredObjectiveDisclosure:
     """
 
     STAGE = 'BDJ_OBJECTIVE'
-    DATA_CLASS = 'SYNTHETIC_NONHUMAN'
 
     def __init__(self, *, registry, current_source, owner_id, assessment_id,
                  revision, confirmation_id, source_fingerprint,
-                 context_packet_hash, prompt, endpoint, model, consent=None):
+                 context_packet_hash, prompt, endpoint, model, data_class,
+                 consent=None):
+        # ``data_class`` is required, with no default. It used to be the class
+        # constant ``'SYNTHETIC_NONHUMAN'``, so a production assessment was
+        # described to the registry as synthetic data. See
+        # ``sitewise.project1.data_classification`` for where it now comes from.
+        from sitewise.project1.data_classification import require_declared
+
         self.registry = registry
         self.current_source = current_source
         #: Optional derived authorization. When present it is the authority for
@@ -418,7 +444,7 @@ class RegisteredObjectiveDisclosure:
         self.consent = consent
         self.expected = {
             'stage': self.STAGE,
-            'data_class': self.DATA_CLASS,
+            'data_class': require_declared(data_class),
             'decision': 'APPROVED',
             'max_attempts': 1,
             'owner_id': str(owner_id),
@@ -502,4 +528,90 @@ class RegisteredObjectiveDisclosure:
 
     def require_request(self, provider, prompt, messages, output_type):
         if prompt.fingerprint != self.expected['prompt_fingerprint']:
+            raise WorkflowHeld('DISCLOSURE_PROMPT_MISMATCH')
+
+
+@dataclass(frozen=True)
+class SyntheticRoutingDesignAuthorization:
+    """Explicit research-only authorization for one routing-design evaluation call.
+
+    Separate from both ``SyntheticBdjAuthorization`` and ``SyntheticQgAuthorization``
+    because it is a third act: the model proposes *how* questions should be asked,
+    not what to ask and not what a declaration means.
+
+    ``source_fingerprint`` is bound to the packet's ``context_digest`` rather than
+    to a file hash. That is the tighter binding: the digest covers every fact
+    domain, every question, every governed dependency and every constant flag, so
+    an authorization cannot survive a change to the context it approved.
+    """
+
+    run_id: str
+    source_fingerprint: str
+    operator_receipt: str
+    purpose: str = RD_PURPOSE
+    data_class: str = 'SYNTHETIC_NONHUMAN'
+    stage: str = 'ROUTING_DESIGN'
+    endpoint: str = ENDPOINT
+    model: str = MODEL
+    max_attempts: int = 1
+    #: The contract this authorization was issued against. Moved with
+    #: ``routing_design_contract.CONTRACT_VERSION`` so a stored authorization
+    #: records which candidate shape it approved: 1.2 split the envelope into
+    #: ``proposals`` and ``abstentions`` and made the three report fields
+    #: required, so a 1.1 authorization describes a different response contract.
+    contract_version: str = 'p1-routing-design/1.2'
+    prompt_version: str = RD_PROMPT_VERSION
+    real_authorization: object | None = None
+
+
+class SyntheticRoutingDesignDisclosure:
+    """The disclosure port for the routing-design stage.
+
+    ``require_current`` delegates to :func:`validate_synthetic` with this stage's
+    own purpose, schema and attempt bound, so dispatch and preflight cannot drift
+    apart — the same guarantee the QG class relies on.
+    """
+
+    STAGE = 'ROUTING_DESIGN'
+
+    def __init__(self, authorization: SyntheticRoutingDesignAuthorization):
+        self.authorization = authorization
+
+    def spendable_authorization(self):
+        """Always ``None``: a synthetic packet spends no real-data authorization.
+
+        Returning ``None`` keeps the historical no-consumption path identical. If
+        this ever returns a row, the packet has changed data class and the run
+        should stop rather than proceed.
+        """
+        return None
+
+    def require_current(self, stage, packet, endpoint, model):
+        a = self.authorization
+        if not isinstance(a, SyntheticRoutingDesignAuthorization):
+            raise WorkflowHeld('DISCLOSURE_AUTHORIZATION_INVALID')
+        if not a.run_id:
+            raise WorkflowHeld('DISCLOSURE_RUN_REQUIRED')
+        if stage != self.STAGE:
+            raise WorkflowHeld('DISCLOSURE_STAGE_NOT_AUTHORIZED')
+        validate_synthetic(
+            data_class=a.data_class, purpose=a.purpose, stage=stage,
+            endpoint=endpoint, model=model, max_attempts=a.max_attempts,
+            operator_receipt=a.operator_receipt,
+            source_fingerprint=a.source_fingerprint, packet=packet,
+            expected_stage=self.STAGE,
+            expected_purpose=RD_PURPOSE,
+            expected_schema=RD_SCHEMA_VERSION,
+            allowed_max_attempts=(1,),
+            real_authorization=a.real_authorization)
+
+    def require_request(self, provider, prompt, messages, output_type):
+        """Refuse a dispatch whose prompt is not the one this stage authorises.
+
+        The authorization binds a prompt *version*, not a fingerprint, because the
+        fingerprint is computed per prompt object and the registry is the authority
+        for it. A version mismatch is enough to catch "authorised v1, dispatched
+        v2", which is the failure this check exists for.
+        """
+        if prompt.version != self.authorization.prompt_version:
             raise WorkflowHeld('DISCLOSURE_PROMPT_MISMATCH')

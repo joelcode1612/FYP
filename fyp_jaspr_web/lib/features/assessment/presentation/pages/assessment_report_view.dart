@@ -11,6 +11,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/chart_preview.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/explanation_candidate.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/measurement_chart_preview.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/q01_synthetic_preview.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_composition.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_measurement.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/synthetic_preview_gate.dart';
@@ -94,6 +95,22 @@ final class AssessmentReportView extends StatelessComponent {
   /// withheld spec cannot be drawn by passing it.
   final ChartPreviewBundle? chartPreviews;
 
+  /// The fixed-question register for this section: thirteen rows in instrument
+  /// order, each carrying its own measurement state.
+  ///
+  /// `null` when the register could not be read, in which case the section
+  /// keeps its older, coarser presentation. When present it supersedes
+  /// [chartPreviews] — the register contains the same measured slots plus the
+  /// questions that were never measured, and drawing both would print two
+  /// denominators for one question.
+  ///
+  /// Supplying it does not authorise a chart. A row is drawn only when the
+  /// backend said `MEASURED` **and** attached a spec whose render state
+  /// discloses counts; every other row renders its own refusal sentence. The
+  /// admission block on every row stays `HELD`, so nothing here becomes a
+  /// finding.
+  final QuestionCharts? questionCharts;
+
   /// The server-rendered explanation for the questionnaire item in this section.
   ///
   /// `null` in V1's production path: every Q01–Q13 item is instrument-gated, so
@@ -167,6 +184,16 @@ final class AssessmentReportView extends StatelessComponent {
   final String backLabel;
   final VoidCallback onBack;
 
+  /// Where Back goes when the caller can name a route.
+  ///
+  /// The in-place report lives inside the workspace and returns by clearing its
+  /// own state, so it passes `null`. The standalone route has no state to clear
+  /// — it is addressed by `?assessment=` and would simply re-resolve the same
+  /// record — so it passes a location and the control renders as a real link.
+  /// A callback that silently failed to navigate would leave the reader on a
+  /// page whose only exit does nothing.
+  final String? backHref;
+
   const AssessmentReportView({
     super.key,
     required this.report,
@@ -180,11 +207,13 @@ final class AssessmentReportView extends StatelessComponent {
     this.q01Preview,
     this.measurementChart,
     this.chartPreviews,
+    this.questionCharts,
     this.businessDescription,
     this.explanation,
     this.composition,
     this.syntheticExplanations = const [],
     this.backLabel = 'Back',
+    this.backHref,
     required this.onBack,
   });
 
@@ -275,12 +304,23 @@ final class AssessmentReportView extends StatelessComponent {
   Component _toolbar() {
     final generated = _date(report.generatedAt);
     return div(classes: 'asw-rpt__bar', [
-      button(
-        classes: 'asw-rpt__backlink',
-        attributes: const {'type': 'button'},
-        events: events(onClick: onBack),
-        [Component.text('← Back to workspace')],
-      ),
+      // The destination is the caller's to name: this document is reached both
+      // from inside the workspace (back to the checkpoint) and from its own
+      // route (back to the reports directory). A hardcoded "workspace" told a
+      // reader on the standalone route to go somewhere they had never been.
+      if (backHref != null)
+        AppLink(
+          to: backHref!,
+          classes: 'asw-rpt__backlink',
+          children: [Component.text('← $backLabel')],
+        )
+      else
+        button(
+          classes: 'asw-rpt__backlink',
+          attributes: const {'type': 'button'},
+          events: events(onClick: onBack),
+          [Component.text('← $backLabel')],
+        ),
       div(classes: 'asw-rpt__docid', [
         span(classes: 'asw-rpt__docmark', [Component.text('S')]),
         span(classes: 'asw-rpt__docname', [
@@ -361,12 +401,15 @@ final class AssessmentReportView extends StatelessComponent {
   /// The report is a read-only destination; the checkpoint owns stage
   /// completion. The footer only links onward to the next section.
   Component _actions() => div(classes: 'asw-rpt__actions', [
-    ActionButton(
-      backLabel,
-      variant: 'secondary',
-      icon: 'arrow_back',
-      onClick: onBack,
-    ),
+    if (backHref != null)
+      ActionLink(backLabel, href: backHref!, variant: 'secondary')
+    else
+      ActionButton(
+        backLabel,
+        variant: 'secondary',
+        icon: 'arrow_back',
+        onClick: onBack,
+      ),
     div(classes: 'asw-rpt__actionright', [
       span(classes: 'asw-rpt__footnote', [
         Component.text(
@@ -800,6 +843,16 @@ final class AssessmentReportView extends StatelessComponent {
     // distribution as a horizontal bar chart. It renders only from an admitted
     // chart-spec; anything else keeps the section in its held state.
     final admitted = chartSpec;
+
+    // The fixed-question register. It is the section's substance when it could
+    // be read: thirteen panels in instrument order, one per frozen question.
+    // When it is present the older `chart-previews` block is not also drawn —
+    // both describe the same measured slots, and printing two denominators for
+    // one question is the confusion this section exists to avoid.
+    final register = questionCharts;
+    final registerPanels =
+        register == null ? const <Component>[] : _fixedQuestionRegister(register);
+
     if (admitted != null && admitted.isReportAdmissible) {
       return [
         ChartSpecView(
@@ -810,6 +863,7 @@ final class AssessmentReportView extends StatelessComponent {
         ),
         ...explanationCards,
         ...syntheticCards,
+        ...registerPanels,
       ];
     }
 
@@ -823,7 +877,12 @@ final class AssessmentReportView extends StatelessComponent {
     final association = _boundAssociation;
 
     return [
-      ..._measurementStateSection(association, respondents, responses),
+      ..._measurementStateSection(
+        association,
+        respondents,
+        responses,
+        includePreviews: register == null,
+      ),
       ...explanationCards,
       ...syntheticCards,
       // Q01 sits in the same section as R03 because it is the other
@@ -831,6 +890,7 @@ final class AssessmentReportView extends StatelessComponent {
       // appended *after* the held R03 state and never replaces it.
       if (measurement != null) ..._measurementChartSection(measurement),
       if (q01Preview != null) ..._q01PreviewSection(q01Preview!),
+      ...registerPanels,
     ];
   }
 
@@ -852,8 +912,14 @@ final class AssessmentReportView extends StatelessComponent {
   List<Component> _measurementStateSection(
     ReportMeasurement? association,
     int? respondents,
-    int? responses,
-  ) {
+    int? responses, {
+    /// Whether this call may also draw the older per-slot preview block.
+    ///
+    /// False when the fixed-question register is present: the register already
+    /// describes every measured slot, so drawing the previews too would show
+    /// the same distribution twice with two different denominators.
+    bool includePreviews = true,
+  }) {
     final participation = respondents == null && responses == null
         ? null
         : 'Participation on record: ${respondents ?? 0} registered '
@@ -947,7 +1013,8 @@ final class AssessmentReportView extends StatelessComponent {
       ),
       // Developer diagnostic, below the hold and never instead of it. The hold
       // is the report's statement; this is an inspection aid that says so.
-      if (chartPreviews != null) ..._chartPreviewSection(chartPreviews!),
+      if (includePreviews && chartPreviews != null)
+        ..._chartPreviewSection(chartPreviews!),
     ];
   }
 
@@ -1042,6 +1109,304 @@ final class AssessmentReportView extends StatelessComponent {
     if (slot.isNotShown) return 'Not shown';
     if (slot.isMissingStimulus) return 'Unavailable';
     return 'Held';
+  }
+
+  // ------------------------------------------------- fixed question register
+
+  /// The label the fixed-question block carries when any panel is drawn.
+  ///
+  /// Deliberately not [ChartSpecView.demoModeLabel]. That chip sits on a single
+  /// figure and says "this figure is a demonstration"; this one heads a block of
+  /// thirteen panels and says what the block is — sample questionnaire data, not
+  /// a customer study. Both are presentation only: neither changes a render
+  /// state, and neither lifts an admission block.
+  static const String demoModePanelLabel =
+      'Demo Mode — Sample Questionnaire Data';
+
+  /// The fixed question register: thirteen panels in instrument order.
+  ///
+  /// This is the section's substance whenever the register could be read. Every
+  /// fixed question appears whether or not it was fielded, because the
+  /// instrument is fixed: omitting an unmeasured question would make the
+  /// section's shape depend on the data, and a shorter section reads as
+  /// "nothing to report" rather than "this was not measured".
+  ///
+  /// A panel is drawn only from a `MEASURED` row carrying a spec that discloses
+  /// counts. Every other row prints its own refusal sentence — never an empty
+  /// axis, which would read as a measured zero for each option.
+  List<Component> _fixedQuestionRegister(QuestionCharts charts) {
+    final rows = charts.questions;
+    final drawn = charts.drawable.length;
+    final held = charts.heldCount;
+    final unmeasured = charts.notMeasuredCount;
+    final unreadable = QuestionCharts.fixedQuestionCount - rows.length;
+    final campaign = charts.campaignId;
+
+    return [
+      _card(
+        icon: 'checklist',
+        title: 'Fixed question register — Q01 to Q13',
+        trailing: drawn > 0
+            ? const Pill(demoModePanelLabel, tone: 'neutral')
+            : const Pill('No drawable measurement', tone: 'warning'),
+        children: [
+          p(classes: 'asw-rpt__note', [
+            Component.text(
+              'The questionnaire is a fixed instrument: the same thirteen '
+              'questions are put to every respondent, so every assessment '
+              'report carries all thirteen panels. A question with no evidence '
+              'says so rather than disappearing.',
+            ),
+          ]),
+          p(classes: 'asw-rpt__note', [
+            strong([Component.text('Coverage: ')]),
+            Component.text(
+              [
+                '$drawn of ${QuestionCharts.fixedQuestionCount} questions carry '
+                    'a drawable distribution',
+                '$held hold measured evidence that may not be disclosed',
+                '$unmeasured have no evidence for this campaign',
+                if (unreadable > 0) '$unreadable panel(s) could not be read',
+              ].join('; '),
+            ),
+            Component.text(
+              '.${campaign == null ? '' : ' Campaign ${_shortId(campaign)}.'}'
+              '${charts.selectionPolicy == null ? '' : ' Snapshot selection: ${charts.selectionPolicy}.'}',
+            ),
+          ]),
+          // The switch is the server's, so the honest sentence is about the
+          // server rather than about the questions. With it off no row can
+          // carry a spec, and saying so prevents "nothing measured" being read
+          // into thirteen states that were never given the chance to draw.
+          if (!charts.previewEnabled)
+            p(classes: 'asw-rpt__note', [
+              strong([Component.text('Chart rendering: ')]),
+              Component.text(
+                'This server is not running the development preview switch, so '
+                'no question can be drawn here. The register still reports each '
+                "question's measurement state, which names no count.",
+              ),
+            ]),
+          if (charts.bindingStatus != 'READ')
+            p(classes: 'asw-rpt__note', [
+              strong([Component.text('Campaign binding: ')]),
+              Component.text(
+                'No campaign could be resolved for this assessment'
+                '${charts.bindingReason == null ? '' : ' (${charts.bindingReason})'}'
+                ', so no question can have a frozen snapshot. This is a fact '
+                'about the assessment, not a measured zero.',
+              ),
+            ]),
+          for (final row in rows) _fixedQuestionPanel(row),
+        ],
+      ),
+    ];
+  }
+
+  /// One panel: identity, contract metadata, chart area, narrative slots.
+  ///
+  /// The eight blocks the specification requires are all present and always in
+  /// the same order, so two panels can be compared by reading down rather than
+  /// by hunting for a field that one of them happens to carry.
+  Component _fixedQuestionPanel(QuestionChartRow row) {
+    final snapshot = row.snapshot;
+    final denominator = row.denominator;
+    final drawn = row.isDrawable;
+
+    return div(classes: 'asw-rpt__q', [
+      div(classes: 'asw-rpt__qhead', [
+        span(classes: 'asw-rpt__qid', [Component.text(row.questionId)]),
+        h4(classes: 'asw-rpt__qtitle', [
+          Component.text(
+            row.title.isEmpty
+                ? 'No frozen wording was recorded for this question.'
+                : row.title,
+          ),
+        ]),
+        StatusBadge(
+          _questionStateLabel(row),
+          tone: _questionStateTone(row),
+        ),
+      ]),
+      dl(classes: 'asw-rpt__defs', [
+        _def(
+          'Research objective',
+          row.researchObjective.isEmpty
+              ? 'Not declared by the frozen instrument.'
+              : row.researchObjective,
+        ),
+        _def('Response type', _responseKindText(row.responseKind)),
+        _def('Construct', row.constructId.isEmpty ? '—' : row.constructId),
+        _def(
+          'Report sections',
+          row.reportSections.isEmpty
+              ? 'No report section is assigned to this question.'
+              : row.reportSections.join(' · '),
+        ),
+        _def(
+          'Instrument gate',
+          row.instrumentGate == null || row.instrumentGate!.isEmpty
+              ? 'No instrument gate is declared.'
+              : row.instrumentGate!,
+        ),
+        // Only when the server sent a denominator. Printing "V 0" for a
+        // question that was never measured would be the measured zero the whole
+        // section is built to avoid.
+        if (denominator != null && denominator.v != null)
+          _def(
+            'Denominator',
+            'Q ${denominator.q ?? '—'} · S ${denominator.s ?? '—'} · '
+                'A ${denominator.a ?? '—'} · V ${denominator.v} — V is the only '
+                'denominator for any share shown.',
+          ),
+        if (snapshot != null)
+          _def(
+            'Snapshot',
+            [
+              if (snapshot.snapshotId case final id?)
+                'snapshot ${_shortId(id)}',
+              if (snapshot.cutoff case final cutoff?) 'cutoff $cutoff',
+              if (snapshot.questionVersion case final version?)
+                'instrument $version',
+              if (snapshot.admissionState case final state?) 'state $state',
+              if (snapshot.isMultiRevision)
+                '${snapshot.candidates} revisions held',
+            ].join(' · '),
+          ),
+      ]),
+      // Chart area. A drawn panel uses the same renderer as every other chart in
+      // the report, so the bars, the accessible table and the limitations list
+      // are identical wherever a figure appears.
+      if (drawn)
+        ChartSpecView(
+          spec: row.spec!,
+          note:
+              'Counts are respondents within V. The share column is the saved '
+              'diagnostic line, not an authorised estimate; the admission block '
+              'above is unchanged.',
+        )
+      else
+        p(classes: 'asw-rpt__qstate', [Component.text(row.stateLine)]),
+      ..._fixedQuestionCopy(row),
+    ]);
+  }
+
+  /// Explanation, interpretation and score — the three slots this report cannot
+  /// yet fill, said in fixed sentences.
+  ///
+  /// They are printed for every question, drawn or not, because "no explanation
+  /// exists" is a fact about the question rather than a consequence of whether a
+  /// chart happened to render. The wording is deliberately identical everywhere:
+  /// a reader scanning thirteen panels should not have to work out whether two
+  /// different sentences mean two different states.
+  List<Component> _fixedQuestionCopy(QuestionChartRow row) => [
+    div(classes: 'asw-rpt__qcopy', [
+      _copySlot('Explanation', 'Explanation not yet available.'),
+      _copySlot('Interpretation', 'Interpretation not yet available.'),
+      _copySlot('Score', 'Score not yet available.'),
+    ]),
+    // The frozen contract's own limits, collapsed by default so the register
+    // stays scannable. They are shown, not hidden: this is where a reader learns
+    // what the question may and may not be used to claim.
+    if (row.permittedClaim.isNotEmpty ||
+        row.prohibitedInference.isNotEmpty ||
+        row.coverageLimitation.isNotEmpty)
+      details(classes: 'asw-rpt__qdetail', [
+        summary(classes: 'asw-rpt__qdetailsummary', [
+          span([Component.text('What this question may and may not support')]),
+          span(classes: 'asw-rpt__chevron', [Component.text('⌄')]),
+        ]),
+        if (row.permittedClaim.isNotEmpty)
+          p(classes: 'asw-rpt__note', [
+            strong([Component.text('May support: ')]),
+            Component.text(row.permittedClaim),
+          ]),
+        if (row.prohibitedInference.isNotEmpty)
+          p(classes: 'asw-rpt__note', [
+            strong([Component.text('May not support: ')]),
+            Component.text(row.prohibitedInference),
+          ]),
+        if (row.coverageLimitation.isNotEmpty)
+          p(classes: 'asw-rpt__note', [
+            strong([Component.text('Coverage limitation: ')]),
+            Component.text(row.coverageLimitation),
+          ]),
+      ]),
+  ];
+
+  Component _copySlot(String label, String sentence) =>
+      div(classes: 'asw-rpt__qcopyslot', [
+        span(classes: 'asw-rpt__qcopylabel', [Component.text(label)]),
+        span(classes: 'asw-rpt__qcopytext', [Component.text(sentence)]),
+      ]);
+
+  /// A panel's state in the reader's terms.
+  static String _questionStateLabel(QuestionChartRow row) {
+    if (row.isDrawable) return demoModePanelLabel;
+    switch (row.state) {
+      case QuestionChartState.measured:
+        return 'Measured · not charted';
+      case QuestionChartState.measuredHeld:
+        return 'Withheld';
+      case QuestionChartState.notMeasured:
+        return 'Not measured';
+      case QuestionChartState.notShown:
+        return 'Not shown';
+      case QuestionChartState.notChartable:
+        return 'Not chartable';
+      case QuestionChartState.withheldNotAuthorized:
+      case QuestionChartState.unauthorizedClaim:
+        return 'Withheld';
+      case QuestionChartState.unavailableMissingApprovedStimulus:
+        return 'Unavailable';
+      case QuestionChartState.contractUnavailable:
+        return 'Unavailable';
+      case QuestionChartState.unknown:
+        return 'Unrecognised state';
+    }
+  }
+
+  /// `warning` for anything a reader might otherwise mistake for a zero result,
+  /// `neutral` for a plain absence, `danger` for a state this build cannot read.
+  static String _questionStateTone(QuestionChartRow row) {
+    if (row.isDrawable) return 'neutral';
+    switch (row.state) {
+      case QuestionChartState.measuredHeld:
+      case QuestionChartState.withheldNotAuthorized:
+      case QuestionChartState.unauthorizedClaim:
+      case QuestionChartState.unavailableMissingApprovedStimulus:
+        return 'warning';
+      case QuestionChartState.unknown:
+        return 'danger';
+      default:
+        return 'neutral';
+    }
+  }
+
+  /// The frozen response type, said in words. Unknown tokens are made readable
+  /// rather than hidden, so a new contract type appears as itself instead of
+  /// being mislabelled as one of the known ones.
+  static String _responseKindText(String wire) {
+    switch (wire) {
+      case 'multi_select_with_exclusive_terminals':
+        return 'Multi-select, with exclusive terminal options';
+      case 'multi_select':
+        return 'Multi-select';
+      case 'single_select':
+      case 'nominal_single':
+        return 'Single select';
+      case 'ordinal_single':
+        return 'Ordinal, single answer';
+      case 'ordinal_matrix':
+        return 'Ordinal matrix, one rating per feature';
+      case '':
+        return 'Not recorded.';
+      default:
+        final words = wire.replaceAll('_', ' ').trim();
+        return words.isEmpty
+            ? 'Not recorded.'
+            : '${words[0].toUpperCase()}${words.substring(1)}';
+    }
   }
 
   static String _shortId(String value) =>

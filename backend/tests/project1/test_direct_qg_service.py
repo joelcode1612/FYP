@@ -122,46 +122,60 @@ def evaluate(svc, measurement, **overrides):
 
 
 # ---------------------------------------------------------------------------
-# The measurement-requiring path is held, and the hold is the last gate
+# Drafting proceeds; delivery stays held. They are separate lifecycles.
 # ---------------------------------------------------------------------------
 # ``evaluate`` needs a frozen ``Measurement``, and no component produces one once
-# QJ is gone. The composition therefore reaches
-# ``require_verified_respondent_path()``, which is an intentional hold: the
-# fixed-option adapter is not wired, and activating an unvalidated respondent
-# path to make these tests green would be the regression, not the fix.
+# QJ is gone — but supplying one is now enough to draft. Drafting is not
+# delivery: nothing on this path puts a question in front of a respondent, so a
+# respondent-admission gate does not apply to it. Requiring one made the whole
+# composition unreachable for a reason that was not about it.
 #
-# What is still worth asserting, and is asserted below: every gate that comes
-# *before* the hold still runs, the model is never called, QJ authorization
-# never gates the path, and nothing is granted. Contract 2.0 generation
-# (``prepare_candidate``) is the active pathway and is covered by
-# ``test_qg_fixed_options``, ``test_qg_iteration``, ``test_qg_candidate_api`` and
-# ``tests/v31/test_track_a_persisted_workflow.py``.
+# What must remain true, and is asserted below: the context and authority gates
+# still run first, the bank is never consulted, QJ authorization never gates the
+# path, and nothing is granted. Delivery stays closed and is *reported* rather
+# than raised — ``respondent_admission()['admission'] == 'HELD'`` while
+# ``VERIFIED_RESPONDENT_FORMATS`` is empty — and
+# ``require_verified_respondent_path`` still refuses at the boundary that would
+# actually field the question.
 
-HOLD = 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'
+DELIVERY_HOLD = 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'
 
 
-def test_the_measurement_requiring_path_is_held_before_drafting():
-    """The hold is reached after the context and authority gates, before any call.
+def test_drafting_is_not_gated_by_respondent_admission():
+    """The model is reached, a candidate is produced, delivery is not opened.
 
-    The bank claim survives the hold: V2.0 composes with ``bank=None`` and the
-    workflow reports ``NOT_CONSULTED_DIRECT_QG`` rather than ``not_checked``. The
-    runner must not be invoked, because a held path that still spent a provider
-    call would be the failure mode this gate exists to prevent.
+    The bank claim survives: V2.0 composes with ``bank=None`` and reports
+    ``bank_required: False`` rather than omitting the field. Exactly one model
+    call is spent, because the retry cycle is bounded and this draft validates.
     """
+    from sitewise.project1.qg_fixed_options import require_verified_respondent_path
+
     svc, calls, measurement = service()
-    with pytest.raises(WorkflowHeld, match=HOLD):
-        evaluate(svc, measurement)
-    assert calls == []
+    result = evaluate(svc, measurement)
+
+    assert calls == ['QG'], 'drafting must reach the model exactly once'
+    assert result['qg'], 'a candidate must come back from the model'
+    assert result['composition']['bank_required'] is False
+    assert result['composition']['qj_executed'] is False
+    assert result['respondent_admission'] == {
+        'admission': 'HELD', 'code': DELIVERY_HOLD, 'verified_formats': [],
+        'fielding_authorized': False, 'publication_authorized': False,
+    }
+    # The delivery boundary itself still refuses. Reporting HELD is not the same
+    # as allowing fielding, so both halves are asserted.
+    with pytest.raises(WorkflowHeld, match=DELIVERY_HOLD):
+        require_verified_respondent_path()
 
 
-def test_the_contract_identity_is_declared_and_the_version_gate_precedes_the_hold():
+def test_the_contract_identity_is_declared_and_the_version_gate_precedes_drafting():
     assert WORKFLOW_CONTRACT_VERSION == 'P1-WORKFLOW-2.0-DIRECT-QG'
     assert ACTIVE_STAGES == ('QG',)
 
-    svc, calls, measurement = service()
-    with pytest.raises(WorkflowHeld, match=HOLD):
+    svc, calls, measurement = service(
+        contract_version='P1-WORKFLOW-1.0-QJQG')
+    with pytest.raises(WorkflowHeld, match='DIRECT_QG_CONTRACT_VERSION_MISMATCH'):
         evaluate(svc, measurement)
-    assert calls == []
+    assert calls == [], 'a wrong contract version must not reach the model'
 
 
 def test_a_wrong_contract_version_is_refused_before_anything_runs():
@@ -171,17 +185,18 @@ def test_a_wrong_contract_version_is_refused_before_anything_runs():
     assert calls == []
 
 
-def test_the_held_path_grants_no_authority():
-    """Nothing is returned, so nothing can be read as an authority grant."""
+def test_the_drafted_path_grants_no_authority():
+    """A produced candidate is review material, so nothing reads as a grant."""
     svc, _, measurement = service()
-    with pytest.raises(WorkflowHeld, match=HOLD):
-        evaluate(svc, measurement)
+    result = evaluate(svc, measurement)
 
-    granted = no_authority()
     for flag in ('scientific_acceptance', 'owner_authorization',
                  'publication_authorized', 'fielding_authorized',
                  'report_release_authorized'):
-        assert granted[flag] is False
+        assert result[flag] is False
+        assert no_authority()[flag] is False
+    # Delivery is held even though the candidate exists.
+    assert result['respondent_admission']['fielding_authorized'] is False
 
 
 # ---------------------------------------------------------------------------
@@ -191,17 +206,20 @@ def test_the_held_path_grants_no_authority():
 def test_qj_authorization_is_observed_and_never_gates_the_path(qj_authorized):
     """The V1.0 service refused when QJ was unauthorized. V2.0 must not.
 
-    Both values must produce the *same* refusal — the fixed-option hold — which
-    is only true if QJ authorization is not a gate. The context is still read,
-    because a path that skipped the context gate would draft against an
-    unconfirmed packet.
+    Both values must reach the model the same number of times and produce the
+    same authority position, which is only true if QJ authorization is not a
+    gate. The flag is still *observed* and reported, because a reader has to be
+    able to tell "QJ was not authorised" from "QJ was not asked".
     """
     contexts = Contexts(qj_authorized=qj_authorized)
     svc, calls, measurement = service(contexts=contexts)
-    with pytest.raises(WorkflowHeld, match=HOLD):
-        evaluate(svc, measurement)
+    result = evaluate(svc, measurement)
+
     assert contexts.calls, 'the persisted context must still be read'
-    assert calls == []
+    assert calls == ['QG']
+    assert result['composition']['qj_execution_authorized_observed'] is qj_authorized
+    assert result['composition']['qj_executed'] is False
+    assert result['composition']['qg_execution_authorized'] is False
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,142 @@
+=== QG INPUT PACKET ===
+{
+  "contract_version": "P1-QG-FIXED-OPTION-1.0",
+  "schema_version": "project1-qg-confirmed-facts/2-candidate",
+  "source_fingerprint": "45321f611e52e7afc9ae86541573f69c3fe95328f01c6cf17c8bf89e8a276b7c",
+  "confirmed_facts": {
+    "contract_version": "P1-QG-CONTRACT-2.0",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "objective_id": "proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+    "objective_text": "To investigate how office workers and shoppers and visitors respond to the planned takeaway counter format, the retail beans feature and the overall caf\u00e9 concept.",
+    "uncertainty_id": "proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+    "uncertainty_version": "decision:4413a84f-b590-4e10-938d-adadbce4da78",
+    "uncertainty_text": "To investigate how office workers and shoppers and visitors respond to the planned takeaway counter format, the retail beans feature and the overall caf\u00e9 concept.",
+    "bcb_version": "BCB-V1-1.2.1",
+    "context_hash": "ef9e51aeef29e3ff00d02351ebb82dae116f4b454697b2e60714ed59e05a60e5",
+    "m2_answer_revision_ids": [
+      "8b13996b-fe6e-483f-9a17-01e588709ed8",
+      "e0383705-f807-4714-8fc6-746c4503905a",
+      "d1207020-4d0a-4989-991a-56337deac862",
+      "a2a3aee6-57ef-4498-b091-a427bd3ed65c",
+      "b47bc10f-3132-42c2-bc2c-a9d64337b268",
+      "18b08085-bf2d-4017-b55a-d62f388a1f6e",
+      "5f11cbd7-cb63-4eec-ad7b-e878768a922b",
+      "4ce64676-92a1-45e3-8249-b04474eb7afb",
+      "b52b7c4a-a06a-450d-8e05-b68e9a66218c",
+      "4f63ff16-67fb-427c-a918-3ac514693ce8",
+      "823e9859-1c5b-41c7-8c3e-1018691a71ca",
+      "79d0dc31-589f-44f2-aa2a-7737a41cf3a9",
+      "0d4f600f-11cf-4c9e-a704-ee811d629fd0",
+      "a430f715-f842-4527-bd4b-e14716c45328",
+      "9b59da3a-34ac-4797-bf55-d55315d1983a",
+      "73a4e727-170e-4ccb-aa98-31d6d5f6931d",
+      "10267b18-9f8c-4a61-9d89-6612d52f7f45",
+      "a9e11280-d3d4-467f-8bbb-626f5e20ec0c",
+      "5fa6b52d-8d56-4f3c-8268-489c899f017f"
+    ],
+    "bdj_findings": [],
+    "confirmed_offers": [
+      "12 oz",
+      "can",
+      "g",
+      "iced",
+      "oz",
+      "takeaway"
+    ],
+    "confirmed_numbers": [
+      "1",
+      "12",
+      "9.50"
+    ],
+    "confirmed_currency": [
+      "RM9.50"
+    ],
+    "source_refs": [
+      "objective:proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+      "decision:4413a84f-b590-4e10-938d-adadbce4da78"
+    ]
+  },
+  "policy_version": "P1-BDJ-ISSUE-0.3-CAND",
+  "research_coverage": {
+    "contract_version": "P1-RESEARCH-COVERAGE-1.0",
+    "required": [
+      {
+        "id": "Q01",
+        "construct": "G01_AREA_AFFILIATION"
+      },
+      {
+        "id": "Q02",
+        "construct": "G01_AREA_PRESENCE_FREQUENCY"
+      },
+      {
+        "id": "Q03",
+        "construct": "GEO_ORIGIN_TYPE_01"
+      },
+      {
+        "id": "Q04",
+        "construct": "D04_EXISTING_USE"
+      },
+      {
+        "id": "Q05",
+        "construct": "D01_CONCEPT_INTENT"
+      },
+      {
+        "id": "Q06",
+        "construct": "D02_PRODUCT_INTEREST"
+      },
+      {
+        "id": "Q07",
+        "construct": "D03A_PRICE_ACCEPT"
+      }
+    ],
+    "optional": [
+      {
+        "id": "Q08",
+        "construct": "D05A_PAST_OCCASION"
+      },
+      {
+        "id": "Q09",
+        "construct": "D05B_PLANNED_OCCASION"
+      },
+      {
+        "id": "Q10",
+        "construct": "D06_EXPERIENCE_PRIORITY"
+      },
+      {
+        "id": "Q11",
+        "construct": "FMT01_FORMAT_CHOICE"
+      },
+      {
+        "id": "Q12",
+        "construct": "GEO_TRANSPORT_TO_AREA_01"
+      },
+      {
+        "id": "Q13",
+        "construct": "EXP01_PRICE_EXPECTATION"
+      }
+    ],
+    "note": "What this assessment already covers. An entry is not a verdict: the server also compares a proposal against the source, so overlap is not decided by this list alone. Do not restate an entry; justify any overlap."
+  }
+}
+
+=== BINDING / SOURCE AUTHORITY ===
+  assessment_id: 1ec3e873-265d-4c45-a4ed-1a121bfd66c5
+  confirmation_id: 55587f34-2ace-4a61-b0a7-df7a9f2bbb61
+  assessment_revision: 24
+  source_fingerprint: 02999f8276bd0d23bbc446b47ba4104b748d494842786a4856e3f227b60021b0
+  context_id: 0b858799-fa74-5827-b183-f386aeb09323
+  context_packet_hash: ef9e51aeef29e3ff00d02351ebb82dae116f4b454697b2e60714ed59e05a60e5
+  objective_id: proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5
+  objective_text: To investigate how office workers and shoppers and visitors respond to the planned takeaway counter format, the retail beans feature and the overall café concept.
+  proposal_id: eeb89e19-2a2a-5ea0-95c7-bb90840eddf5
+  policy_version: P1-BDJ-ISSUE-0.3-CAND
+  prompt: QG-FIXED-OPTION-4-CAND sha256 7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1
+  measurement outcome: PROPOSE_MEASUREMENT_EXTENSION
+  measurement population: None
+
+=== STAGE 4 READ: 3 candidates for 1ec3e873-265d-4c45-a4ed-1a121bfd66c5 ===
+  0a52b3b9-ead4-51f4-bb95-eb9e0b82afe1  VALIDATED  LIVE  QG-FIXED-OPTION-4-CAND
+  43c88886-9aa2-580b-bdb4-fcb842f4e080  VALIDATED  LIVE  QG-FIXED-OPTION-4-CAND
+  2077ad6c-5ff8-5ea5-83e7-2e1084ce0d08  ABSTAINED  LIVE  QG-FIXED-OPTION-4-CAND
+
+WROTE var/qg/qg_input_and_read.json

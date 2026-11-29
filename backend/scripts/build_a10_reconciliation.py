@@ -98,13 +98,42 @@ def reconciliation() -> dict:
                             'validity). A name comparison resolves 3 of 8.'),
                 'evidence': 'a10_gates._gate_id / gate_map keyed by identifier',
             },
+            {
+                'claim': 'Five gate identifiers are undefined.',
+                'finding': ('Right about the count, wrong about the reason. Only '
+                            'four (G03, G07, G08, G10) are undefined. G01 is a '
+                            '*construct* family in construct_registry '
+                            '(G01_AREA_AFFILIATION, G01_AREA_PRESENCE_FREQUENCY), '
+                            'implemented by Q01/Q02 and respondent-answered per '
+                            'taxonomy_crosswalk.QUALITY_OR_CONTEXT. A construct is '
+                            'measured, not approved, so G01 needs a corrected '
+                            'reference rather than a gate definition.'),
+                'evidence': 'a10_gates.construct_families() / counts() split',
+            },
         ],
         'counts': {
             **counts,
             'matrix_gates_by_decision_age': by_decision_age,
         },
         'gates': gates,
+        # Kept under its historical name for traceability; it means "identifiers
+        # a section or item references that have no approval_gate_matrix row".
         'undefined_gate_ids': [g['gate_id'] for g in undefined],
+        'undefined_gate_split': {
+            'construct_id_references': sorted(
+                g['gate_id'] for g in undefined
+                if g['disposition'] == a10_gates.CONSTRUCT_ID_IN_GATE_FIELD),
+            'truly_undefined_gate_ids': sorted(
+                g['gate_id'] for g in undefined
+                if g['disposition'] == a10_gates.GATE_ID_UNDEFINED),
+            'why_the_split_matters': (
+                'A construct identifier in a gate field is repaired by correcting '
+                'the reference; an undefined gate identifier is repaired by the '
+                'contract custodian defining it. Counting them together hides '
+                'that G01 blocks 11 of 13 items while G10 blocks two sections and '
+                'no item.'),
+        },
+        'gate_dependencies': a10_gates.gate_dependencies(),
         'report_sections': sections,
         'refusal_codes': REFUSAL_CODES,
         'decisions': [{

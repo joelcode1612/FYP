@@ -111,10 +111,30 @@ def budget_guard(monkeypatch):
     return reserved
 
 
+#: A fixed-option measurement matching ``synthetic_policy``'s declared
+#: ``SINGLE_CHOICE`` support. The route's contract is the fixed-option one, so a
+#: candidate that carries no measurement for a supported format is genuinely
+#: inconsistent — the earlier admission hold hid that by refusing first.
+FIXED_MEASUREMENT = {
+    'contract_version': 'P1-QG-FIXED-OPTION-1.0',
+    'response_format': 'SINGLE_CHOICE', 'construct': 'Stated acceptability',
+    'population': 'Synthetic eligible respondents',
+    'options': [
+        {'code': 'ACCEPTABLE', 'label': 'Acceptable', 'order': 0},
+        {'code': 'NOT_ACCEPTABLE', 'label': 'Not acceptable', 'order': 1},
+        {'code': 'DONT_KNOW', 'label': "Don't know", 'order': 2},
+    ],
+    'min_selections': 1, 'max_selections': 1,
+    'interpretation': 'Proposed stated acceptability',
+    'limitations': 'Synthetic fixture only; not an observed response.',
+}
+
+
 def draft(**overrides):
     value = {
         'decision': 'DRAFT',
         'question': QUESTION,
+        'fixed_measurement': copy.deepcopy(FIXED_MEASUREMENT),
         'justification': 'One neutral question about the confirmed offer.',
         'construct_interpretation': 'Stated acceptability of the confirmed offer.',
         'response_options': ['Acceptable', 'Not acceptable', "Don't know"],
@@ -190,6 +210,26 @@ class Runner:
         return copy.deepcopy(self.outputs[min(self.calls - 1, len(self.outputs) - 1)])
 
 
+def synthetic_policy(assessment, context, actor, objective, source):
+    """A test-only source-authority policy. It grants nothing but drafting.
+
+    Generation genuinely requires a server-resolved policy, so the route tests
+    supply one rather than relying on its absence. This is not an admission row,
+    not a verified respondent format, and it authorises neither fielding nor
+    publication: the envelopes it produces still report both as false.
+    """
+    return {'policy_version': 'SYNTHETIC-TEST-ONLY',
+            'assessment_id': str(assessment), 'context_id': str(context),
+            'owner_id': str(actor.user_id), 'objective_approved': True,
+            'authority_reference': 'ISOLATED-SYNTHETIC-TEST-ONLY',
+            'objective_version': objective['objective_id'],
+            'objective_id': objective['objective_id'],
+            'assessment_revision': source['confirmation']['revision'],
+            'context_hash': source['packet_hash'],
+            'approved_population': 'Synthetic eligible respondents',
+            'supported_formats': ['SINGLE_CHOICE'], 'period_required': False}
+
+
 @pytest.fixture
 def world(connection):
     owner, reviewer = uuid4(), uuid4()
@@ -243,7 +283,8 @@ def world(connection):
             'objective': objective, 'context': uuid4()}
 
 
-def build_app(world, *, runner, contexts=None, confirmation=None, fixed_policy_resolver=None):
+def build_app(world, *, runner, contexts=None, confirmation=None,
+              fixed_policy_resolver=synthetic_policy):
     app = FastAPI()
     app.include_router(api.router, prefix='/m2')
     # The owner-review decision route already exists in m2.py; it is included so
@@ -367,13 +408,62 @@ def test_identical_objective_text_cannot_substitute_other_source_identity(world,
     assert runner.calls == 0
 
 
-def test_fixed_option_hold_returns_503_before_runner_or_candidate_write(world):
+def test_generation_runs_while_respondent_delivery_stays_held(world):
+    """CP-QG-GATE-03: enabling candidate review must not enable delivery.
+
+    Generating, validating, persisting and reviewing a candidate is one
+    lifecycle; putting a question in front of a respondent is another. The first
+    has to work while the second stays closed, and the result has to say so
+    rather than the caller having to infer it.
+    """
+    from sitewise.project1.qg_fixed_options import (
+        VERIFIED_RESPONDENT_FORMATS, require_verified_respondent_path,
+    )
+
     runner = Runner(draft())
     client, _ = build_app(world, runner=runner)
+    response = prepare(client, world)
+    assert response.status_code == 200, response.json()
+    body = response.json()
+
+    # Generation, validation and persistence all happened.
+    assert body['status'] == 'VALIDATED_OUTPUT'
+    assert UUID(body['version'])
+    assert count_versions(world) == 1
+    assert runner.calls == 1
+
+    # Delivery did not open, and the body states that in full.
+    assert VERIFIED_RESPONDENT_FORMATS == frozenset()
+    assert body['respondent_admission'] == {
+        'admission': 'HELD',
+        'code': 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE',
+        'verified_formats': [],
+        'fielding_authorized': False,
+        'publication_authorized': False,
+    }
+    assert body['fielding_authorized'] is False
+    assert body['publication_authorized'] is False
+    with pytest.raises(WorkflowHeld) as held:
+        require_verified_respondent_path()
+    assert str(held.value) == 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'
+
+    # A reviewer reading the candidate sees the same delivery position.
+    read = client.get('/m2/research-questions/' + body['version'])
+    assert read.status_code == 200
+    assert read.json()['respondent_admission']['admission'] == 'HELD'
+
+
+def test_missing_policy_resolver_names_its_own_prerequisite(world):
+    """A missing source-authority policy is not a respondent-admission hold.
+
+    The two used to share one code, which sent a reader to the wrong repair.
+    """
+    runner = Runner(draft())
+    client, _ = build_app(world, runner=runner, fixed_policy_resolver=None)
     before = count_versions(world)
     response = prepare(client, world)
     assert response.status_code == 503
-    assert response.json()['detail']['code'] == 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'
+    assert response.json()['detail']['code'] == 'QG_FIXED_POLICY_RESOLVER_MISSING'
     assert count_versions(world) == before
     assert not runner.calls
 

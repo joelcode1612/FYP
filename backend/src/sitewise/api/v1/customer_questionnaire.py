@@ -47,6 +47,20 @@ WithdrawalService=Annotated[object,Depends(get_cq_withdrawal_service)]
 
 
 def get_ee01_service():
+    # A FastAPI dependency: it must keep a zero-argument signature, because any
+    # defaulted parameter would be published as a query parameter. The
+    # capability-carrying variant is ``build_ee01_service``.
+    return build_ee01_service(None)
+
+
+def build_ee01_service(synthetic_preview):
+    """Verified EE-01 reader, optionally bound to a per-caller preview capability.
+
+    ``synthetic_preview`` is the ``SyntheticPreviewAuthorization`` the CQ
+    measurement routes already resolve per record (``_synthetic_preview``). It is
+    passed in rather than read from the request so the boundary's grant check
+    stays the only way in.
+    """
     from sqlalchemy.engine import make_url
     from sitewise.services.ee01_service import Ee01Service
     raw=settings.ee01_database_url.get_secret_value()
@@ -55,7 +69,7 @@ def get_ee01_service():
     url=make_url(raw)
     if url.drivername!='postgresql+psycopg2' or url.database!=settings.ee01_expected_database or url.username!='p1_ee01_runtime':
         raise HTTPException(503,detail={'code':'EE01_DATABASE_TARGET_UNVERIFIED'})
-    return Ee01Service(_ee01_engine(raw))
+    return Ee01Service(_ee01_engine(raw),synthetic_preview=synthetic_preview)
 
 
 @lru_cache(maxsize=2)
@@ -584,4 +598,263 @@ def _chart_previews(service, actor, assessment_id, campaign_id) -> dict:
         'reportable': False,
         'admission': {'status': 'HELD', 'real_reportable': False},
         'slots': slots,
+    }
+
+
+QUESTION_CHARTS_VERSION = 'question-charts/1'
+
+
+def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
+    """Every fixed question with its measurement state — always thirteen rows.
+
+    The route lives on the assessments router
+    (``GET /api/v1/assessments/{id}/question-charts``), beside ``/report`` and
+    ``/questionnaire-preview``, because it is a *report* read addressed by the
+    marketplace assessment. It is built here because all the chart machinery —
+    the frozen source, the registry, the spec contract — already lives in this
+    module, and splitting it would put two copies of the state precedence in the
+    tree.
+
+    The questionnaire chain is keyed by the M2 assessment, so ``resolve_m2`` is
+    injected: the caller resolves marketplace → M2 through its own owner-checked
+    path, and a caller never supplies an M2 id, a campaign id or a snapshot id.
+
+    The report's questionnaire section is a fixed structure (Q01–Q13). A
+    question that was never measured is therefore a row that says so, not a
+    missing row: a reader comparing two assessments must see the same thirteen
+    questions, and a section that silently shrank would read as "nothing to
+    report here" instead of "this was not measured".
+
+    Two levels of disclosure, deliberately separated:
+
+    * the **inventory** — wording, response kind, construct, instrument gate,
+      assigned report sections and whether a frozen snapshot exists — is read
+      through the ordinary EE-01 service. It names no count and no distribution.
+    * a **spec** is converted only when the server's synthetic-preview switch is
+      on, and only through the preview-authorized service, exactly as
+      ``chart-previews`` does. With the switch off this cannot produce a chart
+      no matter what the caller asks for.
+
+    Nothing here admits a finding: every row carries ``admission.status=HELD``,
+    and a row that gains a spec keeps ``real_reportable=false``.
+    """
+    from sitewise.core.exceptions import AssessmentError
+    from sitewise.project1 import chart_question_source as cqs
+    from sitewise.project1.chart_spec import ChartRefused, from_ee01
+    from sitewise.project1.explanation_registry import load_registry, raw_question
+
+    actor = user.user_id
+    registry = load_registry()
+    preview_enabled = bool(settings.cq_synthetic_preview_enabled)
+
+    binding = None
+    binding_code = None
+    m2_id = None
+    try:
+        m2_id = resolve_m2()
+    except AssessmentError:
+        # 404/403 is the ownership verdict. It must reach the caller unchanged:
+        # reporting "no measurement" for another account's assessment would
+        # confirm that the id exists.
+        raise
+    except Exception as exc:  # noqa: BLE001 - a named state, not a 500
+        # An unreadable M2 link degrades the section with a reason. It is not
+        # "no measurement": we did not look successfully.
+        binding_code = getattr(exc, 'code', None) or type(exc).__name__
+
+    if binding_code is None and not m2_id:
+        # The record exists and is owned, but no confirmed M2 business statement
+        # is bound, so no campaign can exist. This is the report's own
+        # NO_M2_LINK state, reported rather than guessed at.
+        binding_code = 'NO_M2_LINK'
+    elif m2_id:
+        try:
+            binding = service.explanation_binding(actor, UUID(str(m2_id)))
+        except CqRefused as exc:
+            if exc.code in _AUTHORIZATION_REFUSALS:
+                raise
+            binding_code = exc.code
+        except Exception as exc:  # noqa: BLE001 - a named state, not a 500
+            binding_code = type(exc).__name__
+
+    campaign_id = (binding or {}).get('campaign_id')
+
+    # Same selection policy as ``chart-previews``: newest cutoff per slot, with
+    # the number of competing revisions reported so a reader can see that the
+    # evidence was chosen rather than assume it was unique.
+    latest: dict[str, dict] = {}
+    competing: dict[str, int] = {}
+    for entry in (binding or {}).get('snapshots') or []:
+        slot = entry.get('slot_id')
+        if not slot:
+            continue
+        competing[slot] = competing.get(slot, 0) + 1
+        current = latest.get(slot)
+        if current is None or _snapshot_order(entry) > _snapshot_order(current):
+            latest[slot] = entry
+
+    preview_service = get_ee01_preview_service(user) if preview_enabled else None
+
+    questions = []
+    for question_id in registry.questions:
+        try:
+            source = cqs.source_for(question_id)
+        except ChartRefused as exc:
+            questions.append({
+                'question_id': question_id,
+                'state': 'CONTRACT_UNAVAILABLE',
+                'reason_code': exc.code,
+                'chart_supported': False,
+            })
+            continue
+
+        entry = registry.question(question_id)
+        item = source.question
+        # ``QuestionEntry`` carries only what the renderer needs, so the
+        # declared research objective is read from the same verified bytes
+        # rather than opening a second, unchecked path to the contract.
+        declared = raw_question(question_id) or {}
+        frozen = latest.get(question_id)
+        row = {
+            'question_id': question_id,
+            'title': str(item.get('stem') or ''),
+            'construct_id': str(item.get('construct') or ''),
+            'response_kind': str(item.get('type') or ''),
+            'report_sections': list(source.report_sections),
+            'instrument_gate': source.gate,
+            'chart_supported': source.supported,
+            'research_objective': str(declared.get('research_objective') or ''),
+            'permitted_claim': (entry.permitted_claim if entry else ''),
+            'prohibited_inference': (entry.prohibited_inference if entry else ''),
+            'coverage_limitation': str(item.get('coverage_limitation') or ''),
+            'state': None,
+            'reason_code': None,
+            'snapshot': None,
+            'denominator': None,
+            'spec': None,
+            'admission': {'status': 'HELD', 'real_reportable': False},
+        }
+
+        if frozen is not None:
+            row['snapshot'] = {
+                'snapshot_id': frozen.get('snapshot_id'),
+                'cutoff': frozen.get('cutoff'),
+                'question_version': frozen.get('question_version'),
+                'admission_state': frozen.get('admission_state'),
+                'candidates': competing.get(question_id, 1),
+                'selection': SELECTION_POLICY,
+            }
+
+        # The state is a statement about this question, and the first true
+        # statement wins. An unchartable contract comes first: it can never be
+        # drawn, whatever evidence exists, so it must not be reported as
+        # "not measured" — Q10 arrives only as per-feature slots (`Q10:<feature>`,
+        # CX-11: EE-01 has no per-feature denominator), which never match a
+        # question-level key, and calling that "nothing was measured" would be
+        # false about a question that was asked. Then: nothing measured beats a
+        # gate, a gate beats a routing outcome (it cannot be interpreted at all),
+        # and a routing skip beats "measured but withheld" (V=0 is not a cohort).
+        if not source.supported:
+            row['state'] = 'NOT_CHARTABLE'
+            row['reason_code'] = 'CHART_TYPE_UNSUPPORTED'
+        elif frozen is None:
+            row['state'] = 'NOT_MEASURED'
+            row['reason_code'] = binding_code or 'NO_FROZEN_SNAPSHOT'
+        elif source.render_state_override:
+            row['state'] = source.render_state_override
+            row['reason_code'] = source.gate or 'INSTRUMENT_GATE'
+        elif str(frozen.get('admission_state') or '') == 'NOT_SHOWN':
+            row['state'] = 'NOT_SHOWN'
+            row['reason_code'] = 'NOT_SHOWN'
+        else:
+            row['state'] = 'MEASURED_HELD'
+            row['reason_code'] = 'PUBLICATION_WITHHELD'
+
+        if (preview_service is not None and frozen is not None
+                and source.supported and campaign_id and m2_id):
+            # The state the binding already decided. A routing skip is a fact
+            # about the cohort, recorded in the store, so the spec below may
+            # never upgrade it to "measured" — that is the difference between
+            # "nobody was asked" and "the answers are withheld".
+            prior_state = row['state']
+            try:
+                # The EE-01 store is keyed by the M2 assessment, not by the
+                # marketplace record this route is addressed by.
+                snapshot = preview_service.read(
+                    actor, m2_id, campaign_id, frozen['snapshot_id'])
+                readback = preview_service.report_readback(
+                    actor, m2_id, campaign_id, frozen['snapshot_id'])
+                if source.render_state_override:
+                    override = source.render_state_override
+                elif str(snapshot.get('status')) == 'NOT_SHOWN':
+                    override = None
+                else:
+                    override = 'SYNTHETIC_PREVIEW_ONLY'
+                spec = from_ee01(
+                    snapshot, readback,
+                    dict(source.question,
+                         report_sections=list(source.report_sections)),
+                    title=f'{question_id} · '
+                          f'{source.question.get("construct") or "diagnostic"}',
+                    labels=source.labels,
+                    render_state_override=override,
+                )
+            except CqRefused as exc:
+                if exc.code in _AUTHORIZATION_REFUSALS:
+                    raise
+                row['reason_code'] = exc.code
+            except ChartRefused as exc:
+                row['reason_code'] = exc.code
+            except ValueError as exc:
+                logger.warning('question chart %s refused: %s: %s',
+                               question_id, type(exc).__name__, str(exc)[:400])
+                row['reason_code'] = getattr(exc, 'code', 'CHART_SPEC_INVALID')
+            else:
+                # The row's state is taken from the spec the contract actually
+                # produced, not from the fact that a conversion succeeded.
+                # A refused measurement still converts to a spec — `from_ee01`
+                # emits the counts with a `NOT_SHOWN` or a missing-stimulus
+                # render state — so calling every converted row "measured"
+                # labelled Q02 (S=0, V=0) and Q05 (no approved stimulus) as
+                # measured, which is the one thing their contracts deny.
+                render = str(getattr(spec, 'render_state', '') or '')
+                if prior_state == 'NOT_SHOWN' or render == 'NOT_SHOWN':
+                    # A routing skip outranks a successful conversion: the
+                    # question was never presented, so there is no cohort.
+                    row['state'] = 'NOT_SHOWN'
+                    row['reason_code'] = 'NOT_SHOWN'
+                elif render in ('SYNTHETIC_PREVIEW_ONLY', 'RENDERABLE'):
+                    row['state'] = 'MEASURED'
+                    row['reason_code'] = None
+                elif render == 'UNAVAILABLE_MISSING_APPROVED_STIMULUS':
+                    row['state'] = 'UNAVAILABLE_MISSING_APPROVED_STIMULUS'
+                    row['reason_code'] = source.gate or render
+                elif render == 'UNAUTHORIZED_CLAIM':
+                    row['state'] = 'UNAUTHORIZED_CLAIM'
+                    row['reason_code'] = render
+                else:
+                    # `WITHHELD_NOT_AUTHORIZED`, `NOT_ESTIMABLE` and anything
+                    # else the contract invents: the evidence exists and may not
+                    # be disclosed as a distribution.
+                    row['state'] = 'MEASURED_HELD'
+                    row['reason_code'] = render or 'PUBLICATION_WITHHELD'
+                row['spec'] = spec.model_dump(mode='json')
+                row['denominator'] = {
+                    'q': snapshot.get('q'), 's': snapshot.get('s'),
+                    'a': snapshot.get('a'), 'v': snapshot.get('v'),
+                }
+        questions.append(row)
+
+    return {
+        'contract_version': QUESTION_CHARTS_VERSION,
+        'assessment_id': str(assessment_id),
+        'campaign_id': str(campaign_id) if campaign_id else None,
+        'binding': {'status': 'READ' if binding else 'UNAVAILABLE',
+                    'reason_code': binding_code},
+        'preview': {'enabled': preview_enabled,
+                    'reason_code': None if preview_enabled
+                    else 'SYNTHETIC_PREVIEW_DISABLED'},
+        'selection_policy': SELECTION_POLICY,
+        'admission': {'status': 'HELD', 'real_reportable': False},
+        'questions': questions,
     }

@@ -162,6 +162,15 @@ async def supabase_admin_error_handler(request: Request, exc: SupabaseAdminError
 # chosen from this static table; provider text, prompts and answer content are
 # never interpolated. Unknown codes get a generic message plus the code.
 _WORKFLOW_HELD_MESSAGES = {
+    # Raised by ``require_ai_processing_consent`` before any run row, attempt
+    # reservation or dispatch. It was absent from this table, so the most common
+    # and most actionable refusal on the BDJ route reached the owner as the
+    # generic "The workflow could not complete this request." -- true, but it
+    # names neither the missing permission nor where to give it.
+    'AI_PROCESSING_CONSENT_REQUIRED':
+        'This review needs your permission to send the confirmed business '
+        'declarations to the AI provider. Grant AI-processing consent when you '
+        'confirm the business declaration, then run the review again.',
     'DISCLOSURE_REAL_DATA_NOT_AUTHORIZED':
         'Real business data cannot be sent to the review provider until disclosure '
         'terms are authorized.',
@@ -231,6 +240,12 @@ async def workflow_held_handler(request: Request, exc: WorkflowHeld):
     code = str(exc)
     if not _WORKFLOW_CODE.fullmatch(code):
         code = 'WORKFLOW_HELD'
+    # Every judged refusal funnels through here, and until now the code reached
+    # the client but never the log -- so a support report saying only "409" could
+    # not be resolved from the server side. The code is a closed vocabulary with
+    # no payload, prompt or answer text, so logging it discloses nothing.
+    logger.info('workflow held on %s %s -> %s', request.method,
+                request.url.path, code)
     message = _WORKFLOW_HELD_MESSAGES.get(
         code, 'The workflow could not complete this request.')
     status = 503 if code in _INFRASTRUCTURE_HELD_CODES else 409

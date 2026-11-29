@@ -130,8 +130,15 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
   bool _buildingContext = false;
 
   List<BdjObjectiveProposal> _proposals = const [];
+
+  /// Objectives the most recent pass proposed that were already on record.
+  ///
+  /// The server does not store a repeat, so a pass can return fewer proposals
+  /// than it asked for. Kept separately from [_notice] because it survives the
+  /// re-read that follows a pass: the notice is transient, this is the reason the
+  /// list is shorter than expected.
+  List<BdjObjectiveDuplicate> _duplicates = const [];
   final Map<String, BdjObjectiveDecision> _decisions = {};
-  BdjExecution? _execution;
 
   /// The server's answer to "can this context still be generated?".
   ///
@@ -141,10 +148,37 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
   /// route will actually do (D-H05 / CP-AUDIT-09).
   BdjObjectiveGeneration _generation = BdjObjectiveGeneration.unknown;
 
+  /// The server's approval budget for this confirmation.
+  ///
+  /// Read from the list envelope, never computed here: the decision route
+  /// enforces the same cap, and a client-side copy of the rule would eventually
+  /// disagree with it. [BdjObjectiveCapacity.unknown] is the absent case, and it
+  /// withholds the selection control rather than assuming there is room.
+  BdjObjectiveCapacity _capacity = BdjObjectiveCapacity.unknown;
+
+  /// What the server says is in scope now, and what became of the scope that
+  /// preceded it.
+  ///
+  /// Read from the list envelope. [BdjObjectiveScope.unknown] is the absent
+  /// case: a server that does not send this renders exactly as before, with no
+  /// disclosure, rather than a disclosure invented on the client.
+  BdjObjectiveScope _scope = BdjObjectiveScope.unknown;
+
+  /// Proposals the owner has ticked but not yet decided.
+  ///
+  /// Selection is a staging area, not a decision: nothing is written until the
+  /// owner presses the action, and an unticked proposal keeps its own card's
+  /// Approve/Reject. Pruned on every load to ids that are still awaiting a
+  /// decision, so a stale tick can never be submitted against a decided row.
+  final Set<String> _selected = <String>{};
+
+  /// True while the selected proposals are being recorded one by one.
+  bool _addingSelected = false;
+
   /// Proposal ids returned by the most recent governed LLM pass.
   ///
-  /// Kept separately from [_execution] because the pass is followed by a
-  /// persisted readback: the readback proves which model actually produced the
+  /// Kept separately from the readback because the pass is followed by a
+  /// persisted read: the readback proves which model actually produced the
   /// stored rows, while this set answers the narrower question "which research
   /// objectives did the pass just update?".
   final Set<String> _updatedProposalIds = <String>{};
@@ -179,8 +213,11 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       _decisions.clear();
       _readbacks.clear();
       _proposals = const [];
-      _execution = null;
+      _duplicates = const [];
       _generation = BdjObjectiveGeneration.unknown;
+      _capacity = BdjObjectiveCapacity.unknown;
+      _scope = BdjObjectiveScope.unknown;
+      _selected.clear();
       _updatedProposalIds.clear();
       _lastRunExecution = null;
       _notice = null;
@@ -200,9 +237,6 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       if (!quiet) _loading = true;
       _error = null;
       _staleMessage = null;
-      // The list endpoint reads persisted rows and carries no execution block,
-      // so a provenance note from an earlier pass must not outlive this read.
-      _execution = preserveLastRun ? _lastRunExecution : null;
     });
     try {
       final bindingError = component._bindingError;
@@ -293,6 +327,16 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         _proposals = proposals;
         _loading = false;
         _generation = listed.value!.generation;
+        _capacity = listed.value!.capacity;
+        _scope = listed.value!.scope;
+        // A tick only survives while the row it belongs to is still awaiting a
+        // decision. Anything decided, rejected or replaced drops out here rather
+        // than being submitted on the next press.
+        _selected.removeWhere(
+          (id) => !proposals.any(
+            (row) => row.proposalId == id && !row.reviewState.hasDecision,
+          ),
+        );
         _readbacks.clear();
         _decisions.removeWhere((id, _) => !proposalIds.contains(id));
       });
@@ -336,12 +380,6 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         for (final entry
             in decisions.whereType<MapEntry<String, BdjObjectiveDecision>>()) {
           _decisions[entry.key] = entry.value;
-        }
-        // A successful evaluate is followed by this readback so the persisted
-        // LIVE provenance replaces the in-memory result. Keep the just-completed
-        // pass visible while that happens; a manual refresh does not preserve it.
-        if (preserveLastRun && _lastRunExecution != null) {
-          _execution = _lastRunExecution;
         }
       });
     } on Object catch (error) {
@@ -443,6 +481,38 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     }
   }
 
+  /// The sentence shown when a pass proposed something already on record.
+  ///
+  /// Named by state, because the three states mean different things to the
+  /// reader: approved scope, a decision already in progress, or a decision
+  /// already made against it. A single "duplicate" wording would flatten them
+  /// into one and leave the owner unsure whether anything was recorded.
+  static String _duplicateSentence(List<BdjObjectiveDuplicate> duplicates) {
+    final states = duplicates.map((row) => row.reviewState).toSet();
+    final one = duplicates.length == 1;
+    final what = one ? 'an objective' : '${duplicates.length} objectives';
+    if (states.length == 1) {
+      return switch (states.single) {
+        'APPROVED' =>
+          'This pass proposed $what that is already approved for this '
+              'confirmation, so nothing was added again. An approved direction '
+              'keeps its single slot in the budget.',
+        'CANDIDATE' =>
+          'This pass proposed $what that is already waiting for your decision, '
+              'so nothing was added again. Decide the existing one first.',
+        'REJECTED' =>
+          'This pass proposed $what you already rejected, so nothing was added '
+              'again. A rejected objective is only proposed afresh after the '
+              'confirmed source changes.',
+        _ =>
+          'This pass proposed $what that is already on record for this '
+              'confirmation, so nothing was added again.',
+      };
+    }
+    return 'This pass proposed $what that are already on record for this '
+        'confirmation, so nothing was added again.';
+  }
+
   Future<void> _propose() async {
     setState(() {
       _proposing = true;
@@ -482,7 +552,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       setState(() {
         _proposing = false;
         _proposals = evaluation.proposals;
-        _execution = evaluation.execution;
+        _duplicates = evaluation.duplicates;
         _lastRunExecution = evaluation.execution;
         _updatedProposalIds.clear();
         if (!reused) {
@@ -493,13 +563,26 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         _decisions.removeWhere(
           (id, _) => !evaluation.proposals.any((row) => row.proposalId == id),
         );
-        _notice = evaluation.isEmpty
+        // A repeat is reported by the standing note under the list, not here.
+        // Both would be the same sentence twice on one screen, and the standing
+        // note is the one that survives the re-read below -- so the transient
+        // slot stays empty and the reason is not lost when the notice fades.
+        //
+        // A *reused* pass is different: it returns the set already stored for
+        // this confirmation, so the list genuinely does not move. Without a
+        // sentence saying so, a click that worked reads exactly like a click
+        // that did nothing -- which is what the owner reported after the
+        // previous wording was removed along with the synthetic-run copy.
+        _notice = evaluation.duplicates.isNotEmpty
+            ? null
+            : evaluation.isEmpty
             ? 'The governed pass completed but produced no research objective '
                   'for this confirmation. Nothing is shown rather than a '
                   'placeholder.'
             : reused
-            ? 'This confirmation already used its objective pass. The proposals '
-                  'shown are the ones it stored; no new model call was made.'
+            ? 'This pass returned the objectives already stored for this '
+                  'confirmation, so the list has not changed. Confirming a new '
+                  'revision is what makes another pass possible.'
             : null;
       });
       // Re-read the stored rows and their per-proposal provenance. Without this
@@ -514,7 +597,37 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     }
   }
 
-  Future<void> _decide(BdjObjectiveProposal proposal, String decision) async {
+  /// Ticks or unticks one proposal. Never writes anything.
+  ///
+  /// Refuses to tick beyond the remaining approval budget: the server would
+  /// refuse the excess, and a control that lets the owner build a selection it
+  /// cannot submit is a control that lies about what will happen.
+  void _toggleSelected(String proposalId) {
+    setState(() {
+      _notice = null;
+      if (_selected.remove(proposalId)) return;
+      if (_capacity.known && _selected.length >= _capacity.canApproveMore) {
+        _notice =
+            '${_capacity.canApproveMore} more objective(s) may be approved for '
+            'this confirmation, and that many are already selected. Untick one '
+            'before selecting another.';
+        return;
+      }
+      _selected.add(proposalId);
+    });
+  }
+
+  /// Records one decision and reports whether the server accepted it.
+  ///
+  /// The return value exists for [addSelected], which records several decisions
+  /// in a row and must not claim they all succeeded: a stale source on the second
+  /// proposal leaves the first recorded and the rest untouched, and the notice
+  /// has to say so. Single-card callers ignore it.
+  Future<bool> _decide(
+    BdjObjectiveProposal proposal,
+    String decision, {
+    bool notifyParent = true,
+  }) async {
     setState(() {
       _busyProposalId = proposal.proposalId;
       _notice = null;
@@ -534,13 +647,13 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
             'The source changed before your decision was recorded '
             '(${failure.code}). Re-read, then decide again.',
           );
-          return;
+          return false;
         }
         setState(() {
           _busyProposalId = null;
           _notice = failure.message;
         });
-        return;
+        return false;
       }
       final stored = result.value!;
       setState(() {
@@ -559,13 +672,159 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       // The decision is stored, so the assessment may have moved a stage. Tell
       // the owner; it re-reads the authoritative record rather than trusting a
       // local increment.
-      component.onDecisionRecorded?.call();
+      if (notifyParent) component.onDecisionRecorded?.call();
+      return true;
     } on Object catch (error) {
       setState(() {
         _busyProposalId = null;
         _notice = 'The decision could not be recorded: $error';
       });
+      return false;
     }
+  }
+
+  /// Records the owner's admission that this objective's gap is worth researching.
+  ///
+  /// This is the step that was missing from the application. `T3-05` resolves an
+  /// approved proposal only when an admission row exists, so without this
+  /// control every approved objective stayed `APPROVED_NOT_ADMITTED` and Stage 3
+  /// could never complete — which is what held the progress rail at Stage 3 and
+  /// left Stage 4 reporting "Admission held".
+  ///
+  /// Derive-only by decision (2026-11-29): `objectiveId` is always omitted, so
+  /// the server's policy decides which fixed construct the gap is admitted
+  /// under. The owner's act here is the approve/reject judgement, not a
+  /// construct selection. The server owns every remaining decision — it
+  /// re-checks that the proposal is approved, that the source is still current
+  /// and that the gap is survey-suitable; a refusal is reported here verbatim
+  /// rather than being retried or worked around. The decision is re-read
+  /// afterwards because the admission block is derived from the persisted
+  /// record, not from this receipt.
+  Future<void> _admit(BdjObjectiveProposal proposal) async {
+    setState(() {
+      _busyProposalId = proposal.proposalId;
+      _notice = null;
+    });
+    try {
+      final result = await component.api.admit(
+        assessmentId: _m2Id,
+        proposalId: proposal.proposalId,
+        expectedRevision: _revision,
+        contextId: _contextId,
+        // Always null: derive-only. Sending a construct the owner did not choose
+        // would attribute a decision to them that they never made.
+        objectiveId: null,
+      );
+      if (!result.ok) {
+        final failure = result.failure!;
+        if (isStaleSourceCode(failure.code)) {
+          _stale(
+            'The source changed before your admission was recorded '
+            '(${failure.code}). Re-read, then admit again.',
+          );
+          return;
+        }
+        setState(() {
+          _busyProposalId = null;
+          _notice = failure.message;
+        });
+        return;
+      }
+      final created = result.value?['admission_created'];
+      await _load(quiet: true);
+      if (!mounted) return;
+      setState(() {
+        _busyProposalId = null;
+        _notice = created == false
+            ? 'This objective was already admitted; the stored record is shown.'
+            : null;
+      });
+      // Admission is what lets Stage 3 resolve, so the page must re-read the
+      // authoritative verdict rather than assume the bar moved.
+      component.onDecisionRecorded?.call();
+    } on Object catch (error) {
+      setState(() {
+        _busyProposalId = null;
+        _notice = 'The admission could not be recorded: $error';
+      });
+    }
+  }
+
+  /// Records APPROVED for every ticked proposal, one governed call at a time.
+  ///
+  /// Deliberately sequential and deliberately stoppable: each decision is its own
+  /// append-only write with its own currentness check, so a batch is a series of
+  /// independent records, not one transaction. If the server refuses one — the
+  /// cap, a stale source, a conflicting decision — the rest are not attempted and
+  /// the notice names how many were recorded, so the page never implies more was
+  /// approved than the database holds.
+  Future<void> addSelected() async {
+    if (_addingSelected) return;
+    final pending = [
+      for (final proposal in _proposals)
+        if (_selected.contains(proposal.proposalId) &&
+            !proposal.reviewState.hasDecision)
+          proposal,
+    ];
+    if (pending.isEmpty) return;
+
+    // The cap is the server's, read from the list envelope. A selection larger
+    // than the remaining budget is refused here rather than written partially,
+    // because the decision route would refuse the excess anyway and the owner
+    // should be told before anything is recorded.
+    if (!_capacity.known) {
+      setState(() {
+        _notice =
+            'The approval budget for this confirmation could not be read, so no '
+            'selection can be submitted. Reload to read it again.';
+      });
+      return;
+    }
+    if (pending.length > _capacity.canApproveMore) {
+      setState(() {
+        _notice =
+            '${_capacity.canApproveMore} more objective(s) may be approved for '
+            'this confirmation and ${pending.length} are selected. Untick the '
+            'extra ones, or reject them.';
+      });
+      return;
+    }
+
+    setState(() {
+      _addingSelected = true;
+      _notice = null;
+    });
+    var recorded = 0;
+    String? refusal;
+    try {
+      for (final proposal in pending) {
+        final ok = await _decide(proposal, 'APPROVED', notifyParent: false);
+        if (!ok) {
+          refusal = _notice;
+          break;
+        }
+        recorded += 1;
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _addingSelected = false;
+          _selected.clear();
+          if (recorded > 0 && refusal == null) {
+            _notice = recorded == 1
+                ? 'One objective was approved.'
+                : '$recorded objectives were approved.';
+          } else if (recorded > 0) {
+            _notice =
+                '$recorded objective(s) were approved, then the server refused '
+                'the next one: ${refusal ?? 'see the message above'}';
+          }
+        });
+      }
+    }
+    // One parent notification for the batch: the page re-reads the authoritative
+    // record once, after the last write, instead of once per proposal.
+    if (recorded > 0) component.onDecisionRecorded?.call();
   }
 
   /// The whole region while it is loading, stale or failed.
@@ -715,27 +974,12 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
                     _load(quiet: true);
                   },
           ),
-          // One control, one label, one authority. It is drawn only while the
-          // server reports that this exact context has no recorded attempt, so
-          // it disappears once the pass has run — including when it produced
-          // nothing — and a rejected proposal cannot bring it back.
-          if (_generation.canGenerate)
-            ActionButton(
-              'Generate research objectives',
-              variant: 'secondary',
-              onClick: _proposing
-                  ? null
-                  : () {
-                      _propose();
-                    },
-            ),
         ]),
       ]),
 
       _shell(
         // ---------------------------------------------------------- main
         [
-          if (_execution != null) _executionNote(_execution!),
           if (updatedCount > 0) _noticeCard(updatedCount),
           if (_notice != null)
             div(classes: 'card card--flat', [
@@ -764,6 +1008,9 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
             ],
             ordinal: ordinal,
           ),
+
+          // ------------------------------------------------- earlier record
+          if (!_scope.history.isEmpty) _earlierObjectivesSection(),
 
           // ------------------------------------------------- history
           _historySection(rejected: rejected, ordinal: ordinal),
@@ -876,23 +1123,38 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       ]),
 
       if (_proposals.isEmpty && !_proposing)
-        // "Empty" has two causes and the reader is owed the right one: a pass
-        // that ran and stored nothing, or a pass that has not run. The server's
-        // eligibility answer is what distinguishes them.
+        // "Empty" has more than one cause and the reader is owed the right one.
+        // Under `bdj-objective-generation/2` the server no longer distinguishes
+        // "never ran" from "ran and found no gap" — both report AVAILABLE,
+        // because a spent pass is not a state that withholds anything. So the
+        // copy must not claim either one; it says what is stored and what an
+        // empty result means.
         div(classes: 's3o-empty', [
           Component.text(switch (_generation.reason) {
-            BdjGenerationReason.attemptSpent ||
+            BdjGenerationReason.available =>
+              'No objective proposal is stored for this confirmation. A '
+                  'governed pass may not have been run here, or it may have '
+                  'returned no genuine information gap — zero is a complete '
+                  'answer, so no example or placeholder objective is shown in '
+                  'its place.',
+            BdjGenerationReason.awaitingDecision =>
+              'A generated objective is awaiting your decision, so no new pass '
+                  'is offered until it is approved or rejected.',
             BdjGenerationReason.inProgress =>
-              'The governed BDJ pass for this confirmation has run and stored '
-                  'no proposal. An empty result is shown as empty: no example '
-                  'or placeholder objective is displayed in its place.',
-            BdjGenerationReason.notStarted =>
-              'No objective proposal has been generated for this confirmation '
-                  'yet. Generating one runs the governed BDJ pass and stores '
-                  'what it proposes.',
+              'A governed pass is running for this confirmation. No proposal is '
+                  'stored yet, and the result will appear here when it returns.',
+            BdjGenerationReason.capacityExhausted =>
+              'Three additional objectives are already approved for this '
+                  'confirmation, which is the maximum. Reject one to free a '
+                  'slot before generating again.',
+            BdjGenerationReason.attemptsExhausted =>
+              'This confirmed source has used all three generation attempts its '
+                  'run holds, so no further pass is offered. Approval capacity '
+                  'is a separate limit and may still have room; a new confirmed '
+                  'revision starts a fresh run.',
             _ =>
-              'No proposal is stored for this confirmation. Whether a pass has '
-                  'already run here could not be established, so nothing is '
+              'No proposal is stored for this confirmation, and this page has '
+                  'not been told whether a pass may run here. Nothing is '
                   'inferred from the empty list.',
           }),
         ])
@@ -911,15 +1173,184 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
             ordinal: ordinal[proposal.proposalId] ?? 0,
           ),
 
-      if (inScope.any(
-        (row) => row.reviewState == BdjReviewState.approved,
-      ))
+      // A repeat the server refused to store. Shown as a standing note rather
+      // than only as a transient notice: the list is shorter than the pass asked
+      // for, and a reader arriving after the notice faded would otherwise read
+      // the short list as "the pass found nothing".
+      if (_duplicates.isNotEmpty)
+        p(classes: 's3o-inline-note', [
+          Icon('info', size: 'sm'),
+          Component.text(_duplicateSentence(_duplicates)),
+        ]),
+
+      // Selection, for the owner who wants several objectives added rather than
+      // one card at a time. It is a staging area in front of the same decision
+      // route: nothing is written until the action is pressed, and each write is
+      // its own governed call with its own currentness check.
+      if (inScope.any((row) => row.reviewState == BdjReviewState.pending))
+        div(classes: 's3o-select', [
+          div(classes: 's3o-select__row', [
+            ActionButton(
+              _addingSelected
+                  ? 'Adding selected…'
+                  : _selected.isEmpty
+                  ? 'Add selected objectives'
+                  : 'Add ${_selected.length} selected '
+                        'objective${_selected.length == 1 ? '' : 's'}',
+              variant: 'primary',
+              onClick: _addingSelected || _selected.isEmpty
+                  ? null
+                  : addSelected,
+            ),
+            p(classes: 's3o-select__meta', [
+              Component.text(
+                _capacity.known
+                    ? '${_capacity.approved} of ${_capacity.approveCap} '
+                          'additional objectives approved · '
+                          '${_capacity.canApproveMore} still available'
+                    : 'The approval budget could not be read, so selection is '
+                          'not available.',
+              ),
+            ]),
+          ]),
+          p(classes: 's3o-section__help', [
+            Component.text(
+              'Ticking an objective stages it; nothing is recorded until you '
+              'press the button. Approving records your direction only — '
+              'question generation needs its own permission on Stage 4.',
+            ),
+          ]),
+        ]),
+
+      // The generation control belongs here, under the proposals it creates.
+      // It used to be drawn in the page header and only while the server
+      // reported no recorded attempt for this context, so it *disappeared*
+      // once a pass had run — which reads as "the feature is gone" rather than
+      // "the pass is spent". It is now always drawn and explains its own state,
+      // and it never re-enables a spent attempt: the server stays the authority
+      // on eligibility.
+      div(classes: 's3o-generate', [
+        ActionButton(
+          _proposing
+              ? 'Generating objectives…'
+              : 'Generate research objectives',
+          variant: 'secondary',
+          // Two independent refusals, both from the server: the ledger decides
+          // whether an attempt is still available, and the approval budget
+          // decides whether a pass could produce anything approvable. A control
+          // that ignored the second would spend the one attempt to return
+          // nothing.
+          onClick: _proposing || !_generation.canGenerate || _capacity.exhausted
+              ? null
+              : _propose,
+        ),
+        p(classes: 's3o-section__help', [
+          Component.text(switch (_generation.reason) {
+            BdjGenerationReason.available =>
+              _capacity.known
+                  ? 'A governed pass proposes up to ${_capacity.propose} '
+                        'additional objective(s) for this confirmation. '
+                        '${_capacity.approved} of ${_capacity.approveCap} '
+                        'additional objectives are approved, so '
+                        '${_capacity.canApproveMore} more can be added. Every '
+                        'proposal waits for your decision before it joins the '
+                        'research scope.'
+                  : 'A governed pass proposes up to one additional objective, and '
+                        'up to three may be approved for this confirmation. Every '
+                        'proposal waits for your decision before it joins the '
+                        'research scope.',
+            // A pending decision is not a spent pass. The earlier contract had
+            // no way to say this, so the control stayed disabled forever after
+            // the first pass; the difference is the whole point of the change.
+            BdjGenerationReason.awaitingDecision =>
+              'A generated objective is awaiting your decision. Approve or '
+                  'reject it and the control returns, as long as capacity '
+                  'remains — three additional objectives may be approved for '
+                  'this confirmation.',
+            BdjGenerationReason.capacityExhausted =>
+              'Three additional objectives are already approved for this '
+                  'confirmation, which is the maximum. Reject one to free a '
+                  'slot, or change the confirmed source.',
+            BdjGenerationReason.attemptsExhausted =>
+              'This confirmed source has used all three generation attempts its '
+                  'run holds. Approval capacity is separate and may still '
+                  'remain; a new confirmed revision starts a fresh run.',
+            BdjGenerationReason.inProgress =>
+              'A pass is recorded as in progress for this confirmation. The '
+                  'control stays disabled until that attempt reaches a terminal '
+                  'state.',
+            _ =>
+              'Whether a pass can run for this confirmation could not be '
+                  'established, so the control stays disabled rather than '
+                  'inviting an attempt the server would refuse.',
+          }),
+        ]),
+      ]),
+
+      if (inScope.any((row) => row.reviewState == BdjReviewState.approved))
         p(classes: 's3o-inline-note', [
           Icon('info', size: 'sm'),
           Component.text(
             'An approved objective is a research direction, not evidence of '
             'demand. Question generation needs its own permission on Stage 4.',
           ),
+        ]),
+    ]);
+  }
+
+  /// The record of objectives from earlier confirmations.
+  ///
+  /// A confirmed revision is a rebuild: the earlier set is not in force and does
+  /// not count toward this confirmation's three approvals. It is still part of
+  /// the assessment's record, and a page that showed only "0 proposed" would be
+  /// indistinguishable from an assessment where nothing was ever proposed.
+  ///
+  /// Collapsed by default, like the rejected list: this is a record, not a task,
+  /// so it must not occupy the working view — but its count stays visible in the
+  /// summary line so its existence is never hidden.
+  Component _earlierObjectivesSection() {
+    final history = _scope.history;
+    return details(classes: 's3o-section s3o-section--history', [
+      summary(classes: 's3o-section__head', [
+        div(classes: 's3o-section__text', [
+          p(classes: 's3o-kicker', [Component.text('Read-only record')]),
+          h3(classes: 's3o-section__title', [
+            Component.text('Earlier objectives (${history.proposed})'),
+          ]),
+          p(classes: 's3o-section__help', [
+            Component.text(
+              'Proposed under an earlier confirmation of this assessment: '
+              '${history.approved} approved, ${history.rejected} rejected. '
+              'A confirmed revision is a rebuild, so none of these is in force '
+              'here and none counts toward the three approvals available at '
+              'this revision.',
+            ),
+          ]),
+        ]),
+        StatusBadge('Not in force', tone: 'neutral'),
+      ]),
+      for (final entry in history.objectives)
+        div(classes: 's3o-prop', [
+          div(classes: 's3o-prop__top', [
+            StatusBadge(
+              'Revision ${entry.originRevision ?? '?'}',
+              tone: 'neutral',
+            ),
+            StatusBadge(
+              switch (entry.reviewState) {
+                BdjReviewState.approved => 'Approved then',
+                BdjReviewState.rejected => 'Rejected then',
+                BdjReviewState.pending => 'Never decided',
+                BdjReviewState.unrecognised => 'State unreadable',
+              },
+              tone: switch (entry.reviewState) {
+                BdjReviewState.approved => 'success',
+                BdjReviewState.rejected => 'danger',
+                _ => 'neutral',
+              },
+            ),
+          ]),
+          p([Component.text(entry.researchObjective ?? '')]),
         ]),
     ]);
   }
@@ -955,7 +1386,8 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         if (rejected.isEmpty)
           const div(classes: 's3o-empty', [
             Component.text(
-                'No objective has been rejected for this confirmation.'),
+              'No objective has been rejected for this confirmation.',
+            ),
           ])
         else
           for (final proposal in rejected)
@@ -980,45 +1412,79 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     final share = total == 0 ? 0.0 : decided / total;
 
     return div([
-      p(classes: 's3o-rail__label', [
-        Component.text('Current research scope'),
-      ]),
+      p(classes: 's3o-rail__label', [Component.text('Current research scope')]),
       div(classes: 's3o-rail__card', [
         h4(classes: 's3o-rail__title', [Component.text('Research summary')]),
         p(classes: 's3o-rail__hint', [
-          Component.text(
-            'Counts are of persisted rows on this confirmation.',
-          ),
+          Component.text('Counts are of persisted rows on this confirmation.'),
         ]),
         div(classes: 's3o-row', [
-          span(classes: 's3o-row__label', [
-            Component.text('Fixed objectives'),
+          span(classes: 's3o-row__label', [Component.text('Fixed objectives')]),
+          span(classes: 's3o-row__value', [
+            Component.text('${fixedResearchObjectives.length} · permanent'),
           ]),
-          span(
-            classes: 's3o-row__value',
-            [Component.text('${fixedResearchObjectives.length}')],
-          ),
         ]),
         div(classes: 's3o-row', [
           span(classes: 's3o-row__label', [
             Component.text('Additional proposed'),
           ]),
-          span(
-            classes: 's3o-row__value',
-            [Component.text('$total')],
-          ),
+          span(classes: 's3o-row__value', [Component.text('$total')]),
         ]),
+        // One row, one fact. "3 approved" and "3 of 6 used" were two rows saying
+        // the same thing, which is how a reader came to add them together. The
+        // cap belongs beside the count it bounds, not in a separate line.
         div(classes: 's3o-row', [
           span(classes: 's3o-row__label', [
             Component.text('Additional approved'),
           ]),
-          span(classes: 's3o-row__value', [Component.text('$approved')]),
+          span(classes: 's3o-row__value', [
+            Component.text(
+              _capacity.known
+                  ? '$approved of ${_capacity.approveCap}'
+                  : '$approved',
+            ),
+          ]),
         ]),
         div(classes: 's3o-row', [
           span(classes: 's3o-row__label', [
             Component.text('Awaiting decision'),
           ]),
           span(classes: 's3o-row__value', [Component.text('$awaiting')]),
+        ]),
+        // CP-CAP-01: capacity and review progress are two different facts and
+        // are now stated as two rows. The meter below counts *decisions taken*,
+        // so it reaches 100% as soon as every generated proposal is decided --
+        // including when one of three slots is used. Reading that 100% as
+        // "capacity exhausted" is the mistake these rows exist to prevent.
+        div(classes: 's3o-row', [
+          span(classes: 's3o-row__label', [
+            Component.text('Remaining approval capacity'),
+          ]),
+          span(classes: 's3o-row__value', [
+            Component.text(
+              _capacity.known ? '${_capacity.canApproveMore}' : 'unknown',
+            ),
+          ]),
+        ]),
+        div(classes: 's3o-row', [
+          span(classes: 's3o-row__label', [
+            Component.text('Proposal review progress'),
+          ]),
+          span(classes: 's3o-row__value', [
+            Component.text('$decided of $total decided'),
+          ]),
+        ]),
+        div(classes: 's3o-row', [
+          span(classes: 's3o-row__label', [Component.text('Capacity status')]),
+          span(classes: 's3o-row__value', [
+            Component.text(
+              !_capacity.known
+                  ? 'Unknown'
+                  : _capacity.exhausted
+                  ? 'Reached'
+                  : 'Available',
+            ),
+          ]),
         ]),
         div(classes: 's3o-row s3o-row--muted', [
           span(classes: 's3o-row__label', [
@@ -1031,10 +1497,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
             span(classes: 's3o-row__label', [
               Component.text('Source-confirmed'),
             ]),
-            span(
-              classes: 's3o-row__value',
-              [Component.text('$mostSuggested')],
-            ),
+            span(classes: 's3o-row__value', [Component.text('$mostSuggested')]),
           ]),
         div(classes: 's3o-meter', [
           div(
@@ -1065,9 +1528,78 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
           ]),
           span(classes: 's3o-total__value', [Component.text('$selected')]),
         ]),
+        // The total is a sum of two differently-bounded groups, and the reader
+        // is owed that arithmetic. Without it "9" sits under "3 of 6" and reads
+        // as a cap of nine, or as nine approved — neither of which is true.
+        p(classes: 's3o-rail__hint', [
+          Component.text(
+            '${fixedResearchObjectives.length} fixed (permanent, not proposed '
+            'here) + $approved additional approved. The limit of '
+            '${_capacity.known ? _capacity.approveCap : 6} applies to the '
+            'additional group only.',
+          ),
+        ]),
       ]),
+      if (_scope.hasDisclosure) _priorScopeCard(),
     ]);
   }
+
+  /// What became of the objectives approved against the previous confirmation.
+  ///
+  /// This exists because of a specific silence. When the confirmed source moved
+  /// from revision 24 to 25, three approved objectives stopped being listed and
+  /// nothing said whether they had been judged inapplicable or simply dropped.
+  /// Both readings were available and the page supported neither.
+  ///
+  /// It is a disclosure and is labelled as one: nothing here is in scope, nothing
+  /// here can be decided, and nothing here counts toward the approval limit. The
+  /// server sends `carry_forward: DISABLED` and this card states it rather than
+  /// leaving the reader to infer it from the absence of buttons.
+  Component _priorScopeCard() => div([
+    p(classes: 's3o-rail__label', [Component.text('Previous confirmation')]),
+    div(classes: 's3o-rail__card', [
+      h4(classes: 's3o-rail__title', [
+        Component.text('Scope that was not carried forward'),
+      ]),
+      p(classes: 's3o-rail__hint', [
+        Component.text(
+          _scope.previousConfirmationRevision == null
+              ? 'These objectives were approved against an earlier confirmation.'
+              : 'Approved against revision '
+                    '${_scope.previousConfirmationRevision}, before the current '
+                    'confirmed source.',
+        ),
+      ]),
+      for (final prior in _scope.previousApproved)
+        div(classes: 's3o-prior', [
+          p(classes: 's3o-prior__title', [
+            Component.text(
+              (prior.researchObjective ?? '').isEmpty
+                  ? 'Objective ${prior.proposalId.substring(0, 8)}'
+                  : prior.researchObjective!,
+            ),
+          ]),
+          if (prior.applicability != null)
+            p(classes: 's3o-prior__body', [
+              Component.text(prior.applicability!.explanation),
+            ]),
+        ]),
+      if (_scope.previousChangedItems.isNotEmpty)
+        p(classes: 's3o-rail__hint', [
+          Component.text(
+            'Changed since then: ${_scope.previousChangedItems.join(', ')}.',
+          ),
+        ]),
+      p(classes: 's3o-rail__hint', [
+        Component.text(
+          'Not in scope: these do not count toward the limit and cannot be '
+          'decided here. Automatic carry-forward is switched off, so an '
+          'objective is never promoted to the new confirmation without a new '
+          'decision.',
+        ),
+      ]),
+    ]),
+  ]);
 
   /// The confirmed business context this review is bound to.
   ///
@@ -1081,9 +1613,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     ]),
     div(classes: 's3o-context__body', [
       div(classes: 's3o-row', [
-        span(classes: 's3o-row__label', [
-          Component.text('M2 assessment'),
-        ]),
+        span(classes: 's3o-row__label', [Component.text('M2 assessment')]),
         span(classes: 's3o-row__value', [Component.text(_m2Id)]),
       ]),
       div(classes: 's3o-row', [
@@ -1091,9 +1621,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         span(classes: 's3o-row__value', [Component.text('$_revision')]),
       ]),
       div(classes: 's3o-row', [
-        span(classes: 's3o-row__label', [
-          Component.text('Confirmation'),
-        ]),
+        span(classes: 's3o-row__label', [Component.text('Confirmation')]),
         span(classes: 's3o-row__value', [Component.text(_confirmationId)]),
       ]),
       div(classes: 's3o-row', [
@@ -1110,46 +1638,47 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     ]),
   ]);
 
-  Component _noticeCard(int updatedCount) => div(
-    classes: 'card card--flat',
-    attributes: const {'role': 'status', 'aria-live': 'polite'},
-    [
-      p([
-        Component.text(
-          'Latest governed LLM result updated $updatedCount '
-          'research objective${updatedCount == 1 ? '' : 's'}; '
-          'the updated objective(s) are highlighted below.',
-        ),
-      ]),
-      if (_lastRunExecution != null && !_lastRunExecution!.isSimulated)
-        p(classes: 'muted', [
-          const Component.text(
-            'Source: live model result from TokenHarbour, not synthetic data.',
+  Component _noticeCard(int updatedCount) {
+    // A simulated pass is not a governed LLM result, and the heading must not
+    // call it one. This card used to lead with "Latest governed LLM result
+    // updated N research objectives" for every execution mode, and only *added*
+    // a provenance line when the mode was live — so a synthetic pass was
+    // labelled nothing at all and read exactly like a real model run. The
+    // heading now follows the mode, and the synthetic case states in words that
+    // no model was called.
+    final simulated = _lastRunExecution?.isSimulated == true;
+    final plural = updatedCount == 1 ? '' : 's';
+    return div(
+      classes: 'card card--flat',
+      attributes: const {'role': 'status', 'aria-live': 'polite'},
+      [
+        p([
+          Component.text(
+            simulated
+                ? 'Latest pass updated $updatedCount research '
+                      'objective$plural; the updated objective(s) are '
+                      'highlighted below.'
+                : 'Latest governed LLM result updated $updatedCount research '
+                      'objective$plural; the updated objective(s) are '
+                      'highlighted below.',
           ),
         ]),
-    ],
-  );
-
-  /// Which producer wrote these rows.
-  ///
-  /// Deliberately narrow: the execution rail already reports state, attempt,
-  /// receipt and persistence for the same pass, and repeating them here was the
-  /// "redundant execution note" the audit found. What the rail cannot report is
-  /// *who produced the text* — a simulated pass must never read like a live
-  /// model result — so only that survives.
-  Component _executionNote(BdjExecution execution) {
-    final parts = <String>[
-      if (execution.isSimulated)
-        'Simulated pass — no cloud model was called'
-      else
-        'Execution mode ${execution.executionMode}',
-      if (execution.modelProvider.isNotEmpty) execution.modelProvider,
-      if (execution.promptVersion.isNotEmpty)
-        'prompt ${execution.promptVersion}',
-    ];
-    return div(classes: 'card card--flat', [
-      p(classes: 'muted', [Component.text(parts.join(' · '))]),
-    ]);
+        if (simulated)
+          p(classes: 'muted', [
+            const Component.text(
+              'Simulated pass — no cloud model was called. The records below '
+              'come from a synthetic run kept for verification, not from live '
+              'model evidence.',
+            ),
+          ])
+        else if (_lastRunExecution != null)
+          p(classes: 'muted', [
+            const Component.text(
+              'Source: live model result from TokenHarbour, not synthetic data.',
+            ),
+          ]),
+      ],
+    );
   }
 
   /// Persisted provenance of an already-stored proposal.
@@ -1161,10 +1690,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     final read = _readbacks[proposalId];
     if (read == null) return null;
     final parts = <String>[
-      if (read.executionMode.isNotEmpty)
-        read.executionMode == 'SIMULATED'
-            ? 'Simulated pass — no cloud model was called'
-            : 'Execution mode ${read.executionMode}',
+      if (read.executionMode.isNotEmpty) 'Execution mode ${read.executionMode}',
       if (read.modelProvider != null) read.modelProvider!,
       if (read.modelRequested != null)
         read.modelRequested == read.modelReturned
@@ -1202,6 +1728,23 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
 
     return div(classes: 's3o-prop', [
       div(classes: 's3o-prop__top', [
+        // A tick is offered only where a decision is still outstanding. A
+        // decided card keeps its badge and its read-only statement, so the two
+        // cannot disagree about whether the owner still has a choice here.
+        if (!readOnly && proposal.reviewState == BdjReviewState.pending)
+          label(classes: 's3o-prop__select', [
+            input(
+              attributes: {
+                'type': 'checkbox',
+                if (_selected.contains(proposal.proposalId)) 'checked': '',
+                if (_addingSelected) 'disabled': '',
+              },
+              events: events(
+                onChange: (_) => _toggleSelected(proposal.proposalId),
+              ),
+            ),
+            span([Component.text('Select')]),
+          ]),
         span(classes: 's3o-prop__id', [
           Component.text('A${ordinal.toString().padLeft(2, '0')}'),
         ]),
@@ -1245,6 +1788,17 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
             dot: true,
           ),
         if (updated) StatusBadge('Updated by latest LLM pass', tone: 'action'),
+        // Applicability is a separate axis from the decision badges above, and
+        // it is drawn only when it has something to say. A decided objective
+        // that no longer matches its source is the case this exists for: the
+        // decision stands, and the owner still needs to know the ground moved.
+        if (proposal.applicability != null &&
+            proposal.applicability!.needsAttention)
+          StatusBadge(
+            proposal.applicability!.badgeLabel,
+            tone: proposal.applicability!.tone,
+            dot: true,
+          ),
       ]),
       h4(classes: 's3o-prop__title', [
         Component.text(recommendation.researchObjective),
@@ -1266,6 +1820,15 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
         ]),
       if (recommendation.reason.isNotEmpty)
         p(classes: 's3o-prop__body', [Component.text(recommendation.reason)]),
+
+      // Why this objective is or is not current scope, in the owner's words
+      // rather than a code. It sits on the card, not behind "Supporting
+      // information", because a scope problem is the thing to read first.
+      if (proposal.applicability != null &&
+          proposal.applicability!.needsAttention)
+        p(classes: 's3o-prop__body s3o-prop__scope', [
+          Component.text(proposal.applicability!.explanation),
+        ]),
 
       details(classes: 's3o-details', [
         summary([Component.text('Supporting information')]),
@@ -1372,6 +1935,38 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
                     _decide(proposal, 'APPROVED');
                   },
           ),
+        ]),
+      // Admission is a separate record from approval, and it is the one Stage 3
+      // needs. It was previously shown as a state with no way to produce it, so
+      // an approved objective could never become operative. The control appears
+      // only where it is meaningful: the objective is approved and the stored
+      // admission is not ADMITTED.
+      if (!readOnly &&
+          isDecided &&
+          decision?.decision == 'APPROVED' &&
+          admission?.state != BdjAdmissionState.admitted)
+        div(classes: 's3o-prop__actions', [
+          // Derive-only by decision (2026-11-29). There is no objective picker:
+          // admission is the owner's approve/reject judgement about whether the
+          // gap is worth researching, and which fixed construct it binds is the
+          // policy's decision, not a field the owner has to fill in before the
+          // one button they came here to press.
+          ActionButton(
+            'Admit objective',
+            variant: 'accent',
+            onClick: busy ? null : () => _admit(proposal),
+          ),
+          p(classes: 'muted', [
+            Component.text(
+              'Admission records that the gap this objective cites is worth '
+              'researching. It is a separate record from your approval, and '
+              'Stage 3 cannot resolve the objective until it exists. The server '
+              'derives which fixed research construct this gap is admitted '
+              'under; when its policy derives none, the admission is recorded '
+              'without one and stays ineligible for question generation rather '
+              'than being bound to a construct you did not choose.',
+            ),
+          ]),
         ]),
       if (busy)
         const p(

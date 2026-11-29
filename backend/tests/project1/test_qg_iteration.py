@@ -26,7 +26,10 @@ from sitewise.project1.qg_iteration import (
     MAX_ATTEMPTS, RECOVERABLE, UNRECOVERABLE, is_recoverable, run_with_retries,
 )
 
-UNCERTAINTY_ID = 'a1b2c3d4-0000-4000-8000-000000000000'
+#: The fixed-objective registry admits O1..O6 only, and the production chain
+#: requires uncertainty.id == objective_id == a registry id, so the lab packet
+#: binds O3 rather than a UUID.
+UNCERTAINTY_ID = 'O3'
 CONFIRMATION_ID = 'b2c3d4e5-0000-4000-8000-000000000000'
 TEXT = ('Would eligible customers find RM13 acceptable for a 12 oz takeaway '
         'iced latte?')
@@ -69,6 +72,20 @@ def draft(**overrides):
         'unresolved_assumptions': [],
         'missing_business_facts': [],
         'used_confirmed_facts': ['RM13', '12'],
+        'fixed_measurement': {
+            'contract_version': 'P1-QG-FIXED-OPTION-1.0',
+            'response_format': 'SINGLE_CHOICE',
+            'construct': 'Stated acceptability of the confirmed offer',
+            'population': LAB_POPULATION,
+            'options': [
+                dict(code='ACCEPTABLE', label='Acceptable', order=0),
+                dict(code='NOT_ACCEPTABLE', label='Not acceptable', order=1),
+                dict(code='DONT_KNOW', label="Don't know", order=2),
+            ],
+            'min_selections': 1, 'max_selections': 1,
+            'interpretation': 'Proposed response categories.',
+            'limitations': 'Stated acceptability only.',
+        },
     }
     value.update(overrides)
     return value
@@ -77,6 +94,7 @@ def draft(**overrides):
 def abstention():
     return {'decision': 'ABSTAIN_NEEDS_REVIEW', 'question': '',
             'justification': 'No price is confirmed.',
+            'abstention_code': 'QG_OBJECTIVE_NOT_MEASURABLE',
             'missing_business_facts': ['PRICE'], 'used_confirmed_facts': []}
 
 
@@ -251,12 +269,67 @@ class Contexts:
 
 def service(runner):
     return build_service(contexts=Contexts(), authority=lab_authority(),
-                         runner=runner, enabled=True)
+                         runner=runner, enabled=True,
+                         fixed_policy_resolver=lab_policy_resolver())
+
+
+#: The approved population the lab resolver declares. The draft fixture's
+#: measurement must declare the same population: under the approved-spec basis
+#: the validator compares them exactly.
+LAB_POPULATION = 'Adults in the lab fixture'
+
+
+def lab_measurement():
+    """A synthetic *approved* measurement outcome, as measurement_library.resolve
+    returns for an approved spec. Approvals here are fixture labels, not grants."""
+    return {
+        'resolver_version': 'lab', 'objective_id': UNCERTAINTY_ID,
+        'outcome': 'REUSE', 'reason': 'SCIENTIFIC_AND_OWNER_APPROVED',
+        'missing_parameters': [], 'invented_parameter_refused': [],
+        'measurement_id': 'M-LAB', 'measurement_version': 'v1',
+        'content_digest': 'd' * 64,
+        'response_format': 'SINGLE_CHOICE',
+        'allowed_parameter_names': [], 'population': LAB_POPULATION,
+        'construct': 'Stated acceptability of the confirmed offer',
+        'spec': {}, 'scientifically_approved': True,
+        'synthetic_test_scope': False, 'considered_specifications': [],
+        'fielding_authorized': False,
+    }
+
+
+def lab_policy_resolver():
+    """The real composition: build_policy over a synthetic approved outcome.
+
+    This is not a bypass — the policy must satisfy the exact same source checks
+    ``prepare_candidate`` enforces, and the measurement gate
+    (``scientifically_approved``) is exercised for real by ``build_policy``.
+    """
+    from sitewise.project1.qg_policy_resolver import build_policy
+    from sitewise.project1.measurement_policy import resolve_uncertainty_version
+
+    def resolve(assessment_id, context_id, actor, objective, packet):
+        admission = {'decision': 'ADMITTED', 'objective_id': UNCERTAINTY_ID,
+                     'assessment_id': str(assessment_id),
+                     'actor_user_id': str(getattr(actor, 'user_id', '')),
+                     'admission_id': 'admission-lab-1',
+                     'context_packet_hash': packet.get('packet_hash'),
+                     'confirmation_revision': (packet.get('confirmation') or {}).get('revision'),
+                     # The admission binds the uncertainty version the same
+                     # resolver the authority uses, so research.py's
+                     # objective-version check compares like with like.
+                     'objective_version': resolve_uncertainty_version(packet).value}
+        return build_policy(
+            admission=admission,
+            assessment_id=assessment_id, context_id=context_id, actor=actor,
+            objective=objective, packet=packet, measurement=lab_measurement())
+
+    return resolve
 
 
 def call(svc, **overrides):
-    kwargs = dict(assessment_id='A', context_id='C',
-                  actor=SimpleNamespace(user_id='U'))
+    kwargs = dict(assessment_id='SYN-ASSESS-1', context_id='C',
+                  actor=SimpleNamespace(user_id='U'),
+                  objective={'objective_id': UNCERTAINTY_ID, 'text': TEXT})
     kwargs.update(overrides)
     return svc.prepare_candidate(**kwargs)
 
@@ -266,9 +339,12 @@ def test_prepare_candidate_generates_from_facts_without_a_measurement():
     result = call(svc)
     assert result['status'] == 'VALIDATED_OUTPUT'
     assert result['qg']['decision'] == 'DRAFT'
-    assert result['qj'] is None
-    assert result['contract_version'] == CONTRACT_VERSION
-    assert result['composition']['qg_contract_version'] == CONTRACT_VERSION
+    assert result.get('qj') is None
+    # The fixed-option arm drafts under the fixed-option contract, not the
+    # retired P1-QG-CONTRACT-2.0 envelope.
+    assert result['contract_version'] == 'P1-QG-FIXED-OPTION-1.0'
+    # The fixed-option arm drafts under the fixed-option contract.
+    assert result['composition']['qg_contract_version'] == 'P1-QG-FIXED-OPTION-1.0'
     assert result['composition']['contract_version'] == WORKFLOW_CONTRACT_VERSION
 
 
@@ -306,10 +382,13 @@ def test_prepare_candidate_reports_blocked_input_for_a_stale_context():
     contexts.value['packet_hash'] = digest(
         {k: v for k, v in contexts.value.items() if k != 'packet_hash'})
     svc = build_service(contexts=contexts, authority=lab_authority(),
-                        runner=lambda *a: draft(), enabled=True)
+                        runner=lambda *a: draft(), enabled=True,
+                        fixed_policy_resolver=lab_policy_resolver())
     result = call(svc)
     assert result['status'] == 'BLOCKED_INPUT'
-    assert result['code'] == 'BCB_CONFIRMATION_REQUIRED'
+    # A superseded confirmation is refused with the specific currency code,
+    # not the generic confirmation-required one.
+    assert result['code'] == 'F01_CONFIRMATION_NOT_CURRENT'
 
 
 def test_prepare_candidate_respects_an_exhausted_budget():

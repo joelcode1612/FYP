@@ -38,8 +38,7 @@ enum BdjRecommendationStatus {
   };
 
   /// Only a source-confirmed gap may be shown as the stronger category.
-  bool get isSourceConfirmed =>
-      this == BdjRecommendationStatus.mostSuggested;
+  bool get isSourceConfirmed => this == BdjRecommendationStatus.mostSuggested;
 }
 
 /// `PENDING` | `APPROVED` | `REJECTED`, as the proposal row records it.
@@ -164,7 +163,9 @@ final class BdjRecommendation {
       sourceRefs: raw is List
           ? raw
                 .whereType<Map>()
-                .map((row) => BdjSourceRef.fromJson(row.cast<String, dynamic>()))
+                .map(
+                  (row) => BdjSourceRef.fromJson(row.cast<String, dynamic>()),
+                )
                 .toList(growable: false)
           : const [],
     );
@@ -188,20 +189,31 @@ final class BdjObjectiveProposal {
   /// evaluation.
   final bool? created;
 
+  /// Whether the objective still applies to the confirmed source, as decided by
+  /// the server. Null when the server did not report it — an older payload, or a
+  /// single-row read — and never assumed to be applicable.
+  final BdjObjectiveApplicability? applicability;
+
   const BdjObjectiveProposal({
     required this.proposalId,
     required this.recommendation,
     required this.reviewState,
     this.created,
+    this.applicability,
   });
 
-  factory BdjObjectiveProposal.fromJson(Map<String, dynamic> json) =>
-      BdjObjectiveProposal(
-        proposalId: (json['proposal_id'] ?? '') as String,
-        recommendation: BdjRecommendation.fromJson(json),
-        reviewState: BdjReviewState.parse(json['review_state'] as String?),
-        created: json['created'] as bool?,
-      );
+  factory BdjObjectiveProposal.fromJson(Map<String, dynamic> json) {
+    final raw = json['applicability'];
+    return BdjObjectiveProposal(
+      proposalId: (json['proposal_id'] ?? '') as String,
+      recommendation: BdjRecommendation.fromJson(json),
+      reviewState: BdjReviewState.parse(json['review_state'] as String?),
+      created: json['created'] as bool?,
+      applicability: raw is Map
+          ? BdjObjectiveApplicability.fromJson(raw.cast<String, dynamic>())
+          : null,
+    );
+  }
 
   /// Rebuilds the same proposal with a new review state, so a decision can be
   /// reflected without refetching and without inventing any other field.
@@ -211,6 +223,7 @@ final class BdjObjectiveProposal {
         recommendation: recommendation,
         reviewState: state,
         created: created,
+        applicability: applicability,
       );
 }
 
@@ -266,6 +279,35 @@ final class BdjExecution {
 }
 
 /// The envelope returned by `POST …/objective-proposals[/evaluate]`.
+/// An objective a pass proposed that the assessment already held.
+///
+/// The server does not store a repeat, so the pass can return fewer proposals
+/// than it asked for — including none. Without this block an empty result would
+/// read as "the pass found no gap", which is a different and wrong conclusion.
+///
+/// [proposalId] names the row that already holds the objective, so the page can
+/// point at it instead of describing it in the abstract. [reviewState] is why it
+/// was blocked: `APPROVED` is committed scope, `CANDIDATE` is a decision already
+/// in progress, `REJECTED` is a decision already made.
+final class BdjObjectiveDuplicate {
+  final int index;
+  final String proposalId;
+  final String reviewState;
+
+  const BdjObjectiveDuplicate({
+    required this.index,
+    required this.proposalId,
+    required this.reviewState,
+  });
+
+  factory BdjObjectiveDuplicate.fromJson(Map<String, dynamic> json) =>
+      BdjObjectiveDuplicate(
+        index: (json['index'] as num?)?.toInt() ?? 0,
+        proposalId: (json['proposal_id'] ?? '') as String,
+        reviewState: ((json['review_state'] ?? '') as String).toUpperCase(),
+      );
+}
+
 final class BdjObjectiveEvaluation {
   final String contractVersion;
   final String assessmentId;
@@ -277,6 +319,7 @@ final class BdjObjectiveEvaluation {
   final String outcome;
   final int proposalCount;
   final List<BdjObjectiveProposal> proposals;
+  final List<BdjObjectiveDuplicate> duplicates;
   final BdjExecution? execution;
   final String findingAuthority;
   final String statusContract;
@@ -293,6 +336,7 @@ final class BdjObjectiveEvaluation {
     required this.proposals,
     required this.findingAuthority,
     required this.statusContract,
+    this.duplicates = const [],
     this.contextPacketHash,
     this.execution,
   });
@@ -324,6 +368,16 @@ final class BdjObjectiveEvaluation {
       execution: execution is Map
           ? BdjExecution.fromJson(execution.cast<String, dynamic>())
           : null,
+      duplicates: json['duplicates'] is List
+          ? (json['duplicates'] as List)
+                .whereType<Map>()
+                .map(
+                  (row) => BdjObjectiveDuplicate.fromJson(
+                    row.cast<String, dynamic>(),
+                  ),
+                )
+                .toList(growable: false)
+          : const [],
       findingAuthority: (json['finding_authority'] ?? '') as String,
       statusContract: (json['status_contract'] ?? '') as String,
     );
@@ -340,36 +394,75 @@ final class BdjObjectiveEvaluation {
 /// answer. It is deliberately not derivable from anything the client holds: an
 /// empty proposal list, a remembered run id or an assessment-wide proposal count
 /// can each disagree with what the evaluate route will actually do.
+///
+/// Contract `bdj-objective-generation/2`. The vocabulary changed on 2026-11-28
+/// with the owner's cardinality instruction: eligibility is now a fact about
+/// **capacity and outstanding decisions**, not about whether a pass has ever run.
+/// `NOT_STARTED` and `ATTEMPT_SPENT` are gone, and their absence is the point —
+/// a spent pass no longer withholds a new legitimate request. A client that still
+/// parsed the old names would disable the control for every assessment that had
+/// ever generated once, which is exactly the defect this contract replaces.
 enum BdjGenerationReason {
-  /// No attempt is recorded for this source revision, context packet and
-  /// policy, so the route would dispatch.
-  notStarted,
+  /// Capacity remains, nothing is pending, nothing is in flight. The only reason
+  /// that offers the control.
+  available,
 
-  /// An attempt is reserved and its receipt has not arrived. Dispatch would be
+  /// A generated objective has not been decided yet. Offering a second pass here
+  /// would make "two of three approved" and "one slot left" true at once.
+  awaitingDecision,
+
+  /// A request is reserved and its receipt has not arrived. Dispatch would be
   /// refused, and the honest advice is to wait.
   inProgress,
 
-  /// The attempt for this exact context exists. The route reuses it and never
-  /// redispatches, whether or not it persisted anything.
-  attemptSpent,
+  /// Three current applicable additional objectives are already approved.
+  capacityExhausted,
 
-  /// The ledger could not be read. Treated as unavailable, never as available:
-  /// offering the control here risks a second dispatch.
+  /// The ledger could not be read, or currentness/consent/authorization is
+  /// unsatisfied. Treated as unavailable, never as available.
   unavailable,
+
+  /// Every attempt slot this run holds is spent (``MAX_ATTEMPT_SLOT``). The
+  /// route refuses a further pass with
+  /// ``BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED`` before dispatch, so the control
+  /// must not be offered. Distinct from [capacityExhausted]: approval capacity
+  /// may still remain, and only a new confirmed revision starts a fresh run.
+  attemptsExhausted,
 
   /// A reason this client does not recognise. Rendered as unavailable.
   unrecognised;
 
   static BdjGenerationReason parse(Object? value) => switch (value) {
-    'NOT_STARTED' => BdjGenerationReason.notStarted,
+    'AVAILABLE' => BdjGenerationReason.available,
+    'AWAITING_DECISION' => BdjGenerationReason.awaitingDecision,
     'IN_PROGRESS' => BdjGenerationReason.inProgress,
-    'ATTEMPT_SPENT' => BdjGenerationReason.attemptSpent,
+    'CAPACITY_EXHAUSTED' => BdjGenerationReason.capacityExhausted,
+    'ATTEMPTS_EXHAUSTED' => BdjGenerationReason.attemptsExhausted,
     'UNAVAILABLE' => BdjGenerationReason.unavailable,
     _ => BdjGenerationReason.unrecognised,
   };
 
   /// Only this reason draws the generate control.
-  bool get allowsGenerate => this == BdjGenerationReason.notStarted;
+  bool get allowsGenerate => this == BdjGenerationReason.available;
+
+  /// The copy shown when the control is withheld for this reason. Null when the
+  /// reason offers the control, so a disabled control always has a stated cause.
+  String? get withheldBecause => switch (this) {
+    BdjGenerationReason.available => null,
+    BdjGenerationReason.awaitingDecision =>
+      'A generated objective is awaiting your decision.',
+    BdjGenerationReason.inProgress => 'A generation request is still running.',
+    BdjGenerationReason.capacityExhausted =>
+      'Three additional objectives are already approved. Reject one to free a slot.',
+    BdjGenerationReason.attemptsExhausted =>
+      'This confirmed source has used every generation attempt its run holds. '
+          'Approval capacity is separate and may still remain; a new confirmed '
+          'revision starts a fresh run.',
+    BdjGenerationReason.unavailable =>
+      'Objective generation is not currently available for this assessment.',
+    BdjGenerationReason.unrecognised =>
+      'Objective generation is not currently available for this assessment.',
+  };
 }
 
 /// The server's answer to "can this context still be generated?".
@@ -421,6 +514,386 @@ final class BdjObjectiveGeneration {
   }
 }
 
+/// The server's approval budget for one confirmation.
+///
+/// Two numbers, and the interface must not merge them: [propose] is how many a
+/// pass may propose (one, since the 2026-11-28 owner instruction), [approveCap]
+/// is the most that may ever be approved (three). [remaining] is what is left of
+/// the cap, and it is the only number a selection control may be measured
+/// against — a client that allowed `propose` approvals per pass could offer a
+/// fourth.
+///
+/// `approveCap` counts **additional** objectives only. The six fixed objectives
+/// `O1..O6` are not part of this budget and cannot be approved or retired here,
+/// so the active maximum is nine (six fixed plus three additional) and never
+/// `approveCap` alone.
+///
+/// [unknown] is the absent case and is deliberately *not* an optimistic default:
+/// a page that has not been told the budget cannot claim there is room, so the
+/// selection control is withheld rather than allowed to fail at the server.
+final class BdjObjectiveCapacity {
+  final String contract;
+  final int approved;
+  final int approveCap;
+  final int perPass;
+  final int propose;
+  final int remaining;
+
+  const BdjObjectiveCapacity({
+    required this.contract,
+    required this.approved,
+    required this.approveCap,
+    required this.perPass,
+    required this.propose,
+    required this.remaining,
+  });
+
+  static const unknown = BdjObjectiveCapacity(
+    contract: '',
+    approved: 0,
+    approveCap: 0,
+    perPass: 0,
+    propose: 0,
+    remaining: 0,
+  );
+
+  /// Whether this reading came from the server at all.
+  bool get known => contract.isNotEmpty;
+
+  /// How many further approvals the server will accept.
+  int get canApproveMore => known ? remaining : 0;
+
+  /// The cap has been reached: no pass is offered and no approval is accepted.
+  bool get exhausted => known && remaining <= 0;
+
+  factory BdjObjectiveCapacity.fromJson(Map<String, dynamic> json) =>
+      BdjObjectiveCapacity(
+        contract: (json['contract'] ?? '') as String,
+        approved: (json['approved'] as num?)?.toInt() ?? 0,
+        approveCap: (json['approve_cap'] as num?)?.toInt() ?? 0,
+        perPass: (json['per_pass'] as num?)?.toInt() ?? 0,
+        propose: (json['propose'] as num?)?.toInt() ?? 0,
+        remaining: (json['remaining'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// Whether an objective still applies to the source it would be researched on.
+///
+/// The server evaluates this per objective from the declarations it was
+/// generated from, and reports it beside the decision rather than instead of it.
+/// The two are different questions and the interface must keep them apart: an
+/// `APPROVED` objective can be `AFFECTED`, and an objective can be
+/// `STILL_APPLICABLE` and still be `REJECTED`.
+///
+/// `CANNOT_ESTABLISH` is not a failure to display. It is the honest answer when
+/// the objective records no declarations, or when something it does not mention
+/// moved — the page must say that rather than render an empty list and leave the
+/// owner to guess whether the objective was judged or merely lost.
+final class BdjObjectiveApplicability {
+  static const stillApplicable = 'STILL_APPLICABLE';
+  static const affected = 'AFFECTED';
+  static const noLongerApplicable = 'NO_LONGER_APPLICABLE';
+  static const cannotEstablish = 'CANNOT_ESTABLISH';
+
+  final String outcome;
+  final String reason;
+  final List<String> items;
+
+  /// Whether this applicability outcome leaves the objective holding the slot it
+  /// already holds. It is **not** "this objective occupies a slot": decision
+  /// state is a separate axis, and a REJECTED objective can reserve capacity
+  /// while occupying none of it. Read `holds_slot` on the proposal row for the
+  /// composed answer.
+  final bool reservesCapacity;
+  final int dependencyCount;
+  final int changedCount;
+
+  const BdjObjectiveApplicability({
+    required this.outcome,
+    required this.reason,
+    this.items = const [],
+    this.reservesCapacity = true,
+    this.dependencyCount = 0,
+    this.changedCount = 0,
+  });
+
+  factory BdjObjectiveApplicability.fromJson(Map<String, dynamic> json) =>
+      BdjObjectiveApplicability(
+        outcome: ((json['outcome'] ?? '') as String).toUpperCase(),
+        reason: ((json['reason'] ?? '') as String).toUpperCase(),
+        items:
+            (json['items'] as List?)?.whereType<String>().toList(
+              growable: false,
+            ) ??
+            const [],
+        reservesCapacity: json['reserves_capacity'] != false,
+        dependencyCount: (json['dependency_count'] as num?)?.toInt() ?? 0,
+        changedCount: (json['changed_count'] as num?)?.toInt() ?? 0,
+      );
+
+  /// Only this outcome is silent. Everything else is stated on the card.
+  bool get needsAttention => outcome != stillApplicable;
+
+  /// `O1..O6` keys are what the business description calls these declarations,
+  /// so they are the label; a bare uuid is the last resort.
+  String get _named => items.isEmpty ? '' : items.join(', ');
+
+  String get badgeLabel => switch (outcome) {
+    affected => 'Needs review',
+    noLongerApplicable => 'No longer applies',
+    cannotEstablish => 'Scope unresolved',
+    _ => 'Still applies',
+  };
+
+  String get tone => switch (outcome) {
+    affected => 'warning',
+    noLongerApplicable => 'danger',
+    cannotEstablish => 'neutral',
+    _ => 'success',
+  };
+
+  /// One sentence the owner can act on, naming the declarations that moved.
+  String get explanation => switch ((outcome, reason)) {
+    (affected, 'DEPENDENCY_SUPERSEDED') =>
+      'Written against $_named, which has since been answered differently. '
+          'Review it before relying on the result.',
+    (noLongerApplicable, 'DEPENDENCY_WITHDRAWN') =>
+      'The declaration it rests on was withdrawn: $_named. There is no ground '
+          'left for this objective.',
+    (cannotEstablish, 'NO_RECORDED_DEPENDENCIES') =>
+      'It records no declarations, so whether it still applies cannot be '
+          'checked. It is not being treated as current scope.',
+    (cannotEstablish, 'UNCOVERED_CHANGE') =>
+      'These declarations changed and this objective does not mention them: '
+          '$_named. Whether it still applies cannot be established from its own '
+          'references.',
+    (cannotEstablish, 'SOURCE_FINGERPRINT_MISMATCH') =>
+      'This objective was written against different confirmed content, so it '
+          'cannot be placed against the current source.',
+    (cannotEstablish, _) =>
+      'The answer history could not be read, so whether this objective still '
+          'applies cannot be established.',
+    _ => 'Every declaration it was generated from is unchanged.',
+  };
+}
+
+/// One objective from the confirmation that preceded this one.
+///
+/// Disclosure only. It is not in scope, cannot be acted on, and does not count
+/// toward the approval budget.
+final class BdjObjectivePriorObjective {
+  final String proposalId;
+  final String? researchObjective;
+  final BdjObjectiveApplicability? applicability;
+
+  const BdjObjectivePriorObjective({
+    required this.proposalId,
+    this.researchObjective,
+    this.applicability,
+  });
+
+  factory BdjObjectivePriorObjective.fromJson(Map<String, dynamic> json) {
+    final raw = json['applicability'];
+    return BdjObjectivePriorObjective(
+      proposalId: (json['proposal_id'] ?? '') as String,
+      researchObjective: json['research_objective'] as String?,
+      applicability: raw is Map
+          ? BdjObjectiveApplicability.fromJson(raw.cast<String, dynamic>())
+          : null,
+    );
+  }
+}
+
+/// One objective proposed under an earlier confirmation of this assessment.
+///
+/// Read-only, and never in scope. A confirmed revision is a rebuild, so the
+/// objectives approved against older content do not consume the current
+/// approval budget — but they are still part of the record and must not vanish
+/// from the page. [originRevision] is what the card is labelled with.
+final class BdjObjectiveHistoryEntry {
+  final String proposalId;
+  final int? originRevision;
+  final String? researchObjective;
+  final BdjReviewState reviewState;
+  final BdjObjectiveApplicability? applicability;
+
+  const BdjObjectiveHistoryEntry({
+    required this.proposalId,
+    required this.reviewState,
+    this.originRevision,
+    this.researchObjective,
+    this.applicability,
+  });
+
+  factory BdjObjectiveHistoryEntry.fromJson(Map<String, dynamic> json) {
+    final raw = json['applicability'];
+    return BdjObjectiveHistoryEntry(
+      proposalId: (json['proposal_id'] ?? '') as String,
+      originRevision: (json['origin_revision'] as num?)?.toInt(),
+      researchObjective: json['research_objective'] as String?,
+      reviewState: BdjReviewState.parse(json['review_state'] as String?),
+      applicability: raw is Map
+          ? BdjObjectiveApplicability.fromJson(raw.cast<String, dynamic>())
+          : null,
+    );
+  }
+}
+
+/// The complete record of earlier objectives, with its own counts.
+///
+/// The counts are stated by the server rather than derived here. "Nothing is in
+/// force at this revision" and "nothing was ever proposed" are different facts,
+/// and a page that computed its own total could render them identically.
+final class BdjObjectiveHistory {
+  final bool available;
+  final bool complete;
+  final int proposed;
+  final int approved;
+  final int rejected;
+  final List<BdjObjectiveHistoryEntry> objectives;
+
+  const BdjObjectiveHistory({
+    this.available = false,
+    this.complete = false,
+    this.proposed = 0,
+    this.approved = 0,
+    this.rejected = 0,
+    this.objectives = const [],
+  });
+
+  static const unknown = BdjObjectiveHistory();
+
+  bool get isEmpty => objectives.isEmpty;
+
+  factory BdjObjectiveHistory.fromJson(Map<String, dynamic> json) {
+    final counts = json['counts'];
+    int tally(String key) =>
+        counts is Map ? ((counts[key] as num?)?.toInt() ?? 0) : 0;
+    final rows = json['objectives'];
+    return BdjObjectiveHistory(
+      available: json['available'] == true,
+      complete: json['complete'] == true,
+      proposed: tally('proposed'),
+      approved: tally('approved'),
+      rejected: tally('rejected'),
+      objectives: rows is List
+          ? rows
+                .whereType<Map>()
+                .map(
+                  (row) => BdjObjectiveHistoryEntry.fromJson(
+                    row.cast<String, dynamic>(),
+                  ),
+                )
+                .toList(growable: false)
+          : const [],
+    );
+  }
+}
+
+/// What is in scope now, and what became of the scope that preceded it.
+///
+/// The two populations are kept apart on purpose. [current] is this
+/// confirmation and is the only thing that contributes objectives or capacity.
+/// [previousApproved] answers the question the page used to leave open — when
+/// three approved objectives stopped being shown, were they judged inapplicable
+/// or simply lost? — without promoting any of them.
+///
+/// [carryForward] states the policy in the payload so the interface cannot
+/// present the disclosure as scope: automatic promotion across a confirmation is
+/// not implemented, and an objective listed under [previousApproved] has no
+/// decision surface here.
+final class BdjObjectiveScope {
+  final String confirmationId;
+  final String carryForward;
+  final int currentStillApplicable;
+  final int currentAffected;
+  final int currentNoLongerApplicable;
+  final int currentCannotEstablish;
+  final String? previousConfirmationId;
+  final int? previousConfirmationRevision;
+  final List<String> previousChangedItems;
+  final List<BdjObjectivePriorObjective> previousApproved;
+  final bool previousAvailable;
+
+  /// The complete record of objectives proposed under earlier confirmations.
+  /// Not in scope and not counted; shown so a rebuild never looks like loss.
+  final BdjObjectiveHistory history;
+
+  const BdjObjectiveScope({
+    this.confirmationId = '',
+    this.carryForward = '',
+    this.currentStillApplicable = 0,
+    this.currentAffected = 0,
+    this.currentNoLongerApplicable = 0,
+    this.currentCannotEstablish = 0,
+    this.previousConfirmationId,
+    this.previousConfirmationRevision,
+    this.previousChangedItems = const [],
+    this.previousApproved = const [],
+    this.previousAvailable = false,
+    this.history = BdjObjectiveHistory.unknown,
+  });
+
+  static const unknown = BdjObjectiveScope();
+
+  bool get known => confirmationId.isNotEmpty;
+
+  /// True when there is something to disclose: a previous confirmation that
+  /// committed scope, or declarations that moved since it.
+  bool get hasDisclosure =>
+      known && (previousApproved.isNotEmpty || previousChangedItems.isNotEmpty);
+
+  factory BdjObjectiveScope.fromJson(Map<String, dynamic> json) {
+    final current = json['current'];
+    final previous = json['previous_confirmation'];
+    final previousMap = previous is Map
+        ? previous.cast<String, dynamic>()
+        : const <String, dynamic>{};
+    final approved = previousMap['approved'];
+    int tally(String key) =>
+        current is Map ? ((current[key] as num?)?.toInt() ?? 0) : 0;
+    return BdjObjectiveScope(
+      confirmationId: (json['confirmation_id'] ?? '') as String,
+      carryForward: (json['carry_forward'] ?? '') as String,
+      currentStillApplicable: tally(BdjObjectiveApplicability.stillApplicable),
+      currentAffected: tally(BdjObjectiveApplicability.affected),
+      currentNoLongerApplicable: tally(
+        BdjObjectiveApplicability.noLongerApplicable,
+      ),
+      currentCannotEstablish: tally(BdjObjectiveApplicability.cannotEstablish),
+      previousConfirmationId: previousMap['confirmation_id'] as String?,
+      previousConfirmationRevision:
+          (previousMap['confirmation_revision'] as num?)?.toInt(),
+      previousChangedItems:
+          (previousMap['changed_items'] as List?)
+              ?.whereType<Map>()
+              .map(
+                (row) => (row['item_key'] ?? row['item_version_id'] ?? '')
+                    .toString(),
+              )
+              .where((label) => label.isNotEmpty)
+              .toList(growable: false) ??
+          const [],
+      previousApproved: approved is List
+          ? approved
+                .whereType<Map>()
+                .map(
+                  (row) => BdjObjectivePriorObjective.fromJson(
+                    row.cast<String, dynamic>(),
+                  ),
+                )
+                .toList(growable: false)
+          : const [],
+      previousAvailable: previousMap['available'] == true,
+      history: json['history'] is Map
+          ? BdjObjectiveHistory.fromJson(
+              (json['history'] as Map).cast<String, dynamic>(),
+            )
+          : BdjObjectiveHistory.unknown,
+    );
+  }
+}
+
 /// The list envelope from `GET …/objective-proposals`. It carries no execution
 /// block because it reads persisted rows rather than performing a run.
 final class BdjObjectiveProposalList {
@@ -432,17 +905,26 @@ final class BdjObjectiveProposalList {
   /// Whether a governed pass can still be performed for this exact context.
   final BdjObjectiveGeneration generation;
 
+  /// How many additional objectives may still be approved, per the server.
+  final BdjObjectiveCapacity capacity;
+
+  /// Scope stated rather than implied.
+  final BdjObjectiveScope scope;
+
   const BdjObjectiveProposalList({
     required this.assessmentId,
     required this.contextId,
     required this.proposalCount,
     required this.proposals,
     this.generation = BdjObjectiveGeneration.unknown,
+    this.capacity = BdjObjectiveCapacity.unknown,
+    this.scope = BdjObjectiveScope.unknown,
   });
 
   factory BdjObjectiveProposalList.fromJson(Map<String, dynamic> json) {
     final raw = json['proposals'];
     final generation = json['generation'];
+    final capacity = json['capacity'];
     return BdjObjectiveProposalList(
       assessmentId: (json['assessment_id'] ?? '') as String,
       contextId: (json['context_id'] ?? '') as String,
@@ -460,6 +942,14 @@ final class BdjObjectiveProposalList {
       generation: generation is Map
           ? BdjObjectiveGeneration.fromJson(generation.cast<String, dynamic>())
           : BdjObjectiveGeneration.unknown,
+      capacity: capacity is Map
+          ? BdjObjectiveCapacity.fromJson(capacity.cast<String, dynamic>())
+          : BdjObjectiveCapacity.unknown,
+      scope: json['scope'] is Map
+          ? BdjObjectiveScope.fromJson(
+              (json['scope'] as Map).cast<String, dynamic>(),
+            )
+          : BdjObjectiveScope.unknown,
     );
   }
 }
@@ -516,9 +1006,7 @@ final class BdjProposalReadback {
       contextPacketHash: json['context_packet_hash'] as String?,
       sourceFingerprint: (json['source_fingerprint'] ?? '') as String,
       recommendation: recommendation is Map
-          ? BdjRecommendation.fromJson(
-              recommendation.cast<String, dynamic>(),
-            )
+          ? BdjRecommendation.fromJson(recommendation.cast<String, dynamic>())
           : BdjRecommendation.fromJson(const {}),
       executionMode: (json['execution_mode'] ?? '') as String,
       validationStatus: (json['validation_status'] ?? '') as String,

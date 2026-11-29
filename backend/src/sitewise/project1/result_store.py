@@ -40,6 +40,7 @@ import base64
 import binascii
 import hashlib
 import json
+import logging
 import re
 from typing import Iterable, Mapping
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -53,6 +54,8 @@ from sitewise.project1.contracts import WorkflowHeld
 from sitewise.project1.key_custody import (CustodyCipher, KeyCustody,
                                            KeyCustodyError, payload_cipher)
 from sitewise.project1.principal import restricted_scope
+
+logger = logging.getLogger('sitewise.result_store')
 from sitewise.project1.result_contracts import classify
 
 RESULT_SCHEMA_VERSION = 'project1-bdj-result/1'
@@ -78,9 +81,30 @@ PAYLOAD_ENVELOPE_FIELDS = frozenset({PAYLOAD_ENVELOPE_MARKER, 'key_id',
 
 # The payload stores the Finding model's keys (contracts.py:41-49), not the
 # m2_bdj_findings column names. source_refs[].quote is deliberately absent.
+#
+# The Approach B keys are appended rather than kept in a second tuple because
+# this is an allow-list *projection*: a key absent from it is not hidden from
+# the entrepreneur, it is unreadable by every client. ``classify()`` already
+# stores the whole validated finding (``{'findings': findings}``), so omitting
+# them here did not keep anything private -- it made the disposition, which is
+# the field that decides whether a finding may inform objective generation,
+# invisible on the very screen that asks the entrepreneur to act on it. They are
+# optional on the model, so a ``RULES_V1`` row projects them as ``None`` and
+# still reads back as exactly what it said.
 FINDING_KEYS = ('rule_id', 'kind', 'observed_condition', 'counterargument',
-                'justification', 'next_action')
+                'justification', 'next_action',
+                'business_attribute', 'nature_of_uncertainty',
+                'evidence_limitations', 'decision_relevance',
+                'disposition', 'covered_by')
 REFERENCE_KEYS = ('item_key', 'answer_revision_id', 'item_version_id')
+
+#: The narrow projection ``latest_findings()`` uses. Deliberately separate from
+#: ``FINDING_KEYS``: this material is bound for a model prompt, not a response
+#: body, so adding it must not widen what ``read()`` returns to a caller. The
+#: Approach B fields are here because a disposition is what decides whether a
+#: finding may inform objective generation at all.
+INTAKE_FINDING_KEYS = ('rule_id', 'kind', 'disposition', 'business_attribute',
+                       'nature_of_uncertainty', 'decision_relevance', 'covered_by')
 
 # Same pattern as contracts.py:27. The item key is the only prose-shaped part
 # of a locator; the version is an opaque identifier. It must admit every
@@ -192,6 +216,49 @@ def _validations(validations: Iterable[Mapping]) -> list[dict]:
             'passed': passed,
             'detail': _detail(source.get('detail')),
         })
+    return rows
+
+
+def _diagnostics(diagnostics: Iterable[Mapping]) -> list[dict]:
+    """Normalize checkpoint-4 diagnostics for insertion (CP-INT-01a).
+
+    Shape-checked here rather than left to PostgreSQL so a malformed row is a
+    named refusal instead of a constraint violation reported as
+    ``WORKFLOW_STORAGE_UNAVAILABLE`` -- the same failure mode that hid the
+    ``locator`` defect for months.
+
+    The sanitization itself happened in ``validation_diagnostics``. This function
+    only enforces that what arrives is structural: no key beyond the five below,
+    ``stage`` from the closed pair, and no free text. A caller cannot widen the
+    boundary by passing an extra field.
+    """
+    from sitewise.project1 import validation_diagnostics as vd
+
+    rows: list[dict] = []
+    for diagnostic in diagnostics or ():
+        if not isinstance(diagnostic, Mapping):
+            raise WorkflowHeld('RESULT_DIAGNOSTIC_SHAPE_INVALID')
+        stage = diagnostic.get('stage')
+        if stage not in (vd.STAGE_MODEL_OUTPUT, vd.STAGE_GROUNDING):
+            raise WorkflowHeld('RESULT_DIAGNOSTIC_SHAPE_INVALID')
+        ordinal = diagnostic.get('ordinal', len(rows))
+        if isinstance(ordinal, bool) or not isinstance(ordinal, int) or ordinal < 0:
+            raise WorkflowHeld('RESULT_DIAGNOSTIC_SHAPE_INVALID')
+        rows.append({
+            'check_no': (diagnostic.get('check_no')
+                         if isinstance(diagnostic.get('check_no'), int)
+                         and not isinstance(diagnostic.get('check_no'), bool)
+                         and 1 <= diagnostic.get('check_no') <= 99 else 4),
+            'ordinal': ordinal,
+            'stage': stage,
+            # Re-sanitized rather than trusted: this is the last gate before a
+            # plain text column, so it does not rely on the caller.
+            'error_type': vd._clean_type(diagnostic.get('error_type')),
+            'field_path': vd.sanitize_path(diagnostic.get('field_path')),
+            'detail_code': vd._clean_code(diagnostic.get('detail_code')),
+        })
+        if len(rows) >= vd.MAX_ROWS:
+            break
     return rows
 
 
@@ -397,6 +464,7 @@ class BdjResultStore:
                 source_fingerprint: str | None = None,
                 sources: Iterable[Mapping] = (), validations: Iterable[Mapping] = (),
                 findings: Iterable[UUID | str] = (), raw_output: bytes | None = None,
+                diagnostics: Iterable[Mapping] = (),
                 retention_days: int = DEFAULT_RAW_RETENTION_DAYS) -> UUID:
         """Write one result and its children atomically; return its id.
 
@@ -458,6 +526,7 @@ class BdjResultStore:
         source_rows = _sources(sources)
         validation_rows = _validations(validations)
         finding_ids = _finding_ids(findings)
+        diagnostic_rows = _diagnostics(diagnostics)
 
         # The contract owns the outcome columns. Never build them by hand.
         row = classify(review_result, execution_outcome, output_digest=output_digest)
@@ -579,6 +648,25 @@ class BdjResultStore:
                         {'result_id': result_id, 'finding_id': finding_id,
                          'actor': self.actor_id})
 
+                # CP-INT-01a: the structural explanation of a checkpoint-4
+                # refusal. Written in the same transaction as the result it
+                # explains, so a rejection can never be stored without its
+                # diagnosis. ``validation_diagnostics`` has already removed
+                # every free-text field, and the table's CHECK constraints
+                # refuse anything that slipped through.
+                for diagnostic in diagnostic_rows:
+                    session.execute(text(
+                        'INSERT INTO project1_ai.bdj_validation_diagnostics ('
+                        ' result_id, owner_user_id, check_no, ordinal, stage,'
+                        ' error_type, field_path, detail_code)'
+                        ' VALUES (:result_id, :actor, :check_no, :ordinal, :stage,'
+                        ' :error_type, :field_path, :detail_code)'),
+                        {'result_id': result_id, 'actor': self.actor_id,
+                         'check_no': diagnostic.get('check_no', 4), **{
+                             k: diagnostic.get(k) for k in
+                             ('ordinal', 'stage', 'error_type', 'field_path',
+                              'detail_code')}})
+
                 if raw is not None:
                     session.execute(text(
                         'INSERT INTO project1_ai.bdj_raw_responses ('
@@ -592,6 +680,54 @@ class BdjResultStore:
 
                 session.commit()
                 return result_id
+        except WorkflowHeld:
+            raise
+        except SQLAlchemyError:
+            # The refusal code is a closed vocabulary with no payload, which is
+            # right for the caller. It is not enough for the operator: a
+            # constraint name, a missing column or a permission denial all
+            # arrived as the same three words, so a result that the provider had
+            # already returned could be lost with no way to tell why. Log the
+            # driver's own message server-side -- it names the relation and the
+            # constraint, never the finding text -- and keep the caller's view
+            # unchanged.
+            logger.exception(
+                'result persist failed: run=%s attempt=%s mode=%s dispatched=%s',
+                self.run_id, attempt_no, execution_mode, provider_dispatched)
+            raise WorkflowHeld('WORKFLOW_STORAGE_UNAVAILABLE') from None
+
+    def latest_findings(self, assessment_id: UUID) -> dict:
+        """The findings of the most recent reviewed result for one assessment.
+
+        Read-only. Returns ``{'result_id', 'created_at', 'findings'}``; an empty
+        ``findings`` list means the latest reviewed result carried none, which is
+        a real outcome rather than an error.
+
+        The projection is ``INTAKE_FINDING_KEYS`` rather than ``read()``'s
+        allow-list, so feeding objective generation does not silently widen the
+        response contract. A payload that cannot be opened holds, for the same
+        reason ``read()`` holds: "no findings" and "cannot read the findings"
+        must never look the same to a caller.
+        """
+        try:
+            with Session(self.engine) as session:
+                restricted_scope(session, self.actor_id)
+                row = session.execute(text(
+                    'SELECT result_id, created_at, result_payload'
+                    ' FROM project1_ai.bdj_results'
+                    ' WHERE assessment_id=:aid AND owner_user_id=:actor'
+                    " AND review_outcome='reviewed'"
+                    ' ORDER BY created_at DESC, attempt_no DESC LIMIT 1'),
+                    {'aid': assessment_id, 'actor': self.actor_id}).mappings().one_or_none()
+                if row is None:
+                    session.rollback()
+                    return {'result_id': None, 'created_at': None, 'findings': []}
+                payload = _payload_for_read(row['result_payload'], self._payload_reader())
+                findings = [{key: finding.get(key) for key in INTAKE_FINDING_KEYS}
+                            for finding in (payload or {}).get('findings', []) or []]
+                session.rollback()
+                return {'result_id': row['result_id'], 'created_at': row['created_at'],
+                        'findings': findings}
         except WorkflowHeld:
             raise
         except SQLAlchemyError:

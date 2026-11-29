@@ -1,0 +1,25 @@
+FF.FFF..........................F....................................... [ 85%]
+............                                                             [100%]
+================================== FAILURES ===================================
+E   Failed: DID NOT RAISE WorkflowHeld
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\project1\test_direct_qg_service.py:152: Failed: DID NOT RAISE WorkflowHeld
+E   Failed: DID NOT RAISE WorkflowHeld
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\project1\test_direct_qg_service.py:162: Failed: DID NOT RAISE WorkflowHeld
+E   Failed: DID NOT RAISE WorkflowHeld
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\project1\test_direct_qg_service.py:177: Failed: DID NOT RAISE WorkflowHeld
+E   Failed: DID NOT RAISE WorkflowHeld
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\project1\test_direct_qg_service.py:201: Failed: DID NOT RAISE WorkflowHeld
+E   Failed: DID NOT RAISE WorkflowHeld
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\project1\test_direct_qg_service.py:201: Failed: DID NOT RAISE WorkflowHeld
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'
+      Actual message: 'QG_FIXED_POLICY_RESOLVER_MISSING'
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\tests\project1\test_qg_fixed_options.py:92: AssertionError: Regex pattern did not match.
+=========================== short test summary info ===========================
+FAILED tests/project1/test_direct_qg_service.py::test_the_measurement_requiring_path_is_held_before_drafting
+FAILED tests/project1/test_direct_qg_service.py::test_the_contract_identity_is_declared_and_the_version_gate_precedes_the_hold
+FAILED tests/project1/test_direct_qg_service.py::test_the_held_path_grants_no_authority
+FAILED tests/project1/test_direct_qg_service.py::test_qj_authorization_is_observed_and_never_gates_the_path[False]
+FAILED tests/project1/test_direct_qg_service.py::test_qj_authorization_is_observed_and_never_gates_the_path[True]
+FAILED tests/project1/test_qg_fixed_options.py::test_service_holds_before_provider_or_context_access
+6 failed, 78 passed in 5.96s

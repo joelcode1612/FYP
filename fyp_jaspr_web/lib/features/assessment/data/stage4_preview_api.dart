@@ -32,10 +32,75 @@ abstract final class Stage4PreviewCodes {
 }
 
 /// True when the caller should re-read rather than retry blindly.
+///
+/// Note what this deliberately does **not** mean. `PREVIEW_CONFIRMATION_REQUIRED`
+/// is grouped here because both are "the page and the server disagree about the
+/// source", but the two need different owner actions: a moved revision is fixed
+/// by reloading, whereas a revision that was never confirmed is not — reloading
+/// returns the same refusal forever. [previewFailureKind] keeps them apart for
+/// the screen; this predicate stays coarse for callers that only branch on
+/// "re-read vs give up".
 bool isStalePreviewSource(String? code) =>
     code == Stage4PreviewCodes.revisionStale ||
     code == Stage4PreviewCodes.confirmationStale ||
     code == Stage4PreviewCodes.confirmationRequired;
+
+/// The code half of a `'CODE · server message'` diagnostic.
+///
+/// The panel composes the transport message beside the code so a refusal is
+/// never reported as a bare sentinel. Every branch below therefore has to look
+/// at the first token only; comparing the whole string would never match.
+String? previewErrorCode(String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  final separator = raw.indexOf(' · ');
+  return separator < 0 ? raw : raw.substring(0, separator);
+}
+
+/// Why a preview read failed, expressed as the *action* the owner must take.
+///
+/// The panel used to print one sentence — "the governed wording could not be
+/// loaded" — for five different situations, three of which are not faults of
+/// the questionnaire at all. An owner reading it cannot tell a page that needs
+/// reloading from a revision that needs confirming from a catalogue that is
+/// genuinely broken, and the only offered action was to stare at it.
+enum PreviewFailureKind {
+  /// The assessment has moved to a newer revision since this page read it.
+  /// Reloading is the fix.
+  sourceMoved,
+
+  /// The revision exists but carries no confirmation for it, so the governed
+  /// slots cannot be populated. Reloading does **not** fix this; the owner has
+  /// to return to Stage 2 and confirm the current revision.
+  revisionUnconfirmed,
+
+  /// The assessment is not readable by this account — a wrong link or a
+  /// different signed-in user. Neither reloading nor confirming helps.
+  notReadable,
+
+  /// The governed catalogue itself refused to load. This is a server-side
+  /// fault and the only case where the old sentence was accurate.
+  catalogueUnavailable,
+
+  /// Transport failure, malformed payload, or a refusal this page has no
+  /// specific action for. Reported with its code rather than guessed at.
+  unknown,
+}
+
+PreviewFailureKind previewFailureKind(String? raw) {
+  switch (previewErrorCode(raw)) {
+    case Stage4PreviewCodes.revisionStale:
+    case Stage4PreviewCodes.confirmationStale:
+      return PreviewFailureKind.sourceMoved;
+    case Stage4PreviewCodes.confirmationRequired:
+      return PreviewFailureKind.revisionUnconfirmed;
+    case Stage4PreviewCodes.assessmentNotFound:
+      return PreviewFailureKind.notReadable;
+    case Stage4PreviewCodes.catalogueUnavailable:
+      return PreviewFailureKind.catalogueUnavailable;
+    default:
+      return PreviewFailureKind.unknown;
+  }
+}
 
 /// Transport port, so a component test can render a recorded payload without
 /// reaching the network. It adds no operations: every method is implemented by

@@ -291,6 +291,25 @@ def execute_model_assisted_source(*, session, user, assessment_id, revision,
             session, user, assessment_id, revision)['source_fingerprint'])
 
 
+def execute_deterministic_source(*, session, user, assessment_id, revision,
+                                 packet_source, runtime):
+    """Evaluate the confirmed source with the pinned catalogue. No provider.
+
+    Deliberately does *not* call ``require_ai_processing_consent``: that consent
+    authorises disclosure of the declarations to a model provider, and this path
+    discloses them to nothing. Requiring it here would make a deterministic
+    evaluation depend on an authorisation for a call it never makes -- and would
+    leave the deterministic path blocked on exactly the consent the owner
+    declined to re-grant.
+    """
+    from sitewise.project1.model_assisted import run_deterministic
+    packet = packet_source(session, user, assessment_id, revision)
+    return run_deterministic(packet=packet, actor_id=user.user_id,
+        runtime_engine=runtime,
+        current_fingerprint=lambda: packet_source(
+            session, user, assessment_id, revision)['source_fingerprint'])
+
+
 @router.get('/assessments/{assessment_id}/results')
 def business_understanding_results(
         assessment_id: UUID, user: Owner, runtime: RuntimeEngine, response: Response,

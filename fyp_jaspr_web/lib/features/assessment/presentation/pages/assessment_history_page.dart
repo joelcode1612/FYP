@@ -233,7 +233,12 @@ class _AssessmentHistoryPageState extends State<AssessmentHistoryPage> {
       td([
         if (record.reportAvailable)
           AppLink(
-            to: '/entrepreneur/report?id=${record.propertyId}',
+            // By assessment, not by property: this link used to open the
+            // property location report, which is a different document and
+            // cannot show the assessment's findings or questionnaire sections.
+            to:
+                '/entrepreneur/assessment-report'
+                '?assessment=${Uri.encodeComponent(record.assessmentId)}',
             classes: 'text-action',
             children: [Component.text('Open report')],
           )

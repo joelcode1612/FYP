@@ -767,6 +767,28 @@ class SitewiseApp extends StatelessComponent {
               title: 'Assessment report — Sitewise',
             ),
           ),
+
+          // The assembled assessment report, addressable on its own.
+          //
+          // `/entrepreneur/report?id=` above is the *property* location report:
+          // it takes a property id and summarises the imported workbook. It
+          // cannot open the nine-section assessment document, which needs an
+          // assessment id. Every "View report" link that starts from an
+          // assessment now lands here instead.
+          Route(
+            path: '/entrepreneur/assessment-report',
+            builder: (context, state) => _page(
+              e_assessment.AssessmentWorkspacePage(
+                propertyId: '',
+                reportAssessmentId: state.queryParams['assessment'] ?? '',
+              ),
+              title: 'Assessment report — Sitewise',
+              description:
+                  'The assembled assessment report for one property: business '
+                  'description, findings and uncertainties, question decisions, '
+                  'questionnaire coverage and the sources behind every figure.',
+            ),
+          ),
         ],
       ),
     );

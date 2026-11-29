@@ -1,0 +1,58 @@
+{
+  "checkpoint": "P2_TEST_ISOLATION",
+  "generated_at": "2026-11-27T18:38:20.820828+00:00",
+  "identity": {
+    "database": "project1_disposable_app",
+    "port": 5433
+  },
+  "database_url_host": "127.0.0.1:5433",
+  "password_source": "backend/.env (not printed, not copied)",
+  "eval_dir": "C:\\Users\\HP\\AppData\\Local\\Temp\\p2-ml-eval-uuso9ro2",
+  "eval_dir_contents": [],
+  "tests": [
+    "tests/project1/"
+  ],
+  "exit_code": 1,
+  "duration_seconds": 53.56,
+  "tracked_paths_watched": [
+    "backend/ml_reference/recommender_eval/model_selection_report.json",
+    "backend/ml_reference/recommender_eval"
+  ],
+  "tracked_paths_before": {
+    "status_porcelain": [],
+    "dirty": false
+  },
+  "tracked_paths_after": {
+    "status_porcelain": [],
+    "dirty": false
+  },
+  "tracked_paths_unchanged": true,
+  "stdout_tail": [
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b4_clearing_before_approval_twice_is_not_an_error",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b4_an_approved_question_cannot_be_re_approved_without_an_intention",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b5_writing_and_attempted_clearing_never_move_the_decision_timestamp",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b5_a_refused_write_never_moves_the_timestamp",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b5_the_decision_text_survives_an_expectation_write",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b6_a_derived_proposal_objective_is_classified_and_resolvable",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b6_a_real_fixture_candidate_is_classified_from_its_own_row",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b7_another_owner_can_neither_read_nor_write_the_candidate",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b7_a_foreign_owner_cannot_borrow_an_assessment_id",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b7_the_owner_cannot_write_the_other_owners_candidate",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b8_repeated_writes_are_idempotent_and_never_touch_the_decision",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b8_concurrent_writes_leave_one_value_and_one_row",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b9_an_approval_over_http_carries_its_intention",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b9_an_approval_over_http_without_an_intention_is_422",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b9_clearing_while_approved_is_409_and_preserves_the_record",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b9_clearing_before_approval_is_200",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b9_the_plural_selection_reaches_the_service",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b9_two_disagreeing_selections_in_one_request_are_refused",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b9_a_foreign_owner_gets_404_from_both_write_routes",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b10_a_refused_clear_leaves_the_question_publishable",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b10_the_composer_refuses_an_approved_question_with_no_intention",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_b10_the_published_item_carries_the_preserved_intention",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_zz_the_seed_candidate_is_left_exactly_as_found",
+    "ERROR tests/project1/test_expected_answer_regression.py::test_zz_the_fixture_does_not_accumulate",
+    "20 failed, 2659 passed, 13 skipped, 32 errors, 7 subtests passed in 44.92s"
+  ],
+  "stderr_tail": []
+}

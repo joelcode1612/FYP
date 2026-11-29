@@ -42,6 +42,7 @@ from sitewise.project1.contracts import WorkflowHeld
 from sitewise.project1.provider import ENDPOINT as PROVIDER_ENDPOINT
 from sitewise.project1.provider import MODEL as PROVIDER_MODEL
 from sitewise.project1.qg_binding import PROMPTS, resolve_authorized
+from sitewise.project1.prompts import QG_PRODUCTION_PROMPT_KEY
 from sitewise.project1.qg_generation_eligibility import (
     derive_objective_authority,
 )
@@ -107,7 +108,24 @@ class AuthorizationRequest(BaseModel):
 
     proposal_id: UUID
     context_id: UUID
-    prompt_key: str = 'QG_FIXED_OPTION'
+    #: The prompt this consent is bound to. The default is the single production
+    #: key, not the literal ``'QG_FIXED_OPTION'`` it used to be.
+    #:
+    #: That literal was a real defect, not a style choice. ``prompts.py`` states
+    #: that the HTTP route's request default is ``QG_PRODUCTION_PROMPT_KEY``, and
+    #: ``qg_binding.resolve`` honours ``prompt_key or QG_PRODUCTION_PROMPT_KEY``
+    #: -- but a pydantic default is never falsy, so every client that omitted the
+    #: field (which is every real client) sent V4 and the resolver's fallback
+    #: could not fire. Measured: all 25 QG attempts on record dispatched
+    #: ``QG-FIXED-OPTION-4-CAND``, the newest on 2026-11-29 07:12, while the
+    #: registered production key was already V6.
+    #:
+    #: A consent is bound to ``prompt.version`` and ``prompt.fingerprint``, so
+    #: the wrong default here also binds the owner's consent to the wrong prompt
+    #: and makes the dispatch fail as a mismatch. Aligning the default fixes both
+    #: halves. ``'QG_FIXED_OPTION'`` still works when a caller names it: the
+    #: rollback lever is unchanged.
+    prompt_key: str = QG_PRODUCTION_PROMPT_KEY
     stimulus: dict | None = None
     #: Idempotency key. Supplied by the client so a retry cannot issue twice;
     #: generated when absent, which makes the retry a genuinely new request.
@@ -126,7 +144,7 @@ class ConsentRequest(BaseModel):
 
     proposal_id: UUID
     context_id: UUID | None = None
-    prompt_key: str = 'QG_FIXED_OPTION'
+    prompt_key: str = QG_PRODUCTION_PROMPT_KEY
     request_id: UUID | None = None
 
     granted: bool = False

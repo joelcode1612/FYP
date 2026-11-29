@@ -23,7 +23,10 @@ BEGIN
   END IF;
 END $$;
 
--- 1. The trigger and its function.
+-- 1. The trigger and its function. The function was applied SECURITY DEFINER
+--    (owned by the migration principal) because the M2 runtime principal has no
+--    privilege on `project1_ai.runs` and the ledger's forced RLS keys on the
+--    owner actor GUC; dropping it removes the definer surface entirely.
 DROP TRIGGER IF EXISTS m2_bdj_proposal_source_binding_trg
   ON public.m2_bdj_objective_proposals;
 DROP FUNCTION IF EXISTS public.m2_bdj_proposal_source_binding();

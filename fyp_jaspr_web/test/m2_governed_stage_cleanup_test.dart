@@ -7,6 +7,7 @@ import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_preview_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_preview_questionnaire.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
@@ -434,16 +435,21 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(
-        find.text('Business review and research goals'),
-        findsOneComponent,
-      );
+      // The stage heading is *not* rendered here, deliberately. The breadcrumb,
+      // the Stage 1-5 stepper and the page's own title already name the stage,
+      // so a third "Business review and research goals" heading was repetition
+      // on the surface the owner reads to decide what to do next (the rationale
+      // is recorded at `project1_research_stage_panel.dart:2936`). This
+      // assertion used to require the heading, so it kept passing only while
+      // the duplicate existed; it now pins the removal instead of the
+      // duplication.
+      expect(find.text('Business review and research goals'), findsNothing);
       expect(find.text('Objective approval unavailable'), findsOneComponent);
       // Stage 3 carries the BDJ card and only the BDJ card. The old surface
       // mounted one card that named both generators, which is what let the same
       // page show two execution states at once (D-H01).
       expect(find.text('Business review status'), findsOneComponent);
-      expect(find.text('Question generation status'), findsNothing);
+      expect(find.text('Question generation execution'), findsNothing);
       // Exactly one execution card, and it lives in the panel's rail.
       //
       // Text assertions cannot see this: the page used to render its own
@@ -460,10 +466,7 @@ void main() {
         ),
         findsOneComponent,
       );
-      expect(
-        find.text('Direct Question Generator (Direct-QG)'),
-        findsNothing,
-      );
+      expect(find.text('Direct Question Generator (Direct-QG)'), findsNothing);
       expect(
         find.text(
           'No candidate worksheet is recorded in this confirmed review.',
@@ -516,7 +519,7 @@ void main() {
     expect(proposals.listCalls, isNotEmpty);
     expect(find.text('No approved objective'), findsOneComponent);
     // Stage 4 carries the Direct-QG card and only that one.
-    expect(find.text('Question generation status'), findsOneComponent);
+    expect(find.text('Question generation execution'), findsOneComponent);
     expect(find.text('Business review status'), findsNothing);
     // Stage 4 owns its rail, so the card is in the page's `section.p1-rail`
     // beside the main column — not folded into the panel rail the way Stage 3
@@ -524,7 +527,7 @@ void main() {
     expect(find.byType(AiExecutionProgressPanel), findsOneComponent);
     expect(
       find.ancestor(
-        of: find.text('Question generation status'),
+        of: find.text('Question generation execution'),
         matching: find.tag('aside'),
       ),
       findsNothing,
@@ -615,58 +618,56 @@ void main() {
     },
   );
 
-  testComponents(
-    'the BDJ source evaluation survives a failed ledger read',
-    (tester) async {
-      // The source evaluation is read from `/bdj/current`; the execution rail
-      // is read from `/ai-execution-status`. The fake client answers the first
-      // and not the second, so this is exactly the case where one read fails
-      // and the other succeeds. The source fact must not disappear with the
-      // failed read.
-      client.withBdj = true;
-      tester.pumpComponent(
-        const Project1ResearchStagePanel(
-          marketplaceAssessmentId: fixture.mid,
-          propertyId: 'SYNTHETIC',
-          stageNumber: 3,
-        ),
-      );
+  testComponents('the BDJ source evaluation survives a failed ledger read', (
+    tester,
+  ) async {
+    // The source evaluation is read from `/bdj/current`; the execution rail
+    // is read from `/ai-execution-status`. The fake client answers the first
+    // and not the second, so this is exactly the case where one read fails
+    // and the other succeeds. The source fact must not disappear with the
+    // failed read.
+    client.withBdj = true;
+    tester.pumpComponent(
+      const Project1ResearchStagePanel(
+        marketplaceAssessmentId: fixture.mid,
+        propertyId: 'SYNTHETIC',
+        stageNumber: 3,
+      ),
+    );
+    await tester.pump();
+    for (var i = 0; i < 6; i++) {
       await tester.pump();
-      for (var i = 0; i < 6; i++) {
-        await tester.pump();
-      }
+    }
 
-      expect(
-        find.textContaining('Execution status is unavailable'),
-        findsOneComponent,
-      );
-      expect(find.text('BDJ source evaluation'), findsOneComponent);
-    },
-  );
+    expect(
+      find.textContaining('Execution status is unavailable'),
+      findsOneComponent,
+    );
+    expect(find.text('BDJ source evaluation'), findsOneComponent);
+  });
 
-  testComponents(
-    'Stage 4 does not report the BDJ source evaluation',
-    (tester) async {
-      // `current_bdj` is in the Stage 4 payload as well, but Stage 4 does not
-      // read a BDJ source evaluation. Putting that row on the question
-      // generation rail would describe another stage's store.
-      client.withBdj = true;
-      tester.pumpComponent(
-        const Project1ResearchStagePanel(
-          marketplaceAssessmentId: fixture.mid,
-          propertyId: 'SYNTHETIC',
-          stageNumber: 4,
-        ),
-      );
+  testComponents('Stage 4 does not report the BDJ source evaluation', (
+    tester,
+  ) async {
+    // `current_bdj` is in the Stage 4 payload as well, but Stage 4 does not
+    // read a BDJ source evaluation. Putting that row on the question
+    // generation rail would describe another stage's store.
+    client.withBdj = true;
+    tester.pumpComponent(
+      const Project1ResearchStagePanel(
+        marketplaceAssessmentId: fixture.mid,
+        propertyId: 'SYNTHETIC',
+        stageNumber: 4,
+      ),
+    );
+    await tester.pump();
+    for (var i = 0; i < 6; i++) {
       await tester.pump();
-      for (var i = 0; i < 6; i++) {
-        await tester.pump();
-      }
+    }
 
-      expect(find.text('BDJ source evaluation'), findsNothing);
-      expect(find.textContaining('Source evaluation:'), findsNothing);
-    },
-  );
+    expect(find.text('BDJ source evaluation'), findsNothing);
+    expect(find.textContaining('Source evaluation:'), findsNothing);
+  });
 
   testComponents(
     'Stage 4 holds stored candidates without verified provenance',
@@ -690,58 +691,57 @@ void main() {
     },
   );
 
-  testComponents(
-    'Stage 4 stacks both question sets and offers no tab switch',
-    (tester) async {
-      client.withObjective = true;
-      tester.pumpComponent(
-        const Project1ResearchStagePanel(
-          marketplaceAssessmentId: fixture.mid,
-          propertyId: 'SYNTHETIC',
-          stageNumber: 4,
-        ),
-      );
-      await tester.pump();
+  testComponents('Stage 4 stacks both question sets and offers no tab switch', (
+    tester,
+  ) async {
+    client.withObjective = true;
+    tester.pumpComponent(
+      const Project1ResearchStagePanel(
+        marketplaceAssessmentId: fixture.mid,
+        propertyId: 'SYNTHETIC',
+        stageNumber: 4,
+      ),
+    );
+    await tester.pump();
 
-      // Both sets are on screen at once. Under the tab strip only one was
-      // visible while both stayed mounted, so finding the labels proved
-      // nothing; what proves the change is that no view modifier exists that
-      // could hide either set.
-      expect(find.text('Fixed core questionnaire'), findsOneComponent);
-      expect(
-        find.text('Generated questions by research objective'),
-        findsOneComponent,
-      );
+    // Both sets are on screen at once. Under the tab strip only one was
+    // visible while both stayed mounted, so finding the labels proved
+    // nothing; what proves the change is that no view modifier exists that
+    // could hide either set.
+    expect(find.text('Fixed core questionnaire'), findsOneComponent);
+    expect(
+      find.text('Generated questions by research objective'),
+      findsOneComponent,
+    );
 
-      // Section B is one body. It used to be a card whose head was
-      // "Additional question candidates" plus a second, independently mounted
-      // review surface above it, which printed each objective's wording again
-      // and listed its questions a second time. The heading that duplicated
-      // the section title is gone with it.
-      expect(find.text('Additional question candidates'), findsNothing);
-      expect(withClass('p1-s4bcard'), findsOneComponent);
-      expect(withClass('p1-filterbar--flat'), findsOneComponent);
+    // Section B is one body. It used to be a card whose head was
+    // "Additional question candidates" plus a second, independently mounted
+    // review surface above it, which printed each objective's wording again
+    // and listed its questions a second time. The heading that duplicated
+    // the section title is gone with it.
+    expect(find.text('Additional question candidates'), findsNothing);
+    expect(withClass('p1-s4bcard'), findsOneComponent);
+    expect(withClass('p1-filterbar--flat'), findsOneComponent);
 
-      // The separate surface is not mounted: its cards and its per-candidate
-      // objective reference were the duplicates. Counted by component, because
-      // every string they printed still appears elsewhere on the page.
-      expect(withClass('s4-card'), findsNothing);
-      expect(withClass('s4-objref'), findsNothing);
-      expect(withClass('s4-q'), findsNothing);
+    // The separate surface is not mounted: its cards and its per-candidate
+    // objective reference were the duplicates. Counted by component, because
+    // every string they printed still appears elsewhere on the page.
+    expect(withClass('s4-card'), findsNothing);
+    expect(withClass('s4-objref'), findsNothing);
+    expect(withClass('s4-q'), findsNothing);
 
-      expect(withClass('p1-s4stack'), findsOneComponent);
-      expect(withClass('p1-s4tabs'), findsNothing);
-      expect(withClass('p1-s4tab'), findsNothing);
-      expect(find.text('Basic'), findsNothing);
-      expect(find.text('Extra'), findsNothing);
+    expect(withClass('p1-s4stack'), findsOneComponent);
+    expect(withClass('p1-s4tabs'), findsNothing);
+    expect(withClass('p1-s4tab'), findsNothing);
+    expect(find.text('Basic'), findsNothing);
+    expect(find.text('Extra'), findsNothing);
 
-      // The rail's fixed-objective row is derived from the governed registry,
-      // and it names the ids as well as counting them. A bare digit cannot be
-      // told apart from a wrong count at the size this row renders at, which is
-      // how a wrong number survived review once already.
-      expect(find.text('6 (O1–O6)'), findsOneComponent);
-    },
-  );
+    // The rail's fixed-objective row is derived from the governed registry,
+    // and it names the ids as well as counting them. A bare digit cannot be
+    // told apart from a wrong count at the size this row renders at, which is
+    // how a wrong number survived review once already.
+    expect(find.text('6 (O1–O6)'), findsOneComponent);
+  });
 
   testComponents(
     'Stage 4 fixed core cards fold their detail behind a disclosure that '
@@ -978,6 +978,117 @@ void main() {
   );
 
   testComponents(
+    'Section B shows no example question in the normal workflow',
+    (tester) async {
+      // This test used to require a disabled "Example only" card, one per
+      // authorised format, appended inside each objective box. That card was
+      // presentation-only and never persisted — but it sat among the real cards,
+      // so the owner read it as a generated question. The assertion is inverted:
+      // the workflow must show stored records or an empty state, and nothing
+      // that looks like research evidence but is not.
+      client.savedObjective = 'SYNTHETIC research concern';
+      final qg = _FakeQgPort(
+        [_qg()],
+        formatsValue: const <String>[
+          'BINARY_CHOICE',
+          'MULTIPLE_CHOICE',
+          'NUMERIC_RANGE_OPTIONS',
+          'ORDERED_SCALE',
+          'SINGLE_CHOICE',
+        ],
+      );
+      tester.pumpComponent(
+        Project1ResearchStagePanel(
+          marketplaceAssessmentId: fixture.mid,
+          propertyId: 'SYNTHETIC',
+          stageNumber: 4,
+          stageFourFive: qg,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(withClass('p1-qcard--sample'), findsNothing);
+      expect(find.text('Example only'), findsNothing);
+      expect(find.textContaining('Illustration only'), findsNothing);
+      // The one real card is still there, so the absence above is not the whole
+      // section failing to render.
+      expect(find.text('SYNTHETIC generated question?'), findsOneComponent);
+      expect(qg.reviewCalls, isEmpty);
+      expect(qg.expectedAnswerCalls, isEmpty);
+    },
+  );
+
+  testComponents('each objective is one wrapper holding its own questions', (
+    tester,
+  ) async {
+    client.savedObjective = 'SYNTHETIC research concern';
+    // No format legend here: the illustration card copies the real card's
+    // class language, and this test is about the wrapper that holds the real
+    // card, not about the example beside it.
+    final qg = _FakeQgPort([_qg()]);
+    tester.pumpComponent(
+      Project1ResearchStagePanel(
+        marketplaceAssessmentId: fixture.mid,
+        propertyId: 'SYNTHETIC',
+        stageNumber: 4,
+        stageFourFive: qg,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    // The objective and the questions generated from it are one bounded
+    // unit: one wrapper, one band carrying the objective's identity, and one
+    // body holding everything the objective owns.
+    expect(withClass('p1-group'), findsOneComponent);
+    expect(withClass('p1-group__head'), findsOneComponent);
+    expect(withClass('p1-group__body'), findsOneComponent);
+
+    // The wording and the question card are both inside that body, so a card
+    // cannot be read as belonging to a different objective.
+    expect(
+      find.descendant(
+        of: withClass('p1-group__body'),
+        matching: find.text('SYNTHETIC research concern'),
+      ),
+      findsOneComponent,
+    );
+    expect(
+      find.descendant(
+        of: withClass('p1-group__body'),
+        matching: withClass('p1-qcard--qg'),
+      ),
+      findsOneComponent,
+    );
+
+    // The band is the wrapper's header, not a member of the body: the count
+    // and the generate action identify the objective rather than sitting
+    // among its questions.
+    expect(
+      find.descendant(
+        of: withClass('p1-group__body'),
+        matching: withClass('p1-group__head'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: withClass('p1-group__head'),
+        matching: find.text('1 question'),
+      ),
+      findsOneComponent,
+    );
+
+    // Wrapping the two together is layout only: nothing is reviewed and no
+    // intention is recorded by the structure of the page.
+    expect(qg.reviewCalls, isEmpty);
+    expect(qg.expectedAnswerCalls, isEmpty);
+  });
+
+  testComponents(
     'a multiple-choice intention is a set, and a single answer is not',
     (tester) async {
       client.savedObjective = 'SYNTHETIC research concern';
@@ -1018,6 +1129,304 @@ void main() {
       expect(multi.reviewCalls, isEmpty);
     },
   );
+
+  testComponents('approval carries the intention the owner already recorded', (
+    tester,
+  ) async {
+    client.savedObjective = 'SYNTHETIC research concern';
+    final qg = _FakeQgPort([
+      _qg(
+        review: const CandidateReview(
+          expectedOptionCodes: ['A'],
+          reviewed: false,
+        ),
+      ),
+    ]);
+    tester.pumpComponent(
+      Project1ResearchStagePanel(
+        marketplaceAssessmentId: fixture.mid,
+        propertyId: 'SYNTHETIC',
+        stageNumber: 4,
+        stageFourFive: qg,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    await tester.click(
+      find.ancestor(
+        of: find.text('Approve'),
+        matching: find.tag('button'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // The review route accepts the set but the old call omitted it, so the
+    // server refused every approval with QG_OWNER_INTENTION_REQUIRED even
+    // though the card visibly showed a selected option.
+    expect(qg.reviewCalls.single, 'qg-1|APPROVE_FOR_REVIEW|A');
+  });
+
+  testComponents('approval without an intention is not sent to the server', (
+    tester,
+  ) async {
+    client.savedObjective = 'SYNTHETIC research concern';
+    final qg = _FakeQgPort([_qg()]);
+    tester.pumpComponent(
+      Project1ResearchStagePanel(
+        marketplaceAssessmentId: fixture.mid,
+        propertyId: 'SYNTHETIC',
+        stageNumber: 4,
+        stageFourFive: qg,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    await tester.click(
+      find.ancestor(
+        of: find.text('Approve'),
+        matching: find.tag('button'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(qg.reviewCalls, isEmpty);
+    expect(
+      find.text('Select an intended response before approving this question.'),
+      findsOneComponent,
+    );
+  });
+
+  testComponents(
+    'a proposal objective has no second legacy generate control',
+    (tester) async {
+      client.withObjective = true;
+      client.withVerifiedCandidate = true;
+      tester.pumpComponent(
+        Project1ResearchStagePanel(
+          marketplaceAssessmentId: fixture.mid,
+          propertyId: 'SYNTHETIC',
+          stageNumber: 4,
+          stageFourFive: _MutableQgPort(),
+          proposalApi: _OneApprovedProposalPort(),
+          previewApi: _PreviewPort(const []),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      // The governed per-objective action remains; the duplicate that used
+      // POST /research-objectives/{id}/qg-candidate must not be reachable from
+      // the same objective card.
+      expect(find.text('Generate question'), findsOneComponent);
+      expect(find.text('Generate question candidate'), findsNothing);
+    },
+  );
+
+  // ---------------------------------------------------------------- Section A
+  //
+  // A preview read can fail for five different reasons and only one of them is
+  // a fault of the questionnaire. These pin that the screen says which one, and
+  // offers the action that actually fixes it — the old single sentence said
+  // "the governed wording could not be loaded" for all five, with no code and
+  // no control, which is how a stale page got reported as a broken catalogue.
+  testComponents(
+    'a moved revision is reported as a stale page with a reload action',
+    (tester) async {
+      client.withObjective = true;
+      tester.pumpComponent(
+        Project1ResearchStagePanel(
+          marketplaceAssessmentId: fixture.mid,
+          propertyId: 'SYNTHETIC',
+          stageNumber: 4,
+          previewApi: _FailingPreviewPort('PREVIEW_REVISION_STALE'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('This page is out of date'), findsOneComponent);
+      expect(find.text('Reload this stage'), findsOneComponent);
+      // The catalogue is *not* blamed, and the case is not conflated with the
+      // unconfirmed-revision case, whose action is different.
+      expect(find.text('Core questionnaire unavailable'), findsNothing);
+      expect(find.text('This revision has not been confirmed'), findsNothing);
+      // The refusal names itself, so the message can be checked against the
+      // server rather than taken on trust.
+      expect(
+        find.text('Server refusal: PREVIEW_REVISION_STALE'),
+        findsOneComponent,
+      );
+    },
+  );
+
+  testComponents(
+    'an unconfirmed revision asks for confirmation, not a reload',
+    (tester) async {
+      client.withObjective = true;
+      tester.pumpComponent(
+        Project1ResearchStagePanel(
+          marketplaceAssessmentId: fixture.mid,
+          propertyId: 'SYNTHETIC',
+          stageNumber: 4,
+          previewApi: _FailingPreviewPort('PREVIEW_CONFIRMATION_REQUIRED'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('This revision has not been confirmed'), findsOneComponent);
+      // Reloading cannot fix this one, so it is not offered as the fix.
+      expect(find.text('Reload this stage'), findsNothing);
+      expect(find.text('This page is out of date'), findsNothing);
+      expect(
+        find.text('Server refusal: PREVIEW_CONFIRMATION_REQUIRED'),
+        findsOneComponent,
+      );
+    },
+  );
+
+  testComponents(
+    'a catalogue failure is the only case that blames the questionnaire',
+    (tester) async {
+      client.withObjective = true;
+      tester.pumpComponent(
+        Project1ResearchStagePanel(
+          marketplaceAssessmentId: fixture.mid,
+          propertyId: 'SYNTHETIC',
+          stageNumber: 4,
+          previewApi: _FailingPreviewPort('PREVIEW_CATALOGUE_UNAVAILABLE'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.text('The governed questionnaire could not be loaded'),
+        findsOneComponent,
+      );
+      expect(find.text('This page is out of date'), findsNothing);
+      expect(find.text('Server refusal: PREVIEW_CATALOGUE_UNAVAILABLE'),
+        findsOneComponent,
+      );
+    },
+  );
+
+  // A successful generation must re-read the generated-question list. The
+  // initial read is guarded by `_qgLoaded`, so before this was fixed the
+  // candidate the server had just persisted never appeared — the owner's only
+  // evidence that the attempt had succeeded was a
+  // QG_OBJECTIVE_PENDING_QUESTION_EXISTS refusal on the next press.
+  testComponents(
+    'a generated question appears without a reload after a successful pass',
+    (tester) async {
+      client.withObjective = true;
+      // The proposal read is bound to the business context, so the context
+      // status must answer PERSISTED — without it Section B reports "No
+      // current business context" and the Generate control is never reached.
+      client.withVerifiedCandidate = true;
+      final qg = _MutableQgPort();
+      final generation = _SuccessfulGenerationPort('qg-new')..store = qg;
+      tester.pumpComponent(
+        Project1ResearchStagePanel(
+          marketplaceAssessmentId: fixture.mid,
+          propertyId: 'SYNTHETIC',
+          stageNumber: 4,
+          stageFourFive: qg,
+          qgGeneration: generation,
+          proposalApi: _OneApprovedProposalPort(),
+          // The default transport would reach for the network in a component
+          // test and fail the whole read; an empty catalogue keeps Section A
+          // quiet while Section B is what this test exercises.
+          previewApi: _PreviewPort(const []),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      // The objective is on screen with its Generate control, and the
+      // generated-question list has had its one initial read.
+      expect(find.text('Generate question'), findsOneComponent);
+      expect(qg.candidatesCalls, 1); // the initial mount read
+
+      await tester.click(
+        find.ancestor(
+          of: find.text('Generate question'),
+          matching: find.tag('button'),
+        ).first,
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      // The pass persisted qg-new; the panel re-read the list itself and the
+      // question is on screen. No reload, no second press needed.
+      expect(find.text('SYNTHETIC generated question?'), findsOneComponent);
+      expect(qg.candidatesCalls, greaterThan(1));
+      expect(generation.generateCalls, 1);
+      // And the success message verifies against the Direct-QG readback, not
+      // the legacy workspace history (which is empty for BCB 1.2.1 packets).
+      expect(
+        find.text('Question candidate saved. Review its wording and options below.'),
+        findsOneComponent,
+      );
+    },
+  );
+
+  testComponents(
+    'a failure that names no code says so instead of inventing a cause',
+    (tester) async {
+      client.withObjective = true;
+      tester.pumpComponent(
+        Project1ResearchStagePanel(
+          marketplaceAssessmentId: fixture.mid,
+          propertyId: 'SYNTHETIC',
+          stageNumber: 4,
+          previewApi: _FailingPreviewPort(null),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Core questionnaire unavailable'), findsOneComponent);
+      expect(
+        find.text(
+          'No refusal code was returned, so this is most likely a transport '
+          'failure.',
+        ),
+        findsOneComponent,
+      );
+      expect(find.text('Retry this stage'), findsOneComponent);
+    },
+  );
+}
+
+/// A Section A transport that refuses, so the panel's failure branch is
+/// reachable under test without a network.
+final class _FailingPreviewPort implements Stage4PreviewPort {  _FailingPreviewPort(this.code);
+
+  /// The refusal code, or null to model a transport failure that names none.
+  final String? code;
+
+  @override
+  Future<ApiResult<PreviewQuestionnaire>> read({
+    required String assessmentId,
+    required int expectedRevision,
+    required String confirmationId,
+  }) async => ApiResult<PreviewQuestionnaire>.error(
+    AssessmentFailure(
+      status: code == null ? null : 409,
+      code: code,
+      message: 'SYNTHETIC refusal',
+    ),
+  );
 }
 
 /// A generated question, as the QG read returns it.
@@ -1026,10 +1435,11 @@ QgCandidate _qg({
   String responseFormat = 'SINGLE_CHOICE',
   String question = 'SYNTHETIC generated question?',
   CandidateReview review = const CandidateReview(),
+  String? objectiveIdOverride,
 }) => QgCandidate(
   candidateId: candidateId,
   assessmentId: fixture.mid,
-  objectiveId: objectiveId,
+  objectiveId: objectiveIdOverride ?? objectiveId,
   objectiveClassification: 'ADDITIONAL_ASSESSMENT_OBJECTIVE',
   question: question,
   responseFormat: responseFormat,
@@ -1063,9 +1473,10 @@ QgCandidate _qg({
 /// calling a route this fake does not model should fail loudly rather than
 /// receive an invented empty answer.
 class _FakeQgPort implements StageFourFivePort {
-  _FakeQgPort(this.candidatesValue);
+  _FakeQgPort(this.candidatesValue, {this.formatsValue = const <String>[]});
 
   List<QgCandidate> candidatesValue;
+  List<String> formatsValue;
   final expectedAnswerCalls = <String>[];
   final reviewCalls = <String>[];
 
@@ -1073,6 +1484,10 @@ class _FakeQgPort implements StageFourFivePort {
   Future<ApiResult<List<QgCandidate>>> candidates({
     required String assessmentId,
   }) async => ApiResult.success(candidatesValue);
+
+  @override
+  Future<ApiResult<List<String>>> qgResponseFormats() async =>
+      ApiResult.success(formatsValue);
 
   @override
   Future<ApiResult<String?>> setExpectedAnswer({
@@ -1097,8 +1512,11 @@ class _FakeQgPort implements StageFourFivePort {
     required String decision,
     required String rationale,
     int? expectedRevision,
+    List<String>? expectedOptionCodes,
   }) async {
-    reviewCalls.add('$candidateId|$decision');
+    reviewCalls.add(
+      '$candidateId|$decision|${expectedOptionCodes?.join(',') ?? ''}',
+    );
     return ApiResult.success(
       CandidateReviewReceipt(
         candidateId: candidateId,
@@ -1113,5 +1531,116 @@ class _FakeQgPort implements StageFourFivePort {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
     'The Stage 4 panel reached an unmodelled route: ${invocation.memberName}',
+  );
+}
+
+/// A generated-question transport whose list *changes*: empty at first, then
+/// holding the persisted candidate once the generation pass has run. Counting
+/// the reads is what distinguishes "the panel re-read after the pass" from
+/// "the fixture happened to already contain the row".
+final class _MutableQgPort extends _FakeQgPort {
+  _MutableQgPort() : super(const []);
+
+  int candidatesCalls = 0;
+  final _rows = <QgCandidate>[];
+
+  void persist(QgCandidate candidate) => _rows.add(candidate);
+
+  @override
+  Future<ApiResult<List<QgCandidate>>> candidates({
+    required String assessmentId,
+  }) async {
+    candidatesCalls += 1;
+    return ApiResult.success(List<QgCandidate>.unmodifiable(_rows));
+  }
+
+  @override
+  Future<ApiResult<QgEligibility>> eligibility({
+    required String assessmentId,
+    required String objectiveId,
+  }) async => ApiResult.error(
+    const AssessmentFailure(code: 'SYNTHETIC_ELIGIBILITY', message: 'off'),
+  );
+}
+
+/// The governed generation route, returning a persisted candidate without a
+/// network or a model.
+final class _SuccessfulGenerationPort implements QgGenerationPort {
+  _SuccessfulGenerationPort(this.candidateId);
+
+  final String candidateId;
+  int generateCalls = 0;
+
+  /// The transport the panel reads candidates from, so the pass can persist
+  /// the row exactly as the server would.
+  _MutableQgPort? store;
+
+  @override
+  Future<ApiResult<QgGenerationResult>> generateForObjective({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+    required String proposalId,
+    String? recoveryOf,
+    String responseFormat = '',
+  }) async {
+    generateCalls += 1;
+    store?.persist(_qg(
+      candidateId: candidateId,
+      responseFormat: 'ORDERED_SCALE',
+      question: 'SYNTHETIC generated question?',
+      // The server writes the proposal identity into objective_id, and the
+      // panel groups on it — so the row must carry it to be listed at all.
+      objectiveIdOverride: 'proposal:51f15e3c-35d7-5148-a0df-6a20697e1f8c',
+    ));
+    return ApiResult.success(
+      QgGenerationResult(
+        outcome: 'PERSISTED',
+        dispatched: true,
+        candidateId: candidateId,
+      ),
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
+    'The Stage 4 panel reached an unmodelled generation route: '
+    '${invocation.memberName}',
+  );
+}
+
+/// One approved proposal, so Section B has an objective with a Generate control.
+final class _OneApprovedProposalPort implements BdjObjectiveProposalPort {
+  @override
+  Future<ApiResult<BdjObjectiveProposalList>> list({
+    required String assessmentId,
+    required int expectedRevision,
+    required String contextId,
+  }) async {
+    return ApiResult.success(
+      BdjObjectiveProposalList(
+        assessmentId: assessmentId,
+        contextId: contextId,
+        proposalCount: 1,
+        proposals: [
+          BdjObjectiveProposal(
+            proposalId: '51f15e3c-35d7-5148-a0df-6a20697e1f8c',
+            reviewState: BdjReviewState.approved,
+            recommendation: const BdjRecommendation(
+              status: BdjRecommendationStatus.suggested,
+              problemType: 'SYNTHETIC',
+              researchObjective: 'SYNTHETIC research concern',
+              reason: 'SYNTHETIC reason',
+              sourceRefs: [],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw StateError(
+    'Stage 4 must not write through the proposal port.',
   );
 }

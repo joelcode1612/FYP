@@ -76,7 +76,8 @@ class _AssessmentReportSelectorViewState
             // of a dead end — the workspace is where assessments are created.
             return EmptyState(
               title: 'No assessments yet',
-              body: 'Assessments saved to your account appear here with the '
+              body:
+                  'Assessments saved to your account appear here with the '
                   'report that belongs to each one. Complete an assessment '
                   'and its report view will open from this page.',
               action: ActionLink(
@@ -91,7 +92,7 @@ class _AssessmentReportSelectorViewState
             assessments: items,
             // The hand-off the whole gate exists for: back to the original page.
             onViewReport: (assessmentId) {
-              final href = assessmentLocationReportHref(
+              final href = assessmentReportHref(
                 result.value!.items,
                 assessmentId,
               );
@@ -110,15 +111,26 @@ class _AssessmentReportSelectorViewState
   }
 }
 
-/// Resolve the selected owned record to the property identifier expected by
-/// the existing ReportPage. Never substitute an assessment UUID for a property.
-String? assessmentLocationReportHref(
+/// Resolve the selected owned record to the standalone assessment report.
+///
+/// This used to hand back `/entrepreneur/report?id=<property_id>` — the property
+/// location report. The gate is called "Select assessment" and its rows are
+/// assessments, so handing the reader a different document (one that has no
+/// findings, no question decisions and no questionnaire coverage) made the
+/// selection look like it had been ignored. The report route is now addressed by
+/// the assessment's own id.
+///
+/// Returns `null` when the id is not exactly one of the caller's own records:
+/// the route would otherwise resolve nothing and render its failure state, which
+/// reads as "your report is broken" rather than "that row is not yours".
+String? assessmentReportHref(
   List<AssessmentRecord> records,
   String assessmentId,
 ) {
   final matches = records.where((r) => r.assessmentId == assessmentId).toList();
-  if (matches.length != 1 || matches.single.propertyId.isEmpty) return null;
-  return '/entrepreneur/report?id=${Uri.encodeQueryComponent(matches.single.propertyId)}';
+  if (matches.length != 1 || matches.single.assessmentId.isEmpty) return null;
+  return '/entrepreneur/assessment-report'
+      '?assessment=${Uri.encodeQueryComponent(matches.single.assessmentId)}';
 }
 
 /// Projects the API's assessment records onto the selector's read model.
@@ -159,6 +171,7 @@ AssessmentListItem _selectorItem(AssessmentRecord record) {
     currentStageLabel: stage?.title ?? record.currentStageKey,
     completedStages: record.completedStages,
     totalStages: record.totalStages,
+    progressPercent: record.progressPercent,
     // A saved business-requirements payload is the one profile this workflow
     // stores; nothing else is counted here.
     businessProfileCount: requirementsSaved ? 1 : 0,

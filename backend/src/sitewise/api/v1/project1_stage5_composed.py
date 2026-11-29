@@ -55,6 +55,7 @@ from sitewise.cq_successor.preview_catalogue import (
 from sitewise.db.m2_session import m2_session_for
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.project1.contracts import no_authority
+from sitewise.project1 import questionnaire_readiness
 from sitewise.project1.qg_candidate_read import list_candidates_in_session
 from sitewise.services import questionnaire_composition as composition
 
@@ -62,43 +63,12 @@ router = APIRouter(route_class=M2SourceRoute)
 
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
 
-#: The admission decision the schema actually permits. There is no ``ADMITTED``
-#: value in ``m2_bdj_objective_admissions``; the CHECK constraint allows only
-#: ``WORTH_RESEARCHING``, so counting ``ADMITTED`` would always return zero and
-#: silently misreport why Section B is empty.
-ADMITTED_DECISION = 'WORTH_RESEARCHING'
-
-#: Count the objectives that are actually authorised, from **either** authority.
-#:
-#: Before contract 2.1 this counted manual admissions only, so an objective the
-#: owner had approved in Stage 3 produced ``admitted_objective_count = 0`` and
-#: Section B stayed empty with ``NO_ADMITTED_OBJECTIVE`` — the composition was
-#: reporting the absence of a step the directive removes. The two sources are
-#: counted as distinct identities rather than merged, because mapping a proposal
-#: to a registry objective is a policy decision made in Python; merging them in
-#: SQL would claim a correspondence this query cannot establish. Only "is
-#: anything authorised" and "how many authorities exist" are asserted here.
-_AUTHORISED_SQL = """
-    SELECT count(*) AS n FROM (
-        SELECT 'admission:' || objective_id AS identity
-          FROM public.m2_bdj_objective_admissions
-         WHERE assessment_id = :assessment_id
-           AND confirmation_id = :confirmation_id
-           AND confirmation_revision = :revision
-           AND decision = :decision
-           AND objective_id IS NOT NULL
-        UNION
-        SELECT 'proposal:' || d.proposal_id::text AS identity
-          FROM public.m2_bdj_objective_decisions d
-          JOIN public.m2_bdj_objective_proposals p
-            ON p.proposal_id = d.proposal_id
-         WHERE p.assessment_id = :assessment_id
-           AND d.confirmation_id = :confirmation_id
-           AND p.confirmation_revision = :revision
-           AND d.decision = 'APPROVED'
-    ) authorised
-"""
-
+#: The admission decision the schema actually permits. The count itself now
+#: lives in the composition service (``count_authorised_objectives``) because the
+#: progress evaluator needs it too (CP-INT-03). One copy, so the composed
+#: document and the stage verdict cannot disagree about how many objectives are
+#: authorised.
+ADMITTED_DECISION = composition.ADMITTED_DECISION
 
 def _refused(code: str, status: int = 409) -> HTTPException:
     return HTTPException(status_code=status, detail={'code': code})
@@ -159,14 +129,13 @@ def composed_questionnaire(
         )
         context = declarations['context']
 
-        admitted = session.execute(
-            text(_AUTHORISED_SQL),
-            {'assessment_id': str(assessment_id),
-             'confirmation_id': str(confirmation_id),
-             'revision': expected_revision,
-             'decision': ADMITTED_DECISION},
-        ).mappings().first()
-        admitted_count = int(admitted['n']) if admitted else 0
+        admitted_count = composition.count_authorised_objectives(
+            session,
+            assessment_id=assessment_id,
+            confirmation_id=confirmation_id,
+            revision=expected_revision,
+            decision=ADMITTED_DECISION,
+        )
 
         # Read candidates in the same session and transaction that just verified
         # the revision, so a header from one revision cannot be combined with
@@ -174,6 +143,21 @@ def composed_questionnaire(
         readback = list_candidates_in_session(
             session, actor_id=user.user_id, assessment_id=assessment_id,
         )
+
+        # CP-INT-01: the authoritative objective resolver, read in this same
+        # transaction. Stage 4's verdict and this document must agree about which
+        # objectives exist and which are covered; deriving either one separately
+        # is how the two views drifted before. ``collect`` is written against a
+        # DBAPI cursor, so the raw cursor is taken from the same connection to
+        # keep the RLS actor binding and the transaction shared.
+        from sitewise.services import objective_resolution, question_coverage
+
+        raw = session.connection().connection.cursor()
+        resolver_records = objective_resolution.collect(
+            raw, assessment_id=assessment_id, actor_id=user.user_id)
+        resolution = objective_resolution.resolve_from_records(resolver_records)
+        objective_coverage = question_coverage.derive(
+            resolution, resolver_records.get('candidates') or ())
 
     values = build_slot_values(
         study_area=declarations['study_area'],
@@ -202,38 +186,86 @@ def composed_questionnaire(
     )
 
     # Composition validity and publication authority are different questions.
-    # A composition can now reach zero blocking requirements, which previously
-    # left ``ready: False`` with an empty ``blockers`` list and no stated reason
-    # -- a verdict that could not be audited. ``reasons`` names the authority
-    # that is still missing, so an empty ``blockers`` list is never read as
-    # "publishable".
-    composition_blockers = [
-        requirement['code']
-        for requirement in composed['unresolved_requirements']
-        if requirement.get('blocking')
-    ]
+    # A composition can reach zero blocking requirements, which previously left
+    # ``ready: False`` with an empty ``blockers`` list and no stated reason -- a
+    # verdict that could not be audited. The four requirements are now *derived*
+    # from this document by ``questionnaire_readiness``, so the panel can say
+    # which condition is outstanding instead of asserting a verdict. The
+    # authority flags stay false and are reported beside the requirements.
+    #
+    # CP-TEMP-03: while the interim testing policy is active *and* its separate
+    # test-publication switch is on, a TEST ONLY release is authorized here. The
+    # flag is not a constant any more and not a UI toggle: it comes from one
+    # policy module, and the publisher stamps the release TEST ONLY. Scientific
+    # acceptance and unrestricted fielding stay false either way.
+    from sitewise.services import interim_testing_policy as interim
+
+    test_release = interim.test_publication_allowed()
+    readiness_report = questionnaire_readiness.derive(
+        composed=composed,
+        admitted_objective_count=admitted_count,
+        publication_authorized=test_release,
+    )
+    composition_blockers = readiness_report['composition_blockers']
     counts = composed['counts']
     readiness_reasons = []
     if composition_blockers:
         readiness_reasons.append('COMPOSITION_BLOCKERS_UNRESOLVED')
     if counts['approved_fixed_core'] < counts['fixed_core']:
         readiness_reasons.append('FIXED_CORE_NOT_APPROVED')
-    readiness_reasons.append('RELEASE_AUTHORIZATION_ABSENT')
+    if not test_release:
+        readiness_reasons.append(questionnaire_readiness.RELEASE_AUTHORIZATION_ABSENT)
 
     composed.update({
         'admitted_objective_count': admitted_count,
+        # CP-INT-01: the resolver's own view, and the per-objective coverage
+        # derived from it. Additive: the document above is unchanged, but a
+        # consumer can now see which objectives exist, which are applicable, and
+        # which are covered, from the same authority Stage 4 reads.
+        'objective_resolution': {
+            'contract_version': resolution.get('contract_version'),
+            'counts': resolution.get('counts'),
+            'objectives': [
+                {k: row.get(k) for k in
+                 ('objective_id', 'kind', 'topic_code', 'disposition',
+                  'evidence_requirement', 'applicable', 'measurement_ready')}
+                for row in resolution.get('objectives') or ()
+            ],
+        },
+        'objective_coverage': {
+            'contract_version': objective_coverage.get('contract_version'),
+            'complete': objective_coverage.get('complete'),
+            'counts': objective_coverage.get('counts'),
+            'blockers': objective_coverage.get('blockers'),
+        },
+        # Per-requirement readiness: status, the predicate it was judged on, what
+        # is missing, and what the owner can do. This is the answer to "why is
+        # this not ready" that a single boolean could not give.
+        'questionnaire_readiness': readiness_report,
         # Publication is a separate decision from composition validity. This
-        # states the blockers rather than implying readiness.
+        # states the blockers rather than implying readiness. Derived from the
+        # same requirements as above, never from constants.
         'publication_readiness': {
-            'ready': False,
+            'ready': readiness_report['ready_for_publication'],
             'blockers': composition_blockers,
             'reasons': readiness_reasons,
             'approved_fixed_core': counts['approved_fixed_core'],
             'fixed_core': counts['fixed_core'],
+            # CP-TEMP-03: a test release is authorized by the interim policy and
+            # is labelled as such everywhere it is reported. `test_only` is
+            # derived from the policy, never from a client flag.
+            'test_only': test_release,
+            'test_release_marker': interim.TEST_RELEASE_MARKER if test_release else None,
             'detail': (
-                'Composition and publication are different decisions. Nothing in '
-                'this document is scientifically accepted or authorised for '
-                'fielding, so it cannot be published.'
+                'Composition and publication are different decisions. '
+                + ('This document may be published as a TEST ONLY instrument: it '
+                   'is not scientifically accepted and not authorised for '
+                   'unrestricted fielding.'
+                   if test_release else
+                   'Nothing in this document is scientifically accepted or '
+                   'authorised for fielding, so it cannot be published.')
+                + ' questionnaire_readiness names the requirement each blocker '
+                  'belongs to.'
             ),
         },
         **no_authority(),

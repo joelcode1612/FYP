@@ -1,0 +1,89 @@
+==============================================================================
+candidate ba295750-8fa2-5a68-a334-009da4b6d107  2026-11-25 12:58:37.437254+08:00
+  assessment c3082df0-c748-424d-be3b-7ce0261b1566 rev 20
+  objective  proposal:c6083655-cce1-50c2-bc72-41a3b763fd94  decision 68596e92-324e-47af-8ad7-ddde7c55533a
+  basis      PROPOSED_NOT_CONFIRMED  measurement None
+  prompt     QG-FIXED-OPTION-4-CAND  sha 7323e8e135fca989…
+  provider   tokenharbor  deepseek-v4.1-flash-1017 -> deepseek-v4.1-flash-1017
+  run        20e360d8-a200-4805-9c59-e62daf17bc89  attempt 1
+  state      VALIDATED  structural=STRUCTURALLY_VALID semantic=UNDER_REVIEW provenance=SOURCE_BOUND
+  QUESTION   Thinking about the RM 9.50 12 oz coffee offer, and assuming both collection routes were available to you for that offer, which one would you choose? Please select one option.
+  FORMAT     None
+    - PREORDER_COLLECTION I would choose the pre-order collection point rather than the walk-up queue
+    - WALKUP_QUEUE       I would choose the walk-up queue rather than the pre-order collection point
+    - NO_PREFERENCE      I have no preference between the two
+    - NEITHER            I would not use either collection option for this offer
+  CONSTRUCT  Stated collection-channel preference (pre-order collection point vs walk-up queue) for the RM 9.50 12 oz coffee offer.
+  POPULATION Office workers as named in the approved objective; no location, employer boundary or outlet catchment is confirmed, so the frame is limited to respondents later screened as office workers.
+  INTERPRETATION Option shares describe declared channel preference for the named offer only. PREORDER_COLLECTION and WALKUP_QUEUE are mutually exclusive route choices; NO_PREFERENCE and NEITHER are non-directional opt-outs and must not be collapsed into either route. No inference about purchase, frequency, spend or actual route usage is licensed.
+  LIMITATIONS Stated preference only; not observed behaviour, demand or price acceptance. Population frame and location unconfirmed; no reference window confirmed. Opt-out options may absorb undecided respondents. Single item, no free text, no numeric or date entry, no ranking or matrices. Proposal for owner review only; not approved, not fielded.
+  REFERENCE_PERIOD Not specified - no reference period is confirmed; item is occasion-neutral.
+  MEASUREMENT_DESCRIPTION Single-choice fixed-option item; exactly one of four pre-coded options may be selected (min 1, max 1), no exclusive codes, no free text, no numeric entry, no ranking, no dates, no uploads. Codes PREORDER_COLLECTION (order 0), WALKUP_QUEUE (1), NO_PREFERENCE (2), NEITHER (3) are fixed and ordered as listed. Labels carry the full wording; codes carry the analysis value.
+  DENOMINATOR_SPECIFICATION Codes PREORDER_COLLECTION, WALKUP_QUEUE, NO_PREFERENCE and NEITHER are all in the denominator; no response codes are excluded and no screen-out code exists in this item.
+  JUSTIFICATION The approved objective names both selectable routes (pre-order collection point vs walk-up queue) and the offer, so the option set is source-bound rather than invented. The price (RM9.50) and size (12) come from confirmed currency and numeric tokens; no products, locations, prices or respondent facts are added. A fixed single-choice item is therefore phrasable, so this is a DRAFT proposal for owner review, not an approval. Residual weaknesses affect interpretation, not fieldability: the population frame has no confirmed location or employer boundary, and no reference window is confirmed, so the item is deliberately occasion-neutral and must not be read as observed behaviour, demand or price acceptance. Items deliberately omitted: any price-band or willingness-to-pay scale (would require invented thresholds), frequency or spend items (no confirmed reference period). Keep the two opt-outs under review, since they can absorb undecided respondents.
+  USED_CONFIRMED_FACTS ['objective:proposal:c6083655-cce1-50c2-bc72-41a3b763fd94', 'decision:68596e92-324e-47af-8ad7-ddde7c55533a', 'RM9.50', '12', '9.50']
+  UNRESOLVED_ASSUMPTIONS ['Population frame lacks a confirmed location or employer boundary; screening rule for office workers is undefined.', 'No confirmed reference period; item assumed occasion-neutral.', 'Whether both opt-out options (no preference, neither) should be retained is unconfirmed.', 'Availability of both collection routes at the same offer is taken from objective framing, not independently confirmed.', 'Whether the offer applies at one outlet or several is unknown.']
+==============================================================================
+candidate 2077ad6c-5ff8-5ea5-83e7-2e1084ce0d08  2026-11-26 04:58:40.975856+08:00
+  assessment 1ec3e873-265d-4c45-a4ed-1a121bfd66c5 rev 24
+  objective  proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5  decision 4413a84f-b590-4e10-938d-adadbce4da78
+  basis      PROPOSED_NOT_CONFIRMED  measurement None
+  prompt     QG-FIXED-OPTION-4-CAND  sha 7323e8e135fca989…
+  provider   tokenharbor  deepseek-v4.1-flash-1017 -> deepseek-v4.1-flash-1017
+  run        a7becf8a-6334-482e-aacc-261070a7c0cf  attempt 1
+  state      ABSTAINED  structural=ABSTAINED semantic=UNDER_REVIEW provenance=SOURCE_BOUND
+  QUESTION   
+  FORMAT     None
+  JUSTIFICATION The objective names three distinct constructs (takeaway counter format, retail beans feature, overall café concept) and a mixed audience without defining eligibility. No location or reference period is supplied. Confirmed offers are ambiguous tokens and the RM9.50 amount is not tied to a specific product or package. Drafting fixed options would require inventing product, service, population or period facts. Clarify a single construct, population, location, reference period, and product/service mapping before drafting.
+  MISSING_BUSINESS_FACTS ['POPULATION', 'REFERENCE_PERIOD', 'LOCATION', 'PRODUCT', 'SERVICE_FORMAT', 'OTHER']
+  USED_CONFIRMED_FACTS ['objective:proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5', 'decision:4413a84f-b590-4e10-938d-adadbce4da78', '9.50']
+  UNRESOLVED_ASSUMPTIONS ['Office workers, shoppers and visitors are treated as one population or separate segments.', 'The RM9.50 amount relates to a specific offer.', "Tokens 'iced', '12 oz', 'can', 'g', 'oz', 'takeaway' describe one or more offers.", 'The takeaway counter format and café concept are sufficiently defined for fixed-option measurement.']
+==============================================================================
+candidate 43c88886-9aa2-580b-bdb4-fcb842f4e080  2026-11-26 05:19:06.293179+08:00
+  assessment 1ec3e873-265d-4c45-a4ed-1a121bfd66c5 rev 24
+  objective  proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5  decision 4413a84f-b590-4e10-938d-adadbce4da78
+  basis      PROPOSED_NOT_CONFIRMED  measurement None
+  prompt     QG-FIXED-OPTION-4-CAND  sha 7323e8e135fca989…
+  provider   tokenharbor  deepseek-v4.1-flash-1017 -> deepseek-v4.1-flash-1017
+  run        f3adf682-b619-4f24-afaf-1b7b4d4947d6  attempt 1
+  state      VALIDATED  structural=STRUCTURALLY_VALID semantic=UNDER_REVIEW provenance=SOURCE_BOUND
+  QUESTION   A planned café concept includes a takeaway counter format, a retail beans feature and the overall café concept. Which of the following, if any, would you be interested in? Select all that apply — you may choose more than one.
+  FORMAT     None
+    - TAKEAWAY_COUNTER   The planned takeaway counter format
+    - RETAIL_BEANS       The retail beans feature
+    - CAFE_CONCEPT       The overall café concept
+    - NONE_OF_THESE      None of these
+  CONSTRUCT  Stated interest in each element named in the approved objective: the planned takeaway counter format, the retail beans feature and the overall café concept, with an exclusive opt-out.
+  POPULATION Office workers, shoppers and visitors as named in the approved objective. No further screening, location or qualifying criteria are attested, so none are specified in this draft.
+  INTERPRETATION Flags indicate declared interest in each named element, or in none of them. They do not measure intensity, ranking, purchase intent, price acceptance or observed behaviour, and they do not validate the planned concept.
+  LIMITATIONS Closed list limited to the three objective elements; no intensity or ordering; element labels undefined as to price, package size or service detail; segments not separable; no attested reference period. Draft only, not approved or fielded.
+  REFERENCE_PERIOD None attested; item captures current stated interest, not behaviour within a dated window. Owner must supply a period if behaviour is required.
+  MEASUREMENT_DESCRIPTION Multi-select item with four fixed options in fixed order: three element codes plus one exclusive opt-out. Minimum 1 and maximum 3 selections; NONE_OF_THESE is exclusive and cannot co-occur with any element code. Each respondent yields a binary flag per code over a common base. No free text, numeric entry, ranking, matrix, date or upload is used.
+  DENOMINATOR_SPECIFICATION Base = all respondents who answer the item; codes TAKEAWAY_COUNTER, RETAIL_BEANS, CAFE_CONCEPT and NONE_OF_THESE all sit in the denominator and none is excluded. NONE_OF_THESE is exclusive, so it never co-occurs with an element code. Each code is reported as a flag percentage over the same base.
+  JUSTIFICATION A fieldable fixed-option item can be phrased from the approved objective alone, so the decision is DRAFT rather than abstain. The only three substantive answer categories are the three elements the approved objective itself names (takeaway counter format, retail beans feature, overall café concept), so no product, price, location or respondent fact is invented. Because the objective asks how people respond to each element rather than to rank them, a multi-select with one exclusive opt-out is used instead of a forced single choice or a ranking. No price stimulus (e.g. RM9.50) or pack/format detail is attached to the beans element, because no defined beans offer is attested. This is a draft proposal for owner review only; it is not an approval, not a fielding decision, and not an observation about any respondent. Owner must confirm element wording, the opt-out and the reference-period treatment before any use.
+  USED_CONFIRMED_FACTS ['objective:proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5', 'decision:4413a84f-b590-4e10-938d-adadbce4da78']
+  UNRESOLVED_ASSUMPTIONS ["That stated interest is an acceptable proxy for 'respond to' as worded in the approved objective.", "That respondents can interpret 'retail beans feature' and 'takeaway counter format' from the labels without further definition or price stimulus.", "That an explicit 'None of these' opt-out is a permitted trailer rather than an invented respondent category.", 'That no reference period is needed for an interest item; unresolved if behavioural incidence is required.', 'That the three named segments are screened elsewhere and not by this item.']
+==============================================================================
+candidate 0a52b3b9-ead4-51f4-bb95-eb9e0b82afe1  2026-11-26 08:06:39.932389+08:00
+  assessment 1ec3e873-265d-4c45-a4ed-1a121bfd66c5 rev 24
+  objective  O3  decision 971f364f-d280-4b22-8621-6f75bce6ae84
+  basis      PROPOSED_NOT_CONFIRMED  measurement None
+  prompt     QG-FIXED-OPTION-4-CAND  sha 7323e8e135fca989…
+  provider   tokenharbor  deepseek-v4.1-flash-1017 -> deepseek-v4.1-flash-1017
+  run        41a32f2d-25b6-4047-9d8a-3b891a9257ba  attempt 1
+  state      VALIDATED  structural=STRUCTURALLY_VALID semantic=UNDER_REVIEW provenance=SOURCE_BOUND
+  QUESTION   During a short break, would you accept RM9.50 for a 12 oz brewed filter coffee collected from a pre-order collection point?
+  FORMAT     None
+    - YES                Yes
+    - NO                 No
+  CONSTRUCT  Stated acceptance of RM9.50 for a 12 oz brewed filter coffee collected from a pre-order collection point during a short break.
+  POPULATION Office workers on a short break (objective O3).
+  INTERPRETATION YES = accepts the price for the specified product and collection format. NO = does not accept the bundled offer. Because the offer is bundled, rejection cannot be attributed solely to price or solely to the collection format.
+  LIMITATIONS Binary item bundles price and collection format; NO cannot separate price resistance from format resistance. It captures hypothetical stated acceptance, not observed purchase. 'Short break' duration and collection-point location are not specified, so respondents may interpret the scenario differently. No neutral or don't-know option is provided.
+  MEASUREMENT_DESCRIPTION Single-select binary item. YES = accepts the bundled offer; NO = does not accept. No neutral or don't-know option is offered.
+  DENOMINATOR_SPECIFICATION Codes YES and NO are in the denominator; no codes are excluded.
+  JUSTIFICATION Objective O3 supplies the offer bundle (RM9.50, 12 oz brewed filter coffee, pre-order collection, short break) and the population (office workers). A binary acceptance item can be phrased without inventing location, product, price or respondent facts. Location and short-break duration are unspecified, so the wording avoids them. This is a proposal only and requires owner review before any use.
+  USED_CONFIRMED_FACTS ['objective:O3', 'RM9.50', '12', '9.50']
+  UNRESOLVED_ASSUMPTIONS ["Respondent fits the population 'office workers on a short break' as stated in objective O3.", 'A pre-order collection point is available for the offer, though its location is unspecified.', 'The offer is exactly RM9.50 for a 12 oz brewed filter coffee.', "'Short break' duration is not defined and is left to owner review.", "No neutral or don't-know option is provided; non-acceptance may include uncertainty."]
+
+WROTE var/qg/live_candidates.json (4 LIVE rows)

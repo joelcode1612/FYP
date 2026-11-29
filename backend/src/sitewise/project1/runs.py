@@ -26,7 +26,7 @@ from sqlmodel import Session
 from sitewise.core.config import settings
 from sitewise.project1.contracts import WorkflowHeld, canonical
 from sitewise.project1.principal import restricted_scope
-from sitewise.project1.prompts import PROMPTS
+from sitewise.project1.prompts import PROMPTS, QG_SELECTABLE_PROMPT_KEYS
 from sitewise.project1.provider import MODEL
 from sitewise.project1.qg_contract import CONTRACT_VERSION
 
@@ -66,9 +66,33 @@ def work_identity_for(assessment_id: UUID, revision: int,
     }).encode('utf-8')).hexdigest()
 
 
+def deterministic_policy_fingerprint(rules_version: str) -> str:
+    """Hash the effective policy for a run that dispatches no provider.
+
+    ``effective_policy_fingerprint`` mixes in a prompt version and a model,
+    because for a model-assisted run both are genuinely part of what produced the
+    result. A deterministic evaluation has neither, so reusing that function
+    would write a prompt version and a model identity into the run identity of a
+    run that used neither -- a fabricated provenance statement in the very column
+    the audit trail reads.
+
+    This function names the true inputs instead: the pinned ruleset, and the
+    execution mode that says plainly that nothing was dispatched. It therefore
+    also keeps a deterministic run in its own work identity, so it can never be
+    confused with, or collide with, an Approach B run of the same revision.
+    """
+    return hashlib.sha256(canonical({
+        'rules_version': rules_version,
+        'execution_mode': 'DETERMINISTIC_RULE_EVALUATION',
+        'prompt_version': None,
+        'model': None,
+    }).encode('utf-8')).hexdigest()
+
+
 def ensure_run(engine, actor_id: UUID, assessment_id: UUID, revision: int,
                source_fingerprint: str, prompt_key: str = 'BDJ',
-               rules_version: str | None = None) -> UUID:
+               rules_version: str | None = None,
+               policy_fingerprint: str | None = None) -> UUID:
     """Provision or reuse the run for this assessment/revision/policy.
 
     Raises ``WORKFLOW_RUN_REVISION_MISMATCH`` if the conflict resolved to a row
@@ -82,7 +106,10 @@ def ensure_run(engine, actor_id: UUID, assessment_id: UUID, revision: int,
             not re.fullmatch(r'[a-f0-9]{64}', source_fingerprint):
         raise WorkflowHeld('WORKFLOW_RUN_FINGERPRINT_INVALID')
 
-    policy = effective_policy_fingerprint(prompt_key, rules_version)
+    # ``policy_fingerprint`` is supplied by a caller whose run has no prompt and
+    # no model to hash (a deterministic evaluation). Deriving it from a prompt
+    # key there would name a prompt that never ran, so the caller states it.
+    policy = policy_fingerprint or effective_policy_fingerprint(prompt_key, rules_version)
     work_identity = work_identity_for(assessment_id, revision, policy)
     run_id = uuid4()
     try:
@@ -131,7 +158,24 @@ def ensure_run(engine, actor_id: UUID, assessment_id: UUID, revision: int,
 #: runner cannot dispatch, or a dispatch whose run names a different prompt, are
 #: the same defect seen from two sides. ``qg_live`` imports this rather than
 #: keeping a second copy that could drift.
-QG_POLICY_PROMPT_KEYS = frozenset({'QG_PROPOSAL', 'QG_FIXED_OPTION'})
+#:
+#: Derived from the application's own closed selectable set rather than written
+#: out again. It was previously the literal ``{'QG_PROPOSAL', 'QG_FIXED_OPTION'}``
+#: and that literal went stale the moment the production prompt moved to
+#: ``QG_FIXED_OPTION_V6_2_2``: ``prompts.QG_PRODUCTION_PROMPT_KEY_DEFAULT`` named
+#: V6.2.2 as the one prompt the application dispatches, while this set still
+#: authorised only the V4 key. The result was a dead end with no valid
+#: configuration — naming the V6.2.2 key failed ``PROVIDER_PROMPT_NOT_AUTHORIZED``
+#: and naming nothing fell back to V4 — so the production default could never be
+#: dispatched at all. Deriving from ``QG_SELECTABLE_PROMPT_KEYS`` makes the two
+#: agree by construction: the runner may dispatch exactly the prompts the
+#: application is permitted to select, which is still a closed set and never
+#: "any registered prompt".
+#:
+#: ``QG_PROPOSAL`` stays in explicitly. It is the held legacy proposal prompt,
+#: reachable only by a separately authorised act, and it is not part of the
+#: production selector.
+QG_POLICY_PROMPT_KEYS = frozenset(QG_SELECTABLE_PROMPT_KEYS) | {'QG_PROPOSAL'}
 
 
 def qg_policy_fingerprint(prompt_key: str = 'QG_PROPOSAL') -> str:
@@ -421,6 +465,66 @@ def ensure_objective_run(engine, actor_id: UUID, assessment_id,
         raise WorkflowHeld('WORKFLOW_STORAGE_UNAVAILABLE') from None
 
 
+def completion_slot(engine, actor_id: UUID, run_id: UUID, stage: str) -> int | None:
+    """The slot a *lost result* may be completed in, or ``None``.
+
+    Narrower than a retry, and deliberately so. It answers exactly one question:
+    did this run's one attempt at ``stage`` come back from the provider and then
+    fail to be stored? That is a known outcome whose result was destroyed by a
+    storage defect, not an unknown outcome and not a second opinion.
+
+    All three conditions are required:
+
+    * exactly one attempt at the stage, in slot 1;
+    * its receipt says ``returned`` -- the provider answered, so there is a
+      result that existed and was lost;
+    * ``bdj_results`` holds no row for that attempt -- nothing was stored.
+
+    A refused, timed-out or
+    unknown-outcome attempt does **not** qualify: there is nothing to complete,
+    and re-asking the provider would be the automatic retry the workflow forbids.
+
+    **Not wired to a dispatch path, and must not be.** The ledger-side analysis is
+    correct, but completing a real-data result needs a second real-data dispatch,
+    and a real-data authorization is single use and bound to one confirmed source:
+    ``uq_bdj_real_auth_live`` admits one live row per (assessment, revision,
+    source fingerprint, ruleset, prompt), and a spent row keeps occupying that
+    slot because the spend is recorded as an append-only event rather than a
+    ``consumed_at`` write. No second grant can exist at the same revision, so a
+    dispatch at slot 2 could never pass ``validate_synthetic``. The remedy for a
+    lost result is a new confirmed revision -- a new binding, and therefore a
+    fresh authorization. Kept because the question it answers is still asked by
+    the execution-status projection.
+    """
+    try:
+        with Session(engine) as session:
+            restricted_scope(session, actor_id)
+            rows = session.execute(text(
+                'SELECT attempt_no, attempt_slot FROM project1_ai.attempts'
+                ' WHERE run_id=:run AND owner_user_id=:actor AND stage=:stage'),
+                {'run': run_id, 'actor': actor_id, 'stage': stage}).all()
+            if len(rows) != 1 or int(rows[0][1] or 1) != 1:
+                session.rollback()
+                return None
+            attempt_no = int(rows[0][0])
+            outcome = session.execute(text(
+                'SELECT outcome FROM project1_ai.attempt_receipts'
+                ' WHERE run_id=:run AND owner_user_id=:actor AND attempt_no=:n'),
+                {'run': run_id, 'actor': actor_id, 'n': attempt_no}).scalar()
+            if outcome != 'returned':
+                session.rollback()
+                return None
+            stored = session.execute(text(
+                'SELECT count(*) FROM project1_ai.bdj_results'
+                ' WHERE run_id=:run AND attempt_no=:n'),
+                {'run': run_id, 'n': attempt_no}).scalar()
+            session.rollback()
+            return 2 if int(stored or 0) == 0 else None
+    except SQLAlchemyError:
+        # An unreadable ledger is not a licence to dispatch again.
+        raise WorkflowHeld('WORKFLOW_STORAGE_UNAVAILABLE') from None
+
+
 def attempt_count(engine, actor_id: UUID, run_id: UUID) -> int:
     """How many attempts this run has, read under the restricted principal."""
     try:
@@ -441,49 +545,100 @@ def attempt_count(engine, actor_id: UUID, run_id: UUID) -> int:
 #: The closed set of reasons a governed objective pass may or may not be offered.
 #:
 #: There is no "maybe": the caller renders one of these or nothing at all.
+#:
+#: ``AVAILABLE`` is the only value that offers the control. The previous set had
+#: ``NOT_STARTED`` in that role, which conflated "no decision is outstanding" with
+#: "nothing has ever run". Those are different facts, and the difference is the
+#: whole of the owner's 2026-11-28 instruction: a spent pass is not a reason to
+#: withhold a *new* legitimate request.
 OBJECTIVE_GENERATION_REASONS = (
-    'NOT_STARTED',    # no attempt recorded for this exact work identity
-    'IN_PROGRESS',    # an attempt is reserved and its receipt has not arrived
-    'ATTEMPT_SPENT',  # the attempt exists; the route reuses it, never redispatches
-    'UNAVAILABLE',    # the ledger could not be read
+    'AVAILABLE',          # capacity remains, nothing pending, nothing in flight
+    'AWAITING_DECISION',  # a generated objective has not been decided yet
+    'IN_PROGRESS',        # a request is reserved and its receipt has not arrived
+    'CAPACITY_EXHAUSTED', # the additional-objective cap is fully approved
+    'UNAVAILABLE',        # the ledger could not be read
 )
 
 
 def objective_generation_state(engine, actor_id: UUID, assessment_id, *,
                                revision: int, source_fingerprint: str,
-                               now=None) -> dict:
-    """Whether a governed objective pass can still be performed for this context.
+                               rows=(), now=None) -> dict:
+    """Whether a governed objective pass may be offered for this context.
 
-    The predicate is "no objective attempt has ever been recorded against this
-    exact source revision". Three things follow from stating it that way, and all
-    three are deliberate:
+    Eligibility is **capacity and decisions**, not history. The owner's
+    instruction (2026-11-28) is explicit:
 
-    **It ignores the policy term.** ``work_identity`` folds the policy
-    fingerprint, which folds the prompt version. A predicate built on
-    ``work_identity`` would therefore report "never started" the moment a prompt
-    revision shipped, re-authorising a review context that had already been
-    completed. Revising the prompt must not spend a second attempt, so the
-    identity that decides *availability* is the source, not the policy. The
-    prefix match on ``prompt_version`` is family-wide for the same reason: it
-    must still recognise an attempt recorded under an older revision.
+        "Do not enforce one generation pass per confirmed source. Multiple
+         legitimate manual generation passes must be supported through
+         independently authorized execution bindings."
 
-    **It is not the proposal count.** A pass that ran and stored nothing leaves
-    no proposal rows, so counting proposals would offer the control again after a
-    completed review (and after every rejection).
+    and the four conditions that withhold the control are:
 
-    **It cannot be satisfied by client state.** Nothing here reads a run id, a
-    flag or a count the browser holds.
+        "Three current applicable additional objectives have been approved.
+         A generated objective is awaiting a decision.
+         A generation request is already processing.
+         Currentness, consent, authorization or other eligibility requirements
+         are unsatisfied."
 
-    Read-only by construction: asking the question never provisions a run, so it
-    cannot consume the attempt it is asking about.
+    So a *spent* pass is no longer a reason to withhold anything. The earlier
+    predicate -- "no objective attempt has ever been recorded against this exact
+    source revision" -- was written to stop a redispatch of one intent, and it
+    did that, but it also made the first pass terminal for the whole
+    confirmation. That is why the cap was unreachable: three approvals would have
+    needed three confirmations, and each confirmation invalidates the previous
+    objectives.
+
+    What still protects against double dispatch, and where
+    -----------------------------------------------------
+    Three independent mechanisms, none of which is "we already ran once":
+
+    * ``IN_PROGRESS`` -- a reservation whose receipt has not arrived inside the
+      dispatch window. This is the live double-click, and it is the only thing
+      that must block in real time.
+    * the ledger's own attempt reservation, which refuses a second reservation
+      for the same execution binding;
+    * the authorization layer, which spends a grant per transmission. Two passes
+      need two grants, so a repeated click cannot ride on one authorisation.
+
+    ``rows`` is the current proposal readback for this source. It is passed in
+    rather than read here because the caller has already filtered it by
+    fingerprint, context and context hash, and re-reading would let the two
+    disagree. A ledger failure is reported as ``UNAVAILABLE`` and never as
+    ``AVAILABLE``: an unreadable ledger is not evidence that a pass is free.
     """
-    contract = 'bdj-objective-generation/1'
+    from sitewise.project1 import objective_cardinality as cardinality
+
+    contract = 'bdj-objective-generation/2'
+    approved = cardinality.approved_count(rows)
+    pending = cardinality.pending_count(rows)
+
+    def answer(reason: str, *, state=None, attempts: int = 0) -> dict:
+        return {
+            'contract': contract,
+            'eligible': reason == 'AVAILABLE',
+            'reason': reason,
+            'approved': approved,
+            'pending': pending,
+            'approve_cap': cardinality.APPROVED_CAP,
+            'remaining': max(0, cardinality.APPROVED_CAP - approved),
+            'attempts': attempts,
+            'execution_state': state,
+        }
+
+    # Capacity and pending come first: both are facts about decisions already
+    # made, so neither depends on the ledger being readable. A full assessment is
+    # full whatever the ledger says, and reporting UNAVAILABLE there would invite
+    # the owner to look for a fault that does not exist.
+    if approved >= cardinality.APPROVED_CAP:
+        return answer('CAPACITY_EXHAUSTED')
+    if pending > 0:
+        return answer('AWAITING_DECISION')
+
     try:
         with Session(engine) as session:
             restricted_scope(session, actor_id)
             row = session.execute(text("""
-                SELECT count(*) AS attempts,
-                       max(a.reserved_at) AS last_reserved
+                SELECT count(*) AS attempts
                   FROM project1_ai.attempts a
                   JOIN project1_ai.runs r
                     ON r.id = a.run_id AND r.owner_user_id = a.owner_user_id
@@ -500,33 +655,37 @@ def objective_generation_state(engine, actor_id: UUID, assessment_id, *,
     except WorkflowHeld:
         raise
     except SQLAlchemyError:
-        # Fail closed. An unreadable ledger is not evidence that a pass is
-        # available, and offering one would risk a second dispatch.
-        return {'contract': contract, 'eligible': False,
-                'reason': 'UNAVAILABLE', 'attempts': 0, 'run_recorded': None}
+        return answer('UNAVAILABLE')
 
     attempts = int(row['attempts'] or 0)
-    if attempts == 0:
-        return {'contract': contract, 'eligible': True, 'reason': 'NOT_STARTED',
-                'attempts': 0, 'run_recorded': False}
+    state = _objective_attempt_state(
+        engine, actor_id, assessment_id, revision=revision,
+        source_fingerprint=source_fingerprint, now=now) if attempts else None
 
-    # An attempt exists, so the control is withheld whatever its outcome. Whether
-    # it is still in flight only changes the wording: "in progress" tells the
-    # reader to wait, "spent" tells them it is over. Neither re-offers dispatch.
-    state = _objective_attempt_state(engine, actor_id, assessment_id,
-                                     revision=revision,
-                                     source_fingerprint=source_fingerprint,
-                                     now=now)
-    return {
-        'contract': contract,
-        'eligible': False,
-        'reason': ('IN_PROGRESS'
-                   if state in ('PROCESSING', 'RETURNED', 'VALIDATING')
-                   else 'ATTEMPT_SPENT'),
-        'attempts': attempts,
-        'run_recorded': True,
-        'execution_state': state,
-    }
+    # Only a reservation with no receipt yet, still inside the dispatch window,
+    # is in progress. ``RETURNED`` and ``FAILED`` are finished: the attempt is
+    # spent, which is a fact about that attempt and not about the next one.
+    if state == 'PROCESSING':
+        return answer('IN_PROGRESS', state=state, attempts=attempts)
+
+    # The attempt count is carried for diagnosis only. It no longer decides
+    # anything: an assessment with ten spent passes and one free slot offers the
+    # control, and one with no passes spent and no free slot does not.
+    #
+    # CP-CAP-02: with one exception, and it is a refusal the route already
+    # makes. The ledger admits three attempt slots per run
+    # (``ledger.MAX_ATTEMPT_SLOT``), and the objective route refuses a fourth
+    # with ``BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED`` *before* dispatch. Offering
+    # the control here while that route refuses it produced a button that looked
+    # available and answered 409 -- measured on revision 37 (three slots spent,
+    # one approved objective, capacity still 2 of 3). Reporting the ceiling is
+    # not a new restriction: it is the same one, stated where the control can
+    # read it. Approval capacity is unaffected and still governs approvals.
+    from sitewise.project1.ledger import MAX_ATTEMPT_SLOT
+    if attempts >= MAX_ATTEMPT_SLOT:
+        return answer('ATTEMPTS_EXHAUSTED', state=state, attempts=attempts)
+
+    return answer('AVAILABLE', state=state, attempts=attempts)
 
 
 def _objective_attempt_state(engine, actor_id: UUID, assessment_id, *,
@@ -654,6 +813,55 @@ _STATE_MILESTONES = {
     'PERSISTED': (4, None),
     'FAILED': (1, 1),
     'UNKNOWN_OUTCOME': (1, 1),
+    # The two refinement reasons that stop the rail short of a stored result.
+    # Both carry the rail as far as RETURNED, because the receipt is real, and
+    # neither can advance: the governed write that had to carry the payload is
+    # the thing that did not happen.
+    'RETURNED_NOT_PERSISTED': (2, 2),
+    'PERSISTENCE_UNATTRIBUTABLE': (2, 2),
+}
+
+#: What the *active* milestone is allowed to say once a state is known to be
+#: terminal rather than in flight.
+#:
+#: ``ACTIVE`` renders as "In progress", and that was a false statement on a lost
+#: result: nothing was in flight, and no evidence was ever going to arrive. The
+#: owner read the rail as "still working" on an attempt whose payload had already
+#: been dropped. A lost write is ``NOT_REACHED`` -- the step was never entered --
+#: and an unattributable one is ``UNKNOWN``, because "cannot tell" is not the same
+#: claim as "nothing was stored".
+_TERMINAL_MILESTONE = {
+    'RETURNED_NOT_PERSISTED': 'NOT_REACHED',
+    'PERSISTENCE_UNATTRIBUTABLE': 'UNKNOWN',
+}
+
+#: What every milestone *after* the active one is allowed to say once the state is
+#: terminal. ``_TERMINAL_MILESTONE`` alone was not enough (CP-BRS-03).
+#:
+#: It marked the active step and left the rest ``PENDING``, so the rail for a lost
+#: write rendered
+#:
+#:     Reserved ✓  Returned ✓  Validated × Not reached  Persisted ○ Pending
+#:
+#: The last cell was the one the owner reads as "not yet, but it is coming". It was
+#: not: the governed write that had to carry the payload is exactly what did not
+#: happen, so no later step could ever arrive on that attempt. The screen therefore
+#: looked like an execution still working its way towards Persisted, which is the
+#: report CP-BRS-01 was opened on -- "it stops at Validated and never reaches
+#: Persisted" -- when the truth is that it ended there.
+#:
+#: ``PENDING`` now means strictly "this step may still arrive". A terminal state
+#: must not leave a single ``PENDING`` cell behind it, and a test asserts exactly
+#: that over every state in :data:`EXECUTION_STATES`.
+#:
+#: ``BLOCKED`` is deliberately absent. A blocked execution reserved nothing, and
+#: blocking is a precondition that a later authorised attempt can clear, so its
+#: four cells stay ``PENDING`` rather than claiming steps are unreachable.
+_TERMINAL_TAIL = {
+    'RETURNED_NOT_PERSISTED': 'NOT_REACHED',
+    'PERSISTENCE_UNATTRIBUTABLE': 'UNKNOWN',
+    'FAILED': 'NOT_REACHED',
+    'UNKNOWN_OUTCOME': 'UNKNOWN',
 }
 
 
@@ -661,19 +869,30 @@ def milestones(state: str) -> list[dict]:
     """Per-milestone presentation status derived from one authoritative state.
 
     Statuses are ``COMPLETED`` / ``ACTIVE`` / ``PENDING`` / ``FAILED`` /
-    ``UNKNOWN``. ``ACTIVE`` means "this is the step whose evidence has not
-    arrived" -- it is never rendered as done, and never as a percentage.
+    ``UNKNOWN`` / ``NOT_REACHED``. ``ACTIVE`` means "this is the step whose
+    evidence has not arrived" -- it is never rendered as done, and never as a
+    percentage. ``NOT_REACHED`` is the terminal counterpart: the step cannot
+    arrive, so it must not be drawn as though it were still coming.
+
+    ``PENDING`` is reserved for steps that really can still arrive. When the state
+    is terminal the whole remaining tail takes the terminal status, because a
+    ``PENDING`` cell after a lost write is a promise the attempt cannot keep.
     """
     completed, active = _STATE_MILESTONES.get(state, (0, None))
+    terminal = _TERMINAL_MILESTONE.get(state)
+    tail = _TERMINAL_TAIL.get(state)
     out = []
     for index, name in enumerate(MILESTONES):
         if index < completed:
             status = 'COMPLETED'
         elif index == active:
-            status = ('FAILED' if state == 'FAILED' else
-                      'UNKNOWN' if state == 'UNKNOWN_OUTCOME' else 'ACTIVE')
+            status = (terminal
+                      if terminal is not None
+                      else 'FAILED' if state == 'FAILED'
+                      else 'UNKNOWN' if state == 'UNKNOWN_OUTCOME'
+                      else 'ACTIVE')
         else:
-            status = 'PENDING'
+            status = tail if tail is not None else 'PENDING'
         out.append({'milestone': name, 'status': status})
     return out
 
@@ -737,10 +956,52 @@ def is_stale(recorded_revision, current_revision, *,
     return int(recorded_revision) != int(current_revision)
 
 
+#: Which prompt versions belong to which *purpose* at one ledger stage.
+#:
+#: The ledger has one ``BDJ`` stage, and both the source evaluation and the
+#: objective generation reserve it. Without a family filter the newest ``BDJ``
+#: attempt is whatever ran last, so a generation pass was reported as the
+#: source evaluation: the findings card said "the provider answered this
+#: confirmation's one recorded attempt and no result was stored", withdrew the
+#: Run control, and left the source evaluation unreachable even though its stage
+#: had never been touched. The stage label cannot tell the two apart, so the
+#: prompt version must.
+PROMPT_FAMILIES = {
+    'SOURCE': 'BDJ-SOURCE-%',
+    'OBJECTIVE': 'BDJ-OBJECTIVE-%',
+    'QG': 'QG-FIXED-OPTION-%',
+}
+
+
+def prompt_family_pattern(family: str | None) -> str | None:
+    if family is None:
+        return None
+    try:
+        return PROMPT_FAMILIES[family]
+    except KeyError:
+        raise WorkflowHeld('PROMPT_FAMILY_UNKNOWN') from None
+
+
+def _identity_basis(objective_id, prompt_family) -> str:
+    """How the reading was narrowed to one purpose.
+
+    ``STAGE`` is the historical, widest answer: whichever attempt at that stage
+    ran last. It is still correct for a stage with one purpose, and it is the
+    value a caller that cannot narrow gets -- but a stage shared by two purposes
+    must name the narrower basis it used, or the reading is silently ambiguous.
+    """
+    if objective_id is not None:
+        return 'OBJECTIVE'
+    if prompt_family is not None:
+        return 'PROMPT_FAMILY'
+    return 'STAGE'
+
+
 def execution_status(engine, actor_id: UUID, assessment_id: UUID, *,
                      stage: str, now=None, current_revision: int | None = None,
                      revision_bound: bool = True,
-                     objective_id: str | None = None) -> dict:
+                     objective_id: str | None = None,
+                     prompt_family: str | None = None) -> dict:
     """The newest attempt for one stage, as the ledger records it.
 
     ``state`` is ledger-only: it cannot tell whether a returned result was
@@ -779,6 +1040,23 @@ def execution_status(engine, actor_id: UUID, assessment_id: UUID, *,
             restricted_scope(session, actor_id)
             params = {'actor': actor_id, 'assessment': assessment_id,
                       'stage': stage}
+            # ``prompt_family`` is what separates two purposes that share one
+            # ledger stage. It is applied to the newest-attempt read *and* to
+            # the reserved count, because a count that mixes the two purposes
+            # would report attempts this purpose never made.
+            #
+            # The count subquery below references ``:family`` unconditionally
+            # (``:family IS NULL OR ...``), so the bind has to exist even when
+            # no family was requested. Supplying it only inside this ``if``
+            # made every unscoped read -- including the QG rail -- raise
+            # "A value is required for bind parameter 'family'", which the
+            # route reported as WORKFLOW_STORAGE_UNAVAILABLE while three
+            # candidates were in fact persisted (DQG-01).
+            family_pattern = prompt_family_pattern(prompt_family)
+            params['family'] = family_pattern
+            family_clause = ''
+            if family_pattern is not None:
+                family_clause = ' AND a.prompt_version LIKE :family'
             objective_clause = ''
             if objective_id is not None:
                 if not has_run_objective_column(session):
@@ -807,7 +1085,9 @@ def execution_status(engine, actor_id: UUID, assessment_id: UUID, *,
                        (SELECT count(*) FROM project1_ai.attempts a2
                          WHERE a2.run_id = r.id
                            AND a2.owner_user_id = r.owner_user_id
-                           AND a2.stage = a.stage) AS attempts_reserved
+                           AND a2.stage = a.stage
+                           AND (:family IS NULL OR a2.prompt_version LIKE :family)
+                        ) AS attempts_reserved
                   FROM project1_ai.runs r
                   JOIN project1_ai.attempts a
                     ON a.run_id = r.id AND a.owner_user_id = r.owner_user_id
@@ -818,7 +1098,7 @@ def execution_status(engine, actor_id: UUID, assessment_id: UUID, *,
                  WHERE r.owner_user_id = :actor
                    AND r.assessment_id = :assessment
                    AND a.stage = :stage
-            """ + objective_clause + """
+            """ + family_clause + objective_clause + """
                  ORDER BY a.reserved_at DESC
                  LIMIT 1
             """), params).mappings().one_or_none()
@@ -837,8 +1117,8 @@ def execution_status(engine, actor_id: UUID, assessment_id: UUID, *,
                 'currency_basis': ('ASSESSMENT_REVISION' if revision_bound
                                    else 'SOURCE_FINGERPRINT'),
                 'objective_id': objective_id,
-                'identity_basis': ('OBJECTIVE' if objective_id is not None
-                                   else 'STAGE'),
+                'identity_basis': _identity_basis(objective_id, prompt_family),
+                'prompt_family': prompt_family,
                 'milestones': milestones('BLOCKED')}
 
     reserved_at = row['reserved_at']
@@ -894,7 +1174,8 @@ def execution_status(engine, actor_id: UUID, assessment_id: UUID, *,
         'currency_basis': ('ASSESSMENT_REVISION' if revision_bound
                            else 'SOURCE_FINGERPRINT'),
         'objective_id': objective_id,
-        'identity_basis': ('OBJECTIVE' if objective_id is not None else 'STAGE'),
+        'identity_basis': _identity_basis(objective_id, prompt_family),
+        'prompt_family': prompt_family,
         'milestones': milestones(state),
     }
 
@@ -932,10 +1213,11 @@ def refine_with_domain(status: dict, *, persisted: int,
         return {**status, 'state': 'RETURNED',
                 'reason': 'PERSISTENCE_UNATTRIBUTABLE',
                 'domain': domain,
-                'milestones': milestones('RETURNED')}
+                'milestones': milestones('PERSISTENCE_UNATTRIBUTABLE')}
     if persisted <= 0:
         return {**status, 'state': 'RETURNED', 'reason': 'RETURNED_NOT_PERSISTED',
-                'domain': domain, 'milestones': milestones('RETURNED')}
+                'domain': domain,
+                'milestones': milestones('RETURNED_NOT_PERSISTED')}
     if pending_validation > 0:
         return {**status, 'state': 'VALIDATING', 'reason': 'PERSISTED_PENDING_VALIDATION',
                 'domain': domain, 'milestones': milestones('VALIDATING')}

@@ -16,6 +16,10 @@ const _revision = 23;
 class _FakeStagePort implements StageFourFivePort {
   _FakeStagePort();
 
+  @override
+  Future<ApiResult<List<String>>> qgResponseFormats() async =>
+      const ApiResult.success(<String>[]);
+
   ProposalAdmission admissionValue = const ProposalAdmission(
     state: 'HELD',
     reason: 'M2_UNCERTAINTY_LINK_REQUIRED',
@@ -211,6 +215,7 @@ class _FakeStagePort implements StageFourFivePort {
   List<QgCandidate> candidateValue = const [];
   QgEligibility? eligibilityValue;
   ApiResult<CandidateReviewReceipt>? candidateReviewResult;
+  ApiResult<CandidateSelectionReceipt>? candidateSelectResult;
   ApiResult<String?>? expectedAnswerResult;
 
   /// Returned by every `candidates()` call after the first, so the post-write
@@ -220,6 +225,7 @@ class _FakeStagePort implements StageFourFivePort {
   final candidateCalls = <String>[];
   final eligibilityCalls = <String>[];
   final candidateReviewCalls = <String>[];
+  final candidateSelectCalls = <String>[];
   final expectedAnswerCalls = <String>[];
 
   @override
@@ -256,6 +262,7 @@ class _FakeStagePort implements StageFourFivePort {
     required String decision,
     required String rationale,
     int? expectedRevision,
+    List<String>? expectedOptionCodes,
   }) async {
     candidateReviewCalls.add(
       '$candidateId|$decision|$rationale|$expectedRevision',
@@ -268,6 +275,25 @@ class _FakeStagePort implements StageFourFivePort {
             rationale: rationale,
             fieldingAuthorized: false,
             scientificallyAccepted: false,
+          ),
+        );
+  }
+
+  @override
+  Future<ApiResult<CandidateSelectionReceipt>> selectCandidate({
+    required String assessmentId,
+    required String candidateId,
+    String rationale = '',
+  }) async {
+    candidateSelectCalls.add('$candidateId|$rationale');
+    return candidateSelectResult ??
+        ApiResult.success(
+          CandidateSelectionReceipt(
+            selectionId: 'sel-$candidateId',
+            objectiveId: '',
+            candidateId: candidateId,
+            supersedes: null,
+            replaced: false,
           ),
         );
   }
@@ -737,6 +763,61 @@ void main() {
       proposalApi: _FakeProposalPort(const []),
     );
 
+  testComponents(
+    'selection is offered only for a validated additional objective, and is '
+    'sent as its own act rather than as an approval',
+    (tester) async {
+      port.candidateValue = [
+        _candidate(
+          candidateId: 'cand-add',
+          objectiveId: 'proposal:07dc06c0-2335-56fa-a1ac-7fe4b301a9a7',
+        ),
+        // A fixed objective is exempt from the cap, so the server would refuse
+        // the selection; the control must not invite a refusal it can predict.
+        _candidate(candidateId: 'cand-fixed', objectiveId: 'O1'),
+      ];
+      // No proposals argument: that branch renders the legacy per-objective
+      // review, and the Direct-QG cards are the surface this control belongs to.
+      tester.pumpComponent(stageFour());
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Select this question'), findsOneComponent);
+
+      await tester.click(find.ancestor(
+        of: find.text('Select this question'),
+        matching: find.tag('button'),
+      ));
+      await tester.pump();
+
+      expect(port.candidateSelectCalls.single, 'cand-add|');
+      // Selection is not review: no decision may be recorded by this act.
+      expect(port.candidateReviewCalls, isEmpty);
+      expect(
+        find.textContaining('Selection recorded: sel-cand-add'),
+        findsOneComponent,
+      );
+    });
+
+  testComponents(
+    'a candidate that is not validated offers no selection control',
+    (tester) async {
+      port.candidateValue = [
+        _candidate(
+          candidateId: 'cand-draft',
+          objectiveId: 'proposal:07dc06c0-2335-56fa-a1ac-7fe4b301a9a7',
+          candidateState: 'STRUCTURALLY_VALID',
+        ),
+      ];
+      tester.pumpComponent(stageFour());
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Select this question'), findsNothing);
+    });
+
     testComponents('a persisted candidate renders its exact wording and codes', (
       tester,
     ) async {
@@ -963,6 +1044,85 @@ void main() {
         find.textContaining('reported once, under its first question above'),
         findsOneComponent,
       );
+    });
+
+    testComponents('the attempt budget is shown where a cap exists', (
+      tester,
+    ) async {
+      port.candidateValue = [
+        _candidate(candidateId: 'cand-1', objectiveId: 'proposal:5a6b77a1'),
+      ];
+      port.eligibilityValue = const QgEligibility(
+        prepareStatus: 'UNVERIFIED',
+        prepareRefusal: '',
+        dispatchStatus: 'UNVERIFIED',
+        dispatchRefusal: '',
+        fieldingAuthorized: false,
+        scientificallyAccepted: false,
+        dispatchesModel: false,
+        checks: [],
+        questionStatus: QgQuestionStatus(
+          objectiveId: 'proposal:5a6b77a1',
+          additional: true,
+          attempts: QgAttemptBudget(
+            applies: true,
+            limit: 5,
+            issued: 2,
+            consumed: 2,
+            remaining: 3,
+            exhausted: false,
+          ),
+          pendingCandidateCount: 1,
+          pendingCandidateId: 'ba295750',
+          pendingCandidateState: 'VALIDATED',
+          blockedBy: 'PENDING_QUESTION',
+          available: false,
+        ),
+      );
+      tester.pumpComponent(stageFour());
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Generation Attempts: 2 / 5'), findsOneComponent);
+      expect(find.text('Remaining: 3'), findsOneComponent);
+      // The blocker is stated as an action, not left as a reason code.
+      expect(
+        find.textContaining('awaiting a decision'),
+        findsOneComponent,
+      );
+    });
+
+    testComponents('a fixed objective shows no attempt budget at all', (
+      tester,
+    ) async {
+      port.candidateValue = [_candidate(candidateId: 'cand-1', objectiveId: 'O1')];
+      port.eligibilityValue = const QgEligibility(
+        prepareStatus: 'UNVERIFIED',
+        prepareRefusal: '',
+        dispatchStatus: 'UNVERIFIED',
+        dispatchRefusal: '',
+        fieldingAuthorized: false,
+        scientificallyAccepted: false,
+        dispatchesModel: false,
+        checks: [],
+        // `applies: false` — O1 carries no cap, so `0 / 5` would be a fiction.
+        questionStatus: QgQuestionStatus(
+          objectiveId: 'O1',
+          additional: false,
+          attempts: QgAttemptBudget.notApplicable,
+          pendingCandidateCount: 0,
+          blockedBy: null,
+          available: true,
+        ),
+      );
+      tester.pumpComponent(stageFour());
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.textContaining('Generation Attempts'), findsNothing);
+      expect(find.textContaining('Remaining:'), findsNothing);
     });
 
     testComponents('a candidate with no options cannot be reviewed as closed', (
@@ -1312,6 +1472,147 @@ void main() {
       expect(report.dispatchStatus, 'UNVERIFIED');
       expect(report.checks, isEmpty);
       expect(report.scientificChecks, isEmpty);
+    });
+
+    test(
+      'G-06 is not counted as outstanding, because the button creates it',
+      () {
+        // The shape the server returns for a fully eligible objective: every
+        // requirement passes except the authorization the Generate action is
+        // about to issue.
+        final report = QgEligibility.fromJson({
+          'objective_id': 'O1',
+          'generation_status': 'PASS',
+          'scientific_status': 'PASS',
+          'generation_checks': [
+            {'check_id': 'G-01', 'title': 'Objective admitted', 'status': 'PASS'},
+            {
+              'check_id': 'G-06',
+              'title': 'QG authorization exists',
+              'status': 'FAIL',
+              'reason_code': 'QG_AUTHORIZATION_NOT_FOUND',
+            },
+          ],
+        });
+
+        // Nothing is outstanding: G-06 is the step the reader is about to take.
+        expect(report.outstandingChecks, isEmpty);
+        expect(report.firstBlocker, isNull);
+        // ...but the check the server sent is not hidden from the detail list.
+        expect(report.blockingChecks.single.checkId, 'G-06');
+        expect(report.checks.length, 2);
+      },
+    );
+
+    test('a genuine blocker is still reported ahead of G-06', () {
+      final report = QgEligibility.fromJson({
+        'objective_id': 'O1',
+        'generation_checks': [
+          {
+            'check_id': 'G-05S',
+            'title': 'Objective is research suitable',
+            'status': 'FAIL',
+            'reason_code': 'QG_OBJECTIVE_NOT_RESEARCH_SUITABLE',
+          },
+          {
+            'check_id': 'G-06',
+            'title': 'QG authorization exists',
+            'status': 'FAIL',
+            'reason_code': 'QG_AUTHORIZATION_NOT_FOUND',
+          },
+        ],
+      });
+
+      expect(report.outstandingChecks.single.checkId, 'G-05S');
+      expect(report.firstBlocker?.reasonCode, 'QG_OBJECTIVE_NOT_RESEARCH_SUITABLE');
+      expect(report.blockingChecks.length, 2);
+    });
+
+    test('the attempt budget is parsed for an additional objective', () {
+      final report = QgEligibility.fromJson({
+        'objective_id': 'proposal:c6083655',
+        'question_status': {
+          'objective_id': 'proposal:c6083655',
+          'additional': true,
+          'attempts': {
+            'applies': true,
+            'limit': 5,
+            'issued': 2,
+            'consumed': 2,
+            'remaining': 3,
+            'exhausted': false,
+          },
+          'pending_candidate_count': 1,
+          'pending_candidate_id': 'ba295750',
+          'pending_candidate_state': 'VALIDATED',
+          'generation_blocked_by': 'PENDING_QUESTION',
+          'generation_available': false,
+        },
+      });
+
+      final status = report.questionStatus;
+      expect(status.attempts.applies, isTrue);
+      expect(status.attempts.fraction, '2 / 5');
+      expect(status.attempts.remaining, 3);
+      expect(status.pendingCandidateCount, 1);
+      expect(status.available, isFalse);
+      // The blocker is phrased as what to do, not as the code alone.
+      expect(status.blockerLabel, contains('awaiting a decision'));
+    });
+
+    test('a fixed objective reports no budget rather than a zero', () {
+      final report = QgEligibility.fromJson({
+        'objective_id': 'O1',
+        'question_status': {
+          'objective_id': 'O1',
+          'additional': false,
+          'attempts': {
+            'applies': false,
+            'limit': null,
+            'issued': null,
+            'consumed': null,
+            'remaining': null,
+            'exhausted': false,
+          },
+          'generation_blocked_by': null,
+          'generation_available': true,
+        },
+      });
+
+      expect(report.questionStatus.attempts.applies, isFalse);
+      // `0 / 5` here would invent a cap the server does not impose on O1.
+      expect(report.questionStatus.attempts.fraction, isNull);
+      expect(report.questionStatus.blockerLabel, isNull);
+    });
+
+    test('a payload without question_status claims nothing', () {
+      final report = QgEligibility.fromJson({'objective_id': 'O1'});
+
+      expect(report.questionStatus.attempts.applies, isFalse);
+      expect(report.questionStatus.available, isTrue);
+      expect(report.questionStatus.blockerLabel, isNull);
+    });
+
+    test('an exhausted budget names the ceiling and the limit', () {
+      final report = QgEligibility.fromJson({
+        'question_status': {
+          'additional': true,
+          'attempts': {
+            'applies': true,
+            'limit': 5,
+            'issued': 5,
+            'consumed': 4,
+            'remaining': 0,
+            'exhausted': true,
+          },
+          'generation_blocked_by': 'ATTEMPT_CEILING_REACHED',
+          'generation_available': false,
+        },
+      });
+
+      expect(report.questionStatus.attempts.exhausted, isTrue);
+      expect(report.questionStatus.attempts.fraction, '5 / 5');
+      expect(report.questionStatus.blockerLabel, contains('5 generation attempts'));
     });
   });
 

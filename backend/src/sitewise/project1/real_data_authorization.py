@@ -8,10 +8,13 @@ for a different worksheet, a different ruleset or a re-worded prompt.
 from __future__ import annotations
 
 import hashlib
+import logging
 from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import text
+
+logger = logging.getLogger(__name__)
 
 REAL_DATA_CLASS = 'ENTREPRENEUR_DECLARED'
 
@@ -97,10 +100,29 @@ def load(*, engine, actor_id: UUID, assessment_id: UUID, revision: int,
 # ---------------------------------------------------------------------------
 # DD-005 mechanism B: spending an authorization is an append-only EVENT.
 #
-# ``bdj_real_data_authorizations`` is immutable by trigger, so "single use"
-# cannot be recorded by mutating ``consumed_at``. Instead one row is inserted
-# into ``bdj_authorization_consumptions`` whose PRIMARY KEY is the
-# authorization id: the second insert for the same authorization cannot commit.
+# ``bdj_authorization_consumptions`` has the authorization id as its PRIMARY KEY,
+# so "single use" is enforced by the second insert for the same authorization
+# being unable to commit.
+#
+# The event row is the audit evidence, but it is NOT sufficient on its own. The
+# live-slot guarantee lives in the partial unique index
+# ``uq_bdj_real_auth_live ON (assessment_id, assessment_revision,
+# source_fingerprint, ruleset_version, rules_sha256, prompt_sha256)
+# WHERE consumed_at IS NULL``. That predicate reads ``consumed_at``, not the
+# event table, and a partial index cannot reference another relation. So a spend
+# that wrote only the event row left the authorization inside the index and its
+# slot permanently occupied: ``find_live`` correctly refused to return it, while
+# the index correctly refused to accept any replacement. The two disagreed about
+# what "spent" means, and the result was an authorization that blocked its own
+# successor for the same confirmed source forever.
+#
+# ``record_spend`` therefore writes BOTH: the append-only event (the evidence)
+# and ``consumed_at`` (the slot release). The comment that previously stood here
+# claimed the table was "immutable by trigger" so a spend could not be recorded
+# by mutating ``consumed_at``. That was false: ``bdj_real_auth_guard`` refuses
+# only changes to the *binding* columns (assessment, revision, fingerprint,
+# ruleset, rules hash, prompt hash, expiry) and permits ``consumed_at`` and
+# ``consumed_run_id``, which exist for exactly this purpose.
 #
 # ``record_spend`` deliberately takes the CALLER'S session rather than opening
 # its own. The attempt ledger commits the reservation before any dispatch
@@ -150,3 +172,29 @@ def record_spend(session, *, authorization_id: UUID, run_id: UUID,
         raise WorkflowHeld(SPEND_DENIED) from None
     if row is None:
         raise WorkflowHeld(ALREADY_CONSUMED)
+
+    # Release the live slot. ``uq_bdj_real_auth_live`` is partial on
+    # ``consumed_at IS NULL``, so without this write the spent row stays inside
+    # the index and no replacement authorization can ever be issued for the same
+    # confirmed source -- the dead end described above. Same transaction as the
+    # event insert, so the evidence and the release cannot diverge: either both
+    # commit or neither does. ``consumed_run_id`` is stamped for the same reason,
+    # so the legacy columns and the event row name the same run.
+    #
+    # ``bdj_real_auth_guard`` permits this update: it refuses only binding
+    # columns. If a deployment ever tightens that guard, this raises rather than
+    # silently leaving the slot occupied, because the row count would not be 1.
+    released = session.execute(text(
+        'UPDATE project1_ai.bdj_real_data_authorizations'
+        '   SET consumed_at = COALESCE(consumed_at, clock_timestamp()),'
+        '       consumed_run_id = COALESCE(consumed_run_id, :run)'
+        ' WHERE id = :auth AND consumed_at IS NULL'
+        ' RETURNING id'),
+        {'auth': authorization_id, 'run': run_id}).first()
+    if released is None:
+        # The authorization was already released by another transaction between
+        # our insert and this update. The event row is the authority for "spent",
+        # so this is not a double spend; it is a lost race whose outcome matches
+        # the intended one. Nothing to do and nothing to hide.
+        logger.info('authorization slot already released: auth=%s run=%s',
+                    authorization_id, run_id)

@@ -24,21 +24,53 @@ const String exploratoryProposalId = 'd4ae970c-e711-5439-a0c9-5367905b67f2';
 
 /// The `generation` block of the list envelope.
 ///
-/// The server decides whether a governed pass can still run, and the panel draws
-/// its generate control from this block alone. The default fixture is "nothing
-/// attempted yet", so a test that exercises generation is exercising an eligible
-/// context; a test that wants a spent or in-flight one passes the reason
-/// explicitly rather than relying on the proposal count.
+/// The server decides whether a governed pass can run, and the panel draws its
+/// generate control from this block alone. The default fixture is "available" —
+/// capacity free, nothing pending, nothing in flight — so a test that exercises
+/// generation is exercising an eligible context; a test that wants a withheld one
+/// passes the reason explicitly rather than relying on the proposal count.
+///
+/// Contract `bdj-objective-generation/2`. The retired `NOT_STARTED` /
+/// `ATTEMPT_SPENT` pair is deliberately absent: under the 2026-11-28 cardinality
+/// instruction a spent pass no longer withholds a new request, so a fixture that
+/// still spoke those names would test a contract the server no longer sends.
 Map<String, dynamic> generationPayload({
-  String reason = 'NOT_STARTED',
+  String reason = 'AVAILABLE',
   bool eligible = true,
   int attempts = 0,
+  int approved = 0,
+  int pending = 0,
+  int approveCap = 3,
 }) => {
-  'contract': 'bdj-objective-generation/1',
+  'contract': 'bdj-objective-generation/2',
   'eligible': eligible,
   'reason': reason,
+  'approved': approved,
+  'pending': pending,
+  'approve_cap': approveCap,
+  'remaining': (approveCap - approved).clamp(0, approveCap),
   'attempts': attempts,
   'run_recorded': attempts > 0,
+};
+
+/// The `capacity` block of the list envelope: the approval budget.
+///
+/// Separate from [generationPayload] because the two answer different questions
+/// and the panel refuses on either. The generation block says whether a pass may
+/// run *now*; the capacity block says how much scope is already committed.
+Map<String, dynamic> capacityPayload({
+  int approved = 0,
+  int approveCap = 3,
+  int perPass = 1,
+  int pending = 0,
+}) => {
+  'contract': 'bdj-objective-cardinality/2',
+  'approved': approved,
+  'pending': pending,
+  'approve_cap': approveCap,
+  'per_pass': perPass,
+  'propose': approveCap - approved <= 0 ? 0 : perPass,
+  'remaining': (approveCap - approved).clamp(0, approveCap),
 };
 
 Map<String, dynamic> evaluationPayload() => {

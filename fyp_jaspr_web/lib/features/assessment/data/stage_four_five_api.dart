@@ -465,6 +465,37 @@ final class CandidateReviewReceipt {
       );
 }
 
+/// The server's answer to a selection request (`qg-active-question/1`).
+///
+/// A selection is its own append-only record, not a flag on the candidate, so
+/// the receipt names the record it created and, when one existed, the record it
+/// superseded. `replaced` is the server's statement about that, not something
+/// the client infers from [supersedes] being non-null.
+final class CandidateSelectionReceipt {
+  const CandidateSelectionReceipt({
+    required this.selectionId,
+    required this.objectiveId,
+    required this.candidateId,
+    required this.supersedes,
+    required this.replaced,
+  });
+
+  final String selectionId;
+  final String objectiveId;
+  final String candidateId;
+  final String? supersedes;
+  final bool replaced;
+
+  factory CandidateSelectionReceipt.fromJson(Map<String, dynamic> json) =>
+      CandidateSelectionReceipt(
+        selectionId: '${json['selection_id'] ?? ''}',
+        objectiveId: '${json['objective_id'] ?? ''}',
+        candidateId: '${json['candidate_id'] ?? ''}',
+        supersedes: json['supersedes'] as String?,
+        replaced: json['replaced'] == true,
+      );
+}
+
 /// A persisted Direct-QG question candidate, as Stage 4 reads it.
 ///
 /// Everything is decoded from the server envelope (`sitewise-qg-candidate/1`).
@@ -659,6 +690,151 @@ final class EligibilityCheck {
   bool get isFailed => status == 'FAIL';
 }
 
+/// The five-attempt budget for one additional research objective.
+///
+/// `issued` is the number the server counts, not `consumed`. An authorization
+/// row is written before the provider is called, so a dispatch that fails
+/// validation, fails persistence, or ends in an unknown outcome still spends
+/// one attempt. Counting consumption would hand the same failure its budget
+/// back every time. `consumed` is reported beside it so the gap is visible
+/// rather than inferred.
+final class QgAttemptBudget {
+  const QgAttemptBudget({
+    required this.applies,
+    required this.limit,
+    required this.issued,
+    required this.consumed,
+    required this.remaining,
+    required this.exhausted,
+  });
+
+  /// False for O1-O6. The cap is a property of additional objectives only, so
+  /// a fixed objective reports no numbers at all rather than zeroes.
+  final bool applies;
+  final int? limit;
+  final int? issued;
+  final int? consumed;
+  final int? remaining;
+  final bool exhausted;
+
+  static const QgAttemptBudget notApplicable = QgAttemptBudget(
+    applies: false,
+    limit: null,
+    issued: null,
+    consumed: null,
+    remaining: null,
+    exhausted: false,
+  );
+
+  factory QgAttemptBudget.fromJson(Map<String, dynamic> json) {
+    int? asInt(Object? raw) => raw is num ? raw.toInt() : null;
+    return QgAttemptBudget(
+      applies: json['applies'] == true,
+      limit: asInt(json['limit']),
+      issued: asInt(json['issued']),
+      consumed: asInt(json['consumed']),
+      remaining: asInt(json['remaining']),
+      exhausted: json['exhausted'] == true,
+    );
+  }
+
+  /// `2 / 5`, or null when the cap does not apply to this objective.
+  String? get fraction =>
+      applies && issued != null && limit != null ? '$issued / $limit' : null;
+}
+
+/// What is blocking generation right now, and how much budget is left.
+///
+/// Derived on the server from the same three sources the route refuses on, so
+/// this cannot claim generation is available when pressing Generate would be
+/// refused. The three blockers are mutually exclusive and ordered the way the
+/// route answers them: a live selection, then an unresolved candidate, then an
+/// exhausted budget.
+final class QgQuestionStatus {
+  const QgQuestionStatus({
+    required this.objectiveId,
+    required this.additional,
+    required this.attempts,
+    required this.pendingCandidateCount,
+    required this.blockedBy,
+    required this.available,
+    this.pendingCandidateId,
+    this.pendingCandidateState,
+    this.activeSelectionId,
+    this.activeSelectionCandidateId,
+  });
+
+  final String? objectiveId;
+  final bool additional;
+  final QgAttemptBudget attempts;
+
+  /// How many candidates are unresolved *and* applicable to the current
+  /// confirmation and revision. Decisions (`APPROVED`, `REJECTED`,
+  /// `ABSTAINED`, `INVALID`, `SUPERSEDED`) free the objective for another
+  /// attempt, so they are not counted here.
+  final int pendingCandidateCount;
+
+  final String? pendingCandidateId;
+  final String? pendingCandidateState;
+  final String? activeSelectionId;
+  final String? activeSelectionCandidateId;
+
+  /// `ACTIVE_SELECTION`, `PENDING_QUESTION`, `ATTEMPT_CEILING_REACHED`, or null.
+  final String? blockedBy;
+  final bool available;
+
+  static const QgQuestionStatus unknown = QgQuestionStatus(
+    objectiveId: null,
+    additional: false,
+    attempts: QgAttemptBudget.notApplicable,
+    pendingCandidateCount: 0,
+    blockedBy: null,
+    available: true,
+  );
+
+  factory QgQuestionStatus.fromJson(Map<String, dynamic> json) {
+    return QgQuestionStatus(
+      objectiveId: json['objective_id'] as String?,
+      additional: json['additional'] == true,
+      attempts: json['attempts'] is Map
+          ? QgAttemptBudget.fromJson(
+              Map<String, dynamic>.from(json['attempts'] as Map),
+            )
+          : QgAttemptBudget.notApplicable,
+      pendingCandidateCount: json['pending_candidate_count'] is num
+          ? (json['pending_candidate_count'] as num).toInt()
+          : 0,
+      pendingCandidateId: json['pending_candidate_id'] as String?,
+      pendingCandidateState: json['pending_candidate_state'] as String?,
+      activeSelectionId: json['active_selection_id'] as String?,
+      activeSelectionCandidateId:
+          json['active_selection_candidate_id'] as String?,
+      blockedBy: json['generation_blocked_by'] as String?,
+      available: json['generation_available'] != false,
+    );
+  }
+
+  /// A sentence naming the blocker, or null when nothing is blocking.
+  ///
+  /// Phrased as an action the reader can take. "PENDING_QUESTION" alone is a
+  /// code; "resolve the outstanding question first" is what it means.
+  String? get blockerLabel {
+    switch (blockedBy) {
+      case 'ACTIVE_SELECTION':
+        return 'A question is already selected for this objective. Deselect it '
+            'or start a new revision before generating another.';
+      case 'PENDING_QUESTION':
+        return 'A generated question is still awaiting a decision. Approve or '
+            'reject it before generating another.';
+      case 'ATTEMPT_CEILING_REACHED':
+        return 'All ${attempts.limit ?? 5} generation attempts for this '
+            'objective have been used. No further candidates can be requested.';
+      default:
+        return null;
+    }
+  }
+}
+
 /// Why Direct-QG can or cannot run, requirement by requirement.
 ///
 /// Two statuses are kept apart because they fail for different reasons:
@@ -691,6 +867,7 @@ final class QgEligibility {
     this.scientificChecks = const [],
     this.objectiveKind,
     this.contractVersion,
+    this.questionStatus = QgQuestionStatus.unknown,
   });
 
   final String prepareStatus;
@@ -718,6 +895,13 @@ final class QgEligibility {
   /// `ADDITIONAL_ASSESSMENT_OBJECTIVE` or `MANDATORY_REGISTRY_OBJECTIVE`.
   final String? objectiveKind;
   final String? contractVersion;
+
+  /// The attempt budget and the current blocker, derived server-side.
+  ///
+  /// Absent on a server that predates `qg-question-generation-status/1`; the
+  /// default reports nothing rather than guessing, so an older payload renders
+  /// as before instead of claiming a budget it was never told.
+  final QgQuestionStatus questionStatus;
 
   factory QgEligibility.fromJson(Map<String, dynamic> json) {
     List<EligibilityCheck> parseChecks(Object? raw) => raw is List
@@ -756,6 +940,11 @@ final class QgEligibility {
       objectiveId: json['objective_id'] as String?,
       objectiveKind: json['objective_kind'] as String?,
       contractVersion: json['contract_version'] as String?,
+      questionStatus: json['question_status'] is Map
+          ? QgQuestionStatus.fromJson(
+              Map<String, dynamic>.from(json['question_status'] as Map),
+            )
+          : QgQuestionStatus.unknown,
       admissionId: json['admission_id'] as String?,
       proposalId: json['proposal_id'] as String?,
       measurementId: json['measurement_id'] as String?,
@@ -775,12 +964,39 @@ final class QgEligibility {
   /// Order matters and is preserved: the server declares admission first, then
   /// measurement, then authorization, so the first blocker is the earliest
   /// unmet prerequisite rather than an arbitrary one.
+  ///
+  /// ``G-06`` is excluded, because it is the step this screen's own action
+  /// performs. Asking whether an authorization exists *before* pressing
+  /// Generate answers a question the button is about to make true: on a
+  /// fully eligible objective the report always carries
+  /// ``G-06 QG_AUTHORIZATION_NOT_FOUND``, and counting it would tell the reader
+  /// one requirement is outstanding when nothing is. The generation route
+  /// excludes the same check for the same reason, so the two must agree or the
+  /// page contradicts the server it is describing.
   EligibilityCheck? get firstBlocker {
     for (final check in checks) {
+      if (check.checkId == 'G-06') continue;
       if (check.isBlocking) return check;
     }
     return null;
   }
+
+  /// The checks a reader still has to act on, in declaration order.
+  ///
+  /// Same exclusion as [firstBlocker], for the count as well as the headline:
+  /// a report that says "3 outstanding" while the route would proceed is worse
+  /// than one that says nothing.
+  List<EligibilityCheck> get outstandingChecks => checks
+      .where((check) => check.checkId != 'G-06' && check.isBlocking)
+      .toList(growable: false);
+
+  /// Checks the server examined and did not pass, including ``G-06``.
+  ///
+  /// Kept separate so the detail list still shows every check the server
+  /// declared — the exclusion above is about what is *outstanding*, not about
+  /// hiding a check the server sent.
+  List<EligibilityCheck> get blockingChecks =>
+      checks.where((check) => check.isBlocking).toList(growable: false);
 
   /// The refusal code a reader should act on, with the status it came with.
   String get blockingReason {
@@ -858,6 +1074,7 @@ final class AiExecutionPurpose {
     this.attributable = true,
     this.domainStore = '',
     this.assessmentWidePersisted = 0,
+    this.assessmentWideStore = '',
   });
 
   /// `BDJ` or `QG`.
@@ -900,6 +1117,16 @@ final class AiExecutionPurpose {
   /// silently dropped when it cannot be attributed.
   final int assessmentWidePersisted;
 
+  /// The table [assessmentWidePersisted] was counted from.
+  ///
+  /// For the BDJ purpose this is **not** [domainStore]: the attempt-bound figure
+  /// is counted from `bdj_results`, while the assessment-wide figure is counted
+  /// from the objective-proposals table. Printing one "Store" line above both
+  /// figures claimed they came from the same table, which made "0 persisted"
+  /// beside "31 stored for the assessment" read as a contradiction instead of
+  /// as two true counts over two stores. Empty when the server did not name it.
+  final String assessmentWideStore;
+
   bool get isTerminal =>
       state == 'PERSISTED' || state == 'FAILED' || state == 'UNKNOWN_OUTCOME';
 
@@ -937,6 +1164,8 @@ final class AiExecutionPurpose {
       assessmentWidePersisted: wide is Map
           ? (wide['persisted'] as num?)?.toInt() ?? 0
           : 0,
+      assessmentWideStore:
+          wide is Map ? wide['store'] as String? ?? '' : '',
     );
   }
 }
@@ -1192,6 +1421,14 @@ abstract interface class StageFourFivePort {
   /// Persisted Direct-QG candidates for one assessment, newest first.
   Future<ApiResult<List<QgCandidate>>> candidates({required String assessmentId});
 
+  /// Structured formats the governed adapter can author today.
+  ///
+  /// The default is empty for recorded fixtures that predate this read. The real
+  /// implementation serves the list from the backend authority so the UI cannot
+  /// advertise a format the adapter would refuse.
+  Future<ApiResult<List<String>>> qgResponseFormats() async =>
+      const ApiResult<List<String>>.success(<String>[]);
+
   /// Why Direct-QG can or cannot run for one objective.
   Future<ApiResult<QgEligibility>> eligibility({
     required String assessmentId,
@@ -1203,12 +1440,40 @@ abstract interface class StageFourFivePort {
   /// `expectedRevision` is the assessment revision the reviewer believes they are
   /// looking at. The server refuses a mismatch with 409 rather than applying the
   /// judgement to a question the reviewer never saw.
+  ///
+  /// `expectedOptionCodes` is the intention the owner already selected on the
+  /// card. An approval without it is refused by the server, because a decision
+  /// and the intended response it judges are one act. The set is omitted when
+  /// empty so a rejection cannot invent an intention the owner never recorded.
   Future<ApiResult<CandidateReviewReceipt>> reviewCandidate({
     required String assessmentId,
     required String candidateId,
     required String decision,
     required String rationale,
     int? expectedRevision,
+    List<String>? expectedOptionCodes,
+  });
+
+  /// Records the entrepreneur's selection of one question for its objective.
+  ///
+  /// Review and selection are different acts: a review says the question is fit
+  /// to be considered, a selection says it is the one in scope. An objective may
+  /// hold several approved candidates and at most one selection, so the server
+  /// refuses a second live selection instead of replacing it silently.
+  ///
+  /// Replacement is deliberately not offered here: standalone Replace Question
+  /// is out of scope, so this client has no way to ask for it. The server's
+  /// request model forbids unknown fields, so sending a flag it does not define
+  /// would be a 422 rather than a replacement.
+  ///
+  /// The server derives every binding from the candidate's own authorization
+  /// row; the caller sends only a rationale. That is why this signature takes no
+  /// context, revision or fingerprint: a client that supplied them could name a
+  /// binding the candidate does not have.
+  Future<ApiResult<CandidateSelectionReceipt>> selectCandidate({
+    required String assessmentId,
+    required String candidateId,
+    String rationale = '',
   });
 
   /// Records the entrepreneur's expected answer. Never a respondent answer.
@@ -1346,6 +1611,16 @@ final class StageFourFiveApi implements StageFourFivePort {
     },
   );
 
+  @override
+  Future<ApiResult<List<String>>> qgResponseFormats() => _call(
+    '$_m2/qg-response-formats',
+    (json) {
+      final raw = json['formats'];
+      if (raw is! List) return const <String>[];
+      return raw.whereType<String>().toList(growable: false);
+    },
+  );
+
   /// The eligibility report for one objective.
   ///
   /// An empty `objectiveId` is not sent as an empty query value: the server would
@@ -1374,6 +1649,7 @@ final class StageFourFiveApi implements StageFourFivePort {
     required String decision,
     required String rationale,
     int? expectedRevision,
+    List<String>? expectedOptionCodes,
   }) => _call(
     '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-candidates/'
     '${Uri.encodeComponent(candidateId)}/review',
@@ -1383,7 +1659,26 @@ final class StageFourFiveApi implements StageFourFivePort {
       'decision': decision,
       'rationale': rationale,
       'expected_revision': ?expectedRevision,
+      // The set is the server's own field. Sending the singular alone would
+      // discard a multi-select intention; sending an empty set would turn a
+      // rejection into an invented answer.
+      if (expectedOptionCodes != null && expectedOptionCodes.isNotEmpty)
+        'expected_option_codes': expectedOptionCodes,
     },
+  );
+
+  /// Records the entrepreneur's selection of one question for its objective.
+  @override
+  Future<ApiResult<CandidateSelectionReceipt>> selectCandidate({
+    required String assessmentId,
+    required String candidateId,
+    String rationale = '',
+  }) => _call(
+    '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-candidates/'
+    '${Uri.encodeComponent(candidateId)}/select',
+    CandidateSelectionReceipt.fromJson,
+    method: 'POST',
+    body: {'rationale': rationale},
   );
 
   /// Records the entrepreneur's expectation. A null selection clears it.

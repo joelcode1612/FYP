@@ -32,11 +32,14 @@ class UcDecisionGateway:
         "WITHDRAWN",
     })
 
-    # Preserve the existing B2/B3 PostgreSQL 16 tests
-    # and the B4 PostgreSQL 18 isolated tests.
+    # The B2/B3 PostgreSQL 16 stage database. The PG18 entry that lived on port
+    # 5433 was removed with the cluster (retired 2026-11-28): leaving it here
+    # would keep a retired cluster on the list of places this adapter may write.
+    # UC B4 stage tests on PG18 are therefore BLOCKED until ``dss_uc_stage_tests``
+    # is given a home on the authoritative cluster -- a decision the owner has
+    # not made, and one this adapter must not invent by pointing at 5544.
     ALLOWED_STAGE_TARGETS = frozenset({
         ("dss_uc_stage_tests", 5432, 16),
-        ("dss_uc_stage_tests", 5433, 18),
     })
 
     REQUIRED_DB_ROLE = "p1uc_stage_human"

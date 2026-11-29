@@ -1,0 +1,16 @@
+....F
+================================== FAILURES ===================================
+__________ test_generation_runs_while_respondent_delivery_stays_held __________
+tests\api\test_qg_candidate_api.py:406: in test_generation_runs_while_respondent_delivery_stays_held
+    assert response.status_code == 200, response.json()
+E   AssertionError: {'detail': {'code': 'QG_FIXED_MEASUREMENT_REQUIRED', 'message': 'No candidate question was produced. Nothing was stored.'}}
+E   assert 503 == 200
+E    +  where 503 = <Response [503 Service Unavailable]>.status_code
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/01ad6385-13f2-4046-b160-0e61c4151b26/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/01ad6385-13f2-4046-b160-0e61c4151b26/qg-candidate "HTTP/1.1 503 Service Unavailable"
+=========================== short test summary info ===========================
+FAILED tests/api/test_qg_candidate_api.py::test_generation_runs_while_respondent_delivery_stays_held
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 passed in 3.66s

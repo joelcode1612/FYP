@@ -29,6 +29,7 @@ import 'package:sitewise_jaspr_web/features/listing/data/api_property_repository
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_report.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/business_description.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/chart_preview.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_composition.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_measurement.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
@@ -275,35 +276,28 @@ final class AssessmentRecord {
 
   /// Always renderable: never negative, never above the total.
   int get stagesRemaining =>
-      (remainingStages ?? (totalStages - completedStages)).clamp(0, totalStages);
-
-  /// The percentage implied by the stage list itself.
-  ///
-  /// [progressPercent] is the server's own `progress_percent`, and the server
-  /// derives it from exactly this division. The bar is drawn from this getter so
-  /// that the width, the `aria-valuenow` and the "N / 5" count printed beside it
-  /// are all functions of one input: a payload whose percent disagreed with its
-  /// stage list would otherwise render two different progress figures on one
-  /// card. A regression test asserts the server field still equals this value,
-  /// so a real divergence is caught in CI rather than on screen.
-  int get stageProgressPercent {
-    if (totalStages <= 0) return 0;
-    return ((completedStages / totalStages) * 100).round().clamp(0, 100);
-  }
+      (remainingStages ?? (totalStages - completedStages)).clamp(
+        0,
+        totalStages,
+      );
 
   /// True when every stage is complete.
   ///
-  /// Derived from the same two numbers as [stageProgressPercent] and
-  /// [stagesRemaining], so the "finished" styling and the count printed beside
-  /// it cannot disagree — a bar can never be painted complete while its own
-  /// label still says stages remain. A record with no stages is not complete:
-  /// it has nothing to have finished.
-  bool get allStagesComplete => totalStages > 0 && completedStages >= totalStages;
+  /// Derived from [completedStages] / [totalStages], not from the server's
+  /// percentage, because "finished" is a stage-list fact. The percentage shown
+  /// beside it comes from [progressPercent] alone.
+  bool get allStagesComplete =>
+      totalStages > 0 && completedStages >= totalStages;
 
   final int totalStages;
 
-  /// Derived server-side from [completedStages] / [totalStages]; never a
-  /// hardcoded constant in the UI.
+  /// The server's authoritative `progress_percent`.
+  ///
+  /// This is the only percentage the UI renders. The dashboard, the assessment
+  /// card, the workspace detail panel and the journey stepper all read this
+  /// field; none of them recompute `completedStages / totalStages` locally. The
+  /// server owns the progress rule, so a rule change cannot leave one surface
+  /// showing an old arithmetic result.
   final int progressPercent;
 
   /// True only once `report_generated_at` is set.
@@ -385,8 +379,8 @@ final class AssessmentRecord {
     return AssessmentRecord(
       assessmentId: json['assessment_id'] as String,
       propertyId: json['property_id'] as String,
-      m2AssessmentId:
-          ((json['m2_confirmation'] as Map?)?['m2_assessment_id'])?.toString(),
+      m2AssessmentId: ((json['m2_confirmation'] as Map?)?['m2_assessment_id'])
+          ?.toString(),
       status: json['status'] as String,
       currentStage: (json['current_stage'] as num).toInt(),
       currentStageKey: json['current_stage_key'] as String,
@@ -569,6 +563,7 @@ final class EvidencePayload {
 final class AssessmentHistory {
   final List<AssessmentRecord> items;
   final int total;
+
   /// Number of completed reports across all assessments, not just this page.
   final int reportsTotal;
 
@@ -719,50 +714,83 @@ final class QuestionnairePreviewStatus {
   final String? m2AssessmentId, confirmationId;
   final int? revision;
   final String reason;
-  const QuestionnairePreviewStatus(this.assessmentId, this.m2AssessmentId,
-      this.confirmationId, this.revision, this.reason);
+  const QuestionnairePreviewStatus(
+    this.assessmentId,
+    this.m2AssessmentId,
+    this.confirmationId,
+    this.revision,
+    this.reason,
+  );
 
-  static QuestionnairePreviewStatus parse(Map<String, dynamic> json, String assessmentId) {
+  static QuestionnairePreviewStatus parse(
+    Map<String, dynamic> json,
+    String assessmentId,
+  ) {
     if (json['contract_version'] != 'sitewise-questionnaire-preview/1' ||
         json['marketplace_assessment_id'] != assessmentId ||
-        json['status'] != 'UNAVAILABLE' || json['reason'] is! String ||
-        json['question_items'] is! List || (json['question_items'] as List).isNotEmpty ||
-        json['fielding_authorized'] != false || json['publication_authorized'] != false ||
-        (json['m2_assessment_id'] != null && json['m2_assessment_id'] is! String) ||
-        (json['confirmation_id'] != null && json['confirmation_id'] is! String) ||
-        (json['assessment_revision'] != null && json['assessment_revision'] is! int)) {
+        json['status'] != 'UNAVAILABLE' ||
+        json['reason'] is! String ||
+        json['question_items'] is! List ||
+        (json['question_items'] as List).isNotEmpty ||
+        json['fielding_authorized'] != false ||
+        json['publication_authorized'] != false ||
+        (json['m2_assessment_id'] != null &&
+            json['m2_assessment_id'] is! String) ||
+        (json['confirmation_id'] != null &&
+            json['confirmation_id'] is! String) ||
+        (json['assessment_revision'] != null &&
+            json['assessment_revision'] is! int)) {
       throw const FormatException('Unrecognized questionnaire preview source.');
     }
-    return QuestionnairePreviewStatus(assessmentId, json['m2_assessment_id'] as String?,
-        json['confirmation_id'] as String?, json['assessment_revision'] as int?, json['reason'] as String);
+    return QuestionnairePreviewStatus(
+      assessmentId,
+      json['m2_assessment_id'] as String?,
+      json['confirmation_id'] as String?,
+      json['assessment_revision'] as int?,
+      json['reason'] as String,
+    );
   }
 }
 
 final class AssessmentApi {
   const AssessmentApi();
 
-  Future<ApiResult<QuestionnairePreviewStatus>> questionnairePreview(String assessmentId) =>
-      _call('/api/v1/assessments/$assessmentId/questionnaire-preview',
-          parse: (json) => QuestionnairePreviewStatus.parse(json, assessmentId));
+  Future<ApiResult<QuestionnairePreviewStatus>> questionnairePreview(
+    String assessmentId,
+  ) => _call(
+    '/api/v1/assessments/$assessmentId/questionnaire-preview',
+    parse: (json) => QuestionnairePreviewStatus.parse(json, assessmentId),
+  );
 
   /// A point-in-time, owner-scoped readiness check, independent of legacy
   /// marketplace timestamps. Errors must not be interpreted as permission.
-  Future<ApiResult<Map<String, dynamic>>> workflowReadiness(String assessmentId) =>
-      _call('/api/v1/assessments/$assessmentId/workflow-readiness',
-          parse: (json) => parseWorkflowReadiness(json, assessmentId));
+  Future<ApiResult<Map<String, dynamic>>> workflowReadiness(
+    String assessmentId,
+  ) => _call(
+    '/api/v1/assessments/$assessmentId/workflow-readiness',
+    parse: (json) => parseWorkflowReadiness(json, assessmentId),
+  );
 
   static Map<String, dynamic> parseWorkflowReadiness(
-      Map<String, dynamic> json, String assessmentId) {
+    Map<String, dynamic> json,
+    String assessmentId,
+  ) {
     final first = json['stage_1'];
     final second = json['stage_2'];
     final third = json['stage_3'];
     if (json['contract_version'] != 'sitewise-assessment-workflow/3' ||
-        json['assessment_id'] != assessmentId || first is! Map ||
-        second is! Map || third is! Map || first['complete'] is! bool ||
-        second['complete'] is! bool || third['enterable'] is! bool ||
+        json['assessment_id'] != assessmentId ||
+        first is! Map ||
+        second is! Map ||
+        third is! Map ||
+        first['complete'] is! bool ||
+        second['complete'] is! bool ||
+        third['enterable'] is! bool ||
         (third['enterable'] == true &&
             (first['complete'] != true || second['complete'] != true))) {
-      throw const FormatException('Unrecognized assessment readiness response.');
+      throw const FormatException(
+        'Unrecognized assessment readiness response.',
+      );
     }
     return json;
   }
@@ -793,6 +821,20 @@ final class AssessmentApi {
       final assessment = (json['assessment'] as Map?)?.cast<String, dynamic>();
       return assessment == null ? null : AssessmentRecord.fromJson(assessment);
     },
+  );
+
+  /// One owned assessment by its own id.
+  ///
+  /// Needed by the standalone report route, which is addressed by
+  /// `?assessment=` and therefore cannot resolve the record through
+  /// [byProperty] (a property may have no record, or several). The server
+  /// answers `{"assessment": {...}}` and refuses another owner's id with 404,
+  /// so the report can never be assembled from a record the caller does not
+  /// own. A failure here is a failure, not a null: there is no "no such
+  /// assessment" empty state on this route.
+  Future<ApiResult<AssessmentRecord>> byId(String assessmentId) => _call(
+    '/api/v1/assessments/$assessmentId',
+    parse: parseAssessmentEnvelope,
   );
 
   /// The most recently updated assessment, for the dashboard's compact
@@ -865,9 +907,8 @@ final class AssessmentApi {
   /// Permanently deletes the caller's own assessment record. Ownership is
   /// enforced server-side (404 unknown, 403 foreign); a 204 with no body is
   /// the success answer.
-  Future<ApiResult<void>> deleteAssessment(String assessmentId) => _callVoid(
-    '/api/v1/assessments/$assessmentId',
-  );
+  Future<ApiResult<void>> deleteAssessment(String assessmentId) =>
+      _callVoid('/api/v1/assessments/$assessmentId');
 
   /// Stage 3's evidence read. `available: false` is a successful call — it
   /// means the analysis pipeline has no row, not that the request failed.
@@ -889,7 +930,8 @@ final class AssessmentApi {
       _call(
         '/api/v1/assessments/$assessmentId/explanation',
         parse: (json) {
-          final payload = (json['explanation'] as Map?)?.cast<String, dynamic>();
+          final payload = (json['explanation'] as Map?)
+              ?.cast<String, dynamic>();
           return payload == null ? null : ResearchExplanation.fromJson(payload);
         },
       );
@@ -944,19 +986,18 @@ final class AssessmentApi {
     required String m2AssessmentId,
     required String campaignId,
     required String snapshotId,
-  }) =>
-      _call(
-        '/api/v1/cq/assessments/${Uri.encodeComponent(m2AssessmentId)}'
-        '/campaigns/${Uri.encodeComponent(campaignId)}'
-        '/measurements/${Uri.encodeComponent(snapshotId)}',
-        parse: (json) {
-          final snapshot = MeasurementSnapshot.tryParse(json);
-          if (snapshot == null) {
-            throw const FormatException('Unrecognized measurement response.');
-          }
-          return snapshot;
-        },
-      );
+  }) => _call(
+    '/api/v1/cq/assessments/${Uri.encodeComponent(m2AssessmentId)}'
+    '/campaigns/${Uri.encodeComponent(campaignId)}'
+    '/measurements/${Uri.encodeComponent(snapshotId)}',
+    parse: (json) {
+      final snapshot = MeasurementSnapshot.tryParse(json);
+      if (snapshot == null) {
+        throw const FormatException('Unrecognized measurement response.');
+      }
+      return snapshot;
+    },
+  );
 
   /// Reads the measurement the report already named, if the server permits it.
   ///
@@ -1000,6 +1041,34 @@ final class AssessmentApi {
         throw const FormatException('Unrecognized chart preview response.');
       }
       return bundle;
+    },
+  );
+
+  /// Every fixed question (Q01–Q13) with its own measurement state.
+  ///
+  /// The report's questionnaire section is a fixed structure, so this answers
+  /// thirteen rows in instrument order whether or not anything was measured —
+  /// a question that was never fielded is a row saying so, not a missing row.
+  ///
+  /// Two disclosure levels are separated by the server, not by this client: the
+  /// inventory (wording, response kind, gate, assigned sections) is read through
+  /// the ordinary service and names no count, while a drawable spec is converted
+  /// only when the server's synthetic-preview switch is on. With the switch off
+  /// this call can never produce a chart, and every row's admission stays `HELD`.
+  ///
+  /// A payload describing a different assessment is refused by the parser rather
+  /// than relabelled, because section 05 attributes a cohort and a hold to the
+  /// assessment above it.
+  Future<ApiResult<QuestionCharts>> questionCharts(
+    String assessmentId,
+  ) => _call(
+    '/api/v1/assessments/${Uri.encodeComponent(assessmentId)}/question-charts',
+    parse: (json) {
+      final charts = QuestionCharts.tryParse(json, assessmentId: assessmentId);
+      if (charts == null) {
+        throw const FormatException('Unrecognized question chart register.');
+      }
+      return charts;
     },
   );
 
@@ -1064,15 +1133,14 @@ final class AssessmentApi {
     required String snapshotId,
     required String questionId,
     required String contextHash,
-  }) =>
-      _call(
-        '/api/v1/cq/assessments/${Uri.encodeComponent(assessmentId)}'
-        '/campaigns/${Uri.encodeComponent(campaignId)}'
-        '/measurements/${Uri.encodeComponent(snapshotId)}'
-        '/explanations/${Uri.encodeComponent(questionId)}'
-        '?context_hash=${Uri.encodeComponent(contextHash)}',
-        parse: (json) => json,
-      );
+  }) => _call(
+    '/api/v1/cq/assessments/${Uri.encodeComponent(assessmentId)}'
+    '/campaigns/${Uri.encodeComponent(campaignId)}'
+    '/measurements/${Uri.encodeComponent(snapshotId)}'
+    '/explanations/${Uri.encodeComponent(questionId)}'
+    '?context_hash=${Uri.encodeComponent(contextHash)}',
+    parse: (json) => json,
+  );
 
   /// The catalogue's real `property_type` vocabulary.
   ///

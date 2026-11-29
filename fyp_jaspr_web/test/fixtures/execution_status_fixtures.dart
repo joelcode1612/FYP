@@ -56,7 +56,35 @@ const Map<String, List<(String, String)>> simulatedMilestones = {
     ('VALIDATED', 'PENDING'),
     ('PERSISTED', 'PENDING'),
   ],
+  // The two refinement reasons `refine_with_domain` produces. They are keyed by
+  // *reason* rather than by state, because the ledger state behind both is still
+  // `RETURNED`: what changed is that the domain table has been consulted and the
+  // write that had to carry the payload did not land (CP-BRS-03).
+  //
+  // They are copied from `runs._TERMINAL_TAIL`. Before that correction both rails
+  // ended on `PERSISTED: PENDING`, which the panel renders as "Pending" -- the
+  // owner read it as work still heading for Persistence on an attempt that had
+  // already ended.
+  'RETURNED_NOT_PERSISTED': [
+    ('RESERVED', 'COMPLETED'),
+    ('RETURNED', 'COMPLETED'),
+    ('VALIDATED', 'NOT_REACHED'),
+    ('PERSISTED', 'NOT_REACHED'),
+  ],
+  'PERSISTENCE_UNATTRIBUTABLE': [
+    ('RESERVED', 'COMPLETED'),
+    ('RETURNED', 'COMPLETED'),
+    ('VALIDATED', 'UNKNOWN'),
+    ('PERSISTED', 'UNKNOWN'),
+  ],
 };
+
+/// The rail the server would emit for one (state, reason) pair.
+///
+/// The reason wins when it names a refinement, exactly as the server does: the
+/// state stays `RETURNED` and the *milestones* are what the refinement rewrote.
+List<(String, String)> simulatedRail(String state, String reason) =>
+    simulatedMilestones[reason] ?? simulatedMilestones[state]!;
 
 /// One purpose entry, exactly as `read_execution_status` emits it.
 Map<String, dynamic> simulatedPurpose({
@@ -99,7 +127,7 @@ Map<String, dynamic> simulatedPurpose({
     'run_bound': 0,
   },
   'milestones': [
-    for (final entry in milestones ?? simulatedMilestones[state]!)
+    for (final entry in milestones ?? simulatedRail(state, reason))
       {'milestone': entry.$1, 'status': entry.$2},
   ],
 };

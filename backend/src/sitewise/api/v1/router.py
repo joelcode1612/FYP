@@ -45,6 +45,15 @@ router.include_router(synthetic_execution.router,prefix='/cq',tags=['synthetic_d
 from sitewise.api.v1 import ee01_explanation
 router.include_router(ee01_explanation.router, prefix='/cq', tags=['ee01_explanation'])
 
+# Adaptive routing designs: review and adoption only. Generation is the offline
+# harness's job and has no route — an endpoint that accepted a design would let a
+# caller inject a rule into the review queue. Ownership is resolved server-side
+# from the authenticated session; nothing in the request names a status or a
+# binding.
+from sitewise.api.v1 import project1_routing_design
+router.include_router(project1_routing_design.router,
+                      prefix='/routing-design', tags=['routing_design'])
+
 router.include_router(auth.router, prefix="/auth", tags=["auth"])
 # Imported property catalogue (read-only, previously served by FYP/test).
 router.include_router(catalog.router, prefix="/catalog", tags=["catalog"])
@@ -188,6 +197,13 @@ if settings.m2_upstream_enabled:
     # route without this is the dead end DD-040 recorded.
     from sitewise.api.v1 import qg_authorization_live
     from sitewise.api.v1 import ai_execution_status_live
+    # QG explanation readback. Read-only and mounted on the same gate as the
+    # candidate readback it explains: an explanation surface without the
+    # candidate it explains would have nothing to read, and the reverse — a
+    # candidate a reviewer can see but cannot have explained — is the gap this
+    # closes. Its path carries one more segment than
+    # ``/qg-candidates/{candidate_id}``, so include order cannot shadow it.
+    from sitewise.api.v1 import qg_explanation
     router.include_router(m2.router, prefix="/m2", tags=["m2_upstream"])
     router.include_router(m2_business_context.router, prefix="/m2", tags=["m2_business_context"])
     router.include_router(qg_candidate.router, prefix="/m2", tags=["m2_qg_candidate"])
@@ -205,6 +221,8 @@ if settings.m2_upstream_enabled:
                           tags=["m2_qg_candidate_read"])
     router.include_router(qg_authorization_live.router, prefix="/m2",
                           tags=["m2_qg_authorization_live"])
+    router.include_router(qg_explanation.router, prefix="/m2",
+                          tags=["m2_qg_explanation"])
     # Real execution progress for the existing AI Execution Status card, read
     # from the ledger that already records it. Mounted beside the QG routes for
     # the same reason they are grouped: the card reports on the same attempts.

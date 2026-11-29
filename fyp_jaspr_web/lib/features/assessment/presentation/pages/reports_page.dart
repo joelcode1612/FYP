@@ -182,7 +182,12 @@ class _ReportsPageState extends State<ReportsPage> {
       td([
         if (record.reportAvailable)
           AppLink(
-            to: '/entrepreneur/report?id=$encodedId',
+            // The assessment report is addressed by assessment id. The property
+            // report at `/entrepreneur/report?id=` takes a *property* id and
+            // summarises the imported workbook — a different document.
+            to:
+                '/entrepreneur/assessment-report'
+                '?assessment=${Uri.encodeComponent(record.assessmentId)}',
             classes: 'text-action',
             children: [Component.text('View report')],
           )

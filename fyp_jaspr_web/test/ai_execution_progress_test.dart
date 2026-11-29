@@ -38,8 +38,8 @@ void main() {
       'milestones': [
         {'milestone': 'RESERVED', 'status': 'COMPLETED'},
         {'milestone': 'RETURNED', 'status': 'COMPLETED'},
-        {'milestone': 'VALIDATED', 'status': 'ACTIVE'},
-        {'milestone': 'PERSISTED', 'status': 'PENDING'},
+        {'milestone': 'VALIDATED', 'status': 'UNKNOWN'},
+        {'milestone': 'PERSISTED', 'status': 'UNKNOWN'},
       ],
     });
     expect(purpose.assessmentRevision, 33);
@@ -47,7 +47,10 @@ void main() {
     expect(purpose.attributable, isFalse);
     expect(purpose.assessmentWidePersisted, 6);
     expect(purpose.milestones.length, 4);
-    expect(purpose.milestones.last.status, 'PENDING');
+    // The parser copies the server's per-milestone status; it does not recompute
+    // it. `PERSISTENCE_UNATTRIBUTABLE` now ends the rail with `UNKNOWN` on both
+    // remaining steps instead of leaving Persisted `PENDING` (CP-BRS-03).
+    expect(purpose.milestones.last.status, 'UNKNOWN');
   });
 
   test('a reading exposes the timing policy instead of a hardcoded budget', () {

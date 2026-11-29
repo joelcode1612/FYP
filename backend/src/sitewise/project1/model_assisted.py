@@ -15,25 +15,30 @@ until the Owner decides provider retention for real declarations (B2/B3).
 """
 from __future__ import annotations
 
+import hashlib
+import logging
 from typing import Callable
 from uuid import UUID
 
 from sitewise.core.config import settings
 from sitewise.project1.bdj import BDJEngine, load_rules
-from sitewise.project1.contracts import WorkflowHeld, no_authority
+from sitewise.project1.contracts import WorkflowHeld, canonical, no_authority
 from sitewise.project1.disclosure import (SyntheticBdjAuthorization, SyntheticBdjDisclosure,
                                           validate_synthetic)
 from sitewise.project1.ledger import PostgresAttemptLedger
-from sitewise.project1.prompts import PROMPTS, source_prompt_key
+from sitewise.project1.prompts import PROMPTS
 from sitewise.project1.provider import ENDPOINT, MODEL
 from sitewise.project1.key_custody import LocalKeyCustody
 from sitewise.project1.result_store import BdjResultStore, DISCOVERY_RESULT_SCHEMA_VERSION
 from sitewise.project1.ruleset_resolver import resolve_ruleset
-from sitewise.project1.runs import attempt_count, ensure_run, latest_receipt
+from sitewise.project1.runs import (attempt_count, ensure_run,
+                                    latest_receipt)
 
 STATUS_CONTRACT = 'UNRECONCILED_PROPOSAL'
 SYNTHETIC_DATA_CLASS = 'SYNTHETIC_NONHUMAN'
 SYNTHETIC_PURPOSE = 'SYNTHETIC_BDJ_DIAGNOSTIC'
+
+logger = logging.getLogger(__name__)
 
 
 def _execution_provenance(runner) -> tuple[str, bool] | None:
@@ -90,6 +95,30 @@ def _execution_provenance(runner) -> tuple[str, bool] | None:
     return 'LIVE_PROVIDER_EXECUTION', True
 
 
+def _result_provenance(*, ruleset_version, prompt_version, model_requested,
+                       source_fingerprint, sources) -> dict:
+    """The keyword provenance every persistence point passes to the store.
+
+    Centralised so the *shape* of this dict is one object a test can check
+    against ``BdjResultStore.persist``'s signature. Every key here is splatted
+    with ``**provenance`` into that call, so a key the store does not declare is
+    an uncaught ``TypeError`` at a point that runs **after** the provider has
+    already been paid for and ``ledger.finish()`` has already recorded
+    ``returned``. That is exactly DD-183: run ``1f7025cb`` has a receipt saying
+    HTTP 200 and no ``bdj_results`` row, because an ``evaluation_policy`` key was
+    added here and nowhere else.
+
+    ``model_returned`` is present but ``None`` by default because it is filled in
+    after dispatch, from the adapter's own receipt rather than from the request.
+    """
+    return {'ruleset_version': ruleset_version,
+            'prompt_version': prompt_version,
+            'model_requested': model_requested,
+            'model_returned': None,
+            'source_fingerprint': source_fingerprint,
+            'sources': sources}
+
+
 def _persist_with_provenance(store, runner, attempt_no, review_result,
                              execution_outcome, **kwargs):
     """Persist only when an execution actually happened.
@@ -102,6 +131,13 @@ def _persist_with_provenance(store, runner, attempt_no, review_result,
     if provenance is None:
         return None
     execution_mode, dispatched = provenance
+    # CP-INT-01a: carry the checkpoint-4 refusal explanation onto the result row
+    # without every call site having to remember it. Derived here, once, because
+    # there are several persistence points and a refusal recorded on some of them
+    # and not others would reproduce the diagnostic gap this closes.
+    if 'diagnostics' not in kwargs:
+        kwargs['diagnostics'] = tuple(
+            (review_result or {}).get('diagnostics') or ())
     return store.persist(attempt_no, review_result, execution_outcome,
                          execution_mode=execution_mode,
                          provider_dispatched=dispatched, **kwargs)
@@ -150,11 +186,12 @@ def run_registered_synthetic_bdj_trial(*, enabled=False, packet, item_definition
                 binding.assessment_revision != packet.get('assessment_revision') or
                 binding.source_fingerprint != packet.get('source_fingerprint')):
             raise WorkflowHeld('BDJ_TRIAL_RUN_SOURCE_BINDING_MISMATCH')
-    provenance = {'ruleset_version': rules.RULE_VERSION,
-                  'prompt_version': runner.prompts['BDJ'].version,
-                  'model_requested': runner.model,
-                  'source_fingerprint': packet['source_fingerprint'],
-                  'sources': _sources(packet)}
+    provenance = _result_provenance(
+        ruleset_version=rules.RULE_VERSION,
+        prompt_version=runner.prompts['BDJ'].version,
+        model_requested=runner.model,
+        source_fingerprint=packet['source_fingerprint'],
+        sources=_sources(packet))
     engine = BDJEngine(rules, model_runner=runner)
     try:
         result = engine.review_discovery_trial(packet, item_definitions=item_definitions,
@@ -310,7 +347,6 @@ def run_model_assisted(*, packet: dict, actor_id: UUID, runtime_engine,
     ``provider.configured_runner(ledger, disclosure, prompts)``; tests inject a
     fixture provider through it, so no network call is possible in a test.
     """
-    data_class = packet.get('data_class')
     purpose = packet.get('purpose', SYNTHETIC_PURPOSE)
     fingerprint = packet['source_fingerprint']
     instrument = packet.get('instrument_version', '')
@@ -330,7 +366,30 @@ def run_model_assisted(*, packet: dict, actor_id: UUID, runtime_engine,
     # The dispatched prompt must match the instrument. Resolving the key once,
     # here, is what keeps provenance, the run's work identity and the actual
     # provider call from disagreeing about which contract is running.
-    prompt_key = source_prompt_key(instrument)
+    #
+    # Which evaluation policy runs is decided here, once, and travels with the
+    # run through the prompt it selects: the policy names the prompt, and the
+    # prompt names the run's work identity. Because ``prompt_key`` is a function
+    # of ``policy`` in this module and nowhere else, the prompt provenance the
+    # ledger records (``prompt_version``, ``prompt_hash``) and the run's
+    # ``policy_fingerprint`` -- which is a hash of that same prompt version --
+    # together identify the policy. That is why no policy column is needed.
+    #
+    # DD-183: the policy must NOT be added to the dict splatted into
+    # ``store.persist()``. ``bdj_results`` has no ``evaluation_policy`` column and
+    # ``BdjResultStore.persist()`` has no such parameter, so the extra key raised
+    # ``TypeError: persist() got an unexpected keyword argument`` -- an exception
+    # neither ``except WorkflowHeld`` nor ``except SQLAlchemyError`` catches. It
+    # fired *after* ``ledger.finish(..., 'returned')``, which is why run
+    # 1f7025cb has a receipt saying HTTP 200 while ``bdj_results`` has no row.
+    from sitewise.project1 import bdj_policy
+    policy = bdj_policy.require_adopted(bdj_policy.active(), instrument)
+    # One source of truth for policy -> prompt. ``bdj_policy.prompt_key_for`` is
+    # also the mapping ``bdj_policy.identify()`` reverses, so the prompt this run
+    # dispatches is by construction the prompt that identifies its policy
+    # afterwards. Spelling the conditional out here as well is what let the two
+    # drift apart before.
+    prompt_key = bdj_policy.prompt_key_for(policy, instrument)
 
     # The objective prompt and the issue-resolution policy are adopted
     # independently of the findings ruleset above, because the ruleset pin
@@ -339,9 +398,15 @@ def run_model_assisted(*, packet: dict, actor_id: UUID, runtime_engine,
     # run behind on the append-only ledger. Synthetic diagnostics are unaffected.
     if purpose != SYNTHETIC_PURPOSE:
         from sitewise.project1.artifact_adoption import (
-            require_objective_artifacts_adopted,
+            require_findings_prompt_adopted, require_objective_artifacts_adopted,
         )
-        require_objective_artifacts_adopted(prompt_key)
+        if bdj_policy.is_approach_b(policy):
+            # The findings prompt is adopted in its own right. An owner who
+            # adopted the objective prompt did not thereby adopt an evaluation
+            # policy that emits five categories of business uncertainty.
+            require_findings_prompt_adopted(prompt_key)
+        else:
+            require_objective_artifacts_adopted(prompt_key)
 
     # The FULL disclosure predicate runs before provisioning, not just the two
     # cheap checks. Every DISCLOSURE_* condition is decidable from the packet and
@@ -357,6 +422,18 @@ def run_model_assisted(*, packet: dict, actor_id: UUID, runtime_engine,
     projection_schema = expected_projection_schema(instrument)
     assessment_id = UUID(str(packet['assessment_id']))
     revision = packet['assessment_revision']
+
+    # Derived, never read off the packet as a caller-supplied label and never
+    # defaulted. The old line was ``packet.get('data_class')``, which no caller
+    # ever set: the class was therefore always None, the synthetic gate was
+    # skipped, and the consent composition then refused every run. Deriving it
+    # here is what makes the genuine-data path reachable at all.
+    #
+    # Placed after the ruleset and prompt preconditions on purpose: those are
+    # documented as the first refusals, and classifying before them would report
+    # an unadopted ruleset as an unclassifiable source.
+    from sitewise.project1 import data_classification
+    data_class = data_classification.for_source(packet)
 
     def _load_authorization():
         """Read the live authorization for exactly this run.
@@ -400,19 +477,33 @@ def run_model_assisted(*, packet: dict, actor_id: UUID, runtime_engine,
     store = BdjResultStore(runtime_engine, actor_id, run_id,
                            payload_custody=LocalKeyCustody())
 
-    provenance = {
-        'ruleset_version': binding.version,
-        'prompt_version': PROMPTS[prompt_key].version,
-        'model_requested': MODEL,
-        'model_returned': None,
-        'source_fingerprint': fingerprint,
-        'sources': _sources(packet),
-    }
+    provenance = _result_provenance(
+        ruleset_version=binding.version,
+        prompt_version=PROMPTS[prompt_key].version,
+        model_requested=MODEL, source_fingerprint=fingerprint,
+        sources=_sources(packet))
 
     before = attempt_count(runtime_engine, actor_id, run_id)
+    # Slot 2 is deliberately NOT requested here.
+    #
+    # ``completion_slot`` can prove from the ledger that a result was returned and
+    # lost, and the ledger does permit one completion attempt beside the original
+    # (``ledger.py`` keys duplicates on ``(stage, attempt_slot)``). But a
+    # completion is a second real-data dispatch, and a real-data authorization is
+    # single use and bound to one confirmed source: ``uq_bdj_real_auth_live``
+    # admits one live row per (assessment, revision, source fingerprint, ruleset,
+    # prompt), and a spent row keeps holding that slot because the spend is an
+    # append-only event rather than a ``consumed_at`` write. No second grant can
+    # exist at the same revision, so the completion could never be authorized --
+    # ``validate_synthetic`` above refuses first. Wiring it would have offered the
+    # owner an action that can only fail. The remedy for a lost result is a new
+    # confirmed revision, which is a new binding and therefore a fresh grant.
+    #
+    # ``completion_slot`` is kept (and tested) as the ledger-side analysis; it is
+    # simply not wired to a dispatch path.
     try:
         review_result = BDJEngine(rules, model_runner=runner).review(
-            packet, recheck_current=current_fingerprint)
+            packet, recheck_current=current_fingerprint, policy=policy)
     except WorkflowHeld:
         after = attempt_count(runtime_engine, actor_id, run_id)
         if after > before:
@@ -425,10 +516,22 @@ def run_model_assisted(*, packet: dict, actor_id: UUID, runtime_engine,
             # Only records a row when something was dispatched. A hold after
             # reserve but before dispatch leaves the ledger as the sole record,
             # which is the truthful place for a refusal (DD-175).
-            _persist_with_provenance(
+            d1_row = _persist_with_provenance(
                 store, runner, attempt_no, None, execution_outcome,
                 output_digest=output_digest,
                 validations=_validations(None), **provenance)
+            if d1_row is None and execution_outcome in (
+                    'returned', 'unknown_outcome'):
+                # Same silent-loss shape as the post-review path: a paid
+                # dispatch whose row cannot be written must not vanish behind
+                # the original hold code. The original hold is still raised
+                # below -- this log is the operator's breadcrumb for the lost
+                # result, mirroring the ``result persist failed`` line the
+                # store writes for a failed transaction.
+                logger.warning(
+                    'result persist skipped after dispatch: run=%s '
+                    'attempt=%s outcome=%s (hold re-raised)', run_id,
+                    attempt_no, execution_outcome)
         # A hold before reserve (disclosure, already-reserved, budget) wrote no
         # attempt, so there is no result row to create.
         raise
@@ -455,7 +558,123 @@ def run_model_assisted(*, packet: dict, actor_id: UUID, runtime_engine,
         review_reason=review_reason, validations=_validations(review_result),
         **provenance)
     if result_id is None:
-        # A receipt exists but nothing was dispatched: the ledger is the record.
+        # A receipt that records ``returned`` or ``unknown_outcome`` proves a
+        # dispatch happened; the attempt is spent and, for a live run, the
+        # provider was paid. Returning ``held`` here was the silent-loss path:
+        # the ledger held a paid receipt while the caller was told only
+        # "held", and ``bdj_results`` kept no row -- the exact shape behind
+        # run 19611faf (three HTTP-200 receipts, zero rows) and the orphan
+        # custody key of run 6c896fe8. A lost result must be a named refusal,
+        # so the operator sees it in the response and the log instead of
+        # finding it later by counting rows. Nothing is retried: the attempt
+        # is spent, and the remedy stays a new confirmed revision.
+        if execution_outcome in ('returned', 'unknown_outcome'):
+            raise WorkflowHeld('BDJ_RESULT_PERSISTENCE_LOST')
         return _response(None, packet, 'held')
+    stored = store.read(result_id)
+    return _response(stored, packet, stored['review_outcome'])
+
+
+#: The "instruction" a deterministic evaluation runs. There is no prompt, so the
+#: attempt's ``prompt_version`` names the pinned ruleset and ``prompt_hash`` is
+#: that ruleset's own SHA-256. Nothing recorded here claims a model or a provider.
+DETERMINISTIC_PROMPT_VERSION = 'DETERMINISTIC_RULESET'
+DETERMINISTIC_MODEL = 'NONE'
+DETERMINISTIC_EXECUTION_MODE = 'DETERMINISTIC_RULE_EVALUATION'
+
+
+def run_deterministic(*, packet: dict, actor_id: UUID, runtime_engine,
+                      current_fingerprint: Callable[[], str]) -> dict:
+    """Evaluate the pinned catalogue and persist the result. No provider is used.
+
+    This is the execution path for ``EXPANDED_A``. It shares the governed
+    plumbing with ``run_model_assisted`` -- the same ruleset resolution, run
+    provisioning, attempt ledger, result store and classification -- and omits
+    only the parts that exist to govern a provider: consent for AI processing,
+    the synthetic/real-data disclosure predicate, the real-data authorization,
+    and the runner itself.
+
+    What it therefore cannot do is fabricate a provider record. It reserves one
+    attempt slot, because ``project1_ai.bdj_results`` has a foreign key to
+    ``project1_ai.attempts`` and a result without an attempt cannot exist at all;
+    but it reserves it with ``provider_dispatched=False``, no model identity, no
+    token count and no provider receipt, and the attempt's "instruction" is the
+    pinned ruleset rather than a prompt. The row states what happened: an
+    evaluation ran, and nothing was dispatched.
+
+    The output digest is computed from the evaluation's own output. It is not a
+    provider receipt and is not presented as one; the column is ``output_digest``
+    and C1 requires it exactly when ``execution_outcome='returned'``.
+    """
+    from sitewise.project1 import bdj_policy
+    from sitewise.project1.runs import deterministic_policy_fingerprint
+
+    instrument = packet.get('instrument_version', '')
+    from sitewise.project1.ruleset_resolver import resolve_deterministic_ruleset
+    binding = resolve_deterministic_ruleset(instrument)
+    rules = binding.module
+    require_supported_instrument(rules, instrument)
+    policy = bdj_policy.require_adopted(bdj_policy.active(), instrument)
+    if not bdj_policy.is_deterministic(policy):
+        # A model-assisted policy must not reach this function: it would record
+        # a deterministic execution mode for a run that dispatched a provider.
+        raise WorkflowHeld('BDJ_POLICY_NOT_DETERMINISTIC')
+
+    fingerprint = packet['source_fingerprint']
+    assessment_id = UUID(str(packet['assessment_id']))
+    revision = packet['assessment_revision']
+
+    run_id = ensure_run(
+        runtime_engine, actor_id, assessment_id, revision, fingerprint,
+        rules_version=binding.version,
+        policy_fingerprint=deterministic_policy_fingerprint(binding.version))
+
+    request_hash = hashlib.sha256(canonical({
+        'source_fingerprint': fingerprint,
+        'rules_version': binding.version,
+        'rules_sha256': binding.sha256,
+        'instrument_version': instrument,
+        'assessment_revision': revision,
+    }).encode('utf-8')).hexdigest()
+
+    ledger = PostgresAttemptLedger(runtime_engine, actor_id, run_id)
+    attempt = ledger.reserve('BDJ', DETERMINISTIC_PROMPT_VERSION,
+                             binding.sha256, request_hash)
+    store = BdjResultStore(runtime_engine, actor_id, run_id,
+                           payload_custody=LocalKeyCustody())
+
+    # ``model_runner=None`` is the whole point: BDJEngine.review() takes the
+    # deterministic branch for this policy and never reaches the dispatch block.
+    review_result = BDJEngine(rules, model_runner=None).review(
+        packet, recheck_current=current_fingerprint, policy=policy)
+
+    if review_result['outcome'] == 'held':
+        # No usable ruleset. The engine returned before evaluating, so there is
+        # nothing to bind a result row to; the response says so and the reserved
+        # attempt remains the record of the refusal.
+        return _response(None, packet, 'held')
+
+    output_digest = hashlib.sha256(canonical({
+        'outcome': review_result['outcome'],
+        'findings': review_result['findings'],
+        'policy': review_result['policy'],
+        'source_fingerprint': fingerprint,
+    }).encode('utf-8')).hexdigest()
+    ledger.finish(attempt, 'returned', output_digest)
+
+    result_id = store.persist(
+        attempt, review_result, 'returned',
+        output_digest=output_digest,
+        ruleset_version=binding.version,
+        prompt_version=DETERMINISTIC_PROMPT_VERSION,
+        model_requested=DETERMINISTIC_MODEL,
+        execution_mode=DETERMINISTIC_EXECUTION_MODE,
+        provider_dispatched=False,
+        model_returned=None,
+        review_reason=('CANDIDATE_VALIDATION_FAILED'
+                       if review_result.get('outcome') == 'rejected' else None),
+        source_fingerprint=fingerprint,
+        sources=_sources(packet),
+        validations=_validations(review_result))
     stored = store.read(result_id)
     return _response(stored, packet, stored['review_outcome'])

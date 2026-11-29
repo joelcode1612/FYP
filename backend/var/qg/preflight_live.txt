@@ -1,0 +1,22 @@
+tokenharbor_enabled: True
+cost_ceiling_usd: 0.5
+timeout_seconds: 90
+provider_model: deepseek-v4.1-flash-1017
+provider_endpoint: https://tokenharbor.ai/v1/chat/completions
+live_provider: tokenharbor
+live_scope: LIVE_PROVIDER_CANDIDATE_TEST
+fallback_model: mimo-v2.6-flash:free
+m2_url_host_db: postgresql+psycopg2://***@127.0.0.1:5544/project1_pg18_migrated_tests
+table_inventory: {'m2_objective_proposals': 'ERR ProgrammingError', 'm2_objective_proposal_decisions': 'ERR ProgrammingError', 'm2_assessments': 0, 'm2_answer_revisions': 0, 'm2_confirmations': 'ERR ProgrammingError', 'm2_qg_candidates': 0, 'm2_qg_authorizations': 0, 'm2_qg_consents': 'ERR ProgrammingError', 'm2_qg_candidate_reviews': 0}
+related_tables: ['m2_bdj_objective_admissions', 'm2_bdj_objective_decisions', 'm2_bdj_objective_proposals', 'm2_measurement_decisions', 'm2_qg_authorizations', 'm2_qg_consent_consumptions', 'm2_qg_consent_grants', 'm2_research_objective_sources']
+proposal_rows_error: ProgrammingError: (psycopg2.errors.UndefinedTable) relation "public.m2_objective_proposals" does not exist
+LINE 2:             SELECT * FROM public.m2_objective_proposals
+                                  ^
+
+[SQL: 
+            SELECT * FROM public.m2_objective_proposals
+            ORDER BY 1 DESC LIMIT 25
+        ]
+(Background on this error at: https://sqlalche.me/e/21/f405)
+
+WROTE var/qg/preflight_live.json

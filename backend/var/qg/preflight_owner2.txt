@@ -1,0 +1,1198 @@
+
+=== proposals ===
+[
+  {
+    "proposal_id": "3bb74170-7f2a-5c53-816d-19cf6f312488",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "55587f34-2ace-4a61-b0a7-df7a9f2bbb61",
+    "confirmation_revision": "24",
+    "context_id": "0b858799-fa74-5827-b183-f386aeb09323",
+    "research_objective": "To explore how nearby shoplot foot traffic varies across the working day in the area under consideration.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-26 02:37:53.651969+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-26 03:09:18.915463+08:00"
+  },
+  {
+    "proposal_id": "eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "55587f34-2ace-4a61-b0a7-df7a9f2bbb61",
+    "confirmation_revision": "24",
+    "context_id": "0b858799-fa74-5827-b183-f386aeb09323",
+    "research_objective": "To investigate how office workers and shoppers and visitors respond to the planned takeaway counter format, the retail beans feature and the overall caf\u00e9 concept.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-26 02:37:53.651969+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-26 03:09:45.027151+08:00"
+  },
+  {
+    "proposal_id": "91d9da52-8c49-5c32-871b-3bdab7cf3623",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "55587f34-2ace-4a61-b0a7-df7a9f2bbb61",
+    "confirmation_revision": "24",
+    "context_id": "0b858799-fa74-5827-b183-f386aeb09323",
+    "research_objective": "To investigate whether office workers on a short break would use a pre-order collection point and accept RM 9.50 for a 12 oz brewed filter coffee.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-26 02:37:53.651969+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-26 02:45:32.400004+08:00"
+  },
+  {
+    "proposal_id": "efe89582-0d3a-597e-b2f6-6e70890ede34",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "9c242cdc-771e-4aaf-addd-c6c225f0eb5d",
+    "confirmation_revision": "19",
+    "context_id": "aa2c8345-9eae-5640-a529-cccb37380a82",
+    "research_objective": "To explore how prospective customers describe their coffee and light-meal buying routines during working hours.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "CANDIDATE",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-25 15:38:24.219084+08:00",
+    "decision": "None",
+    "decided_by": "None",
+    "decided_at": "None"
+  },
+  {
+    "proposal_id": "622d30a1-0c34-5f02-9ffc-0f1ae3407660",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "9c242cdc-771e-4aaf-addd-c6c225f0eb5d",
+    "confirmation_revision": "19",
+    "context_id": "aa2c8345-9eae-5640-a529-cccb37380a82",
+    "research_objective": "To investigate whether office workers on short breaks would accept RM9.50 for a 12 oz filter coffee collected through a pre-order point.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-25 15:38:24.219084+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-25 15:38:35.067214+08:00"
+  },
+  {
+    "proposal_id": "ac827eef-ed25-5f62-aa85-35bea5e72faa",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "9c242cdc-771e-4aaf-addd-c6c225f0eb5d",
+    "confirmation_revision": "19",
+    "context_id": "aa2c8345-9eae-5640-a529-cccb37380a82",
+    "research_objective": "To investigate which trading areas the entrepreneur is considering and the local conditions that shape that choice.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-25 15:38:24.219084+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-25 15:38:37.431254+08:00"
+  },
+  {
+    "proposal_id": "d5ed0da0-9748-5a2c-9f09-97ecbdc58c44",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "9c242cdc-771e-4aaf-addd-c6c225f0eb5d",
+    "confirmation_revision": "19",
+    "context_id": "aa2c8345-9eae-5640-a529-cccb37380a82",
+    "research_objective": "To investigate customer responses to the planned takeaway service format and to the stated filter coffee price before the choice is finalised.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "CANDIDATE",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-25 15:38:24.219084+08:00",
+    "decision": "None",
+    "decided_by": "None",
+    "decided_at": "None"
+  },
+  {
+    "proposal_id": "c6083655-cce1-50c2-bc72-41a3b763fd94",
+    "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+    "confirmation_id": "84cfd51a-6aab-4bb3-8b18-154006444863",
+    "confirmation_revision": "20",
+    "context_id": "cc15636c-cd66-5c5d-8c1e-6c963e5a199f",
+    "research_objective": "To investigate office workers' responses to the RM 9.50 12 oz filter coffee offer and to a pre-order collection point rather than the walk-up queue.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-25 12:47:51.666995+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-25 12:48:10.874916+08:00"
+  },
+  {
+    "proposal_id": "595bcd81-0c29-51d1-accb-87c3fa550a3a",
+    "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+    "confirmation_id": "84cfd51a-6aab-4bb3-8b18-154006444863",
+    "confirmation_revision": "20",
+    "context_id": "cc15636c-cd66-5c5d-8c1e-6c963e5a199f",
+    "research_objective": "To investigate area-related considerations that shape where the takeaway coffee counter concept could be located.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "CANDIDATE",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-25 12:47:51.666995+08:00",
+    "decision": "None",
+    "decided_by": "None",
+    "decided_at": "None"
+  },
+  {
+    "proposal_id": "d4c7a097-f266-5fc4-af5c-f04dbbd65385",
+    "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+    "confirmation_id": "84cfd51a-6aab-4bb3-8b18-154006444863",
+    "confirmation_revision": "20",
+    "context_id": "cc15636c-cd66-5c5d-8c1e-6c963e5a199f",
+    "research_objective": "To investigate prospective customers' responses to the acceptability of the planned product price as the first priority topic.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "REJECTED",
+    "prompt_version": "BDJ-OBJECTIVE-4-M2V2-CAND",
+    "created_at": "2026-11-25 12:47:51.666995+08:00",
+    "decision": "REJECTED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-25 12:48:14.217644+08:00"
+  },
+  {
+    "proposal_id": "495044db-36b5-5f29-bded-f85d042848a1",
+    "assessment_id": "df15adf3-be2c-4751-86aa-78fda663cf93",
+    "confirmation_id": "e721b54b-2c95-474c-b968-f11f8e140794",
+    "confirmation_revision": "21",
+    "context_id": "14aba301-9357-53a7-8b00-432e7b40fb62",
+    "research_objective": "To explore how prospective customers interpret the planned product range and dine-in, quick-purchase service format.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "CANDIDATE",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2-CAND",
+    "created_at": "2026-11-25 00:44:01.729013+08:00",
+    "decision": "None",
+    "decided_by": "None",
+    "decided_at": "None"
+  },
+  {
+    "proposal_id": "9c16db41-216b-54a5-be4d-93789ff6081c",
+    "assessment_id": "df15adf3-be2c-4751-86aa-78fda663cf93",
+    "confirmation_id": "e721b54b-2c95-474c-b968-f11f8e140794",
+    "confirmation_revision": "21",
+    "context_id": "14aba301-9357-53a7-8b00-432e7b40fb62",
+    "research_objective": "To investigate the area attributes the entrepreneur would need to compare before choosing a trading location for the proposed caf\u00e9.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "CANDIDATE",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2-CAND",
+    "created_at": "2026-11-25 00:44:01.729013+08:00",
+    "decision": "None",
+    "decided_by": "None",
+    "decided_at": "None"
+  },
+  {
+    "proposal_id": "6a08f389-869c-5f03-82b1-7dd1f534d559",
+    "assessment_id": "0f958d15-c629-4df4-90b1-ba444e042612",
+    "confirmation_id": "d5a72e84-c653-4b16-b225-3de857009b45",
+    "confirmation_revision": "24",
+    "context_id": "4a2a8906-f110-5e54-931a-a14fc60260b7",
+    "research_objective": "To explore how shoppers and visitors describe their expectations of service format in a takeaway-oriented caf\u00e9 setting.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "REJECTED",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2-CAND",
+    "created_at": "2026-11-24 16:02:13.528550+08:00",
+    "decision": "REJECTED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-24 16:02:28.660601+08:00"
+  },
+  {
+    "proposal_id": "5a6b77a1-45ae-56e8-b6d3-e5f254f000c4",
+    "assessment_id": "0f958d15-c629-4df4-90b1-ba444e042612",
+    "confirmation_id": "d5a72e84-c653-4b16-b225-3de857009b45",
+    "confirmation_revision": "24",
+    "context_id": "4a2a8906-f110-5e54-931a-a14fc60260b7",
+    "research_objective": "To investigate which trading areas could be considered for a primarily takeaway caf\u00e9 offering light meals to shoppers and visitors.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2-CAND",
+    "created_at": "2026-11-24 16:02:13.528550+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-24 16:02:21.814585+08:00"
+  },
+  {
+    "proposal_id": "9b15147a-c9fa-5a6c-9998-b5a5402adb87",
+    "assessment_id": "ef5c028e-3563-5b66-bb51-6d618861c551",
+    "confirmation_id": "b7983588-8ac3-5259-b7b5-9b806a701a03",
+    "confirmation_revision": "19",
+    "context_id": "78aa2223-49a8-591c-8350-eb1b78607671",
+    "research_objective": "Understand stated first-visit likelihood for the synthetic cafe.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "bdj-prompt/1",
+    "created_at": "2026-11-24 15:59:11.577210+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-24 15:59:11.577210+08:00"
+  },
+  {
+    "proposal_id": "30dcd7f1-9f3c-58d0-b70c-17132eae0caf",
+    "assessment_id": "f063b4c6-4be6-5869-a0d8-426f5bd1eb48",
+    "confirmation_id": "4f252091-8ea4-5c05-b872-4742e26c0c95",
+    "confirmation_revision": "19",
+    "context_id": "d35a59b9-a96f-5322-a5f0-a1194773f6d4",
+    "research_objective": "Synthetic objective for the Stage 5 composition probe.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "bdj-prompt/1",
+    "created_at": "2026-11-24 15:44:17.539822+08:00",
+    "decision": "None",
+    "decided_by": "None",
+    "decided_at": "None"
+  },
+  {
+    "proposal_id": "7bda41d1-27c8-4b30-a6a9-57488325fb39",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "confirmation_id": "1513ede5-701b-4222-bca8-9f7b46c78cef",
+    "confirmation_revision": "19",
+    "context_id": "0d3d514e-f839-55b0-b371-177c7a26819a",
+    "research_objective": "STALE FIXTURE ROW \u2014 must never be listed.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "CANDIDATE",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2",
+    "created_at": "2026-11-24 11:15:02.901000+08:00",
+    "decision": "None",
+    "decided_by": "None",
+    "decided_at": "None"
+  },
+  {
+    "proposal_id": "59b5d600-f476-4349-8ec5-d34ab0813a24",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "confirmation_id": "1513ede5-701b-4222-bca8-9f7b46c78cef",
+    "confirmation_revision": "19",
+    "context_id": "0d3d514e-f839-55b0-b371-177c7a26819a",
+    "research_objective": "Determine whether extending evening opening hours would increase repeat visits among the confirmed student segment.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2",
+    "created_at": "2026-11-24 11:15:02.899480+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-24 11:27:19.678747+08:00"
+  },
+  {
+    "proposal_id": "758edf76-0c92-4673-817a-7d0541f34e8e",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "confirmation_id": "1513ede5-701b-4222-bca8-9f7b46c78cef",
+    "confirmation_revision": "19",
+    "context_id": "0d3d514e-f839-55b0-b371-177c7a26819a",
+    "research_objective": "Explore whether a loyalty mechanism would change purchase frequency in the confirmed segment.",
+    "recommendation_status": "SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2",
+    "created_at": "2026-11-24 11:15:02.898039+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-24 12:35:52.711398+08:00"
+  },
+  {
+    "proposal_id": "1630cae2-539a-4504-87c9-d90bded10b44",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "confirmation_id": "1513ede5-701b-4222-bca8-9f7b46c78cef",
+    "confirmation_revision": "19",
+    "context_id": "0d3d514e-f839-55b0-b371-177c7a26819a",
+    "research_objective": "Determine whether extending evening opening hours would increase repeat visits among the confirmed student segment.",
+    "recommendation_status": "MOST_SUGGESTED",
+    "review_state": "APPROVED",
+    "prompt_version": "BDJ-OBJECTIVE-3-M2V2",
+    "created_at": "2026-11-24 11:15:02.788605+08:00",
+    "decision": "APPROVED",
+    "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "decided_at": "2026-11-24 12:35:51.166211+08:00"
+  }
+]
+
+candidate columns: ['candidate_id', 'assessment_id', 'confirmation_id', 'assessment_revision', 'source_fingerprint', 'context_id', 'context_packet_hash', 'objective_id', 'objective_admission_id', 'measurement_id', 'measurement_version', 'qg_authorization_id', 'run_id', 'attempt_no', 'prompt_version', 'prompt_sha256', 'request_sha256', 'output_sha256', 'execution_mode', 'model_provider', 'model_requested', 'model_returned', 'response_format', 'candidate_state', 'structural_status', 'semantic_status', 'provenance_status', 'contract_version', 'adapter_version', 'candidate_json', 'owner_user_id', 'created_at', 'objective_decision_id', 'objective_kind', 'measurement_basis']
+
+=== existing_candidates ===
+[
+  {
+    "candidate_id": "fe3c3644-81bc-55f1-aba7-47871a0cf405",
+    "assessment_id": "f063b4c6-4be6-5869-a0d8-426f5bd1eb48",
+    "confirmation_id": "4f252091-8ea4-5c05-b872-4742e26c0c95",
+    "assessment_revision": "19",
+    "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context_id": "d35a59b9-a96f-5322-a5f0-a1194773f6d4",
+    "context_packet_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objective_id": "O1",
+    "objective_admission_id": "b655ab56-08aa-596d-9600-b8aa9caaed68",
+    "measurement_id": "P1-MEAS-O1-SYNTHETIC",
+    "measurement_version": "0.1-SYNTH",
+    "qg_authorization_id": "b555633f-62f2-5e02-90c0-d02e51fb99af",
+    "run_id": "None",
+    "attempt_no": "None",
+    "prompt_version": "qg-prompt/1",
+    "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "output_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "execution_mode": "SIMULATED",
+    "model_provider": "None",
+    "model_requested": "None",
+    "model_returned": "None",
+    "response_format": "SINGLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "PASS",
+    "semantic_status": "PASS",
+    "provenance_status": "PASS",
+    "contract_version": "sitewise-qg-candidate/1",
+    "adapter_version": "qg-candidate-adapter/1",
+    "candidate_json": "{'question': 'How likely would you be to visit this cafe in its first month?', 'response_format': 'SINGLE_CHOICE', 'fixed_measurement': {'options': [{'code': 'VERY_LIKELY', 'label': 'Very Likely', 'or",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-24 15:45:24.803566+08:00",
+    "objective_decision_id": "None",
+    "objective_kind": "None",
+    "measurement_basis": "None"
+  },
+  {
+    "candidate_id": "ba295750-8fa2-5a68-a334-009da4b6d107",
+    "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+    "confirmation_id": "84cfd51a-6aab-4bb3-8b18-154006444863",
+    "assessment_revision": "20",
+    "source_fingerprint": "b404a3c8c0d821f4672f211afb97e61bda67c8ec8359e8f52ff9711df1e16625",
+    "context_id": "cc15636c-cd66-5c5d-8c1e-6c963e5a199f",
+    "context_packet_hash": "e0e58b463cec60f8a939ca4aa5a88d7a634f521a71ccad4278bf3e6f94f36a0f",
+    "objective_id": "proposal:c6083655-cce1-50c2-bc72-41a3b763fd94",
+    "objective_admission_id": "None",
+    "measurement_id": "None",
+    "measurement_version": "None",
+    "qg_authorization_id": "dea256d3-1878-4747-bc25-75edfa8b1451",
+    "run_id": "20e360d8-a200-4805-9c59-e62daf17bc89",
+    "attempt_no": "1",
+    "prompt_version": "QG-FIXED-OPTION-4-CAND",
+    "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+    "request_sha256": "a79c6d3d589f77e301079fb4f55bc316203a69cb50f0d151df8b5242fc15fb8e",
+    "output_sha256": "c1b65d9544526582f48c8d94e30d1873fb4e542d483efe5b47cca5bd97ea33b4",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "response_format": "SINGLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "STRUCTURALLY_VALID",
+    "semantic_status": "UNDER_REVIEW",
+    "provenance_status": "SOURCE_BOUND",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "adapter_version": "P1-QG-FIXED-ADAPTER-1.0-CAND",
+    "candidate_json": "{'routing': {'NEITHER': 'END', 'WALKUP_QUEUE': 'END', 'NO_PREFERENCE': 'END', 'PREORDER_COLLECTION': 'END'}, 'decision': 'DRAFT', 'question': 'Thinking about the RM 9.50 12 oz coffee offer, and assumi",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-25 12:58:37.437254+08:00",
+    "objective_decision_id": "68596e92-324e-47af-8ad7-ddde7c55533a",
+    "objective_kind": "ADDITIONAL_ASSESSMENT_OBJECTIVE",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED"
+  },
+  {
+    "candidate_id": "a936d531-c1f2-5083-8537-53f414d088f7",
+    "assessment_id": "f063b4c6-4be6-5869-a0d8-426f5bd1eb48",
+    "confirmation_id": "4f252091-8ea4-5c05-b872-4742e26c0c95",
+    "assessment_revision": "19",
+    "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context_id": "d35a59b9-a96f-5322-a5f0-a1194773f6d4",
+    "context_packet_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objective_id": "O1",
+    "objective_admission_id": "b655ab56-08aa-596d-9600-b8aa9caaed68",
+    "measurement_id": "P1-MEAS-O1-SYNTHETIC",
+    "measurement_version": "0.1-SYNTH",
+    "qg_authorization_id": "b555633f-62f2-5e02-90c0-d02e51fb99af",
+    "run_id": "None",
+    "attempt_no": "None",
+    "prompt_version": "qg-prompt/1",
+    "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "output_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "execution_mode": "SIMULATED",
+    "model_provider": "None",
+    "model_requested": "None",
+    "model_returned": "None",
+    "response_format": "SINGLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "PASS",
+    "semantic_status": "PASS",
+    "provenance_status": "PASS",
+    "contract_version": "sitewise-qg-candidate/1",
+    "adapter_version": "qg-candidate-adapter/1",
+    "candidate_json": "{'question': 'Which seating style would you prefer?', 'response_format': 'SINGLE_CHOICE', 'fixed_measurement': {'options': [{'code': 'INDOOR', 'label': 'Indoor', 'order': 0}, {'code': 'OUTDOOR', 'labe",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-24 15:45:25.182334+08:00",
+    "objective_decision_id": "None",
+    "objective_kind": "None",
+    "measurement_basis": "None"
+  },
+  {
+    "candidate_id": "90a3b0c6-92a6-54b7-83c6-5109405ac5dc",
+    "assessment_id": "f063b4c6-4be6-5869-a0d8-426f5bd1eb48",
+    "confirmation_id": "4f252091-8ea4-5c05-b872-4742e26c0c95",
+    "assessment_revision": "19",
+    "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context_id": "d35a59b9-a96f-5322-a5f0-a1194773f6d4",
+    "context_packet_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objective_id": "O1",
+    "objective_admission_id": "b655ab56-08aa-596d-9600-b8aa9caaed68",
+    "measurement_id": "P1-MEAS-O1-SYNTHETIC",
+    "measurement_version": "0.1-SYNTH",
+    "qg_authorization_id": "b555633f-62f2-5e02-90c0-d02e51fb99af",
+    "run_id": "None",
+    "attempt_no": "None",
+    "prompt_version": "qg-prompt/1",
+    "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "output_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "execution_mode": "SIMULATED",
+    "model_provider": "None",
+    "model_requested": "None",
+    "model_returned": "None",
+    "response_format": "MULTIPLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "PASS",
+    "semantic_status": "PASS",
+    "provenance_status": "PASS",
+    "contract_version": "sitewise-qg-candidate/1",
+    "adapter_version": "qg-candidate-adapter/1",
+    "candidate_json": "{'question': 'Which of these would you buy together?', 'response_format': 'MULTIPLE_CHOICE', 'fixed_measurement': {'options': [{'code': 'COFFEE', 'label': 'Coffee', 'order': 0}, {'code': 'CAKE', 'labe",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-24 15:45:25.542431+08:00",
+    "objective_decision_id": "None",
+    "objective_kind": "None",
+    "measurement_basis": "None"
+  },
+  {
+    "candidate_id": "554f0a03-41c1-54d4-a54d-a21bce28756a",
+    "assessment_id": "ef5c028e-3563-5b66-bb51-6d618861c551",
+    "confirmation_id": "b7983588-8ac3-5259-b7b5-9b806a701a03",
+    "assessment_revision": "19",
+    "source_fingerprint": "e803e665023dc82c3348f1e49aedc66eb66d2eb6de926b40047b5a38fbef7ab9",
+    "context_id": "78aa2223-49a8-591c-8350-eb1b78607671",
+    "context_packet_hash": "099ad49eae1ddddbcf45e78f99055fec496eb77be90da32eb27bd76c4ce1fda8",
+    "objective_id": "O1",
+    "objective_admission_id": "d20e7d0a-a6b4-511b-8919-5d7c13edc515",
+    "measurement_id": "P1-MEAS-O1-SIMQG",
+    "measurement_version": "1.0-SIMQG",
+    "qg_authorization_id": "d4db1837-c4e8-42b4-b3fa-ab424c5305fc",
+    "run_id": "None",
+    "attempt_no": "None",
+    "prompt_version": "qg-prompt/1",
+    "prompt_sha256": "0fd322cd043e595d48d716675a37d90b29401318aea57a80dabc399267fc03fd",
+    "request_sha256": "d2507d0db70eb172ea7c93ef5ad4c9e024b7d3f248e5b33351c06a315c6601e7",
+    "output_sha256": "853b61e8639c7c624b3da855fdc3854d607478526253ba2e183e01cac019650d",
+    "execution_mode": "SIMULATED",
+    "model_provider": "simulated-qg-v1",
+    "model_requested": "simulated-qg-v1",
+    "model_returned": "None",
+    "response_format": "SINGLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "STRUCTURALLY_VALID",
+    "semantic_status": "UNDER_REVIEW",
+    "provenance_status": "SOURCE_BOUND",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "adapter_version": "P1-QG-FIXED-ADAPTER-1.0-CAND",
+    "candidate_json": "{'routing': {'LIKELY': 'END', 'UNLIKELY': 'END', 'VERY_LIKELY': 'END'}, 'decision': 'DRAFT', 'question': 'How likely would you be to visit this cafe in its first month?', 'limitations': 'Stated intent",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-24 15:59:12.381576+08:00",
+    "objective_decision_id": "None",
+    "objective_kind": "None",
+    "measurement_basis": "None"
+  },
+  {
+    "candidate_id": "43c88886-9aa2-580b-bdb4-fcb842f4e080",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "55587f34-2ace-4a61-b0a7-df7a9f2bbb61",
+    "assessment_revision": "24",
+    "source_fingerprint": "02999f8276bd0d23bbc446b47ba4104b748d494842786a4856e3f227b60021b0",
+    "context_id": "0b858799-fa74-5827-b183-f386aeb09323",
+    "context_packet_hash": "ef9e51aeef29e3ff00d02351ebb82dae116f4b454697b2e60714ed59e05a60e5",
+    "objective_id": "proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+    "objective_admission_id": "None",
+    "measurement_id": "None",
+    "measurement_version": "None",
+    "qg_authorization_id": "b77852d8-9aea-4dba-992e-5fec85bcc8e1",
+    "run_id": "f3adf682-b619-4f24-afaf-1b7b4d4947d6",
+    "attempt_no": "1",
+    "prompt_version": "QG-FIXED-OPTION-4-CAND",
+    "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+    "request_sha256": "621d8da0c76c6bbdec6ccd1dce848bba4641b1d54f4d0048c9c8807239501ca9",
+    "output_sha256": "b272c4ac3cab5d5bc5bbb64b04d87cae8bae4c34fc917ae30148edf644572dae",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "response_format": "MULTIPLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "STRUCTURALLY_VALID",
+    "semantic_status": "UNDER_REVIEW",
+    "provenance_status": "SOURCE_BOUND",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "adapter_version": "P1-QG-FIXED-ADAPTER-1.0-CAND",
+    "candidate_json": "{'routing': {'CAFE_CONCEPT': 'END', 'RETAIL_BEANS': 'END', 'NONE_OF_THESE': 'END', 'TAKEAWAY_COUNTER': 'END'}, 'decision': 'DRAFT', 'question': 'A planned caf\u00e9 concept includes a takeaway counter form",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-26 05:19:06.293179+08:00",
+    "objective_decision_id": "4413a84f-b590-4e10-938d-adadbce4da78",
+    "objective_kind": "ADDITIONAL_ASSESSMENT_OBJECTIVE",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED"
+  },
+  {
+    "candidate_id": "426f96ee-b797-5210-917b-9fc0aa8deeec",
+    "assessment_id": "ef5c028e-3563-5b66-bb51-6d618861c551",
+    "confirmation_id": "b7983588-8ac3-5259-b7b5-9b806a701a03",
+    "assessment_revision": "19",
+    "source_fingerprint": "e803e665023dc82c3348f1e49aedc66eb66d2eb6de926b40047b5a38fbef7ab9",
+    "context_id": "78aa2223-49a8-591c-8350-eb1b78607671",
+    "context_packet_hash": "099ad49eae1ddddbcf45e78f99055fec496eb77be90da32eb27bd76c4ce1fda8",
+    "objective_id": "O1",
+    "objective_admission_id": "d20e7d0a-a6b4-511b-8919-5d7c13edc515",
+    "measurement_id": "P1-MEAS-O1-SIMQG",
+    "measurement_version": "1.0-SIMQG",
+    "qg_authorization_id": "0681b9d3-ebf9-4d8e-a830-a41fc71156ab",
+    "run_id": "None",
+    "attempt_no": "None",
+    "prompt_version": "qg-prompt/1",
+    "prompt_sha256": "0fd322cd043e595d48d716675a37d90b29401318aea57a80dabc399267fc03fd",
+    "request_sha256": "d2507d0db70eb172ea7c93ef5ad4c9e024b7d3f248e5b33351c06a315c6601e7",
+    "output_sha256": "947c3a550f22594a8d99e07b5aad5a54c633e641b87a93495b50523c3e3270d2",
+    "execution_mode": "SIMULATED",
+    "model_provider": "simulated-qg-v1",
+    "model_requested": "simulated-qg-v1",
+    "model_returned": "None",
+    "response_format": "SINGLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "STRUCTURALLY_VALID",
+    "semantic_status": "UNDER_REVIEW",
+    "provenance_status": "SOURCE_BOUND",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "adapter_version": "P1-QG-FIXED-ADAPTER-1.0-CAND",
+    "candidate_json": "{'routing': {'LIKELY': 'END', 'UNLIKELY': 'END', 'VERY_LIKELY': 'END'}, 'decision': 'DRAFT', 'question': 'Would you recommend this cafe to a neighbour?', 'limitations': 'Stated intention only. It is n",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-24 15:59:12.500453+08:00",
+    "objective_decision_id": "None",
+    "objective_kind": "None",
+    "measurement_basis": "None"
+  },
+  {
+    "candidate_id": "2077ad6c-5ff8-5ea5-83e7-2e1084ce0d08",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "55587f34-2ace-4a61-b0a7-df7a9f2bbb61",
+    "assessment_revision": "24",
+    "source_fingerprint": "02999f8276bd0d23bbc446b47ba4104b748d494842786a4856e3f227b60021b0",
+    "context_id": "0b858799-fa74-5827-b183-f386aeb09323",
+    "context_packet_hash": "ef9e51aeef29e3ff00d02351ebb82dae116f4b454697b2e60714ed59e05a60e5",
+    "objective_id": "proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+    "objective_admission_id": "None",
+    "measurement_id": "None",
+    "measurement_version": "None",
+    "qg_authorization_id": "af1d7e1e-9afd-4f57-afce-61285e3426ac",
+    "run_id": "a7becf8a-6334-482e-aacc-261070a7c0cf",
+    "attempt_no": "1",
+    "prompt_version": "QG-FIXED-OPTION-4-CAND",
+    "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+    "request_sha256": "621d8da0c76c6bbdec6ccd1dce848bba4641b1d54f4d0048c9c8807239501ca9",
+    "output_sha256": "1d269d20b695be4c26e5a95421e834a47f4e84f131888bb390535ce771e2f9b2",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "response_format": "MULTIPLE_CHOICE",
+    "candidate_state": "ABSTAINED",
+    "structural_status": "ABSTAINED",
+    "semantic_status": "UNDER_REVIEW",
+    "provenance_status": "SOURCE_BOUND",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "adapter_version": "P1-QG-FIXED-ADAPTER-1.0-CAND",
+    "candidate_json": "{'routing': {}, 'decision': 'ABSTAIN_NEEDS_REVIEW', 'question': '', 'limitations': 'Abstained: insufficient source-bound facts to define construct, population, location, period, or product mapping.', ",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-26 04:58:40.975856+08:00",
+    "objective_decision_id": "4413a84f-b590-4e10-938d-adadbce4da78",
+    "objective_kind": "ADDITIONAL_ASSESSMENT_OBJECTIVE",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED"
+  },
+  {
+    "candidate_id": "15dc6c69-6411-5a3b-8ece-d326632b8b98",
+    "assessment_id": "f063b4c6-4be6-5869-a0d8-426f5bd1eb48",
+    "confirmation_id": "4f252091-8ea4-5c05-b872-4742e26c0c95",
+    "assessment_revision": "18",
+    "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context_id": "d35a59b9-a96f-5322-a5f0-a1194773f6d4",
+    "context_packet_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objective_id": "O1",
+    "objective_admission_id": "b655ab56-08aa-596d-9600-b8aa9caaed68",
+    "measurement_id": "P1-MEAS-O1-SYNTHETIC",
+    "measurement_version": "0.1-SYNTH",
+    "qg_authorization_id": "b555633f-62f2-5e02-90c0-d02e51fb99af",
+    "run_id": "None",
+    "attempt_no": "None",
+    "prompt_version": "qg-prompt/1",
+    "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "output_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "execution_mode": "SIMULATED",
+    "model_provider": "None",
+    "model_requested": "None",
+    "model_returned": "None",
+    "response_format": "SINGLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "PASS",
+    "semantic_status": "PASS",
+    "provenance_status": "PASS",
+    "contract_version": "sitewise-qg-candidate/1",
+    "adapter_version": "qg-candidate-adapter/1",
+    "candidate_json": "{'question': 'Which payment method would you use?', 'response_format': 'SINGLE_CHOICE', 'fixed_measurement': {'options': [{'code': 'CARD', 'label': 'Card', 'order': 0}, {'code': 'CASH', 'label': 'Cash",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-24 15:45:25.384547+08:00",
+    "objective_decision_id": "None",
+    "objective_kind": "None",
+    "measurement_basis": "None"
+  },
+  {
+    "candidate_id": "0a52b3b9-ead4-51f4-bb95-eb9e0b82afe1",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "55587f34-2ace-4a61-b0a7-df7a9f2bbb61",
+    "assessment_revision": "24",
+    "source_fingerprint": "02999f8276bd0d23bbc446b47ba4104b748d494842786a4856e3f227b60021b0",
+    "context_id": "0b858799-fa74-5827-b183-f386aeb09323",
+    "context_packet_hash": "ef9e51aeef29e3ff00d02351ebb82dae116f4b454697b2e60714ed59e05a60e5",
+    "objective_id": "O3",
+    "objective_admission_id": "None",
+    "measurement_id": "None",
+    "measurement_version": "None",
+    "qg_authorization_id": "4bfcb645-b787-42f2-b312-91bbbccce92a",
+    "run_id": "41a32f2d-25b6-4047-9d8a-3b891a9257ba",
+    "attempt_no": "1",
+    "prompt_version": "QG-FIXED-OPTION-4-CAND",
+    "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+    "request_sha256": "0371501a1769c65873d3b886252be9fea54b36c8665085e4bae12b570b4caa46",
+    "output_sha256": "11acf5e889679d64ffd3622e020a4539d9078bf28ff3ebd081d77b9b3602cb41",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "response_format": "BINARY_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "STRUCTURALLY_VALID",
+    "semantic_status": "UNDER_REVIEW",
+    "provenance_status": "SOURCE_BOUND",
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "adapter_version": "P1-QG-FIXED-ADAPTER-1.0-CAND",
+    "candidate_json": "{'routing': {'NO': 'END', 'YES': 'END'}, 'decision': 'DRAFT', 'question': 'During a short break, would you accept RM9.50 for a 12 oz brewed filter coffee collected from a pre-order collection point?',",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-26 08:06:39.932389+08:00",
+    "objective_decision_id": "971f364f-d280-4b22-8621-6f75bce6ae84",
+    "objective_kind": "MANDATORY_REGISTRY_OBJECTIVE",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED"
+  },
+  {
+    "candidate_id": "060a6088-78d6-5b50-a1ae-9ccb3f690d72",
+    "assessment_id": "f063b4c6-4be6-5869-a0d8-426f5bd1eb48",
+    "confirmation_id": "4f252091-8ea4-5c05-b872-4742e26c0c95",
+    "assessment_revision": "19",
+    "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "context_id": "d35a59b9-a96f-5322-a5f0-a1194773f6d4",
+    "context_packet_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objective_id": "O1",
+    "objective_admission_id": "b655ab56-08aa-596d-9600-b8aa9caaed68",
+    "measurement_id": "P1-MEAS-O1-SYNTHETIC",
+    "measurement_version": "0.1-SYNTH",
+    "qg_authorization_id": "b555633f-62f2-5e02-90c0-d02e51fb99af",
+    "run_id": "None",
+    "attempt_no": "None",
+    "prompt_version": "qg-prompt/1",
+    "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "output_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "execution_mode": "SIMULATED",
+    "model_provider": "None",
+    "model_requested": "None",
+    "model_returned": "None",
+    "response_format": "SINGLE_CHOICE",
+    "candidate_state": "VALIDATED",
+    "structural_status": "PASS",
+    "semantic_status": "PASS",
+    "provenance_status": "PASS",
+    "contract_version": "sitewise-qg-candidate/1",
+    "adapter_version": "qg-candidate-adapter/1",
+    "candidate_json": "{'question': 'Which daypart would you most likely visit?', 'response_format': 'SINGLE_CHOICE', 'fixed_measurement': {'options': [{'code': 'MORNING', 'label': 'Morning', 'order': 0}, {'code': 'AFTERNOO",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "created_at": "2026-11-24 15:45:25.005249+08:00",
+    "objective_decision_id": "None",
+    "objective_kind": "None",
+    "measurement_basis": "None"
+  }
+]
+
+=== preflight ===
+[
+  {
+    "proposal_id": "3bb74170-7f2a-5c53-816d-19cf6f312488",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "decision": "APPROVED",
+    "objective": "To explore how nearby shoplot foot traffic varies across the working day in the area under consideration.",
+    "generation_status": "FAIL",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_FOUND",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05S",
+        "status": "FAIL",
+        "reason": "QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "blocked_by": "G-05S:QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+  },
+  {
+    "proposal_id": "eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "decision": "APPROVED",
+    "objective": "To investigate how office workers and shoppers and visitors respond to the planned takeaway counter format, the retail beans feature and the overall caf\u00e9 concep",
+    "generation_status": "UNVERIFIED",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_FOUND",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05S",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "objective_id": "proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+    "prompt_version": "QG-FIXED-OPTION-4-CAND",
+    "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+    "policy_version": "P1-BDJ-ISSUE-0.3-CAND",
+    "measurement_outcome": "PROPOSE_MEASUREMENT_EXTENSION",
+    "measurement_population": null,
+    "source_fingerprint": "02999f8276bd0d23bbc446b47ba4104b748d494842786a4856e3f227b60021b0",
+    "context_packet_hash": "ef9e51aeef29e3ff00d02351ebb82dae116f4b454697b2e60714ed59e05a60e5",
+    "consent_present": true,
+    "ready": true,
+    "blocked_by": null
+  },
+  {
+    "proposal_id": "91d9da52-8c49-5c32-871b-3bdab7cf3623",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "decision": "APPROVED",
+    "objective": "To investigate whether office workers on a short break would use a pre-order collection point and accept RM 9.50 for a 12 oz brewed filter coffee.",
+    "generation_status": "FAIL",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_RESOLVED_STIMULUS_MISSING",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "FAIL",
+        "reason": "QG_OBJECTIVE_NOT_MEASURABLE"
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "blocked_by": "G-05:QG_OBJECTIVE_NOT_MEASURABLE"
+  },
+  {
+    "proposal_id": "efe89582-0d3a-597e-b2f6-6e70890ede34",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "decision": null,
+    "objective": "To explore how prospective customers describe their coffee and light-meal buying routines during working hours.",
+    "blocked_by": "decision=None"
+  },
+  {
+    "proposal_id": "622d30a1-0c34-5f02-9ffc-0f1ae3407660",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "decision": "APPROVED",
+    "objective": "To investigate whether office workers on short breaks would accept RM9.50 for a 12 oz filter coffee collected through a pre-order point.",
+    "blocked_by": "WorkflowHeld: QG_OBJECTIVE_REVISION_STALE"
+  },
+  {
+    "proposal_id": "ac827eef-ed25-5f62-aa85-35bea5e72faa",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "decision": "APPROVED",
+    "objective": "To investigate which trading areas the entrepreneur is considering and the local conditions that shape that choice.",
+    "blocked_by": "WorkflowHeld: QG_OBJECTIVE_REVISION_STALE"
+  },
+  {
+    "proposal_id": "d5ed0da0-9748-5a2c-9f09-97ecbdc58c44",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "decision": null,
+    "objective": "To investigate customer responses to the planned takeaway service format and to the stated filter coffee price before the choice is finalised.",
+    "blocked_by": "decision=None"
+  },
+  {
+    "proposal_id": "c6083655-cce1-50c2-bc72-41a3b763fd94",
+    "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+    "decision": "APPROVED",
+    "objective": "To investigate office workers' responses to the RM 9.50 12 oz filter coffee offer and to a pre-order collection point rather than the walk-up queue.",
+    "generation_status": "UNVERIFIED",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_FOUND",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05S",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "objective_id": "proposal:c6083655-cce1-50c2-bc72-41a3b763fd94",
+    "prompt_version": "QG-FIXED-OPTION-4-CAND",
+    "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+    "policy_version": "P1-BDJ-ISSUE-0.3-CAND",
+    "measurement_outcome": "PROPOSE_MEASUREMENT_EXTENSION",
+    "measurement_population": null,
+    "source_fingerprint": "b404a3c8c0d821f4672f211afb97e61bda67c8ec8359e8f52ff9711df1e16625",
+    "context_packet_hash": "e0e58b463cec60f8a939ca4aa5a88d7a634f521a71ccad4278bf3e6f94f36a0f",
+    "consent_present": true,
+    "ready": true,
+    "blocked_by": null
+  },
+  {
+    "proposal_id": "595bcd81-0c29-51d1-accb-87c3fa550a3a",
+    "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+    "decision": null,
+    "objective": "To investigate area-related considerations that shape where the takeaway coffee counter concept could be located.",
+    "blocked_by": "decision=None"
+  },
+  {
+    "proposal_id": "d4c7a097-f266-5fc4-af5c-f04dbbd65385",
+    "assessment_id": "c3082df0-c748-424d-be3b-7ce0261b1566",
+    "decision": "REJECTED",
+    "objective": "To investigate prospective customers' responses to the acceptability of the planned product price as the first priority topic.",
+    "blocked_by": "decision=REJECTED"
+  },
+  {
+    "proposal_id": "495044db-36b5-5f29-bded-f85d042848a1",
+    "assessment_id": "df15adf3-be2c-4751-86aa-78fda663cf93",
+    "decision": null,
+    "objective": "To explore how prospective customers interpret the planned product range and dine-in, quick-purchase service format.",
+    "blocked_by": "decision=None"
+  },
+  {
+    "proposal_id": "9c16db41-216b-54a5-be4d-93789ff6081c",
+    "assessment_id": "df15adf3-be2c-4751-86aa-78fda663cf93",
+    "decision": null,
+    "objective": "To investigate the area attributes the entrepreneur would need to compare before choosing a trading location for the proposed caf\u00e9.",
+    "blocked_by": "decision=None"
+  },
+  {
+    "proposal_id": "6a08f389-869c-5f03-82b1-7dd1f534d559",
+    "assessment_id": "0f958d15-c629-4df4-90b1-ba444e042612",
+    "decision": "REJECTED",
+    "objective": "To explore how shoppers and visitors describe their expectations of service format in a takeaway-oriented caf\u00e9 setting.",
+    "blocked_by": "decision=REJECTED"
+  },
+  {
+    "proposal_id": "5a6b77a1-45ae-56e8-b6d3-e5f254f000c4",
+    "assessment_id": "0f958d15-c629-4df4-90b1-ba444e042612",
+    "decision": "APPROVED",
+    "objective": "To investigate which trading areas could be considered for a primarily takeaway caf\u00e9 offering light meals to shoppers and visitors.",
+    "generation_status": "FAIL",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_FOUND",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05S",
+        "status": "FAIL",
+        "reason": "QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "blocked_by": "G-05S:QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+  },
+  {
+    "proposal_id": "9b15147a-c9fa-5a6c-9998-b5a5402adb87",
+    "assessment_id": "ef5c028e-3563-5b66-bb51-6d618861c551",
+    "decision": "APPROVED",
+    "objective": "Understand stated first-visit likelihood for the synthetic cafe.",
+    "blocked_by": "WorkflowHeld: QG_OBJECTIVE_CONTEXT_NOT_FOUND"
+  },
+  {
+    "proposal_id": "30dcd7f1-9f3c-58d0-b70c-17132eae0caf",
+    "assessment_id": "f063b4c6-4be6-5869-a0d8-426f5bd1eb48",
+    "decision": null,
+    "objective": "Synthetic objective for the Stage 5 composition probe.",
+    "blocked_by": "decision=None"
+  },
+  {
+    "proposal_id": "7bda41d1-27c8-4b30-a6a9-57488325fb39",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "decision": null,
+    "objective": "STALE FIXTURE ROW \u2014 must never be listed.",
+    "blocked_by": "decision=None"
+  },
+  {
+    "proposal_id": "59b5d600-f476-4349-8ec5-d34ab0813a24",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "decision": "APPROVED",
+    "objective": "Determine whether extending evening opening hours would increase repeat visits among the confirmed student segment.",
+    "generation_status": "FAIL",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_FOUND",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05S",
+        "status": "FAIL",
+        "reason": "QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "blocked_by": "G-05S:QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+  },
+  {
+    "proposal_id": "758edf76-0c92-4673-817a-7d0541f34e8e",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "decision": "APPROVED",
+    "objective": "Explore whether a loyalty mechanism would change purchase frequency in the confirmed segment.",
+    "generation_status": "FAIL",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_FOUND",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05S",
+        "status": "FAIL",
+        "reason": "QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "blocked_by": "G-05S:QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+  },
+  {
+    "proposal_id": "1630cae2-539a-4504-87c9-d90bded10b44",
+    "assessment_id": "3eac222f-5376-426c-866e-bae90c0825ba",
+    "decision": "APPROVED",
+    "objective": "Determine whether extending evening opening hours would increase repeat visits among the confirmed student segment.",
+    "generation_status": "FAIL",
+    "scientific_status": "FAIL",
+    "scientific_refusal": "MEASUREMENT_NOT_FOUND",
+    "checks": [
+      {
+        "id": "G-01",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-02",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-03",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-04",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05",
+        "status": "PASS",
+        "reason": ""
+      },
+      {
+        "id": "G-05S",
+        "status": "FAIL",
+        "reason": "QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+      },
+      {
+        "id": "G-06",
+        "status": "UNVERIFIED",
+        "reason": "QG_AUTHORIZATION_NOT_CHECKED"
+      }
+    ],
+    "blocked_by": "G-05S:QG_OBJECTIVE_NOT_RESEARCH_SUITABLE"
+  }
+]
+
+WROTE var/qg/preflight_live.json

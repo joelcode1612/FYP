@@ -1,0 +1,9 @@
+{
+  "captured_at": "2026-11-29T08:20:38.487072+00:00",
+  "database": "project1_pg18_migrated_tests",
+  "identity": "postgres",
+  "constraint": "CHECK ((rule_id = ANY (ARRAY['V01'::text, 'V02'::text, 'V03'::text, 'V04'::text, 'V05'::text, 'V06'::text, 'V07'::text, 'V08'::text, 'V09'::text])))",
+  "validation_rows": 999,
+  "rules_present": "V01,V02,V03,V04,V05,V06,V07,V08,V09",
+  "results_rows": 244
+}

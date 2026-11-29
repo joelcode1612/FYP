@@ -85,6 +85,19 @@ BASIS_APPROVED = 'APPROVED_SPECIFICATION'
 BASIS_PROPOSED = 'PROPOSED_NOT_CONFIRMED'
 MEASUREMENT_BASES = (BASIS_APPROVED, BASIS_PROPOSED)
 
+#: Owner-approved cardinality for one *additional* research objective: five
+#: generation attempts, counted over the objective's whole history rather than
+#: per revision. The six fixed objectives are exempt, and structurally so —
+#: ``_ceiling_applies`` asks the identity space, not a caller's opinion, so a
+#: registry code can never be capped by accident. O1 carries 69 attempts today
+#: and the registry requires them.
+MAX_ATTEMPTS_PER_OBJECTIVE = 5
+
+#: Refusal when the budget is gone. Prefixed ``QG_OBJECTIVE_`` because the
+#: attempt budget belongs to the objective, not to the authorization that would
+#: have carried it; every route already maps that prefix to 409.
+ATTEMPT_CEILING_REACHED = 'QG_OBJECTIVE_GENERATION_ATTEMPT_CEILING_REACHED'
+
 
 def _bind(conn, actor_id):
     from sitewise.repositories.m2_context_bindings import bind_restricted_principal
@@ -100,6 +113,109 @@ def _sha(value, name: str) -> str:
     if len(text_value) != 64 or any(c not in '0123456789abcdef' for c in text_value):
         raise WorkflowHeld(f'QG_AUTHORIZATION_{name}_INVALID')
     return text_value
+
+
+def _ceiling_applies(objective_id) -> bool:
+    """Whether the five-attempt budget governs this objective.
+
+    Imported inside the call: ``qg_active_question`` imports nothing from this
+    module, so a top-level import would also work, but keeping the dependency
+    one-directional and lazy means a future cycle cannot turn a governance
+    refusal into an ``ImportError`` at start-up.
+    """
+    from sitewise.project1.qg_active_question import is_additional
+    return is_additional(objective_id)
+
+
+def _lock_objective_budget(conn, *, assessment_id, objective_id) -> None:
+    """Serialise budget checks for one objective for the rest of the transaction.
+
+    A distinct namespace from the one ``m2_qg_active_question_one_live`` takes
+    on ``(assessment_id, objective_id)``. Sharing that key would make every
+    issuance wait behind an unrelated selection insert and would couple two
+    invariants that fail for different reasons; a separate key serialises
+    exactly the writers that compete for the same five attempts.
+
+    ``pg_advisory_xact_lock`` releases on commit or rollback, so a refusal path
+    cannot leak the lock.
+    """
+    conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+                 {'key': f'qg-attempt-ceiling:{assessment_id}:{objective_id}'})
+
+
+def _count_attempts(conn, *, assessment_id, objective_id) -> dict:
+    """How much of one objective's attempt budget is gone.
+
+    Counts **issued** rows, not consumed ones, and the difference is the whole
+    point. ``m2_qg_authorizations`` is written before dispatch, so an attempt
+    that reached the provider and then failed validation, failed persistence, or
+    ended in an unknown outcome leaves an issued row and *no* ``consumed_at``.
+    Counting consumption would hand the same failure budget back every time and
+    let the ceiling be exceeded without bound.
+
+    The cost of that choice is a row that expires unused: it was issued, never
+    spent, and still counts. That is a fail-closed trade — a rare wasted attempt
+    rather than an unbounded number of real ones — and ``consumed`` is reported
+    beside ``issued`` so the operator can see which case they are looking at.
+    """
+    row = conn.execute(text("""
+        SELECT count(*)                AS issued,
+               count(consumed_at)      AS consumed
+          FROM public.m2_qg_authorizations
+         WHERE assessment_id = :assessment_id
+           AND objective_id  = :objective_id
+    """), {'assessment_id': str(assessment_id),
+           'objective_id': str(objective_id)}).mappings().one()
+    issued = int(row['issued'] or 0)
+    consumed = int(row['consumed'] or 0)
+    return {
+        'limit': MAX_ATTEMPTS_PER_OBJECTIVE,
+        'issued': issued,
+        'consumed': consumed,
+        'remaining': max(0, MAX_ATTEMPTS_PER_OBJECTIVE - issued),
+        'exhausted': issued >= MAX_ATTEMPTS_PER_OBJECTIVE,
+        'counted': 'ISSUED',
+    }
+
+
+#: Public name for the count, so a projection can ask on a connection it already
+#: holds. The same function answers the ceiling and the status report, which is
+#: what keeps them from disagreeing — a status that counted something else would
+#: be a second definition of "attempt", and the two would drift.
+count_attempts = _count_attempts
+
+
+def attempt_budget(engine, *, actor_id, assessment_id, objective_id) -> dict:
+    """Read-only budget report for one objective, for routes and projections.
+
+    Returns the same shape ``_count_attempts`` produces, plus ``applies`` so a
+    caller can tell "no cap" from "cap with room left". A fixed objective
+    reports ``applies: False`` and no limit, because it has none.
+    """
+    if not _ceiling_applies(objective_id):
+        return {'applies': False, 'objective_id': str(objective_id),
+                'limit': None, 'issued': None, 'consumed': None,
+                'remaining': None, 'exhausted': False, 'counted': 'ISSUED'}
+    with engine.connect() as conn:
+        _bind(conn, actor_id)
+        counts = _count_attempts(conn, assessment_id=assessment_id,
+                                 objective_id=objective_id)
+    return {'applies': True, 'objective_id': str(objective_id), **counts}
+
+
+def _refuse_when_budget_is_gone(conn, *, assessment_id, objective_id) -> None:
+    """Take the lock, count, and refuse at the ceiling.
+
+    Runs inside the caller's transaction and before the INSERT, so the row that
+    would have been the sixth attempt is never written.
+    """
+    if not _ceiling_applies(objective_id):
+        return
+    _lock_objective_budget(conn, assessment_id=assessment_id,
+                           objective_id=objective_id)
+    if _count_attempts(conn, assessment_id=assessment_id,
+                       objective_id=objective_id)['exhausted']:
+        raise WorkflowHeld(ATTEMPT_CEILING_REACHED)
 
 
 def _resolve_decision_authority(conn, *, actor_id, decision_id, assessment_id,
@@ -266,6 +382,12 @@ def issue(engine, *, actor_id, assessment_id, confirmation_id,
     A row issued without them is *legacy* — usable only because its purpose and
     scope defaults are a backfill of what it implicitly was, and it is visibly
     distinguishable from a row issued under the QG consent contract.
+
+    A consumed row for the same binding does not exhaust the objective. It
+    exhausts that one authorization. An ordinary request may issue a new
+    single-use row while the objective's five-attempt budget still has room; the
+    route is responsible for proving a fresh, unconsumed consent grant first.
+    Recovery remains one-per-prior and is never widened into a chain.
     """
     if actor_id is None:
         raise WorkflowHeld('QG_AUTHORIZATION_OWNER_REQUIRED')
@@ -389,12 +511,16 @@ def issue(engine, *, actor_id, assessment_id, confirmation_id,
                AND measurement_version IS NOT DISTINCT FROM :version
                -- A recovery addresses its own row and must not see the spent
                -- original it is recovering from; ordinary issuance passes NULL
-               -- and keeps the original "one attempt per binding" behaviour.
+               -- and may see the whole history for this exact business binding.
                -- CAST(...) rather than ``::uuid``: a bind parameter immediately
                -- followed by the ``::`` cast operator does not parse.
                AND (CAST(:request_filter AS uuid) IS NULL
                     OR request_id = CAST(:request_filter AS uuid))
-             ORDER BY (consumed_at IS NOT NULL) DESC, issued_at DESC
+             -- Prefer a live row so a double click reuses the authorization it
+             -- already holds. A consumed row is considered only when no live
+             -- row exists, which is what lets the budget decide whether this is
+             -- a new eligible attempt or a spent act.
+             ORDER BY (consumed_at IS NULL) DESC, issued_at DESC
              LIMIT 1
         """), {
             'request_filter': (str(request_id) if recovery_of is not None
@@ -419,12 +545,20 @@ def issue(engine, *, actor_id, assessment_id, confirmation_id,
         }).mappings().one_or_none()
 
         if existing is not None and existing['consumed_at'] is not None:
-            # The one attempt this binding is allowed has already been taken.
-            # Re-issuing would hand out a second attempt for the same act, which
-            # is exactly what "once per revision, purpose and objective" forbids.
-            raise WorkflowHeld('QG_AUTHORIZATION_ALREADY_SPENT')
+            # A consumed row is a spent *authorization*, not an exhausted
+            # objective. An ordinary next attempt is allowed when the route has
+            # already verified a fresh, unconsumed consent grant and the
+            # five-attempt budget below still has room. The authorization row
+            # itself remains single-use; this is not a retry of the spent row.
+            #
+            # A recovery is different: one recovery per prior authorization is
+            # the remedy, so a recovery that already exists must not become a
+            # second recovery.
+            if recovery_of is not None:
+                raise WorkflowHeld('QG_AUTHORIZATION_ALREADY_SPENT')
 
-        if existing is not None and existing['expires_at'] > now:
+        if (existing is not None and existing['consumed_at'] is None
+                and existing['expires_at'] > now):
             return {'authorization_id': str(existing['authorization_id']),
                     'issued_at': existing['issued_at'],
                     'expires_at': existing['expires_at'],
@@ -442,6 +576,23 @@ def issue(engine, *, actor_id, assessment_id, confirmation_id,
                     'consumed': False, 'fielding_authorized': False,
                     'scientific_approval': False,
                     'reused': True}
+
+        # The five-attempt budget, checked where the row is written rather than
+        # where the request arrives. A route-level check would be advisory: two
+        # concurrent requests could both read four, and a caller that skipped the
+        # route would never be counted at all. Here the lock, the count and the
+        # INSERT are one transaction, so the sixth row cannot be written by
+        # anybody.
+        #
+        # Deliberately after the reuse return above: handing back a live row for
+        # the same act is not a new attempt, and charging it against the budget
+        # would let a double click consume an objective's allowance.
+        #
+        # A recovery counts too. It is a real dispatch to the provider, so
+        # exempting it would make the ceiling unbounded — every failed attempt
+        # could be recovered, and recovery could be recovered.
+        _refuse_when_budget_is_gone(conn, assessment_id=assessment_id,
+                                    objective_id=objective_id)
 
         conn.execute(text("""
             INSERT INTO public.m2_qg_authorizations (

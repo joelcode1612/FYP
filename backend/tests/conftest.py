@@ -6,10 +6,12 @@ Strategy
   ``cryptography`` and the JWKS client's ``_fetch`` is monkeypatched to serve
   the public key. This exercises the full verification path (signature,
   alg allow-list, iss, aud, exp, kid handling) without network access.
-* The application database is a DISPOSABLE local Postgres on port 5433
-  (``project1_workflow_tests`` or ``project1_disposable_app``). The
-  ``require_disposable_database`` fixture refuses to start the suite against
-  anything else, because these tests write rows and previously ran against the
+* The application database is the authoritative PROJECT1 cluster
+  (``project1_pg18_migrated_tests`` on 127.0.0.1:5544, PostgreSQL 18). Port 5433
+  is retired. Because that database holds real records, the guard blocks
+  record-destroying statements there and confines anything destructive to a
+  per-run ``project1_pg18_test_*`` database. It refuses any other target, because
+  these tests write rows and previously ran against the
   protected ``Final_Location_Analysis`` database by accident.
 * Tests that write rows clean up after themselves via the ``cleanup_users``
   fixture; subprocess outputs are redirected to a temporary directory via
@@ -37,15 +39,52 @@ TEST_ISSUER = "https://lzdpjwmcjbhtkzkqudyt.supabase.co/auth/v1"
 TEST_AUDIENCE = "authenticated"
 TEST_EMAIL_DOMAIN = "jwks-test.example"
 
-#: Port of the disposable Postgres cluster. The protected clusters listen on
-#: 5432 (``Final_Location_Analysis`` and ``Dss``) and must never receive test
-#: writes.
-DISPOSABLE_PORT = 5433
-DISPOSABLE_DATABASES = frozenset({"project1_workflow_tests", "project1_disposable_app"})
+#: The authoritative PROJECT1 cluster (PostgreSQL 18). Port 5433 is retired: the
+#: application, the integration harness and every connection string standardise
+#: here. ``project1_pg18_baseline_tests`` is not a test target -- it is a
+#: restoration baseline, and pointing tests at it would test a schema that no
+#: longer matches what runs.
+AUTHORITATIVE_PORT = 5544
+AUTHORITATIVE_DATABASE = "project1_pg18_migrated_tests"
+
+#: Prefix for a per-run temporary database created when a test genuinely needs
+#: destructive operations (truncate, drop-and-recreate, a clean migration
+#: install). These are created for one run and dropped after it; they are never
+#: a persistent environment.
+TEMPORARY_DATABASE_PREFIX = "project1_pg18_test_"
+
+#: Databases that must never receive a test write, whatever the port.
 NEVER_TEST_DATABASES = frozenset(
-    {"Final_Location_Analysis", "Dss", "dss", "sitesense", "postgres"}
+    {
+        "Final_Location_Analysis",
+        "Dss",
+        "dss",
+        "sitesense",
+        "postgres",
+        # Not a target: it is the pre-migration restoration baseline.
+        "project1_pg18_baseline_tests",
+    }
 )
 ISOLATION_OVERRIDE_ENV = "SITEWISE_TEST_ISOLATION"
+
+#: Statements the harness refuses to send to the authoritative database. The
+#: owner's instruction is explicit about what must survive automated testing:
+#: assessments, execution ledgers, spent authorizations, historical objectives,
+#: generated questions and questionnaire responses. A blanket "the suite is
+#: read-only" claim would be untrue -- tests do insert rows -- so the guard
+#: blocks the operations that destroy records rather than pretending none occur.
+#:
+#: ``DELETE`` is included because a row removed from an append-only ledger cannot
+#: be restored, and the ledger's own triggers are not a licence to try.
+DESTRUCTIVE_STATEMENTS = (
+    r"^\s*DROP\s+(TABLE|SCHEMA|DATABASE|INDEX|VIEW|MATERIALIZED\s+VIEW|TYPE|FUNCTION)\b",
+    r"^\s*TRUNCATE\b",
+    r"^\s*DELETE\s+FROM\b",
+    r"^\s*ALTER\s+TABLE\b.*\bDROP\b",
+    r"^\s*ALTER\s+ROLE\b",
+    r"^\s*DROP\s+OWNED\b",
+    r"^\s*REASSIGN\s+OWNED\b",
+)
 
 _private_key = ec.generate_private_key(ec.SECP256R1())
 _pub_coords = jwt.algorithms.ECAlgorithm.to_jwk(_private_key.public_key(), as_dict=True)
@@ -101,22 +140,31 @@ def fake_supabase_admin_identity():
 
 @pytest.fixture(scope="session", autouse=True)
 def require_disposable_database(tmp_path_factory):
-    """Refuse to run this suite against a protected database.
+    """Confine the suite to the authoritative cluster, and protect its records.
 
-    The suite writes rows (users, preference snapshots, recommendation batches)
-    and shells out to ``scripts/ml/train_personalised_recommender.py``, which
-    overwrites a report file. Both must be confined to a disposable database and
-    a temporary directory.
+    Two rules, checked against what the SERVER reports rather than against the
+    URL, so a pooled or redirected connection cannot satisfy them by accident:
 
-    The database identity is asked of the SERVER (``current_database()`` and
-    ``inet_server_port()``), not parsed out of ``DATABASE_URL``, so a pooled or
-    redirected connection cannot satisfy the check by accident.
+    1. **Where.** The connection must be the authoritative cluster
+       (``project1_pg18_migrated_tests`` on 5544) or a per-run temporary database
+       created for this suite. Port 5433 is retired and no longer accepted.
+    2. **What may be done there.** On the authoritative database, statements that
+       destroy records -- ``DROP``, ``TRUNCATE``, ``DELETE``, ``ALTER ... DROP``,
+       role changes -- are refused at the connection, whatever the test intended.
+       The owner's protection list is the reason: assessments, ledgers, spent
+       authorizations, historical objectives and questionnaire responses must
+       survive automated testing.
 
-    Escape hatch: ``SITEWISE_TEST_ISOLATION=off`` downgrades the failure to a
-    warning. It exists only for a developer who consciously wants a read-only
-    smoke run; it is never used by CI or by the recorded evidence.
+    Tests that need to destroy something must run in a
+    ``project1_pg18_test_*`` database created for that run. That is the only
+    place a ``DROP`` is allowed, and it is not a persistent environment.
+
+    Escape hatch: ``SITEWISE_TEST_ISOLATION=off`` downgrades the *location*
+    refusal to a warning for a consciously accepted smoke run. It does not
+    disable the destructive-statement guard -- that one has no override, because
+    the records it protects cannot be recreated from the repository.
     """
-    from sqlalchemy import text
+    from sqlalchemy import event, text
 
     from sitewise.db.session import engine
 
@@ -126,22 +174,30 @@ def require_disposable_database(tmp_path_factory):
             text("SELECT current_database(), inet_server_port()")
         ).one()
     identity = f"{db}@{port}"
+    temporary = str(db).startswith(TEMPORARY_DATABASE_PREFIX)
+    authoritative = db == AUTHORITATIVE_DATABASE and int(port) == AUTHORITATIVE_PORT
 
     problems = []
     if db in NEVER_TEST_DATABASES:
-        problems.append(f"{db!r} is a protected database")
-    if db not in DISPOSABLE_DATABASES:
-        problems.append(f"{db!r} is not a recognised disposable database")
-    if int(port) != DISPOSABLE_PORT:
-        problems.append(f"port {port} is not the disposable cluster port {DISPOSABLE_PORT}")
+        problems.append(f"{db!r} must never be a test target")
+    if not (authoritative or temporary):
+        problems.append(
+            f"{db!r} on port {port} is not the authoritative database "
+            f"({AUTHORITATIVE_DATABASE}@{AUTHORITATIVE_PORT}) and is not a "
+            f"per-run temporary database ({TEMPORARY_DATABASE_PREFIX}*)"
+        )
+    if int(port) != AUTHORITATIVE_PORT:
+        problems.append(
+            f"port {port} is not the authoritative cluster port {AUTHORITATIVE_PORT}"
+        )
 
     if problems:
         message = (
             "TEST ISOLATION REFUSED: "
             + "; ".join(problems)
-            + f" (connected to {identity}). Point DATABASE_URL at one of "
-            + ", ".join(sorted(DISPOSABLE_DATABASES))
-            + f" on 127.0.0.1:{DISPOSABLE_PORT}, or set "
+            + f" (connected to {identity}). Point DATABASE_URL at "
+            + f"{AUTHORITATIVE_DATABASE} on 127.0.0.1:{AUTHORITATIVE_PORT}, or at a "
+            + f"{TEMPORARY_DATABASE_PREFIX}* database created for this run, or set "
             + f"{ISOLATION_OVERRIDE_ENV}=off to acknowledge the risk explicitly."
         )
         if override == "off":
@@ -151,11 +207,54 @@ def require_disposable_database(tmp_path_factory):
             # never be mistaken for "internal error" in CI.
             pytest.exit(message, returncode=97)
 
+    if authoritative:
+        _install_destructive_statement_guard(engine, db)
+
     # Keep the trainer's report out of the tracked reference directory.
     os.environ.setdefault(
         "SITEWISE_ML_EVAL_DIR", str(tmp_path_factory.mktemp("ml_reference_eval"))
     )
     return identity
+
+
+def _install_destructive_statement_guard(engine, database: str) -> None:
+    """Refuse record-destroying statements on the authoritative database.
+
+    Attached to the engine the application uses, so a test cannot reach the
+    authoritative records by opening its own session from the same engine. It is
+    a *safety net for the harness*, not an application security control: the real
+    protection is that no production path issues these statements, and the RLS
+    policies and append-only triggers are what defend the data in service.
+
+    ``CREATE TEMPORARY TABLE`` and writes to temporary tables are unaffected --
+    a scratch table inside a test session destroys nothing.
+    """
+    import re
+
+    from sqlalchemy import event
+
+    patterns = [re.compile(p, re.IGNORECASE) for p in DESTRUCTIVE_STATEMENTS]
+    marker = "_sitewise_destructive_guard"
+
+    if getattr(engine, marker, False):
+        return
+    setattr(engine, marker, True)
+
+    def _block(conn, cursor, statement, parameters, context, executemany):
+        stripped = statement.lstrip()
+        # Temporary-table DDL is scoped to the session and destroys no record.
+        if "TEMPORARY" in stripped[:40].upper():
+            return
+        for pattern in patterns:
+            if pattern.match(stripped):
+                raise RuntimeError(
+                    "DESTRUCTIVE STATEMENT REFUSED on the authoritative database "
+                    f"{database!r}: {stripped.splitlines()[0][:120]!r}. "
+                    "Tests that must destroy records belong in a "
+                    f"{TEMPORARY_DATABASE_PREFIX}* database created for that run."
+                )
+
+    event.listen(engine, "before_cursor_execute", _block)
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -22,6 +22,15 @@ class RecordingClient extends ApiClient {
   }
 
   @override
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, String>? query,
+  }) async {
+    this.path = path;
+    return response;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('Unexpected request');
 }
@@ -67,6 +76,46 @@ void main() {
       throwsFormatException,
     );
   });
+  test('BCB 1.2 sections packet is readable without a confirmed uncertainty',
+      () async {
+    // A current M2 V2 packet carries the three sections outputs and no
+    // confirmed_uncertainty. Rejecting 1.2 here made a PERSISTED packet
+    // unreadable on Stage 4 and voided every generated-question count even
+    // though the Direct-QG read had succeeded (DQG-02).
+    const aid = '00000000-0000-4000-8000-000000000001';
+    const cid = '00000000-0000-4000-8000-000000000002';
+    const context = '00000000-0000-4000-8000-000000000004';
+    final packet = <String, dynamic>{
+      'schema_version': 'business-context-package/1.2',
+      'context_version': 'BCB-V1-1.2.1',
+      'identity': {'assessment_id': aid},
+      'confirmation': {'id': cid, 'revision': 3, 'status': 'CURRENT_CONFIRMED'},
+      'confirmed_uncertainty': null,
+      'geography': null,
+      'sections': {'contract': 'BCB-V1-1.2.1'},
+      'permissions': {'qj_execution': false, 'qg_execution': false},
+    };
+    packet['packet_hash'] = sha256
+        .convert(utf8.encode(canonicalSourceJson(packet)))
+        .toString();
+    final repository = ApiM2Repository(RecordingClient({
+      'contract_version': 'persisted-business-context/1',
+      'assessment_id': aid,
+      'confirmation_id': cid,
+      'assessment_revision': 3,
+      'lifecycle_status': 'PERSISTED',
+      'context_id': context,
+      'replayed': false,
+      'created_at': '2026-01-01T00:00:00Z',
+      'qj_execution_authorized': false,
+      'qg_execution_authorized': false,
+      'packet': packet,
+    }));
+    final result = await repository.readContext(aid, cid, 3, context);
+    expect(result.id, context);
+    expect(result.data['packet']['confirmed_uncertainty'], isNull);
+  });
+
   test('generic M2 actions cannot override the saved source revision', () {
     const aid = '00000000-0000-4000-8000-000000000001';
     const iid = '00000000-0000-4000-8000-000000000002';

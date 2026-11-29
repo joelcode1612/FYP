@@ -84,13 +84,21 @@ def test_overlapping_ranges_are_refused():
     assert check(value).options[0].upper == 10
 
 
-def test_service_holds_before_provider_or_context_access():
+def test_a_missing_policy_resolver_is_refused_before_provider_or_context_access():
+    """The refusal names the missing composition, not respondent admission.
+
+    Generation needs a server-resolved source-authority policy. That is a
+    different prerequisite from a verified respondent path, so it carries its own
+    code: the two used to share one, which sent a reader to the wrong repair.
+    """
     calls = []
     service = DirectQgService(contexts=SimpleNamespace(retrieve=lambda *a: calls.append('context')),
         authority=SimpleNamespace(measurement_policy_version='TEST_ONLY'),
         runner=lambda *a, **k: calls.append('provider'), enabled=True)
-    with pytest.raises(WorkflowHeld, match='QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'):
+    with pytest.raises(WorkflowHeld) as held:
         service.prepare_candidate(assessment_id='test', context_id='test', actor='test')
+    assert str(held.value) == 'QG_FIXED_POLICY_RESOLVER_MISSING'
+    assert str(held.value) != 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE'
     assert calls == []
 
 

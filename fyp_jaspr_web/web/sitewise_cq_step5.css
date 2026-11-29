@@ -1902,6 +1902,60 @@
   color: #3f6b64;
 }
 
+/* The "Show less" control on the excluded-candidate sub-heading. It sits at the
+   far end of the heading row, so the count is still the first thing read. */
+.cq5 .cqr-block__toggle {
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1px solid #e6d6ae;
+  border-radius: 999px;
+  background: #fffdf6;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #7a5a12;
+  cursor: pointer;
+}
+
+.cq5 .cqr-block__toggle:hover {
+  background: #fdf6e3;
+}
+
+.cq5 .cqr-block__toggle:focus-visible {
+  outline: 2px solid var(--cq-blue);
+  outline-offset: 2px;
+}
+
+/* A rejected candidate's own wording. It is set off from our sentences by a
+   rule and a tint, because it is quoted material: the question the owner did
+   not approve, not something this page composed or endorses. */
+.cq5 .cqr-block__q {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  border-left: 2px solid #e6d6ae;
+  border-radius: 0 6px 6px 0;
+  background: #fffdf6;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5c4715;
+}
+
+.cq5 .cqr-block__q.is-empty {
+  font-style: italic;
+  color: #9a8054;
+}
+
+/* The outcome of the last "Set" on the candidate target, beside the control
+   that produced it. */
+.cq5 .cq-candidate__note {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #7c8a9e;
+}
+
 /* ---------------------------------------------------------------- footer */
 
 .cq5 .cqr-foot {
@@ -2134,4 +2188,237 @@
   .cq5 .cqr-block {
     margin-inline: 16px;
   }
+}
+
+/* Collapsed, read-only publication readiness. It is deliberately neutral:
+   the visible rail no longer carries four red requirement rows. */
+.cq5 .cqr-ready {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, #e2e8f0);
+}
+
+.cq5 .cqr-ready__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink, #111827);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cq5 .cqr-ready__count {
+  color: var(--muted, #64748b);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cq5 .cqr-ready__row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 0 0;
+}
+
+.cq5 .cqr-ready__status {
+  color: #8a641f;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.cq5 .cqr-ready__status.is-satisfied {
+  color: var(--success, #0d9488);
+}
+
+.cq5 .cqr-ready__copy {
+  display: grid;
+  gap: 3px;
+  color: var(--muted, #64748b);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.cq5 .cqr-ready__copy strong {
+  color: var(--ink, #111827);
+  font-size: 11px;
+}
+
+.cq5 .cqr-ready__action {
+  color: var(--muted, #64748b);
+  font-style: italic;
+}
+
+/* ---------------------------------------------------------------------------
+   Adaptive routing card
+
+   Six figures, each labelled with the origin of the thing it counts. The origin
+   label is not decoration: "3" beside "In force" and "3" beside "Proposed" mean
+   entirely different things, and without the label a reader would take a model's
+   proposal for a rule somebody adopted.
+   --------------------------------------------------------------------------- */
+
+.cq5 .cqr-adaptive__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  padding: 7px 18px;
+  border-top: 1px solid #eef1f4;
+}
+
+.cq5 .cqr-adaptive__row:first-of-type {
+  border-top: 0;
+}
+
+.cq5 .cqr-adaptive__k {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.cq5 .cqr-adaptive__v {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cq-ink);
+  text-align: right;
+  word-break: break-word;
+}
+
+.cq5 .cqr-adaptive__o {
+  grid-column: 2;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  text-align: right;
+}
+
+.cq5 .cqr-adaptive__note,
+.cq5 .cqr-adaptive__foot {
+  margin: 0;
+  padding: 8px 18px 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.cq5 .cqr-adaptive__foot {
+  padding-bottom: 14px;
+}
+
+.cq5 .cqr-adaptive__warn {
+  margin: 8px 18px 0;
+  padding: 8px 10px;
+  border-left: 3px solid #b45309;
+  background: #fdf4e3;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #92400e;
+}
+
+/* ---------------------------------------------------------------------------
+   Individual Adaptive Questionnaire Design cards
+   ---------------------------------------------------------------------------
+   One card per design, six labelled fields. The layout is deliberately a single
+   column with the label above the value rather than the two-column key/value
+   grid used by the status summary: the values here are sentences (a rule, a
+   contribution, a limitation), and right-aligning a sentence to a narrow column
+   makes it unreadable.
+--------------------------------------------------------------------------- */
+
+.cq5 .cqr-designs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cq5 .cqr-design {
+  margin: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.cq5 .cqr-design__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid #eef1f4;
+}
+
+.cq5 .cqr-design__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--cq-ink);
+}
+
+.cq5 .cqr-design__state {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cq5 .cqr-design__state.is-on {
+  background: #e8f3ea;
+  color: #1f6b34;
+}
+
+.cq5 .cqr-design__state.is-off {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.cq5 .cqr-design__state.is-test {
+  background: #fdf4e3;
+  color: #92400e;
+}
+
+.cq5 .cqr-design__row {
+  padding: 10px 18px;
+  border-top: 1px solid #f1f4f7;
+}
+
+.cq5 .cqr-design__row:first-of-type {
+  border-top: 0;
+}
+
+.cq5 .cqr-design__k {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.cq5 .cqr-design__v {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--cq-ink);
+  word-break: break-word;
+}
+
+.cq5 .cqr-design__flag {
+  margin: 0;
+  padding: 9px 18px;
+  border-top: 1px solid #f1f4f7;
+  background: #fdf9f0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #92400e;
 }

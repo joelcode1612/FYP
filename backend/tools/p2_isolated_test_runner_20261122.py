@@ -1,4 +1,4 @@
-"""Run targeted tests with a verified disposable database identity.
+"""Run targeted tests against the verified authoritative PROJECT1 database.
 
 Why this exists
 ---------------
@@ -8,14 +8,22 @@ shells out to the recommender trainer, which used to overwrite a tracked
 reference artifact. Both are now guarded:
 
 * ``tests/conftest.py::require_disposable_database`` refuses to start unless the
-  server itself reports a disposable database on the disposable port.
+  server itself reports the authoritative database on the authoritative port (or
+  a per-run temporary database), and blocks record-destroying statements on the
+  authoritative one.
 * the trainer honours ``SITEWISE_ML_EVAL_DIR`` so its report lands in a
   temporary directory.
+
+Final configuration (owner decision, 2026-11-28)
+------------------------------------------------
+``project1_pg18_migrated_tests`` on 127.0.0.1:**5544**, PostgreSQL 18. Port 5433
+is retired and is not accepted. ``project1_pg18_baseline_tests`` is a
+restoration baseline, not a target.
 
 This runner makes the intended invocation explicit and reproducible:
 
 1. reads the DB password from ``backend/.env`` (never printed, never copied);
-2. builds a URL for the disposable database on port 5433;
+2. builds a URL for the authoritative database on port 5544;
 3. re-verifies the identity against the SERVER before pytest starts;
 4. points the trainer output at a fresh temporary directory;
 5. runs the requested test paths and records stdout, exit code, and the
@@ -26,7 +34,7 @@ Nothing here contacts ``Dss@5432`` or ``Final_Location_Analysis@5432``.
 Usage::
 
     python tools/p2_isolated_test_runner_20261122.py \
-        --db project1_disposable_app \
+        --db project1_pg18_migrated_tests \
         tests/api/test_layer2_reuse_and_gate.py
 """
 from __future__ import annotations
@@ -43,16 +51,29 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
 REPO = BACKEND.parent
-DEFAULT_DB = 'project1_disposable_app'
-DISPOSABLE_PORT = 5433
-DISPOSABLE_DATABASES = {'project1_workflow_tests', 'project1_disposable_app'}
-PROTECTED_DATABASES = {'Final_Location_Analysis', 'Dss', 'dss', 'sitesense', 'postgres'}
+#: The authoritative PROJECT1 database (owner decision, 2026-11-28). Port 5433 is
+#: retired; ``project1_pg18_baseline_tests`` is a restoration baseline, not a
+#: target, and is listed as protected so a mistyped ``--db`` cannot select it.
+DEFAULT_DB = 'project1_pg18_migrated_tests'
+DISPOSABLE_PORT = 5544
+DISPOSABLE_DATABASES = {'project1_pg18_migrated_tests'}
+PROTECTED_DATABASES = {
+    'Final_Location_Analysis', 'Dss', 'dss', 'sitesense', 'postgres',
+    'project1_pg18_baseline_tests',
+}
 
 #: Tracked paths a test run must never modify.
 WATCHED_PATHS = (
     'backend/ml_reference/recommender_eval/model_selection_report.json',
     'backend/ml_reference/recommender_eval',
 )
+
+
+#: The file that owns the authoritative connection string. It is written by the
+#: application provisioning, so it is the one place a working principal for
+#: 5544 exists. ``backend/.env`` cannot supply it: that file points at 5432 and
+#: its password is not the 5544 one.
+AUTHORITATIVE_ENV = BACKEND / 'var' / 'e2e' / 'pg18' / 'app_pg18_demo.env'
 
 
 def _db_password() -> str:
@@ -68,6 +89,25 @@ def _db_password() -> str:
 
 
 def _database_url(password: str, db: str) -> str:
+    """The DSN for ``db`` on the authoritative cluster.
+
+    Taken from ``app_pg18_demo.env`` when it exists, because the principal and
+    password that work on 5544 are recorded there and nowhere else. The URL is
+    then *checked* rather than trusted: :func:`_verify_server_identity` asks the
+    server what it is, so a stale env file cannot silently redirect the run.
+    """
+    if AUTHORITATIVE_ENV.exists():
+        text = AUTHORITATIVE_ENV.read_text(encoding='utf-8', errors='replace')
+        match = re.search(r'^DATABASE_URL=(.*)$', text, re.M)
+        if match:
+            from sqlalchemy.engine import make_url
+            url = make_url(match.group(1).strip())
+            # ``render_as_string`` with ``hide_password=False``: ``str(URL)``
+            # masks the password as ``***``, which connects as the literal string
+            # "***" and fails authentication. The value is never printed by this
+            # runner -- it goes into the child process environment only.
+            return url.set(database=db, port=DISPOSABLE_PORT,
+                           host='127.0.0.1').render_as_string(hide_password=False)
     return f'postgresql+psycopg2://postgres:{password}@127.0.0.1:{DISPOSABLE_PORT}/{db}'
 
 
@@ -115,7 +155,9 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.db not in DISPOSABLE_DATABASES:
-        raise SystemExit(f'refusing: {args.db!r} is not a disposable database')
+        raise SystemExit(
+            f'refusing: {args.db!r} is not an approved test database; '
+            f'expected one of {sorted(DISPOSABLE_DATABASES)}')
 
     password = _db_password()
     url = _database_url(password, args.db)

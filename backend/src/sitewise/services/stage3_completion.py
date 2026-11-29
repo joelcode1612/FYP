@@ -243,10 +243,12 @@ def _registration(records: dict) -> dict:
         raises the measured count, and this function never calls it.
     """
     from sitewise.project1.issue_resolution import TOPIC_TO_OBJECTIVE
+    from sitewise.services.objective_resolution import fixed_registration
 
     answers = records.get("research_intention") or {}
-    answer = answers.get(RESEARCH_TOPIC_ITEM)
-    if not answer or answer.get("answer_state") != "ANSWERED":
+    resolved = fixed_registration(answers, records.get("objectives") or [])
+
+    if not resolved["declaration_readable"]:
         return {
             "ok": False,
             "reason": "RESEARCH_TOPIC_ANSWER_UNAVAILABLE",
@@ -259,51 +261,38 @@ def _registration(records: dict) -> dict:
             "measurement_pending": list(TOPIC_TO_OBJECTIVE.values()),
         }
 
-    value = answer.get("value") or []
-    if isinstance(value, str):
-        value = [value]
-    codes = {str(code) for code in value}
-    declined = "NONE" in codes
-
-    # A verified objective resolves the topic named by its own ``priority``.
-    resolved: dict[str, list[str]] = {}
-    for objective in records.get("objectives") or []:
-        if not objective.get("verified"):
-            continue
-        priority = objective.get("priority")
-        if priority:
-            resolved.setdefault(str(priority), []).append(objective["id"])
-
-    rows, ready, pending = [], [], []
-    for code, objective_id in TOPIC_TO_OBJECTIVE.items():
-        selected = (code in codes) and not declined
-        carried_by = resolved.get(code, [])
-        measured = bool(carried_by)
-        if selected:
-            (ready if measured else pending).append(objective_id)
-        rows.append({
-            "topic_code": code,
-            "objective_id": objective_id,
-            "mandatory": True,
-            "registered": True,
-            "disposition": "SELECTED" if selected else "NOT_SELECTED",
-            "verified_objectives": carried_by,
-            "measurement_ready": measured,
-        })
+    rows = [{
+        "topic_code": row["topic_code"],
+        "objective_id": row["objective_id"],
+        "mandatory": True,
+        "registered": True,
+        "disposition": row["disposition"],
+        "evidence_requirement": row["evidence_requirement"],
+        "verified_objectives": [
+            o["id"] for o in (records.get("objectives") or [])
+            if o.get("verified") and o.get("priority") == row["topic_code"]
+        ],
+        "measurement_ready": row["measurement_ready"],
+    } for row in resolved["rows"]]
 
     return {
         "ok": True,
         "reason": "SIX_OBJECTIVES_REGISTERED",
-        "mode": "DECLINED" if declined else "SELECTED",
+        "mode": "DECLINED" if resolved["declined"] else "SELECTED",
         # Registration is never blocked by a missing objective row: the six
         # objectives exist by registry, not by record. Only an unreadable
         # research-intention answer blocks, and that returns above.
         "blocking": [],
         "rows": rows,
-        "measurement_ready": ready,
-        "measurement_pending": pending,
+        "measurement_ready": resolved["measurement_ready"],
+        "measurement_pending": resolved["measurement_pending"],
         "priority": answers.get(PRIORITY_ITEM, {}).get("value"),
         "disposition": answers.get(DISPOSITION_ITEM, {}).get("value"),
+        # Provenance for the single derivation this payload now projects. The
+        # selected set is not computed here, so a disagreement with Stage 4 or 5
+        # is a resolver defect rather than two drifting copies.
+        "resolution_contract": resolved["contract_version"],
+        "selected": resolved["selected"],
     }
 
 
@@ -607,10 +596,21 @@ def decide(records: dict) -> dict:
             break
 
     if not evaluations:
+        # A refused ledger read is not the same fact as "no evaluation exists".
+        # ``collect`` already distinguishes them in ``ledger_readable``, but this
+        # predicate used to emit NO_EVALUATION for both, so an operator looking at
+        # a caller without USAGE on ``project1_ai`` was told to hunt for a missing
+        # receipt or authorization when the real answer was "I was not allowed to
+        # look". Reported separately so the two causes stay distinguishable.
+        ledger_readable = records.get("ledger_readable", True)
         preds["T3-04"] = _pred(
-            "T3-04", False, "NO_EVALUATION",
-            note="no bdj_results row for the current revision; a missing receipt or "
-                 "a missing authorization produces exactly this state")
+            "T3-04", False,
+            "NO_EVALUATION" if ledger_readable else "LEDGER_UNAVAILABLE",
+            note=("no bdj_results row for the current revision; a missing receipt or "
+                  "a missing authorization produces exactly this state"
+                  if ledger_readable else
+                  "project1_ai.bdj_results could not be read by this principal, so "
+                  "the absence of an evaluation is unproven rather than established"))
     elif accepted is None:
         # Report the disposition of the most recent row so the refusal names its
         # cause instead of only saying "not valid". The reason code stays

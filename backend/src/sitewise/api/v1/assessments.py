@@ -82,10 +82,12 @@ def list_own_assessments(
     session: AppSession,
     analytics: AnalyticsSession,
     user: EntrepreneurUser,
+    response: Response,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> dict:
     """Assessment history, most recently updated first."""
+    response.headers['Cache-Control'] = 'private, no-store'
     return _service(session, analytics).history_payload(user.user_id, limit=limit, offset=offset)
 
 
@@ -94,12 +96,14 @@ def get_current_assessment(
     session: AppSession,
     analytics: AnalyticsSession,
     user: EntrepreneurUser,
+    response: Response,
 ) -> dict:
     """The dashboard's "Current Assessment" record.
 
     "Current" is defined as the most recently updated assessment. No record is
     a normal empty state, not an error, so the response is 200 with a null.
     """
+    response.headers['Cache-Control'] = 'private, no-store'
     service = _service(session, analytics)
     assessment = service.repo.most_recent(user.user_id)
     return {"assessment": service.payload(assessment) if assessment is not None else None}
@@ -111,6 +115,7 @@ def get_assessment_for_property(
     session: AppSession,
     analytics: AnalyticsSession,
     user: EntrepreneurUser,
+    response: Response,
 ) -> dict:
     """Resume lookup used by the workspace and every entry point.
 
@@ -118,6 +123,7 @@ def get_assessment_for_property(
     decides whether to start one. An unknown property id is still 404 so the
     workspace can distinguish "not started" from "invalid id".
     """
+    response.headers['Cache-Control'] = 'private, no-store'
     service = _service(session, analytics)
     if service.catalog.get_property(property_id) is None:
         raise AssessmentError(
@@ -135,7 +141,9 @@ def get_assessment(
     session: AppSession,
     analytics: AnalyticsSession,
     user: EntrepreneurUser,
+    response: Response,
 ) -> dict:
+    response.headers['Cache-Control'] = 'private, no-store'
     service = _service(session, analytics)
     assessment = service.get_owned(assessment_id, user.user_id)
     return {"assessment": service.payload(assessment)}
@@ -201,6 +209,56 @@ def questionnaire_preview(
         'fielding_authorized': False,
         'publication_authorized': False,
     }
+
+
+@router.get("/{assessment_id}/question-charts")
+def question_charts(
+    assessment_id: uuid.UUID,
+    session: AppSession,
+    analytics: AnalyticsSession,
+    user: EntrepreneurUser,
+    response: Response,
+) -> dict:
+    """Every fixed question (Q01–Q13) with its own measurement state.
+
+    A *report* read, so it sits here beside ``/report`` and
+    ``/questionnaire-preview`` rather than under ``/cq`` — every ``/cq`` route is
+    keyed by the M2 assessment, and this one is addressed by the marketplace
+    record the report belongs to.
+
+    The section it feeds has a fixed structure, so the answer always carries
+    thirteen rows. A question that was never measured is a row that says so; a
+    section that silently shrank to the measured questions would read as
+    "nothing to report" rather than "this was not measured".
+
+    Two disclosures are separated by the server, not by the client: the
+    inventory (wording, response kind, gate, assigned sections) names no count,
+    and a drawable `chart-spec/1` is attached only when the synthetic-preview
+    switch is on. Nothing here admits a finding — every row's admission block is
+    `HELD` with `real_reportable: false`, so a chart drawn from it stays a
+    demonstration.
+    """
+    from sitewise.api.v1.customer_questionnaire import (
+        build_question_charts,
+        call as cq_call,
+        get_ee01_service,
+    )
+
+    def resolve_m2():
+        """Marketplace → M2, through the owner-checked read the report uses.
+
+        ``get_owned`` raises 403 for another account's record and 404 for an
+        unknown id, both through the application's `AssessmentError` handler, so
+        the M2 id is never taken from the request and a caller cannot read a
+        register for an assessment it does not own.
+        """
+        service = _service(session, analytics)
+        record = service.payload(service.get_owned(assessment_id, user.user_id))
+        return (record.get('m2_confirmation') or {}).get('m2_assessment_id')
+
+    response.headers['Cache-Control'] = 'private, no-store'
+    return cq_call(response, lambda: build_question_charts(
+        get_ee01_service(), user, assessment_id, resolve_m2=resolve_m2))
 
 
 @router.patch("/{assessment_id}")
@@ -344,9 +402,9 @@ def _report_payload(
             assessment.property_id)
     except (SQLAlchemyError, KeyError, ValueError):
         evidence = None
-    explanation = ExplanationService(
+    explanation, explanation_state = ExplanationService(
         session, analytics
-    ).latest_for_assessment(assessment)
+    ).latest_for_assessment_with_state(assessment)
 
     # The questionnaire association: marketplace assessment -> M2 (already
     # resolved and owner-checked inside ``payload``) -> campaign -> frozen
@@ -366,6 +424,7 @@ def _report_payload(
         explanation=explanation,
         evidence=evidence,
         measurement=measurement,
+        explanation_state=explanation_state,
     )
 
 

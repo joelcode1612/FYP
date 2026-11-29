@@ -1,0 +1,4 @@
+
+no tests ran in 1.09s
+! _pytest.outcomes.Exit: TEST ISOLATION REFUSED: 'Final_Location_Analysis' is a protected database; 'Final_Location_Analysis' is not a recognised disposable database; port 5432 is not the disposable cluster port 5433 (connected to Final_Location_Analysis@5432). Point DATABASE_URL at one of project1_disposable_app, project1_workflow_tests on 127.0.0.1:5433, or set SITEWISE_TEST_ISOLATION=off to acknowledge the risk explicitly. !
+rc=97

@@ -13,7 +13,8 @@ from uuid import UUID
 
 from sitewise.domain.cq_runtime import CqRefused
 from sitewise.project1.explanation_registry import load_registry
-from sitewise.project1.explanation_store import staleness_reason
+from sitewise.project1.explanation_store import (
+    AUDIT_SCHEMA_RULES, audit_gap, staleness_reason)
 
 WITHHELD_STATE = 'REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE'
 
@@ -102,7 +103,22 @@ class ExplanationReadService:
             'registry_sha256': result.registry_sha256,
             'ruleset_version': result.ruleset_version,
             'validation_status': result.validation_status,
+            # The rules that actually ran for *this* result. A result written
+            # before 2026-11-29 carries V01-V09; one written after carries V10.
+            'validation_rules': list(result.validation_rules),
+            # The rules the deployed audit table admits. Surfaced separately from
+            # the row's own rules because the two answer different questions:
+            # "what did we evaluate?" and "what can we record?". Without this the
+            # reader has to infer the schema from the constant in the code, and a
+            # schema that silently admits one rule fewer than the engine evaluates
+            # is exactly the omission this contract exists to make visible.
+            'audit_schema_rules': sorted(AUDIT_SCHEMA_RULES),
             'validation_failures': [dict(item) for item in result.validation_failures],
+            # Rules that ran but have no audit row. Empty now that the audit
+            # table's CHECK admits V10; still computed rather than hardcoded to
+            # ``[]`` so a future rule that outruns the schema reappears here
+            # instead of being assumed recordable.
+            'audit_gap': audit_gap(result.validation_rules),
             'stale_reason': result.stale_reason,
             'admission_state': readback['status'],
             'admitted': False,

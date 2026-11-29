@@ -272,11 +272,13 @@ class CqUnit:
         return [dict(r) for r in self.session.execute(select(db.assignments).where(db.assignments.c.release_id==rid)).mappings()]
     def campaign(self,cid): return self.one(db.campaigns,[db.campaigns.c.id==cid])
     def campaign_for_assessment(self,aid): return self.one(db.campaigns,[db.campaigns.c.assessment_id==aid])
+    def campaign_for_release(self,rid): return self.one(db.campaigns,[db.campaigns.c.release_id==rid])
     def create_campaign(self,aid,owner,rid):
         row={'id':uuid4(),'assessment_id':aid,'owner_user_id':owner,'release_id':rid}
+        # Conflict target is the release: one campaign per published instrument.
         result=self.session.execute(insert(db.campaigns).values(**row).on_conflict_do_nothing(
-            index_elements=[db.campaigns.c.assessment_id]).returning(db.campaigns)).mappings().first()
-        return dict(result) if result else self.campaign_for_assessment(aid)
+            index_elements=[db.campaigns.c.release_id]).returning(db.campaigns)).mappings().first()
+        return dict(result) if result else self.campaign_for_release(rid)
     def add_participant(self,cid,respondent):
         self.session.execute(insert(db.participants).values(campaign_id=cid,respondent_user_id=respondent).on_conflict_do_nothing())
     def participant(self,cid,actor):

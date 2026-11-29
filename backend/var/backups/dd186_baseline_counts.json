@@ -1,0 +1,28 @@
+{
+ "captured_at": "2026-11-28T04:55:05",
+ "counts": {
+  "m2_qg_candidates": 11,
+  "m2_qg_candidate_reviews": 9,
+  "m2_review_question_versions": 0,
+  "m2_bdj_objective_proposals": 21,
+  "m2_bdj_objective_decisions": 14,
+  "m2_bdj_objective_admissions": 3,
+  "m2_business_contexts": 20,
+  "m2_confirmation_snapshots": 23,
+  "m2_measurement_specs": 1,
+  "m2_measurement_decisions": 2,
+  "m2_qg_authorizations": 80,
+  "m2_candidate_owner_reviews": 0,
+  "m2_candidate_review_assignments": 0,
+  "m2_assessments": 14,
+  "m2_desired_options": 0,
+  "m2_confirmed_uncertainties": 1,
+  "m2_research_objective_sources": 1,
+  "m2_item_versions": 19,
+  "m2_answer_revisions": 192,
+  "__public_tables__": 86,
+  "__public_indexes__": 182,
+  "__public_policies__": 108,
+  "users": 146
+ }
+}

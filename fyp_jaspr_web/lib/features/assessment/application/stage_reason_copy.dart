@@ -1,6 +1,20 @@
 /// Turns the progress contract's machine reasons into sentences a reader can act
 /// on.
 ///
+/// **STATUS: NOT WIRED — this module is imported by nothing.**
+///
+/// Verified 2026-11-29: no file imports it, and none of [StageReasonCopy],
+/// [StageReasonOwner] or the table below is referenced outside this file. It is
+/// therefore **dead code**, and editing it changes no rendered sentence. It is
+/// kept because the mapping it holds is the intended one and the reasoning in
+/// these comments is still the design; it must not be described as fixing any
+/// message until something imports it.
+///
+/// The stepper deliberately stopped printing per-step blocker sentences
+/// (`assessment_journey_stepper.dart:178`): it printed "Complete the … stage
+/// first" under the step, under a page banner and again in the panel on screen.
+/// So the copy below currently reaches no reader at all.
+///
 /// `sitewise-assessment-progress/1` names every blocker with a stable token
 /// (`OBJECTIVE_CONTRACT_UNAVAILABLE_FOR_INSTRUMENT`, `CURRENT_CONFIRMATION_REQUIRED`,
 /// …) precisely so a surface cannot invent its own wording for the same state.
@@ -193,9 +207,14 @@ const Map<String, StageReasonCopy> _known = {
 
   // T3-04 BDJ execution disposition
   'NO_EVALUATION': StageReasonCopy(
-    'No business evaluation (BDJ) has been recorded for this assessment yet, so '
-        'the research stage has no findings to build on. The evaluation is a '
-        'governed dispatch, not a button on this page.',
+    // The old copy ended "The evaluation is a governed dispatch, not a button on
+    // this page." That denied a control that exists: the business review card on
+    // this stage starts the dispatch (`_runBusinessReview`). Saying the run is
+    // governed is true and useful; saying there is no control was false.
+    'No business review (BDJ) has been recorded for this assessment yet, so the '
+        'research stage has no findings to build on. The review is started from '
+        'the business review card on this stage and runs as a governed dispatch, '
+        'so it can be refused for governance reasons.',
     StageReasonOwner.system,
   ),
   'EVALUATION_NOT_VALID': StageReasonCopy(
@@ -274,8 +293,17 @@ const Map<String, StageReasonCopy> _known = {
     // "location evidence" is the wire key for step 3, not its name. The stepper
     // calls that step "Business review and research goals"; naming it here the
     // same way is the point of `stage_labels.dart`.
-    'Complete the business review and research goals stage first.',
-    StageReasonOwner.you,
+    //
+    // Attributed to the system, not to the entrepreneur. The old copy read
+    // "Complete the business review and research goals stage first." as a task
+    // for the reader, but this page offers no control that completes that stage:
+    // the live blocker there is a governed dispatch (`T3-04 / NO_EVALUATION`),
+    // which the owner cannot satisfy by acting on this page. Whatever the
+    // upstream cause is, it is stated on that stage with its own attribution, so
+    // this entry must not guess at it.
+    'The business review and research goals stage is not complete yet, so there '
+        'is nothing here to review. That stage reports its own reason.',
+    StageReasonOwner.system,
   ),
   'QUESTIONNAIRE_COMPOSITION_INVALID': StageReasonCopy(
     'The composed questionnaire contradicts itself, so it cannot be approved. '
@@ -299,8 +327,14 @@ const Map<String, StageReasonCopy> _known = {
 
   // -- stage 5 --------------------------------------------------------------
   'STAGE_4_INCOMPLETE': StageReasonCopy(
-    'Complete the question review stage first.',
-    StageReasonOwner.you,
+    // Attributed to the system for the same reason as `STAGE_3_INCOMPLETE`
+    // above: this page offers no control that completes stage 4, and stage 4's
+    // own reason already names whether the owner or a governance hold is
+    // responsible. The old copy instructed the reader to "complete the question
+    // review stage first", which reads as an action available here.
+    'The question review stage is not complete yet, so this report cannot be '
+        'assembled. That stage reports its own reason.',
+    StageReasonOwner.system,
   ),
   'QUESTIONNAIRE_PREVIEW_CONTRACT_UNADOPTED': StageReasonCopy(
     'The questionnaire preview contract is not adopted, so the preview stops at '

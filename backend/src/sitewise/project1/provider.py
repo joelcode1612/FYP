@@ -14,6 +14,15 @@ from sitewise.project1.contracts import WorkflowHeld
 ENDPOINT = 'https://tokenharbor.ai/v1/chat/completions'
 MODEL = 'deepseek-v4.1-flash-1017'
 MAX_RESPONSE_BYTES = 128_000
+#: Hard refusal threshold for the serialized request body. Named rather than
+#: inline so the pre-dispatch spending bound and the adapter agree on one number.
+MAX_INPUT_BYTES = 64_000
+#: The largest output ceiling an adapter may be given explicitly. It matches the
+#: largest value ``core.config.provider_max_tokens`` is documented to admit, so a
+#: per-call override cannot reach past what a deployment could have adopted.
+#: A ceiling is not a budget: the campaign ledger still counts attempts, and the
+#: authorization still names the value each call was approved at.
+MAX_OUTPUT_TOKENS_CEILING = 12_000
 
 # Development-evaluation only. A provider that reports the same model without
 # its ``:free`` qualifier is not proof that a different model served the call,
@@ -60,6 +69,23 @@ def _content_shape(text: str) -> str:
             f'starts_brace={head == "{"}')
 
 
+def _partial_shape(text: str) -> str:
+    """How far a truncated answer got, as counts — never the text.
+
+    ``finish_reason=length`` means the provider stopped at ``max_tokens``, so the
+    question that decides the next step is whether the JSON was nearly closed or
+    had not reached the object yet. Unbalanced ``{``/``[`` and an unterminated
+    string answer that without quoting anything the model wrote.
+    """
+    opens = text.count('{') - text.count('}')
+    brackets = text.count('[') - text.count(']')
+    # An odd number of unescaped quotes means the cut happened inside a string,
+    # which is the most common shape for a prose field hitting the ceiling.
+    quotes = len(text.replace('\\"', '').split('"')) - 1
+    return (f'len={len(text)} brace_balance={opens} bracket_balance={brackets} '
+            f'quotes_odd={quotes % 2 == 1} ends={text[-1:]!r}')
+
+
 def _schema_mismatch(exc: ValidationError) -> str:
     """Field paths and error types only — no values, no model text.
 
@@ -97,9 +123,14 @@ def _receipt_metadata(provider) -> dict:
 class TokenHarbor:
     def __init__(self, key: SecretStr, *, enabled=False, structured_mode='json_schema',
                  timeout=30, transport=None, identity_exception=False, model=MODEL,
-                 endpoint=None):
+                 endpoint=None, max_tokens: int | None = None):
         self._key = key
         self.enabled, self.mode = enabled, structured_mode
+        #: Explicit output ceiling for this adapter, or ``None`` to use the
+        #: deployment default. Never taken from request input: the routing-design
+        #: dispatcher reads it from the authorization artifact, and
+        #: ``prepare_payload`` refuses anything above ``MAX_OUTPUT_TOKENS_CEILING``.
+        self.max_tokens = max_tokens
         # Defaults to the adopted endpoint. An override exists for the standalone
         # diagnostic script, which may point at an equivalent OpenAI-compatible
         # host; it must be HTTPS, and the default keeps production identical.
@@ -119,15 +150,55 @@ class TokenHarbor:
         # diagnosed without widening disclosure.
         self.telemetry: dict | None = None
 
+    def with_model(self, model: str):
+        """A sibling adapter identical in every respect but the model identity.
+
+        Used to compose the designated alternative model: same credentials, same
+        endpoint, same structured mode, same timeout, same identity policy. A
+        fallback that differed in any of those would not be a fallback, it would
+        be a second provider with its own unstated configuration.
+        """
+        return TokenHarbor(self._key, enabled=self.enabled,
+                           structured_mode=self.mode, timeout=self.timeout,
+                           transport=self.transport,
+                           identity_exception=self.identity_exception,
+                           model=model, endpoint=self.endpoint,
+                           max_tokens=self.max_tokens)
+
+    def with_max_tokens(self, max_tokens: int | None):
+        """A sibling adapter with an explicit output ceiling.
+
+        The deployment default stays whatever ``provider_max_tokens()`` says, so
+        nothing global moves when one stage needs more room. The override exists
+        because contract 1.2's required prose fields pushed a compliant answer
+        past the 4,000-token default, and the answer was truncated rather than
+        refused — see ``RD_MAX_TOKENS_MISMATCH`` on the dispatch path, which is
+        what stops this from becoming a way to dispatch more than was approved.
+        """
+        return TokenHarbor(self._key, enabled=self.enabled,
+                           structured_mode=self.mode, timeout=self.timeout,
+                           transport=self.transport,
+                           identity_exception=self.identity_exception,
+                           model=self.model, endpoint=self.endpoint,
+                           max_tokens=max_tokens)
+
+    def effective_max_tokens(self) -> int | None:
+        """The ceiling this adapter will actually send, override or default."""
+        if self.max_tokens is not None:
+            return self.max_tokens
+        return core_config.provider_max_tokens()
+
     def prepare_payload(self, messages, output_type):
         """Build the exact provider payload without opening a network connection."""
         if self.mode not in {'json_schema', 'json_object'}:
             raise WorkflowHeld('PROVIDER_STRUCTURED_MODE_UNVERIFIED')
-        max_tokens = core_config.provider_max_tokens()
+        max_tokens = self.effective_max_tokens()
         if max_tokens is None:
             # A deployment asking for more than the provisional evaluation cap
             # must be corrected explicitly; clamping would hide the disagreement.
             raise WorkflowHeld('PROVIDER_MAX_TOKENS_NOT_ADOPTED')
+        if max_tokens > MAX_OUTPUT_TOKENS_CEILING:
+            raise WorkflowHeld('PROVIDER_MAX_TOKENS_EXCEEDS_CEILING')
         schema = output_type.model_json_schema()
         response_format = {'type': self.mode}
         if self.mode == 'json_schema':
@@ -136,7 +207,7 @@ class TokenHarbor:
         payload = {'model': self.model, 'messages': messages, 'temperature': 0,
                    'max_tokens': max_tokens, 'stream': False,
                    'response_format': response_format}
-        if len(json.dumps(payload).encode()) > 64_000:
+        if len(json.dumps(payload).encode()) > MAX_INPUT_BYTES:
             raise WorkflowHeld('PROVIDER_INPUT_TOO_LARGE')
         return payload
 
@@ -246,6 +317,16 @@ class TokenHarbor:
                     self.last_execution['finish_reason'] = (
                         reported if isinstance(reported, str) and len(reported) <= 64
                         else None)
+                    # Shape of the partial answer. A ``length`` stop means the
+                    # provider hit ``max_tokens`` and the JSON is cut off; without
+                    # this the record says only "incomplete", which is not enough
+                    # to tell a response that was 95% complete from one that never
+                    # found the object at all. Shape only — no provider text, and
+                    # no raw bytes — so the metadata policy is unchanged.
+                    partial = (choices[0].get('message') or {}).get('content')
+                    if isinstance(partial, str):
+                        self.last_execution['failure_detail'] = _partial_shape(partial)
+                        self.last_execution['partial_chars'] = len(partial)
                 raise WorkflowHeld('PROVIDER_INCOMPLETE_RESPONSE')
             self.last_execution['finish_reason'] = choices[0]['finish_reason']
             message = choices[0]['message']
@@ -331,8 +412,12 @@ class ModelRunner:
     #: change for what is really a prompt-version distinction.
     supports_prompt_key = True
 
-    def __init__(self, provider, ledger, prompts, *, disclosure):
+    def __init__(self, provider, ledger, prompts, *, disclosure, fallback=None):
         self.provider, self.ledger, self.prompts, self.disclosure = provider, ledger, prompts, disclosure
+        #: Optional ``model_fallback.ModelFallback``. ``None`` is the comparative
+        #: arm: both prompts must run on one model, so a silent model switch
+        #: would confound the comparison rather than rescue it.
+        self.fallback = fallback
         # The disclosure adapter is bound to the model actually requested, so an
         # authorised fallback cannot silently inherit the primary's identity.
         self.model = getattr(provider, 'model', MODEL)
@@ -406,6 +491,11 @@ class ModelRunner:
             self.ledger.finish(attempt, reason, None,
                                **_receipt_metadata(self.provider))
             self._execution_receipt.update(receipt_recorded=True, receipt_outcome=reason)
+            recovered = self._recover_on_fallback(
+                exc, stage=stage, packet=packet, prompt=prompt,
+                output_type=output_type, messages=messages)
+            if recovered is not None:
+                return recovered
             raise
         self.ledger.finish(attempt, 'returned', digest(output),
                            **_receipt_metadata(self.provider))
@@ -413,8 +503,98 @@ class ModelRunner:
         return output
 
 
+    def _recover_on_fallback(self, exc, *, stage, packet, prompt, output_type,
+                             messages):
+        """One bounded attempt on the alternative model, or ``None``.
+
+        ``None`` means "the primary's failure stands": the caller re-raises it
+        unchanged, so a fallback can never turn a refusal into a success by
+        another route. Every refusal to fall back is recorded in the execution
+        receipt, because "no fallback happened" is itself an auditable fact.
+
+        The order of the checks is the policy:
+
+        1. is there a fallback at all (a comparative arm has none);
+        2. is this failure eligible (only a conclusive provider refusal is);
+        3. would the second attempt spend a single-use authorization (it may
+           not -- one authorization is one attempt);
+        4. does the disclosure gate authorise *this* model (consent names a
+           model, and genuine information may not move to one it does not name).
+        """
+        from sitewise.project1 import model_fallback
+
+        if self.fallback is None or not getattr(self.fallback, 'enabled', False):
+            return None
+        decision = model_fallback.decide(exc)
+        if not decision.eligible:
+            self._record_fallback(decision=decision.as_dict(),
+                                  outcome='NOT_ATTEMPTED')
+            return None
+        # One authorization is one attempt. Re-spending is impossible by design,
+        # and inventing a second permission is not this layer's to do.
+        spendable = getattr(self.disclosure, 'spendable_authorization', None)
+        if callable(spendable) and spendable() is not None:
+            self._record_fallback(
+                decision=decision.as_dict(), outcome='REFUSED',
+                refusal=model_fallback.REQUIRES_SEPARATE_AUTHORIZATION)
+            return None
+        fallback_model = self.fallback.model
+        try:
+            # Consent is bound to a model, so the fallback must be checked as
+            # itself. A grant for the primary is not a grant for this one.
+            self.disclosure.require_current(stage, packet, ENDPOINT,
+                                            fallback_model)
+            if hasattr(self.disclosure, 'require_request'):
+                self.disclosure.require_request(self.fallback.provider, prompt,
+                                                messages, output_type)
+        except WorkflowHeld as refused:
+            self._record_fallback(
+                decision=decision.as_dict(), outcome='REFUSED',
+                refusal=model_fallback.NOT_AUTHORIZED, detail=str(refused))
+            return None
+
+        from sitewise.project1.contracts import digest
+        request_hash = digest({'messages': messages, 'model': fallback_model,
+                               'schema': output_type.model_json_schema(),
+                               'mode': self.fallback.provider.mode})
+        attempt = self.ledger.reserve(stage, prompt.version, prompt.fingerprint,
+                                      request_hash, attempt_slot=2)
+        try:
+            output = self.fallback.provider.complete(messages, output_type)
+        except WorkflowHeld as failed:
+            outcome = ('unknown_outcome' if str(failed) in {
+                'E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN',
+                'E_PROVIDER_RESPONSE_DECODE_OUTCOME_UNKNOWN',
+            } else 'rejected')
+            self.ledger.finish(attempt, outcome, None,
+                               **_receipt_metadata(self.fallback.provider))
+            self._record_fallback(decision=decision.as_dict(),
+                                  outcome=model_fallback.FAILED,
+                                  attempt_no=attempt, model=fallback_model,
+                                  detail=str(failed))
+            return None
+        self.ledger.finish(attempt, 'returned', digest(output),
+                           **_receipt_metadata(self.fallback.provider))
+        # The primary's attempt stays exactly where it was: ``attempt_no`` still
+        # names the first attempt, and the fallback is recorded beside it.
+        self._record_fallback(decision=decision.as_dict(), outcome='RETURNED',
+                              attempt_no=attempt, model=fallback_model,
+                              output_sha256=digest(output))
+        return output
+
+    def _record_fallback(self, **fields) -> None:
+        if self._execution_receipt is None:
+            self._execution_receipt = {}
+        # ``primary_model`` is the model that actually failed, taken from the
+        # adapter rather than assumed, so a downgraded primary cannot be
+        # reported as the adopted one.
+        self._execution_receipt['fallback'] = {
+            'primary_model': self.model,
+            **fields,
+        }
+
+
 def configured_runner(ledger, disclosure, prompts):
-    """Server composition only; no web caller can choose a provider or credential."""
     from sitewise.core.config import provider_timeout_seconds, settings
     if settings.tokenharbor_model_identity_exception:
         # Loud on purpose: this must never be enabled silently or in production.
@@ -428,4 +608,15 @@ def configured_runner(ledger, disclosure, prompts):
         structured_mode=settings.tokenharbor_structured_mode,
         timeout=provider_timeout_seconds(),
         identity_exception=settings.tokenharbor_model_identity_exception)
-    return ModelRunner(provider, ledger, prompts, disclosure=disclosure)
+
+    # The alternative model is a second adapter, not a second code path: same
+    # credentials, same endpoint, same structured mode, same timeout, only the
+    # model identity differs. Composition happens here so no web caller can
+    # choose a model, an endpoint or a credential.
+    from sitewise.project1 import model_fallback
+    fallback = model_fallback.build(
+        provider.with_model,
+        enabled=settings.tokenharbor_fallback_enabled,
+        model=settings.tokenharbor_fallback_model)
+    return ModelRunner(provider, ledger, prompts, disclosure=disclosure,
+                       fallback=fallback)

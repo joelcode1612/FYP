@@ -30,11 +30,17 @@ class ConsentAuthorization:
     """Assessment-bound authorization derived from the owner's own decision."""
 
     STAGE = 'BDJ_OBJECTIVE'
-    DATA_CLASS = 'SYNTHETIC_NONHUMAN'
 
     def __init__(self, *, read_confirmation, current_source, owner_id, assessment_id,
                  revision, confirmation_id, source_fingerprint, context_packet_hash,
-                 prompt, endpoint, model, context_status=None):
+                 prompt, endpoint, model, data_class, context_status=None):
+        # ``data_class`` is required, with no default. It used to be the class
+        # constant ``'SYNTHETIC_NONHUMAN'``, which meant every assessment -- a
+        # production one included -- was authorised as if its declarations were
+        # synthetic. Deriving it is the caller's job (``data_classification``);
+        # accepting a default here would restore the same silent claim.
+        from sitewise.project1.data_classification import require_declared
+
         self.read_confirmation = read_confirmation
         self.current_source = current_source
         self.context_status = context_status
@@ -42,7 +48,7 @@ class ConsentAuthorization:
         self.model = model
         self.expected = {
             'stage': self.STAGE,
-            'data_class': self.DATA_CLASS,
+            'data_class': require_declared(data_class),
             'decision': 'APPROVED',
             'max_attempts': 1,
             'owner_id': str(owner_id),

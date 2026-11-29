@@ -39,7 +39,37 @@ from sitewise.project1.contracts import WorkflowHeld
 from sitewise.project1.prompts import PROMPTS
 
 #: The objective prompt this binding is defined for.
-OBJECTIVE_PROMPT_KEY = 'BDJ_OBJECTIVE_M2V2'
+#:
+#: **Divergence, recorded rather than hidden (2026-11-27; resolved 2026-11-29).**
+#: Three different artefacts were in play, and all three were real:
+#:
+#: * the owner's 2026-11-25 adoption receipt named ``BDJ-OBJECTIVE-4-M2V2-CAND``
+#:   (``sha256 ed0c7b23…``), which is also what ``project1_objective_prompt_*``
+#:   referenced;
+#: * this constant held ``BDJ_OBJECTIVE_M2V2`` = v5 (``8cc0056b…``), so
+#:   ``require_objective_artifacts_adopted`` would have refused with
+#:   ``PROMPT_VERSION_MISMATCH`` if anything had called it; and
+#: * production M2V2 passes executed ``BDJ_OBJECTIVE_M2V2_V8`` (``96228734…``),
+#:   which no adoption record covered at all.
+#:
+#: So the route that actually ran was the one with no approval behind it. Owner
+#: decision 2026-11-29 (CP-INT-06) resolved this by adopting **V8**, the executed
+#: artefact, rather than by reverting the code to the approved V4: the question
+#: was which prompt should govern, and binding the one already running is the
+#: change that makes the adoption record describe reality. The constant now names
+#: that key, so the gate checks the artefact that dispatches.
+#:
+#: What this decision did **not** do: review the behavioural change it endorses.
+#: The pass ceiling moved from three objectives to one between V7 and V8, and that
+#: change is now adopted without having been assessed against the instrument's
+#: intended behaviour. That review is outstanding and is recorded as an open
+#: decision, not silently absorbed here.
+#:
+#: v7 was not edited in place when the ceiling moved; v8 is a new key. Editing v7
+#: would have changed the fingerprint of an artifact that historical proposals
+#: name, and would have made the adoption record describe a prompt nobody ever
+#: reviewed. The v8 digest (``96228734…``) is a *new* value, not a moved one.
+OBJECTIVE_PROMPT_KEY = 'BDJ_OBJECTIVE_M2V2_V8'
 
 #: Refusal codes. Fixed and content-free, so a refusal never leaks policy text.
 ADOPTION_REQUIRED = 'BDJ_OBJECTIVE_ADOPTION_REQUIRED'
@@ -56,14 +86,26 @@ def _digest(payload) -> str:
 
 
 def prompt_payload(prompt_key: str = OBJECTIVE_PROMPT_KEY) -> dict:
-    """The adopted content of one prompt: what its version label refers to."""
+    """The adopted content of one prompt: what its version label refers to.
+
+    The examples are carried **whole**. A previous version of this function
+    built them with ``[[list(pair) for pair in example] ...]``; because each
+    example is a ``(dict, dict)`` tuple, ``list(pair)`` returns the dict's
+    *keys*. The adopted digest therefore covered
+    ``["declarations","research_coverage",...]`` instead of the worked example,
+    and an edit to any example body passed the adoption gate silently while
+    changing what the provider actually received (DD-182).
+
+    The payload is deliberately identical to ``Prompt.fingerprint``'s payload,
+    so one artefact has exactly one digest. Two digests for one prompt is what
+    made the earlier investigation misread a fixed prompt as edited content.
+    """
     prompt = PROMPTS[prompt_key]
     return {
         'version': prompt.version,
         'role': prompt.role,
         'instruction': prompt.instruction,
-        'examples': [[list(pair) for pair in example]
-                     for example in prompt.examples],
+        'examples': [[given, result] for given, result in prompt.examples],
     }
 
 
@@ -100,6 +142,47 @@ def adoption_is_configured() -> bool:
     return all(_pins())
 
 
+FINDINGS_ADOPTION_REQUIRED = 'BDJ_FINDINGS_PROMPT_ADOPTION_REQUIRED'
+FINDINGS_VERSION_MISMATCH = 'BDJ_FINDINGS_PROMPT_VERSION_MISMATCH'
+FINDINGS_FINGERPRINT_MISMATCH = 'BDJ_FINDINGS_PROMPT_FINGERPRINT_MISMATCH'
+
+
+def require_findings_prompt_adopted(prompt_key: str) -> dict:
+    """Refuse a LIVE findings run whose evaluation prompt is not adopted.
+
+    The findings prompt is bound by its own three pins, not the objective
+    prompt's. The two artefacts answer different questions -- what uncertainty
+    exists, versus what research to propose -- and an owner who adopts one has
+    not thereby adopted the other. The issue policy is shared, because both
+    paths resolve findings through it.
+
+    Same three-part shape as the ruleset gate: version string, content digest
+    and an owner receipt. No new table, no second governance framework.
+    """
+    version = settings.project1_findings_prompt_version
+    sha256 = settings.project1_findings_prompt_sha256
+    receipt = settings.project1_findings_prompt_adoption_receipt
+    if not all((version, sha256, receipt)):
+        raise WorkflowHeld(FINDINGS_ADOPTION_REQUIRED)
+    if PROMPTS[prompt_key].version != version:
+        raise WorkflowHeld(FINDINGS_VERSION_MISMATCH)
+    if prompt_fingerprint(prompt_key) != sha256:
+        raise WorkflowHeld(FINDINGS_FINGERPRINT_MISMATCH)
+    policy_version = settings.project1_issue_policy_version
+    policy_sha256 = settings.project1_issue_policy_sha256
+    policy_receipt = settings.project1_issue_policy_adoption_receipt
+    if all((policy_version, policy_sha256, policy_receipt)):
+        if issue_policy_version() != policy_version:
+            raise WorkflowHeld(POLICY_VERSION_MISMATCH)
+        if issue_policy_fingerprint() != policy_sha256:
+            raise WorkflowHeld(POLICY_FINGERPRINT_MISMATCH)
+    return {
+        'prompt_version': version,
+        'prompt_sha256': sha256,
+        'prompt_adoption_receipt': receipt,
+    }
+
+
 def require_objective_artifacts_adopted(prompt_key: str = OBJECTIVE_PROMPT_KEY) -> dict:
     """Refuse a LIVE run whose objective prompt or issue policy is not adopted.
 
@@ -129,7 +212,9 @@ def require_objective_artifacts_adopted(prompt_key: str = OBJECTIVE_PROMPT_KEY) 
 
 
 __all__ = [
-    'ADOPTION_REQUIRED', 'OBJECTIVE_PROMPT_KEY', 'POLICY_FINGERPRINT_MISMATCH',
+    'ADOPTION_REQUIRED', 'FINDINGS_ADOPTION_REQUIRED',
+    'FINDINGS_FINGERPRINT_MISMATCH', 'FINDINGS_VERSION_MISMATCH',
+    'require_findings_prompt_adopted', 'OBJECTIVE_PROMPT_KEY', 'POLICY_FINGERPRINT_MISMATCH',
     'POLICY_VERSION_MISMATCH', 'PROMPT_FINGERPRINT_MISMATCH',
     'PROMPT_VERSION_MISMATCH', 'adoption_is_configured', 'issue_policy_fingerprint',
     'issue_policy_version', 'prompt_fingerprint', 'prompt_payload',

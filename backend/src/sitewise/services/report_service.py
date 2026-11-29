@@ -23,10 +23,36 @@ from sitewise.services.report_measurement import (
 )
 
 
-def _section(data, available: bool, reason: str) -> dict:
+def _section(data, available: bool, reason: str, state: str | None = None) -> dict:
+    """An available section carries its data; an unavailable one carries a reason.
+
+    ``state`` is only emitted when the section is unavailable, because that is
+    the only case where it adds information the reader does not already have.
+    Keeping it off the available shape means a section that renders is
+    byte-identical to what it was before the state existed.
+    """
     if available:
         return {"available": True, "data": data}
-    return {"available": False, "reason": reason}
+    payload = {"available": False, "reason": reason}
+    if state:
+        payload["state"] = state
+    return payload
+
+
+def _explanation_reason(state: str | None) -> str:
+    """Why the explanation section has no payload, in the reader's terms.
+
+    "Not computed yet" and "the store could not be read" are different facts.
+    The historical sentence is kept when the caller does not report a state, so
+    no existing reader is told something new by omission.
+    """
+    if state == 'EXPLANATION_STORE_UNAVAILABLE':
+        return ('The stored explanation could not be read, so nothing can be '
+                'said about whether one exists. This is not a measured absence.')
+    if state == 'EXPLANATION_NOT_STORED':
+        return ('No explanation has been stored for this assessment yet; the '
+                'explanation stage has not produced one.')
+    return "No verified SHAP explanation is available for this property."
 
 
 class ReportService:
@@ -157,6 +183,7 @@ class ReportService:
         explanation: dict | None,
         evidence: dict | None = None,
         measurement: dict | None = None,
+        explanation_state: str | None = None,
     ) -> dict:
         """The five-stage report: property + answers + evidence + model + checks.
 
@@ -174,6 +201,13 @@ class ReportService:
         supported and yields an explicit ``NOT_RESOLVED`` section rather than a
         silently absent key: a consumer that reads ``measurement`` always finds
         the same shape.
+
+        ``explanation_state`` is the read state reported by
+        ``ExplanationService.latest_for_assessment_with_state``. It exists
+        because ``explanation is None`` has two causes that must not be told as
+        one story: the store could not be read, or it was read and holds nothing
+        yet. Omitting it keeps the historical sentence, so a caller that does
+        not know the state is never told something the state would contradict.
         """
         requirements = assessment.get("requirements") or {}
         prop = (property_report or {}).get("property") or {}
@@ -233,7 +267,8 @@ class ReportService:
                     "background_size": explanation.get("background_size"),
                 },
                 bool(explanation),
-                "No verified SHAP explanation is available for this property.",
+                _explanation_reason(explanation_state),
+                state=explanation_state,
             ),
             "requirement_matching": checks,
             "missing_information": _missing_information(

@@ -67,13 +67,25 @@ Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
 #: ``/2`` adds attempt-bound persistence, the revision guard, per-milestone
 #: status and the reported timing policy. Additive only: every ``/1`` field is
 #: still present with its original meaning.
-CONTRACT = 'sitewise-ai-execution-status/2'
+#:
+#: ``/3`` narrows ``BDJ`` to the *source* evaluation and adds ``BDJ_OBJECTIVE``
+#: for the generation pass. Both reserve the one ``BDJ`` ledger stage, so ``/2``
+#: reported whichever ran last: after a generation pass the findings card read
+#: that attempt as its own, said the source attempt was spent, and withdrew the
+#: Run control on a source that had never been evaluated. The meaning of ``BDJ``
+#: therefore changed, which is exactly when this constant is supposed to move.
+CONTRACT = 'sitewise-ai-execution-status/3'
 
-#: The two purposes the owner asked to see. ``EXPLANATION`` runs exist in the
+#: The purposes the owner asked to see. ``EXPLANATION`` runs exist in the
 #: ledger but belong to the Stage 4 report surface, not to this card.
+#:
+#: ``(purpose, ledger stage, prompt family)``. The family is what makes two
+#: purposes that share a stage distinguishable; ``None`` means the stage has one
+#: purpose and the stage label alone identifies it.
 PURPOSES = (
-    ('BDJ', 'BDJ'),
-    ('QG', 'QG'),
+    ('BDJ', 'BDJ', 'SOURCE'),
+    ('BDJ_OBJECTIVE', 'BDJ', 'OBJECTIVE'),
+    ('QG', 'QG', None),
 )
 
 #: Which table each purpose's "persisted" figure is counted from, and which
@@ -84,7 +96,24 @@ PURPOSES = (
 #: status line reads results. Naming both removes the apparent contradiction
 #: without inserting a row into either.
 DOMAIN_STORES = {
+    'BDJ': 'project1_ai.bdj_results',
+    'BDJ_OBJECTIVE': 'public.m2_bdj_objective_proposals',
+    'QG': 'public.m2_qg_candidates',
+}
+
+#: The store the *assessment-wide* figure is counted from.
+#:
+#: This is a different table from ``DOMAIN_STORES`` for the BDJ purpose, and
+#: saying so is the whole point. ``DOMAIN_STORES['BDJ']`` names where the
+#: attempt-bound ``persisted`` figure comes from (``bdj_results``, via
+#: ``_bdj_result_count``), while ``domain_assessment_wide`` is taken from
+#: ``_domain_counts()['BDJ']``, which counts rows in
+#: ``m2_bdj_objective_proposals``. One label over both figures claimed they came
+#: from the same table, so "0 persisted" beside "31 assessment-wide" read as a
+#: contradiction when it was two true counts over two different stores.
+WIDE_STORES = {
     'BDJ': 'public.m2_bdj_objective_proposals',
+    'BDJ_OBJECTIVE': 'public.m2_bdj_objective_proposals',
     'QG': 'public.m2_qg_candidates',
 }
 
@@ -102,10 +131,32 @@ BDJ_RESULT_STORE = 'project1_ai.bdj_results'
 #: baseline; the route upgrades BDJ at request time when the columns exist
 #: (``_has_bdj_identity``). Keeping the baseline here means the limitation is
 #: visible in one place and cannot be quietly "fixed" by counting harder.
-ATTRIBUTABLE = {'BDJ': False, 'QG': True}
+ATTRIBUTABLE = {'BDJ': False, 'BDJ_OBJECTIVE': False, 'QG': True}
 
 
-def _current_revision(engine, assessment_id) -> int | None:
+def _bdj_result_count(ledger_engine, actor_id, run_id, attempt_no) -> int | None:
+    """How many ``bdj_results`` rows this exact attempt wrote.
+
+    The source evaluation's result lives in ``project1_ai.bdj_results``, not in
+    the proposals table, so it has to be counted through the ledger principal.
+    ``None`` means the count could not be read, which is not zero: the caller
+    reports it as unattributable rather than as "nothing was persisted".
+    """
+    if run_id is None or attempt_no is None:
+        return None
+    try:
+        with ledger_engine.connect() as conn:
+            return int(conn.execute(text(
+                'SELECT count(*) FROM project1_ai.bdj_results'
+                ' WHERE run_id = :run AND attempt_no = :n'
+                '   AND owner_user_id = :actor'),
+                {'run': str(run_id), 'n': int(attempt_no),
+                 'actor': str(actor_id)}).scalar_one())
+    except Exception:  # noqa: BLE001 - an unreadable count is not a zero
+        return None
+
+
+def _current_revision(engine, assessment_id, owner_user_id) -> int | None:
     """The M2 revision the owner is looking at, or ``None`` if unreadable.
 
     ``None`` disables the staleness qualifier rather than guessing a revision:
@@ -113,7 +164,18 @@ def _current_revision(engine, assessment_id) -> int | None:
     and it must not make every execution look stale either.
     """
     try:
+        # m2_assessments is RLS-scoped. Reading it through the app principal
+        # returned no row and the rail reported ``current_revision: null``,
+        # which disabled the staleness qualifier for every purpose. Bind the
+        # same restricted principal the other M2 reads use, with the owner in
+        # the actor GUC, so a real revision is reported as a real revision and
+        # only a genuinely unreadable one is left unknown.
+        from sitewise.repositories.m2_context_bindings import (
+            bind_restricted_principal,
+        )
+
         with engine.connect() as conn:
+            bind_restricted_principal(conn, owner_user_id)
             value = conn.execute(text(
                 'SELECT revision FROM public.m2_assessments WHERE id = :a'),
                 {'a': str(assessment_id)}).scalar()
@@ -285,15 +347,16 @@ def read_execution_status(assessment_id: UUID, user: Owner, response: Response,
     # (CP-PROG-01 / CP-P04). The client sends no `revision`, so this was the
     # default path, not an edge case.
     if revision is None:
-        revision = _current_revision(m2_engine, assessment_id)
+        revision = _current_revision(m2_engine, assessment_id, user.user_id)
 
     # Ledger first: the QG domain counts have to be narrowed to the attempt the
     # ledger names, so the identity is needed before the counts are read.
     statuses: dict[str, dict] = {}
-    for purpose, stage in PURPOSES:
+    for purpose, stage, family in PURPOSES:
         try:
             statuses[purpose] = runs.execution_status(
                 ledger_engine, actor, assessment_id, stage=stage,
+                prompt_family=family,
                 # Revision binds BDJ; QG records the sentinel 0 on purpose, so
                 # comparing it with a real revision would call every QG
                 # execution stale. QG currency is a fingerprint comparison.
@@ -319,11 +382,20 @@ def read_execution_status(assessment_id: UUID, user: Owner, response: Response,
 
     qg = statuses['QG']
     bdj = statuses['BDJ']
+    bdj_objective = statuses['BDJ_OBJECTIVE']
+    # Proposals are written by the generation pass, so the proposal counts bind
+    # to *that* run. Binding them to the source run would attribute one
+    # purpose's rows to the other's attempt.
     domain = _domain_counts(m2_engine, actor, assessment_id,
                             qg_run_id=qg.get('run_id'),
                             qg_attempt_no=qg.get('attempt_no'),
-                            bdj_run_id=bdj.get('run_id'),
-                            bdj_attempt_no=bdj.get('attempt_no'))
+                            bdj_run_id=bdj_objective.get('run_id'),
+                            bdj_attempt_no=bdj_objective.get('attempt_no'))
+    domain['BDJ_OBJECTIVE'] = domain['BDJ']
+    # The source purpose's persisted figure is its own table, read through the
+    # ledger principal. None (unreadable) stays unattributable rather than 0.
+    source_results = _bdj_result_count(ledger_engine, actor,
+                                       bdj.get('run_id'), bdj.get('attempt_no'))
     # Capability, not this reading's outcome: "can BDJ persistence be bound to an
     # attempt at all in this schema?" The per-purpose flag below says whether
     # *this* figure is bound, which is a different question.
@@ -334,11 +406,29 @@ def read_execution_status(assessment_id: UUID, user: Owner, response: Response,
         bdj_capable = False
 
     purposes = []
-    for purpose, stage in PURPOSES:
+    for purpose, stage, family in PURPOSES:
         status = statuses[purpose]
         counts = domain[purpose]
         attributable = bool(ATTRIBUTABLE[purpose])
-        if purpose == 'QG':
+        if purpose == 'BDJ':
+            # The source evaluation persists to ``bdj_results``. A row there for
+            # this exact attempt is what completes PERSISTED; an unreadable
+            # count does not.
+            #
+            # Attribution is *readability*, not size. ``_bdj_result_count``
+            # filters on ``run_id`` + ``attempt_no`` + owner, so a count that
+            # came back is by construction bound to this attempt — including a
+            # count of zero, which is the strongest possible statement that the
+            # governed write did not land. Requiring ``> 0`` here made a zero
+            # indistinguishable from "cannot tell" and forced every failed
+            # persist into PERSISTENCE_UNATTRIBUTABLE, which is why the
+            # interface never learned that the result was lost and kept
+            # withdrawing the completion action with a claim that the ledger
+            # forbids it. The ledger does permit one completion attempt.
+            persisted = source_results or 0
+            pending = 0
+            attributable = source_results is not None
+        elif purpose == 'QG':
             bound = counts.get('bound') or {}
             persisted = int(bound.get('persisted', 0))
             pending = int(bound.get('pending_validation', 0))
@@ -368,6 +458,9 @@ def read_execution_status(assessment_id: UUID, user: Owner, response: Response,
                 'persisted': counts.get('persisted', 0),
                 'pending_validation': counts.get('pending_validation', 0),
                 'run_bound': counts.get('run_bound', 0),
+                # Named separately because for the BDJ purpose this figure is
+                # counted from a different table than ``domain_store`` above.
+                'store': WIDE_STORES[purpose],
             },
         })
 

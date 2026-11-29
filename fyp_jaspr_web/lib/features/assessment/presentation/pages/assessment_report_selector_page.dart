@@ -1,7 +1,8 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart' show Icon;
+import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart'
+    show Icon;
 
 /// UI-facing read model; construct it from your authenticated repository/API.
 /// This page never invents assessment records, rental status or admission.
@@ -34,12 +35,21 @@ class AssessmentListItem {
   final String businessName;
   final AssessmentStatus status;
   final DateTime updatedAtUtc; // UTC for correct sorting.
-  final String updatedAtLabel; // Localized/presentational date supplied by host.
+  final String
+  updatedAtLabel; // Localized/presentational date supplied by host.
   final String createdAtLabel;
   final String createdByLabel;
   final String currentStageLabel;
   final int completedStages;
   final int totalStages;
+
+  /// The server's authoritative `progress_percent`.
+  ///
+  /// This read model deliberately does not recompute the percentage from
+  /// [completedStages] / [totalStages]. The assessment list, dashboard and
+  /// workspace all render the same server field; a second division here would
+  /// drift the first time the backend changes its progress rule.
+  final int progressPercent;
   final int businessProfileCount;
 
   /// Null means "not carried by this read model" and renders "—"; it is never
@@ -61,6 +71,7 @@ class AssessmentListItem {
     required this.currentStageLabel,
     required this.completedStages,
     this.totalStages = 5,
+    required this.progressPercent,
     required this.businessProfileCount,
     required this.respondentCount,
     required this.responseCount,
@@ -68,12 +79,6 @@ class AssessmentListItem {
     required this.reportAccess,
     this.selectedRentals = const [],
   });
-
-  int get progressPercent {
-    if (totalStages <= 0) return 0;
-    final ratio = completedStages / totalStages;
-    return (ratio * 100).round().clamp(0, 100).toInt();
-  }
 }
 
 /// Render this inside the EXISTING SITEWISE AppLayout; it has no sidebar,
@@ -124,7 +129,8 @@ class AssessmentReportSelectorPage extends StatefulComponent {
       _AssessmentReportSelectorState();
 }
 
-class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage> {
+class _AssessmentReportSelectorState
+    extends State<AssessmentReportSelectorPage> {
   static const int pageSize = 5;
   String? selectedAssessmentId;
   String search = '';
@@ -153,8 +159,8 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
   List<AssessmentListItem> get filtered {
     final query = search.trim().toLowerCase();
     final result = component.assessments.where((row) {
-      final matchesStatus = statusFilter == 'all' ||
-          row.status.name == statusFilter;
+      final matchesStatus =
+          statusFilter == 'all' || row.status.name == statusFilter;
       final text = [
         row.businessName,
         row.id,
@@ -162,9 +168,11 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
       ].join(' ').toLowerCase();
       return matchesStatus && (query.isEmpty || text.contains(query));
     }).toList();
-    result.sort((left, right) => sortOrder == 'oldest'
-        ? left.updatedAtUtc.compareTo(right.updatedAtUtc)
-        : right.updatedAtUtc.compareTo(left.updatedAtUtc));
+    result.sort(
+      (left, right) => sortOrder == 'oldest'
+          ? left.updatedAtUtc.compareTo(right.updatedAtUtc)
+          : right.updatedAtUtc.compareTo(left.updatedAtUtc),
+    );
     return result;
   }
 
@@ -176,87 +184,82 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
   }
 
   String _statusText(AssessmentStatus status) => switch (status) {
-        AssessmentStatus.draft => 'Draft',
-        AssessmentStatus.inProgress => 'In progress',
-        AssessmentStatus.completed => 'Completed',
-        AssessmentStatus.onHold => 'On hold',
-      };
+    AssessmentStatus.draft => 'Draft',
+    AssessmentStatus.inProgress => 'In progress',
+    AssessmentStatus.completed => 'Completed',
+    AssessmentStatus.onHold => 'On hold',
+  };
 
   String _statusClass(AssessmentStatus status) => switch (status) {
-        AssessmentStatus.draft => 'draft',
-        AssessmentStatus.inProgress => 'progress',
-        AssessmentStatus.completed => 'completed',
-        AssessmentStatus.onHold => 'hold',
-      };
+    AssessmentStatus.draft => 'draft',
+    AssessmentStatus.inProgress => 'progress',
+    AssessmentStatus.completed => 'completed',
+    AssessmentStatus.onHold => 'hold',
+  };
 
   String _accessText(ReportAccess access) => switch (access) {
-        ReportAccess.admitted => 'Report ready',
-        ReportAccess.draftPreview => 'Preview only',
-        ReportAccess.unavailable => 'No report yet',
-      };
+    ReportAccess.admitted => 'Report ready',
+    ReportAccess.draftPreview => 'Preview only',
+    ReportAccess.unavailable => 'No report yet',
+  };
 
   String _accessClass(ReportAccess access) => switch (access) {
-        ReportAccess.admitted => 'ready',
-        ReportAccess.draftPreview => 'preview',
-        ReportAccess.unavailable => 'none',
-      };
+    ReportAccess.admitted => 'ready',
+    ReportAccess.draftPreview => 'preview',
+    ReportAccess.unavailable => 'none',
+  };
 
   Component _button(
     String label,
     VoidCallback? onPressed, {
     bool primary = false,
     String? extraClasses,
-  }) =>
-      button(
-        [Component.text(label)],
-        classes: 'sra-button${primary ? ' primary' : ''}'
-            '${extraClasses == null ? '' : ' $extraClasses'}',
-        disabled: onPressed == null,
-        onClick: onPressed,
-      );
+  }) => button(
+    [Component.text(label)],
+    classes:
+        'sra-button${primary ? ' primary' : ''}'
+        '${extraClasses == null ? '' : ' $extraClasses'}',
+    disabled: onPressed == null,
+    onClick: onPressed,
+  );
 
-  Component _statusBadge(AssessmentStatus status) => span(
-        [Component.text(_statusText(status))],
-        classes: 'sra-badge ${_statusClass(status)}',
-      );
+  Component _statusBadge(AssessmentStatus status) => span([
+    Component.text(_statusText(status)),
+  ], classes: 'sra-badge ${_statusClass(status)}');
 
   /// The row-level chip that states, before any click, whether the report
   /// opens. Same source of truth as the detail card's CTA label.
-  Component _accessChip(ReportAccess access) => span(
-        [
-          Icon(
-            switch (access) {
-              ReportAccess.admitted => 'check_circle',
-              ReportAccess.draftPreview => 'preview',
-              ReportAccess.unavailable => 'block',
-            },
-            size: 'sm',
-          ),
-          Component.text(_accessText(access)),
-        ],
-        classes: 'sra-access ${_accessClass(access)}',
-      );
+  Component _accessChip(ReportAccess access) => span([
+    Icon(switch (access) {
+      ReportAccess.admitted => 'check_circle',
+      ReportAccess.draftPreview => 'preview',
+      ReportAccess.unavailable => 'block',
+    }, size: 'sm'),
+    Component.text(_accessText(access)),
+  ], classes: 'sra-access ${_accessClass(access)}');
 
   Component _track(int percent, {String? extraClass}) => div(
-        [
-          div([], classes: 'sra-progress-fill', attributes: {
-            'style': 'width: $percent%;',
-          }),
-        ],
-        classes: 'sra-progress-track${extraClass == null ? '' : ' $extraClass'}',
-        attributes: {
-          'role': 'progressbar',
-          'aria-valuenow': '$percent',
-          'aria-valuemin': '0',
-          'aria-valuemax': '100',
-          'aria-label': 'Assessment stage progress',
-        },
-      );
+    [
+      div(
+        [],
+        classes: 'sra-progress-fill',
+        attributes: {'style': 'width: $percent%;'},
+      ),
+    ],
+    classes: 'sra-progress-track${extraClass == null ? '' : ' $extraClass'}',
+    attributes: {
+      'role': 'progressbar',
+      'aria-valuenow': '$percent',
+      'aria-valuemin': '0',
+      'aria-valuemax': '100',
+      'aria-label': 'Assessment stage progress',
+    },
+  );
 
   Component _progress(int percent) => div([
-        _track(percent),
-        strong([Component.text('$percent%')]),
-      ], classes: 'sra-progress');
+    _track(percent),
+    strong([Component.text('$percent%')]),
+  ], classes: 'sra-progress');
 
   Component _assessmentRow(AssessmentListItem a) {
     final isSelected = a.id == selected?.id;
@@ -271,14 +274,16 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
           span([Component.text(a.id)], classes: 'sra-muted sra-row-id'),
           div([
             _track(a.progressPercent, extraClass: 'mini'),
-            span([Component.text('${a.completedStages}/${a.totalStages} stages')],
-                classes: 'sra-muted'),
+            span([
+              Component.text('${a.completedStages}/${a.totalStages} stages'),
+            ], classes: 'sra-muted'),
           ], classes: 'sra-row-progress'),
         ], classes: 'sra-assessment-name'),
         div([
           _accessChip(a.reportAccess),
-          span([Component.text('Updated ${a.updatedAtLabel}')],
-              classes: 'sra-muted sra-row-date'),
+          span([
+            Component.text('Updated ${a.updatedAtLabel}'),
+          ], classes: 'sra-muted sra-row-date'),
         ], classes: 'sra-row-side'),
         Icon('chevron_right', label: 'Open details'),
       ],
@@ -290,50 +295,56 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
 
   /// [count] is nullable on purpose: a source that does not carry the figure
   /// renders "—", never a fabricated 0.
-  Component _stat(String label, int? count, String glyph) => div([
-        Icon(glyph, label: label),
-        div([
-          strong([Component.text(count?.toString() ?? '—')]),
-          span([Component.text(label)], classes: 'sra-muted'),
-        ]),
-      ], classes: 'sra-stat', attributes: {
-        'title': count == null
-            ? '$label: not recorded by this source'
-            : '$label: $count',
-      });
+  Component _stat(String label, int? count, String glyph) => div(
+    [
+      Icon(glyph, label: label),
+      div([
+        strong([Component.text(count?.toString() ?? '—')]),
+        span([Component.text(label)], classes: 'sra-muted'),
+      ]),
+    ],
+    classes: 'sra-stat',
+    attributes: {
+      'title': count == null
+          ? '$label: not recorded by this source'
+          : '$label: $count',
+    },
+  );
 
   Component _rentalRow(AssessmentListItem a, RentalSelectionSummary r) {
     final enabled = component.onViewRental != null;
-    return button([
-      if (r.thumbnailUrl != null && r.thumbnailUrl!.isNotEmpty)
-        img(
-          src: r.thumbnailUrl!,
-          alt: 'Rental property thumbnail for ${r.title}',
-          classes: 'sra-rental-photo',
-        )
-      else
-        div([Icon('storefront')], classes: 'sra-rental-photo placeholder'),
-      div([
-        strong([Component.text(r.title)]),
-        span([Component.text(r.locality)], classes: 'sra-muted'),
-      ], classes: 'sra-rental-name'),
-      div([
-        span([Component.text('Size')], classes: 'sra-muted'),
-        strong([Component.text(r.areaLabel)]),
-      ], classes: 'sra-rental-meta'),
-      div([
-        span([Component.text('Monthly rent')], classes: 'sra-muted'),
-        strong([Component.text(r.monthlyRentLabel)]),
-      ], classes: 'sra-rental-meta'),
-      div([
-        span([Component.text('Listing status')], classes: 'sra-muted'),
-        strong([Component.text(r.availabilityLabel)]),
-      ], classes: 'sra-rental-meta'),
-      Icon('chevron_right', label: 'Open rental details'),
-    ],
-        classes: 'sra-rental-row',
-        disabled: !enabled,
-        onClick: enabled ? () => component.onViewRental!(a.id, r.id) : null);
+    return button(
+      [
+        if (r.thumbnailUrl != null && r.thumbnailUrl!.isNotEmpty)
+          img(
+            src: r.thumbnailUrl!,
+            alt: 'Rental property thumbnail for ${r.title}',
+            classes: 'sra-rental-photo',
+          )
+        else
+          div([Icon('storefront')], classes: 'sra-rental-photo placeholder'),
+        div([
+          strong([Component.text(r.title)]),
+          span([Component.text(r.locality)], classes: 'sra-muted'),
+        ], classes: 'sra-rental-name'),
+        div([
+          span([Component.text('Size')], classes: 'sra-muted'),
+          strong([Component.text(r.areaLabel)]),
+        ], classes: 'sra-rental-meta'),
+        div([
+          span([Component.text('Monthly rent')], classes: 'sra-muted'),
+          strong([Component.text(r.monthlyRentLabel)]),
+        ], classes: 'sra-rental-meta'),
+        div([
+          span([Component.text('Listing status')], classes: 'sra-muted'),
+          strong([Component.text(r.availabilityLabel)]),
+        ], classes: 'sra-rental-meta'),
+        Icon('chevron_right', label: 'Open rental details'),
+      ],
+      classes: 'sra-rental-row',
+      disabled: !enabled,
+      onClick: enabled ? () => component.onViewRental!(a.id, r.id) : null,
+    );
   }
 
   Component _details(AssessmentListItem? a) {
@@ -341,31 +352,39 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
       return section([
         div([Icon('description')], classes: 'sra-icon large'),
         h2([Component.text('Assessment Details')]),
-        p([Component.text('No assessment has been loaded.')], classes: 'sra-muted'),
+        p([
+          Component.text('No assessment has been loaded.'),
+        ], classes: 'sra-muted'),
       ], classes: 'sra-card sra-details sra-details--empty');
     }
-    final reportAction = a.reportAccess == ReportAccess.unavailable ||
+    final reportAction =
+        a.reportAccess == ReportAccess.unavailable ||
             component.onViewReport == null
         ? null
         : () => component.onViewReport!(a.id);
     final reportLabel = a.reportAccess == ReportAccess.admitted
         ? 'View Report'
         : a.reportAccess == ReportAccess.draftPreview
-            ? 'Preview Report'
-            : 'Report unavailable';
+        ? 'Preview Report'
+        : 'Report unavailable';
 
     return section([
       div([
         h2([Component.text('Assessment Details')]),
-        _button(reportLabel, reportAction,
-            primary: a.reportAccess != ReportAccess.unavailable),
+        _button(
+          reportLabel,
+          reportAction,
+          primary: a.reportAccess != ReportAccess.unavailable,
+        ),
       ], classes: 'sra-panel-header'),
       div([
         div([Icon('description')], classes: 'sra-icon large'),
         div([
           h3([Component.text(a.businessName)]),
           p([
-            Component.text('Location assessment · Café demand report · ${a.id}'),
+            Component.text(
+              'Location assessment · Café demand report · ${a.id}',
+            ),
           ], classes: 'sra-muted'),
         ], classes: 'sra-assessment-title'),
         _statusBadge(a.status),
@@ -380,12 +399,15 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
         div([
           h3([Component.text('Progress & Inputs')]),
           span([
-            Component.text('${a.completedStages} of ${a.totalStages} stages completed'),
+            Component.text(
+              '${a.completedStages} of ${a.totalStages} stages completed',
+            ),
           ], classes: 'sra-muted'),
         ], classes: 'sra-panel-header'),
         _progress(a.progressPercent),
-        p([Component.text('Current stage: ${a.currentStageLabel}')],
-            classes: 'sra-muted'),
+        p([
+          Component.text('Current stage: ${a.currentStageLabel}'),
+        ], classes: 'sra-muted'),
         div([
           _stat('Business profiles', a.businessProfileCount, 'business_center'),
           _stat('Selected rentals', a.selectedRentals.length, 'home_work'),
@@ -399,18 +421,22 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
           h3([
             Component.text('Selected Rentals (${a.selectedRentals.length})'),
           ]),
-          _button('View all rental details',
-              component.onViewRentals == null
-                  ? null
-                  : () => component.onViewRentals!(a.id)),
+          _button(
+            'View all rental details',
+            component.onViewRentals == null
+                ? null
+                : () => component.onViewRentals!(a.id),
+          ),
         ], classes: 'sra-panel-header'),
         if (a.selectedRentals.isEmpty)
-          p([Component.text('No rentals are selected for this assessment.')],
-              classes: 'sra-muted')
+          p([
+            Component.text('No rentals are selected for this assessment.'),
+          ], classes: 'sra-muted')
         else
           for (final rental in a.selectedRentals) _rentalRow(a, rental),
       ], classes: 'sra-inner'),
-      if (a.reportAccess != ReportAccess.admitted)        p([
+      if (a.reportAccess != ReportAccess.admitted)
+        p([
           Icon(
             a.reportAccess == ReportAccess.draftPreview ? 'info' : 'lock',
             size: 'sm',
@@ -425,9 +451,9 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
   }
 
   Component _info(String label, String value) => div([
-        span([Component.text(label)], classes: 'sra-muted'),
-        strong([Component.text(value)]),
-      ], classes: 'sra-info');
+    span([Component.text(label)], classes: 'sra-muted'),
+    strong([Component.text(value)]),
+  ], classes: 'sra-info');
 
   /// Header summary chips. Derived only from the records already in the read
   /// model — no extra requests, no invented figures.
@@ -438,17 +464,24 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
         .where((item) => item.reportAccess == ReportAccess.admitted)
         .length;
     final active = component.assessments
-        .where((item) =>
-            item.status == AssessmentStatus.inProgress ||
-            item.status == AssessmentStatus.draft)
+        .where(
+          (item) =>
+              item.status == AssessmentStatus.inProgress ||
+              item.status == AssessmentStatus.draft,
+        )
         .length;
-    Component chip(String glyph, String text, String tone) => span(
-          [Icon(glyph, size: 'sm'), Component.text(text)],
-          classes: 'sra-summary-chip $tone',
-        );
+    Component chip(String glyph, String text, String tone) => span([
+      Icon(glyph, size: 'sm'),
+      Component.text(text),
+    ], classes: 'sra-summary-chip $tone');
     return div([
       chip('fact_check', '$total assessments', 'total'),
-      if (ready > 0) chip('task_alt', '$ready report${ready == 1 ? '' : 's'} ready', 'ready'),
+      if (ready > 0)
+        chip(
+          'task_alt',
+          '$ready report${ready == 1 ? '' : 's'} ready',
+          'ready',
+        ),
       if (active > 0) chip('pending', '$active in progress', 'active'),
     ], classes: 'sra-summary');
   }
@@ -456,23 +489,32 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
   @override
   Component build(BuildContext context) {
     final items = filtered;
-    final totalPages = items.isEmpty ? 1 : (items.length + pageSize - 1) ~/ pageSize;
+    final totalPages = items.isEmpty
+        ? 1
+        : (items.length + pageSize - 1) ~/ pageSize;
     final safePage = page >= totalPages ? totalPages - 1 : page;
     final pageItems = items.skip(safePage * pageSize).take(pageSize).toList();
 
     return main_([
-      p([Component.text('Project1  ›  Assessment Workspace  ›  Select Assessment')],
-          classes: 'sra-breadcrumb'),
+      p([
+        Component.text(
+          'Project1  ›  Assessment Workspace  ›  Select Assessment',
+        ),
+      ], classes: 'sra-breadcrumb'),
       h1([Component.text('Select Assessment to View Report')]),
       p([
-        Component.text('Choose an assessment to inspect its inputs, selected rentals '
-            'and available report view.'),
+        Component.text(
+          'Choose an assessment to inspect its inputs, selected rentals '
+          'and available report view.',
+        ),
       ], classes: 'sra-subtitle'),
       _summaryChips(),
       div([
         section([
           div([
-            h2([Component.text('Assessments (${component.assessments.length})')]),
+            h2([
+              Component.text('Assessments (${component.assessments.length})'),
+            ]),
             // No "New Assessment" action: this page is a report selector only.
             // Assessment creation stays on the workspace routes.
           ], classes: 'sra-panel-header'),
@@ -490,46 +532,67 @@ class _AssessmentReportSelectorState extends State<AssessmentReportSelectorPage>
                 page = 0;
               }),
             ),
-            select([
-              option([Component.text('All statuses')], value: 'all'),
-              option([Component.text('Draft')], value: AssessmentStatus.draft.name),
-              option([Component.text('In progress')], value: AssessmentStatus.inProgress.name),
-              option([Component.text('Completed')], value: AssessmentStatus.completed.name),
-              option([Component.text('On hold')], value: AssessmentStatus.onHold.name),
-            ],
-                value: statusFilter,
-                classes: 'sra-select',
-                onChange: (values) => setState(() {
-                      statusFilter = values.isEmpty ? 'all' : values.first;
-                      page = 0;
-                    })),
-            select([
-              option([Component.text('Most recent')], value: 'recent'),
-              option([Component.text('Oldest first')], value: 'oldest'),
-            ],
-                value: sortOrder,
-                classes: 'sra-select',
-                onChange: (values) => setState(() {
-                      sortOrder = values.isEmpty ? 'recent' : values.first;
-                      page = 0;
-                    })),
+            select(
+              [
+                option([Component.text('All statuses')], value: 'all'),
+                option([
+                  Component.text('Draft'),
+                ], value: AssessmentStatus.draft.name),
+                option([
+                  Component.text('In progress'),
+                ], value: AssessmentStatus.inProgress.name),
+                option([
+                  Component.text('Completed'),
+                ], value: AssessmentStatus.completed.name),
+                option([
+                  Component.text('On hold'),
+                ], value: AssessmentStatus.onHold.name),
+              ],
+              value: statusFilter,
+              classes: 'sra-select',
+              onChange: (values) => setState(() {
+                statusFilter = values.isEmpty ? 'all' : values.first;
+                page = 0;
+              }),
+            ),
+            select(
+              [
+                option([Component.text('Most recent')], value: 'recent'),
+                option([Component.text('Oldest first')], value: 'oldest'),
+              ],
+              value: sortOrder,
+              classes: 'sra-select',
+              onChange: (values) => setState(() {
+                sortOrder = values.isEmpty ? 'recent' : values.first;
+                page = 0;
+              }),
+            ),
           ], classes: 'sra-filters'),
           div([
             if (pageItems.isEmpty)
-              p([Component.text('No assessments match the selected filters.')],
-                  classes: 'sra-muted')
+              p([
+                Component.text('No assessments match the selected filters.'),
+              ], classes: 'sra-muted')
             else
               for (final row in pageItems) _assessmentRow(row),
           ], classes: 'sra-list'),
           div([
-            _button('← Previous', safePage > 0
-                ? () => setState(() => page = safePage - 1)
-                : null),
-            span([Component.text('Page ${safePage + 1} of $totalPages '
-                '(${items.length} assessments)')]),
-            _button('Next →', safePage < totalPages - 1
-                ? () => setState(() => page = safePage + 1)
-                : null),
+            _button(
+              '← Previous',
+              safePage > 0 ? () => setState(() => page = safePage - 1) : null,
+            ),
+            span([
+              Component.text(
+                'Page ${safePage + 1} of $totalPages '
+                '(${items.length} assessments)',
+              ),
+            ]),
+            _button(
+              'Next →',
+              safePage < totalPages - 1
+                  ? () => setState(() => page = safePage + 1)
+                  : null,
+            ),
           ], classes: 'sra-pagination'),
         ], classes: 'sra-card sra-list-panel'),
         _details(selected),

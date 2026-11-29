@@ -1,0 +1,1167 @@
+.......F.....FFF......................................FFFFF........FFFF. [ 84%]
+FFFFFF..FFF.F                                                            [100%]
+================================== FAILURES ===================================
+___________ test_the_same_request_id_cannot_record_two_permissions ____________
+
+    def test_the_same_request_id_cannot_record_two_permissions():
+        request_id = str(uuid4())
+        _grant(request_id=request_id)
+>       with pytest.raises(WorkflowHeld) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE WorkflowHeld
+
+tests\project1\test_qg_consent_store.py:261: Failed
+______________ test_the_single_attempt_can_only_be_reserved_once ______________
+
+    def test_the_single_attempt_can_only_be_reserved_once():
+        granted = _grant()
+>       authorization = _issue_authorization()
+                        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\project1\test_qg_consent_store.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_consent_store.py:145: in _issue_authorization
+    return qa.issue(ENGINE, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+engine = Engine(postgresql+psycopg2://postgres:***@127.0.0.1:5433/project1_workflow_tests)
+actor_id = 'b9e62014-b7bc-426e-a950-a95b25965639'
+assessment_id = '053b3768-145b-4d4a-a880-e98174adcd94'
+confirmation_id = 'd2453af1-70e8-4be6-9fbe-20fe5e41b357'
+assessment_revision = 20
+source_fingerprint = 'cde91d92ff781e028414992cc90b6b20ffdcee08186e851275eb4b405b2e049b'
+context_id = 'fa3cb714-5145-57e9-97cd-0af92da80f46'
+context_packet_hash = '26f243be294d27ab5b37fe4ba9100c816ca9439e70b8046dc8ccd9e89a6a5848'
+objective_id = 'O1', objective_admission_id = None
+objective_decision_id = '8fe15bcf-fa9a-4743-9b79-e102034a3900'
+objective_kind = 'ADDITIONAL_ASSESSMENT_OBJECTIVE'
+measurement_basis = 'PROPOSED_NOT_CONFIRMED', measurement_id = None
+measurement_version = None, prompt_version = 'QG-FIXED-OPTION-4-CAND'
+prompt_sha256 = '7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1'
+request_id = UUID('d2482a39-3ec3-4773-9124-7aa4e650f587')
+ttl = datetime.timedelta(days=1), recovery_of = None
+purpose = 'SYNTHETIC_QG_RESEARCH_EVALUATION'
+scope = 'QG_FIXED_OPTION_CANDIDATE', consent_version = None
+consent_digest = None
+
+    def issue(engine, *, actor_id, assessment_id, confirmation_id,
+              assessment_revision, source_fingerprint, context_id,
+              context_packet_hash, objective_id,
+              objective_admission_id=None, objective_decision_id=None,
+              objective_kind=None, measurement_basis=None,
+              measurement_id=None, measurement_version=None,
+              prompt_version, prompt_sha256,
+              request_id=None, ttl: timedelta = DEFAULT_TTL,
+              recovery_of=None,
+              purpose: str = QG_PURPOSE, scope: str = QG_SCOPE,
+              consent_version: str | None = None,
+              consent_digest: str | None = None) -> dict:
+        """Create one exact-bound authorization.
+    
+        The caller must already hold an authorised objective, in one of two forms:
+    
+        ``objective_admission_id``
+            The legacy manual admission. Kept because historical rows and the
+            operator script still use it.
+        ``objective_decision_id``
+            Contract 2.1: the owner's own approval of the research objective. This
+            is the form the live route uses, because it needs no separate manual
+            step. When this form is used ``objective_kind`` and
+            ``measurement_basis`` are mandatory — a reader must be able to tell an
+            approved measurement from a proposed one without consulting another
+            table.
+    
+        Exactly one authority is accepted. Supplying both is refused rather than
+        resolved by precedence: two authorities that disagree is a fact the caller
+        has to settle, not one this function should silently pick between.
+    
+        ``consent_version`` and ``consent_digest`` name the grant this row relies
+        on. They travel together or not at all (a CHECK enforces it): a digest with
+        no contract version cannot be verified against the terms it claims to cover.
+        A row issued without them is *legacy* — usable only because its purpose and
+        scope defaults are a backfill of what it implicitly was, and it is visibly
+        distinguishable from a row issued under the QG consent contract.
+        """
+        if actor_id is None:
+            raise WorkflowHeld('QG_AUTHORIZATION_OWNER_REQUIRED')
+        if purpose != QG_PURPOSE:
+            raise WorkflowHeld('QG_AUTHORIZATION_PURPOSE_NOT_SUPPORTED')
+        if scope != QG_SCOPE:
+            raise WorkflowHeld('QG_AUTHORIZATION_SCOPE_NOT_SUPPORTED')
+        if (consent_version is None) != (consent_digest is None):
+            raise WorkflowHeld('QG_AUTHORIZATION_CONSENT_PAIR_REQUIRED')
+    
+        has_admission = objective_admission_id is not None
+        has_decision = objective_decision_id is not None
+        if not has_admission and not has_decision:
+            raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_REQUIRED')
+        if has_admission and has_decision:
+            raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_AMBIGUOUS')
+    
+        if has_decision:
+            if objective_kind not in OBJECTIVE_KINDS:
+                raise WorkflowHeld('QG_AUTHORIZATION_OBJECTIVE_KIND_REQUIRED')
+            if measurement_basis not in MEASUREMENT_BASES:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_BASIS_REQUIRED')
+            if measurement_basis == BASIS_PROPOSED:
+                # A proposed basis is a statement that no approved specification
+                # exists. Carrying an id beside it would let the row claim one.
+                if measurement_id is not None or measurement_version is not None:
+                    raise WorkflowHeld(
+                        'QG_AUTHORIZATION_MEASUREMENT_BASIS_INCONSISTENT')
+            elif measurement_id is None or measurement_version is None:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_REQUIRED')
+        else:
+            # The legacy form records neither kind nor basis, because the contract
+            # that would have recorded them did not exist when those rows were
+            # written. Accepting values here would fabricate that history.
+            if objective_kind is not None or measurement_basis is not None:
+                raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_FIELDS_NOT_SUPPORTED')
+            if measurement_id is None or measurement_version is None:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_REQUIRED')
+    
+        source_fingerprint = _sha(source_fingerprint, 'SOURCE_FINGERPRINT')
+        context_packet_hash = _sha(context_packet_hash, 'CONTEXT_HASH')
+        prompt_sha256 = _sha(prompt_sha256, 'PROMPT_HASH')
+        if consent_digest is not None:
+            consent_digest = _sha(consent_digest, 'CONSENT_DIGEST')
+        request_id = request_id or uuid.uuid4()
+        if recovery_of is not None:
+            # A recovery is addressed by its own deterministic identity, so at most
+            # one can exist per spent authorization and asking twice is idempotent
+            # rather than additive. The unique index on (assessment_id, request_id)
+            # is what enforces that, so no extra table or column is needed (DD-054).
+            request_id = recovery_request_id(recovery_of)
+        authorization_id = uuid.uuid4()
+        now = datetime.now(timezone.utc)
+        expires = now + ttl
+    
+        with engine.begin() as conn:
+            _bind(conn, actor_id)
+            if recovery_of is not None:
+                _require_recoverable(
+                    conn, recovery_of=recovery_of, assessment_id=assessment_id,
+                    confirmation_id=confirmation_id,
+                    assessment_revision=assessment_revision,
+                    objective_id=objective_id,
+                    objective_decision_id=objective_decision_id,
+                    prompt_version=prompt_version, prompt_sha256=prompt_sha256,
+                    consent_digest=consent_digest)
+            if has_admission:
+                # The admission must exist, belong to this owner and still describe
+                # the same source. An authorization over a stale admission is
+                # worthless.
+                admission = conn.execute(text("""
+                    SELECT a.admission_id, a.assessment_id, a.confirmation_id,
+                           a.confirmation_revision, a.source_fingerprint, a.actor_user_id
+                    FROM public.m2_bdj_objective_admissions a
+                    WHERE a.admission_id = :aid
+                """), {'aid': str(objective_admission_id)}).mappings().one_or_none()
+                if admission is None:
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_NOT_FOUND')
+                if str(admission['actor_user_id']) != str(actor_id):
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_NOT_FOUND')
+                if (str(admission['assessment_id']) != str(assessment_id)
+                        or str(admission['confirmation_id']) != str(confirmation_id)
+                        or admission['confirmation_revision'] != int(assessment_revision)
+                        or admission['source_fingerprint'] != source_fingerprint):
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_STALE')
+            else:
+                _resolve_decision_authority(
+                    conn, actor_id=actor_id, decision_id=objective_decision_id,
+                    assessment_id=assessment_id, confirmation_id=confirmation_id,
+                    assessment_revision=assessment_revision,
+                    source_fingerprint=source_fingerprint,
+                    context_packet_hash=context_packet_hash)
+    
+            # Idempotent per binding, not per request id (DD-046). A caller that
+            # retries — a double click, a replayed POST, a second tab — asks for the
+            # *same act*, and the same act must not acquire two independent attempt
+            # budgets. Reuse is only allowed when every binding field matches,
+            # including the consent digest: a different grant is a different
+            # permission and must be issued as a new row.
+            #
+            # Only a live row is reusable. A consumed or expired one is not
+            # permission, so it is never handed back as if it were.
+            existing = conn.execute(text("""
+                SELECT authorization_id, issued_at, expires_at, consumed_at
+                  FROM public.m2_qg_authorizations
+                 WHERE assessment_id = :assessment
+                   AND confirmation_id = :confirmation
+                   AND assessment_revision = :revision
+                   AND purpose = :purpose
+                   AND scope = :scope
+                   AND objective_id = :objective
+                   AND source_fingerprint = :source
+                   AND context_id IS NOT DISTINCT FROM :context
+                   AND context_packet_hash = :context_hash
+                   AND prompt_version = :prompt_version
+                   AND prompt_sha256 = :prompt_sha
+                   AND consent_digest IS NOT DISTINCT FROM :consent_digest
+                   AND objective_decision_id IS NOT DISTINCT FROM :decision
+                   AND objective_admission_id IS NOT DISTINCT FROM :admission
+                   AND measurement_id IS NOT DISTINCT FROM :measurement
+                   AND measurement_version IS NOT DISTINCT FROM :version
+                   -- A recovery addresses its own row and must not see the spent
+                   -- original it is recovering from; ordinary issuance passes NULL
+                   -- and keeps the original "one attempt per binding" behaviour.
+                   -- CAST(...) rather than ``::uuid``: a bind parameter immediately
+                   -- followed by the ``::`` cast operator does not parse.
+                   AND (CAST(:request_filter AS uuid) IS NULL
+                        OR request_id = CAST(:request_filter AS uuid))
+                 ORDER BY (consumed_at IS NOT NULL) DESC, issued_at DESC
+                 LIMIT 1
+            """), {
+                'request_filter': (str(request_id) if recovery_of is not None
+                                   else None),
+                'assessment': str(assessment_id),
+                'confirmation': str(confirmation_id),
+                'revision': int(assessment_revision),
+                'purpose': purpose, 'scope': scope, 'objective': str(objective_id),
+                'source': source_fingerprint, 'context': (str(context_id)
+                                                          if context_id is not None
+                                                          else None),
+                'context_hash': context_packet_hash,
+                'prompt_version': str(prompt_version),
+                'prompt_sha': prompt_sha256,
+                'consent_digest': consent_digest,
+                'decision': (str(objective_decision_id) if has_decision else None),
+                'admission': (str(objective_admission_id) if has_admission else None),
+                'measurement': (str(measurement_id)
+                                if measurement_id is not None else None),
+                'version': (str(measurement_version)
+                            if measurement_version is not None else None),
+            }).mappings().one_or_none()
+    
+            if existing is not None and existing['consumed_at'] is not None:
+                # The one attempt this binding is allowed has already been taken.
+                # Re-issuing would hand out a second attempt for the same act, which
+                # is exactly what "once per revision, purpose and objective" forbids.
+>               raise WorkflowHeld('QG_AUTHORIZATION_ALREADY_SPENT')
+E               sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+
+src\sitewise\project1\qg_authorization.py:425: WorkflowHeld
+___________ test_a_second_authorization_cannot_spend_the_same_grant ___________
+
+    def test_a_second_authorization_cannot_spend_the_same_grant():
+        """One authorized execution per confirmed revision, purpose and objective.
+    
+        A different ``request_id`` issues a different authorization row, so the
+        authorization's own single-use rule cannot stop it. The consent grant is what
+        does — and when it refuses, the reservation must roll back completely, leaving
+        the second authorization unspent rather than half-consumed.
+        """
+        granted = _grant(objective_decision_id=THIRD_DECISION)
+>       first = _issue_authorization(objective_decision_id=THIRD_DECISION)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\project1\test_qg_consent_store.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_consent_store.py:145: in _issue_authorization
+    return qa.issue(ENGINE, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+engine = Engine(postgresql+psycopg2://postgres:***@127.0.0.1:5433/project1_workflow_tests)
+actor_id = 'b9e62014-b7bc-426e-a950-a95b25965639'
+assessment_id = '053b3768-145b-4d4a-a880-e98174adcd94'
+confirmation_id = 'd2453af1-70e8-4be6-9fbe-20fe5e41b357'
+assessment_revision = 20
+source_fingerprint = 'cde91d92ff781e028414992cc90b6b20ffdcee08186e851275eb4b405b2e049b'
+context_id = 'fa3cb714-5145-57e9-97cd-0af92da80f46'
+context_packet_hash = '26f243be294d27ab5b37fe4ba9100c816ca9439e70b8046dc8ccd9e89a6a5848'
+objective_id = 'O1', objective_admission_id = None
+objective_decision_id = '1966643d-4ab6-4333-9f1f-5d4404815a28'
+objective_kind = 'ADDITIONAL_ASSESSMENT_OBJECTIVE'
+measurement_basis = 'PROPOSED_NOT_CONFIRMED', measurement_id = None
+measurement_version = None, prompt_version = 'QG-FIXED-OPTION-4-CAND'
+prompt_sha256 = '7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1'
+request_id = UUID('bfd48e69-ccbb-43db-8188-98740d319b2b')
+ttl = datetime.timedelta(days=1), recovery_of = None
+purpose = 'SYNTHETIC_QG_RESEARCH_EVALUATION'
+scope = 'QG_FIXED_OPTION_CANDIDATE', consent_version = None
+consent_digest = None
+
+    def issue(engine, *, actor_id, assessment_id, confirmation_id,
+              assessment_revision, source_fingerprint, context_id,
+              context_packet_hash, objective_id,
+              objective_admission_id=None, objective_decision_id=None,
+              objective_kind=None, measurement_basis=None,
+              measurement_id=None, measurement_version=None,
+              prompt_version, prompt_sha256,
+              request_id=None, ttl: timedelta = DEFAULT_TTL,
+              recovery_of=None,
+              purpose: str = QG_PURPOSE, scope: str = QG_SCOPE,
+              consent_version: str | None = None,
+              consent_digest: str | None = None) -> dict:
+        """Create one exact-bound authorization.
+    
+        The caller must already hold an authorised objective, in one of two forms:
+    
+        ``objective_admission_id``
+            The legacy manual admission. Kept because historical rows and the
+            operator script still use it.
+        ``objective_decision_id``
+            Contract 2.1: the owner's own approval of the research objective. This
+            is the form the live route uses, because it needs no separate manual
+            step. When this form is used ``objective_kind`` and
+            ``measurement_basis`` are mandatory — a reader must be able to tell an
+            approved measurement from a proposed one without consulting another
+            table.
+    
+        Exactly one authority is accepted. Supplying both is refused rather than
+        resolved by precedence: two authorities that disagree is a fact the caller
+        has to settle, not one this function should silently pick between.
+    
+        ``consent_version`` and ``consent_digest`` name the grant this row relies
+        on. They travel together or not at all (a CHECK enforces it): a digest with
+        no contract version cannot be verified against the terms it claims to cover.
+        A row issued without them is *legacy* — usable only because its purpose and
+        scope defaults are a backfill of what it implicitly was, and it is visibly
+        distinguishable from a row issued under the QG consent contract.
+        """
+        if actor_id is None:
+            raise WorkflowHeld('QG_AUTHORIZATION_OWNER_REQUIRED')
+        if purpose != QG_PURPOSE:
+            raise WorkflowHeld('QG_AUTHORIZATION_PURPOSE_NOT_SUPPORTED')
+        if scope != QG_SCOPE:
+            raise WorkflowHeld('QG_AUTHORIZATION_SCOPE_NOT_SUPPORTED')
+        if (consent_version is None) != (consent_digest is None):
+            raise WorkflowHeld('QG_AUTHORIZATION_CONSENT_PAIR_REQUIRED')
+    
+        has_admission = objective_admission_id is not None
+        has_decision = objective_decision_id is not None
+        if not has_admission and not has_decision:
+            raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_REQUIRED')
+        if has_admission and has_decision:
+            raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_AMBIGUOUS')
+    
+        if has_decision:
+            if objective_kind not in OBJECTIVE_KINDS:
+                raise WorkflowHeld('QG_AUTHORIZATION_OBJECTIVE_KIND_REQUIRED')
+            if measurement_basis not in MEASUREMENT_BASES:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_BASIS_REQUIRED')
+            if measurement_basis == BASIS_PROPOSED:
+                # A proposed basis is a statement that no approved specification
+                # exists. Carrying an id beside it would let the row claim one.
+                if measurement_id is not None or measurement_version is not None:
+                    raise WorkflowHeld(
+                        'QG_AUTHORIZATION_MEASUREMENT_BASIS_INCONSISTENT')
+            elif measurement_id is None or measurement_version is None:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_REQUIRED')
+        else:
+            # The legacy form records neither kind nor basis, because the contract
+            # that would have recorded them did not exist when those rows were
+            # written. Accepting values here would fabricate that history.
+            if objective_kind is not None or measurement_basis is not None:
+                raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_FIELDS_NOT_SUPPORTED')
+            if measurement_id is None or measurement_version is None:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_REQUIRED')
+    
+        source_fingerprint = _sha(source_fingerprint, 'SOURCE_FINGERPRINT')
+        context_packet_hash = _sha(context_packet_hash, 'CONTEXT_HASH')
+        prompt_sha256 = _sha(prompt_sha256, 'PROMPT_HASH')
+        if consent_digest is not None:
+            consent_digest = _sha(consent_digest, 'CONSENT_DIGEST')
+        request_id = request_id or uuid.uuid4()
+        if recovery_of is not None:
+            # A recovery is addressed by its own deterministic identity, so at most
+            # one can exist per spent authorization and asking twice is idempotent
+            # rather than additive. The unique index on (assessment_id, request_id)
+            # is what enforces that, so no extra table or column is needed (DD-054).
+            request_id = recovery_request_id(recovery_of)
+        authorization_id = uuid.uuid4()
+        now = datetime.now(timezone.utc)
+        expires = now + ttl
+    
+        with engine.begin() as conn:
+            _bind(conn, actor_id)
+            if recovery_of is not None:
+                _require_recoverable(
+                    conn, recovery_of=recovery_of, assessment_id=assessment_id,
+                    confirmation_id=confirmation_id,
+                    assessment_revision=assessment_revision,
+                    objective_id=objective_id,
+                    objective_decision_id=objective_decision_id,
+                    prompt_version=prompt_version, prompt_sha256=prompt_sha256,
+                    consent_digest=consent_digest)
+            if has_admission:
+                # The admission must exist, belong to this owner and still describe
+                # the same source. An authorization over a stale admission is
+                # worthless.
+                admission = conn.execute(text("""
+                    SELECT a.admission_id, a.assessment_id, a.confirmation_id,
+                           a.confirmation_revision, a.source_fingerprint, a.actor_user_id
+                    FROM public.m2_bdj_objective_admissions a
+                    WHERE a.admission_id = :aid
+                """), {'aid': str(objective_admission_id)}).mappings().one_or_none()
+                if admission is None:
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_NOT_FOUND')
+                if str(admission['actor_user_id']) != str(actor_id):
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_NOT_FOUND')
+                if (str(admission['assessment_id']) != str(assessment_id)
+                        or str(admission['confirmation_id']) != str(confirmation_id)
+                        or admission['confirmation_revision'] != int(assessment_revision)
+                        or admission['source_fingerprint'] != source_fingerprint):
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_STALE')
+            else:
+                _resolve_decision_authority(
+                    conn, actor_id=actor_id, decision_id=objective_decision_id,
+                    assessment_id=assessment_id, confirmation_id=confirmation_id,
+                    assessment_revision=assessment_revision,
+                    source_fingerprint=source_fingerprint,
+                    context_packet_hash=context_packet_hash)
+    
+            # Idempotent per binding, not per request id (DD-046). A caller that
+            # retries — a double click, a replayed POST, a second tab — asks for the
+            # *same act*, and the same act must not acquire two independent attempt
+            # budgets. Reuse is only allowed when every binding field matches,
+            # including the consent digest: a different grant is a different
+            # permission and must be issued as a new row.
+            #
+            # Only a live row is reusable. A consumed or expired one is not
+            # permission, so it is never handed back as if it were.
+            existing = conn.execute(text("""
+                SELECT authorization_id, issued_at, expires_at, consumed_at
+                  FROM public.m2_qg_authorizations
+                 WHERE assessment_id = :assessment
+                   AND confirmation_id = :confirmation
+                   AND assessment_revision = :revision
+                   AND purpose = :purpose
+                   AND scope = :scope
+                   AND objective_id = :objective
+                   AND source_fingerprint = :source
+                   AND context_id IS NOT DISTINCT FROM :context
+                   AND context_packet_hash = :context_hash
+                   AND prompt_version = :prompt_version
+                   AND prompt_sha256 = :prompt_sha
+                   AND consent_digest IS NOT DISTINCT FROM :consent_digest
+                   AND objective_decision_id IS NOT DISTINCT FROM :decision
+                   AND objective_admission_id IS NOT DISTINCT FROM :admission
+                   AND measurement_id IS NOT DISTINCT FROM :measurement
+                   AND measurement_version IS NOT DISTINCT FROM :version
+                   -- A recovery addresses its own row and must not see the spent
+                   -- original it is recovering from; ordinary issuance passes NULL
+                   -- and keeps the original "one attempt per binding" behaviour.
+                   -- CAST(...) rather than ``::uuid``: a bind parameter immediately
+                   -- followed by the ``::`` cast operator does not parse.
+                   AND (CAST(:request_filter AS uuid) IS NULL
+                        OR request_id = CAST(:request_filter AS uuid))
+                 ORDER BY (consumed_at IS NOT NULL) DESC, issued_at DESC
+                 LIMIT 1
+            """), {
+                'request_filter': (str(request_id) if recovery_of is not None
+                                   else None),
+                'assessment': str(assessment_id),
+                'confirmation': str(confirmation_id),
+                'revision': int(assessment_revision),
+                'purpose': purpose, 'scope': scope, 'objective': str(objective_id),
+                'source': source_fingerprint, 'context': (str(context_id)
+                                                          if context_id is not None
+                                                          else None),
+                'context_hash': context_packet_hash,
+                'prompt_version': str(prompt_version),
+                'prompt_sha': prompt_sha256,
+                'consent_digest': consent_digest,
+                'decision': (str(objective_decision_id) if has_decision else None),
+                'admission': (str(objective_admission_id) if has_admission else None),
+                'measurement': (str(measurement_id)
+                                if measurement_id is not None else None),
+                'version': (str(measurement_version)
+                            if measurement_version is not None else None),
+            }).mappings().one_or_none()
+    
+            if existing is not None and existing['consumed_at'] is not None:
+                # The one attempt this binding is allowed has already been taken.
+                # Re-issuing would hand out a second attempt for the same act, which
+                # is exactly what "once per revision, purpose and objective" forbids.
+>               raise WorkflowHeld('QG_AUTHORIZATION_ALREADY_SPENT')
+E               sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+
+src\sitewise\project1\qg_authorization.py:425: WorkflowHeld
+_________________ test_a_spent_grant_is_reported_as_consumed __________________
+
+    def test_a_spent_grant_is_reported_as_consumed():
+        granted = _grant()
+>       authorization = _issue_authorization()
+                        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\project1\test_qg_consent_store.py:396: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_consent_store.py:145: in _issue_authorization
+    return qa.issue(ENGINE, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+engine = Engine(postgresql+psycopg2://postgres:***@127.0.0.1:5433/project1_workflow_tests)
+actor_id = 'b9e62014-b7bc-426e-a950-a95b25965639'
+assessment_id = '053b3768-145b-4d4a-a880-e98174adcd94'
+confirmation_id = 'd2453af1-70e8-4be6-9fbe-20fe5e41b357'
+assessment_revision = 20
+source_fingerprint = 'cde91d92ff781e028414992cc90b6b20ffdcee08186e851275eb4b405b2e049b'
+context_id = 'fa3cb714-5145-57e9-97cd-0af92da80f46'
+context_packet_hash = '26f243be294d27ab5b37fe4ba9100c816ca9439e70b8046dc8ccd9e89a6a5848'
+objective_id = 'O1', objective_admission_id = None
+objective_decision_id = '8fe15bcf-fa9a-4743-9b79-e102034a3900'
+objective_kind = 'ADDITIONAL_ASSESSMENT_OBJECTIVE'
+measurement_basis = 'PROPOSED_NOT_CONFIRMED', measurement_id = None
+measurement_version = None, prompt_version = 'QG-FIXED-OPTION-4-CAND'
+prompt_sha256 = '7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1'
+request_id = UUID('2c2d04fa-5d41-40b9-b09d-876f6381c500')
+ttl = datetime.timedelta(days=1), recovery_of = None
+purpose = 'SYNTHETIC_QG_RESEARCH_EVALUATION'
+scope = 'QG_FIXED_OPTION_CANDIDATE', consent_version = None
+consent_digest = None
+
+    def issue(engine, *, actor_id, assessment_id, confirmation_id,
+              assessment_revision, source_fingerprint, context_id,
+              context_packet_hash, objective_id,
+              objective_admission_id=None, objective_decision_id=None,
+              objective_kind=None, measurement_basis=None,
+              measurement_id=None, measurement_version=None,
+              prompt_version, prompt_sha256,
+              request_id=None, ttl: timedelta = DEFAULT_TTL,
+              recovery_of=None,
+              purpose: str = QG_PURPOSE, scope: str = QG_SCOPE,
+              consent_version: str | None = None,
+              consent_digest: str | None = None) -> dict:
+        """Create one exact-bound authorization.
+    
+        The caller must already hold an authorised objective, in one of two forms:
+    
+        ``objective_admission_id``
+            The legacy manual admission. Kept because historical rows and the
+            operator script still use it.
+        ``objective_decision_id``
+            Contract 2.1: the owner's own approval of the research objective. This
+            is the form the live route uses, because it needs no separate manual
+            step. When this form is used ``objective_kind`` and
+            ``measurement_basis`` are mandatory — a reader must be able to tell an
+            approved measurement from a proposed one without consulting another
+            table.
+    
+        Exactly one authority is accepted. Supplying both is refused rather than
+        resolved by precedence: two authorities that disagree is a fact the caller
+        has to settle, not one this function should silently pick between.
+    
+        ``consent_version`` and ``consent_digest`` name the grant this row relies
+        on. They travel together or not at all (a CHECK enforces it): a digest with
+        no contract version cannot be verified against the terms it claims to cover.
+        A row issued without them is *legacy* — usable only because its purpose and
+        scope defaults are a backfill of what it implicitly was, and it is visibly
+        distinguishable from a row issued under the QG consent contract.
+        """
+        if actor_id is None:
+            raise WorkflowHeld('QG_AUTHORIZATION_OWNER_REQUIRED')
+        if purpose != QG_PURPOSE:
+            raise WorkflowHeld('QG_AUTHORIZATION_PURPOSE_NOT_SUPPORTED')
+        if scope != QG_SCOPE:
+            raise WorkflowHeld('QG_AUTHORIZATION_SCOPE_NOT_SUPPORTED')
+        if (consent_version is None) != (consent_digest is None):
+            raise WorkflowHeld('QG_AUTHORIZATION_CONSENT_PAIR_REQUIRED')
+    
+        has_admission = objective_admission_id is not None
+        has_decision = objective_decision_id is not None
+        if not has_admission and not has_decision:
+            raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_REQUIRED')
+        if has_admission and has_decision:
+            raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_AMBIGUOUS')
+    
+        if has_decision:
+            if objective_kind not in OBJECTIVE_KINDS:
+                raise WorkflowHeld('QG_AUTHORIZATION_OBJECTIVE_KIND_REQUIRED')
+            if measurement_basis not in MEASUREMENT_BASES:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_BASIS_REQUIRED')
+            if measurement_basis == BASIS_PROPOSED:
+                # A proposed basis is a statement that no approved specification
+                # exists. Carrying an id beside it would let the row claim one.
+                if measurement_id is not None or measurement_version is not None:
+                    raise WorkflowHeld(
+                        'QG_AUTHORIZATION_MEASUREMENT_BASIS_INCONSISTENT')
+            elif measurement_id is None or measurement_version is None:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_REQUIRED')
+        else:
+            # The legacy form records neither kind nor basis, because the contract
+            # that would have recorded them did not exist when those rows were
+            # written. Accepting values here would fabricate that history.
+            if objective_kind is not None or measurement_basis is not None:
+                raise WorkflowHeld('QG_AUTHORIZATION_AUTHORITY_FIELDS_NOT_SUPPORTED')
+            if measurement_id is None or measurement_version is None:
+                raise WorkflowHeld('QG_AUTHORIZATION_MEASUREMENT_REQUIRED')
+    
+        source_fingerprint = _sha(source_fingerprint, 'SOURCE_FINGERPRINT')
+        context_packet_hash = _sha(context_packet_hash, 'CONTEXT_HASH')
+        prompt_sha256 = _sha(prompt_sha256, 'PROMPT_HASH')
+        if consent_digest is not None:
+            consent_digest = _sha(consent_digest, 'CONSENT_DIGEST')
+        request_id = request_id or uuid.uuid4()
+        if recovery_of is not None:
+            # A recovery is addressed by its own deterministic identity, so at most
+            # one can exist per spent authorization and asking twice is idempotent
+            # rather than additive. The unique index on (assessment_id, request_id)
+            # is what enforces that, so no extra table or column is needed (DD-054).
+            request_id = recovery_request_id(recovery_of)
+        authorization_id = uuid.uuid4()
+        now = datetime.now(timezone.utc)
+        expires = now + ttl
+    
+        with engine.begin() as conn:
+            _bind(conn, actor_id)
+            if recovery_of is not None:
+                _require_recoverable(
+                    conn, recovery_of=recovery_of, assessment_id=assessment_id,
+                    confirmation_id=confirmation_id,
+                    assessment_revision=assessment_revision,
+                    objective_id=objective_id,
+                    objective_decision_id=objective_decision_id,
+                    prompt_version=prompt_version, prompt_sha256=prompt_sha256,
+                    consent_digest=consent_digest)
+            if has_admission:
+                # The admission must exist, belong to this owner and still describe
+                # the same source. An authorization over a stale admission is
+                # worthless.
+                admission = conn.execute(text("""
+                    SELECT a.admission_id, a.assessment_id, a.confirmation_id,
+                           a.confirmation_revision, a.source_fingerprint, a.actor_user_id
+                    FROM public.m2_bdj_objective_admissions a
+                    WHERE a.admission_id = :aid
+                """), {'aid': str(objective_admission_id)}).mappings().one_or_none()
+                if admission is None:
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_NOT_FOUND')
+                if str(admission['actor_user_id']) != str(actor_id):
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_NOT_FOUND')
+                if (str(admission['assessment_id']) != str(assessment_id)
+                        or str(admission['confirmation_id']) != str(confirmation_id)
+                        or admission['confirmation_revision'] != int(assessment_revision)
+                        or admission['source_fingerprint'] != source_fingerprint):
+                    raise WorkflowHeld('QG_AUTHORIZATION_ADMISSION_STALE')
+            else:
+                _resolve_decision_authority(
+                    conn, actor_id=actor_id, decision_id=objective_decision_id,
+                    assessment_id=assessment_id, confirmation_id=confirmation_id,
+                    assessment_revision=assessment_revision,
+                    source_fingerprint=source_fingerprint,
+                    context_packet_hash=context_packet_hash)
+    
+            # Idempotent per binding, not per request id (DD-046). A caller that
+            # retries — a double click, a replayed POST, a second tab — asks for the
+            # *same act*, and the same act must not acquire two independent attempt
+            # budgets. Reuse is only allowed when every binding field matches,
+            # including the consent digest: a different grant is a different
+            # permission and must be issued as a new row.
+            #
+            # Only a live row is reusable. A consumed or expired one is not
+            # permission, so it is never handed back as if it were.
+            existing = conn.execute(text("""
+                SELECT authorization_id, issued_at, expires_at, consumed_at
+                  FROM public.m2_qg_authorizations
+                 WHERE assessment_id = :assessment
+                   AND confirmation_id = :confirmation
+                   AND assessment_revision = :revision
+                   AND purpose = :purpose
+                   AND scope = :scope
+                   AND objective_id = :objective
+                   AND source_fingerprint = :source
+                   AND context_id IS NOT DISTINCT FROM :context
+                   AND context_packet_hash = :context_hash
+                   AND prompt_version = :prompt_version
+                   AND prompt_sha256 = :prompt_sha
+                   AND consent_digest IS NOT DISTINCT FROM :consent_digest
+                   AND objective_decision_id IS NOT DISTINCT FROM :decision
+                   AND objective_admission_id IS NOT DISTINCT FROM :admission
+                   AND measurement_id IS NOT DISTINCT FROM :measurement
+                   AND measurement_version IS NOT DISTINCT FROM :version
+                   -- A recovery addresses its own row and must not see the spent
+                   -- original it is recovering from; ordinary issuance passes NULL
+                   -- and keeps the original "one attempt per binding" behaviour.
+                   -- CAST(...) rather than ``::uuid``: a bind parameter immediately
+                   -- followed by the ``::`` cast operator does not parse.
+                   AND (CAST(:request_filter AS uuid) IS NULL
+                        OR request_id = CAST(:request_filter AS uuid))
+                 ORDER BY (consumed_at IS NOT NULL) DESC, issued_at DESC
+                 LIMIT 1
+            """), {
+                'request_filter': (str(request_id) if recovery_of is not None
+                                   else None),
+                'assessment': str(assessment_id),
+                'confirmation': str(confirmation_id),
+                'revision': int(assessment_revision),
+                'purpose': purpose, 'scope': scope, 'objective': str(objective_id),
+                'source': source_fingerprint, 'context': (str(context_id)
+                                                          if context_id is not None
+                                                          else None),
+                'context_hash': context_packet_hash,
+                'prompt_version': str(prompt_version),
+                'prompt_sha': prompt_sha256,
+                'consent_digest': consent_digest,
+                'decision': (str(objective_decision_id) if has_decision else None),
+                'admission': (str(objective_admission_id) if has_admission else None),
+                'measurement': (str(measurement_id)
+                                if measurement_id is not None else None),
+                'version': (str(measurement_version)
+                            if measurement_version is not None else None),
+            }).mappings().one_or_none()
+    
+            if existing is not None and existing['consumed_at'] is not None:
+                # The one attempt this binding is allowed has already been taken.
+                # Re-issuing would hand out a second attempt for the same act, which
+                # is exactly what "once per revision, purpose and objective" forbids.
+>               raise WorkflowHeld('QG_AUTHORIZATION_ALREADY_SPENT')
+E               sitewise.project1.contracts.WorkflowHeld: QG_AUTHORIZATION_ALREADY_SPENT
+
+src\sitewise\project1\qg_authorization.py:425: WorkflowHeld
+______ test_prepare_candidate_generates_from_facts_without_a_measurement ______
+
+    def test_prepare_candidate_generates_from_facts_without_a_measurement():
+        svc = service(lambda stage, payload, output_type: draft())
+>       result = call(svc)
+                 ^^^^^^^^^
+
+tests\project1\test_qg_iteration.py:266: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_iteration.py:261: in call
+    return svc.prepare_candidate(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\sitewise\project1\direct_qg_service.py:146: in prepare_candidate
+    require_verified_respondent_path()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def require_verified_respondent_path() -> None:
+        """Hold legacy generation until the fixed-option adapter is actually wired.
+    
+        Verifying a Flutter format alone must never activate the unvalidated V2
+        candidate path. The hold can be removed with the versioned candidate adapter,
+        source/quality validation and required authority in place; respondent-side
+        testing and fielding are separate gates.
+        """
+>       raise WorkflowHeld('QG_FIXED_OPTION_ADMISSION_UNAVAILABLE')
+E       sitewise.project1.contracts.WorkflowHeld: QG_FIXED_OPTION_ADMISSION_UNAVAILABLE
+
+src\sitewise\project1\qg_fixed_options.py:63: WorkflowHeld
+_______ test_prepare_candidate_retries_a_recoverable_failure_end_to_end _______
+
+    def test_prepare_candidate_retries_a_recoverable_failure_end_to_end():
+        calls = []
+    
+        def runner(stage, payload, output_type):
+            calls.append(payload)
+            if len(calls) == 1:
+                return draft(question='Would you find a 12 oz latte at RM12 acceptable?')
+            return draft()
+    
+>       result = call(service(runner))
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests\project1\test_qg_iteration.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_iteration.py:261: in call
+    return svc.prepare_candidate(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\sitewise\project1\direct_qg_service.py:146: in prepare_candidate
+    require_verified_respondent_path()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def require_verified_respondent_path() -> None:
+        """Hold legacy generation until the fixed-option adapter is actually wired.
+    
+        Verifying a Flutter format alone must never activate the unvalidated V2
+        candidate path. The hold can be removed with the versioned candidate adapter,
+        source/quality validation and required authority in place; respondent-side
+        testing and fielding are separate gates.
+        """
+>       raise WorkflowHeld('QG_FIXED_OPTION_ADMISSION_UNAVAILABLE')
+E       sitewise.project1.contracts.WorkflowHeld: QG_FIXED_OPTION_ADMISSION_UNAVAILABLE
+
+src\sitewise\project1\qg_fixed_options.py:63: WorkflowHeld
+________ test_prepare_candidate_returns_an_abstention_without_retrying ________
+
+    def test_prepare_candidate_returns_an_abstention_without_retrying():
+        def runner(stage, payload, output_type):
+            return abstention()
+    
+>       result = call(service(runner))
+                 ^^^^^^^^^^^^^^^^^^^^^
+
+tests\project1\test_qg_iteration.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_iteration.py:261: in call
+    return svc.prepare_candidate(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\sitewise\project1\direct_qg_service.py:146: in prepare_candidate
+    require_verified_respondent_path()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def require_verified_respondent_path() -> None:
+        """Hold legacy generation until the fixed-option adapter is actually wired.
+    
+        Verifying a Flutter format alone must never activate the unvalidated V2
+        candidate path. The hold can be removed with the versioned candidate adapter,
+        source/quality validation and required authority in place; respondent-side
+        testing and fielding are separate gates.
+        """
+>       raise WorkflowHeld('QG_FIXED_OPTION_ADMISSION_UNAVAILABLE')
+E       sitewise.project1.contracts.WorkflowHeld: QG_FIXED_OPTION_ADMISSION_UNAVAILABLE
+
+src\sitewise\project1\qg_fixed_options.py:63: WorkflowHeld
+______ test_prepare_candidate_reports_blocked_input_for_a_stale_context _______
+
+    def test_prepare_candidate_reports_blocked_input_for_a_stale_context():
+        contexts = Contexts()
+        contexts.value = packet()
+        contexts.value['confirmation']['status'] = 'SUPERSEDED'
+        contexts.value['packet_hash'] = digest(
+            {k: v for k, v in contexts.value.items() if k != 'packet_hash'})
+        svc = build_service(contexts=contexts, authority=lab_authority(),
+                            runner=lambda *a: draft(), enabled=True)
+>       result = call(svc)
+                 ^^^^^^^^^
+
+tests\project1\test_qg_iteration.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_iteration.py:261: in call
+    return svc.prepare_candidate(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\sitewise\project1\direct_qg_service.py:146: in prepare_candidate
+    require_verified_respondent_path()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def require_verified_respondent_path() -> None:
+        """Hold legacy generation until the fixed-option adapter is actually wired.
+    
+        Verifying a Flutter format alone must never activate the unvalidated V2
+        candidate path. The hold can be removed with the versioned candidate adapter,
+        source/quality validation and required authority in place; respondent-side
+        testing and fielding are separate gates.
+        """
+>       raise WorkflowHeld('QG_FIXED_OPTION_ADMISSION_UNAVAILABLE')
+E       sitewise.project1.contracts.WorkflowHeld: QG_FIXED_OPTION_ADMISSION_UNAVAILABLE
+
+src\sitewise\project1\qg_fixed_options.py:63: WorkflowHeld
+_____________ test_prepare_candidate_respects_an_exhausted_budget _____________
+
+    def test_prepare_candidate_respects_an_exhausted_budget():
+        svc = service(lambda *a: draft())
+    
+        def reserve(attempt):
+            raise WorkflowHeld('MODEL_ATTEMPT_BUDGET_EXHAUSTED')
+    
+>       result = call(svc, reserve=reserve)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\project1\test_qg_iteration.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\project1\test_qg_iteration.py:261: in call
+    return svc.prepare_candidate(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\sitewise\project1\direct_qg_service.py:146: in prepare_candidate
+    require_verified_respondent_path()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def require_verified_respondent_path() -> None:
+        """Hold legacy generation until the fixed-option adapter is actually wired.
+    
+        Verifying a Flutter format alone must never activate the unvalidated V2
+        candidate path. The hold can be removed with the versioned candidate adapter,
+        source/quality validation and required authority in place; respondent-side
+        testing and fielding are separate gates.
+        """
+>       raise WorkflowHeld('QG_FIXED_OPTION_ADMISSION_UNAVAILABLE')
+E       sitewise.project1.contracts.WorkflowHeld: QG_FIXED_OPTION_ADMISSION_UNAVAILABLE
+
+src\sitewise\project1\qg_fixed_options.py:63: WorkflowHeld
+________ test_prepare_returns_a_candidate_version_and_field_authority _________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA7DF10>, 'owner': UUID('340b852e-8707-4504-a8a...viewer': UUID('94acda62-8eaf-4e93-b396-33987ef3e84c'), 'assessment': UUID('602ac4f6-3683-458b-884e-757cf40f2f5c'), ...}
+
+    def test_prepare_returns_a_candidate_version_and_field_authority(world):
+        client, _ = build_app(world, runner=Runner(draft()))
+        response = prepare(client, world)
+        body = response.json()
+>       assert response.status_code == 200, body
+E       AssertionError: {'detail': {'code': 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE', 'message': 'Question generation is waiting for its required setup.'}}
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests\api\test_qg_candidate_api.py:385: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/f0724629-e298-4b8a-ba4c-93031449c9cb/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/f0724629-e298-4b8a-ba4c-93031449c9cb/qg-candidate "HTTP/1.1 503 Service Unavailable"
+__________ test_only_the_qg_stage_is_dispatched_even_across_a_retry ___________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA7CD10>, 'owner': UUID('879a91a6-f0c3-4a0e-8ee...viewer': UUID('974086bc-85b4-4a85-93d9-58eed7f74648'), 'assessment': UUID('14181aca-f8b7-4f33-9a96-5ae1b8289535'), ...}
+
+    def test_only_the_qg_stage_is_dispatched_even_across_a_retry(world):
+        runner = Runner(draft(question='Would you find a 12 oz latte at RM12 acceptable?'),
+                        draft())
+        client, _ = build_app(world, runner=runner)
+        body = prepare(client, world).json()
+    
+>       assert body['status'] == 'VALIDATED_OUTPUT'
+               ^^^^^^^^^^^^^^
+E       KeyError: 'status'
+
+tests\api\test_qg_candidate_api.py:426: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/0efd713f-39ef-41e5-9398-ef12a724e35b/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/0efd713f-39ef-41e5-9398-ef12a724e35b/qg-candidate "HTTP/1.1 503 Service Unavailable"
+______________ test_abstention_returns_200_and_persists_nothing _______________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA7D310>, 'owner': UUID('7c1f25e3-3155-4230-9e3...viewer': UUID('4a774b0d-2874-419a-8c80-cb57dfa64748'), 'assessment': UUID('3ad5071a-4315-4f5c-8552-55ff75c4fc92'), ...}
+
+    def test_abstention_returns_200_and_persists_nothing(world):
+        client, _ = build_app(world, runner=Runner(abstention()))
+        response = prepare(client, world)
+        body = response.json()
+    
+>       assert response.status_code == 200, body
+E       AssertionError: {'detail': {'code': 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE', 'message': 'Question generation is waiting for its required setup.'}}
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests\api\test_qg_candidate_api.py:439: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/c293ce23-a816-41fe-99c4-b5d7228449ae/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/c293ce23-a816-41fe-99c4-b5d7228449ae/qg-candidate "HTTP/1.1 503 Service Unavailable"
+_____ test_a_model_that_never_validates_returns_503_and_persists_nothing ______
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA7D3D0>, 'owner': UUID('8b822368-999a-46a0-b3f...viewer': UUID('918d1b31-34c4-4bdb-87d8-d2bb5904d5b5'), 'assessment': UUID('01d82698-d54b-4784-98ca-7f8d068dddf9'), ...}
+
+    def test_a_model_that_never_validates_returns_503_and_persists_nothing(world):
+        """Three recoverable failures exhaust the cycle; no version may be created."""
+        runner = Runner(draft(question='Would you find a 12 oz latte at RM12 acceptable?'))
+        client, _ = build_app(world, runner=runner)
+        response = prepare(client, world)
+    
+        assert response.status_code == 503
+>       assert response.json()['detail']['code'] == 'QG_RETRY_EXHAUSTED'
+E       AssertionError: assert 'QG_FIXED_OPT...N_UNAVAILABLE' == 'QG_RETRY_EXHAUSTED'
+E         
+E         - QG_RETRY_EXHAUSTED
+E         + QG_FIXED_OPTION_ADMISSION_UNAVAILABLE
+
+tests\api\test_qg_candidate_api.py:455: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/fd091aab-baa9-4450-8033-4bb035b69467/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/fd091aab-baa9-4450-8033-4bb035b69467/qg-candidate "HTTP/1.1 503 Service Unavailable"
+_____________________ test_budget_exhaustion_returns_429 ______________________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA43B90>, 'owner': UUID('3053b46b-82e4-42fa-bd0...viewer': UUID('8eb126c5-29bb-4527-a809-3984df63c3e2'), 'assessment': UUID('faba9159-6447-4115-b1bc-6146f9082a84'), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002463BAFA2E0>
+
+    def test_budget_exhaustion_returns_429(world, monkeypatch):
+        def exhausted(path=None, scenario='', *, limit=None):
+            raise BudgetExhausted('budget exhausted: 50/50 calls already spent')
+    
+        monkeypatch.setattr(budget, 'reserve', exhausted)
+        runner = Runner(draft())
+        client, _ = build_app(world, runner=runner)
+        response = prepare(client, world)
+    
+>       assert response.status_code == 429
+E       assert 503 == 429
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests\api\test_qg_candidate_api.py:482: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/3ff2c483-4923-4570-b023-4fa7e627b057/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/3ff2c483-4923-4570-b023-4fa7e627b057/qg-candidate "HTTP/1.1 503 Service Unavailable"
+_________________ test_history_returns_the_persisted_version __________________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA43650>, 'owner': UUID('d409f970-7fc3-49f7-a55...viewer': UUID('1783c78c-c1d8-45ab-81c8-ad2c652cafb5'), 'assessment': UUID('b128b0fa-beca-40c0-bc99-cd8030f844d5'), ...}
+
+    def test_history_returns_the_persisted_version(world):
+        client, _ = build_app(world, runner=Runner(draft()))
+>       version = prepare(client, world).json()['version']
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'version'
+
+tests\api\test_qg_candidate_api.py:491: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/d6e68022-dc29-4cc7-92f6-c58cb863b529/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/d6e68022-dc29-4cc7-92f6-c58cb863b529/qg-candidate "HTTP/1.1 503 Service Unavailable"
+_____________ test_revision_without_request_revision_returns_409 ______________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA404D0>, 'owner': UUID('f710cab0-c288-4baa-84b...viewer': UUID('a4fb900e-0fbe-4691-aafd-672c5f247489'), 'assessment': UUID('e79bc53c-0d9b-4473-9bf1-95f5f5900929'), ...}
+
+    def test_revision_without_request_revision_returns_409(world):
+        runner = Runner(draft())
+        client, _ = build_app(world, runner=runner)
+>       version = prepare(client, world).json()['version']
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'version'
+
+tests\api\test_qg_candidate_api.py:513: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/d14baab6-beb6-4639-ade7-d9205e018ac5/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/d14baab6-beb6-4639-ade7-d9205e018ac5/qg-candidate "HTTP/1.1 503 Service Unavailable"
+______ test_owner_review_request_revision_then_revision_persists_a_child ______
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BA7CC50>, 'owner': UUID('51d92c12-4304-46d5-a19...viewer': UUID('0b7f164f-81ba-4b8e-8db5-f68585841024'), 'assessment': UUID('2c862cf8-4700-47f3-b1d2-5707258344fb'), ...}
+
+    def test_owner_review_request_revision_then_revision_persists_a_child(world):
+        revised_question = 'Would you say a 12 oz takeaway iced latte at RM13 is acceptable?'
+        client, _ = build_app(world, runner=Runner(draft(),
+                                                   draft(question=revised_question)))
+>       version = prepare(client, world).json()['version']
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'version'
+
+tests\api\test_qg_candidate_api.py:530: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/4d0d3fe4-452a-4fcf-96e3-00f89d6dc140/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/4d0d3fe4-452a-4fcf-96e3-00f89d6dc140/qg-candidate "HTTP/1.1 503 Service Unavailable"
+___________ test_a_revision_that_reproduces_the_parent_returns_409 ____________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BBBAC90>, 'owner': UUID('2f6b2a4c-d5d4-45bc-bf4...viewer': UUID('ae28e315-1db4-45eb-85d5-5ec4be821e9c'), 'assessment': UUID('00befc6a-827e-41d1-84fd-b468b59a0534'), ...}
+
+    def test_a_revision_that_reproduces_the_parent_returns_409(world):
+        """A version id is a receipt digest: identical output IS the parent version."""
+        client, _ = build_app(world, runner=Runner(draft()))
+>       version = prepare(client, world).json()['version']
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'version'
+
+tests\api\test_qg_candidate_api.py:571: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/392c37d0-c91c-4c48-adc1-5284f7cdb5eb/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/392c37d0-c91c-4c48-adc1-5284f7cdb5eb/qg-candidate "HTTP/1.1 503 Service Unavailable"
+________ test_read_returns_the_candidate_with_its_status_and_authority ________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BBBB350>, 'owner': UUID('8b664971-f87f-4be2-b87...viewer': UUID('6614a222-5511-4102-950d-92a5dc9a34c0'), 'assessment': UUID('7891ae0a-2b6d-4e05-b74e-07cae8857582'), ...}
+
+    def test_read_returns_the_candidate_with_its_status_and_authority(world):
+        client, _ = build_app(world, runner=Runner(draft()))
+>       version = prepare(client, world).json()['version']
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'version'
+
+tests\api\test_qg_candidate_api.py:592: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/01d5f1e0-e7ef-44a7-8e24-8dac0d49418c/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/01d5f1e0-e7ef-44a7-8e24-8dac0d49418c/qg-candidate "HTTP/1.1 503 Service Unavailable"
+________________ test_another_owner_cannot_read_the_candidate _________________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BBBAA50>, 'owner': UUID('7cb591ff-5a5b-42c6-8cf...viewer': UUID('6db25601-cb01-4a30-8b42-4a62fcd40df8'), 'assessment': UUID('776db0ee-a656-483c-a1f3-a67c27ec689b'), ...}
+
+    def test_another_owner_cannot_read_the_candidate(world):
+        client, _ = build_app(world, runner=Runner(draft()))
+>       version = prepare(client, world).json()['version']
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'version'
+
+tests\api\test_qg_candidate_api.py:636: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/c2728ff1-3dc4-4558-80ca-44f8ecfaab56/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/c2728ff1-3dc4-4558-80ca-44f8ecfaab56/qg-candidate "HTTP/1.1 503 Service Unavailable"
+_________ test_prepare_refuses_a_qg_input_with_no_persisted_objective _________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BBBB7D0>, 'owner': UUID('e32c9e46-99a5-46af-a13...viewer': UUID('7cf95f58-5418-45a8-9c60-cddbc016ed8f'), 'assessment': UUID('587e05c2-94e0-42a4-a666-925a4fbfab03'), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002463B7A6190>
+
+    def test_prepare_refuses_a_qg_input_with_no_persisted_objective(world, monkeypatch):
+        """facts_from_packet may emit objective_id=None offline; never on this path."""
+        from sitewise.project1.direct_qg_service import DirectQgService
+    
+        real = DirectQgService.prepare_candidate
+    
+        def without_objective(self, **kwargs):
+            result = real(self, **kwargs)
+            result['objective_id'] = None
+            return result
+    
+        monkeypatch.setattr(DirectQgService, 'prepare_candidate', without_objective)
+        client, _ = build_app(world, runner=Runner(draft()))
+        response = prepare(client, world)
+    
+>       assert response.status_code == 409, response.json()
+E       AssertionError: {'detail': {'code': 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE', 'message': 'Question generation is waiting for its required setup.'}}
+E       assert 503 == 409
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests\api\test_qg_candidate_api.py:661: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/3850d614-3b4b-4ae9-a86d-d4f9072d3135/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/3850d614-3b4b-4ae9-a86d-d4f9072d3135/qg-candidate "HTTP/1.1 503 Service Unavailable"
+__________ test_prepare_refuses_a_qg_input_for_a_different_objective __________
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BBBABD0>, 'owner': UUID('a0beb8be-63ad-4df1-afa...viewer': UUID('bb4961d4-ce69-44da-aaf3-07e4d6d6954b'), 'assessment': UUID('768c5459-b972-4db3-8c27-b643f9b0c5fc'), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002463BAF90F0>
+
+    def test_prepare_refuses_a_qg_input_for_a_different_objective(world, monkeypatch):
+        from sitewise.project1.direct_qg_service import DirectQgService
+    
+        real = DirectQgService.prepare_candidate
+    
+        def wrong_objective(self, **kwargs):
+            result = real(self, **kwargs)
+            result['objective_id'] = str(uuid4())
+            return result
+    
+        monkeypatch.setattr(DirectQgService, 'prepare_candidate', wrong_objective)
+        client, _ = build_app(world, runner=Runner(draft()))
+        response = prepare(client, world)
+    
+>       assert response.status_code == 409, response.json()
+E       AssertionError: {'detail': {'code': 'QG_FIXED_OPTION_ADMISSION_UNAVAILABLE', 'message': 'Question generation is waiting for its required setup.'}}
+E       assert 503 == 409
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests\api\test_qg_candidate_api.py:680: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/91b78cb9-d364-4952-8e3b-a787c80a77e1/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/91b78cb9-d364-4952-8e3b-a787c80a77e1/qg-candidate "HTTP/1.1 503 Service Unavailable"
+___ test_owner_cannot_read_their_candidate_at_a_stale_confirmation_revision ___
+
+world = {'connection': <sqlalchemy.engine.base.Connection object at 0x000002463BC06D50>, 'owner': UUID('d67bf1aa-73a9-48ce-97e...viewer': UUID('b3d4ac63-6e5c-4010-9f6f-f732c9c39e1a'), 'assessment': UUID('3a7c82f4-c287-4111-8e2f-dc71365f0ab9'), ...}
+
+    def test_owner_cannot_read_their_candidate_at_a_stale_confirmation_revision(world):
+        client, _ = build_app(world, runner=Runner(draft()))
+>       version = prepare(client, world).json()['version']
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'version'
+
+tests\api\test_qg_candidate_api.py:698: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/m2/research-objectives/7becb9c2-e209-4466-9129-660d979e605b/qg-candidate "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/m2/research-objectives/7becb9c2-e209-4466-9129-660d979e605b/qg-candidate "HTTP/1.1 503 Service Unavailable"
+=========================== short test summary info ===========================
+FAILED tests/project1/test_qg_consent_store.py::test_the_same_request_id_cannot_record_two_permissions
+FAILED tests/project1/test_qg_consent_store.py::test_the_single_attempt_can_only_be_reserved_once
+FAILED tests/project1/test_qg_consent_store.py::test_a_second_authorization_cannot_spend_the_same_grant
+FAILED tests/project1/test_qg_consent_store.py::test_a_spent_grant_is_reported_as_consumed
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_generates_from_facts_without_a_measurement
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_retries_a_recoverable_failure_end_to_end
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_returns_an_abstention_without_retrying
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_reports_blocked_input_for_a_stale_context
+FAILED tests/project1/test_qg_iteration.py::test_prepare_candidate_respects_an_exhausted_budget
+FAILED tests/api/test_qg_candidate_api.py::test_prepare_returns_a_candidate_version_and_field_authority
+FAILED tests/api/test_qg_candidate_api.py::test_only_the_qg_stage_is_dispatched_even_across_a_retry
+FAILED tests/api/test_qg_candidate_api.py::test_abstention_returns_200_and_persists_nothing
+FAILED tests/api/test_qg_candidate_api.py::test_a_model_that_never_validates_returns_503_and_persists_nothing
+FAILED tests/api/test_qg_candidate_api.py::test_budget_exhaustion_returns_429
+FAILED tests/api/test_qg_candidate_api.py::test_history_returns_the_persisted_version
+FAILED tests/api/test_qg_candidate_api.py::test_revision_without_request_revision_returns_409
+FAILED tests/api/test_qg_candidate_api.py::test_owner_review_request_revision_then_revision_persists_a_child
+FAILED tests/api/test_qg_candidate_api.py::test_a_revision_that_reproduces_the_parent_returns_409
+FAILED tests/api/test_qg_candidate_api.py::test_read_returns_the_candidate_with_its_status_and_authority
+FAILED tests/api/test_qg_candidate_api.py::test_another_owner_cannot_read_the_candidate
+FAILED tests/api/test_qg_candidate_api.py::test_prepare_refuses_a_qg_input_with_no_persisted_objective
+FAILED tests/api/test_qg_candidate_api.py::test_prepare_refuses_a_qg_input_for_a_different_objective
+FAILED tests/api/test_qg_candidate_api.py::test_owner_cannot_read_their_candidate_at_a_stale_confirmation_revision
+23 failed, 62 passed in 3.97s
+rc=1

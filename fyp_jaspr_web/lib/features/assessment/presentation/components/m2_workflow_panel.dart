@@ -981,39 +981,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   // --- workflow ------------------------------------------------------------
 
-  Future<void> _evaluate() async {
-    final draft = _draft;
-    if (draft == null || busy) return;
-    setState(() {
-      busy = true;
-      error = null;
-      notice = '';
-      _worksheet = null;
-    });
-    try {
-      await AppLocator.m2.evaluate(draft);
-      final sheet = await AppLocator.m2.worksheet(draft);
-      if (!mounted) return;
-      setState(() {
-        _worksheet = sheet;
-        notice =
-            'Candidate BDJ evaluation recorded at revision ${draft.revision}. '
-            'These are candidate findings from a governed model-assisted run — '
-            'not an approval, not a customer observation and not a scientific '
-            'verdict.';
-      });
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => error =
-              'The BDJ evaluation did not return a current-revision worksheet. '
-              'Every required M2 answer must be saved first.',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
+  // The evaluation trigger and its handler moved to the research stage
+  // (`Project1ResearchStagePanel._runBusinessReview`). Two buttons calling
+  // `bdj/evaluate` meant two places could spend an authorization for the same
+  // confirmed revision, and the one on this panel sat on the stage that does not
+  // read the result. This panel keeps the findings display and the finding
+  // decisions, which belong to the declaration review.
 
   /// Findings on the current worksheet that still lack a persisted
   /// `KEEP_ORIGINAL` decision. Confirmation is refused by the backend while any
@@ -2256,14 +2229,17 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   /// Candidate BDJ evaluation panel.
   ///
-  /// **Not mounted.** No render path references this builder, so the "Run
-  /// candidate BDJ evaluation" button never reaches the DOM and
-  /// `POST …/bdj/evaluate` is never sent from the application (DD-039). The
-  /// findings model call is deliberately not reactivated until its necessity
-  /// under `PROJECT1_BDJ_CONTRACT=objective` is established. The copy below was
-  /// corrected because it described the route as deterministic when it runs the
-  /// governed model-assisted path.
-  // ignore: unused_element
+  /// **Mounted** from `build()` for a confirmed revision. It was previously
+  /// unreachable: no render path referenced this builder, so the "Run candidate
+  /// BDJ evaluation" button never reached the DOM and `POST …/bdj/evaluate` was
+  /// never sent from the application (DD-039). The owner's CP-BDJ-DEMO directive
+  /// establishes the necessity that decision was waiting for, so the panel is
+  /// now reachable — but only once the revision is **confirmed**, because the
+  /// route answers 409 `M2_CONFIRMATION_REQUIRED` before that.
+  ///
+  /// Pressing the button dispatches a real governed model call under the adopted
+  /// ruleset and requires a real-data authorization. It is not a preview and not
+  /// a simulation, and it does not establish scientific validity.
   Component _bdj() {
     final sheet = _worksheet;
     final findings = [
@@ -2274,18 +2250,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       h2([Component.text('Business description and candidate BDJ')]),
       p(classes: 'sr-muted', [
         Component.text(
-          'POST /api/v1/m2/assessments/{id}/bdj/evaluate runs the governed '
-          'model-assisted BDJ path: it dispatches a TokenHarbour model call '
-          'under the adopted ruleset and requires a real-data authorization. '
-          'It does not establish scientific validity.',
+          'The business review is run from Stage 3, which is the stage that '
+          'reads its result. This panel shows the findings already recorded for '
+          'the confirmed revision and the two decisions the backend accepts; it '
+          'does not dispatch a provider call.',
         ),
       ]),
-      button(
-        classes: 'sr-button sr-button--primary',
-        attributes: {'type': 'button'},
-        onClick: busy || _draft == null ? null : _evaluate,
-        [Component.text('Run candidate BDJ evaluation')],
-      ),
       if (sheet == null)
         p(classes: 'sr-muted', [
           Component.text('No evaluation has been read for this revision.'),
@@ -2497,6 +2467,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       if (_m2StatusLabel() == 'Confirmed' ||
           _m2StatusLabel().startsWith('Required answers complete'))
         _reviewSection(),
+      // Only a confirmed revision can be evaluated: the route refuses anything
+      // else with 409 M2_CONFIRMATION_REQUIRED, so mounting the button earlier
+      // would offer an action that cannot succeed.
+      if (_m2StatusLabel() == 'Confirmed') _bdj(),
     ],
   ]);
 

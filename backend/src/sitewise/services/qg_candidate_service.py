@@ -42,6 +42,7 @@ from sitewise.project1 import budget
 from sitewise.project1.budget import BudgetExhausted
 from sitewise.project1.contracts import WorkflowHeld, no_authority
 from sitewise.project1.direct_qg_service import DirectQgService
+from sitewise.project1.qg_fixed_options import respondent_admission
 from sitewise.services.ports.business_context_store_port import ContextActor
 
 #: Objective origin for a candidate the entrepreneur asked for. The objective
@@ -100,6 +101,21 @@ class QgCandidateService:
         conflict = self._integrity(packet, context, expected_revision)
         if conflict is not None:
             return self._refusal(conflict)
+
+        # One active question per *additional* objective (owner direction
+        # 2026-11-28). Checked here, before any provider dispatch, so a second
+        # generation pass costs nothing and cannot produce a second candidate
+        # for an objective that already has a live selection.
+        #
+        # O1-O6 are deliberately exempt: the cap is a property of the
+        # additional-objective identity space, not of every objective.
+        #
+        # This check does not replace the database's own refusal of a second
+        # *selection*. They guard different acts -- generation and selection --
+        # and a request can reach the second without passing through the first.
+        gate = self._eligibility(assessment_id, objective_id, actor_id)
+        if gate is not None and not gate['generation_allowed']:
+            return self._refusal(gate['reason'])
 
         service = DirectQgService(contexts=self.contexts, authority=self.authority,
                                   runner=self.runner, enabled=self.enabled,
@@ -232,6 +248,24 @@ class QgCandidateService:
             return 'QG_CONTEXT_REVISION_STALE'
         return None
 
+    def _eligibility(self, assessment_id, objective_id, actor_id):
+        """The generation gate for one objective, or ``None`` when not applicable.
+
+        ``None`` for fixed objectives: the one-active-question cap is scoped to
+        the additional-objective identity space, so asking about O1-O6 would be
+        answering a question the policy does not ask.
+        """
+        from sitewise.project1 import qg_active_question as active
+
+        if not active.is_additional(objective_id):
+            return None
+        session = self.confirmation.repo.session
+        # RLS hides every selection row until the owner is bound, so an unbound
+        # read would report "available" for an objective that already has one.
+        active.bind_actor(session, actor_id)
+        return active.eligibility(session, assessment_id=assessment_id,
+                                  objective_id=objective_id)
+
     @staticmethod
     def _reserve(objective_id):
         """One authorised budget slot per attempt, reserved before dispatch."""
@@ -261,6 +295,11 @@ class QgCandidateService:
             'composition': result.get('composition'),
             'missing_business_facts': list(missing),
             'candidate_authority': 'ENTREPRENEUR_REVIEW_ONLY',
+            # Delivery state travels with every result. It is a property of the
+            # deployment, not of this candidate, so a refusal reports it too
+            # rather than omitting a field a reader would take for a skip.
+            'respondent_admission': (result.get('respondent_admission')
+                                     or respondent_admission()),
             **no_authority(),
         }
         if result.get('provider_execution') is not None:
@@ -296,6 +335,9 @@ class QgCandidateService:
             'field_authority': evaluation.get('field_authority'),
             'admission': evaluation.get('admission'),
             'candidate_authority': 'ENTREPRENEUR_REVIEW_ONLY',
+            # A reviewer reading a candidate must be able to see that approving
+            # it does not field it: delivery is a separate, still-held gate.
+            'respondent_admission': respondent_admission(),
             **no_authority(),
         }
         # Only the new versioned contract can provide these fields. Historical

@@ -180,8 +180,12 @@ void main() {
     await tester.pump();
 
     expect(find.text('Completed'), findsNComponents(2)); // Reserved, Returned
-    expect(find.text('In progress'), findsOneComponent); // Validated
-    expect(find.text('Pending'), findsOneComponent); // Persisted
+    // CP-BRS-03: an unattributable count cannot tell whether this attempt stored
+    // anything, and nothing is in flight -- so Validated and Persisted are both
+    // "Outcome unknown", not "In progress" followed by "Pending".
+    expect(find.text('Outcome unknown'), findsNComponents(2));
+    expect(find.text('In progress'), findsNothing);
+    expect(find.text('Pending'), findsNothing);
   });
 
   testComponents('STATE-05 · validation in flight holds at Validated', (
@@ -278,7 +282,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Pending'), findsOneComponent); // Persisted
+    expect(find.text('Not reached'), findsNComponents(2)); // Validated, Persisted
     expect(find.text('Completed'), findsNComponents(2));
   });
 
@@ -370,7 +374,10 @@ void main() {
     await tester.pump();
 
     // The Persisted milestone must remain unproven even though six rows exist.
-    expect(find.text('Pending'), findsOneComponent);
+    // CP-BRS-03: "unproven" is now "Outcome unknown" on both remaining steps, not
+    // "Pending" on Persisted -- nothing is on its way.
+    expect(find.text('Outcome unknown'), findsNComponents(2));
+    expect(find.text('Pending'), findsNothing);
     expect(find.text('Completed'), findsNComponents(2));
 
     await tester.click(find.tag('button').at(3)); // Persisted
@@ -406,7 +413,10 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Pending'), findsOneComponent);
+      // CP-BRS-03: the rail ends rather than waiting. It used to print
+      // "Pending" on Persisted, which read as work still heading there.
+      expect(find.text('Not reached'), findsNComponents(2));
+      expect(find.text('Pending'), findsNothing);
       expect(find.text('Completed'), findsNComponents(2));
       expect(find.textContaining('Persisted'), findsOneComponent);
     },

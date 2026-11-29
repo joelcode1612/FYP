@@ -380,12 +380,20 @@ final class ComposedExclusion {
     required this.objectiveId,
     required this.reason,
     required this.assessmentRevision,
+    this.question = '',
   });
 
   final String candidateId;
   final String? objectiveId;
   final String reason;
   final int? assessmentRevision;
+
+  /// The rejected candidate's own wording, as the server reported it.
+  ///
+  /// Empty when the server did not send one (an older payload), which is
+  /// rendered as "no wording was recorded" rather than as a blank line: the
+  /// exclusion still has to be legible when the sentence is missing.
+  final String question;
 
   String get label => describeExclusionCode(reason);
 
@@ -397,6 +405,7 @@ final class ComposedExclusion {
         assessmentRevision: json['assessment_revision'] is int
             ? json['assessment_revision'] as int
             : null,
+        question: json['question'] as String? ?? '',
       );
 }
 
@@ -435,12 +444,25 @@ final class ComposedPublicationReadiness {
     required this.ready,
     required this.blockers,
     required this.detail,
+    this.testOnly = false,
+    this.testReleaseMarker,
   });
 
-  /// Always false today. Read from the payload so a change becomes visible.
+  /// Whether the server reports publication prerequisites as met.
+  ///
+  /// False unless the deployment can actually publish: under the interim
+  /// testing policy the server authorizes a TEST ONLY release and says so in
+  /// [testOnly]. It never means "scientifically accepted".
   final bool ready;
   final List<String> blockers;
   final String detail;
+
+  /// True when the server authorized this document as a TEST ONLY instrument
+  /// under the interim testing policy. Read from the payload, never assumed.
+  final bool testOnly;
+
+  /// The marker the server will stamp on the release ("TEST ONLY"), or null.
+  final String? testReleaseMarker;
 
   factory ComposedPublicationReadiness.fromJson(Map<String, dynamic> json) =>
       ComposedPublicationReadiness(
@@ -449,6 +471,8 @@ final class ComposedPublicationReadiness {
             ? [for (final row in json['blockers'] as List) row.toString()]
             : const <String>[],
         detail: json['detail'] as String? ?? '',
+        testOnly: json['test_only'] == true,
+        testReleaseMarker: json['test_release_marker'] as String?,
       );
 }
 
@@ -475,6 +499,7 @@ final class ComposedQuestionnaire {
     required this.excludedCandidates,
     required this.validation,
     required this.publicationReadiness,
+    this.questionnaireReadiness = QuestionnaireReadiness.unknown,
     required this.fieldingAuthorized,
     required this.publicationAuthorized,
     required this.scientificallyAccepted,
@@ -511,6 +536,12 @@ final class ComposedQuestionnaire {
   final ComposedValidation validation;
   final ComposedPublicationReadiness publicationReadiness;
 
+  /// The four readiness requirements, each with the predicate it was judged on.
+  ///
+  /// Absent on a server that predates `questionnaire-readiness/1`; the default
+  /// reports nothing rather than inventing four satisfied requirements.
+  final QuestionnaireReadiness questionnaireReadiness;
+
   final bool fieldingAuthorized;
   final bool publicationAuthorized;
   final bool scientificallyAccepted;
@@ -538,15 +569,23 @@ final class ComposedQuestionnaire {
   bool get hasNoBlockingRequirement =>
       !unresolvedRequirements.any((requirement) => requirement.blocking);
 
-  /// Never true while any authority flag is false. Publication is a separate
-  /// decision that this document cannot make, so this is false in every
-  /// configuration this build can reach; it exists so a future change to the
-  /// server's flags becomes visible rather than silently enabling a control.
+  /// Whether the Publish control may be used.
+  ///
+  /// Two distinct paths, and the strict one is unchanged:
+  ///
+  /// * **Production** — every authority flag must be true. Nothing in this
+  ///   build reaches that, which is deliberate: publication authority is a
+  ///   separate decision this document cannot make.
+  /// * **Interim test release** — the server must have said `test_only` *and*
+  ///   reported the composition ready. That pair is only produced by the
+  ///   interim testing policy with its own publication switch on, and the
+  ///   release is stamped TEST ONLY. It does not imply scientific acceptance.
   bool get isPublishable =>
-      publicationReadiness.ready &&
-      publicationAuthorized &&
-      scientificallyAccepted &&
-      fieldingAuthorized;
+      (publicationReadiness.ready &&
+          publicationAuthorized &&
+          scientificallyAccepted &&
+          fieldingAuthorized) ||
+      (publicationReadiness.testOnly && publicationReadiness.ready);
 
   /// Blocking requirements only, in server order.
   List<ComposedRequirement> get blockingRequirements => [
@@ -620,6 +659,11 @@ final class ComposedQuestionnaire {
             ? Map<String, dynamic>.from(json['publication_readiness'] as Map)
             : const <String, dynamic>{},
       ),
+      questionnaireReadiness: QuestionnaireReadiness.fromJson(
+        json['questionnaire_readiness'] is Map
+            ? Map<String, dynamic>.from(json['questionnaire_readiness'] as Map)
+            : const <String, dynamic>{},
+      ),
       fieldingAuthorized: json['fielding_authorized'] == true,
       publicationAuthorized: json['publication_authorized'] == true,
       scientificallyAccepted: json['scientifically_accepted'] == true,
@@ -627,4 +671,132 @@ final class ComposedQuestionnaire {
       reportReleaseAuthorized: json['report_release_authorized'] == true,
     );
   }
+}
+
+/// One readiness requirement, with the predicate it was judged on.
+///
+/// The predicate is carried, not implied: "blocked" without "blocked on what"
+/// is the verdict the owner reported as unclear. `missing` names the condition
+/// and `action` names what the entrepreneur can do about it, where anything can
+/// be done at all.
+final class ReadinessRequirement {
+  const ReadinessRequirement({
+    required this.code,
+    required this.title,
+    required this.status,
+    required this.predicate,
+    required this.missing,
+    required this.blocking,
+    this.action,
+  });
+
+  final String code;
+  final String title;
+
+  /// `AVAILABLE` | `COMPLETED` | `SATISFIED` | `AWAITING_ENTREPRENEUR_REVIEW`
+  /// | `AWAITING_SCIENTIFIC_ADMISSION` | `BLOCKED` | `NOT_APPLICABLE`.
+  final String status;
+  final String predicate;
+  final List<String> missing;
+  final bool blocking;
+  final String? action;
+
+  factory ReadinessRequirement.fromJson(Map<String, dynamic> json) {
+    return ReadinessRequirement(
+      code: '${json['code'] ?? ''}',
+      title: '${json['title'] ?? ''}',
+      status: '${json['status'] ?? 'BLOCKED'}',
+      predicate: '${json['predicate'] ?? ''}',
+      missing: json['missing'] is List
+          ? [for (final entry in json['missing'] as List) '$entry']
+          : const [],
+      blocking: json['blocking'] == true,
+      action: json['action'] as String?,
+    );
+  }
+
+  bool get isSatisfied =>
+      status == 'AVAILABLE' ||
+      status == 'COMPLETED' ||
+      status == 'SATISFIED' ||
+      status == 'NOT_APPLICABLE';
+
+  /// The label the panel prints. `NOT_APPLICABLE` is spelled out because
+  /// "N/A" next to a requirement reads as missing data rather than a decision.
+  String get label {
+    switch (status) {
+      case 'AVAILABLE':
+        return 'Available';
+      case 'COMPLETED':
+        return 'Completed';
+      case 'SATISFIED':
+        return 'Satisfied';
+      case 'AWAITING_ENTREPRENEUR_REVIEW':
+        return 'Awaiting your review';
+      case 'AWAITING_SCIENTIFIC_ADMISSION':
+        return 'Awaiting scientific admission';
+      case 'NOT_APPLICABLE':
+        return 'Not applicable';
+      default:
+        return 'Blocked';
+    }
+  }
+}
+
+/// The four requirements plus the separation of availability from authority.
+final class QuestionnaireReadiness {
+  const QuestionnaireReadiness({
+    required this.requirements,
+    required this.questionnaireAvailable,
+    required this.readyForPublication,
+    required this.optionalObjectivesBlocking,
+    this.contradictions = const [],
+  });
+
+  final List<ReadinessRequirement> requirements;
+
+  /// A preview is possible. This says nothing about publication.
+  final bool questionnaireAvailable;
+  final bool readyForPublication;
+
+  /// True when an optional section was wrongly promoted to a blocker. Always
+  /// false in a correct document; surfaced because it is the exact defect that
+  /// made Path A unpublishable once.
+  final bool optionalObjectivesBlocking;
+
+  final List<String> contradictions;
+
+  static const QuestionnaireReadiness unknown = QuestionnaireReadiness(
+    requirements: [],
+    questionnaireAvailable: false,
+    readyForPublication: false,
+    optionalObjectivesBlocking: false,
+  );
+
+  factory QuestionnaireReadiness.fromJson(Map<String, dynamic> json) {
+    return QuestionnaireReadiness(
+      requirements: json['requirements'] is List
+          ? [
+              for (final row in json['requirements'] as List)
+                if (row is Map)
+                  ReadinessRequirement.fromJson(Map<String, dynamic>.from(row)),
+            ]
+          : const [],
+      questionnaireAvailable: json['questionnaire_available'] == true,
+      readyForPublication: json['ready_for_publication'] == true,
+      optionalObjectivesBlocking: json['optional_objectives_blocking'] == true,
+      contradictions: json['contradictions'] is List
+          ? [
+              for (final row in json['contradictions'] as List)
+                if (row is Map) '${row['code'] ?? ''}',
+            ]
+          : const [],
+    );
+  }
+
+  /// Blocking requirements only, in server order.
+  List<ReadinessRequirement> get blockers => [
+    for (final requirement in requirements)
+      if (requirement.blocking) requirement,
+  ];
 }

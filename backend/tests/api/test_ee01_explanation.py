@@ -440,3 +440,81 @@ def test_availability_carries_no_measurement():
                          'report_admission_authorized'}
     for value in body.values():
         assert not isinstance(value, (int, float)) or isinstance(value, bool)
+
+
+# ---------------------------------------------------------------------------
+# Integration checkpoint 1 (2026-11-29): the dependencies must carry the
+# caller's preview capability and a candidate store, and must NOT carry a
+# dispatcher. Enabling EE01_EXPLANATION_ENABLED therefore opens the HTTP surface
+# without opening a provider path.
+# ---------------------------------------------------------------------------
+
+def _dependency_user():
+    return SimpleNamespace(role='entrepreneur', account_status='active',
+                           assurance_level='aal1', user_id=uuid4())
+
+
+def test_explain_dependency_carries_capability_and_store_but_no_dispatcher(monkeypatch):
+    """A synthetic EE-01 snapshot is unreadable without the caller's capability.
+
+    Before this, the dependency built Ee01Service with no capability, so the
+    explain route answered 403 SYNTHETIC_DATA_NOT_REPORTABLE on every snapshot
+    in this cluster; and it built the service with no store, so a successful
+    render could not be persisted and the readback route could only 404.
+    """
+    import sitewise.api.v1.customer_questionnaire as cq
+
+    captured = {}
+
+    def fake_build(capability):
+        captured['capability'] = capability
+        return object()
+
+    monkeypatch.setattr(cq, 'build_ee01_service', fake_build)
+    monkeypatch.setattr(api, '_explanation_store', lambda user: 'STORE')
+
+    original = settings.ee01_explanation_enabled
+    settings.ee01_explanation_enabled = True
+    try:
+        user = _dependency_user()
+        service = api.get_explanation_service(user)
+    finally:
+        settings.ee01_explanation_enabled = original
+
+    assert isinstance(service, Ee01ExplanationService)
+    assert captured['capability'].developer_user_id == user.user_id
+    assert service.store == 'STORE'
+    # The governance property the checkpoint rests on.
+    assert service.dispatch is None
+    assert service.execution_authorized is False
+
+
+def test_readback_dependency_carries_the_callers_capability(monkeypatch):
+    import sitewise.api.v1.customer_questionnaire as cq
+
+    captured = {}
+
+    def fake_build(capability):
+        captured['capability'] = capability
+        return object()
+
+    monkeypatch.setattr(cq, 'build_ee01_service', fake_build)
+    monkeypatch.setattr(api, '_explanation_store', lambda user: 'STORE')
+
+    original = settings.ee01_explanation_enabled
+    settings.ee01_explanation_enabled = True
+    try:
+        user = _dependency_user()
+        service = api.get_explanation_read_service(user)
+    finally:
+        settings.ee01_explanation_enabled = original
+
+    assert captured['capability'].developer_user_id == user.user_id
+    assert service.store == 'STORE'
+
+
+def test_get_ee01_service_dependency_stays_zero_argument():
+    """It is a FastAPI dependency: a defaulted parameter becomes a query param."""
+    import inspect
+    from sitewise.api.v1.customer_questionnaire import get_ee01_service
+    assert not inspect.signature(get_ee01_service).parameters

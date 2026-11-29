@@ -103,6 +103,16 @@ def live_fixed_option_generator(runner, *, policy_version: str,
     table lie.
     """
     prompts = getattr(runner, 'prompts', None) or PROMPTS
+    # An explicit ``None`` must never mean "not registered". ``prompt_key`` has a
+    # default, but a default only applies when the argument is *omitted*: every
+    # Direct-QG route passes ``payload.prompt_key``, which is ``None`` whenever the
+    # client does not choose a prompt -- which is the normal case, because the
+    # entrepreneur does not pick one. That made ``None not in prompts`` true and
+    # refused every attempt with PROVIDER_PROMPT_NOT_REGISTERED, a code that
+    # names the wrong cause: the prompt was registered all along, the key had
+    # simply not been resolved. Mirrors ``qg_binding``, which already normalises
+    # the same way.
+    prompt_key = prompt_key or PROMPT_KEY
     if prompt_key not in prompts:
         raise WorkflowHeld('PROVIDER_PROMPT_NOT_REGISTERED')
     prompt = prompts[prompt_key]

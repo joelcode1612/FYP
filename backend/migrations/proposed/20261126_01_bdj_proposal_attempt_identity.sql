@@ -172,7 +172,10 @@ ALTER TABLE public.m2_bdj_objective_proposals
 --    so the same assertion is made by trigger. `btrim` because the local column
 --    is blank-padded.
 CREATE FUNCTION public.m2_bdj_proposal_source_binding() RETURNS trigger
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
 DECLARE
   run_source text;
 BEGIN
@@ -191,6 +194,19 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+
+-- SECURITY DEFINER is required, not optional: the ledger is not readable by the
+-- M2 runtime principal (`p1_m2_runtime` has no privilege on `project1_ai.runs`,
+-- and forced RLS on the ledger keys on `project1.actor_id`, which is bound to
+-- the *owner*, not the runtime login). Without the definer lift, every proposal
+-- insert carrying an attempt identity fails with
+-- `permission denied for table runs` inside the trigger — observed live on
+-- project1_pg18_migrated_tests @ 5544 on 2026-11-29 as repeated 503
+-- `PROPOSAL_STORAGE_UNAVAILABLE` responses. The function is fixed, non-dynamic
+-- SQL (one SELECT by id plus a fingerprint compare), so a definer owned by the
+-- migration principal is the standard safe pattern for a cross-schema
+-- integrity assertion. `SET search_path` pins resolution against search_path
+-- injection.
 
 CREATE TRIGGER m2_bdj_proposal_source_binding_trg
   BEFORE INSERT OR UPDATE OF run_id, source_fingerprint

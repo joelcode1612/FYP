@@ -20338,6 +20338,95 @@ input[type="range"] {
   color: #55687f;
 }
 .asw-rpt__note strong { color: #253c5d; }
+/* --- Fixed question register (section 05) -------------------------------- */
+.asw-rpt__q {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid #e3eaf4;
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+.asw-rpt__qhead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.asw-rpt__qhead .st { flex: none; margin-left: auto; }
+.asw-rpt__qid {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #eaf1fb;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  color: #2b4a75;
+}
+.asw-rpt__qtitle {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: #22374f;
+}
+.asw-rpt__qstate {
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border: 1px dashed #d8e2ef;
+  border-radius: 10px;
+  background: #f7f9fc;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #55687f;
+}
+.asw-rpt__qcopy {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.asw-rpt__qcopyslot {
+  padding: 10px 12px;
+  border: 1px solid #e7edf6;
+  border-radius: 9px;
+  background: #ffffff;
+}
+.asw-rpt__qcopylabel {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: #7c8ca1;
+}
+.asw-rpt__qcopytext {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #4a5c75;
+}
+.asw-rpt__qdetail { margin-top: 10px; }
+.asw-rpt__qdetailsummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--arp-action);
+}
+.asw-rpt__qdetailsummary::-webkit-details-marker { display: none; }
+.asw-rpt__qdetail[open] .asw-rpt__chevron { transform: rotate(180deg); }
+@media (max-width: 760px) {
+  .asw-rpt__qcopy { grid-template-columns: minmax(0, 1fr); }
+  .asw-rpt__qhead { flex-wrap: wrap; }
+  .asw-rpt__qhead .st { margin-left: 0; }
+}
 
 .asw-rpt__footnote {
   margin: 0;

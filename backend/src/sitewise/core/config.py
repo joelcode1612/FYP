@@ -57,6 +57,12 @@ class Settings(BaseSettings):
     # Blank reuses DATABASE_URL only if it already names the expected target.
     m2_database_url: SecretStr = SecretStr('')
     m2_expected_database: str = 'Dss'
+    # The instrument a new M2 assessment is created against. The env profile
+    # sets M2_DEFAULT_INSTRUMENT_CODE=M2V2; without this declaration pydantic
+    # discarded it and assessment_link_service fell back to M2V1, which no
+    # longer has a usable instrument row. Declared here so the environment's
+    # selected instrument is actually the one the resolver checks.
+    m2_default_instrument_code: str = 'M2V1'
     # Disabled until a reviewed database identity migration is installed.
     # Key is a separately provisioned secret, never the database password.
     m2_protected_identity_enabled: bool = False
@@ -156,6 +162,15 @@ class Settings(BaseSettings):
     project1_rules_m2v2_version: str = ""
     project1_rules_m2v2_sha256: str = ""
     project1_rules_m2v2_adoption_receipt: str = ""
+
+    # The deterministic catalogue (expanded Approach A). Pinned separately from
+    # the M2V2 model-facing trio above: a deterministic evaluation is a different
+    # mechanism, so adopting it must not silently change which artefact a
+    # RULES_V1 run loads, and a stored finding must be attributable to one set of
+    # pins or the other. Empty by default -- an unset pin is simply not adopted.
+    project1_rules_m2v2_a_version: str = ""
+    project1_rules_m2v2_a_sha256: str = ""
+    project1_rules_m2v2_a_adoption_receipt: str = ""
     #: Objective-artefact adoption, binding the same way the ruleset does. The
     #: ruleset pin covers the findings rules only; the objective prompt and the
     #: issue-resolution policy decide which objective a LIVE run may propose, so
@@ -177,6 +192,20 @@ class Settings(BaseSettings):
     m2_synthetic_instrument_scope: str = ""
     project1_runtime_database_url: SecretStr = SecretStr("")
     project1_audit_database_url: SecretStr = SecretStr("")
+    #: Which BDJ evaluation policy the live source-evaluation route runs.
+    #: ``RULES_V1`` is the historical information-gap mechanism and stays the
+    #: default so an unchanged deployment behaves exactly as before.
+    #: ``APPROACH_B`` is the evidence-supported mechanism: five finding
+    #: categories, each grounded in an exact declared value and carrying a
+    #: disposition. It is recorded on every result it produces, so a historical
+    #: zero-finding result is never re-read as an Approach B abstention.
+    project1_bdj_policy: str = "RULES_V1"
+    #: Adoption binding for the *findings* prompt, kept separate from the
+    #: objective-prompt pins: adopting an evaluation policy must not adopt an
+    #: objective-generation prompt as a side effect, and vice versa.
+    project1_findings_prompt_version: str = ""
+    project1_findings_prompt_sha256: str = ""
+    project1_findings_prompt_adoption_receipt: str = ""
     tokenharbor_api_key: SecretStr = SecretStr("")
     tokenharbor_enabled: bool = False
     tokenharbor_structured_mode: str = "json_schema"
@@ -189,6 +218,15 @@ class Settings(BaseSettings):
     #: rather than left implicit in an operator artifact, because a ceiling that
     #: no dispatch path reads is a comment, not a limit.
     tokenharbor_cost_ceiling_usd: float = 0.50
+    #: Designated alternative model, used for exactly one bounded attempt when
+    #: the primary fails for an eligible, conclusively established reason. It is
+    #: a separate model identity, so consent and authorization must name it
+    #: before it can carry genuine business information.
+    tokenharbor_fallback_model: str = "mimo-v2.6-flash:free"
+    #: Deployment-wide default for automatic fallback. A comparative experiment
+    #: turns it off for both arms so a prompt comparison is not confounded by a
+    #: model change; the route decides, this only states the normal case.
+    tokenharbor_fallback_enabled: bool = True
     # Development evaluation only: tolerate the provider reporting the model
     # without its ':free' qualifier, recorded as unverified. Never production.
     tokenharbor_model_identity_exception: bool = False

@@ -1,0 +1,1297 @@
+{
+  "control": {
+    "outcome": "reviewed",
+    "rule_ids": [],
+    "zero_findings": true
+  },
+  "header": {
+    "binding_sha256": "9b570cd571b162fe469ea7b43d9e57902eee0d81febe840eab48586078e4725b",
+    "binding_version": "BDJ-M2V2-A-2.0",
+    "catalogue_count": 31,
+    "catalogue_unique_ids": 31,
+    "checkpoint": "CP-BDJ-A-TEST-01",
+    "expected_sha256": "9b570cd571b162fe469ea7b43d9e57902eee0d81febe840eab48586078e4725b",
+    "instrument": "M2V2-20261122-1",
+    "module_sha256": "9b570cd571b162fe469ea7b43d9e57902eee0d81febe840eab48586078e4725b",
+    "rule_version": "BDJ-M2V2-A-2.0",
+    "sha_matches_expected": true
+  },
+  "rows": [
+    {
+      "condition": "M2V2-01 is exactly UNDECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-01 option UNDECIDED, label \"I have not decided on an area\".",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-01": "SELANGOR"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-01": "UNDECIDED"
+      },
+      "positive_justification": "The study area is explicitly not decided, so the concept has no confirmed geographic scope. Rule M2V2-A2-IG-01 (BDJ-M2V2-A-2.0) fires because M2V2-01 is exactly UNDECIDED.",
+      "positive_observed_condition": "M2V2-01 (intended study area) is declared UNDECIDED.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-01"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-01"
+      ],
+      "rule_id": "M2V2-A2-IG-01",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-02 is exactly UNDECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-02 option UNDECIDED.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-02": "HYBRID"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-02": "UNDECIDED"
+      },
+      "positive_justification": "The intended service format is explicitly not decided. Rule M2V2-A2-IG-02 (BDJ-M2V2-A-2.0) fires because M2V2-02 is exactly UNDECIDED.",
+      "positive_observed_condition": "M2V2-02 (intended service format) is declared UNDECIDED.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-02"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-02"
+      ],
+      "rule_id": "M2V2-A2-IG-02",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-03 contains UNDECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-03 rule: UNDECIDED cannot be combined with other selections.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-03": [
+          "COFFEE",
+          "BAKED_GOODS"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-03": [
+          "UNDECIDED"
+        ]
+      },
+      "positive_justification": "The planned product categories are explicitly not decided. Rule M2V2-A2-IG-03 (BDJ-M2V2-A-2.0) fires because M2V2-03 contains UNDECIDED.",
+      "positive_observed_condition": "M2V2-03 (planned product categories) is declared UNDECIDED.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-03"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-03"
+      ],
+      "rule_id": "M2V2-A2-IG-03",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-04 contains UNDECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-04 rule: UNDECIDED cannot be combined with other selections.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [
+        "M2V2-A2-AM-01"
+      ],
+      "negative_input": {
+        "M2V2-04": [
+          "OFFICE_WORKERS",
+          "VISITORS"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [
+        "M2V2-A2-AM-01"
+      ],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-04": [
+          "UNDECIDED"
+        ]
+      },
+      "positive_justification": "The intended customer groups are explicitly not decided. Rule M2V2-A2-IG-04 (BDJ-M2V2-A-2.0) fires because M2V2-04 contains UNDECIDED.",
+      "positive_observed_condition": "M2V2-04 (intended customer groups) is declared UNDECIDED.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-04"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-04"
+      ],
+      "rule_id": "M2V2-A2-IG-04",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-06 is exactly UNDECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-06 option UNDECIDED.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-06": "QUALITY"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-06": "UNDECIDED"
+      },
+      "positive_justification": "The concept emphasis is explicitly not decided. Rule M2V2-A2-IG-05 (BDJ-M2V2-A-2.0) fires because M2V2-06 is exactly UNDECIDED.",
+      "positive_observed_condition": "M2V2-06 (concept emphasis) is declared UNDECIDED.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-05"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-06"
+      ],
+      "rule_id": "M2V2-A2-IG-05",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-07 is UNDECIDED and the concept is served in venue (M2V2-02 is DINE_IN or HYBRID).",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-07 source rule: Do not force an in-person visit occasion for a delivery-only concept.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-02": "DELIVERY",
+        "M2V2-07": "UNDECIDED"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "negative: undecided occasion on a delivery-only concept, per catalogue",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-02": "DINE_IN",
+        "M2V2-07": "UNDECIDED"
+      },
+      "positive_justification": "An in-venue concept has no decided customer occasion. Rule M2V2-A2-IG-06 (BDJ-M2V2-A-2.0) fires because M2V2-07 is UNDECIDED and the concept is served in venue (M2V2-02 is DINE_IN or HYBRID).",
+      "positive_observed_condition": "M2V2-07 (customer occasion) is UNDECIDED for an in-venue concept.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-06"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-07",
+        "M2V2-02"
+      ],
+      "rule_id": "M2V2-A2-IG-06",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-08 contains UNKNOWN.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-08 rule: NONE and UNKNOWN are exclusive.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [
+        "M2V2-A2-IE-01"
+      ],
+      "negative_input": {
+        "M2V2-08": [
+          "NONE"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [
+        "M2V2-A2-IE-01"
+      ],
+      "note": "negative co-fires IE-01 (a stated absence is not an unknown inventory)",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-08": [
+          "UNKNOWN"
+        ]
+      },
+      "positive_justification": "The entrepreneur cannot state which information they used to form their customer expectations. Rule M2V2-A2-IG-07 (BDJ-M2V2-A-2.0) fires because M2V2-08 contains UNKNOWN.",
+      "positive_observed_condition": "M2V2-08 (information already available) is declared UNKNOWN.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-07"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-08"
+      ],
+      "rule_id": "M2V2-A2-IG-07",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-11 is UNDECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-11 rule: Show only when an active research priority exists.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-11": "VALIDATE_CHOICE"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-11": "UNDECIDED"
+      },
+      "positive_justification": "The entrepreneur has not decided what to do about the selected research priority. Rule M2V2-A2-IG-08 (BDJ-M2V2-A-2.0) fires because M2V2-11 is UNDECIDED.",
+      "positive_observed_condition": "M2V2-11 (research decision status) is declared UNDECIDED.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-08"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-11"
+      ],
+      "rule_id": "M2V2-A2-IG-08",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-11 is UNSURE.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-11 option UNSURE.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-11": "EXPLORE"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-11": "UNSURE"
+      },
+      "positive_justification": "The entrepreneur is unsure how to proceed with the research priority. Rule M2V2-A2-IG-09 (BDJ-M2V2-A-2.0) fires because M2V2-11 is UNSURE.",
+      "positive_observed_condition": "M2V2-11 (research decision status) is declared UNSURE.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-09"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-11"
+      ],
+      "rule_id": "M2V2-A2-IG-09",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-15 contains NOT_DECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-15 rule: NOT_DECIDED cannot be combined with other selections.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-15": [
+          "DINE_IN",
+          "TAKEAWAY"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-15": [
+          "NOT_DECIDED"
+        ]
+      },
+      "positive_justification": "The service formats the caf\u00e9 will actually offer are not decided. Rule M2V2-A2-IG-10 (BDJ-M2V2-A-2.0) fires because M2V2-15 contains NOT_DECIDED.",
+      "positive_observed_condition": "M2V2-15 (offered service formats) is declared NOT_DECIDED.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-10"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-15"
+      ],
+      "rule_id": "M2V2-A2-IG-10",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-19.stage is UNSURE.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-19 rule: UNSURE is a valid structured response.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-19": {
+          "stage": "PLANNING"
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-19": {
+          "stage": "UNSURE"
+        }
+      },
+      "positive_justification": "The business stage is declared as unsure. Rule M2V2-A2-IG-11 (BDJ-M2V2-A-2.0) fires because M2V2-19.stage is UNSURE.",
+      "positive_observed_condition": "M2V2-19.stage is declared UNSURE.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-11"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-19"
+      ],
+      "rule_id": "M2V2-A2-IG-11",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-14.decision is PRICE_NOT_DECIDED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-14 rule: PRICE_NOT_DECIDED is a valid answer and must not be fabricated into an amount.",
+      "isolated": true,
+      "kind": "INFORMATION_GAP",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-08": [
+          "CUSTOMER_SURVEY"
+        ],
+        "M2V2-14": {
+          "amount_myr": 12.5,
+          "decision": "PRICED",
+          "product_ref": "Filter coffee",
+          "size_quantity": "Regular 12oz"
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "negative adds measured evidence so UH-02 is not co-fired",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-14": {
+          "decision": "PRICE_NOT_DECIDED"
+        }
+      },
+      "positive_justification": "There is no exact priced offer to test. Rule M2V2-A2-IG-12 (BDJ-M2V2-A-2.0) fires because M2V2-14.decision is PRICE_NOT_DECIDED.",
+      "positive_observed_condition": "M2V2-14.decision is PRICE_NOT_DECIDED: no exact priced offer exists.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IG-12"
+      ],
+      "positive_severity": "INFORMATION_GAP",
+      "reads": [
+        "M2V2-14"
+      ],
+      "rule_id": "M2V2-A2-IG-12",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-15 is decided and does not include the format named in M2V2-02.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-15 source rule: this asks which formats will be offered, not the single intended concept format asked in M2V2-02.",
+      "isolated": true,
+      "kind": "POTENTIAL_INCONSISTENCY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-02": "DINE_IN",
+        "M2V2-15": [
+          "DINE_IN",
+          "TAKEAWAY"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-02": "DINE_IN",
+        "M2V2-15": [
+          "TAKEAWAY"
+        ]
+      },
+      "positive_justification": "The intended concept format is not among the formats the caf\u00e9 will offer. Rule M2V2-A2-PI-01 (BDJ-M2V2-A-2.0) fires because M2V2-15 is decided and does not include the format named in M2V2-02.",
+      "positive_observed_condition": "The intended format DINE_IN is not among the offered formats (TAKEAWAY).",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-PI-01"
+      ],
+      "positive_severity": "POTENTIAL_INCONSISTENCY",
+      "reads": [
+        "M2V2-02",
+        "M2V2-15"
+      ],
+      "rule_id": "M2V2-A2-PI-01",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-07 names an in-venue occasion while the concept is served delivery-only.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-07 source rule: Do not force an in-person visit occasion for a delivery-only concept.",
+      "isolated": true,
+      "kind": "POTENTIAL_INCONSISTENCY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-02": "DELIVERY",
+        "M2V2-07": "QUICK_PURCHASE"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-02": "DELIVERY",
+        "M2V2-07": "STUDY_WORK"
+      },
+      "positive_justification": "The declared customer occasion requires a customer to be present, but the concept is delivery-only. Rule M2V2-A2-PI-02 (BDJ-M2V2-A-2.0) fires because M2V2-07 names an in-venue occasion while the concept is served delivery-only.",
+      "positive_observed_condition": "The occasion STUDY_WORK requires the customer on site, but the concept is delivery-only.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-PI-02"
+      ],
+      "positive_severity": "POTENTIAL_INCONSISTENCY",
+      "reads": [
+        "M2V2-07",
+        "M2V2-02",
+        "M2V2-15"
+      ],
+      "rule_id": "M2V2-A2-PI-02",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-16 selects an in-venue feature while the concept offers no in-venue format.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-16 rule: feature selections are governed; the bank is not yet approved.",
+      "isolated": true,
+      "kind": "POTENTIAL_INCONSISTENCY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-02": "DELIVERY",
+        "M2V2-15": [
+          "DELIVERY"
+        ],
+        "M2V2-16": {
+          "features": [
+            "RETAIL_BEANS"
+          ]
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "M2V2-15 must be answered: the rule requires a decided offered-format set",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-02": "DELIVERY",
+        "M2V2-15": [
+          "DELIVERY"
+        ],
+        "M2V2-16": {
+          "features": [
+            "QUIET_WORK_SPACE"
+          ]
+        }
+      },
+      "positive_justification": "Experience features that require a customer on the premises are declared for a concept with no on-premises service. Rule M2V2-A2-PI-03 (BDJ-M2V2-A-2.0) fires because M2V2-16 selects an in-venue feature while the concept offers no in-venue format.",
+      "positive_observed_condition": "In-venue features are selected (QUIET_WORK_SPACE) for a concept with no in-venue service.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-PI-03"
+      ],
+      "positive_severity": "POTENTIAL_INCONSISTENCY",
+      "reads": [
+        "M2V2-16",
+        "M2V2-02",
+        "M2V2-15"
+      ],
+      "rule_id": "M2V2-A2-PI-03",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-05 names a primary group that is not in the M2V2-04 selection.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-05 rule: derive_single from M2V2-04, excluding UNDECIDED.",
+      "isolated": true,
+      "kind": "POTENTIAL_INCONSISTENCY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-04": [
+          "STUDENTS",
+          "OFFICE_WORKERS"
+        ],
+        "M2V2-05": "OFFICE_WORKERS"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-04": [
+          "STUDENTS"
+        ],
+        "M2V2-05": "OFFICE_WORKERS"
+      },
+      "positive_justification": "The primary customer group is not one of the groups the entrepreneur said they intend to serve. Rule M2V2-A2-PI-04 (BDJ-M2V2-A-2.0) fires because M2V2-05 names a primary group that is not in the M2V2-04 selection.",
+      "positive_observed_condition": "The primary group OFFICE_WORKERS is not in the selected groups (STUDENTS).",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-PI-04"
+      ],
+      "positive_severity": "POTENTIAL_INCONSISTENCY",
+      "reads": [
+        "M2V2-05",
+        "M2V2-04"
+      ],
+      "rule_id": "M2V2-A2-PI-04",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-13.categories names a category that M2V2-03 does not select.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-13 rule: product categories are governed by M2V2-03.",
+      "isolated": true,
+      "kind": "POTENTIAL_INCONSISTENCY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-03": [
+          "COFFEE",
+          "DESSERTS"
+        ],
+        "M2V2-13": {
+          "categories": [
+            "COFFEE"
+          ],
+          "products": [
+            {
+              "category": "COFFEE",
+              "name": "Filter coffee"
+            }
+          ]
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-03": [
+          "COFFEE"
+        ],
+        "M2V2-13": {
+          "categories": [
+            "COFFEE",
+            "DESSERTS"
+          ],
+          "products": [
+            {
+              "category": "DESSERTS",
+              "name": "Tiramisu"
+            }
+          ]
+        }
+      },
+      "positive_justification": "Products are declared under a category the entrepreneur did not select. Rule M2V2-A2-PI-05 (BDJ-M2V2-A-2.0) fires because M2V2-13.categories names a category that M2V2-03 does not select.",
+      "positive_observed_condition": "M2V2-13 declares the categories DESSERTS, which are not among the categories selected at M2V2-03 (COFFEE).",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-PI-05"
+      ],
+      "positive_severity": "POTENTIAL_INCONSISTENCY",
+      "reads": [
+        "M2V2-13",
+        "M2V2-03"
+      ],
+      "rule_id": "M2V2-A2-PI-05",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-17.segments names a group that is not in the M2V2-04 selection.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-17 rule: segments are limited to the groups selected in M2V2-04.",
+      "isolated": true,
+      "kind": "POTENTIAL_INCONSISTENCY",
+      "negative_absent": true,
+      "negative_cofired": [
+        "M2V2-A2-AM-01"
+      ],
+      "negative_input": {
+        "M2V2-04": [
+          "STUDENTS",
+          "RESIDENTS"
+        ],
+        "M2V2-08": [
+          "CUSTOMER_SURVEY"
+        ],
+        "M2V2-17": {
+          "segments": [
+            {
+              "description": "nearby",
+              "group": "STUDENTS"
+            }
+          ]
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [
+        "M2V2-A2-AM-01"
+      ],
+      "note": "positive adds measured evidence to suppress UH-03; negative then co-fires AM-01 (two servable groups, no primary)",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-04": [
+          "STUDENTS"
+        ],
+        "M2V2-08": [
+          "CUSTOMER_SURVEY"
+        ],
+        "M2V2-17": {
+          "segments": [
+            {
+              "description": "nearby",
+              "group": "RESIDENTS"
+            }
+          ]
+        }
+      },
+      "positive_justification": "A segment is defined for a group the entrepreneur did not select. Rule M2V2-A2-PI-06 (BDJ-M2V2-A-2.0) fires because M2V2-17.segments names a group that is not in the M2V2-04 selection.",
+      "positive_observed_condition": "A segment is defined for RESIDENTS, which is not a selected group.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-PI-06"
+      ],
+      "positive_severity": "POTENTIAL_INCONSISTENCY",
+      "reads": [
+        "M2V2-17",
+        "M2V2-04"
+      ],
+      "rule_id": "M2V2-A2-PI-06",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-04 selects two or more servable groups and M2V2-05 is UNDECIDED or absent.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-05 is conditional on M2V2-04 having a selection.",
+      "isolated": true,
+      "kind": "AMBIGUITY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-04": [
+          "STUDENTS"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "positive leaves M2V2-05 unanswered, which is the rule's own condition",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-04": [
+          "STUDENTS",
+          "VISITORS"
+        ]
+      },
+      "positive_justification": "Several customer groups are intended but none is named primary, so the concept has no single target group to design against. Rule M2V2-A2-AM-01 (BDJ-M2V2-A-2.0) fires because M2V2-04 selects two or more servable groups and M2V2-05 is UNDECIDED or absent.",
+      "positive_observed_condition": "2 groups are intended but no primary group is named.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-AM-01"
+      ],
+      "positive_severity": "AMBIGUITY",
+      "reads": [
+        "M2V2-04",
+        "M2V2-05"
+      ],
+      "rule_id": "M2V2-A2-AM-01",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-06 is OTHER_UNLISTED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-06 option OTHER_UNLISTED.",
+      "isolated": true,
+      "kind": "AMBIGUITY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-06": "AMBIENCE"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-06": "OTHER_UNLISTED"
+      },
+      "positive_justification": "The concept emphasis is an unlisted free-text value, which no deterministic rule can interpret. Rule M2V2-A2-AM-02 (BDJ-M2V2-A-2.0) fires because M2V2-06 is OTHER_UNLISTED.",
+      "positive_observed_condition": "The concept emphasis is an unlisted free-text value.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-AM-02"
+      ],
+      "positive_severity": "AMBIGUITY",
+      "reads": [
+        "M2V2-06"
+      ],
+      "rule_id": "M2V2-A2-AM-02",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-03 contains OTHER_UNLISTED alongside at least one listed category.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-03 option OTHER_UNLISTED.",
+      "isolated": true,
+      "kind": "AMBIGUITY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-03": [
+          "COFFEE",
+          "DESSERTS"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-03": [
+          "COFFEE",
+          "OTHER_UNLISTED"
+        ]
+      },
+      "positive_justification": "Part of the product range is an unlisted category that cannot be interpreted. Rule M2V2-A2-AM-03 (BDJ-M2V2-A-2.0) fires because M2V2-03 contains OTHER_UNLISTED alongside at least one listed category.",
+      "positive_observed_condition": "The product range includes an unlisted category alongside listed ones.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-AM-03"
+      ],
+      "positive_severity": "AMBIGUITY",
+      "reads": [
+        "M2V2-03"
+      ],
+      "rule_id": "M2V2-A2-AM-03",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-04 contains OTHER_UNLISTED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-04 option OTHER_UNLISTED.",
+      "isolated": false,
+      "kind": "AMBIGUITY",
+      "negative_absent": true,
+      "negative_cofired": [
+        "M2V2-A2-AM-01"
+      ],
+      "negative_input": {
+        "M2V2-04": [
+          "OFFICE_WORKERS",
+          "VISITORS"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [
+        "M2V2-A2-AM-01"
+      ],
+      "note": "positive inevitably co-fires AM-07: an unlisted group with no segment definition is exactly what AM-07 reads. Naming a segment for the group suppresses AM-07 but then PI-06 fires instead (OTHER_UNLISTED is a target code but not a servable group), so no packet isolates AM-04 alone.",
+      "positive_cofired": [
+        "M2V2-A2-AM-07"
+      ],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-04": [
+          "OFFICE_WORKERS",
+          "OTHER_UNLISTED"
+        ]
+      },
+      "positive_justification": "One intended customer group is an unlisted free-text group that cannot be identified. Rule M2V2-A2-AM-04 (BDJ-M2V2-A-2.0) fires because M2V2-04 contains OTHER_UNLISTED.",
+      "positive_observed_condition": "An intended customer group is an unlisted free-text group.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-AM-04",
+        "M2V2-A2-AM-07"
+      ],
+      "positive_severity": "AMBIGUITY",
+      "reads": [
+        "M2V2-04"
+      ],
+      "rule_id": "M2V2-A2-AM-04",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-16 selects OTHER without other_feature_text.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-16 rule: other-feature text is required only when OTHER is selected.",
+      "isolated": true,
+      "kind": "AMBIGUITY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-16": {
+          "features": [
+            "OTHER"
+          ],
+          "other_feature_text": "board games"
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "reachable at the packet contract; the composite answer-time contract would refuse the positive state through the API",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-16": {
+          "features": [
+            "OTHER"
+          ],
+          "other_feature_text": ""
+        }
+      },
+      "positive_justification": "An additional experience feature is declared but not described, so the feature set is not fully known. Rule M2V2-A2-AM-05 (BDJ-M2V2-A-2.0) fires because M2V2-16 selects OTHER without other_feature_text.",
+      "positive_observed_condition": "An additional experience feature is selected without a description.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-AM-05"
+      ],
+      "positive_severity": "AMBIGUITY",
+      "reads": [
+        "M2V2-16"
+      ],
+      "rule_id": "M2V2-A2-AM-05",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-07 is OTHER_UNLISTED.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-07 option OTHER_UNLISTED.",
+      "isolated": true,
+      "kind": "AMBIGUITY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-07": "SOCIAL"
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-07": "OTHER_UNLISTED"
+      },
+      "positive_justification": "The intended customer occasion is an unlisted value that cannot be interpreted. Rule M2V2-A2-AM-06 (BDJ-M2V2-A-2.0) fires because M2V2-07 is OTHER_UNLISTED.",
+      "positive_observed_condition": "The intended occasion is an unlisted free-text value.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-AM-06"
+      ],
+      "positive_severity": "AMBIGUITY",
+      "reads": [
+        "M2V2-07"
+      ],
+      "rule_id": "M2V2-A2-AM-06",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-04 selects OTHER_UNLISTED and M2V2-17 defines no segment for it.",
+      "disposition": "ENTREPRENEUR_CLARIFICATION",
+      "instrument_citation": "M2V2-17 rule: descriptions are optional. Undecided is a valid explicit answer.",
+      "isolated": false,
+      "kind": "AMBIGUITY",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-04": [
+          "STUDENTS"
+        ],
+        "M2V2-08": [
+          "CUSTOMER_SURVEY"
+        ],
+        "M2V2-17": {
+          "segments": [
+            {
+              "description": "near campus",
+              "group": "STUDENTS"
+            }
+          ]
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "positive inevitably co-fires AM-04 (the same unlisted group declaration)",
+      "positive_cofired": [
+        "M2V2-A2-AM-04"
+      ],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-04": [
+          "OTHER_UNLISTED"
+        ],
+        "M2V2-17": {
+          "segments": []
+        }
+      },
+      "positive_justification": "The unlisted customer group has no definition, so the group the concept is partly aimed at is undefined. Rule M2V2-A2-AM-07 (BDJ-M2V2-A-2.0) fires because M2V2-04 selects OTHER_UNLISTED and M2V2-17 defines no segment for it.",
+      "positive_observed_condition": "The unlisted group has no segment definition.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-AM-04",
+        "M2V2-A2-AM-07"
+      ],
+      "positive_severity": "AMBIGUITY",
+      "reads": [
+        "M2V2-17",
+        "M2V2-04"
+      ],
+      "rule_id": "M2V2-A2-AM-07",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-18.hypothesis_status is HYPOTHESIS_IDENTIFIED and M2V2-08 reports no measured customer evidence.",
+      "disposition": "CUSTOMER_RESEARCH",
+      "instrument_citation": "M2V2-18 rule: an unanswered or not-established hypothesis is a valid outcome and is never treated as a defect.",
+      "isolated": true,
+      "kind": "UNVERIFIED_HYPOTHESIS",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-08": [
+          "CUSTOMER_SURVEY"
+        ],
+        "M2V2-18": {
+          "hypothesis_status": "HYPOTHESIS_IDENTIFIED",
+          "hypothesis_text": "Students want a quiet place to study."
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "positive leaves M2V2-08 unanswered (no measured source), which isolates UH-01; the catalogue's own positive with [INFORMAL_FEEDBACK] co-fires IE-02",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-18": {
+          "hypothesis_status": "HYPOTHESIS_IDENTIFIED",
+          "hypothesis_text": "Students want a quiet place to study."
+        }
+      },
+      "positive_justification": "A customer need, job or problem is asserted as a hypothesis, and the declared information sources contain no customer interviews or survey. Rule M2V2-A2-UH-01 (BDJ-M2V2-A-2.0) fires because M2V2-18.hypothesis_status is HYPOTHESIS_IDENTIFIED and M2V2-08 reports no measured customer evidence.",
+      "positive_observed_condition": "A customer need or problem is asserted as a hypothesis, with no measured customer evidence declared.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-UH-01"
+      ],
+      "positive_severity": "UNVERIFIED_HYPOTHESIS",
+      "reads": [
+        "M2V2-18",
+        "M2V2-08"
+      ],
+      "rule_id": "M2V2-A2-UH-01",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-14.decision is PRICED and M2V2-08 reports no measured customer evidence.",
+      "disposition": "CUSTOMER_RESEARCH",
+      "instrument_citation": "M2V2-14 rule: an exact price is never required to confirm M2.",
+      "isolated": true,
+      "kind": "UNVERIFIED_HYPOTHESIS",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-08": [
+          "CUSTOMER_INTERVIEWS"
+        ],
+        "M2V2-14": {
+          "amount_myr": 12.5,
+          "decision": "PRICED",
+          "product_ref": "Filter coffee",
+          "size_quantity": "Regular 12oz"
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "positive leaves M2V2-08 unanswered to isolate; with [PERSONAL_OBSERVATION] the catalogue positive co-fires IE-02",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-14": {
+          "amount_myr": 12.5,
+          "decision": "PRICED",
+          "product_ref": "Filter coffee",
+          "size_quantity": "Regular 12oz"
+        }
+      },
+      "positive_justification": "An exact priced offer has been decided, but nothing in the declared information sources establishes that customers would accept that price. Rule M2V2-A2-UH-02 (BDJ-M2V2-A-2.0) fires because M2V2-14.decision is PRICED and M2V2-08 reports no measured customer evidence.",
+      "positive_observed_condition": "An exact priced offer is decided, with no measured customer evidence declared.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-UH-02"
+      ],
+      "positive_severity": "UNVERIFIED_HYPOTHESIS",
+      "reads": [
+        "M2V2-14",
+        "M2V2-08"
+      ],
+      "rule_id": "M2V2-A2-UH-02",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-17 defines at least one segment and M2V2-08 reports no measured customer evidence.",
+      "disposition": "CUSTOMER_RESEARCH",
+      "instrument_citation": "M2V2-17 rule: this asks for the entrepreneur's own definition of each segment.",
+      "isolated": true,
+      "kind": "UNVERIFIED_HYPOTHESIS",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-04": [
+          "STUDENTS"
+        ],
+        "M2V2-08": [
+          "CUSTOMER_INTERVIEWS"
+        ],
+        "M2V2-17": {
+          "segments": [
+            {
+              "description": "near campus",
+              "group": "STUDENTS"
+            }
+          ]
+        }
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "positive leaves M2V2-08 unanswered to isolate; with [NONE] the catalogue positive co-fires IE-01",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-04": [
+          "STUDENTS"
+        ],
+        "M2V2-17": {
+          "segments": [
+            {
+              "description": "near campus",
+              "group": "STUDENTS"
+            }
+          ]
+        }
+      },
+      "positive_justification": "Customer segments are defined in the entrepreneur's own words without measured customer evidence behind the definitions. Rule M2V2-A2-UH-03 (BDJ-M2V2-A-2.0) fires because M2V2-17 defines at least one segment and M2V2-08 reports no measured customer evidence.",
+      "positive_observed_condition": "Segments are defined in the entrepreneur's own words with no measured customer evidence declared.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-UH-03"
+      ],
+      "positive_severity": "UNVERIFIED_HYPOTHESIS",
+      "reads": [
+        "M2V2-17",
+        "M2V2-08"
+      ],
+      "rule_id": "M2V2-A2-UH-03",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-08 is exactly [NONE].",
+      "disposition": "CUSTOMER_RESEARCH",
+      "instrument_citation": "M2V2-08 rule: NONE and UNKNOWN are exclusive. Reported sources are entrepreneur declarations, not independently verified evidence.",
+      "isolated": true,
+      "kind": "INSUFFICIENT_EVIDENCE",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-08": [
+          "INFORMAL_FEEDBACK"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "negative emits zero findings: no customer-facing claim is made",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-08": [
+          "NONE"
+        ]
+      },
+      "positive_justification": "The entrepreneur states that no information source has been used to form their expectations about customers. Rule M2V2-A2-IE-01 (BDJ-M2V2-A-2.0) fires because M2V2-08 is exactly [NONE].",
+      "positive_observed_condition": "No information source has been used to form customer expectations.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IE-01"
+      ],
+      "positive_severity": "INSUFFICIENT_EVIDENCE",
+      "reads": [
+        "M2V2-08"
+      ],
+      "rule_id": "M2V2-A2-IE-01",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-08 is non-empty, contains only personal observation or informal feedback, and the entrepreneur makes a customer-facing claim (a priced offer, an identified hypothesis, or defined segments).",
+      "disposition": "CUSTOMER_RESEARCH",
+      "instrument_citation": "M2V2-08 option list; the instrument states these are entrepreneur declarations, not independently verified evidence.",
+      "isolated": false,
+      "kind": "INSUFFICIENT_EVIDENCE",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-08": [
+          "PERSONAL_OBSERVATION"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "positive inevitably co-fires UH-02: every customer-facing claim the rule accepts (priced offer, hypothesis, segments) also triggers its UH rule when no measured source exists, so IE-02 cannot fire alone",
+      "positive_cofired": [
+        "M2V2-A2-UH-02"
+      ],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-08": [
+          "PERSONAL_OBSERVATION"
+        ],
+        "M2V2-14": {
+          "amount_myr": 12.5,
+          "decision": "PRICED",
+          "product_ref": "Filter coffee",
+          "size_quantity": "Regular 12oz"
+        }
+      },
+      "positive_justification": "Customer expectations rest only on the entrepreneur's own observation or informal feedback, which is not measured customer evidence. Rule M2V2-A2-IE-02 (BDJ-M2V2-A-2.0) fires because M2V2-08 is non-empty, contains only personal observation or informal feedback, and the entrepreneur makes a customer-facing claim (a priced offer, an identified hypothesis, or defined segments).",
+      "positive_observed_condition": "Customer expectations rest only on personal observation or informal feedback.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-UH-02",
+        "M2V2-A2-IE-02"
+      ],
+      "positive_severity": "INSUFFICIENT_EVIDENCE",
+      "reads": [
+        "M2V2-08"
+      ],
+      "rule_id": "M2V2-A2-IE-02",
+      "verdict": "PASS"
+    },
+    {
+      "condition": "M2V2-08 is exactly [PUBLISHED_RESEARCH].",
+      "disposition": "EXTERNAL_EVIDENCE_REQUIRED",
+      "instrument_citation": "M2V2-08 option PUBLISHED_RESEARCH.",
+      "isolated": true,
+      "kind": "INSUFFICIENT_EVIDENCE",
+      "negative_absent": true,
+      "negative_cofired": [],
+      "negative_input": {
+        "M2V2-08": [
+          "CUSTOMER_SURVEY"
+        ]
+      },
+      "negative_outcome": "reviewed",
+      "negative_rule_ids": [],
+      "note": "",
+      "positive_cofired": [],
+      "positive_expected_message_ok": true,
+      "positive_input": {
+        "M2V2-08": [
+          "PUBLISHED_RESEARCH"
+        ]
+      },
+      "positive_justification": "Only published research is cited, which describes other markets and populations rather than the intended catchment. Rule M2V2-A2-IE-03 (BDJ-M2V2-A-2.0) fires because M2V2-08 is exactly [PUBLISHED_RESEARCH].",
+      "positive_observed_condition": "Only published research is cited as information already available.",
+      "positive_outcome": "reviewed",
+      "positive_rule_ids": [
+        "M2V2-A2-IE-03"
+      ],
+      "positive_severity": "INSUFFICIENT_EVIDENCE",
+      "reads": [
+        "M2V2-08"
+      ],
+      "rule_id": "M2V2-A2-IE-03",
+      "verdict": "PASS"
+    }
+  ],
+  "summary": {
+    "cases": 31,
+    "catalogue_count_is_31": true,
+    "clean_control_zero_findings": true,
+    "fail": 0,
+    "failed_rule_ids": [],
+    "pass": 31,
+    "positive_cases_with_cofire": [
+      "M2V2-A2-AM-04",
+      "M2V2-A2-AM-07",
+      "M2V2-A2-IE-02"
+    ],
+    "rules_total": 31,
+    "sha_matches_expected": true
+  }
+}

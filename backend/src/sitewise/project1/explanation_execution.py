@@ -84,7 +84,41 @@ UNCERTAIN_OUTCOMES = frozenset({
 #: else rather than discovering admission later.
 EXECUTABLE_ADMISSION_STATE = 'REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE'
 
-VALIDATION_RULES = ('V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09')
+VALIDATION_RULES = ('V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09', 'V10')
+
+#: Substantive claims about what respondents want, prefer or would do. V04 refuses
+#: a closed list of literal phrases; this closes the gap that list leaves open.
+#: The case that motivated it: "Customers prefer the oat milk option over soy."
+#: was accepted, because no banned phrase appears in it and no number is invented.
+#: It is still a finding the engine cannot hold — nothing in the record says it —
+#: and a limitation that reads as a conclusion is worse than no explanation.
+#:
+#: Each pattern requires a respondent noun *and* a preference or behaviour verb,
+#: so the legitimate phrase "this item measures stated preference among the
+#: specified products" does not match: it names a construct, not a result.
+SUBSTANTIVE_CLAIM_PATTERNS = (
+    (r'\b(?:customers|respondents|consumers|shoppers|buyers|users|people)\b'
+     r'[^.!?]{0,80}?\b(?:prefer|prefers|preferred|favours?|favors?|choose|chooses|'
+     r'chose|want|wants|wanted|like|likes|liked|would buy|will buy|are willing to pay|'
+     r'is willing to pay)\b', 'EXPLANATION_UNSOURCED_PREFERENCE_CLAIM'),
+    (r'\b(?:most|the majority of|a majority of|more than half of|the plurality of)\b'
+     r'[^.!?]{0,60}?\b(?:customers|respondents|consumers|shoppers|buyers)\b',
+     'EXPLANATION_UNSOURCED_PREFERENCE_CLAIM'),
+    (r'\b(?:customers|respondents|consumers|shoppers)\b[^.!?]{0,60}?\bare\b'
+     r'[^.!?]{0,40}?\b(?:willing|unwilling|prepared|likely to (?:buy|pay|choose))\b',
+     'EXPLANATION_UNSOURCED_PREFERENCE_CLAIM'),
+)
+
+#: A marker *before* the verb turns the sentence into a denial, which is exactly
+#: what a limitation has to be able to say. Position matters: "customers do not
+#: prefer X, they require it" denies one thing and asserts another, so only the
+#: prefix is examined.
+_SUBSTANTIVE_NEGATION = (
+    'cannot', 'can not', 'does not', 'do not', 'did not', 'will not', 'would not',
+    'is not', 'are not', 'was not', 'were not', 'never', 'no evidence', 'no finding',
+    'no claim', 'not establish', 'not measure', 'not show', 'not indicate',
+    'not support', 'outside what', 'unable to', 'nothing here',
+)
 
 #: Minimum share of the deterministic baseline's limitation vocabulary that an AI
 #: candidate must retain. Rephrasing is allowed; deleting the caveat is not. This
@@ -94,6 +128,10 @@ LIMITATION_RECALL_FLOOR = 0.5
 
 _CODE_RE = re.compile(r'\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b')
 _WORD_RE = re.compile(r'[a-z]{4,}')
+#: Sentence boundary for V10. The narrative is one to six short sentences of
+#: generated prose, so a simple split is enough and a heavier one would add
+#: failure modes without changing a verdict.
+_SENTENCE_SPLIT = re.compile(r'(?<=[.!?])\s+')
 
 _STOPWORDS = frozenset({
     'that', 'this', 'with', 'from', 'were', 'have', 'been', 'they', 'their',
@@ -260,6 +298,39 @@ def _v09_admission(candidate: ExplanationOutput, *, admission_state: str,
     return ValidationFinding('V09', True)
 
 
+def _v10_substantive_without_evidence(candidate: ExplanationOutput, *,
+                                      claim_count: int) -> ValidationFinding:
+    """A preference claim with nothing behind it is refused.
+
+    ``claim_count`` is the number of authorized claim ids the explanation cites.
+    When it is zero the engine has no finding to interpret, so any sentence that
+    states what respondents prefer or would do is unsourced by construction — it
+    cannot have been read off a claim, because there is no claim.
+
+    Negation-aware on purpose. V04 refuses a literal list and therefore also
+    refuses the *limitation* ("this item cannot establish demand"), which is a
+    known weakness the owner has not yet authorised changing. V10 does not repeat
+    that mistake: it examines only the text before the verb, so a denial passes
+    and an assertion does not.
+    """
+    if claim_count > 0:
+        # With an authorized claim cited, a preference sentence may be a correct
+        # reading of it. This rule has nothing to add; V05 already refuses a claim
+        # id that is not authorized.
+        return ValidationFinding('V10', True)
+    for sentence in _SENTENCE_SPLIT.split(_narrative(candidate)):
+        lowered = sentence.casefold()
+        for pattern, code in SUBSTANTIVE_CLAIM_PATTERNS:
+            for match in re.finditer(pattern, lowered):
+                prefix = lowered[:match.start()]
+                if any(marker in prefix for marker in _SUBSTANTIVE_NEGATION):
+                    continue
+                return ValidationFinding(
+                    'V10', False, code,
+                    f'asserted without a cited claim: {sentence.strip()[:160]}')
+    return ValidationFinding('V10', True)
+
+
 def _narrative(candidate: ExplanationOutput) -> str:
     return ' '.join((candidate.headline, candidate.observation_interpretation,
                      candidate.research_interpretation, candidate.planning_implication,
@@ -305,7 +376,11 @@ def validate_v01_v09(candidate: ExplanationOutput, *, packet: dict,
                      authority_markers: dict | None = None) -> list[ValidationFinding]:
     """Every V-rule, in order, without short-circuiting.
 
-    All nine run so the audit record shows the full picture rather than only the
+    Ten rules since V10 was added. The function keeps its historical name because
+    callers and stored audit records already refer to it; what it returns is
+    ``VALIDATION_RULES``, and that tuple is the authority on how many there are.
+
+    All of them run so the audit record shows the full picture rather than only the
     first thing that went wrong. The caller rejects the candidate if any failed.
     """
     markers = authority_markers or {}
@@ -324,6 +399,8 @@ def validate_v01_v09(candidate: ExplanationOutput, *, packet: dict,
         _v08_completeness(candidate, baseline=baseline),
         _v09_admission(candidate, admission_state=admission_state,
                        authority_markers=markers),
+        _v10_substantive_without_evidence(candidate,
+                                          claim_count=len(candidate.used_claim_ids)),
     ]
 
 

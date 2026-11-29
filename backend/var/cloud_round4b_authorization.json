@@ -1,0 +1,94 @@
+{
+  "purpose": "SYNTHETIC_ROUTING_DESIGN_EVALUATION",
+  "consent_version": "ai-processing-consent-rd/1",
+  "authorized_by": "PROJECT1 owner direction 2026-11-29",
+  "operator_receipt": "PROJECT1 owner direction 2026-11-29: authorize controlled cloud LLM evaluation of adaptive routing design, synthetic assessment data only, one call per configuration A/B/C/D, no publication, no customer fielding, no automatic adoption.",
+  "issued_at": "2026-11-29T04:08:06.935758+00:00",
+  "actor_id": "owner:project1-routing-design-evaluation",
+  "consent_owner_id": "owner:project1-routing-design-evaluation",
+  "max_attempts": 3,
+  "calls_requested": 3,
+  "max_tokens": 12000,
+  "max_tokens_deployment_default": 4000,
+  "max_tokens_origin": "AUTHORIZATION_OVERRIDE",
+  "prompt_key": "ROUTING_DESIGN",
+  "prompt_version": "AR-LT-PROMPT-3",
+  "prompt_fingerprint": "bd0f9d3422ade3d6a3b95f617b96639f12b3efda57343ff5ea0fc8e95df22d55",
+  "prompt_registered": true,
+  "model": "deepseek-v4.1-flash-1017",
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "data_class": "SYNTHETIC_NONHUMAN",
+  "fielding_authorized": false,
+  "publication_authorized": false,
+  "adoption_authorized": false,
+  "budget_at_issue": {
+    "authorized_limit": 50,
+    "spent": 47,
+    "remaining": 3
+  },
+  "disclosure_shown": {
+    "contract_version": "ai-processing-consent-rd/1",
+    "provider": "tokenharbor",
+    "purpose": "Evaluate whether an external AI model can propose adaptive routing rules for a customer questionnaire, using this assessment's governed question definitions and synthetic test-only research objectives. No confirmed business declaration and no customer response is sent. The proposals are not adopted, not published and not shown to any respondent.",
+    "data_shared": [
+      "question_definitions",
+      "fact_domains",
+      "routing_policy",
+      "synthetic_objectives"
+    ],
+    "entire_context_packet": false,
+    "max_attempts": 1,
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "note": "This permission is separate from deriving your research objectives, generating questions and confirming declarations. Declining it does not affect any of them, and no proposal it produces is ever shown to a customer."
+  },
+  "consent": {
+    "contract_version": "ai-processing-consent-rd/1",
+    "decision": "GRANTED",
+    "provider": "tokenharbor",
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "purpose": "Evaluate whether an external AI model can propose adaptive routing rules for a customer questionnaire, using this assessment's governed question definitions and synthetic test-only research objectives. No confirmed business declaration and no customer response is sent. The proposals are not adopted, not published and not shown to any respondent.",
+    "data_shared": [
+      "question_definitions",
+      "fact_domains",
+      "routing_policy",
+      "synthetic_objectives"
+    ],
+    "entire_context_packet": false,
+    "single_attempt": true,
+    "max_attempts": 1,
+    "granted_by": "owner:project1-routing-design-evaluation",
+    "consent_digest": "76013fdc75809fa32d16cc45f2c0e6c17e33de2e99fbb4a567b84b5ae73d1847"
+  },
+  "calls": {
+    "R4-02": {
+      "configuration_id": "D",
+      "label": "The same objective inside a three-objective configuration",
+      "repeat_of": null,
+      "context_digest": "f8641f1bb74ee1339d822de6fa4861b9d2fb8ae70cc7ed73fba920cb2bf3f5e9",
+      "prompt_sha256": "490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603",
+      "consumed": true,
+      "consumed_at": "2026-11-29T04:08:18.863966+00:00"
+    },
+    "R4-03": {
+      "configuration_id": "B-A4",
+      "label": "Justified two-condition dependency",
+      "repeat_of": null,
+      "context_digest": "f83e7aae8fca50e5f7f5fd570fb45e4f0a08d3cc63b2c736e962fac5cacbecbe",
+      "prompt_sha256": "2dac69cc19da0dd8bb624d1b5441404ff023fddce452c8758b190c456a0aefa8",
+      "consumed": false
+    },
+    "R4-04": {
+      "configuration_id": "B-A2",
+      "label": "Repeatability: R4-01 re-sent under a new call id",
+      "repeat_of": "R4-01",
+      "context_digest": "a8399dac8ef60afae67d126e976ad2fe920692780eeaf05ab605379780b29711",
+      "prompt_sha256": "e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42",
+      "consumed": false
+    }
+  },
+  "superseded_by": "cloud_round4c",
+  "superseded_reason": "R4-02 was approved at 12000 output tokens but dispatched under the deployment read timeout of 30s; the answer needed roughly 76s at the observed ~157 tokens/s, so it timed out with an unknown outcome (E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN). The ceiling and the timeout are one decision; round 4c authorizes both.",
+  "superseded_at": "2026-11-29"
+}

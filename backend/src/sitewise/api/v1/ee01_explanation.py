@@ -21,16 +21,24 @@ router = APIRouter()
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
 
 
-def get_explanation_service():
+def get_explanation_service(user: Owner):
     if not settings.ee01_explanation_enabled:
         raise HTTPException(503, detail={'code': 'EXPLANATION_MODULE_HOLD',
             'message': 'EE-01 explanation candidates are not activated.'},
             headers={'Cache-Control': 'no-store'})
     # Reuse the EE-01 target verification: restricted principal, expected DB,
-    # no fallback to the application or analytics connections.
-    from sitewise.api.v1.customer_questionnaire import get_ee01_service
+    # no fallback to the application or analytics connections. The preview
+    # capability is the *caller's own*: without a cq_synthetic_preview_grants
+    # row the boundary still refuses with SYNTHETIC_DATA_NOT_REPORTABLE, exactly
+    # as the CQ measurement routes do. Reading the snapshot without it made every
+    # synthetic EE-01 snapshot unreadable from this surface even with the module
+    # flag on (403 SYNTHETIC_DATA_NOT_REPORTABLE).
+    from sitewise.api.v1.customer_questionnaire import (
+        _synthetic_preview, build_ee01_service)
     from sitewise.services.ee01_explanation_service import Ee01ExplanationService
-    return Ee01ExplanationService(get_ee01_service())
+    return Ee01ExplanationService(
+        build_ee01_service(_synthetic_preview(user)),
+        store=_explanation_store(user))
 
 
 Service = Annotated[object, Depends(get_explanation_service)]
@@ -42,11 +50,14 @@ def _explanation_store_engine(raw_url: str):
     return create_engine(raw_url, hide_parameters=True, pool_pre_ping=True)
 
 
-def get_explanation_read_service(user: Owner):
-    if not settings.ee01_explanation_enabled:
-        raise HTTPException(503, detail={'code': 'EXPLANATION_MODULE_HOLD',
-            'message': 'EE-01 explanation candidates are not activated.'},
-            headers={'Cache-Control': 'no-store'})
+def _explanation_store(user: Owner):
+    """The candidate-result store, verified against its declared target.
+
+    Shared by the write path and the readback path so both address the same
+    append-only table under the same role and the same RLS actor. Without it the
+    write route rendered a candidate and returned ``result_id=None``, so the
+    readback route could only ever answer 404.
+    """
     raw = settings.explanation_store_database_url.get_secret_value()
     if not raw:
         raise HTTPException(503, detail={'code': 'EXPLANATION_STORE_TARGET_UNVERIFIED'},
@@ -58,15 +69,24 @@ def get_explanation_read_service(user: Owner):
             or url.database != settings.explanation_store_expected_database):
         raise HTTPException(503, detail={'code': 'EXPLANATION_STORE_TARGET_UNVERIFIED'},
             headers={'Cache-Control': 'no-store'})
-    from sitewise.api.v1.customer_questionnaire import get_ee01_service
     from sitewise.project1.explanation_store import PostgresExplanationStore
-    from sitewise.services.explanation_read_service import ExplanationReadService
-    store = PostgresExplanationStore(
+    return PostgresExplanationStore(
         _explanation_store_engine(raw), actor_id=str(user.user_id),
         role='p1ai_runtime', allowed_databases=frozenset(
             {settings.explanation_store_expected_database}),
         allowed_port=settings.explanation_store_expected_port)
-    return ExplanationReadService(get_ee01_service(), store)
+
+
+def get_explanation_read_service(user: Owner):
+    if not settings.ee01_explanation_enabled:
+        raise HTTPException(503, detail={'code': 'EXPLANATION_MODULE_HOLD',
+            'message': 'EE-01 explanation candidates are not activated.'},
+            headers={'Cache-Control': 'no-store'})
+    from sitewise.api.v1.customer_questionnaire import (
+        _synthetic_preview, build_ee01_service)
+    from sitewise.services.explanation_read_service import ExplanationReadService
+    return ExplanationReadService(build_ee01_service(_synthetic_preview(user)),
+                                  _explanation_store(user))
 
 
 ReadService = Annotated[object, Depends(get_explanation_read_service)]

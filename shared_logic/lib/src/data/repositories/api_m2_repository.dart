@@ -220,11 +220,18 @@ final class M2BusinessContext {
         DateTime.tryParse(d['created_at'] as String? ?? '') == null ||
         d['qj_execution_authorized'] != false ||
         d['qg_execution_authorized'] != false ||
+        // The server emits 1.2 for M2 V2 sections packets (BCB-V1-1.2.x).
+        // Rejecting it here made a current, PERSISTED packet unreadable on
+        // Stage 4, which in turn marked every generated-question count as
+        // "Not verified" while the Direct-QG read had succeeded. 1.0 carries
+        // geography; 1.1 and 1.2 deliberately exclude it.
         ![
           'business-context-package/1.0',
           'business-context-package/1.1',
+          'business-context-package/1.2',
         ].contains(packet['schema_version']) ||
-        (packet['schema_version'] == 'business-context-package/1.1' &&
+        ((packet['schema_version'] == 'business-context-package/1.1' ||
+                packet['schema_version'] == 'business-context-package/1.2') &&
             packet['geography'] != null) ||
         packet['identity']['assessment_id'] != assessmentId ||
         packet['confirmation']['id'] != confirmationId ||
@@ -468,7 +475,40 @@ final class ApiM2Repository {
 
   Future<Map<String, dynamic>> evaluate(M2Draft d) async {
     final result = await action(d, 'bdj/evaluate', {});
-    if (result['assessment_id'] != d.id || result['revision'] != d.revision) {
+    // The route returns ``assessment_revision``, not ``revision``. This checked
+    // the absent key, so a *successful* evaluation compared ``null`` against the
+    // draft revision and threw ``Stale BDJ source.`` -- a false failure raised
+    // after the result had already been persisted. Verified against
+    // ``project1.model_assisted.run_model_assisted``'s return shape.
+    if (result['assessment_id'] != d.id ||
+        result['assessment_revision'] != d.revision) {
+      throw const FormatException('Stale BDJ source.');
+    }
+    return result;
+  }
+
+  /// Runs the governed source evaluation for a confirmed assessment.
+  ///
+  /// The draft-based [evaluate] exists because the M2 editor owns a draft. The
+  /// research stage does not edit declarations: it holds the confirmed identity
+  /// the server already returned, so it names the revision explicitly instead of
+  /// reading one out of a mutable draft. Both reach the same route with the same
+  /// `expected_revision` contract, so neither can bypass the confirmation or
+  /// consent gates.
+  Future<Map<String, dynamic>> evaluateConfirmed(
+    String assessmentId,
+    int expectedRevision,
+  ) async {
+    _id(assessmentId);
+    if (expectedRevision < 0) {
+      throw ArgumentError('A current revision is required.');
+    }
+    final result = await client.post(
+      '/api/v1/m2/assessments/$assessmentId/bdj/evaluate',
+      {'expected_revision': expectedRevision},
+    );
+    if (result['assessment_id'] != assessmentId ||
+        result['assessment_revision'] != expectedRevision) {
       throw const FormatException('Stale BDJ source.');
     }
     return result;

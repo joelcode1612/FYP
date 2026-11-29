@@ -124,10 +124,146 @@
       "at": "2026-11-25T04:58:16.561030+00:00",
       "n": 24,
       "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T15:46:38.910383+00:00",
+      "n": 25,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T15:46:57.648445+00:00",
+      "n": 26,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T15:47:34.114234+00:00",
+      "n": 27,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T18:34:05.603448+00:00",
+      "n": 28,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T18:34:41.068757+00:00",
+      "n": 29,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T19:13:58.082626+00:00",
+      "n": 30,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T21:45:16.068696+00:00",
+      "n": 31,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T21:48:08.236817+00:00",
+      "n": 32,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T22:30:34.170686+00:00",
+      "n": 33,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T22:32:46.857794+00:00",
+      "n": 34,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T22:47:16.368675+00:00",
+      "n": 35,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T23:09:53.021159+00:00",
+      "n": 36,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T23:10:13.768550+00:00",
+      "n": 37,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T23:12:06.699591+00:00",
+      "n": 38,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T00:46:08.578223+00:00",
+      "n": 39,
+      "scenario": "RD-BL-01"
+    },
+    {
+      "at": "2026-11-29T00:46:08.729769+00:00",
+      "n": 40,
+      "scenario": "RD-BL-02"
+    },
+    {
+      "at": "2026-11-29T00:46:08.777779+00:00",
+      "n": 41,
+      "scenario": "RD-BL-03"
+    },
+    {
+      "at": "2026-11-29T00:46:08.879547+00:00",
+      "n": 42,
+      "scenario": "RD-BL-04"
+    },
+    {
+      "at": "2026-11-29T00:50:59.636658+00:00",
+      "n": 43,
+      "scenario": "RD-BL-01"
+    },
+    {
+      "at": "2026-11-29T00:50:59.769471+00:00",
+      "n": 44,
+      "scenario": "RD-BL-02"
+    },
+    {
+      "at": "2026-11-29T00:50:59.834735+00:00",
+      "n": 45,
+      "scenario": "RD-BL-03"
+    },
+    {
+      "at": "2026-11-29T00:50:59.896284+00:00",
+      "n": 46,
+      "scenario": "RD-BL-04"
+    },
+    {
+      "at": "2026-11-29T03:47:00.346284+00:00",
+      "n": 47,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T04:08:18.841281+00:00",
+      "n": 48,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T04:10:26.770100+00:00",
+      "n": 49,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T04:11:49.275644+00:00",
+      "n": 50,
+      "scenario": "AR-LT synthetic routing-design evaluation"
     }
   ],
   "limit": 50,
   "limit_raised_at": "2026-11-18T02:15:00+08:00",
   "limit_raised_by": "PROJECT1-DIRECT-QG-V3.0-CP-03",
-  "spent": 24
+  "requests": {
+    "R4-01:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 47,
+    "R4-02:490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603": 48,
+    "R4-03:2dac69cc19da0dd8bb624d1b5441404ff023fddce452c8758b190c456a0aefa8": 49,
+    "R4-04:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 50
+  },
+  "spent": 50
 }

@@ -22,9 +22,12 @@ from sitewise.services.assessment_link_service import AssessmentLinkError
 
 CONTRACT_VERSION = "sitewise-assessment-workflow/3"
 
-#: Stage 5's completion rule is not ours to invent. It is reported so the owner
-#: can approve or reject it; nothing in this module applies it.
-STAGE_5_PROPOSED_RULE = assessment_progress.STAGE_5_PROPOSED_RULE
+#: Stage 5's completion rule. Until 2026-11-29 this was a *proposal* reported for
+#: the owner to approve, because no adopted questionnaire-preview contract
+#: existed and the rule could not be applied. CP-INT-07 replaced it with
+#: ``sitewise-stage5-completion/1``, which is implemented and applied, so stage 5
+#: now moves from ``proposed_completion_rules`` to ``applied_completion_rules``.
+STAGE_5_RULE = assessment_progress.STAGE_5_RULE
 
 
 def _stage_view(stage: dict, *, extra: dict | None = None) -> dict:
@@ -123,11 +126,25 @@ def _payload(assessment, evidence: dict, *, link, source) -> dict:
 
     # Enterability is navigation only. It says "the panel may open", never
     # "the work is done"; each operation keeps its own server-side gate.
-    enterable = stage_1["complete"] and stage_2["complete"]
-    stage_3 = _stage_view(stages["location_evidence"], extra={"enterable": enterable})
-    stage_4 = _stage_view(stages["ai_explanation"], extra={"enterable": enterable})
+    #
+    # CP-TEMP-02: while the interim testing policy is active, completion
+    # enforcement is suspended, so every stage may be opened for review even
+    # when its completion predicates are unmet. This is *navigation only* — the
+    # stage flags below (`complete`, `state`, `reason`) are untouched, so nothing
+    # reports a suspended stage as finished.
+    from sitewise.services import interim_testing_policy as interim
+
+    enforcement_deferred = not interim.completion_enforced()
+    enterable = (stage_1["complete"] and stage_2["complete"]) or enforcement_deferred
+    stage_3 = _stage_view(stages["location_evidence"],
+                          extra={"enterable": enterable,
+                                 "enforcement": "DEFERRED" if enforcement_deferred else "ENFORCED"})
+    stage_4 = _stage_view(stages["ai_explanation"],
+                          extra={"enterable": enterable,
+                                 "enforcement": "DEFERRED" if enforcement_deferred else "ENFORCED"})
     stage_5 = _stage_view(stages["assessment_report"],
-                          extra={"preview_enterable": True})
+                          extra={"preview_enterable": True,
+                                 "enforcement": "DEFERRED" if enforcement_deferred else "ENFORCED"})
 
     blocked = [
         {"stage": stage["key"], "reason": stage["reason"]}
@@ -165,16 +182,26 @@ def _payload(assessment, evidence: dict, *, link, source) -> dict:
         },
         "blocked": blocked,
         "outstanding": outstanding,
-        # Stage 3's rule is adopted and enforced by the evaluator; stage 4's rule
-        # is now adopted and enforced too (it had an implementation but no
-        # written rule until 2026-11-24). Stage 5's is still a proposal, because
-        # no adopted questionnaire-preview contract exists. Keeping them in
-        # separate keys stops an unapplied rule from reading as an applied one.
+        # Every stage now has an adopted rule that the evaluator actually
+        # enforces. Stage 3's was adopted 2026-11-24; stage 4's had an
+        # implementation but no written rule until the same date, and its
+        # predicate (d) was written then but only applied on 2026-11-29; stage
+        # 5's was a proposal until 2026-11-29, when it was replaced by the
+        # implemented sitewise-stage5-completion/1. The two keys are kept apart
+        # so a rule that is merely reported can never read as one that is
+        # enforced -- `proposed_completion_rules` is now empty rather than
+        # deleted, so a client that reads it needs no special case.
         "applied_completion_rules": {
             "stage_3": assessment_progress.STAGE_3_RULE,
             "stage_4": assessment_progress.STAGE_4_RULE,
+            "stage_5": STAGE_5_RULE,
         },
-        "proposed_completion_rules": {
-            "stage_5": STAGE_5_PROPOSED_RULE,
-        },
+        # Empty by design: no stage is left with a rule that is reported but not
+        # enforced. The key is kept so a client that reads it does not have to
+        # special-case its absence.
+        "proposed_completion_rules": {},
+        # CP-TEMP-07: the authoritative interim testing policy, carried in the
+        # payload so a reader can see *what* is deferred and why without reading
+        # the code. `active: false` means every gate behaves as before.
+        "interim_testing": interim.deferral_report(),
     }

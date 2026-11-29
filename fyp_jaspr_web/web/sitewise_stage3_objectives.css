@@ -268,6 +268,45 @@
   color: var(--muted);
 }
 
+/* A scope problem is not background detail: it says the objective may no longer
+   be standing on the source it names. It is set apart from the reason line above
+   it by a left rule rather than by colour alone, so it survives a greyscale
+   reading and does not depend on the status palette. */
+.s3o-prop__scope {
+  border-left: 2px solid var(--border-strong, var(--border));
+  padding-left: 8px;
+  color: var(--ink);
+}
+
+/* Previous-confirmation disclosure. Deliberately quieter than a live card: it is
+   something to read, not something to act on. */
+.s3o-prior {
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+.s3o-prior:first-of-type {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.s3o-prior__title {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.s3o-prior__body {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 /* A disclosure, so the provenance and admission detail is available without
    being in the reader's way on every card. */
 .s3o-details {
@@ -756,6 +795,15 @@
   background: #ffffff;
 }
 
+/* A step the attempt can never enter, because the write that had to carry its
+   evidence was lost. Muted and struck rather than pulsing: a pulse would say
+   work is happening, and the whole point is that none is. */
+.aip__dot--not_reached {
+  border-color: #cbd5e1;
+  color: #94a3b8;
+  background: #ffffff;
+}
+
 .aip__content {
   flex: 1 1 auto;
   min-width: 0;
@@ -810,6 +858,10 @@
 .aip__row--failed .aip__status,
 .aip__row--unknown .aip__status {
   color: #b45309;
+}
+
+.aip__row--not_reached .aip__status {
+  color: #94a3b8;
 }
 
 .aip__detail {
@@ -1047,4 +1099,79 @@
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
   border-radius: 8px;
+}
+
+
+/* The generation control sits under the proposals it creates. It is always
+   present and states its own eligibility, so a spent pass reads as spent
+   rather than as a missing feature. */
+.s3o-generate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--s3o-line, #e6e9ef);
+}
+
+.s3o-generate .s3o-section__help {
+  margin: 0;
+}
+
+/* Selection, in front of the same decision route. The tick stages a proposal;
+   nothing is written until the action is pressed. It is a separate row from the
+   generation control because the two answer different questions: which
+   objectives to add, and whether another pass is available at all. */
+.s3o-select {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--s3o-line, #e6e9ef);
+  border-radius: 10px;
+  background: var(--s3o-surface-alt, #f8fafc);
+}
+
+.s3o-select__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.s3o-select__meta {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--s3o-muted, #5b6472);
+}
+
+.s3o-select .s3o-section__help {
+  margin: 0;
+}
+
+/* The tick sits in the card's badge row, before the ordinal, so the reader sees
+   what can be chosen and what it is called without scanning to the footer. */
+.s3o-prop__select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--s3o-muted, #5b6472);
+  cursor: pointer;
+  user-select: none;
+}
+
+.s3o-prop__select input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--s3o-action, #2563eb);
+}
+
+.s3o-prop__select input[type='checkbox']:disabled {
+  cursor: default;
+  opacity: 0.6;
 }

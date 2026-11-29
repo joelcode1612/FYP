@@ -244,3 +244,12 @@ key.properties
 # backend/tools/ stay tracked.
 # ---------------------------------------------------------------------------
 /tool/
+
+# ---------------------------------------------------------------------------
+# Deployed build output at the repo root (2026-11-29). 166 files / 8.4 MB,
+# a copy of fyp_jaspr_web/build/jaspr/ produced by run-sitewise.ps1.
+# The sibling backend/var/e2e/frontend_demo was already covered by the
+# `backend/var/e2e/` rule; this one sits at the root and was not.
+# Never tracked, so no `git rm --cached` needed -- the files stay on disk.
+# ---------------------------------------------------------------------------
+/frontend_demo/

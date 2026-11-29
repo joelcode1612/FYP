@@ -19,7 +19,11 @@ from sqlalchemy.pool import NullPool, QueuePool
 from sqlmodel import Session
 
 STAGE_DB = "dss_uc_stage_tests"
-STAGE_PORT = 5433
+#: The PG18 stage cluster on 5433 was retired on 2026-11-28. The stage database
+#: has no home on the authoritative cluster yet, so these tests stay BLOCKED:
+#: ``stage_url`` still demands an explicitly supplied URL, and none can satisfy
+#: the check until the owner places ``dss_uc_stage_tests`` somewhere real.
+STAGE_PORT = 5544
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 ROLE_NAMES = {
     "human": "p1uc_stage_human",

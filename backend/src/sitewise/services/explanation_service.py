@@ -45,6 +45,16 @@ from sitewise.services.explanation_cache import (
 
 _log = logging.getLogger(__name__)
 
+#: The explanation store could not be read at all (relation absent, permission
+#: refused, connection lost). This is an infrastructure state, not a research
+#: result: it says nothing about whether an explanation exists.
+EXPLANATION_STORE_UNAVAILABLE = 'EXPLANATION_STORE_UNAVAILABLE'
+#: The store was read and holds no row for this assessment. Stage 4 has not
+#: produced one yet, which is the honest "not computed" state.
+EXPLANATION_NOT_STORED = 'EXPLANATION_NOT_STORED'
+#: The store was read and a row for this assessment was found.
+EXPLANATION_STORED = 'EXPLANATION_STORED'
+
 # Deterministic feature -> analysis category mapping. The five categories are
 # the ones the evidence stage presents, so a contribution is always shown next
 # to the measurement it belongs to.
@@ -346,22 +356,41 @@ class ExplanationService:
     def latest_for_assessment(self, assessment: Assessment) -> dict | None:
         """The newest persisted explanation that belongs to this assessment.
 
+        Kept for callers that only need the payload. It discards the read state;
+        use :meth:`latest_for_assessment_with_state` when the difference between
+        "the store is unreadable" and "nothing is stored" has to be reported.
+        """
+        payload, _state = self.latest_for_assessment_with_state(assessment)
+        return payload
+
+    def latest_for_assessment_with_state(
+            self, assessment: Assessment) -> tuple[dict | None, str]:
+        """The stored explanation, and the state of the store that answered.
+
         Recomputing permutation SHAP on every report read would be wasteful, so
         the report reuses the stored payload. The row is only accepted when its
         embedded ``assessment_id`` matches, which is what keeps one
         assessment's explanation from being shown against another property.
 
-        An unreadable store is reported as "nothing stored", not raised. The
-        table is provisioned by the schema-standardisation step that moves
-        ``public.ai_explanation`` into the ``fyp`` schema; until a deployment
-        has run it, the relation is absent and every report read failed with a
-        500 rather than showing its explanation section as unavailable. A
-        missing store cannot make the rest of an assessment unreadable.
+        Three outcomes are reported separately because they mean different
+        things and a single ``None`` conflated them:
 
-        The read runs inside a SAVEPOINT so a failed statement cannot abort the
-        caller's transaction: without it PostgreSQL leaves the session in
-        ``InFailedSqlTransaction`` and every later statement in the same
-        request fails too.
+        ``EXPLANATION_STORE_UNAVAILABLE``
+            The read failed. Nothing can be said about whether an explanation
+            exists. This is not "absent", and a report must not render it as a
+            measured absence.
+        ``EXPLANATION_NOT_STORED``
+            The read succeeded and found no row for this assessment: Stage 4 has
+            not produced one yet.
+        ``EXPLANATION_STORED``
+            A matching row was found.
+
+        An unreadable store is reported as an infrastructure state rather than
+        raised, because a missing store cannot make the rest of an assessment
+        unreadable. The read runs inside a SAVEPOINT so a failed statement
+        cannot abort the caller's transaction: without it PostgreSQL leaves the
+        session in ``InFailedSqlTransaction`` and every later statement in the
+        same request fails too.
         """
         import json
 
@@ -382,15 +411,15 @@ class ExplanationService:
                 assessment.assessment_id,
                 exc,
             )
-            return None
+            return None, EXPLANATION_STORE_UNAVAILABLE
         for row in rows:
             try:
                 content = json.loads(row.content)
             except (TypeError, ValueError):
                 continue
             if content.get("assessment_id") == str(assessment.assessment_id):
-                return content
-        return None
+                return content, EXPLANATION_STORED
+        return None, EXPLANATION_NOT_STORED
 
     def _persist(self, assessment: Assessment, payload: dict) -> None:
         """Store the explanation content; a storage failure never voids it."""

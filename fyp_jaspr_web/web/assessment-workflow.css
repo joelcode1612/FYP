@@ -1137,3 +1137,212 @@ a.sw-assessment-journey__control:hover
   color: #92400e;
   border-color: #f0d9a8;
 }
+
+/* ---- QG explanation panel ------------------------------------------------
+   Supporting evidence attached to a candidate card, not a primary object.
+   The label row states the origin ("Deterministic QG Explanation") and the
+   standing statement repeats in every state, so a reader who scrolls to a
+   single block still sees that nothing here is approved. */
+
+.s4-expl {
+  margin-top: 0.75rem;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 0.5rem;
+}
+
+.s4-expl__toggle {
+  background: none;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  color: #334155;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.625rem;
+}
+
+.s4-expl__toggle:hover {
+  background: #f8fafc;
+}
+
+.s4-expl__status {
+  font-size: 0.8125rem;
+  padding: 0.5rem 0 0;
+}
+
+.s4-expl__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.s4-expl__label {
+  color: #0f172a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.s4-expl__field {
+  padding: 0.375rem 0;
+}
+
+.s4-expl__field-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.s4-expl__field-label {
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0 0 0.125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.s4-expl__field-value {
+  color: #1e293b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.s4-expl__verdict {
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.0625rem 0.5rem;
+}
+
+.s4-expl__verdict--ok {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.s4-expl__verdict--warn {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.s4-expl__verdict--neutral {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.s4-expl__reqgroup {
+  padding: 0.25rem 0 0;
+}
+
+.s4-expl__reqgroup-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+
+.s4-expl__req--fail {
+  color: #b91c1c;
+}
+
+.s4-expl__req--unverified {
+  color: #92400e;
+}
+
+.s4-expl__req--ok {
+  color: #047857;
+}
+
+.s4-expl__req {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  padding: 0.0625rem 0;
+}
+
+.s4-expl__req-id {
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+}
+
+.s4-expl__req-source {
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  margin-left: auto;
+}
+
+.s4-expl__fact {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  padding: 0.0625rem 0;
+}
+
+.s4-expl__fact-kind {
+  color: #64748b;
+  font-size: 0.6875rem;
+  min-width: 7rem;
+  text-transform: uppercase;
+}
+
+.s4-expl__fact-value {
+  color: #1e293b;
+  word-break: break-all;
+}
+
+.s4-expl__bullet {
+  color: #1e293b;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  margin: 0;
+  padding-left: 0.875rem;
+  position: relative;
+}
+
+.s4-expl__bullet::before {
+  content: "–";
+  left: 0;
+  position: absolute;
+}
+
+.s4-expl__error,
+.s4-expl__withheld {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.375rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.s4-expl__error-title {
+  color: #0f172a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+.s4-expl__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+}
+
+.s4-expl__retry {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  margin-top: 0.375rem;
+  padding: 0.1875rem 0.625rem;
+}
+
+.s4-expl__standing {
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding-top: 0.375rem;
+}

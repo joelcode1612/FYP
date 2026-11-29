@@ -1,0 +1,28 @@
+PASS  P1 SINGLE_CHOICE 2 options                           expect=True got=True code=None
+PASS  P2 BINARY_CHOICE exactly 2                           expect=True got=True code=None
+PASS  P3 ORDERED_SCALE 4                                   expect=True got=True code=None
+PASS  P4 MULTIPLE_CHOICE min1 max2                         expect=True got=True code=None
+PASS  P5 range contiguous w/ unit                          expect=True got=True code=None
+PASS  N1 whitespace construct                              expect=False got=False code=QG_MEASUREMENT_CONTEXT_REQUIRED
+PASS  N2 whitespace population                             expect=False got=False code=QG_MEASUREMENT_CONTEXT_REQUIRED
+PASS  N3 period required but blank                         expect=False got=False code=QG_REFERENCE_PERIOD_REQUIRED
+PASS  N4 whitespace interpretation                         expect=False got=False code=QG_INTERPRETATION_REQUIRED
+PASS  N5 whitespace limitations                            expect=False got=False code=QG_INTERPRETATION_REQUIRED
+PASS  N6 duplicate labels                                  expect=False got=False code=QG_RESPONSE_CODING_DRIFT
+PASS  N7 duplicate codes                                   expect=False got=False code=QG_RESPONSE_CODING_DRIFT
+PASS  N8 bad order sequence                                expect=False got=False code=QG_OPTION_ORDER_INVALID
+PASS  N9 multi min>max                                     expect=False got=False code=QG_SELECTION_CONSTRAINT_INVALID
+PASS  N10 single-choice with max 2                         expect=False got=False code=QG_SELECTION_CONSTRAINT_INVALID
+PASS  N11 binary with 3 codes                              expect=False got=False code=QG_BINARY_OPTION_COUNT_INVALID
+PASS  N12 range without unit                               expect=False got=False code=QG_RANGE_UNIT_REQUIRED
+PASS  N13 range lo>hi                                      expect=False got=False code=QG_RANGE_INVALID
+PASS  N14 range overlap                                    expect=False got=False code=QG_RANGE_OVERLAP
+PASS  N15 range gap when contiguous                        expect=False got=False code=QG_RANGE_GAP_OR_DOUBLE_COVERED_BOUNDARY
+PASS  N16 range metadata on single choice                  expect=False got=False code=QG_RANGE_METADATA_UNEXPECTED
+PASS  N17 format outside supported set                     expect=False got=False code=UNSUPPORTED_FORMAT
+PASS  N18 only one option                                  expect=False got=False code=QG_FIXED_OPTION_SCHEMA_INVALID
+PASS  N19 exclusive codes on single choice                 expect=False got=False code=QG_SELECTION_CONSTRAINT_INVALID
+PASS  B1 exactly 12 options                                expect=True got=True code=None
+PASS  B2 lo==hi both inclusive ok                          expect=True got=True code=None
+PASS  B3 lo==hi one exclusive fails                        expect=False got=False code=QG_RANGE_INVALID
+PASS  B4 multi min==max==len                               expect=True got=True code=None

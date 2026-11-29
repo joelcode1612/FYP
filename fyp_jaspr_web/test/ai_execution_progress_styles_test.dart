@@ -20,8 +20,12 @@ import 'fixtures/execution_status_fixtures.dart';
 /// The stylesheets are read from disk rather than fetched, so this does not
 /// depend on a deploy of the served bundle.
 void main() {
-  final stylesheet = File('web/sitewise_stage3_objectives.css').readAsStringSync();
-  final stagesheet = File('web/project1_research_stages.css').readAsStringSync();
+  final stylesheet = File(
+    'web/sitewise_stage3_objectives.css',
+  ).readAsStringSync();
+  final stagesheet = File(
+    'web/project1_research_stages.css',
+  ).readAsStringSync();
 
   testComponents('every class the rail emits has a stylesheet rule', (
     tester,
@@ -48,7 +52,10 @@ void main() {
     final emitted = <String>{};
     for (final element
         in find
-            .byElementPredicate((e) => e is DomElement, description: 'dom element')
+            .byElementPredicate(
+              (e) => e is DomElement,
+              description: 'dom element',
+            )
             .evaluate()
             .whereType<DomElement>()) {
       final classes = element.component.classes;
@@ -120,7 +127,10 @@ void main() {
     // Each stage asks for its own purpose, so a stage never displays the other
     // stage's generator.
     expect(flat, contains("'Business review status'"));
-    expect(flat, contains("'Question generation status'"));
-    expect(flat, contains("final purposeKey = isBusinessReview ? 'BDJ' : 'QG';"));
+    expect(flat, contains("'Question generation execution'"));
+    expect(
+      flat,
+      contains("final purposeKey = isBusinessReview ? 'BDJ_OBJECTIVE' : 'QG';"),
+    );
   });
 }

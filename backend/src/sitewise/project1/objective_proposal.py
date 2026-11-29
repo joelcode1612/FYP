@@ -77,6 +77,26 @@ SUPPORTING_LITERALS = {
     # hypothesis pass as a gap.
     'M2V2-11': frozenset({'VALIDATE_CHOICE', 'EXPLORE'}),
     'M2V2-18': frozenset({'HYPOTHESIS_IDENTIFIED'}),
+    # H-3, reviewed 2026-11-28 against the authoritative rule rather than the
+    # brief. The brief proposed adding NONE to this item. It must not be added:
+    # rule M2V2-A2-IG-07 (rules/bdj_m2v2_expanded_a.py) names
+    # "M2V2-08 = [NONE]" as its *negative* example and states "NONE and UNKNOWN
+    # are exclusive", so NONE is explicitly not a gap trigger. Its own rationale
+    # is "Not knowing the sources is not the same as having no sources."
+    #
+    # What the rule does justify is narrowing this item to its single trigger.
+    # M2V2-08's option set is NONE, PERSONAL_OBSERVATION, INFORMAL_FEEDBACK,
+    # CUSTOMER_INTERVIEWS, CUSTOMER_SURVEY, PUBLISHED_RESEARCH, UNKNOWN
+    # (instruments/m2v2_20261122/definition.json), so the default set's
+    # UNDECIDED and UNSURE are not values this item can carry. Excluding them
+    # cannot reject a well-formed answer and stops a malformed one from
+    # establishing a research gap.
+    'M2V2-08': frozenset({'UNKNOWN'}),
+    # H-4, reviewed and NOT changed. The brief reported that "M2V2-19 = UNSURE"
+    # was wrongly accepted as establishing. Rule M2V2-A2-IG-11 makes
+    # "M2V2-19.stage is UNSURE" an INFORMATION_GAP trigger in its own right and
+    # states "UNSURE is a valid structured response". Accepting it is therefore
+    # correct, and narrowing it here would refuse a gap the instrument defines.
 }
 DEFAULT_SUPPORTING_LITERALS = frozenset({'UNDECIDED', 'UNSURE', 'UNKNOWN'})
 
@@ -255,13 +275,35 @@ def _establishes_uncertainty(item_key: str, value) -> bool:
     return False
 
 
-def validate_objective_proposal(raw, packet: dict) -> ObjectiveProposal:
+def validate_objective_proposal(raw, packet: dict, *,
+                               max_recommendations: int | None = None) -> ObjectiveProposal:
     """Fail-closed validation of a candidate proposal against the source packet.
 
     Passing this proves structure and source binding only. It is not semantic
     approval, not a finding, and not an authorised objective.
+
+    ``max_recommendations`` is the *pass* ceiling, supplied by the caller from
+    ``objective_cardinality.plan()['propose']``. It exists because
+    ``MAX_RECOMMENDATIONS`` is a payload-shape ceiling (six, what a historical
+    row was allowed to contain) and is not today's policy: the owner's current
+    instruction is at most one additional objective per generation pass. A model
+    can ignore a request, so the request has to be re-applied to its output.
+
+    ``None`` means the caller has no pass plan -- an offline or historical
+    validation -- and only the schema ceiling applies. It is not defaulted to
+    ``PER_PASS`` on purpose: a default would let a caller that forgot to pass the
+    plan silently enforce a number the server never asked for.
     """
     output = ObjectiveProposal.model_validate(raw)
+    if max_recommendations is not None:
+        if isinstance(max_recommendations, bool) or not isinstance(max_recommendations, int):
+            raise WorkflowHeld('BDJ_OBJECTIVE_CAPACITY_INVALID')
+        if len(output.recommendations) > max_recommendations:
+            # Distinct from the approval cap: this is an oversized response, not
+            # an exhausted budget. Refused rather than truncated -- silently
+            # dropping the model's extra items would persist a proposal the owner
+            # never saw and the model never meant to rank.
+            raise WorkflowHeld('BDJ_OBJECTIVE_TOO_MANY_FOR_PASS')
     sources = {d['item_key']: d for d in packet.get('declarations', [])}
     seen: set[str] = set()
 

@@ -373,6 +373,179 @@ def qg_disclosure(*, endpoint: str | None = None,
 __all__ = ['CONSENT_VERSION', 'DATA_SHARED', 'ENTIRE_CONTEXT_PACKET', 'GRANTED',
            'MAX_ATTEMPTS', 'NOT_GRANTED', 'PROVIDER', 'PURPOSE',
            'QG_CONSENT_VERSION', 'QG_DATA_SHARED', 'QG_ENTIRE_CONTEXT_PACKET',
-           'QG_MAX_ATTEMPTS', 'QG_PURPOSE', 'build_consent', 'build_qg_consent',
-           'consent_digest', 'disclosure', 'not_granted', 'not_granted_qg',
-           'qg_disclosure', 'verify_consent', 'verify_qg_consent']
+           'QG_MAX_ATTEMPTS', 'QG_PURPOSE', 'RD_CONSENT_VERSION', 'RD_DATA_SHARED',
+           'RD_ENTIRE_CONTEXT_PACKET', 'RD_MAX_ATTEMPTS', 'RD_PURPOSE',
+           'build_consent', 'build_qg_consent', 'build_rd_consent', 'consent_digest',
+           'disclosure', 'not_granted', 'not_granted_qg', 'not_granted_rd',
+           'qg_disclosure', 'rd_disclosure', 'verify_consent', 'verify_qg_consent',
+           'verify_rd_consent']
+
+
+# ---------------------------------------------------------------------------
+# Routing-design evaluation — a third act on the same business information
+# ---------------------------------------------------------------------------
+#
+# Why a third contract rather than a fourth field on the QG one
+# ------------------------------------------------------------
+# The QG purpose is "generate candidate customer questions for one admitted
+# research objective". The routing-design purpose is "evaluate whether a model
+# can propose how those questions should be asked". Different act, different
+# output, different audience: a QG candidate is reviewed by the owner, a routing
+# proposal is scored against an independent reference and never shown to a
+# respondent.
+#
+# Widening QG_PURPOSE would silently reinterpret every grant already given for
+# question generation. A separate version means a v1 or QG snapshot has no ``rd``
+# block at all, so a routing dispatch against it is refused rather than
+# inherited — the same discipline the QG block used against ``PURPOSE``.
+#
+# What is *not* shared is the attempt budget. One grant is one attempt here for
+# the same reason it is for QG: a grant that authorises an unbounded number of
+# dispatches is not a consent, it is a standing permission.
+
+RD_CONSENT_VERSION = 'ai-processing-consent-rd/1'
+
+#: What the owner is agreeing to. The last sentence is load-bearing: the owner is
+#: authorising an *evaluation of a capability*, not the creation of questionnaire
+#: content and not a measurement of customers.
+RD_PURPOSE = (
+    'Evaluate whether an external AI model can propose adaptive routing rules '
+    'for a customer questionnaire, using this assessment\'s governed question '
+    'definitions and synthetic test-only research objectives. No confirmed '
+    'business declaration and no customer response is sent. The proposals are '
+    'not adopted, not published and not shown to any respondent.')
+
+#: The packet carries question definitions, fact domains, the routing policy and
+#: synthetic objectives. It carries no declaration value and no respondent
+#: answer — see ``PHASE5_SYNTHETIC_PURPOSE.md`` §3 for the closed key set.
+RD_DATA_SHARED = (
+    'question_definitions',
+    'fact_domains',
+    'routing_policy',
+    'synthetic_objectives',
+)
+RD_ENTIRE_CONTEXT_PACKET = False
+
+#: One grant, one attempt. Four configurations need four grants, not one wide one.
+RD_MAX_ATTEMPTS = 1
+
+
+def build_rd_consent(*, request, endpoint: str, model: str, owner_id) -> dict:
+    """Turn an explicit routing-design decision into the canonical RD block.
+
+    Same discipline as :func:`build_qg_consent`: ``request`` is only an echo,
+    every term is re-derived here, and any disagreement is a refusal rather than
+    a wider grant.
+    """
+    if request is None:
+        return not_granted_rd()
+    if getattr(request, 'granted', None) is not True:
+        return not_granted_rd()
+    shown = {
+        'disclosure_version': RD_CONSENT_VERSION,
+        'provider': PROVIDER,
+        'purpose': RD_PURPOSE,
+        'endpoint': endpoint,
+        'model': model,
+    }
+    for key, value in shown.items():
+        if getattr(request, key, None) != value:
+            raise WorkflowHeld('AI_PROCESSING_RD_DISCLOSURE_MISMATCH')
+    return {
+        'contract_version': RD_CONSENT_VERSION,
+        'decision': GRANTED,
+        'provider': PROVIDER,
+        'endpoint': endpoint,
+        'model': model,
+        'purpose': RD_PURPOSE,
+        'data_shared': list(RD_DATA_SHARED),
+        'entire_context_packet': RD_ENTIRE_CONTEXT_PACKET,
+        'single_attempt': True,
+        'max_attempts': RD_MAX_ATTEMPTS,
+        'granted_by': str(owner_id),
+        'consent_digest': consent_digest({
+            'contract_version': RD_CONSENT_VERSION, 'decision': GRANTED,
+            'provider': PROVIDER, 'endpoint': endpoint, 'model': model,
+            'purpose': RD_PURPOSE, 'data_shared': list(RD_DATA_SHARED),
+            'entire_context_packet': RD_ENTIRE_CONTEXT_PACKET,
+            'single_attempt': True, 'max_attempts': RD_MAX_ATTEMPTS,
+            'granted_by': str(owner_id)}),
+    }
+
+
+def not_granted_rd() -> dict:
+    """Explicit absence of the routing-design permission, always written."""
+    return {
+        'contract_version': RD_CONSENT_VERSION,
+        'decision': NOT_GRANTED,
+        'provider': PROVIDER,
+        'endpoint': None,
+        'model': None,
+        'purpose': RD_PURPOSE,
+        'data_shared': [],
+        'entire_context_packet': False,
+        'single_attempt': True,
+        'max_attempts': 0,
+        'granted_by': None,
+        'consent_digest': None,
+    }
+
+
+def verify_rd_consent(block, *, endpoint: str, model: str, owner_id) -> dict:
+    """Return the block only when it is a genuine, current, matching RD grant.
+
+    Mirrors :func:`verify_qg_consent` term for term, with its own codes, so an
+    operator can tell "the owner declined" from "this snapshot predates the
+    routing contract" from "the terms changed" without reading a shared code and
+    guessing which stage it came from.
+    """
+    if block is None:
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_ABSENT')
+    if not isinstance(block, dict):
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_REQUIRED')
+    if block.get('contract_version') != RD_CONSENT_VERSION:
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_VERSION_UNSUPPORTED')
+    if block.get('decision') != GRANTED:
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_REQUIRED')
+    if block.get('consent_digest') != consent_digest(block):
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_TAMPERED')
+    if block.get('provider') != PROVIDER:
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_PROVIDER_MISMATCH')
+    if block.get('endpoint') != endpoint:
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_ENDPOINT_MISMATCH')
+    if block.get('model') != model:
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_MODEL_MISMATCH')
+    if block.get('purpose') != RD_PURPOSE:
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_PURPOSE_MISMATCH')
+    if list(block.get('data_shared') or []) != list(RD_DATA_SHARED):
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_SCOPE_MISMATCH')
+    if (block.get('single_attempt') is not True
+            or block.get('max_attempts') != RD_MAX_ATTEMPTS):
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_ATTEMPTS_MISMATCH')
+    if block.get('granted_by') != str(owner_id):
+        raise WorkflowHeld('AI_PROCESSING_RD_CONSENT_OWNER_MISMATCH')
+    return block
+
+
+def rd_disclosure(*, endpoint: str | None = None,
+                  model: str | None = None) -> dict:
+    """The terms to display before asking for the routing-design permission."""
+    if endpoint is None or model is None:
+        from sitewise.project1.provider import ENDPOINT as _ENDPOINT
+        from sitewise.project1.provider import MODEL as _MODEL
+        endpoint = endpoint or _ENDPOINT
+        model = model or _MODEL
+    return {
+        'contract_version': RD_CONSENT_VERSION,
+        'provider': PROVIDER,
+        'purpose': RD_PURPOSE,
+        'data_shared': list(RD_DATA_SHARED),
+        'entire_context_packet': RD_ENTIRE_CONTEXT_PACKET,
+        'max_attempts': RD_MAX_ATTEMPTS,
+        'endpoint': endpoint,
+        'model': model,
+        'note': ('This permission is separate from deriving your research '
+                 'objectives, generating questions and confirming declarations. '
+                 'Declining it does not affect any of them, and no proposal it '
+                 'produces is ever shown to a customer.'),
+    }

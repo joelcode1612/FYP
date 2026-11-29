@@ -135,7 +135,9 @@
             python -m venv backend/.venv
             backend\.venv\Scripts\python.exe -m pip install -e backend
       * PostgreSQL 18 running on 127.0.0.1:5544 with the migrated test
-        database (project1_pg18_migrated_tests).
+        database (project1_pg18_migrated_tests). After an unclean stop the
+        cluster performs crash recovery on its next start; the preflight waits
+        for it instead of refusing (see TROUBLESHOOTING).
       * For -Rebuild: a Dart SDK. The launcher prefers the pinned FVM SDK at
         .fvm/flutter_sdk, then `fvm dart`, then `dart` on PATH.
       * For -Rebuild: Node.js, used to regenerate the browser auth assets.
@@ -203,6 +205,15 @@
       "adb reverse failed"                   Reconnect USB, accept the RSA
                                              prompt, re-run. Use -DeviceId when
                                              several devices are attached.
+      "is in recovery mode"                  The cluster IS running; it has not
+      "is starting up"                       finished crash recovery after an
+                                             unclean stop. The launcher waits up
+                                             to $DatabaseRecoveryWaitSeconds
+                                             (180 s), then re-runs every check.
+                                             Do not start a second server and do
+                                             not delete the data directory. See
+                                             "accepting connections" with
+                                             pg_isready to confirm readiness.
       Login redirects to the wrong port      Supabase also holds its own
                                              redirect allowlist. See
                                              SITEWISE_STARTUP_GUIDE.md.
@@ -285,6 +296,22 @@ $DefaultPort = 8093
 # cannot disagree about which file is in force.
 $DatabaseConfigRelative = 'var\e2e\pg18'
 
+# EDIT HERE: PostgreSQL cluster location - HINT ONLY.
+# ----------------------------------------------------------------------------
+# These two values are used for ONE thing: printing the start command when the
+# preflight is refused because nothing is listening on the database port.
+# They are NEVER used to connect, so they cannot disagree with the env file.
+#
+# If the preflight says "Connection refused", the usual cause on this machine is
+# a cluster that was started as a child of a terminal which has since closed.
+# Start it again with the command the refusal prints.
+$PostgresClusterHint = 'C:\Users\HP\pgdata\project1_pg18_5544'
+$PostgresExeHint     = 'C:\Program Files\PostgreSQL\18\bin\postgres.exe'
+
+# pg_isready ships beside postgres.exe. Derived rather than configured, so the
+# readiness probe and the start command can never name different installations.
+$PostgresIsReadyHint = Join-Path (Split-Path -Parent $PostgresExeHint) 'pg_isready.exe'
+
 # EDIT HERE: Default bind host.
 #   127.0.0.1  this machine only; a phone reaches it through adb reverse
 #   0.0.0.0    all interfaces; needs a firewall rule and exposes the API on the
@@ -296,6 +323,25 @@ $DefaultBindHost = '127.0.0.1'
 # How long to wait for /health to answer before declaring startup failed.
 # Alternatively, use -StartupTimeoutSeconds when invoking the launcher.
 $DefaultStartupTimeoutSeconds = 90
+
+# EDIT HERE: Database recovery wait, in seconds.
+# A cluster that was stopped uncleanly performs crash recovery on its next
+# start. It listens on the port immediately, but refuses connections with
+# "the database system is starting up" or "in recovery mode" until redo
+# finishes - usually well under a minute, longer when antivirus slows the
+# data-directory fsync.
+#
+# The preflight RETRIES while it sees those states instead of refusing, then
+# re-runs every check. It never starts a server and never skips a check: if
+# the database is still unreachable after this many seconds the launch is
+# refused exactly as it was before. Raise this only if your machine needs it.
+$DatabaseRecoveryWaitSeconds = 180
+
+# The exact server states that mean "alive but not ready yet". The match is
+# deliberately narrow. "Connection refused" is NOT in this list: nothing is
+# listening there, so waiting cannot help and the operator should be told
+# immediately instead of watching a spinner.
+$TransientDatabaseStatePattern = 'the database system is (starting up|in recovery mode|not yet accepting connections|shutting down)'
 
 # EDIT HERE: Frontend build and deployment locations.
 # $WebDir is the Jaspr project. The build output is always
@@ -496,13 +542,48 @@ if ($AllowLegacyDatabase) { $serveArgs += '--allow-legacy-database' }
 # now; it is checked again after the build.
 if ($Rebuild) { $serveArgs += '--skip-frontend' }
 
-$preflightResult = Invoke-PythonCapture -ArgumentList $serveArgs -WorkingDirectory $backendDir
-$preflightJson = $preflightResult.StdOut
-$preflightText = $preflightResult.StdErr
-
+# --- Preflight, retried while the database is still recovering --------------
+# The loop repeats ONLY the preflight. A passing report leaves it at once, and
+# anything that is not a transient startup state also leaves it at once, so a
+# genuine failure is still reported immediately rather than after a wait.
+$preflightResult = $null
+$preflightText = ''
 $report = $null
-if (-not [string]::IsNullOrWhiteSpace($preflightJson)) {
-    try { $report = $preflightJson | ConvertFrom-Json } catch { $report = $null }
+$recoveryStart = $null
+
+while ($true) {
+    $preflightResult = Invoke-PythonCapture -ArgumentList $serveArgs -WorkingDirectory $backendDir
+    $preflightText = $preflightResult.StdErr
+
+    $report = $null
+    if (-not [string]::IsNullOrWhiteSpace($preflightResult.StdOut)) {
+        try { $report = $preflightResult.StdOut | ConvertFrom-Json } catch { $report = $null }
+    }
+
+    # An unreadable report is not a database condition; let it fall through to
+    # the diagnostic below instead of waiting on it.
+    if ($null -eq $report) { break }
+    if ($report.ok) { break }
+    if (($report.errors -join ' ') -notmatch $TransientDatabaseStatePattern) { break }
+
+    if ($null -eq $recoveryStart) {
+        $recoveryStart = Get-Date
+        Write-Host ''
+        Write-Host '  PostgreSQL is running but has not finished starting up.' -ForegroundColor Yellow
+        Write-Host '  It is performing crash recovery after an unclean stop. The launcher' -ForegroundColor DarkGray
+        Write-Host '  waits for it instead of refusing, and starts no second server.' -ForegroundColor DarkGray
+    }
+
+    $elapsed = [int]((Get-Date) - $recoveryStart).TotalSeconds
+    if ($elapsed -ge $DatabaseRecoveryWaitSeconds) { break }
+
+    Write-Host ("    still starting ... {0}s of {1}s" -f $elapsed, $DatabaseRecoveryWaitSeconds) -ForegroundColor DarkGray
+    Start-Sleep -Seconds 3
+}
+
+if ($null -ne $report -and $report.ok -and $null -ne $recoveryStart) {
+    Write-Host ("  Database reachable after {0}s of recovery." -f `
+        [int]((Get-Date) - $recoveryStart).TotalSeconds) -ForegroundColor Green
 }
 
 if ($null -eq $report) {
@@ -525,6 +606,46 @@ if (-not $report.ok) {
     Write-Host '  The launcher fails closed on purpose: starting against a database that' -ForegroundColor DarkGray
     Write-Host '  lacks the required tables produces a server that answers 500 on every' -ForegroundColor DarkGray
     Write-Host '  research route, which is harder to diagnose than a refusal.' -ForegroundColor DarkGray
+
+    # --- The refusal reason decides the hint ------------------------------
+    # Two failures look similar in a psycopg2 traceback but need opposite
+    # responses: nothing listening (start the cluster) versus listening but
+    # still recovering (wait, and above all do not start a second one).
+    # Distinguishing them is what stops an operator from "fixing" a recovering
+    # cluster by starting another server or deleting the data directory.
+    # These hints are read-only: they never start or stop anything.
+    $problemText = ($report.errors -join ' ')
+
+    $hintPort = 5544
+    if ($problemText -match 'port (\d+)') { $hintPort = [int]$Matches[1] }
+
+    if ($problemText -match $TransientDatabaseStatePattern) {
+        # The server IS listening; it simply has not finished recovery. The
+        # advice is the opposite of the branch below: starting a second server
+        # would fail, and deleting anything would destroy the cluster.
+        Write-Host ''
+        Write-Host '  PostgreSQL IS running - it has not finished crash recovery yet.' -ForegroundColor Yellow
+        Write-Host '  Do NOT start a second server, and do NOT delete the data directory.' -ForegroundColor Yellow
+        Write-Host '  Confirm readiness (expect "accepting connections"):' -ForegroundColor Yellow
+        Write-Host ("    & '{0}' -h 127.0.0.1 -p {1}" -f $PostgresIsReadyHint, $hintPort) -ForegroundColor DarkGray
+        Write-Host '  Then re-run this launcher.' -ForegroundColor DarkGray
+        Write-Host ("  The launcher already waited {0}s. A first start after an unclean" -f $DatabaseRecoveryWaitSeconds) -ForegroundColor DarkGray
+        Write-Host '  stop can take longer when antivirus slows the fsync; raise' -ForegroundColor DarkGray
+        Write-Host '  $DatabaseRecoveryWaitSeconds near the top of this file if so.' -ForegroundColor DarkGray
+    }
+    elseif ($problemText -match 'Connection refused|10061|OperationalError|could not connect') {
+        Write-Host ''
+        Write-Host '  A refused connection normally means PostgreSQL is NOT RUNNING -' -ForegroundColor Yellow
+        Write-Host '  not a bad password and not a missing table. Confirm with:' -ForegroundColor Yellow
+        Write-Host ("    Get-NetTCPConnection -LocalPort {0} -State Listen" -f $hintPort) -ForegroundColor DarkGray
+        Write-Host '  If nothing is listening, start the cluster that owns that port:' -ForegroundColor Yellow
+        Write-Host ("    & '{0}' -D '{1}' -p {2}" -f $PostgresExeHint, $PostgresClusterHint, $hintPort) -ForegroundColor DarkGray
+        Write-Host '  Then re-run this launcher.' -ForegroundColor DarkGray
+        Write-Host '  A stale postmaster.pid left by an exited process is removed on the' -ForegroundColor DarkGray
+        Write-Host '  next start. Do not delete the data directory, and do not interrupt' -ForegroundColor DarkGray
+        Write-Host '  recovery: the first start after an unclean stop can take a minute.' -ForegroundColor DarkGray
+    }
+
     exit 1
 }
 

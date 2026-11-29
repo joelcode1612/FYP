@@ -10,6 +10,7 @@ import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.
 import 'package:sitewise_jaspr_web/features/administration/data/admin_api.dart';
 import 'package:sitewise_jaspr_web/features/listing/data/api_property_repository.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
 import 'package:sitewise_jaspr_web/core/utils/ui_store.dart';
 import 'package:sitewise_jaspr_web/core/utils/web_api_client.dart';
@@ -34,6 +35,11 @@ abstract final class AppLocator {
       ApiConfirmedReviewRepository(const WebApiClient());
   static ApiProject1ReadRepository project1Read =
       ApiProject1ReadRepository(const WebApiClient());
+  /// Adaptive routing designs for one assessment: the review queue and the rules
+  /// in force. Read-only — adoption is an owner action performed through the API,
+  /// never from this page.
+  static const ApiRoutingDesignRepository routingDesign =
+      ApiRoutingDesignRepository(WebApiClient());
   // --- Repositories ---------------------------------------------------------
   // Properties and users come from the authenticated FastAPI backend (bearer
   // token via WebAuth); verification wraps the live property repo. Tours remain

@@ -15,8 +15,9 @@ editing a config file.
 from __future__ import annotations
 
 #: ``(database, port)`` -> principals that may hold the connection there.
+#: Port 5433 was retired on 2026-11-28 and is deliberately absent: an entry here
+#: is what made the obsolete cluster writable, so removing it is the control.
 APPROVED_TARGETS: dict[tuple[str, int], frozenset[str]] = {
-    ('project1_workflow_tests', 5433): frozenset({'p1_m2_runtime'}),
     ('project1_pg18_migrated_tests', 5544): frozenset({'p1_m2_runtime'}),
 }
 

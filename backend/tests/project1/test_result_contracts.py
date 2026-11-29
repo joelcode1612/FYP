@@ -14,7 +14,7 @@ from uuid import uuid4
 import pytest
 
 from sitewise.project1.bdj import BDJEngine
-from sitewise.project1.contracts import WorkflowHeld
+from sitewise.project1.contracts import POLICY_RULES_V1, WorkflowHeld
 from sitewise.project1.result_contracts import (
     EXECUTION_OUTCOMES, FINDING_AUTHORITIES, REVIEW_OUTCOMES, VALIDATION_STATUSES,
     classify, derived_admission)
@@ -34,8 +34,15 @@ FINDING = {'rule_id': 'BDJ-EXPLICIT-FORMAT-0.1-CANDIDATE', 'kind': 'UNSUPPORTED_
 
 
 def engine_result(outcome: str, findings=()) -> dict:
-    """A real BDJEngine.review() return value, built by the engine's own factory."""
-    return BDJEngine._result(PACKET, [], list(findings), outcome)
+    """A real BDJEngine.review() return value, built by the engine's own factory.
+
+    The policy is named rather than defaulted: the factory takes it as a
+    required keyword so no engine branch can record a result without saying
+    which policy produced it. This module exercises the persistence contract,
+    not the policy, so the historical one is the honest choice here.
+    """
+    return BDJEngine._result(PACKET, [], list(findings), outcome,
+                             policy=POLICY_RULES_V1)
 
 
 def assert_unclassified(callable_, *args, **kwargs) -> None:

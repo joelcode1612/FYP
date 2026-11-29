@@ -1,0 +1,3 @@
+try1: OK db=project1_pg18_migrated_tests in_recovery=False assessments=0 0.3s
+try2: OK db=project1_pg18_migrated_tests in_recovery=False assessments=0 0.2s
+try3: OK db=project1_pg18_migrated_tests in_recovery=False assessments=0 0.2s

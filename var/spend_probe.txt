@@ -1,0 +1,48 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+______________ test_main_defaults_to_dry_run_and_spends_nothing _______________
+tests\project1\llm_campaign\test_run_llm_campaign.py:79: in test_main_defaults_to_dry_run_and_spends_nothing
+    assert call['dry_run'] is True and call['sent'] is False
+                                       ^^^^^^^^^^^^
+E   KeyError: 'sent'
+---------------------------- Captured stdout call -----------------------------
+run_id=llm02-dry-20261127T213008Z mode=DRY-RUN budget=50
+out=C:\Users\HP\AppData\Local\Temp\pytest-of-HP\pytest-49\test_main_defaults_to_dry_run_0\runs\llm02-dry-20261127T213008Z
+ruleset=BDJ-RULESET-0.2-CAND sha256=725cf7c05864b520a257f7e95e725ad0cf98e11a4e66da4ff5ccb3999057a760
+[call 1/50] scenario=consistent stage=BDJ remaining_before=50
+  rule_catalogue=[]
+  wrote C:\Users\HP\AppData\Local\Temp\pytest-of-HP\pytest-49\test_main_defaults_to_dry_run_0\runs\llm02-dry-20261127T213008Z\01-consistent-BDJ.json
+[call 2/50] scenario=contradictory stage=BDJ remaining_before=50
+  rule_catalogue=[]
+  wrote C:\Users\HP\AppData\Local\Temp\pytest-of-HP\pytest-49\test_main_defaults_to_dry_run_0\runs\llm02-dry-20261127T213008Z\02-contradictory-BDJ.json
+[call 3/50] scenario=missing stage=BDJ remaining_before=50
+  rule_catalogue=[]
+  wrote C:\Users\HP\AppData\Local\Temp\pytest-of-HP\pytest-49\test_main_defaults_to_dry_run_0\runs\llm02-dry-20261127T213008Z\03-missing-BDJ.json
+[call 4/50] scenario=confirmed_uncertainty stage=BDJ remaining_before=50
+  rule_catalogue=[]
+  wrote C:\Users\HP\AppData\Local\Temp\pytest-of-HP\pytest-49\test_main_defaults_to_dry_run_0\runs\llm02-dry-20261127T213008Z\04-confirmed_uncertainty-BDJ.json
+[call 5/50] scenario=requires_clarification stage=BDJ remaining_before=50
+  rule_catalogue=[]
+  wrote C:\Users\HP\AppData\Local\Temp\pytest-of-HP\pytest-49\test_main_defaults_to_dry_run_0\runs\llm02-dry-20261127T213008Z\05-requires_clarification-BDJ.json
+[call 6/50] scenario=requires_clarification stage=QJ REFUSED: no QJ synthetic disclosure adapter; 0 calls spent
+summary: C:\Users\HP\AppData\Local\Temp\pytest-of-HP\pytest-49\test_main_defaults_to_dry_run_0\runs\llm02-dry-20261127T213008Z\summary.json
+______________________ test_provider_structured_envelope ______________________
+tests\project1\test_workflow.py:166: in test_provider_structured_envelope
+    assert p.complete([], BDJOutput)['issues'] == []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src\sitewise\project1\provider.py:254: in complete
+    self.last_identity = self._check_identity(envelope.get('model'))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\sitewise\project1\provider.py:338: in _check_identity
+    raise WorkflowHeld('PROVIDER_MODEL_MISMATCH')
+E   sitewise.project1.contracts.WorkflowHeld: PROVIDER_MODEL_MISMATCH
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx:HTTP Request: POST https://tokenharbor.ai/v1/chat/completions "HTTP/1.1 200 OK"
+------------------------------ Captured log call ------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST https://tokenharbor.ai/v1/chat/completions "HTTP/1.1 200 OK"
+=========================== short test summary info ===========================
+FAILED tests/project1/llm_campaign/test_run_llm_campaign.py::test_main_defaults_to_dry_run_and_spends_nothing
+FAILED tests/project1/test_workflow.py::test_provider_structured_envelope - s...
+2 failed in 2.43s
+
+--STDERR--

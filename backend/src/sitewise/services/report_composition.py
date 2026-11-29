@@ -746,6 +746,12 @@ def compose(
             'gate_identities_total': a10_counts.get('gate_identities_total'),
             'gates_closed': a10_counts.get('gates_closed'),
             'undefined_gate_ids': a10_counts.get('undefined_gate_ids'),
+            # ``undefined_gate_ids`` counts every identifier without a matrix
+            # row. It mixes two different defects, so the split travels with it:
+            # a construct id in a gate field is a reference to correct, an
+            # undefined gate id is a definition the contract has to supply.
+            'construct_id_references': a10_counts.get('construct_id_references'),
+            'truly_undefined_gate_ids': a10_counts.get('truly_undefined_gate_ids'),
             'decisions_total': decision_counts.get('total'),
             'decisions_adopted': adopted_decision_count,
         },
@@ -1027,6 +1033,14 @@ def _questionnaire_section(
         availability, reason = PENDING, 'NO_CAMPAIGN'
         detail = str(measurement.get('reason') or
                      'The confirmed M2 assessment has no questionnaire campaign.')
+    elif status == 'NO_MEASUREMENT':
+        # The campaign exists; it simply has not frozen a snapshot yet. Saying
+        # "no campaign" here would contradict the campaign row the owner can
+        # see elsewhere in the product.
+        availability, reason = PENDING, 'NO_MEASUREMENT'
+        detail = str(measurement.get('reason') or
+                     'A questionnaire campaign exists but has produced no '
+                     'measurement snapshot yet. This is not a measured zero.')
     elif status == 'UNAVAILABLE':
         availability, reason = UNAVAILABLE, str(measurement.get('reason_code')
                                                 or MEASUREMENT_UNREADABLE)

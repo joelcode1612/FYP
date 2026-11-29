@@ -62,8 +62,14 @@ HELD = 'HELD'
 ADMITTED = 'ADMITTED'
 #: The assessment has no current M2 confirmation, so it cannot own a campaign.
 NO_M2_LINK = 'NO_M2_LINK'
-#: The M2 record is confirmed but owns no questionnaire campaign.
+#: The M2 record is confirmed but owns no questionnaire campaign at all.
 NO_CAMPAIGN = 'NO_CAMPAIGN'
+#: The campaign exists but has produced no frozen snapshot. Kept apart from
+#: ``NO_CAMPAIGN`` because "there is no questionnaire campaign" and "the
+#: campaign has not produced a measurement yet" are different facts, and the
+#: report prints one sentence per fact. Reporting the second as the first told
+#: the owner something untrue about their own assessment.
+NO_MEASUREMENT = 'NO_MEASUREMENT'
 #: The questionnaire store could not be read. Distinct from the two above: this
 #: is a failure to look, not an answer of "nothing there".
 UNAVAILABLE = 'UNAVAILABLE'
@@ -88,6 +94,11 @@ _NO_LINK_REASON = (
 _NO_CAMPAIGN_REASON = (
     'The confirmed M2 assessment for this business has no questionnaire '
     'campaign, so no measurement exists yet.'
+)
+_NO_MEASUREMENT_REASON = (
+    'A questionnaire campaign exists for this business but has not produced a '
+    'frozen measurement snapshot, so there is nothing to report yet. This is '
+    'not a measured zero.'
 )
 _UNAVAILABLE_REASON = (
     'The questionnaire store could not be read while this report was composed, '
@@ -237,7 +248,7 @@ def resolve_report_measurement(
 
     slots = _slots(binding)
     if not slots:
-        return _blank(NO_CAMPAIGN, 'NO_MEASUREMENT', _NO_CAMPAIGN_REASON)
+        return _blank(NO_MEASUREMENT, 'NO_MEASUREMENT', _NO_MEASUREMENT_REASON)
 
     focus = next((s for s in slots if str(s.get('slot_id')) == FOCUS_SLOT), None)
     admission_state = (focus or slots[0]).get('admission_state')

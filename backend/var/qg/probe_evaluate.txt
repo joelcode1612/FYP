@@ -1,0 +1,44 @@
+{
+  "status": null,
+  "code": null,
+  "runner_calls": [
+    "QG"
+  ],
+  "composition": {
+    "contract_version": "P1-WORKFLOW-2.0-DIRECT-QG",
+    "active_stages": [
+      "QG"
+    ],
+    "source": "persisted-business-context/1",
+    "context_id": "230a3f1a-ea62-446c-87e7-7e9a7242a732",
+    "bank_required": false,
+    "qj_executed": false,
+    "qj_execution_authorized_observed": false,
+    "qg_execution_authorized": false
+  },
+  "respondent_admission": {
+    "admission": "HELD",
+    "code": "QG_FIXED_OPTION_ADMISSION_UNAVAILABLE",
+    "verified_formats": [],
+    "fielding_authorized": false,
+    "publication_authorized": false
+  },
+  "keys": [
+    "admission",
+    "bank",
+    "candidate_authority",
+    "composition",
+    "fielding_authorized",
+    "measurement_source",
+    "measurement_validation",
+    "objective_id",
+    "owner_authorization",
+    "publication_authorized",
+    "qg",
+    "qj",
+    "report_release_authorized",
+    "respondent_admission",
+    "scientific_acceptance",
+    "source_fingerprint"
+  ]
+}

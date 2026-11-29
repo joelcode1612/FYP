@@ -365,6 +365,26 @@ def decide(engine, proposal_id, *, actor_id, decision, source_fingerprint,
             raise WorkflowHeld("PROPOSAL_ALREADY_DECIDED")
 
         decision_id = uuid.uuid4()
+        # The approval budget, counted under the same transaction that writes the
+        # decision. Six additional objectives may be approved per confirmation;
+        # the seventh is refused with its own code so a reader can tell this from
+        # a stale source or a conflicting second decision. Rejections are never
+        # capped -- rejecting reduces scope, it cannot exhaust it.
+        if decision == "APPROVED":
+            from sitewise.project1 import objective_cardinality
+            already = conn.execute(text("""
+                SELECT count(*) FROM public.m2_bdj_objective_proposals p
+                JOIN public.m2_bdj_objective_decisions d
+                  ON d.proposal_id = p.proposal_id
+                WHERE p.owner_user_id = :actor
+                  AND p.confirmation_id = (
+                      SELECT confirmation_id FROM public.m2_bdj_objective_proposals
+                      WHERE proposal_id = :pid)
+                  AND d.decision = 'APPROVED'
+            """), {"actor": str(actor_id), "pid": str(proposal_id)}).scalar_one()
+            refusal = objective_cardinality.approval_refusal(int(already))
+            if refusal is not None:
+                raise WorkflowHeld(refusal)
         conn.execute(text("""
             INSERT INTO public.m2_bdj_objective_decisions (
                 decision_id, proposal_id, decision, decided_by, source_fingerprint,

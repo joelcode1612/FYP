@@ -42,6 +42,49 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import text
 
+#: The V-rules the audit table currently admits.
+#:
+#: ``project1_ai.explanation_result_validations`` carried a CHECK on ``rule_id``
+#: written for nine rules. V10 was evaluated on every candidate and blocked a
+#: defective one, but its row could not be written until
+#: ``migrations/project1_ai/20261129_01_explanation_v10_rule.sql`` was applied.
+#:
+#: **Applied 2026-11-29** on ``project1_pg18_migrated_tests`` through the cluster's
+#: administrative identity (``postgres``), which is the table's owner's superuser;
+#: the application runtime was not granted DDL. The constraint now admits ten
+#: values, 999 pre-existing V01–V09 rows were untouched, and the primary key and
+#: the ``code``/``detail`` bounds are unchanged.
+#:
+#: The constant is widened with it, because it describes a *deployed schema*. A
+#: constant that still said nine would make ``audit_gap`` report V10 as missing on
+#: a database that records it — the false claim rather than the honest one. A
+#: caller that needs the pre-migration shape passes ``schema_rules=`` explicitly.
+AUDIT_SCHEMA_RULES = frozenset(f'V{n:02d}' for n in range(1, 11))
+
+#: The rules the engine evaluates. Kept here so a reader can compute the gap
+#: without importing the execution module (which would be circular), and kept
+#: honest by ``test_explanation_validation_v10``, which asserts this set equals
+#: ``explanation_execution.VALIDATION_RULES``.
+EVALUATED_RULES = frozenset(f'V{n:02d}' for n in range(1, 11))
+
+
+def audit_gap(rule_ids, *, schema_rules=None) -> list[str]:
+    """Rules that were evaluated for a result but have no audit row.
+
+    Exposed on the readback so the omission is visible where evidence is actually
+    consumed. A database reader cannot otherwise tell nine rows from ten rules,
+    and "the row is missing and nothing says so" is the definition of a silent
+    omission — which is the one thing this gap must not be.
+
+    ``schema_rules`` lets a caller state the rule set its schema actually admits.
+    It defaults to ``AUDIT_SCHEMA_RULES``, so a caller that says nothing keeps the
+    current behaviour. The parameter exists because the constant describes a
+    *deployed schema*, and once the V10 migration is applied that schema admits
+    ten rules — at which point reporting V10 as a gap would be the false claim
+    rather than the honest one.
+    """
+    return sorted(set(rule_ids) - (schema_rules or AUDIT_SCHEMA_RULES))
+
 #: Execution kinds. ``AI_ATTEMPTED`` means a ledger attempt was reserved; it says
 #: nothing about whether the candidate was accepted.
 DETERMINISTIC_ONLY = 'DETERMINISTIC_ONLY'
@@ -178,15 +221,17 @@ class PostgresExplanationStore:
     than a store that is unavailable.
     """
 
-    #: EX-05 is explicitly confined to the two recognised disposable databases.
-    DEFAULT_ALLOWED_DATABASES = frozenset({
-        'project1_workflow_tests', 'project1_disposable_app'})
+    #: EX-05 is confined to the recognised disposable databases. Port 5433 is
+    #: retired (owner decision, 2026-11-28): the authoritative cluster is the
+    #: only place the deployed table exists, so it is the only target here.
+    DEFAULT_ALLOWED_DATABASES = frozenset({'project1_pg18_migrated_tests'})
     ALLOWED_ROLES = frozenset({'p1ai_runtime', 'p1ai_audit', 'postgres'})
 
     def __init__(self, engine, *, actor_id: str | None = None,
                  role: str = 'p1ai_runtime',
                  allowed_databases: frozenset[str] | None = None,
-                 allowed_port: int = 5433) -> None:
+                 allowed_port: int = 5544,
+                 audit_rules: frozenset[str] | None = None) -> None:
         if role not in self.ALLOWED_ROLES:
             raise ValueError('unsupported explanation store role')
         self.engine = engine
@@ -194,6 +239,11 @@ class PostgresExplanationStore:
         self.role = role
         self.allowed_databases = (allowed_databases or self.DEFAULT_ALLOWED_DATABASES)
         self.allowed_port = int(allowed_port)
+        #: Which rules this store may write an audit row for. Defaults to the
+        #: deployed schema's set, so an unconfigured store keeps the V10 gap
+        #: rather than silently recording a rule the table would reject.
+        self.audit_rules = (frozenset(audit_rules) if audit_rules is not None
+                            else AUDIT_SCHEMA_RULES)
 
     # -- connection scope -------------------------------------------------
     def _guard(self, conn) -> None:
@@ -303,8 +353,11 @@ class PostgresExplanationStore:
         failures = {f.get('rule_id'): f for f in result.validation_failures}
         rules = tuple(result.validation_rules)
         if result.validation_status == 'valid' and not rules:
-            rules = tuple(f'V{n:02d}' for n in range(1, 10))
+            rules = tuple(sorted(self.audit_rules))
         for rule_id in rules:
+            if rule_id not in self.audit_rules:
+                # Evaluated but not yet recordable — see AUDIT_SCHEMA_RULES.
+                continue
             if rule_id not in failures and result.validation_status != 'valid':
                 continue
             failure = failures.get(rule_id, {})

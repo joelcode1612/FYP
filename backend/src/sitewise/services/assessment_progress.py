@@ -87,15 +87,26 @@ REASON_CANDIDATE_REVIEW_PENDING = "CANDIDATE_REVIEW_PENDING"
 REASON_CANDIDATE_REJECTED = "CANDIDATE_REJECTED"
 REASON_PREVIEW_CONTRACT_UNADOPTED = "QUESTIONNAIRE_PREVIEW_CONTRACT_UNADOPTED"
 
-# The rule we would need the owner to approve before stage 5 can ever complete.
-# Reported, never applied: applying it silently is exactly the fabrication the
-# questionnaire-preview endpoint exists to prevent.
-STAGE_5_PROPOSED_RULE = (
-    "Stage 5 would be COMPLETE when an adopted questionnaire-preview contract "
-    "returns status=READY for the current confirmation, with every item "
-    "accepted=True and fielding_authorized=false. Today the preview contract is "
-    "unadopted, so the endpoint caps at DRAFT_AVAILABLE and stage 5 stays "
-    "BLOCKED."
+# Stage 5's completion rule. This replaces the proposed rule that stood here
+# until 2026-11-29, which could never be reached: it required a preview contract
+# to return ``READY``, and no implementation of that contract does.
+#
+# Implemented by ``sitewise-stage5-completion/1``. Completion is about assembly;
+# publication readiness and release authorization are reported beside it and are
+# never folded in.
+STAGE_5_RULE = (
+    "Stage 5 completes when sitewise-stage5-completion/1 holds: S5-01 Stage 4 is "
+    "COMPLETE by its own verdict; S5-02 the composed questionnaire is VALID; "
+    "S5-03 no blocking composition requirement remains, so every required "
+    "population slot is declared; S5-04 every applicable research objective is "
+    "covered, per objective rather than by an aggregate count. The Assessment "
+    "Report skeleton is reported as evidence and never gated: its composer "
+    "degrades every missing input to a named state, so a predicate over it could "
+    "never fail. Completion is NOT publication: publication readiness is derived "
+    "separately from the same document, release authorization is always absent, "
+    "and fielding, publication and scientific acceptance stay false. "
+    "ADOPTED and APPLIED 2026-11-29 (CP-INT-07), replacing the unreachable "
+    "preview-contract rule."
 )
 
 #: Stage 3's completion rule, recovered from the existing contracts rather than
@@ -144,20 +155,36 @@ STAGE_3_RULE = (
 STAGE_4_RULE = (
     "Stage 4 completes when all four hold for the current confirmation: (a) "
     "Stage 3 is COMPLETE by its own contract verdict; (b) at least one research "
-    "objective is verified; (c) every verified objective has at least one current "
-    "question carrying an APPROVE_FOR_REVIEW decision, i.e. approved >= verified; "
-    "and (d) the composed questionnaire validates (composition_status = VALID), "
-    "so the document does not contain a duplicate stem, a colliding option code "
-    "or an item claiming authority. Generation alone is not completion, and the "
-    "fixed core is never the evidence: none of Q01-Q13 is approved. Fielding and "
-    "publication stay false at every stage -- completion is not authorisation. "
-    "ADOPTED and APPLIED 2026-11-24."
+    "objective is verified; (c) every *applicable* research objective is covered "
+    "by at least one approved, validated current question -- verified per "
+    "objective by sitewise-question-coverage/1, not by an aggregate count, and "
+    "with OTHER_EVIDENCE and OUT_OF_SCOPE objectives reported as legitimately "
+    "non-applicable rather than as gaps; and (d) the composed questionnaire "
+    "validates (composition_status = VALID), so the document does not contain a "
+    "duplicate stem, a colliding option code or an item claiming authority. "
+    "Generation alone is not completion, and the fixed core is never the "
+    "evidence: none of Q01-Q13 is approved. Fielding and publication stay false "
+    "at every stage -- completion is not authorisation. "
+    "ADOPTED and APPLIED 2026-11-24; (c) AMENDED 2026-11-29 (CP-INT-04) from "
+    "'approved >= verified' to per-objective coverage, and (d) ENFORCED "
+    "2026-11-29 (CP-INT-03) after having been written but unapplied."
 )
 
 #: Composition verdict codes used by the stage-4 rule.
 COMPOSITION_VALID = "VALID"
 COMPOSITION_INVALID = "INVALID"
+#: ``UNAVAILABLE`` is not a third verdict the composition service can return: it
+#: is what *this* module records when it could not build the document at all.
+#: Kept distinct from INVALID because "the document contradicts itself" and "I
+#: could not read the material to build one" call for different owner actions.
+COMPOSITION_UNAVAILABLE = "UNAVAILABLE"
 REASON_COMPOSITION_INVALID = "QUESTIONNAIRE_COMPOSITION_INVALID"
+REASON_COMPOSITION_UNAVAILABLE = "QUESTIONNAIRE_COMPOSITION_UNAVAILABLE"
+REASON_COMPOSITION_NOT_VALID = "QUESTIONNAIRE_COMPOSITION_NOT_VALID"
+#: Per-objective coverage (CP-INT-04). ``QUESTION_COVERAGE_UNAVAILABLE`` is this
+#: module's own verdict when the resolver could not be read; the blocker codes
+#: themselves come from ``question_coverage`` so the two cannot drift.
+REASON_COVERAGE_UNAVAILABLE = "QUESTION_COVERAGE_UNAVAILABLE"
 
 
 def empty_evidence(property_selected_at: Any = None,
@@ -186,6 +213,19 @@ def empty_evidence(property_selected_at: Any = None,
         # it. Absent means "not composed", which does not block stage 4 (the
         # candidate counts still decide it) but is never read as VALID.
         "composition": {},
+        # Per-objective questionnaire coverage, when a caller has resolved it
+        # (``question_coverage.derive``). Absent means "not resolved", which
+        # blocks stage 4 rather than being read as covered.
+        "coverage": {},
+        # Publication readiness, derived from the composed document. Separate from
+        # the composition verdict by design: a valid document is not a publishable
+        # one, and no completion verdict may imply authority.
+        "readiness": {},
+        # Summary of the Assessment Report skeleton. Reported, never gated.
+        "report": {},
+        # The Stage 5 contract's own verdict, when a caller has evaluated it.
+        # Absent means "not evaluated", which is BLOCKED -- never COMPLETE.
+        "stage5": {},
         "preview": {"status": "UNAVAILABLE",
                     "reason": REASON_CURRENT_CONFIRMATION_REQUIRED},
     }
@@ -341,6 +381,7 @@ def evaluate(evidence: dict) -> dict:
     # must be able to check one against the other.
     candidates = evidence["candidates"]
     composition = evidence.get("composition") or {}
+    coverage = evidence.get("coverage") or {}
     if not stage_3_done:
         add("ai_explanation", 4, BLOCKED, "STAGE_3_INCOMPLETE")
     elif composition.get("status") == COMPOSITION_INVALID:
@@ -348,31 +389,86 @@ def evaluate(evidence: dict) -> dict:
         # code, or an item claiming authority). Reviewing more questions cannot
         # fix that, so it is a hold rather than progress.
         add("ai_explanation", 4, BLOCKED, REASON_COMPOSITION_INVALID)
-    elif (objectives["verified"] > 0
-          and candidates["approved"] >= objectives["verified"]):
+    elif composition.get("status") != COMPOSITION_VALID:
+        # Rule (d), enforced as of CP-INT-03. It had been *written* since
+        # 2026-11-24 but never applied: the branch below completed stage 4 on the
+        # candidate counts alone, so a document that contradicted itself -- or
+        # one that was never composed at all, which is every record before this
+        # change -- still read as complete.
+        #
+        # Fail closed: an absent composition blocks rather than passes. That is
+        # the same discipline T3-04 applies to a missing fingerprint, and it is
+        # why ``_attach_composition`` records an explicit UNAVAILABLE verdict
+        # instead of leaving the key empty.
+        add("ai_explanation", 4, BLOCKED,
+            composition.get("reason") or REASON_COMPOSITION_NOT_VALID)
+    elif not coverage or coverage.get("reason") == REASON_COVERAGE_UNAVAILABLE:
+        # Rule (c) has no input. Reported separately from "not covered" because
+        # the owner action is different: nothing is wrong with their questions,
+        # the resolver could not be read.
+        add("ai_explanation", 4, BLOCKED, REASON_COVERAGE_UNAVAILABLE)
+    elif objectives["verified"] == 0:
+        # Rule (b). Kept explicit even though coverage would also be incomplete:
+        # "no objective has been established" and "an objective has no question"
+        # are different states, and the first is not the owner's questionnaire to
+        # fix.
+        add("ai_explanation", 4, BLOCKED, REASON_NO_RESEARCH_OBJECTIVE)
+    elif coverage.get("complete") is True:
+        # Rule (c), per objective (CP-INT-04). The previous test was
+        # ``approved >= verified``, an aggregate count that is satisfied by two
+        # approvals on one objective and none on another. Coverage asks the
+        # question the rule is actually about: does *this* objective have an
+        # approved, validated question.
         add("ai_explanation", 4, COMPLETE,
             completed_at=candidates.get("completed_at"))
+    elif _requirement_unresolved(coverage):
+        # An objective whose evidence requirement could not be determined. No
+        # amount of review or generation closes this: the authority record is
+        # incomplete. Reported before the review-pending branch, because
+        # "review your questions" would be the wrong instruction.
+        add("ai_explanation", 4, BLOCKED, _first_coverage_blocker(coverage))
     elif candidates["current"] > 0:
+        # Questions exist but coverage is still incomplete, so the owner's next
+        # action is a review, not a generation.
         add("ai_explanation", 4, IN_PROGRESS,
             REASON_CANDIDATE_REJECTED if candidates["approved"] == 0 and candidates["rejected"] > 0
             else REASON_CANDIDATE_REVIEW_PENDING)
     else:
-        # Generating a candidate needs its own authorization; without it the
-        # stage is blocked by governance, not by the entrepreneur.
-        add("ai_explanation", 4, BLOCKED, REASON_QUESTION_GENERATION_REQUIRED)
+        # Nothing approved and nothing to review: name the coverage blocker, which
+        # is more specific than "generation required" when an objective is
+        # unmeasured for a reason other than a missing question.
+        blocker = _first_coverage_blocker(coverage)
+        add("ai_explanation", 4, BLOCKED,
+            blocker or REASON_QUESTION_GENERATION_REQUIRED)
 
     stage_4_done = stages[3]["complete"]
 
-    # -- stage 5: the questionnaire-preview contract -----------------------
-    preview = evidence["preview"]
-    if not stage_4_done:
-        add("assessment_report", 5, BLOCKED, "STAGE_4_INCOMPLETE")
-    elif preview["status"] == "READY":
-        add("assessment_report", 5, COMPLETE, completed_at=preview.get("completed_at"))
-    elif preview["status"] == "DRAFT_AVAILABLE":
-        add("assessment_report", 5, BLOCKED, REASON_PREVIEW_CONTRACT_UNADOPTED)
+    # -- stage 5: sitewise-stage5-completion/1 ----------------------------
+    #
+    # The previous branch completed on ``preview["status"] == "READY"``, and
+    # ``preview_status`` has no path that returns READY: the stage was blocked by
+    # a constant, not by evidence. The contract replaces that constant with four
+    # predicates over records that exist today, and keeps publication readiness
+    # and release authorization in their own blocks so completion can never be
+    # read as authority.
+    from sitewise.services import stage5_completion
+
+    stage5 = stage5_completion.decide(
+        stage4_complete=stage_4_done,
+        composition=composition,
+        coverage=coverage,
+        readiness=evidence.get("readiness") or {},
+        report=evidence.get("report") or {},
+    )
+    evidence["stage5"] = stage5
+    if stage5["complete"] is True:
+        add("assessment_report", 5, COMPLETE)
+    elif stage_4_done:
+        # Stage 4 is done and stage 5 is not: the reason names which of S5-02..04
+        # is outstanding, so the next action is not guessed.
+        add("assessment_report", 5, BLOCKED, stage5.get("reason"))
     else:
-        add("assessment_report", 5, BLOCKED, preview["reason"])
+        add("assessment_report", 5, BLOCKED, "STAGE_4_INCOMPLETE")
 
     completed = sum(1 for stage in stages if stage["complete"])
     current_index = next((i for i, stage in enumerate(stages) if not stage["complete"]),
@@ -471,24 +567,65 @@ _OBJECTIVES_SQL = f"""
         WHERE l.marketplace_assessment_id = ANY(CAST(:ids AS uuid[]))
           AND l.revoked_at IS NULL
           AND a.owner_user_id = l.user_id
+    ),
+    -- CP-INT-02: two arms, not four joins.
+    --
+    -- The previous form read candidates from ``m2_review_question_versions`` and
+    -- decisions from ``m2_candidate_owner_reviews``. Neither holds the current
+    -- approved candidates: those live in ``m2_qg_candidates`` and
+    -- ``m2_qg_candidate_reviews``. Stage 4 therefore reported 0 approved while 14
+    -- candidates and 12 reviews existed.
+    --
+    -- The two arms are UNION ALL rather than extra LEFT JOINs because a join
+    -- would multiply every objective row by every candidate row. ``_absorb``
+    -- de-duplicates objectives by id but counts candidates per row, so a
+    -- cartesian product would silently inflate ``candidates['current']`` -- the
+    -- same class of error as the dead-table read, in the opposite direction.
+    objectives AS (
+        SELECT cur.mid,
+               u.id AS objective_id,
+               u.created_at AS objective_created_at,
+               COALESCE({_VERIFIED}, false) AS verified,
+               NULL::uuid AS version_id,
+               NULL::text AS review_decision,
+               NULL::timestamptz AS review_recorded_at
+        FROM cur
+        LEFT JOIN public.m2_confirmed_uncertainties u
+               ON u.confirmation_id = cur.confirmation_id
+              AND u.actor_user_id = cur.owner_user_id
+        LEFT JOIN public.m2_research_objective_sources s ON s.objective_id = u.id
+    ),
+    candidates AS (
+        SELECT cur.mid,
+               NULL::uuid AS objective_id,
+               NULL::timestamptz AS objective_created_at,
+               false AS verified,
+               qc.candidate_id AS version_id,
+               rv.decision AS review_decision,
+               rv.recorded_at AS review_recorded_at
+        FROM cur
+        JOIN public.m2_qg_candidates qc
+          ON qc.assessment_id = cur.m2_id
+         AND qc.assessment_revision = cur.revision
+         AND qc.owner_user_id = cur.owner_user_id
+         -- An abstention produced no question, so it is not a current question
+         -- version. Counting it would report progress the owner cannot see.
+         AND qc.candidate_state <> 'ABSTAINED'
+        -- LATERAL, not a plain join: ``m2_qg_candidate_reviews`` has no
+        -- one-review-per-candidate guarantee (observed: candidate bcad0471 has an
+        -- active row at 07:30:13 that predates its review at 07:30:48), so a
+        -- plain join both fans out and can read a superseded decision.
+        LEFT JOIN LATERAL (
+            SELECT r.decision, r.recorded_at
+              FROM public.m2_qg_candidate_reviews r
+             WHERE r.candidate_id = qc.candidate_id
+             ORDER BY r.recorded_at DESC
+             LIMIT 1
+        ) rv ON true
     )
-    SELECT cur.mid,
-           u.id AS objective_id,
-           u.created_at AS objective_created_at,
-           COALESCE({_VERIFIED}, false) AS verified,
-           q.id AS version_id,
-           rv.decision AS review_decision,
-           rv.recorded_at AS review_recorded_at
-    FROM cur
-    LEFT JOIN public.m2_confirmed_uncertainties u
-           ON u.confirmation_id = cur.confirmation_id
-          AND u.actor_user_id = cur.owner_user_id
-    LEFT JOIN public.m2_research_objective_sources s ON s.objective_id = u.id
-    LEFT JOIN public.m2_review_question_versions q
-           ON q.objective_id = u.id
-          AND NOT EXISTS (SELECT 1 FROM public.m2_review_question_versions n
-                          WHERE n.supersedes = q.id)
-    LEFT JOIN public.m2_candidate_owner_reviews rv ON rv.candidate_id = q.id
+    SELECT * FROM objectives
+    UNION ALL
+    SELECT * FROM candidates
 """
 
 
@@ -554,6 +691,10 @@ def load_evidence(session, actor_id, marketplace_ids: Iterable, *,
         _absorb(result, rows)
 
     _attach_stage3(result, session, actor_id, linked)
+    # After Stage 3: only a record whose Stage 3 verdict is complete is composed
+    # or resolved, because stage 4 never reads either before ``STAGE_3_INCOMPLETE``.
+    _attach_composition(result, session, actor_id, linked)
+    _attach_coverage(result, session, actor_id, linked)
 
     for evidence in result.values():
         evidence["preview"] = preview_status(evidence)
@@ -744,6 +885,262 @@ def _attach_stage3(result: dict, session, actor_id, linked: list) -> None:
             "blockers": verdict.get("blockers") or [],
             "registration": verdict.get("registration") or {},
         }
+
+
+def _requirement_unresolved(coverage: dict) -> bool:
+    """True when an objective's evidence requirement could not be determined.
+
+    The code is imported from ``question_coverage`` rather than repeated, so the
+    branch cannot silently stop matching if the vocabulary changes.
+    """
+    from sitewise.services.question_coverage import BLOCK_REQUIREMENT_UNRESOLVED
+
+    return any(b.get("code") == BLOCK_REQUIREMENT_UNRESOLVED
+               for b in (coverage.get("blockers") or []))
+
+
+def _first_coverage_blocker(coverage: dict) -> str | None:
+    """The first per-objective blocker code, or ``None``.
+
+    Returned as the stage reason so the payload names the *specific* gap
+    (``OBJECTIVE_NOT_MEASURED`` / ``OBJECTIVE_REQUIREMENT_UNRESOLVED``) instead of
+    a generic "not complete". The code vocabulary belongs to
+    ``question_coverage``; this function only selects one.
+    """
+    blockers = coverage.get("blockers") or []
+    for blocker in blockers:
+        code = blocker.get("code")
+        if code:
+            return str(code)
+    return None
+
+
+def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:
+    """Attach per-objective questionnaire coverage (CP-INT-04).
+
+    Resolved through ``objective_resolution`` rather than re-derived here: this is
+    the same service Stage 3's registration and the Stage 5 consumers read, so a
+    disagreement between "which objectives exist" and "which are covered" is a
+    resolver defect rather than two drifting copies.
+
+    Only Stage-3-complete records are resolved, for the same reason composition is
+    only built for them: stage 4 is BLOCKED on ``STAGE_3_INCOMPLETE`` before
+    coverage is read.
+    """
+    from sitewise.services import objective_resolution, question_coverage
+
+    for mid in linked:
+        evidence = result.get(mid)
+        if evidence is None or evidence.get("declaration") is None:
+            continue
+        if (evidence.get("stage3") or {}).get("complete") is not True:
+            continue
+        m2_id = evidence.get("m2_assessment_id")
+        if not m2_id:
+            continue
+        savepoint = session.begin_nested()
+        try:
+            # ``objective_resolution`` is written against a DBAPI cursor, like
+            # ``stage3_completion``; the raw cursor from the same connection keeps
+            # the RLS actor binding and the transaction shared.
+            raw = session.connection().connection.cursor()
+            records = objective_resolution.collect(
+                raw, assessment_id=m2_id, actor_id=actor_id)
+            resolution = objective_resolution.resolve_from_records(records)
+            evidence["coverage"] = question_coverage.derive(
+                resolution, records.get("candidates") or ())
+            savepoint.commit()
+        except Exception:  # noqa: BLE001 - an unreadable resolver is a stated hold
+            savepoint.rollback()
+            evidence["coverage"] = {
+                "contract_version": question_coverage.CONTRACT_VERSION,
+                "complete": False,
+                "reason": REASON_COVERAGE_UNAVAILABLE,
+                "blockers": [],
+                "counts": {},
+            }
+
+
+def _report_evidence(evidence: dict) -> dict:
+    """A summary of the Assessment Report skeleton for this confirmation.
+
+    Reported, never gated. ``report_composition.compose`` degrades every missing
+    input to a named state and always returns its nine sections, so it cannot
+    fail; a predicate built on it would always pass and would therefore assert
+    nothing. The summary is attached so the report surface and the stage-5 verdict
+    can be read together.
+    """
+    try:
+        from sitewise.services import report_composition
+
+        declaration = evidence.get("declaration") or {}
+        composed = report_composition.compose(assessment={
+            "assessment_id": evidence.get("m2_assessment_id"),
+            "requirements_version": declaration.get("assessment_revision"),
+            "m2_confirmation": {
+                "m2_assessment_id": evidence.get("m2_assessment_id"),
+                "confirmation_id": declaration.get("confirmation_id"),
+                "assessment_revision": declaration.get("assessment_revision"),
+                "snapshot_digest": declaration.get("snapshot_digest"),
+            },
+        })
+        return {
+            "composed": True,
+            "contract_version": composed.get("contract_version"),
+            "section_count": len(composed.get("sections") or ()),
+        }
+    except Exception:  # noqa: BLE001 - a report summary is never a gate
+        return {"composed": False, "section_count": 0}
+
+
+def _attach_composition(result: dict, session, actor_id, linked: list) -> None:
+    """Attach the composed questionnaire's own verdict to each Stage-3-complete record.
+
+    CP-INT-03. ``empty_evidence`` has always declared a ``composition`` slot and
+    nothing ever filled it, so the Stage 4 rule's predicate (d) had no input: the
+    branch could only ever see ``{}``. Filling it and enforcing VALID are one
+    checkpoint, because enforcement without population would block every record
+    for a reason no owner action could clear.
+
+    Only records whose Stage 3 verdict is complete are composed. That is not an
+    optimisation: stage 4 is BLOCKED on ``STAGE_3_INCOMPLETE`` before the
+    composition is read, so composing the rest would spend a catalogue read and a
+    candidate read per row to produce a number no branch consults.
+
+    Every failure is recorded as ``UNAVAILABLE`` with a reason, never as VALID and
+    never as silence. A record whose composition cannot be built is held, and the
+    reason says so.
+    """
+    for mid in linked:
+        evidence = result.get(mid)
+        if evidence is None or evidence.get("declaration") is None:
+            continue
+        stage3 = evidence.get("stage3") or {}
+        if stage3.get("complete") is not True:
+            continue
+        m2_id = evidence.get("m2_assessment_id")
+        if not m2_id:
+            continue
+        declaration = evidence["declaration"]
+        savepoint = session.begin_nested()
+        try:
+            composed = _compose_evidence(
+                session,
+                m2_id=m2_id,
+                actor_id=actor_id,
+                revision=declaration["assessment_revision"],
+                confirmation_id=declaration["confirmation_id"],
+            )
+            # Publication readiness is a sibling of the composition, not part of
+            # its verdict. Split before storing so the composition payload keeps
+            # exactly the shape the stage-4 rule reads.
+            evidence["readiness"] = composed.pop("readiness", {})
+            evidence["report"] = _report_evidence(evidence)
+            evidence["composition"] = composed
+            savepoint.commit()
+        except Exception:  # noqa: BLE001 - an unbuildable document is a stated hold
+            savepoint.rollback()
+            evidence["composition"] = {
+                "status": COMPOSITION_UNAVAILABLE,
+                "reason": REASON_COMPOSITION_UNAVAILABLE,
+            }
+            evidence["readiness"] = {}
+            evidence["report"] = {}
+
+
+def _compose_evidence(session, *, m2_id, actor_id, revision: int,
+                      confirmation_id) -> dict:
+    """Build the composed questionnaire and project only what stage 4 reads.
+
+    The assembly is the Stage 5 route's, in the same order and through the same
+    service, so the progress verdict and the composed document cannot describe
+    different questionnaires. Nothing here grants authority: the composed
+    document's own ``fielding_authorized`` / ``publication_authorized`` flags are
+    false and are not copied into this payload.
+    """
+    from sitewise.cq_successor.preview_catalogue import (
+        PreviewCatalogueError,
+        PreviewQuestionCatalogue,
+        build_slot_values,
+    )
+    from sitewise.project1.qg_candidate_read import list_candidates_in_session
+    from sitewise.services import questionnaire_composition as composition
+
+    # The objective-authority tables are RLS-scoped by ``project1_actor()``, and
+    # this read runs on the M2 runtime session. Set the same transaction-local
+    # actor ``list_candidates_in_session`` sets, so the count does not depend on
+    # that call having happened first.
+    session.execute(
+        _sql("SELECT set_config('project1.actor_id', :actor, true)"),
+        {"actor": str(actor_id)})
+
+    declarations = composition.load_declarations(
+        session, assessment_id=m2_id, revision=revision,
+        confirmation_id=confirmation_id)
+    values = build_slot_values(
+        study_area=declarations["study_area"],
+        concept_version=declarations["concept_version"],
+        priced_offer=declarations["priced_offer"])
+
+    try:
+        populated = PreviewQuestionCatalogue.load().populate(values)
+    except PreviewCatalogueError as exc:
+        return {"status": COMPOSITION_UNAVAILABLE,
+                "reason": REASON_COMPOSITION_UNAVAILABLE,
+                "detail": str(exc)}
+
+    readback = list_candidates_in_session(
+        session, actor_id=actor_id, assessment_id=m2_id)
+    admitted = composition.count_authorised_objectives(
+        session, assessment_id=m2_id, confirmation_id=confirmation_id,
+        revision=revision)
+
+    context = declarations["context"]
+    composed = composition.compose(
+        populated=populated,
+        candidates=readback["candidates"],
+        assessment_id=str(m2_id),
+        confirmation_id=str(confirmation_id),
+        revision=revision,
+        declarations={
+            "slot_values": values,
+            "context_available": context is not None,
+            "context_id": str(context["context_id"]) if context is not None else None,
+            "context_packet_hash": context["packet_hash"] if context is not None else None,
+        },
+        admitted_objective_count=admitted,
+    )
+
+    validation = composed.get("validation") or {}
+    # Blocking requirements only. An optional one ("no additional questions were
+    # needed") must never be reported beside a blocker as though it were one.
+    blocking = [{"code": r.get("code"), "detail": r.get("detail")}
+                for r in (composed.get("unresolved_requirements") or [])
+                if r.get("blocking")]
+    # Publication readiness, derived from the same document. Kept beside the
+    # composition and never folded into it: a valid, fully populated document is
+    # still not publishable, and that separation is what the stage-5 contract
+    # asserts. `publication_authorized` is hard False -- no code path grants it.
+    from sitewise.project1 import questionnaire_readiness
+    readiness = questionnaire_readiness.derive(
+        composed=composed,
+        admitted_objective_count=admitted,
+        publication_authorized=False,
+    )
+    return {
+        "status": composed["composition_status"],
+        "contract_version": composition.CONTRACT_VERSION,
+        "counts": composed["counts"],
+        "population_status": composed["population_status"],
+        "additional_status": composed["additional_status"],
+        "admitted_objective_count": admitted,
+        "blocking_requirements": blocking,
+        "validation_status": validation.get("status"),
+        "validation_issues": len(validation.get("issues") or ()),
+        # Carried out of the composition so the caller can attach it separately;
+        # it is not part of the composition verdict.
+        "readiness": readiness,
+    }
 
 
 def _stage3_reason(verdict: dict) -> str:

@@ -177,6 +177,7 @@ ClientOptions get defaultClientOptions => ClientOptions(
         propertyId: p['propertyId'] as String,
         stage: p['stage'] as String,
         businessType: p['businessType'] as String,
+        reportAssessmentId: p['reportAssessmentId'] as String,
       ),
       loader: _assessment_workspace_page.loadLibrary,
     ),

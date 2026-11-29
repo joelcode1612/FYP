@@ -388,6 +388,130 @@ def proposed_measurement(authority: dict, *, packet: dict | None = None) -> dict
     }
 
 
+#: The question-generation status contract. Separate from ``CONTRACT`` because a
+#: consumer may want the status without the full requirement list, and because
+#: the status is derived from records that the eligibility checks do not read.
+STATUS_CONTRACT = 'qg-question-generation-status/1'
+
+#: Why generation would be refused, in the order the route refuses it. The order
+#: is the route's, not an opinion: ``_cardinality_gate`` answers the selection
+#: first, then the unresolved candidate, and the ceiling is answered inside
+#: ``issue()`` after both.
+BLOCKED_BY_SELECTION = 'ACTIVE_SELECTION'
+BLOCKED_BY_PENDING = 'PENDING_QUESTION'
+BLOCKED_BY_CEILING = 'ATTEMPT_CEILING_REACHED'
+
+
+def question_generation_status(engine, *, actor_id, assessment_id, objective_id,
+                               confirmation_id=None,
+                               assessment_revision=None) -> dict:
+    """How many attempts remain, and what is currently blocking generation.
+
+    Why this is derived rather than stored
+    --------------------------------------
+    A stored counter would be a second definition of "attempt", and the two would
+    drift the first time a dispatch failed in an unusual way. This reads the same
+    three sources the route reads, through the same functions:
+
+    * ``qg_authorization.count_attempts`` — the ceiling's own count;
+    * ``qg_candidate_cardinality.unresolved`` — the pending-question predicate;
+    * ``qg_active_question.live`` — the selection predicate.
+
+    So the status cannot claim generation is available when the route would
+    refuse it, which is the whole point of "synchronization". If a future gate is
+    added to the route, this function has to be extended with it or the status
+    becomes wrong in exactly the way it exists to prevent.
+
+    Read-only. A fixed objective reports ``applies: False`` for the budget and
+    ``None`` for the two caps, because neither cap is a property of O1-O6.
+    """
+    from sitewise.project1 import qg_active_question as active_question
+    from sitewise.project1 import qg_authorization
+    from sitewise.project1 import qg_candidate_cardinality as cardinality
+
+    additional = cardinality.is_additional(objective_id)
+
+    if not additional:
+        return {
+            'contract': STATUS_CONTRACT,
+            'axis': 'GENERATION_CAPACITY',
+            'tracks_execution_milestones': False,
+            'objective_id': str(objective_id),
+            'additional': False,
+            'attempts': {'applies': False, 'limit': None, 'issued': None,
+                         'consumed': None, 'remaining': None,
+                         'exhausted': False, 'counted': 'ISSUED'},
+            'pending_candidate_id': None,
+            'pending_candidate_state': None,
+            'active_selection_id': None,
+            'generation_blocked_by': None,
+            'generation_available': True,
+        }
+
+    with engine.connect() as conn:
+        # Transaction-local bind: a session-scoped one would survive the
+        # connection returning to the pool and the next checkout would inherit
+        # this actor (DD-R20-1). ``engine.connect()`` opens an implicit
+        # transaction, which is what makes ``true`` meaningful here.
+        conn.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
+                     {'actor': str(actor_id)})
+        selection = active_question.live(
+            conn, assessment_id=assessment_id, objective_id=objective_id)
+        pending = cardinality.unresolved(
+            conn, assessment_id=assessment_id, objective_id=objective_id,
+            confirmation_id=confirmation_id,
+            assessment_revision=assessment_revision)
+        budget = qg_authorization.count_attempts(
+            conn, assessment_id=assessment_id, objective_id=objective_id)
+
+    first_pending = (pending['unresolved'][0]
+                     if pending['unresolved'] else None)
+
+    blocked_by = None
+    if selection is not None:
+        blocked_by = BLOCKED_BY_SELECTION
+    elif first_pending is not None:
+        blocked_by = BLOCKED_BY_PENDING
+    elif budget['exhausted']:
+        blocked_by = BLOCKED_BY_CEILING
+
+    return {
+        'contract': STATUS_CONTRACT,
+        # Which question this answers, stated in the payload rather than left to
+        # the reader. Three axes exist and they must not be conflated:
+        #
+        #   GENERATION_CAPACITY  (this block) — how many attempts remain, and what
+        #       currently blocks the next one. Derived from authorizations and
+        #       candidate states. It says nothing about whether a model ran, what
+        #       it returned, or whether a question is any good.
+        #   EXECUTION_STATUS — the per-attempt milestones: reserved, provider
+        #       returned, output validated, candidate persisted, failed. That is
+        #       carried by the candidate's own state and the run ledger, not here.
+        #   QUESTIONNAIRE_READINESS — whether the questionnaire can be published.
+        #       Four separate requirements (`questionnaire-readiness/1`).
+        #
+        # A status that merged them would report "generation failed" as a
+        # capacity problem, or "no attempts left" as a readiness problem, and the
+        # operator would act on the wrong one.
+        'axis': 'GENERATION_CAPACITY',
+        'tracks_execution_milestones': False,
+        'objective_id': str(objective_id),
+        'additional': True,
+        'attempts': {'applies': True, **budget},
+        'pending_candidate_id': (first_pending['candidate_id']
+                                 if first_pending else None),
+        'pending_candidate_state': (first_pending['candidate_state']
+                                    if first_pending else None),
+        'pending_candidate_count': pending['unresolved_count'],
+        'active_selection_id': (selection['selection_id']
+                                if selection else None),
+        'active_selection_candidate_id': (selection['candidate_id']
+                                          if selection else None),
+        'generation_blocked_by': blocked_by,
+        'generation_available': blocked_by is None,
+    }
+
+
 def evaluate(engine, *, actor_id, assessment_id, proposal_id, context_id=None,
              authorization_present: bool | None = None) -> dict:
     """Report generation eligibility and scientific status separately.
@@ -516,6 +640,15 @@ def evaluate(engine, *, actor_id, assessment_id, proposal_id, context_id=None,
         'scientific_refusal': scientific.first_reason(),
         'generation_checks': [c.model_dump() for c in generation.checks],
         'scientific_checks': [c.model_dump() for c in scientific.checks],
+        # How much of the attempt budget is left, and what is blocking generation
+        # right now. Carried in this report rather than a second route so the
+        # panel that already reads eligibility also shows the status, and so the
+        # two can never describe the same objective differently.
+        'question_status': question_generation_status(
+            engine, actor_id=actor_id, assessment_id=assessment_id,
+            objective_id=authority['objective_id'],
+            confirmation_id=authority['confirmation_id'],
+            assessment_revision=authority['confirmation_revision']),
         'authority': authority,
         'proposed_measurement': proposed_measurement(authority),
         'scientifically_approved': False,
@@ -556,5 +689,6 @@ def live_authorization(engine, *, actor_id, assessment_id, objective_id) -> bool
 
 
 __all__ = ['ADDITIONAL', 'CONTRACT', 'GENERATION_CONTRACT', 'MANDATORY_REGISTRY',
-           'SUPPORTED_FORMATS', 'derive_objective_authority', 'evaluate',
-           'live_authorization', 'objective_identity', 'proposed_measurement']
+           'STATUS_CONTRACT', 'SUPPORTED_FORMATS', 'derive_objective_authority',
+           'evaluate', 'live_authorization', 'objective_identity',
+           'proposed_measurement', 'question_generation_status']

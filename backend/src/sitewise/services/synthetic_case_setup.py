@@ -5,6 +5,49 @@ from sqlalchemy import text
 from sitewise.db.models.user import User
 from sitewise.db.models import cq_runtime_schema as db
 from sitewise.domain.customer_questionnaire import digest
+from sitewise.services.questionnaire_validation import FIXED_CORE_IDS
+
+
+def require_complete_instrument(m):
+    """Refuse a manifest whose fixed core is not present and in order.
+
+    The check this replaces compared the whole question-id list for equality
+    against ``Q01..Q13``, which conflated two different properties: an
+    instrument being **complete** (the fixed core is there) and being **bare**
+    (nothing follows it). Only the first is a precondition here -- the comment
+    in ``prepare_cases`` already says that what a respondent is shown is decided
+    by ``route()``, not by this function -- but equality enforced both.
+
+    The consequence was that no composed instrument could be prepared for
+    nonhuman execution, and a composed instrument is the only kind this
+    assessment publishes: the revision-24 release carries the thirteen-question
+    core plus two Section B questions derived from admitted QG candidates. Case
+    preparation therefore refused with ``Exact full questionnaire required``
+    before any provenance check ran, so the respondent, routing, persistence and
+    measurement paths could not be exercised at all on the real instrument.
+
+    Two properties are required now instead of equality:
+
+    * the first thirteen ids are exactly ``FIXED_CORE_IDS``, in order -- a
+      document missing Q07 is a different instrument, not a shorter one;
+    * every id after them is authorised by the manifest. A Section B question
+      the instrument does not authorise can never be shown by ``route()`` (it is
+      reported ``NOT_SHOWN / QUESTION_AUTHORITY_UNVERIFIED``), so carrying one
+      would let a case be prepared against a document that cannot render as
+      described.
+
+    Returns the additional (Section B) ids, in render order.
+    """
+    ids=[q['id'] for q in m['questions']]
+    if tuple(ids[:len(FIXED_CORE_IDS)])!=FIXED_CORE_IDS:
+        raise ValueError('Exact full questionnaire required')
+    additional=ids[len(FIXED_CORE_IDS):]
+    if len(set(ids))!=len(ids):
+        raise ValueError('Duplicate question id in manifest')
+    unauthorized=[qid for qid in additional if qid not in m['authorized_question_ids']]
+    if unauthorized:
+        raise ValueError('Additional question outside instrument authority: '+','.join(unauthorized))
+    return tuple(additional)
 
 
 def prepare_cases(c,run_id,developer,receipt,*,campaign_id=None):
@@ -39,7 +82,7 @@ def prepare_cases(c,run_id,developer,receipt,*,campaign_id=None):
     # `authorized_question_ids` refused every assessment that withholds a
     # question by policy (DD-104, DD-105). What a respondent is shown is decided
     # by `route()`, not here.
-    if [q['id'] for q in m['questions']]!=['Q'+str(i).zfill(2) for i in range(1,14)]:raise ValueError('Exact full questionnaire required')
+    require_complete_instrument(m)
     c.execute(text('INSERT INTO cq_synthetic_execution_grants(run_id,developer_user_id,operator_receipt) VALUES(:run,:dev,:receipt) ON CONFLICT DO NOTHING'),{'run':run_id,'dev':developer,'receipt':receipt})
     cases=[]
     for key,scenario in [('01-normal-completion','NORMAL'),('02-hypothetical-screenout','HYPOTHETICAL_SCREENOUT'),('03-pause-recovery','NORMAL'),('04-unresolved-eligibility','UNRESOLVED'),('05-full-questionnaire-retry','NORMAL'),('06-single-continue-check','NORMAL')]:

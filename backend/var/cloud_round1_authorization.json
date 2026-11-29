@@ -1,0 +1,94 @@
+{
+ "artifact": "project1-routing-design-execution-authorization/1",
+ "purpose": "SYNTHETIC_ROUTING_DESIGN_EVALUATION",
+ "stage": "ROUTING_DESIGN",
+ "data_class": "SYNTHETIC_NONHUMAN",
+ "assessment_id": null,
+ "provider": "tokenharbor",
+ "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+ "model": "deepseek-v4.1-flash-1017",
+ "prompt_key": "ROUTING_DESIGN",
+ "prompt_version": "AR-LT-PROMPT-2",
+ "prompt_fingerprint": "cf478305265b9bf6dd2a59ef8c075742074f4f6238efca3c620f0d4287d86acc",
+ "contract_version": "p1-routing-design/1.1",
+ "contract_sha256": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+ "schema_version": "project1-routing-design-context/1-candidate",
+ "operator_receipt": "OWNER-DIRECTION-2026-11-29-CONTROLLED-CLOUD-ROUTING-DESIGN-EVALUATION",
+ "run_id": "rd-round1-20261129",
+ "authorized_calls": 4,
+ "max_attempts": 1,
+ "budget": {
+  "authorized_cumulative_limit": 50,
+  "spent_at_authorisation": 38,
+  "remaining_at_authorisation": 12,
+  "new_calls_authorized": 4,
+  "cap_rule": "12 new calls or the remaining balance, whichever is lower; this artifact authorises four."
+ },
+ "calls": [
+  {
+   "call_id": "BL-01",
+   "configuration_id": "A",
+   "label": "Six fixed objectives only",
+   "context_digest": "0a1735cd44670dc7dd12ae02e2130ea6d181235e543c34498d3f056af30546c8",
+   "prompt_sha256": "735028ede29138de554598a28a354385d7d3e90ec416c8d2c0101bbc496bd79e",
+   "additional_objectives": [],
+   "selected_questions": [],
+   "max_attempts": 1
+  },
+  {
+   "call_id": "BL-02",
+   "configuration_id": "B",
+   "label": "Six fixed objectives plus one additional objective",
+   "context_digest": "cfcbcaac64b5d3800b7070569415548e077fb132485fd2077c2ae73de3ebaca7",
+   "prompt_sha256": "4dad04003bc02d83ad33007729f102df8e80b6eb78733a09af72a6e2129c885b",
+   "additional_objectives": [
+    "TEST-OBJ-A1"
+   ],
+   "selected_questions": [
+    "TESTQ-A1-1"
+   ],
+   "max_attempts": 1
+  },
+  {
+   "call_id": "BL-03",
+   "configuration_id": "C",
+   "label": "Six fixed objectives plus two additional objectives",
+   "context_digest": "549a6f0cc9257472c3025d811676d87d65b7fbf56f5b9092ec66032f1595399d",
+   "prompt_sha256": "6af6b48f96049c0d5e83b4800c9ac24c0f19d1b9ecb17e6f3392e0ed008d0abc",
+   "additional_objectives": [
+    "TEST-OBJ-A1",
+    "TEST-OBJ-A2"
+   ],
+   "selected_questions": [
+    "TESTQ-A1-2",
+    "TESTQ-A2-1"
+   ],
+   "max_attempts": 1
+  },
+  {
+   "call_id": "BL-04",
+   "configuration_id": "D",
+   "label": "Six fixed objectives plus three additional objectives",
+   "context_digest": "917d6d632e8100a8e4f3f70d301b7ed8a478f7011ec59ab36117f75a46190d89",
+   "prompt_sha256": "ca8166f595e4bc8e5c426da57bbe0f70be1e91f5eca75e78cf8a51d9c832ab9d",
+   "additional_objectives": [
+    "TEST-OBJ-A1",
+    "TEST-OBJ-A2",
+    "TEST-OBJ-A3"
+   ],
+   "selected_questions": [
+    "TESTQ-A1-1",
+    "TESTQ-A2-1",
+    "TESTQ-A3-1"
+   ],
+   "max_attempts": 1
+  }
+ ],
+ "not_authorized": [
+  "adoption of any returned rule",
+  "publication or fielding of any question",
+  "any call against real entrepreneur declarations",
+  "any prompt version other than the one named above"
+ ],
+ "written_at": "2026-11-29T00:45:50.800097+00:00"
+}

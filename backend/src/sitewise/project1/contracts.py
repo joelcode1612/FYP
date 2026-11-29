@@ -44,14 +44,82 @@ class SourceRef(StrictModel):
         "Never quote the question text and never append the value to the question."))
 
 
+#: Finding kinds the rule-driven policy (``RULES_V1``) may emit. Retained
+#: verbatim: every stored payload was written under this vocabulary, and a
+#: historical result must keep re-reading as what it said.
+FINDING_KINDS_RULES_V1 = ('SOURCE_CONFLICT', 'UNSUPPORTED_ASSERTION',
+                          'INFORMATION_GAP')
+
+#: Finding categories the evidence-supported policy (``APPROACH_B``) may emit.
+#: ``INFORMATION_GAP`` is deliberately shared: an explicit gap is still a gap,
+#: and re-using the word keeps one concept instead of two near-synonyms.
+FINDING_KINDS_APPROACH_B = ('INFORMATION_GAP', 'POTENTIAL_INCONSISTENCY',
+                            'AMBIGUITY', 'UNVERIFIED_HYPOTHESIS',
+                            'INSUFFICIENT_EVIDENCE')
+
+FINDING_KINDS = tuple(dict.fromkeys(
+    FINDING_KINDS_RULES_V1 + FINDING_KINDS_APPROACH_B))
+
+#: What the finding asks for next. These are dispositions, not research
+#: objectives: only ``CUSTOMER_RESEARCH`` may justify a new objective, and only
+#: after coverage and duplication checks.
+DISPOSITIONS = ('ENTREPRENEUR_CLARIFICATION', 'CUSTOMER_RESEARCH',
+                'EXTERNAL_EVIDENCE_REQUIRED', 'EXISTING_RESEARCH_COVERAGE',
+                'NO_FURTHER_ACTION')
+
+#: The policy identifiers, carried on every result so a reader can tell which
+#: evaluation produced it. ``RULES_V1`` is the historical information-gap
+#: mechanism; ``APPROACH_B`` is the evidence-supported one.
+POLICY_RULES_V1 = 'BDJ-POLICY-RULES-V1'
+POLICY_APPROACH_B = 'BDJ-POLICY-APPROACH-B-1'
+
+#: The expanded deterministic policy. It is a *third* identifier rather than a
+#: new version of ``RULES_V1`` because it is a different mechanism, not a
+#: correction of the old one: ``RULES_V1`` fires on literal uncertainty tokens
+#: and lets the model cite only rules that already fired, while this policy
+#: derives findings from the instrument's own option semantics. Stored results
+#: from the old ruleset must keep re-reading as what they said, so the old
+#: identifier is never reused. It is also distinct from ``APPROACH_B`` so that
+#: a deterministic finding can never be mistaken for a model interpretation.
+POLICY_EXPANDED_A = 'BDJ-POLICY-EXPANDED-A-2'
+
+
 class Finding(StrictModel):
     rule_id: str = Field(min_length=1, max_length=64)
-    kind: Literal['SOURCE_CONFLICT', 'UNSUPPORTED_ASSERTION', 'INFORMATION_GAP']
+    kind: Literal['SOURCE_CONFLICT', 'UNSUPPORTED_ASSERTION', 'INFORMATION_GAP',
+                  'POTENTIAL_INCONSISTENCY', 'AMBIGUITY',
+                  'UNVERIFIED_HYPOTHESIS', 'INSUFFICIENT_EVIDENCE']
     source_refs: list[SourceRef] = Field(min_length=1, max_length=8)
     observed_condition: str = Field(min_length=1, max_length=1000)
     counterargument: str = Field(min_length=1, max_length=1000)
     justification: str = Field(min_length=1, max_length=1000)
     next_action: str = Field(min_length=1, max_length=500)
+
+    # --- Approach B extension -------------------------------------------
+    # All optional with ``None`` defaults so a payload written under
+    # ``RULES_V1`` still validates byte-for-byte as what it was. The
+    # ``APPROACH_B`` gate requires them; the ``RULES_V1`` gate ignores them.
+    #
+    # ``rule_id`` keeps its name because it is the finding's stable identifier
+    # everywhere downstream. Under ``RULES_V1`` it must be a catalogue id; under
+    # ``APPROACH_B`` it is the reviewer's own label (e.g. ``BF-01``), because
+    # there is no rule catalogue to copy from and inventing a rule-shaped
+    # identifier would misrepresent where the finding came from.
+    business_attribute: str | None = Field(default=None, min_length=1, max_length=500)
+    nature_of_uncertainty: str | None = Field(default=None, min_length=1, max_length=1000)
+    evidence_limitations: str | None = Field(default=None, min_length=1, max_length=1000)
+    decision_relevance: str | None = Field(default=None, min_length=1, max_length=1000)
+    disposition: Literal['ENTREPRENEUR_CLARIFICATION', 'CUSTOMER_RESEARCH',
+                         'EXTERNAL_EVIDENCE_REQUIRED',
+                         'EXISTING_RESEARCH_COVERAGE',
+                         'NO_FURTHER_ACTION'] | None = None
+    # Which coverage entry the ``EXISTING_RESEARCH_COVERAGE`` disposition relies
+    # on. Optional in the contract because the other four dispositions need no
+    # reference, but mandatory *for that disposition*: "this is already covered"
+    # is a dismissal, and a dismissal the server cannot locate in the coverage it
+    # supplied is an unsupported claim. The id is checked against that same list,
+    # so it cannot be invented.
+    covered_by: str | None = Field(default=None, min_length=1, max_length=200)
 
 
 class BDJOutput(StrictModel):

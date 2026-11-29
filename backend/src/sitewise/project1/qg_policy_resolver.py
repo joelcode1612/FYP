@@ -105,8 +105,26 @@ def build_policy(*, admission, assessment_id, context_id, actor, objective,
         # measurement would look authorised without being authorised.
         raise WorkflowHeld(MEASUREMENT_NOT_APPROVED)
 
+    # CP-QG-05 interface repair: research.py's fixed-option arm reads
+    # ``policy_version``, ``supported_formats``, ``approved_population`` and
+    # ``period_required`` from this dict, and none of them were emitted — so
+    # the documented production resolver could never satisfy its only
+    # consumer, and every composition through ``build_service`` failed closed
+    # with QG_FIXED_POLICY_RESOLVER_MISSING (or, once wired,
+    # QG_FIXED_POLICY_UNAVAILABLE). The values below are read from the
+    # approved measurement outcome, never invented: the population is the
+    # approved spec's population, the format set is the contract's own
+    # supported set, and the requirement block (CP-QG-02) carries the
+    # authoritative response format. ``period_required`` stays False because
+    # no measurement decision records a period requirement; a future decision
+    # that requires one is a policy change, recorded here deliberately.
+    from sitewise.project1.qg_measurement_authority import (
+        SUPPORTED_FORMATS, measurement_requirements,
+    )
+    requirements = measurement_requirements(measurement)
     return {
         'policy_contract': POLICY_CONTRACT,
+        'policy_version': POLICY_CONTRACT,
         'assessment_id': str(assessment_id),
         'owner_id': str(owner),
         'objective_id': str(bound),
@@ -117,9 +135,18 @@ def build_policy(*, admission, assessment_id, context_id, actor, objective,
         'context_id': str(context_id),
         'context_hash': packet_hash,
         'assessment_revision': int(revision),
+        # The uncertainty version this admission binds. research.py verifies it
+        # against the packet's currently resolved version, so a policy made
+        # from an admission that binds no version fails closed there rather
+        # than silently applying to whatever version arrives.
+        'objective_version': str(admission.get('objective_version') or ''),
         'measurement_id': measurement.get('measurement_id'),
         'measurement_version': measurement.get('measurement_version'),
         'scientifically_approved': True,
+        'supported_formats': sorted(SUPPORTED_FORMATS),
+        'approved_population': str(measurement.get('population') or ''),
+        'period_required': False,
+        'measurement_requirements': requirements,
         # Never true here, in any case.
         'fielding_authorized': False,
         'publication_authorized': False,
@@ -139,7 +166,13 @@ def make_fixed_policy_resolver(*, load_admission, measurement_resolver):
         objective_id = (objective or {}).get('objective_id')
         admission = load_admission(assessment_id, getattr(actor, 'user_id', None),
                                    objective_id)
-        measurement = measurement_resolver(assessment_id, objective, packet)
+        # ``actor`` is passed through because a measurement read is scoped to the
+        # owner by row-level security: resolving a spec without the principal
+        # would either see nothing or see someone else's approval. The parameter
+        # is keyword so a resolver that does not need it stays a three-argument
+        # callable.
+        measurement = measurement_resolver(assessment_id, objective, packet,
+                                           actor=actor)
         return build_policy(
             admission=admission, assessment_id=assessment_id,
             context_id=context_id, actor=actor, objective=objective,

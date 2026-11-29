@@ -1,0 +1,105 @@
+RULE_VERSION=BDJ-M2V2-A-2.0
+STATUS=APPROVED_FOR_IMPLEMENTATION ADOPTED=True
+catalogue size=31
+by category={"AMBIGUITY": 7, "INFORMATION_GAP": 12, "INSUFFICIENT_EVIDENCE": 3, "POTENTIAL_INCONSISTENCY": 6, "UNVERIFIED_HYPOTHESIS": 3}
+by disposition={"CUSTOMER_RESEARCH": 5, "ENTREPRENEUR_CLARIFICATION": 25, "EXTERNAL_EVIDENCE_REQUIRED": 1}
+duplicate rule ids=0
+
+======================================================================
+S0 healthy revision
+  emitted=0 omitted_by_limit=0
+  validate_candidates: ACCEPTED (0 findings)
+======================================================================
+S1 area undecided
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-IG-01    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-01']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+S2 format undecided
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-IG-02    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-02']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+S3 categories undecided
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-IG-03    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-03']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+S4 price not decided
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-IG-12    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-14']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+S5 features OTHER only
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-AM-05    AMBIGUITY                ENTREPRENEUR_CLARIFICATION   refs=['M2V2-16']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+S6 hypothesis not established
+  emitted=0 omitted_by_limit=0
+  validate_candidates: ACCEPTED (0 findings)
+======================================================================
+S7 no specific problem
+  emitted=0 omitted_by_limit=0
+  validate_candidates: ACCEPTED (0 findings)
+======================================================================
+S8 observation-only evidence
+  emitted=4 omitted_by_limit=0
+   - M2V2-A2-UH-01    UNVERIFIED_HYPOTHESIS    CUSTOMER_RESEARCH            refs=['M2V2-18']
+   - M2V2-A2-UH-02    UNVERIFIED_HYPOTHESIS    CUSTOMER_RESEARCH            refs=['M2V2-14', 'M2V2-08']
+   - M2V2-A2-UH-03    UNVERIFIED_HYPOTHESIS    CUSTOMER_RESEARCH            refs=['M2V2-17']
+   - M2V2-A2-IE-02    INSUFFICIENT_EVIDENCE    CUSTOMER_RESEARCH            refs=['M2V2-08']
+  validate_candidates: ACCEPTED (4 findings)
+======================================================================
+S9 no evidence at all
+  emitted=4 omitted_by_limit=0
+   - M2V2-A2-UH-01    UNVERIFIED_HYPOTHESIS    CUSTOMER_RESEARCH            refs=['M2V2-18']
+   - M2V2-A2-UH-02    UNVERIFIED_HYPOTHESIS    CUSTOMER_RESEARCH            refs=['M2V2-14', 'M2V2-08']
+   - M2V2-A2-UH-03    UNVERIFIED_HYPOTHESIS    CUSTOMER_RESEARCH            refs=['M2V2-17']
+   - M2V2-A2-IE-01    INSUFFICIENT_EVIDENCE    CUSTOMER_RESEARCH            refs=['M2V2-08']
+  validate_candidates: ACCEPTED (4 findings)
+======================================================================
+S10 delivery format + in-venue feature
+  emitted=2 omitted_by_limit=0
+   - M2V2-A2-PI-02    POTENTIAL_INCONSISTENCY  ENTREPRENEUR_CLARIFICATION   refs=['M2V2-07', 'M2V2-02']
+   - M2V2-A2-PI-03    POTENTIAL_INCONSISTENCY  ENTREPRENEUR_CLARIFICATION   refs=['M2V2-16', 'M2V2-02']
+  validate_candidates: ACCEPTED (2 findings)
+======================================================================
+S11 research intention NONE
+  emitted=0 omitted_by_limit=0
+  validate_candidates: ACCEPTED (0 findings)
+======================================================================
+S12 everything undecided
+  emitted=4 omitted_by_limit=0
+   - M2V2-A2-IG-01    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-01']
+   - M2V2-A2-IG-02    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-02']
+   - M2V2-A2-IG-03    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-03']
+   - M2V2-A2-IG-04    INFORMATION_GAP          ENTREPRENEUR_CLARIFICATION   refs=['M2V2-04']
+  validate_candidates: ACCEPTED (4 findings)
+======================================================================
+S13 segment names a group code not in the target list
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-PI-06    POTENTIAL_INCONSISTENCY  ENTREPRENEUR_CLARIFICATION   refs=['M2V2-17', 'M2V2-04']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+S14 segment free text that is not a group code
+  emitted=0 omitted_by_limit=0
+  validate_candidates: ACCEPTED (0 findings)
+======================================================================
+S15 in-venue occasion, delivery-only, format unanswered
+  emitted=2 omitted_by_limit=0
+   - M2V2-A2-PI-02    POTENTIAL_INCONSISTENCY  ENTREPRENEUR_CLARIFICATION   refs=['M2V2-07', 'M2V2-15']
+   - M2V2-A2-PI-03    POTENTIAL_INCONSISTENCY  ENTREPRENEUR_CLARIFICATION   refs=['M2V2-16', 'M2V2-15']
+  validate_candidates: ACCEPTED (2 findings)
+======================================================================
+S16 composite categories outside the selected range
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-PI-05    POTENTIAL_INCONSISTENCY  ENTREPRENEUR_CLARIFICATION   refs=['M2V2-13', 'M2V2-03']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+S17 several groups, no primary named
+  emitted=1 omitted_by_limit=0
+   - M2V2-A2-AM-01    AMBIGUITY                ENTREPRENEUR_CLARIFICATION   refs=['M2V2-04']
+  validate_candidates: ACCEPTED (1 findings)
+======================================================================
+scenarios accepted=18 rejected/errored=0

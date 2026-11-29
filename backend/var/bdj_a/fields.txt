@@ -1,0 +1,24 @@
+=== M2V2-12
+    review_status ENUM req=True vals=['CONFIRMED', 'NEEDS_CORRECTION', 'NOT_READY'] from=None
+    title TEXT req=False vals=None from=None
+    details TEXT req=False vals=None from=None
+=== M2V2-13
+    categories MULTI req=True vals=None from=M2V2-03
+    products LIST req=False vals=None from=None
+=== M2V2-14
+    decision ENUM req=True vals=['PRICED', 'PRICE_NOT_DECIDED'] from=None
+    product_ref TEXT req=False vals=None from=None
+    size_quantity TEXT req=False vals=None from=None
+    amount_myr AMOUNT_MYR req=False vals=None from=None
+    total_price_details TEXT req=False vals=None from=None
+=== M2V2-16
+    features MULTI req=True vals=['QUIET_WORK_SPACE', 'SOCIAL_SEATING', 'OUTDOOR_SEATING', 'SPECIALTY_EQUIPMENT', 'RETAIL_BEANS', 'OTHER'] from=None
+    other_feature_text TEXT req=False vals=None from=None
+=== M2V2-17
+    segments LIST req=True vals=None from=None
+=== M2V2-18
+    hypothesis_status ENUM req=True vals=['HYPOTHESIS_IDENTIFIED', 'NOT_ESTABLISHED', 'NO_SPECIFIC_PROBLEM'] from=None
+    hypothesis_text TEXT req=False vals=None from=None
+=== M2V2-19
+    stage ENUM req=True vals=['IDEA', 'PLANNING', 'CONCEPT_TESTING', 'PRE_LAUNCH', 'OPERATING', 'UNSURE'] from=None
+    decision_explanation TEXT req=False vals=None from=None

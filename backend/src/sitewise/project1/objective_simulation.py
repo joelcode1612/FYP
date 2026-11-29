@@ -135,14 +135,39 @@ def _supporting_literals(item_key):
     return SUPPORTING_LITERALS.get(item_key, DEFAULT_SUPPORTING_LITERALS)
 
 
+def _pass_ceiling(packet: dict) -> int:
+    """How many recommendations this simulated payload may carry.
+
+    The pass ceiling is policy and travels in the packet under
+    ``objective_cardinality.MODEL_FIELD``. When it is absent -- an offline caller
+    builds the provider from the *source* packet, which carries no plan -- the
+    current policy constant applies.
+
+    Capping at the *schema* ceiling (``MAX_RECOMMENDATIONS``) instead would let
+    the simulator emit up to six recommendations that the route then refuses with
+    ``BDJ_OBJECTIVE_TOO_MANY_FOR_PASS``. That would not make the offline
+    composition merely offline; it would make it unable to complete at all, and
+    the failure would look like a contract defect rather than a stale cap.
+    """
+    from sitewise.project1 import objective_cardinality
+
+    request = packet.get(objective_cardinality.MODEL_FIELD)
+    if isinstance(request, dict):
+        propose = request.get('propose')
+        if isinstance(propose, int) and not isinstance(propose, bool) and propose >= 0:
+            return min(propose, MAX_RECOMMENDATIONS)
+    return min(objective_cardinality.PER_PASS, MAX_RECOMMENDATIONS)
+
+
 def simulate_objective_proposal(packet: dict) -> dict:
     """Deterministic ``bdj-objective-proposal/1`` payload from confirmed answers.
 
-    One MOST_SUGGESTED per confirmed uncertainty literal, capped by the
-    contract. When no confirmed answer carries a literal, the result is the
+    One MOST_SUGGESTED per confirmed uncertainty literal, capped by the pass
+    ceiling. When no confirmed answer carries a literal, the result is the
     single bounded exploratory SUGGESTED — never a fabricated gap.
     """
     declarations = [d for d in packet.get("declarations", []) if isinstance(d, dict)]
+    limit = _pass_ceiling(packet)
     recommendations = []
     for row in sorted(declarations, key=lambda r: str(r.get("item_key"))):
         if row.get("answer_state") != "ANSWERED":
@@ -169,10 +194,13 @@ def simulate_objective_proposal(packet: dict) -> dict:
                        "no further evidence is inferred from it."),
             "authority": "CANDIDATE_ONLY",
         })
-        if len(recommendations) >= MAX_RECOMMENDATIONS:
+        if len(recommendations) >= limit:
             break
 
-    if not recommendations:
+    # ``limit`` of zero means this pass has no room to propose anything, and an
+    # exploratory fallback would breach the ceiling it was given. Returning
+    # nothing is the only compliant answer.
+    if limit and not recommendations:
         recommendations.append({
             "recommendation_status": "SUGGESTED",
             "problem_type": PROBLEM_TYPE_FOR_STATUS["SUGGESTED"],
