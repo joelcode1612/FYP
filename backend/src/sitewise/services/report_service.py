@@ -175,6 +175,38 @@ class ReportService:
 
     # -- assessment report --------------------------------------------------
 
+    @staticmethod
+    def _questionnaire_section(assessment: dict, questionnaire: dict | None) -> dict:
+        """The business answers this report may claim, from the source holding them.
+
+        The answers do not live in ``assessment["requirements"]``. When stage 2
+        was completed through an M2 confirmation, ``requirements`` is NULL **by
+        design** and the answers sit on the M2 assessment's confirmed review —
+        so a report that read only the marketplace form told the reader "No
+        business preferences have been saved for this assessment" while
+        nineteen confirmed answers were on file for the very revision it was
+        describing. That is a retrieval defect, not missing evidence, and it
+        also contradicted the record's own ``stage_2_basis`` of
+        ``M2_CONFIRMATION``.
+
+        ``questionnaire`` is resolved by the caller from the authoritative
+        confirmed-review read and carries counts only. It never carries an
+        answer value: the report states *that* the answers exist and which
+        revision they belong to, and reproduces none of them.
+        """
+        requirements = assessment.get("requirements") or {}
+        if requirements:
+            return _section(requirements, True, "")
+        if questionnaire and questionnaire.get("available"):
+            return _section(questionnaire, True, "")
+        if questionnaire and questionnaire.get("reason"):
+            return _section(None, False, questionnaire["reason"],
+                            questionnaire.get("state"))
+        return _section(
+            None, False,
+            "No business preferences have been saved for this assessment.",
+        )
+
     def generate_assessment_report(
         self,
         *,
@@ -184,6 +216,7 @@ class ReportService:
         evidence: dict | None = None,
         measurement: dict | None = None,
         explanation_state: str | None = None,
+        questionnaire: dict | None = None,
     ) -> dict:
         """The five-stage report: property + answers + evidence + model + checks.
 
@@ -220,11 +253,7 @@ class ReportService:
             "status": assessment.get("status"),
             "generated_at": _now_iso(),
             "requirements_version": assessment.get("requirements_version", 0),
-            "questionnaire": _section(
-                requirements or None,
-                bool(requirements),
-                "No business preferences have been saved for this assessment.",
-            ),
+            "questionnaire": self._questionnaire_section(assessment, questionnaire),
             "measurement": measurement_section,
             "property": _section(
                 prop or None,

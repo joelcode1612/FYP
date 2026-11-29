@@ -27,7 +27,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import and_, create_engine, event, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import make_url
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from sitewise.core.config import settings
@@ -252,9 +252,11 @@ class CqUnit:
         blocking M2 revision writers for the duration of a campaign insert.
 
         The lock was never the serialization point for campaigns.
-        ``UNIQUE(assessment_id)`` on ``cq_campaigns`` plus ``ON CONFLICT DO
+        ``UNIQUE(release_id)`` on ``cq_campaigns`` plus ``ON CONFLICT DO
         NOTHING`` in ``create_campaign`` is, and the ``cq_owner_insert`` policy
-        re-checks assessment ownership inside the same statement. (DD-CQ-19)
+        re-checks assessment ownership inside the same statement. The conflict
+        target is the *release*, not the assessment, so an assessment that has
+        been published more than once owns more than one campaign. (DD-CQ-19)
         """
         return bool(self.session.execute(
             text('SELECT public.cq_assessment_owned_by_actor(:aid)'), {'aid': aid}).scalar())
@@ -271,7 +273,17 @@ class CqUnit:
     def assignments(self,rid):
         return [dict(r) for r in self.session.execute(select(db.assignments).where(db.assignments.c.release_id==rid)).mappings()]
     def campaign(self,cid): return self.one(db.campaigns,[db.campaigns.c.id==cid])
-    def campaign_for_assessment(self,aid): return self.one(db.campaigns,[db.campaigns.c.assessment_id==aid])
+    def campaign_for_assessment(self,aid):
+        """The campaign for an assessment -- arbitrary if it owns more than one.
+
+        ``UNIQUE(release_id)`` means an assessment published more than once owns
+        several campaigns. ``one()`` takes ``first()`` with no ``ORDER BY``, so
+        this returns an arbitrary one of them. It has no production caller;
+        prefer ``campaign_for_release`` and name the release you mean. Left
+        without a tie-break on purpose -- silently choosing one would be the
+        same defect wearing a nicer face.
+        """
+        return self.one(db.campaigns,[db.campaigns.c.assessment_id==aid])
     def campaign_for_release(self,rid): return self.one(db.campaigns,[db.campaigns.c.release_id==rid])
     def create_campaign(self,aid,owner,rid):
         row={'id':uuid4(),'assessment_id':aid,'owner_user_id':owner,'release_id':rid}
@@ -311,9 +323,41 @@ class CqUnit:
             raise CqRefused('CQ_COLLECTION_CLOSED',409)
         row={'id':uuid4(),'campaign_id':campaign['id'],'release_id':campaign['release_id'],
              'respondent_user_id':actor,'locale':locale,'revision':0,'state':'ACTIVE','consented':False,'consent_version':None}
-        result=self.session.execute(insert(db.sessions).values(**row).on_conflict_do_nothing(
-            index_elements=[db.sessions.c.campaign_id,db.sessions.c.respondent_user_id]).returning(db.sessions)).mappings().first()
-        return dict(result) if result else self.one(db.sessions,[db.sessions.c.campaign_id==campaign['id'],db.sessions.c.respondent_user_id==actor])
+        # No `RETURNING` and no `ON CONFLICT`.
+        #
+        # Both were refused for a normal respondent, and neither refusal was the
+        # INSERT predicate. `cq_respondent_insert` was satisfied throughout:
+        # `respondent_user_id = current_setting('project1.actor_id')` held, and
+        # `cq_participant_campaign_release(campaign_id)` returned the campaign's
+        # release. Two other mechanisms refused the statement instead:
+        #
+        #   * `RETURNING` makes PostgreSQL apply the SELECT policy to the row it
+        #     hands back. `cq_sessions` has one SELECT policy, `ee01_owner_read`,
+        #     and all three of its branches are STABLE, so
+        #     `cq_session_respondent(id)` cannot see a row this statement is
+        #     inserting, and a respondent is never the campaign owner.
+        #   * `ON CONFLICT` turns the insert into a speculative insertion, which
+        #     must be able to compare against a possibly-conflicting row; under
+        #     RLS that means the SELECT policy again, with the same outcome --
+        #     even when no conflicting row exists.
+        #
+        # Measured directly: a plain `INSERT` succeeded, the same `INSERT` with
+        # `ON CONFLICT` did not. So the row is written plainly inside a
+        # SAVEPOINT, and a lost race is resolved by reading the winner's row.
+        # No policy, grant or predicate is changed; only the statement shape.
+        try:
+            with self.session.begin_nested():
+                self.session.execute(insert(db.sessions).values(**row))
+        except IntegrityError:
+            # Another writer created this session between the check above and
+            # here. The savepoint rolled back; the row that exists is theirs.
+            pass
+        stored=self.one(db.sessions,[db.sessions.c.campaign_id==campaign['id'],db.sessions.c.respondent_user_id==actor])
+        if stored is None:
+            # The insert neither wrote nor found a row that the SELECT policy can
+            # show. Refuse rather than return a session that cannot be read back.
+            raise CqRefused('CQ_SESSION_NOT_READABLE',503)
+        return dict(stored)
     def owned_session(self,sid,actor,lock=False):
         return self.one(db.sessions,[db.sessions.c.id==sid,db.sessions.c.respondent_user_id==actor],lock)
     def update_session(self,sid,revision,**values):

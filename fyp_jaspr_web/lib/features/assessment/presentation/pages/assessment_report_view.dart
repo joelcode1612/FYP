@@ -336,9 +336,7 @@ final class AssessmentReportView extends StatelessComponent {
           tone: record.isCompleted ? 'success' : 'warning',
         ),
         Pill(
-          report.requirementsVersion > 0
-              ? 'Preferences v${report.requirementsVersion}'
-              : 'No preferences saved',
+          _preferencesChipLabel,
           tone: 'neutral',
         ),
       ]),
@@ -439,13 +437,39 @@ final class AssessmentReportView extends StatelessComponent {
     _ => _sources(),
   };
 
+  /// The header chip's preference label, from the same source the KPI reads.
+  ///
+  /// ``requirementsVersion`` is 0 whenever stage 2 was satisfied by an M2
+  /// confirmation, so keying the chip off it alone printed "No preferences
+  /// saved" beside a KPI that counted nineteen of them. The chip and the KPI
+  /// must not be able to disagree about the same fact.
+  String get _preferencesChipLabel {
+    final data = report.questionnaire.asMap;
+    if (report.requirementsVersion > 0) {
+      return 'Preferences v${report.requirementsVersion}';
+    }
+    if (report.questionnaire.available && data?['source'] == 'M2_CONFIRMATION') {
+      return 'Preferences confirmed · r${data?['assessment_revision']}';
+    }
+    return 'No preferences saved';
+  }
+
   List<Component> _overview() {
     final groups = report.evidenceGroups;
     final measuredGroups = groups
         .where((group) => AssessmentReportPayload.measuredMetrics(group) > 0)
         .length;
     final checks = report.requirementMatching;
-    final preferenceCount = report.questionnaire.asMap?.length ?? 0;
+    // The answers may live on the M2 confirmed review rather than in the
+    // marketplace requirements form, and the server now says which. When it
+    // does, the count is the answered-item count it reports — not the number of
+    // keys in this map, which would print the size of the summary instead of
+    // the number of answers.
+    final questionnaireData = report.questionnaire.asMap;
+    final answeredItems = questionnaireData?['answered_items'];
+    final preferencesFromReview = questionnaireData?['source'] == 'M2_CONFIRMATION';
+    final preferenceCount =
+        answeredItems is int ? answeredItems : (questionnaireData?.length ?? 0);
 
     return [
       div(classes: 'asw-rpt__kpis', [
@@ -455,7 +479,10 @@ final class AssessmentReportView extends StatelessComponent {
           value: preferenceCount == 0 ? '—' : '$preferenceCount',
           foot: preferenceCount == 0
               ? 'Step 2 has no saved answers for this assessment.'
-              : 'Declared in Step 2 · preferences v${report.requirementsVersion}',
+              : preferencesFromReview
+                  ? 'Confirmed in the business review · revision '
+                      '${questionnaireData?['assessment_revision']}'
+                  : 'Declared in Step 2 · preferences v${report.requirementsVersion}',
         ),
         _kpi(
           icon: 'travel_explore',
@@ -558,8 +585,8 @@ final class AssessmentReportView extends StatelessComponent {
           title: 'No business description is stored',
           body:
               report.questionnaire.reason ??
-              'Step 2 has not saved any business preferences for this '
-                  'assessment, so there is nothing to describe.',
+              'No business declaration is available to this report yet, so '
+                  'there is nothing to describe.',
         ),
       ];
     }
@@ -749,8 +776,8 @@ final class AssessmentReportView extends StatelessComponent {
           p(classes: 'asw-rpt__body', [
             Component.text(
               objective.isEmpty
-                  ? 'No research objective could be derived — save your '
-                        'business preferences in Step 2 first.'
+                  ? 'No research objective is recorded for this confirmed '
+                        'revision.'
                   : objective,
             ),
           ]),
@@ -766,8 +793,7 @@ final class AssessmentReportView extends StatelessComponent {
         children: [
           if (register.isEmpty)
             _emptyInline(
-              'No question candidates exist yet. Step 4 derives them from your '
-              'saved preferences.',
+              'No question candidate is recorded for this confirmed revision.',
             )
           else
             div(classes: 'table-scroll', [

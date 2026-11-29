@@ -102,6 +102,50 @@ APPROVED_CAP = 3
 #: additional cap. Derived, so it cannot disagree with its two components.
 ACTIVE_CAP = FIXED_OBJECTIVES + APPROVED_CAP
 
+#: Attempt slots one ledger run can hold. This is **structural, not policy**: it
+#: mirrors the ``attempts.attempt_slot`` CHECK constraint and
+#: ``ledger.MAX_ATTEMPT_SLOT``, and ``tests/project1/test_objective_cardinality.py``
+#: asserts the three cannot drift apart.
+#:
+#: A confirmed revision may hold several runs -- one per *pass epoch* -- so this
+#: bounds a single run and never the revision. It is deliberately NOT a limit on
+#: how many passes an entrepreneur may make: three approvals need at least three
+#: passes, and a pass that finds no genuine gap still spends a slot, so a
+#: per-revision interpretation of this number is what used to make the third
+#: approval unreachable without reconfirming an unchanged declaration.
+ATTEMPT_SLOTS_PER_RUN = 3
+
+
+def pass_budget(attempts_since_approval: int,
+                *, allowance: int = 0) -> dict:
+    """The operational cost breaker, stated as data.
+
+    ``allowance == 0`` disables it, and that is the default because no owner
+    instruction adopts a per-confirmation cap on generation passes. The breaker
+    is **not** derived from ``APPROVED_CAP``: approval capacity answers "how many
+    additional objectives may be active", this answers "how much provider spend
+    without progress", and the two must be tunable independently.
+
+    ``attempts_since_approval`` resets to zero on every approval, so an
+    entrepreneur who is making progress never meets the breaker. Nothing here
+    can be satisfied by editing or reconfirming the M2 declaration.
+    """
+    if isinstance(allowance, bool) or not isinstance(allowance, int) or allowance < 0:
+        raise WorkflowHeld('BDJ_OBJECTIVE_PASS_BUDGET_INVALID')
+    if (isinstance(attempts_since_approval, bool)
+            or not isinstance(attempts_since_approval, int)
+            or attempts_since_approval < 0):
+        raise WorkflowHeld('BDJ_OBJECTIVE_PASS_BUDGET_INVALID')
+    return {
+        'contract': 'bdj-objective-pass-budget/1',
+        'enabled': allowance > 0,
+        'allowance': allowance,
+        'used': attempts_since_approval,
+        'remaining': (max(0, allowance - attempts_since_approval)
+                      if allowance > 0 else None),
+        'exhausted': allowance > 0 and attempts_since_approval >= allowance,
+    }
+
 #: Decision-time refusal code. Distinct from the schema refusal so a reader can
 #: tell "the model returned too many" from "you have approved as many as you may".
 APPROVAL_CAP_REACHED = 'BDJ_OBJECTIVE_APPROVAL_CAP_REACHED'
@@ -198,7 +242,8 @@ def approval_refusal(approved: int) -> str | None:
 
 
 __all__ = [
-    'ACTIVE_CAP', 'APPROVAL_CAP_REACHED', 'APPROVED_CAP', 'AWAITING_DECISION',
-    'CONTRACT', 'FIXED_OBJECTIVES', 'MODEL_FIELD', 'PER_PASS', 'TOO_MANY_FOR_PASS',
-    'approval_refusal', 'approved_count', 'pending_count', 'plan', 'rejected_count',
+    'ACTIVE_CAP', 'APPROVAL_CAP_REACHED', 'APPROVED_CAP', 'ATTEMPT_SLOTS_PER_RUN',
+    'AWAITING_DECISION', 'CONTRACT', 'FIXED_OBJECTIVES', 'MODEL_FIELD', 'PER_PASS',
+    'TOO_MANY_FOR_PASS', 'approval_refusal', 'approved_count', 'pass_budget',
+    'pending_count', 'plan', 'rejected_count',
 ]

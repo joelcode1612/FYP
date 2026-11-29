@@ -81,11 +81,11 @@ PREDICATE_TITLES = {
     "T3-03": "Business context",
     "T3-04": "BDJ execution disposition",
     "T3-05": "Objective resolution",
-    # /2 extension: T3-06 was "no unresolved blockers". It now also requires the
-    # six fixed objectives to be registered from the instrument. Recovered from
-    # deliverables/m2v2/phase3a_research_objective_decision_brief.md §6 item 3
-    # ("Confirm the M2V2-09 -> O1..O6 topic mapping"), approved 2026-11-24.
-    "T3-06": "No unresolved blockers and six objectives registered",
+    # CP-STG3-06: the predicate is the registry's own integrity. It used to be
+    # "no unresolved blockers and six objectives registered", which counted the
+    # other five predicates a second time and unregistered O1..O6 when the
+    # M2V2-09 answer could not be read.
+    "T3-06": "Six fixed objectives present and valid",
 }
 
 #: The M2V2-09 item whose registered option codes name the six fixed objectives.
@@ -293,6 +293,58 @@ def _registration(records: dict) -> dict:
         # is a resolver defect rather than two drifting copies.
         "resolution_contract": resolved["contract_version"],
         "selected": resolved["selected"],
+    }
+
+
+#: The six identities the fixed registry must contain, in order.
+FIXED_OBJECTIVE_IDS = ("O1", "O2", "O3", "O4", "O5", "O6")
+
+
+def _registry_integrity() -> dict:
+    """Verify the authoritative six-objective registry, and nothing else.
+
+    CP-STG3-06: T3-06 is "exactly six permanent fixed objectives exist and their
+    definitions are valid". It is not "the other five predicates happened to
+    pass", and it is not "the M2V2-09 topic answer was readable". Both were
+    folded into this predicate before, with two consequences:
+
+    * a record that had already failed T3-01 was told its *objectives* were
+      unregistered, so the blocker list named the same problem twice;
+    * an unreadable M2V2-09 answer unregistered six system-defined objectives
+      that no answer can create, retire or re-rank.
+
+    The registry is a constant (``objective_registry.OBJECTIVES``): O1..O6 exist
+    for every assessment by declaration. This predicate therefore reports the
+    registry's own integrity. The business declaration — which topics were
+    selected, priority, measurement readiness — is still reported on T3-06's
+    evidence through ``registration``: visible, and still a real downstream
+    limitation for measurement, but it does not decide this predicate.
+    """
+    from sitewise.project1 import objective_registry as registry
+
+    objectives = registry.OBJECTIVES
+    ids = [o.objective_id for o in objectives]
+    duplicated = sorted({i for i in ids if ids.count(i) > 1})
+    missing = [i for i in FIXED_OBJECTIVE_IDS if i not in ids]
+    unexpected = [i for i in ids if i not in FIXED_OBJECTIVE_IDS]
+    invalid = [o.objective_id for o in objectives
+               if not (o.name or "").strip() or not (o.construct or "").strip()]
+    not_mandatory = [o.objective_id for o in objectives if not o.mandatory]
+
+    ok = (len(ids) == len(FIXED_OBJECTIVE_IDS) and not duplicated and not missing
+          and not unexpected and not invalid and not not_mandatory)
+    return {
+        "ok": ok,
+        "registry_version": registry.REGISTRY_VERSION,
+        "objective_count": len(ids),
+        "objective_ids": ids,
+        "missing": missing,
+        "unexpected": unexpected,
+        "duplicated": duplicated,
+        "invalid_definition": invalid,
+        "not_mandatory": not_mandatory,
+        "reason": ("SIX_FIXED_OBJECTIVES_VALID" if ok
+                   else "FIXED_OBJECTIVE_REGISTRY_INVALID"),
     }
 
 
@@ -691,6 +743,24 @@ def decide(records: dict) -> dict:
         )
 
     # ---- T3-05 objective resolution -------------------------------------
+    #
+    # CP-ADM-01: T3-05 is "every current additional proposal carries a persisted
+    # final decision". It is *not* "every approved proposal was admitted".
+    #
+    # The predicate used to require a ``m2_bdj_objective_admissions`` row for
+    # every approved proposal, which put a second, manual decision gate in front
+    # of completion: approving an objective was not enough, the entrepreneur had
+    # to press "Admit" as well. Admission is internal bookkeeping for downstream
+    # question generation and measurement (see ``objective_admission``); it never
+    # records a business decision, so it cannot be the thing that decides whether
+    # the entrepreneur has finished. An approved objective whose admission has not
+    # happened is reported as ``approved_without_admission`` — visible, and a real
+    # downstream limitation — but it no longer blocks Stage 3.
+    #
+    # ``records["proposals"]`` is already scoped to the current business context
+    # (``collect`` filters on ``context_id``), so proposals from a superseded
+    # confirmation cannot block this predicate, and unused capacity cannot
+    # either: only a row that exists and has no decision blocks.
     proposals = records["proposals"]
     undecided, approved_not_admitted, decided = [], [], 0
     for p in proposals:
@@ -713,36 +783,46 @@ def decide(records: dict) -> dict:
             note=("an authorized evaluation established zero proposals" if satisfied else
                   "zero rows are not evidence of evaluation; T3-04 must hold first"))
     else:
-        ok = not undecided and not approved_not_admitted
+        # Only a pending *current* proposal blocks. A rejection is a decision; an
+        # approval is a decision; an unadmitted approval is a downstream hold.
+        ok = not undecided
         preds["T3-05"] = _pred(
             "T3-05", ok,
-            "ALL_OBJECTIVES_RESOLVED" if ok else
-            "UNDECIDED_PROPOSAL" if undecided else "APPROVED_NOT_ADMITTED",
+            "ALL_OBJECTIVES_RESOLVED" if ok else "UNDECIDED_PROPOSAL",
             proposal_count=len(proposals), decided=decided,
-            undecided=undecided, approved_without_admission=approved_not_admitted)
+            undecided=undecided,
+            # Reported, never gating (CP-ADM-01).
+            approved_without_admission=approved_not_admitted)
 
-    # ---- T3-06 no unresolved blockers; six objectives registered ---------
+    # ---- T3-06 fixed objective integrity ---------------------------------
     #
-    # /2 splits T3-06 into two independently reported lists. Keeping them apart
-    # matters: a reader must be able to see "BDJ never ran" and "O3 was selected
-    # but never resolved" at the same time, instead of the second only becoming
-    # visible once the first is fixed.
+    # ``blockers`` is still reported as ``result["blockers"]`` so an operator can
+    # see the whole unsatisfied set in one place, but it no longer decides this
+    # predicate: T3-01..T3-05 already gate completion on their own, and
+    # re-counting them here reported the same failure twice.
     blockers = [code for code in ("T3-01", "T3-02", "T3-03", "T3-04", "T3-05")
                 if not preds[code]["satisfied"]]
     registration = _registration(records)
     result["blockers"] = [{"predicate": c, "reason": preds[c]["reason"]} for c in blockers]
     result["registration"] = registration
-    t3_06_ok = not blockers and registration["ok"]
+    integrity = _registry_integrity()
+    result["registry_integrity"] = integrity
     preds["T3-06"] = _pred(
-        "T3-06", t3_06_ok,
-        "BLOCKERS_PRESENT" if blockers else
-        "OBJECTIVES_NOT_REGISTERED" if not registration["ok"] else
-        "NO_UNRESOLVED_BLOCKERS",
-        blocking=blockers,
-        registration_blocking=registration["blocking"],
+        "T3-06", integrity["ok"], integrity["reason"],
+        registry_version=integrity["registry_version"],
+        objective_count=integrity["objective_count"],
+        objective_ids=integrity["objective_ids"],
+        missing=integrity["missing"],
+        unexpected=integrity["unexpected"],
+        duplicated=integrity["duplicated"],
+        invalid_definition=integrity["invalid_definition"],
+        not_mandatory=integrity["not_mandatory"],
+        # Reported, never gating: the business declaration and the measurement
+        # readiness it implies. An unreadable M2V2-09 answer lowers readiness;
+        # it never unregisters a system-defined objective.
         registration_mode=registration["mode"],
-        # Reported, never gating. A selected objective with no approved measure
-        # lowers readiness; it does not unregister a system-defined objective.
+        registration_reason=registration["reason"],
+        registration_blocking=registration["blocking"],
         measurement_ready=registration.get("measurement_ready", []),
         measurement_pending=registration.get("measurement_pending", []),
     )

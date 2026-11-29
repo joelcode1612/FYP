@@ -485,11 +485,20 @@ def admission_state(engine, proposal_id, *, source_fingerprint, actor_id) -> dic
                     'policy_version': policy['policy_version'],
                     'policy_adopted': policy['policy_adopted'],
                     'candidate_objectives': policy['candidate_objectives'],
+                    # The owner-facing admission control was removed by owner
+                    # instruction: approval is the only act asked of them. So
+                    # this state no longer means "the owner has one more
+                    # decision to make" -- it means the server did not manage to
+                    # derive the admission from the approval that already
+                    # exists. Saying "an admission decision is required" here
+                    # pointed at a control that is not in the UI, which is a
+                    # dead end dressed as an instruction.
                     'pending_requirement': (
-                        'The owner has approved this objective but has not '
-                        'recorded that the cited gap is worth researching. '
-                        'An admission decision is required before an '
-                        'uncertainty link can be created.')}
+                        'The objective is approved and the server could not '
+                        'derive the objective admission from that approval. '
+                        'No further owner decision is needed; the approval '
+                        'stands, and repeating it re-attempts the admission '
+                        'idempotently.')}
 
         # A stored hash that no longer matches means the proposal changed under
         # the admission. Treat it as stale rather than trusting the decision.

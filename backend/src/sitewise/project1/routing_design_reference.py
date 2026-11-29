@@ -153,8 +153,7 @@ class ReferenceRule:
         }
 
 
-REFERENCE_RULES: tuple[ReferenceRule, ...] = (
-    ReferenceRule(
+REFERENCE_RULES: tuple[ReferenceRule, ...] = (    ReferenceRule(
         rule_id='REF-A1-1',
         question_id='TESTQ-A1-1',
         objective_id='TEST-OBJ-A1',
@@ -340,6 +339,53 @@ REFERENCE_RULES: tuple[ReferenceRule, ...] = (
         counter_argument=('The price can be restated in the stem, so the approved '
                           'offer stimulus is a delivery detail rather than a '
                           'precondition of the construct.'),
+        owner_review_required=True,
+    ),
+    # -- A5: the respondent-answer-dependent case ---------------------------
+    ReferenceRule(
+        rule_id='REF-A5-1',
+        question_id='TESTQ-A5-1',
+        objective_id='TEST-OBJ-A5',
+        conditions=(('Q04_ANSWER', 'EQ', ('SUBSTANTIVE_NONZERO',)),),
+        logical_operator='ALL',
+        rationale=('The stem asks about "the cafe purchases you reported in the past '
+                   '30 days", so the referent is the respondent\'s own Q04 answer. '
+                   'Q04 records how many occasions in the past 30 days the respondent '
+                   'bought food or drink from an existing cafe, so a respondent who '
+                   'reported ZERO has no purchase occasion to place in a time band. '
+                   'The two items share the recall period and the channel, which is '
+                   'what makes the dependency legitimate rather than convenient. '
+                   'Q04_ANSWER is one of the ten facts the runtime computes, so this '
+                   'is also the one dependency in the register that the interpreter '
+                   'can execute on a respondent-derived fact.'),
+        prohibited=(
+            "Q04_ANSWER NE 'ZERO' — admits REFUSED, CANNOT_REMEMBER and NOT_ANSWERED, "
+            'none of which is a purchase occasion.',
+            'Q04_ANSWER IS_TRUE — Q04_ANSWER is an enumerated fact, not a boolean.',
+            'Q01_SCREEN EQ ELIGIBLE — every additional question already inherits the '
+            'screen, so restating it adds nothing and hides that the real dependency '
+            'is the respondent\'s own purchase history.',
+            'Q04_ANSWER EQ SUBSTANTIVE_NONZERO AND CONCEPT_READY IS_TRUE — the concept '
+            'card is not needed to report when a past purchase happened.'),
+        measurement_implication=('The denominator becomes respondents who reported at '
+                                 'least one cafe purchase in the past 30 days, so the '
+                                 'time-of-day distribution is conditional on recent '
+                                 'purchasing and is smaller than the screened-in base.'),
+        uncertainty=('One stated usual band is not a distribution across occasions, and '
+                     'the recall window is 30 days while the construct describes "usual" '
+                     'behaviour, which the two need not agree on.'),
+        counter_argument=('A respondent who bought nothing in the past 30 days could '
+                          'still be asked when they usually buy, since "usually" need '
+                          'not be anchored to the recall window. Rejected because the '
+                          'stem explicitly anchors to the reported purchases, so that '
+                          'respondent would be answering a question about no occasion.'),
+        design_title='When recent cafe purchases usually happen',
+        research_contribution=('Tests proposed trading hours against when existing cafe '
+                               'purchases actually occur, instead of against the hours '
+                               'the owner assumed.'),
+        research_limitation=('A single stated band is not a visit distribution, and the '
+                             'estimate excludes respondents with no purchase in the '
+                             'recall window.'),
         owner_review_required=True,
     ),
 )

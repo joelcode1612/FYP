@@ -185,6 +185,29 @@ class Settings(BaseSettings):
     project1_issue_policy_version: str = ""
     project1_issue_policy_sha256: str = ""
     project1_issue_policy_adoption_receipt: str = ""
+    #: Operational cost breaker for objective generation passes that win no
+    #: approval. This is NOT an owner business rule and NOT part of the
+    #: cardinality contract: ``0`` (the default) disables it, and the
+    #: entrepreneur may then run as many passes as the approval capacity
+    #: requires. An operator may set a positive value to bound provider spend on
+    #: a looping client. The counter resets on every approval, and recovery is
+    #: either an approval or a deployment-level change to this value -- never an
+    #: edit to, or reconfirmation of, the entrepreneur's M2 declaration.
+    project1_objective_pass_budget: int = 0
+    #: DD-201 construct-level duplicate refusal.
+    #:
+    #: OFF by default, deliberately. The rule itself is implemented and unit
+    #: tested (``objective_duplicates.find_construct``); switching it on changes
+    #: which objectives the pipeline will produce, because a restatement of an
+    #: approved objective is no longer admitted as a new one. That is a governance
+    #: change with a visible consequence -- capacity can legitimately stop below
+    #: 3/3 -- so it is an operator decision, not a side effect of a deploy.
+    #:
+    #: Activation requires the route fixtures to model distinct *gaps* rather than
+    #: distinct wording, and an owner decision that three objectives is a ceiling
+    #: rather than a target. Both are recorded in
+    #: deliverables/pm/BDJ_QG_MANUAL_RETEST_FAILURE_INVESTIGATION.md.
+    project1_objective_construct_duplicates_enabled: bool = False
     #: Explicit synthetic instrument scope. Empty disables the mechanism.
     #: Activation additionally requires a disposable, non-5432 database target;
     #: see sitewise.services.instrument_authorization. It never changes a
@@ -227,6 +250,19 @@ class Settings(BaseSettings):
     #: turns it off for both arms so a prompt comparison is not confounded by a
     #: model change; the route decides, this only states the normal case.
     tokenharbor_fallback_enabled: bool = True
+    #: Direct-QG V1: **no alternate model**. Owner decision 2026-11-30.
+    #:
+    #: A QG authorization binds one model identity and is single-use, so the
+    #: fallback was structurally unreachable there: the disclosure refused the
+    #: alternate model and the recovery refused a second single-use spend. The
+    #: dead path is now switched off explicitly rather than left to be refused,
+    #: so the interface cannot imply a rescue that can never happen, and so no
+    #: code path can silently widen processing consent to a second model.
+    #:
+    #: Separate from ``tokenharbor_fallback_enabled`` on purpose: the BDJ
+    #: policies keep their fallback exactly as they were. Widening this one is
+    #: an owner act that must also widen the disclosure and the consent.
+    tokenharbor_qg_fallback_enabled: bool = False
     # Development evaluation only: tolerate the provider reporting the model
     # without its ':free' qualifier, recorded as unverified. Never production.
     tokenharbor_model_identity_exception: bool = False
@@ -476,6 +512,27 @@ def provider_timeout_seconds() -> int:
     """
     return max(1, min(settings.tokenharbor_timeout_seconds,
                       MAX_TOKENHARBOR_TIMEOUT_SECONDS))
+
+
+def objective_pass_budget() -> int:
+    """The effective operational pass budget; ``0`` means no breaker is adopted.
+
+    ``0`` is the only value that disables the breaker, and it is the default
+    because no owner instruction adopts a per-confirmation cap on generation
+    passes. A negative or non-integer value is a configuration disagreement, not
+    a number to clamp: a deployment that states an impossible budget is refused
+    rather than quietly given a different one.
+    """
+    raw = settings.project1_objective_pass_budget
+    if isinstance(raw, bool):
+        raise ValueError('PROJECT1_OBJECTIVE_PASS_BUDGET must be an integer')
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        raise ValueError('PROJECT1_OBJECTIVE_PASS_BUDGET must be an integer') from None
+    if value < 0:
+        raise ValueError('PROJECT1_OBJECTIVE_PASS_BUDGET must not be negative')
+    return value
 
 
 def provider_max_tokens() -> int | None:

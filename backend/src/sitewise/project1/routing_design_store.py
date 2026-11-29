@@ -496,7 +496,7 @@ def begin_review(session, candidate_id: str, *, actor: str, receipt: str) -> str
 
 def adopt(session, candidate_id: str, *, actor: str, receipt: str,
           binding: dict, stimulus_versions: dict | None = None,
-          test_only: bool = False) -> dict:
+          test_only: bool = False, replaces: str | None = None) -> dict:
     """UNDER_REVIEW → ADOPTED, and create the rule the engine will read.
 
     Cannot be reached from ``CANDIDATE``: a reviewer has to record that they
@@ -561,7 +561,27 @@ def adopt(session, candidate_id: str, *, actor: str, receipt: str,
         'question_id': binding.get('question_id'),
     }).first()
     if existing is not None:
-        raise WorkflowHeld(RULE_ALREADY_ACTIVE)
+        # A replacement names the rule it retires. Without that name -- or with a
+        # different one -- the conflict is real and refused exactly as before, so
+        # `replaces` cannot become a way to ignore the index.
+        if replaces is None or str(existing[0]) != str(replaces):
+            raise WorkflowHeld(RULE_ALREADY_ACTIVE)
+
+    if replaces is not None:
+        # The index is partial on `status = 'ACTIVE'`, so the predecessor must stop
+        # being ACTIVE before the successor is inserted. `rd_rules_superseded_chk`
+        # then requires `superseded_by`, and that column is a FK to this same table,
+        # so it is pointed at the predecessor itself for the length of this
+        # transaction and repointed at the successor immediately after the insert.
+        #
+        # Both statements run in the caller's transaction: no other session can
+        # observe the provisional pointer, and the committed state is exactly the
+        # ordinary one -- predecessor SUPERSEDED pointing at an ACTIVE successor.
+        session.execute(text(
+            "UPDATE project1.routing_design_rules "
+            "   SET status = 'SUPERSEDED', superseded_by = CAST(:id AS uuid) "
+            " WHERE id = CAST(:id AS uuid) AND status = 'ACTIVE'"),
+            {'id': str(replaces)})
 
     try:
         with session.begin_nested():
@@ -587,6 +607,17 @@ def adopt(session, candidate_id: str, *, actor: str, receipt: str,
         if 'rd_rules_one_active_per_question' in str(exc):
             raise WorkflowHeld(RULE_ALREADY_ACTIVE) from None
         raise
+
+    if replaces is not None:
+        # Repoint the predecessor at the successor that now exists. Done before the
+        # candidate row is marked ADOPTED so a failure here unwinds the whole thing.
+        repointed = session.execute(text(
+            "UPDATE project1.routing_design_rules "
+            "   SET superseded_by = CAST(:new AS uuid) "
+            " WHERE id = CAST(:old AS uuid) AND status = 'SUPERSEDED'"),
+            {'new': str(rule_id), 'old': str(replaces)}).rowcount
+        if repointed != 1:
+            raise WorkflowHeld(RULE_ALREADY_ACTIVE)
 
     _apply(session, candidate_id, STATUS_ADOPTED, actor=actor, receipt=receipt,
            adopted_by=actor, adopted_at=_now(), adoption_receipt=receipt,

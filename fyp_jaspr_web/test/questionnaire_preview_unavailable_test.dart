@@ -90,6 +90,8 @@ class _UnreachablePublicationPort implements Stage5PublicationPort {
   @override
   Future<ApiResult<PublicationReport>> publish({
     required String assessmentId,
+    int? expectedRevision,
+    String? expectedManifestHash,
   }) async => throw StateError('Publication must not be attempted without a document.');
 }
 
@@ -174,7 +176,9 @@ void main() {
 
     // Publication is stated and refused: the readiness chip says so, the
     // control's caption says so, and the service was never asked.
-    expect(find.text('Not publishable'), findsOneComponent);
+    // §9 vocabulary: with no document there is no readiness answer yet, so
+    // the card says it is still reading rather than claiming a verdict.
+    expect(find.text('Reading readiness…'), findsOneComponent);
     expect(
       find.text('Unavailable until a composed questionnaire is retrieved.'),
       findsOneComponent,
@@ -211,6 +215,8 @@ void main() {
     );
     expect(find.textContaining('Governed core question'), findsNothing);
     expect(find.text('How often do you visit a café?'), findsNothing);
-    expect(find.text('Not publishable'), findsOneComponent);
+    // §9 vocabulary: with no document there is no readiness answer yet, so
+    // the card says it is still reading rather than claiming a verdict.
+    expect(find.text('Reading readiness…'), findsOneComponent);
   });
 }

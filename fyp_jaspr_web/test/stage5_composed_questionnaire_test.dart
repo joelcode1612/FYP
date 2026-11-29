@@ -19,6 +19,27 @@ Finder withClass(String name) => find.byElementPredicate(
   description: 'an element with class $name',
 );
 
+/// The Publish control in its enabled and disabled forms.
+///
+/// The caption and the control must be read together: the defect this pins was
+/// an *enabled* button carrying a "Disabled:" caption, so a caption-only
+/// assertion would have passed while the screen contradicted itself.
+Finder enabledPublishButton() => find.byElementPredicate(
+  (element) =>
+      element is DomElement &&
+      (element.component.classes ?? '').split(' ').contains('cq-publish') &&
+      element.component.attributes?.containsKey('disabled') != true,
+  description: 'the enabled publish button',
+);
+
+Finder disabledPublishButton() => find.byElementPredicate(
+  (element) =>
+      element is DomElement &&
+      (element.component.classes ?? '').split(' ').contains('cq-publish') &&
+      element.component.attributes?.containsKey('disabled') == true,
+  description: 'the disabled publish button',
+);
+
 /// Serves the three M2 reads the component performs before it may retrieve the
 /// composed document: link → draft → current confirmation.
 class _FakeM2Client extends ApiClient {
@@ -121,6 +142,8 @@ class _FakePublicationPort implements Stage5PublicationPort {
   @override
   Future<ApiResult<PublicationReport>> publish({
     required String assessmentId,
+    int? expectedRevision,
+    String? expectedManifestHash,
   }) async {
     publishes++;
     return ApiResult<PublicationReport>.success(
@@ -173,11 +196,27 @@ class _FakeCollectionPort implements Stage5CollectionPort {
   }) async => throw StateError('This fixture never ends collection.');
 }
 
+/// A publication report, shaped like the server's.
+///
+/// ``assignments`` is set for a written release because the server always
+/// reports it there, and because the screen refuses to call a write a success
+/// without it (Stage 5 §9). ``receipt: false`` models a 200 that carries no
+/// assignment count -- the case the screen must not present as published.
 PublicationReport _report({
   String state = 'PREVIEW',
   bool alreadyPublished = false,
   int authorized = 0,
+  bool productionFieldingAuthorized = false,
+  bool runtimeActivated = false,
+  bool receipt = true,
+  // The server's own eligibility verdict. Defaulted from `authorized` because
+  // every fixture here models a document the server would admit; a test that
+  // models a refusal passes `eligible: false` and its blockers explicitly.
+  bool? eligible,
+  List<PublicationBlocker> blockers = const <PublicationBlocker>[],
 }) => PublicationReport(
+  publicationEligible: eligible ?? authorized > 0,
+  publicationBlockers: blockers,
   state: state,
   releaseId: 'release-fixture-0001',
   manifestHash: 'hash-fixture',
@@ -188,8 +227,9 @@ PublicationReport _report({
   authorizedQuestionIds: const <String>[],
   sourceClass: 'SYNTHETIC_FIXTURE',
   principal: 'p1_cq_publisher',
-  productionFieldingAuthorized: false,
-  runtimeActivated: false,
+  productionFieldingAuthorized: productionFieldingAuthorized,
+  runtimeActivated: runtimeActivated,
+  assignments: state == 'PUBLISHED' && receipt ? 13 : null,
 );
 
 ComposedQuestionnaire _document({bool additional = true}) =>
@@ -426,7 +466,7 @@ void main() {
     expect(find.text('Publish Questionnaire'), findsOneComponent);
     expect(find.text('Not set'), findsOneComponent);
     expect(
-      find.textContaining('Disabled: the document is not publishable'),
+      find.textContaining('Publication blocked: the document is not publishable'),
       findsOneComponent,
     );
     expect(
@@ -438,6 +478,252 @@ void main() {
 
     // The request carried the M2 binding, never the marketplace id.
     expect(port.requests.single, startsWith(stage5M2AssessmentId));
+  });
+
+  // ------------------------------------------ publication caption coherence
+  //
+  // The button gates on `PublicationReport.isPublishable` (the server's own
+  // admission) while the caption used to gate on
+  // `ComposedQuestionnaire.isPublishable` (the document's authority verdict).
+  // On a revision the server admits but the document does not authorise, that
+  // produced an enabled button captioned "Disabled: the document is not
+  // publishable". Both live revisions are in exactly that state.
+
+  group('the Publish caption agrees with the publication decision', () {
+    Future<_FakePublicationPort> render(
+      ComponentTester tester, {
+      required PublicationReport report,
+    }) async {
+      AppLocator.m2 = ApiM2Repository(_FakeM2Client());
+      final port = _FakeComposedPort(
+        ApiResult<ComposedQuestionnaire>.success(_document()),
+      );
+      final publication = _FakePublicationPort(
+        previewResult: ApiResult<PublicationReport>.success(report),
+      );
+      tester.pumpComponent(
+        CustomerQuestionnaireStep5(
+          assessmentId: stage5MarketplaceAssessmentId,
+          api: port,
+          publication: publication,
+          collection: _FakeCollectionPort(),
+        ),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump();
+      }
+      return publication;
+    }
+
+    testComponents(
+      'an admitted revision is offered even when the document carries no '
+      'production authority',
+      (tester) async {
+        // The live shape: seven authorised questions, state PREVIEW, and a
+        // document that is not itself publishable.
+        await render(tester, report: _report(authorized: 7));
+
+        expect(enabledPublishButton(), findsOneComponent);
+        expect(disabledPublishButton(), findsNothing);
+        expect(find.textContaining('Ready to publish.'), findsOneComponent);
+        // The contradiction itself: no "Disabled:" while the control is open.
+        expect(find.textContaining('Disabled:'), findsNothing);
+        // The document verdict survives as a separate, non-blocking note.
+        expect(
+          find.textContaining('Separately, the document still reports'),
+          findsOneComponent,
+        );
+      },
+    );
+
+    testComponents('an already published revision reports itself and its '
+        'fielding hold', (tester) async {
+      await render(
+        tester,
+        report: _report(
+          authorized: 7,
+          state: 'ALREADY_PUBLISHED',
+          alreadyPublished: true,
+        ),
+      );
+
+      expect(
+        find.textContaining('Questionnaire already published as release'),
+        findsOneComponent,
+      );
+      // Published is not the same claim as servable.
+      expect(
+        find.textContaining('Not authorised for production fielding'),
+        findsOneComponent,
+      );
+      expect(find.textContaining('Disabled:'), findsNothing);
+    });
+
+    testComponents('a published instrument with fielding authority says so', (
+      tester,
+    ) async {
+      await render(
+        tester,
+        report: _report(
+          authorized: 7,
+          state: 'PUBLISHED',
+          productionFieldingAuthorized: true,
+          runtimeActivated: true,
+        ),
+      );
+
+      expect(find.textContaining('Questionnaire published successfully as release'),
+          findsOneComponent);
+      expect(
+        find.textContaining('Customer fielding is authorised.'),
+        findsOneComponent,
+      );
+      expect(
+        find.textContaining('Not authorised for production fielding'),
+        findsNothing,
+      );
+    });
+
+    testComponents('a write with no persisted receipt is not reported as '
+        'published', (tester) async {
+      // A 200 that carries no assignment count is not evidence that a release
+      // exists. The screen must say so rather than claim success, because the
+      // receipt -- release id, manifest digest, assignment count -- is the only
+      // thing that distinguishes "written" from "accepted".
+      await render(
+        tester,
+        report: _report(authorized: 7, state: 'PUBLISHED', receipt: false),
+      );
+
+      expect(
+        find.textContaining('no release receipt'),
+        findsOneComponent,
+      );
+      expect(
+        find.textContaining('Questionnaire published successfully'),
+        findsNothing,
+      );
+    });
+
+    testComponents('a revision with no authorised question names the server '
+        'reason and closes the control', (tester) async {
+      await render(tester, report: _report(authorized: 0));
+
+      expect(disabledPublishButton(), findsOneComponent);
+      expect(
+        find.textContaining('no question survived authorisation'),
+        findsOneComponent,
+      );
+      expect(find.textContaining('Ready to publish.'), findsNothing);
+    });
+
+    testComponents(
+      'an unapplied routing design closes the control even though every '
+      'question is authorised',
+      (tester) async {
+        // The case a count cannot see: 13 of 13 questions authorised, and the
+        // write still refused. Gating the button on `authorizedCount > 0`
+        // offered a publish that the very next request refused.
+        await render(
+          tester,
+          report: _report(
+            authorized: 13,
+            eligible: false,
+            blockers: const <PublicationBlocker>[
+              PublicationBlocker(
+                code: 'CQ_PUBLICATION_ROUTING_DESIGN_STALE',
+                message:
+                    '1 adopted routing design could not be applied to this '
+                    'instrument.',
+                items: <PublicationBlockerItem>[
+                  PublicationBlockerItem(
+                    code: 'ROUTING_DESIGN_NOT_APPLIED',
+                    action: 'Re-save the affected design, then publish.',
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+
+        expect(disabledPublishButton(), findsOneComponent);
+        expect(enabledPublishButton(), findsNothing);
+        expect(find.textContaining('Ready to publish.'), findsNothing);
+        // The caption must name the real cause, not blame the document. The
+        // server's sentence appears twice by design -- once as the caption and
+        // once as the detail row -- so the caption is matched on its own prefix.
+        expect(
+          find.textContaining(
+            'Publication blocked: 1 adopted routing design could not be applied',
+          ),
+          findsOneComponent,
+        );
+        expect(
+          find.textContaining('the document is not publishable'),
+          findsNothing,
+        );
+        // And the actionable detail is available without pressing anything.
+        expect(find.text('More details'), findsOneComponent);
+        expect(
+          find.textContaining('ROUTING_DESIGN_NOT_APPLIED'),
+          findsOneComponent,
+        );
+      },
+    );
+  });
+
+  test('a report with no eligibility verdict is not treated as publishable', () {
+    // Fail-closed across an older server: absence of the verdict is not
+    // permission, and it is not silently re-derived from the counts either.
+    final report = PublicationReport.fromJson(<String, dynamic>{
+      'state': 'PREVIEW',
+      'release_id': 'release-fixture-0001',
+      'manifest_hash': 'hash-fixture',
+      'question_count': 13,
+      'authorized_count': 13,
+      'excluded_count': 0,
+      'already_published': false,
+      'source_class': 'SYNTHETIC_FIXTURE',
+      'principal': 'p1_cq_publisher',
+      'production_fielding_authorized': false,
+      'runtime_activated': false,
+    });
+
+    expect(report.publicationEligible, isNull);
+    expect(report.isPublishable, isFalse);
+    expect(report.publicationBlockers, isEmpty);
+  });
+
+  test('the server verdict and its blockers decode verbatim', () {
+    final report = PublicationReport.fromJson(<String, dynamic>{
+      'state': 'PREVIEW',
+      'publication_eligible': false,
+      'publication_blockers': <Map<String, dynamic>>[
+        {
+          'code': 'CQ_PUBLICATION_NO_AUTHORIZED_QUESTIONS',
+          'message': 'None of the 13 questions survived authorisation.',
+          'blockers': <Map<String, dynamic>>[
+            {
+              'code': 'QUESTION_NOT_AUTHORIZED',
+              'question_id': 'G04',
+              'reasons': <String>['STIMULUS_ABSENT'],
+              'action': 'This question needs a concept stimulus.',
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(report.publicationEligible, isFalse);
+    expect(report.isPublishable, isFalse);
+    final blocker = report.publicationBlockers.single;
+    expect(blocker.code, 'CQ_PUBLICATION_NO_AUTHORIZED_QUESTIONS');
+    expect(blocker.message, contains('survived authorisation'));
+    final item = blocker.items.single;
+    expect(item.code, 'QUESTION_NOT_AUTHORIZED');
+    expect(item.questionId, 'G04');
+    expect(item.reasons, <String>['STIMULUS_ABSENT']);
+    expect(item.action, contains('concept stimulus'));
   });
 
   testComponents('the candidate target is a plan, not a publication gate', (
@@ -485,7 +771,7 @@ void main() {
     // The target is not what keeps the control closed. What does is the
     // document's own verdict, which is not the entrepreneur's to override.
     expect(
-      find.textContaining('Disabled: the document is not publishable'),
+      find.textContaining('Publication blocked: the document is not publishable'),
       findsOneComponent,
     );
     expect(find.textContaining('no candidate target is set'), findsNothing);
@@ -790,9 +1076,48 @@ void main() {
 
     expect(find.text('Governed core question Q02 wording.'), findsOneComponent);
     expect(find.text('Business context (BCB)'), findsOneComponent);
-    // The component renders the unresolved sentinel verbatim. "Not resolved" is
-    // the 2026-11-12 stash wording and was never merged into this line.
-    expect(find.text('UNRESOLVED'), findsOneComponent);
+    // §14 on the failure path. This used to assert the raw `UNRESOLVED`
+    // sentinel, i.e. the suite *codified* the leak: the cell echoed the machine
+    // token while the neighbouring cells sentence-cased theirs. The rule is now
+    // asserted here rather than skipped, so a future edit that re-introduces the
+    // token fails on the path a respondent-facing screen actually reaches.
+    //
+    // Scoped to the status cell on purpose. The page legitimately renders some
+    // machine vocabulary as data — the composition verdict `PASS`, and exclusion
+    // codes such as `CANDIDATE_NOT_APPROVED` — so a page-wide caps scan would
+    // assert something the product does not claim. What §14 forbids is a
+    // *status* reaching the reader as a token.
+    expect(find.text('Unresolved'), findsOneComponent);
+    expect(find.text('UNRESOLVED'), findsNothing);
+    expect(find.text('PERSISTED'), findsNothing);
+    expect(find.text('UNKNOWN'), findsNothing);
+    // The detail sentence uses the same helper, but it renders inside the
+    // question-details section, which this test does not open. Asserting it here
+    // would be a claim about a surface that is not on screen.
+    // An identifier is never legitimate on this surface, in any state.
+    expect(find.textContaining(stage5M2AssessmentId), findsNothing); // L951
+    expect(find.textContaining(stage5ConfirmationId), findsNothing); // L952
+    expect(find.textContaining(stage5MarketplaceAssessmentId), findsNothing); // L953
+    expect(
+      find.textContaining('9a8b7c6d-aaaa-4bbb-8ccc-ddddeeeeffff'),
+      findsNothing,
+    ); // L954
+    expect(
+      find.textContaining('c1d2e3f4-1111-4222-8333-944455556666'),
+      findsNothing,
+    ); // L955
+    expect(
+      find.textContaining('aa11bb22-cc33-4dd4-8ee5-ff6677889900'),
+      findsNothing,
+    ); // L956
+    expect(
+      find.textContaining('bb22cc33-dd44-4ee5-8ff6-001122334455'),
+      findsNothing,
+    ); // L957
+    expect(
+      find.textContaining('deadbeef-0000-4000-8000-000000000001'),
+      findsNothing,
+    ); // L958
   });
 
   testComponents(
@@ -909,8 +1234,8 @@ void main() {
 
     // The requirement rows are hidden; the card header still reports the
     // already-published state, and the caption explains the idempotent re-publish.
-    expect(find.text('Published'), findsOneComponent);
-    expect(find.text('Not publishable'), findsNothing);
+    expect(find.text('Already published'), findsOneComponent);
+    expect(find.text('Publication blocked'), findsNothing);
     expect(find.textContaining('Already published'), findsOneComponent);
 
     // The control is live: clicking it reaches the port. A disabled control

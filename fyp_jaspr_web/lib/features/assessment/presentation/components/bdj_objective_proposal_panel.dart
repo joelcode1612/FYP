@@ -18,11 +18,9 @@ import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 ///   so nothing is shown until the source is re-read;
 /// * **failed** — the service did not answer, with its own message.
 ///
-/// Approval and admission are also kept apart. A recorded `APPROVED` decision
-/// is the entrepreneur's own record and is shown as such; the separate
-/// admission block reports `HELD` / `M2_UNCERTAINTY_LINK_REQUIRED` and states
-/// that question generation is **not** authorised. The two are never merged
-/// into a single "approved" badge.
+/// Approval is the owner's own record and is shown as such. The server records
+/// the governed admission from that approval; the panel does not offer a second
+/// decision or claim any downstream authorisation from it.
 ///
 /// This remains a plain child component rather than an `@client` component:
 /// the injectable transport port is a custom interface, which Jaspr cannot
@@ -44,6 +42,22 @@ class BdjObjectiveProposalPanel extends StatefulComponent {
   /// persisted current business context and source integrity on every call, and
   /// this panel refuses to render anything until all of them agree.
   final String m2AssessmentId;
+
+  /// The confirmed revision this panel is rendered for, when the parent has
+  /// already read it.
+  ///
+  /// Supplying [expectedRevision] **and** [confirmationId] lets the panel skip
+  /// its own `m2/assessments/{id}` and `confirmation-current` reads. Stage 3
+  /// passes both because `Project1ResearchStagePanel._fetch` has just read the
+  /// same two values, and repeating them was two extra round-trips per page
+  /// load for data already in hand. Leaving either null keeps the previous
+  /// behaviour: the panel resolves the identity itself, exactly as the
+  /// standalone M2 workflow needs.
+  final int? expectedRevision;
+
+  /// The persisted confirmation id for [expectedRevision], when the parent has
+  /// already read it. See [expectedRevision].
+  final String? confirmationId;
 
   /// The governed objective-proposal transport. Defaults to the real
   /// authenticated client; a component test substitutes a recorded result.
@@ -79,6 +93,8 @@ class BdjObjectiveProposalPanel extends StatefulComponent {
     super.key,
     this.marketplaceAssessmentId = '',
     this.m2AssessmentId = '',
+    this.expectedRevision,
+    this.confirmationId,
     this.api = const BdjObjectiveProposalApi(),
     this.onDecisionRecorded,
     this.trailingSections = const [],
@@ -251,7 +267,8 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       // `Project1ResearchStagePanel._fetch` — because this panel re-derived what
       // its parent had just read. The identity is passed down, not re-read; the
       // context/source checks below still run against the server.
-      final bootstrap = component.expectedRevision != null &&
+      final bootstrap =
+          component.expectedRevision != null &&
           (component.confirmationId ?? '').isNotEmpty;
       final String m2Id;
       final int revision;
@@ -327,7 +344,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
 
       final listed = await component.api.list(
         assessmentId: m2Id,
-        expectedRevision: draft.revision,
+        expectedRevision: revision,
         contextId: contextId,
       );
       if (!listed.ok) {
@@ -370,7 +387,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
           _readback(
             m2Id: m2Id,
             proposal: proposal,
-            revision: draft.revision,
+            revision: revision,
             contextId: contextId,
           ),
       ]);
@@ -383,14 +400,14 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       });
 
       // Persisted decision readback: a proposal that already carries a review
-      // state must show the stored decision and its admission, not a guess.
+      // state must show the stored decision, not a guess.
       final decisions = await Future.wait([
         for (final proposal in proposals)
           if (proposal.reviewState.hasDecision)
             _decision(
               m2Id: m2Id,
               proposal: proposal,
-              revision: draft.revision,
+              revision: revision,
               contextId: contextId,
             ),
       ]);
@@ -489,12 +506,12 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       await AppLocator.m2.buildContext(_m2Id, _confirmationId, _revision);
       _buildingContext = false;
       await _load();
-    } on Object catch (error) {
+    } on Object {
       setState(() {
         _buildingContext = false;
         _stale(
-          'The business context could not be built for confirmation '
-          '$_confirmationId (revision $_revision): $error',
+          'The research objectives could not be built just now, so nothing '
+          'was saved. Try again.',
         );
       });
     }
@@ -702,73 +719,6 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     }
   }
 
-  /// Records the owner's admission that this objective's gap is worth researching.
-  ///
-  /// This is the step that was missing from the application. `T3-05` resolves an
-  /// approved proposal only when an admission row exists, so without this
-  /// control every approved objective stayed `APPROVED_NOT_ADMITTED` and Stage 3
-  /// could never complete — which is what held the progress rail at Stage 3 and
-  /// left Stage 4 reporting "Admission held".
-  ///
-  /// Derive-only by decision (2026-11-29): `objectiveId` is always omitted, so
-  /// the server's policy decides which fixed construct the gap is admitted
-  /// under. The owner's act here is the approve/reject judgement, not a
-  /// construct selection. The server owns every remaining decision — it
-  /// re-checks that the proposal is approved, that the source is still current
-  /// and that the gap is survey-suitable; a refusal is reported here verbatim
-  /// rather than being retried or worked around. The decision is re-read
-  /// afterwards because the admission block is derived from the persisted
-  /// record, not from this receipt.
-  Future<void> _admit(BdjObjectiveProposal proposal) async {
-    setState(() {
-      _busyProposalId = proposal.proposalId;
-      _notice = null;
-    });
-    try {
-      final result = await component.api.admit(
-        assessmentId: _m2Id,
-        proposalId: proposal.proposalId,
-        expectedRevision: _revision,
-        contextId: _contextId,
-        // Always null: derive-only. Sending a construct the owner did not choose
-        // would attribute a decision to them that they never made.
-        objectiveId: null,
-      );
-      if (!result.ok) {
-        final failure = result.failure!;
-        if (isStaleSourceCode(failure.code)) {
-          _stale(
-            'The source changed before your admission was recorded '
-            '(${failure.code}). Re-read, then admit again.',
-          );
-          return;
-        }
-        setState(() {
-          _busyProposalId = null;
-          _notice = failure.message;
-        });
-        return;
-      }
-      final created = result.value?['admission_created'];
-      await _load(quiet: true);
-      if (!mounted) return;
-      setState(() {
-        _busyProposalId = null;
-        _notice = created == false
-            ? 'This objective was already admitted; the stored record is shown.'
-            : null;
-      });
-      // Admission is what lets Stage 3 resolve, so the page must re-read the
-      // authoritative verdict rather than assume the bar moved.
-      component.onDecisionRecorded?.call();
-    } on Object catch (error) {
-      setState(() {
-        _busyProposalId = null;
-        _notice = 'The admission could not be recorded: $error';
-      });
-    }
-  }
-
   /// Records APPROVED for every ticked proposal, one governed call at a time.
   ///
   /// Deliberately sequential and deliberately stoppable: each decision is its own
@@ -883,34 +833,40 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       );
     }
     if (_staleMessage != null) {
+      // One next step per state, in the owner's words. The previous copy
+      // described the server's bookkeeping -- "no persisted business context is
+      // current for this confirmation (status PENDING)" -- and offered two
+      // controls for one job, so the block read as a diagnosis rather than an
+      // instruction. The diagnostic sentence is still held in [_staleMessage]
+      // for the failure paths; it is not the thing the owner needs to read.
       return _state(
         EmptyState(
-          title: 'The confirmed source is not current',
-          body: _staleMessage!,
-          // A missing context is the one case the owner can fix from here, and
-          // only on an explicit click. Re-read stays available either way.
-          action: div(classes: 'row-actions', [
-            if (_contextMissing)
-              ActionButton(
-                _buildingContext
-                    ? 'Building business context…'
-                    : 'Build business context',
-                onClick: _buildingContext
-                    ? null
-                    : () {
-                        _buildContext();
-                      },
-              ),
-            ActionButton(
-              'Re-read',
-              variant: 'ghost',
-              onClick: _buildingContext
-                  ? null
-                  : () {
+          title: _contextMissing
+              ? 'Your research objectives are not built yet'
+              : 'Your declaration changed',
+          body: _contextMissing
+              ? 'Your declaration is confirmed. Building them reads your '
+                  'answers and proposes what is worth investigating with '
+                  'customers.'
+              : 'This page was opened against an earlier version of your '
+                  'declaration, so any objectives shown here would be out of '
+                  'date.',
+          action: ActionButton(
+            _buildingContext
+                ? 'Building your research objectives…'
+                : _contextMissing
+                    ? 'Build the research objectives'
+                    : 'Reload this stage',
+            onClick: _buildingContext
+                ? null
+                : () {
+                    if (_contextMissing) {
+                      _buildContext();
+                    } else {
                       _load();
-                    },
-            ),
-          ]),
+                    }
+                  },
+          ),
         ),
       );
     }
@@ -971,11 +927,22 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
           // card's own title is "Research objectives", so the two levels are
           // page heading then section heading, with nothing repeated between.
           h2(classes: 's3o-title', [Component.text('Research objectives')]),
+          // The category count belongs in the header, not on every card.
+          //
+          // "Source-confirmed" versus "exploratory" is one distinction about the
+          // whole set, so stating it once here is the same fact as a badge on
+          // each card without repeating it. `mostSuggested` was computed for
+          // this line and then left unused when the header was rewritten, which
+          // is why the count disappeared from the page while the panel still
+          // knew it.
           p(classes: 's3o-sub', [
             Component.text(
               'Six objectives apply to every assessment. Anything beyond them '
               'is a proposal from the governed BDJ pass, and every proposal '
-              'waits for your decision before it joins the research scope.',
+              'waits for your decision before it joins the research scope. '
+              '$mostSuggested source-confirmed, '
+              '${_proposals.length - mostSuggested} exploratory; '
+              '${awaiting.length} still need your decision.',
             ),
           ]),
         ]),
@@ -1166,11 +1133,15 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
               'Three additional objectives are already approved for this '
                   'confirmation, which is the maximum. Reject one to free a '
                   'slot before generating again.',
+            // Not a cardinality rule and not a revision requirement. The only
+            // thing that can withhold a pass for this reason is an operational
+            // provider-cost budget, and it resets on approval — so the recovery
+            // is stated in terms the owner controls.
             BdjGenerationReason.attemptsExhausted =>
-              'This confirmed source has used all three generation attempts its '
-                  'run holds, so no further pass is offered. Approval capacity '
-                  'is a separate limit and may still have room; a new confirmed '
-                  'revision starts a fresh run.',
+              'An operational limit on generation spend has been reached for '
+                  'this declaration. Approving one of the proposals already '
+                  'listed resets it. Your declaration does not need to change, '
+                  'and no new revision is required.',
             _ =>
               'No proposal is stored for this confirmation, and this page has '
                   'not been told whether a pass may run here. Nothing is '
@@ -1290,10 +1261,23 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
               'Three additional objectives are already approved for this '
                   'confirmation, which is the maximum. Reject one to free a '
                   'slot, or change the confirmed source.',
+            // "its run holds", "a new confirmed revision" -- the previous copy
+            // was the ledger's own vocabulary, and it also said approval
+            // capacity "may still remain", which reads as "so keep pressing".
+            // The owner has to know two things: this control is withheld by an
+            // operational cost limit, not by their declaration, and what brings
+            // it back.
             BdjGenerationReason.attemptsExhausted =>
-              'This confirmed source has used all three generation attempts its '
-                  'run holds. Approval capacity is separate and may still '
-                  'remain; a new confirmed revision starts a fresh run.',
+              'An operational limit on generation spend has been reached for '
+                  'this declaration, so no further pass is offered right now. '
+                  'Approving one of the proposals already listed resets it; if '
+                  'none is available, an operator can raise the budget. Your '
+                  'declaration does not need to change.'
+                  '${_capacity.known && _capacity.canApproveMore > 0
+                      ? ' You can still approve up to '
+                            '${_capacity.canApproveMore} more of the '
+                            'objectives already listed.'
+                      : ''}',
             BdjGenerationReason.inProgress =>
               'A pass is recorded as in progress for this confirmation. The '
                   'control stays disabled until that attempt reaches a terminal '
@@ -1470,39 +1454,63 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
           ]),
           span(classes: 's3o-row__value', [Component.text('$awaiting')]),
         ]),
-        // CP-CAP-01: capacity and review progress are two different facts and
-        // are now stated as two rows. The meter below counts *decisions taken*,
-        // so it reaches 100% as soon as every generated proposal is decided --
-        // including when one of three slots is used. Reading that 100% as
-        // "capacity exhausted" is the mistake these rows exist to prevent.
+        // CP-CAP-02: "Remaining approval capacity 2" and "Capacity status
+        // Available" were read as two more *generation* passes, and the
+        // disabled Generate control then looked broken. Neither row ever
+        // bounded generation: they bound how many additional objectives may be
+        // *approved*. "Additional approved 1 of 3" above already carries that
+        // fact with its bound attached, so the question the owner actually
+        // asked -- "may I run another pass?" -- is answered in its own row,
+        // from the server's own reason.
         div(classes: 's3o-row', [
           span(classes: 's3o-row__label', [
-            Component.text('Remaining approval capacity'),
+            Component.text('Further generation'),
           ]),
           span(classes: 's3o-row__value', [
-            Component.text(
-              _capacity.known ? '${_capacity.canApproveMore}' : 'unknown',
-            ),
+            Component.text(switch (_generation.reason) {
+              BdjGenerationReason.available => 'Offered',
+              BdjGenerationReason.awaitingDecision => 'After your decision',
+              BdjGenerationReason.inProgress => 'Running',
+              BdjGenerationReason.capacityExhausted =>
+                'No · three already approved',
+              // Not "three passes used": a run's three slots are structural and
+              // a further execution binding opens automatically, so the only
+              // thing that can still withhold the control for this reason is the
+              // operational budget.
+              BdjGenerationReason.attemptsExhausted => 'No · budget spent',
+              _ => 'Unknown',
+            }),
           ]),
         ]),
+        // Only drawn when a deployment actually adopts an operational budget.
+        // With no breaker (the default) there is no number to show, and showing
+        // one would recreate the "how many chances do I have left" question that
+        // started this. When there IS a budget, it is stated as what it is:
+        // passes since the last approval, reset by approving.
+        if (_generation.hasPassBudget)
+          div(classes: 's3o-row', [
+            span(classes: 's3o-row__label', [
+              Component.text('Generation passes'),
+            ]),
+            span(classes: 's3o-row__value', [
+              Component.text(
+                '${_generation.passesSinceApproval} of '
+                '${_generation.passAllowance} since your last approval',
+              ),
+            ]),
+          ]),
+        // CP-CAP-01: review progress is a different fact from capacity, and it
+        // is scoped to proposals on purpose. The meter below counts *decisions
+        // taken on this run's proposals*, so it reaches 100% as soon as every
+        // generated proposal is decided -- including when one of three approval
+        // slots is used. Labelled "progress" it read as the whole assessment
+        // being finished, which is the misreading this row name prevents.
         div(classes: 's3o-row', [
           span(classes: 's3o-row__label', [
-            Component.text('Proposal review progress'),
+            Component.text('Proposals decided'),
           ]),
           span(classes: 's3o-row__value', [
-            Component.text('$decided of $total decided'),
-          ]),
-        ]),
-        div(classes: 's3o-row', [
-          span(classes: 's3o-row__label', [Component.text('Capacity status')]),
-          span(classes: 's3o-row__value', [
-            Component.text(
-              !_capacity.known
-                  ? 'Unknown'
-                  : _capacity.exhausted
-                  ? 'Reached'
-                  : 'Available',
-            ),
+            Component.text('$decided of $total'),
           ]),
         ]),
         div(classes: 's3o-row s3o-row--muted', [
@@ -1518,44 +1526,78 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
             ]),
             span(classes: 's3o-row__value', [Component.text('$mostSuggested')]),
           ]),
-        div(classes: 's3o-meter', [
-          div(
-            classes: 's3o-meter__track',
-            attributes: {
-              'role': 'img',
-              'aria-label':
-                  '${(share * 100).round()} percent of proposals decided',
-            },
-            [
-              div(
-                classes: 's3o-meter__fill',
-                attributes: {
-                  'style': 'width: ${(share * 100).toStringAsFixed(0)}%',
-                },
-                const [],
-              ),
-            ],
-          ),
-          div(classes: 's3o-meter__legend', [
-            span([Component.text('$decided of $total decided')]),
-            span([Component.text('${(share * 100).round()}%')]),
+        // A meter is a claim about proportion, and one proposal has no
+        // proportion to draw: it can only ever read 0% or 100%. "Proposals
+        // decided 1 of 1" above already says the same thing without inviting
+        // the reader to hear "100%" as "this assessment is finished" -- which
+        // is exactly how the owner read it while the Generate control sat
+        // disabled underneath. The bar is drawn only when a fraction between
+        // the ends can actually be shown.
+        if (total == 0)
+          div(classes: 's3o-row s3o-row--muted', [
+            span(classes: 's3o-row__label', [
+              Component.text('Proposals to review'),
+            ]),
+            span(classes: 's3o-row__value', [
+              Component.text('None generated yet'),
+            ]),
+          ])
+        else if (total > 1)
+          div(classes: 's3o-meter', [
+            div(
+              classes: 's3o-meter__track',
+              attributes: {
+                'role': 'img',
+                'aria-label': '$decided of $total generated proposals decided',
+              },
+              [
+                div(
+                  classes: 's3o-meter__fill',
+                  attributes: {
+                    'style': 'width: ${(share * 100).toStringAsFixed(0)}%',
+                  },
+                  const [],
+                ),
+              ],
+            ),
+            div(classes: 's3o-meter__legend', [
+              span([Component.text('$decided of $total decided')]),
+              span([Component.text('${(share * 100).round()}%')]),
+            ]),
           ]),
-        ]),
         div(classes: 's3o-total', [
           span(classes: 's3o-total__label', [
             Component.text('Objectives in scope'),
           ]),
-          span(classes: 's3o-total__value', [Component.text('$selected')]),
+          span(classes: 's3o-total__value', [
+            // "7" alone read as the allowance. The ceiling is the server's
+            // number (`capacity.active_cap`), so this states the count against
+            // it without the page ever naming a maximum of its own.
+            Component.text(
+              _capacity.scopeCeiling == null
+                  ? '$selected'
+                  : '$selected of ${_capacity.scopeCeiling}',
+            ),
+          ]),
         ]),
         // The total is a sum of two differently-bounded groups, and the reader
-        // is owed that arithmetic. Without it "9" sits under "3 of 6" and reads
-        // as a cap of nine, or as nine approved — neither of which is true.
+        // is owed that arithmetic. Without it "7 of 9" sits under "1 of 3" and
+        // reads as nine approved, or as a cap of seven — neither of which is
+        // true. Nothing here asserts a limit when the budget could not be read.
         p(classes: 's3o-rail__hint', [
           Component.text(
-            '${fixedResearchObjectives.length} fixed (permanent, not proposed '
-            'here) + $approved additional approved. The limit of '
-            '${_capacity.known ? _capacity.approveCap : 6} applies to the '
-            'additional group only.',
+            _capacity.scopeCeiling == null
+                ? '${fixedResearchObjectives.length} fixed (permanent, not '
+                      'proposed here) + $approved additional approved. The '
+                      'approval budget could not be read, so no maximum is '
+                      'shown.'
+                : '${fixedResearchObjectives.length} fixed (permanent, not '
+                      'proposed here) + $approved additional approved, out of a '
+                      'maximum of ${_capacity.scopeCeiling} '
+                      '(${fixedResearchObjectives.length} fixed + '
+                      '${_capacity.approveCap} additional). The limit of '
+                      '${_capacity.approveCap} applies to the additional group '
+                      'only.',
           ),
         ]),
       ]),
@@ -1728,10 +1770,9 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
   /// The card leads with what the reader must judge — the objective and the
   /// decision it still needs — and folds the provenance behind a disclosure.
   /// Nothing is dropped: the gap, the source citations, the execution
-  /// provenance and the admission block all remain, one click away. The
-  /// admission *state* stays in the badge row when it exists, because
-  /// "admitted" and "held" change what the reader can do next and must not need
-  /// a disclosure to be seen.
+  /// provenance remains, one click away. The decision badge stays in the badge
+  /// row when it exists, because the owner must be able to see what was recorded
+  /// without opening a disclosure.
   Component _proposalCard(
     BdjObjectiveProposal proposal,
     BdjObjectiveDecision? decision, {
@@ -1741,7 +1782,6 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     final recommendation = proposal.recommendation;
     final busy = _busyProposalId == proposal.proposalId;
     final isDecided = proposal.reviewState.hasDecision;
-    final admission = decision?.admission;
     final provenance = _provenanceLine(proposal.proposalId);
     final updated = _updatedProposalIds.contains(proposal.proposalId);
 
@@ -1790,22 +1830,6 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
             BdjReviewState.unrecognised => 'neutral',
           },
         ),
-        if (isDecided && admission != null)
-          StatusBadge(
-            switch (admission.state) {
-              BdjAdmissionState.admitted => 'Admitted',
-              BdjAdmissionState.held => 'Admission held',
-              BdjAdmissionState.notAdmissible => 'Not admissible',
-              BdjAdmissionState.unrecognised => 'Admission unreadable',
-            },
-            tone: switch (admission.state) {
-              BdjAdmissionState.admitted => 'success',
-              BdjAdmissionState.held => 'warning',
-              BdjAdmissionState.notAdmissible => 'danger',
-              BdjAdmissionState.unrecognised => 'neutral',
-            },
-            dot: true,
-          ),
         if (updated) StatusBadge('Updated by latest LLM pass', tone: 'action'),
         // Applicability is a separate axis from the decision badges above, and
         // it is drawn only when it has something to say. A decided objective
@@ -1887,45 +1911,12 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
           // Provenance of the stored row, so a reader can tell a live model
           // result from a simulated one without running anything.
           ?provenance,
-          // Decision and admission are rendered as two separate facts.
-          if (isDecided && admission != null)
-            div(classes: 'card card--flat stack stack--xs', [
-              p([Component.text(admission.summary)]),
-              if (admission.pendingRequirement != null)
-                p(classes: 'muted', [
-                  Component.text(admission.pendingRequirement!),
-                ]),
-              p(classes: 'muted', [
-                Component.text(
-                  'Question generation: '
-                  '${admission.qgExecution ? 'authorised' : 'not authorised'} · '
-                  'Fielding: '
-                  '${admission.fieldingAuthorized ? 'authorised' : 'not authorised'}',
-                ),
-              ]),
-              // Three different things, named separately, because an owner
-              // reading this card needs to know which of them is waiting on
-              // them. Before this line the block was read as "approval was not
-              // enough, do something else" — which is wrong under contract 2.1:
-              // the approval is the authority, the admission is a separate axis,
-              // and eligibility is a property of the objective's measurement.
-              p(classes: 'muted', [
-                Component.text(
-                  'Three separate things. Your approval is the authority for '
-                  'this objective (contract 2.1) and is not repeated later. '
-                  'Admission is a second, independent record: a refusal here is '
-                  'a policy result, not an unfinished step of yours. QG '
-                  'eligibility — whether this objective can be turned into a '
-                  'fixed-option question at all — is reported check by check on '
-                  'Stage 4, next to the objective.',
-                ),
-              ]),
-            ])
-          else if (isDecided)
+          if (isDecided)
             p(classes: 's3o-prop__body', [
               Component.text(
-                'The decision is recorded. Its admission state could not be read '
-                'back, so no downstream authority is claimed.',
+                'Your decision is recorded. Approving records that you want '
+                'this objective researched; contacting a model and asking '
+                'customers are separate permissions later in the workflow.',
               ),
             ]),
         ]),
@@ -1954,38 +1945,6 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
                     _decide(proposal, 'APPROVED');
                   },
           ),
-        ]),
-      // Admission is a separate record from approval, and it is the one Stage 3
-      // needs. It was previously shown as a state with no way to produce it, so
-      // an approved objective could never become operative. The control appears
-      // only where it is meaningful: the objective is approved and the stored
-      // admission is not ADMITTED.
-      if (!readOnly &&
-          isDecided &&
-          decision?.decision == 'APPROVED' &&
-          admission?.state != BdjAdmissionState.admitted)
-        div(classes: 's3o-prop__actions', [
-          // Derive-only by decision (2026-11-29). There is no objective picker:
-          // admission is the owner's approve/reject judgement about whether the
-          // gap is worth researching, and which fixed construct it binds is the
-          // policy's decision, not a field the owner has to fill in before the
-          // one button they came here to press.
-          ActionButton(
-            'Admit objective',
-            variant: 'accent',
-            onClick: busy ? null : () => _admit(proposal),
-          ),
-          p(classes: 'muted', [
-            Component.text(
-              'Admission records that the gap this objective cites is worth '
-              'researching. It is a separate record from your approval, and '
-              'Stage 3 cannot resolve the objective until it exists. The server '
-              'derives which fixed research construct this gap is admitted '
-              'under; when its policy derives none, the admission is recorded '
-              'without one and stays ineligible for question generation rather '
-              'than being bound to a construct you did not choose.',
-            ),
-          ]),
         ]),
       if (busy)
         const p(

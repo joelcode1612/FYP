@@ -77,6 +77,10 @@ def _candidate(*, decision='APPROVE_FOR_REVIEW', revision=REVISION, intended=('P
             {'code': 'WALKUP', 'label': 'Walk in and queue.', 'order': 1},
             {'code': 'NONE_OF_THESE', 'label': 'Neither works for me.', 'order': 2},
         ],
+        # Required by ``composition.runtime_validation`` and declared by
+        # ``project1.contracts`` on every real candidate; the fixture predated
+        # the composer reading it.
+        'response_codes': ['PREORDER', 'WALKUP', 'NONE_OF_THESE'],
         'candidate_state': 'VALIDATED',
         'structural_status': 'STRUCTURALLY_VALID',
         'semantic_status': 'UNDER_REVIEW',

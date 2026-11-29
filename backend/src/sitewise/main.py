@@ -17,6 +17,7 @@ from sitewise.core.exceptions import (
     ValidationError,
 )
 from sitewise.core.supabase_admin import SupabaseAdminError
+from sitewise.domain.cq_runtime import CqRefused, refusal_detail
 from sitewise.core.logging import configure_logging, logger
 from sitewise.db.session import create_db_and_tables
 from sitewise.frontend import DEFAULT_DIST_DIR, mount_frontend
@@ -148,6 +149,29 @@ async def assessment_error_handler(request: Request, exc: AssessmentError):
     return JSONResponse(
         status_code=exc.status_code,
         content={"detail": {"code": exc.code, "message": str(exc)}},
+    )
+
+
+@app.exception_handler(CqRefused)
+async def cq_refused_handler(request: Request, exc: CqRefused):
+    """CQ refusals raised *outside* a route body -- i.e. in a dependency.
+
+    The CQ routes convert ``CqRefused`` themselves, because a route that owns the
+    response also owns the ``Cache-Control: no-store`` header. But the publication
+    principal gate (``get_publication_engine``) runs as a FastAPI *dependency*, so
+    its ``CqRefused('CQ_PUBLICATION_TARGET_UNVERIFIED', 503)`` was never caught:
+    it fell through to the catch-all ``Exception`` handler and reached the client
+    as a 500 with no code. A deployment with the wrong publication DSN therefore
+    looked like a server crash rather than the refusal it is, and §12's "invalid
+    database principal refused safely" could not be satisfied.
+
+    Both paths now answer with the same shape, produced by the same function, so
+    a refusal cannot mean one thing from the route and another from the gate.
+    """
+    return JSONResponse(
+        status_code=exc.status,
+        content={"detail": refusal_detail(exc)},
+        headers={"Cache-Control": "no-store"},
     )
 
 

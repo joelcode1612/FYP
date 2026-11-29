@@ -254,16 +254,40 @@
       "at": "2026-11-29T04:11:49.275644+00:00",
       "n": 50,
       "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T13:16:47.541519+00:00",
+      "n": 51,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T13:17:48.736656+00:00",
+      "n": 52,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T13:18:41.914450+00:00",
+      "n": 53,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T15:25:07.559780+00:00",
+      "n": 54,
+      "scenario": "AR-LT synthetic routing-design evaluation"
     }
   ],
-  "limit": 50,
+  "limit": 120,
   "limit_raised_at": "2026-11-18T02:15:00+08:00",
   "limit_raised_by": "PROJECT1-DIRECT-QG-V3.0-CP-03",
   "requests": {
+    "BL-02:bcb308e8f39dc70b65c34f5e07955830269eee35b984ae90b38bb990868dab8f": 51,
+    "BL-03:c22015b64361d3784b76e71fce4d40918886468ee640d2bd69086a1e38a0e416": 52,
+    "BL-04:490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603": 53,
+    "CL-05:047db9804dfad5ef68de23378a614e39348b69997a5c964bb8e8f63f197c20ff": 54,
     "R4-01:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 47,
     "R4-02:490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603": 48,
     "R4-03:2dac69cc19da0dd8bb624d1b5441404ff023fddce452c8758b190c456a0aefa8": 49,
     "R4-04:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 50
   },
-  "spent": 50
+  "spent": 54
 }

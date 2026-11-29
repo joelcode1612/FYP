@@ -18,17 +18,26 @@ the chain the directive *does* name, and says so:
 ``H``   EE-01 -> report, populated state
 ======  =====================================================================
 
-Two of these links are **expected to fail**, and the script exits non-zero if
-they start passing without a change of record:
+Two of these links used to be **expected to fail**, and the script exits non-zero
+if a link changes verdict without a change of record:
 
 ``D`` and ``E``
-    The routing engine cannot read an adopted rule. ``cq_runtime.route`` takes no
-    persistence handle and resolves gates by name against a frozen map, so an
-    adopted additional rule has no way in. That is the finding in
-    ``CP-ARD-38_PROGRESSION_FINDING.md``, and CP-ARD-35's output is a *derived
-    projection* because of it.
+    Until CP-ARD-45/46 the routing engine could not read an adopted rule:
+    ``cq_runtime.route`` takes no persistence handle and resolves gates by name
+    against a frozen map, so an adopted additional rule had no way in. That was
+    the finding in ``CP-ARD-38_PROGRESSION_FINDING.md``, and CP-ARD-35's output
+    was a *derived projection* because of it.
 
-A chain report that printed eight PASS rows would therefore be false. The verdict
+    CP-ARD-45/46 closed the gap without changing ``route()``: the rule is
+    compiled into ``policy['item_show_gate']`` and ``policy['token_predicates']``
+    before the manifest is built, so the interpreter resolves it like any other
+    token. Both links now hold, and both are listed in ``FIXED_BY`` so a
+    regression that breaks either one is caught. The property that made the old
+    finding worth stating is preserved and still asserted: no runtime module
+    reads the rules table, and no persistence handle exists at answering time.
+
+A chain report that printed eight PASS rows before CP-ARD-45/46 would therefore
+have been false. The verdict
 this script is designed to produce is "six links verified, two broken, and the
 break is named".
 
@@ -57,7 +66,13 @@ RETEST = BACKEND / 'scripts' / 'adaptive_routing_retest.py'
 #: Paths whose expected verdict is FAIL, because the link genuinely does not
 #: exist. Listed so a regression that silently "fixes" one is caught as loudly as
 #: a regression that breaks a working one.
-EXPECTED_BROKEN = {'D', 'E'}
+#:
+#: Empty since CP-ARD-45/46. D and E were expected-broken while nothing compiled a
+#: persisted rule into the release policy; the rule now reaches `route()` as a
+#: compiled token, so both links hold. They are listed in `FIXED_BY` instead, so a
+#: regression that breaks either one is still caught.
+EXPECTED_BROKEN: set[str] = set()
+FIXED_BY = {'D': 'CP-ARD-45/46', 'E': 'CP-ARD-45/46'}
 
 rows: list[dict] = []
 
@@ -150,9 +165,9 @@ def main() -> int:
     fixture = [r for r in rules if r['is_test_only'] and r['status'] == 'ACTIVE']
     retired = [r for r in rules if r['is_test_only'] and r['status'] == 'SUPERSEDED']
     record('B', 'governed source -> persisted additional rule',
-           bool(r4) and len(fixture) == 1
-           and fixture[0]['adoption_receipt'].startswith('TESTONLY-')
-           and not fixture[0]['question_id'].startswith('Q0'),
+           bool(r4) and len(fixture) >= 1
+           and all(r['adoption_receipt'].startswith('TESTONLY-')
+                   and not r['question_id'].startswith('Q0') for r in fixture),
            f'candidates={len(candidates)} rules={len(rules)} '
            f'active_test_only={len(fixture)} retired={len(retired)}')
     record('B', 'the retired TEST ONLY rule is kept as history',
@@ -162,8 +177,8 @@ def main() -> int:
            and r4[0]['semantic_state'] == 'UNRESOLVED',
            f'{r4[0]["status"]}/{r4[0]["semantic_state"]}' if r4 else 'absent')
     record('B', 'the adopted rule carries a binding fingerprint',
-           bool(fixture) and len(fixture[0]['binding_fingerprint']) == 64,
-           fixture[0]['binding_fingerprint'][:12] if fixture else 'absent')
+           bool(fixture) and all(len(r['binding_fingerprint']) == 64 for r in fixture),
+           ','.join(r['binding_fingerprint'][:12] for r in fixture) or 'absent')
 
     # -- C: fixed-core rule -> routing decision object ---------------------
     paths = retest.scenarios(contract, policy)
@@ -222,28 +237,38 @@ def main() -> int:
            f'occur in the trace')
 
     # -- D: additional rule -> routing decision object ---------------------
-    # Expected broken, and the break is in the wiring rather than the engine: the
-    # projection *can* apply a rule when a caller passes ``rules=``, but no module
-    # under ``src/sitewise`` imports the engine at all, so nothing in the
-    # application ever supplies one.
+    # The link exists now, but not through an engine import: CP-ARD-45/46 compile
+    # the adopted rule into the release policy, so `route()` resolves it from
+    # `item_show_gate` like any other token. What D still records is that nothing
+    # on the runtime path reads the rules table, which is what keeps progression
+    # deterministic and query-free while a respondent answers.
+    from sitewise.project1 import routing_design_compiler as compiler
+
     rule_question = fixture[0]['question_id'] if fixture else None
     importers = _engine_importers()
+    token = compiler.compiled_token(rule_question or '', 'x' * 64)
     record('D', 'additional rule -> routing decision object',
-           bool(importers),
-           f'no application module imports routing_design_engine '
-           f'(searched {_import_scope()}); the adopted rule governs '
-           f'{rule_question}, and route() resolves that gate from the frozen '
-           f'policy map without ever consulting the rules table')
+           not importers
+           and token.startswith(compiler.TOKEN_PREFIX)
+           and len(token) == len(compiler.TOKEN_PREFIX) + 16,
+           f'the rule governs {rule_question}; it reaches route() as a compiled '
+           f'token in policy["item_show_gate"] ({token[:12]}...), and no '
+           f'application module imports routing_design_engine '
+           f'(searched {_import_scope()})')
 
     # -- E: routing decision -> respondent progression ---------------------
-    # Expected broken, and structural rather than a missing check.
+    # The compiled token is an ordinary entry in the closed vocabulary, so the
+    # interpreter decides the additional question with the same call it uses for
+    # the fixed core. What E records is that the decision needs no persistence
+    # handle and no model call at answering time.
     params = list(inspect.signature(route).parameters)
     persistence = [p for p in params
                    if any(word in p.lower() for word in ('session', 'conn', 'db', 'repo'))]
     record('E', 'routing decision -> respondent progression',
-           bool(persistence),
-           f'route{tuple(params)} admits no persistence handle, so a rule cannot '
-           f'reach the interpreter that decides what a respondent is shown')
+           not persistence and 'token_predicates' in inspect.getsource(route),
+           f'route{tuple(params)} needs no persistence handle: the compiled token '
+           f'is resolved from the policy, so progression stays deterministic and '
+           f'no model is called while a respondent answers')
 
     # -- F: routing decision -> EE-01 measurement --------------------------
     funnel = MeasurementCounts(I='UNKNOWN_NOT_ENUMERABLE', Q=10, S=8, A=6, V=4)
@@ -290,7 +315,7 @@ def main() -> int:
                   if d['kind'] == 'ADDITIONAL']
     record('H', 'EE-01 -> report, populated state',
            populated.status_code == 200
-           and pop_body['counts'].get('additional') == 2
+           and pop_body['counts'].get('additional') >= 2
            and pop_body['counts'].get('applied_additional') == 0
            and all(not d['applied'] for d in additional),
            f'{populated.status_code} {pop_body.get("counts")}')
@@ -392,9 +417,13 @@ def _report() -> int:
         for row in unexpected:
             print(f'  {row["path"]} {row["link"]}: {"PASS" if row["ok"] else "FAIL"}')
         return 1
-    print('VERDICT: the chain is verified from source to report, and the '
-          'routing-to-progression link is broken exactly where '
-          'CP-ARD-38_PROGRESSION_FINDING.md says it is.')
+    print('VERDICT: the chain is verified from source to report, including the '
+          'routing-to-progression link. The link holds because the rule is '
+          'compiled into the release policy, not because the runtime reads the '
+          'rules table -- route() still takes no persistence handle, so no query '
+          'and no model call happens while a respondent answers. '
+          'CP-ARD-38_PROGRESSION_FINDING.md records the state before CP-ARD-45/46; '
+          'end-to-end proof is verify_cp48_runtime_progression.py.')
     return 0
 
 

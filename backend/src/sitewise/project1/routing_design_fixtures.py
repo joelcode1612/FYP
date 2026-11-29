@@ -76,6 +76,16 @@ class TestQuestion:
     question_id: str
     objective_id: str
     measurement: dict
+    #: The UUID identity this question is rehearsed under in the customer
+    #: questionnaire, and the version string that identity carries.
+    #:
+    #: A `TESTQ-*` id cannot be released: `cq_question_assignments` admits only a
+    #: governed `Qnn` or a UUID. So the runtime rehearsal runs under a UUID, and
+    #: without this pair the connection between "the fixture the model is shown"
+    #: and "the question a respondent actually answered" exists only in prose.
+    #: `verify_a5_runtime_binding.py` checks the two agree on stem and codes.
+    runtime_question_id: str | None = None
+    runtime_question_version: str | None = None
 
     @property
     def response_format(self) -> str:
@@ -91,7 +101,9 @@ class TestQuestion:
 
     def as_dict(self) -> dict:
         return {'question_id': self.question_id, 'objective_id': self.objective_id,
-                'data_class': DATA_CLASS, 'measurement': self.measurement}
+                'data_class': DATA_CLASS, 'measurement': self.measurement,
+                'runtime_question_id': self.runtime_question_id,
+                'runtime_question_version': self.runtime_question_version}
 
 
 def _measurement(*, response_format: str, question: str, construct: str, population: str,
@@ -170,6 +182,32 @@ TEST_OBJECTIVES: tuple[TestObjective, ...] = (
         status='SUGGESTED',
         problem_type='EXPLORATORY_RESEARCH_NEED',
         question_ids=('TESTQ-A4-1',),
+    ),
+    # ---- A5: the respondent-answer-dependent case -------------------------
+    # Added 2026-11-29. Every other additional question is either unconditional
+    # or conditioned on a stimulus, so the register had no case where a
+    # *respondent's own earlier answer* makes a later question applicable. That
+    # is the case the runtime can actually execute -- `Q04_ANSWER` is one of the
+    # ten facts the interpreter computes -- and without it the evaluation could
+    # only ever produce rules the runtime cannot run or cannot justify.
+    #
+    # The dependency is read off the two stems, not asserted: Q04 asks how many
+    # times the respondent bought food or drink from an existing cafe in the past
+    # 30 days, and this question asks *when* those purchases usually happened. A
+    # respondent who reported zero has no occasion to place in a band, so asking
+    # them adds a code carrying no information about timing.
+    TestObjective(
+        objective_id='TEST-OBJ-A5',
+        objective_text=('Identify the time of day at which respondents with recent cafe '
+                        'purchasing experience usually make those purchases.'),
+        construct=('Stated usual time of day of the cafe purchases the respondent '
+                   'reported in the past 30 days'),
+        gap=('The report proposes trading hours but holds no customer evidence on when '
+             'existing cafe purchases actually happen, so the hours cannot be defended '
+             'against a respondent.'),
+        status='SUGGESTED',
+        problem_type='EXPLORATORY_RESEARCH_NEED',
+        question_ids=('TESTQ-A5-1',),
     ),
 )
 
@@ -294,6 +332,36 @@ TEST_QUESTIONS: tuple[TestQuestion, ...] = (
         limitations=('A stated intention at a shown price is not an order, and says '
                      'nothing about how the price was reached.'),
     )),
+    # ---- A5: dependent on the respondent's own Q04 answer -------------------
+    # Same recall period and same channel as Q04 ("the cafe purchases you reported
+    # in the past 30 days"), so the dependency does not smuggle in a different
+    # population or a different purchase occasion. It is deliberately NOT about
+    # takeaway: Q04 counts purchases from an existing cafe, and general cafe
+    # purchasing must not be read as takeaway purchasing.
+    TestQuestion('TESTQ-A5-1', 'TEST-OBJ-A5', _measurement(
+        response_format='SINGLE_CHOICE',
+        question=('Thinking about the cafe purchases you reported in the past 30 days, '
+                  'at which time of day did those purchases usually occur?'),
+        construct=('Stated usual time of day of the cafe purchases the respondent '
+                   'reported in the past 30 days'),
+        population=POPULATION, reference_period='the past 30 days',
+        options=[
+            _opt('BEFORE_10', 'Before 10am', 0),
+            _opt('TEN_TO_14', '10am to 2pm', 1),
+            _opt('FOURTEEN_TO_18', '2pm to 6pm', 2),
+            _opt('AFTER_18', 'After 6pm', 3),
+        ],
+        interpretation=('Records the time band in which the respondent says their '
+                        'reported cafe purchases usually occurred.'),
+        limitations=('One stated usual band is not a distribution across occasions, '
+                     'and cannot be read as a visit count or as takeaway timing.'),
+    ),
+        # The identity the runtime rehearsal uses. Same objective, same stem, same
+        # four codes -- the binding is verified by comparing the released item
+        # against this fixture, not by asserting it here.
+        runtime_question_id='a5a5a5a5-0000-4000-8000-000000000051',
+        runtime_question_version='TESTONLY-AQ5/1',
+    ),
 )
 
 
@@ -325,6 +393,11 @@ CONFIGURATIONS: dict[str, tuple[tuple[str, str], ...]] = {
     # Single additional objective whose rule needs **two** conditions. The only
     # justified multiple-condition case in the register.
     'B-A4': (('TEST-OBJ-A4', 'TESTQ-A4-1'),),
+    # Single additional objective whose applicability depends on the respondent's
+    # own earlier answer rather than on a stimulus. The only configuration in the
+    # register whose justified rule the runtime can both compile and execute on a
+    # respondent-derived fact.
+    'B-A5': (('TEST-OBJ-A5', 'TESTQ-A5-1'),),
     'C': (('TEST-OBJ-A1', 'TESTQ-A1-2'), ('TEST-OBJ-A2', 'TESTQ-A2-1')),
     'D': (('TEST-OBJ-A1', 'TESTQ-A1-1'), ('TEST-OBJ-A2', 'TESTQ-A2-1'),
           ('TEST-OBJ-A3', 'TESTQ-A3-1')),
@@ -338,6 +411,8 @@ CONFIGURATION_TITLES = {
     'B': 'Six fixed objectives, one additional objective',
     'B-A2': 'Six fixed objectives, one additional objective (single-condition rule)',
     'B-A4': 'Six fixed objectives, one additional objective (two-condition rule)',
+    'B-A5': ('Six fixed objectives, one additional objective '
+             '(respondent-answer-dependent rule)'),
     'C': 'Six fixed objectives, two additional objectives',
     'D': 'Six fixed objectives, three additional objectives',
     'D-ALT': 'Six fixed objectives, three additional objectives (A3 variant)',

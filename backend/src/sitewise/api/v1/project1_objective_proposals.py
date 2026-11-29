@@ -970,18 +970,32 @@ def _generation_state(session, ledger_engine, user, assessment_id, *, revision,
     decisions, not attempt history -- see ``runs.objective_generation_state``.
     """
     from sitewise.project1.m2v2_projection import resolve_source_contract
-    from sitewise.project1.runs import objective_generation_state
+    from sitewise.project1 import objective_adapter
+    from sitewise.project1.runs import objective_generation_state, objective_pass_count
+    from sitewise.core.config import objective_pass_budget
     try:
         resolve_source_contract(packet['schema_version'])
+        # The operational breaker is off unless an operator adopts a budget, so
+        # the two extra reads happen only when they can change the answer.
+        allowance = objective_pass_budget()
+        since = None
+        if allowance > 0:
+            approved_at = objective_adapter.last_approval_at(
+                session, assessment_id, user.user_id, revision)
+            since = objective_pass_count(
+                ledger_engine, user.user_id, assessment_id,
+                revision=revision, after=approved_at)
         state = objective_generation_state(
             ledger_engine, user.user_id, assessment_id,
             revision=revision,
             source_fingerprint=packet.get('source_fingerprint'),
-            rows=rows)
+            rows=rows,
+            attempts_since_approval=since)
     except Exception:
         state = {'contract': 'bdj-objective-generation/2', 'eligible': False,
                  'reason': 'UNAVAILABLE', 'approved': 0, 'pending': 0,
                  'approve_cap': 3, 'remaining': 0, 'attempts': 0,
+                 'pass_allowance': 0, 'passes_since_approval': 0,
                  'execution_state': None}
 
     # Reported beside manual eligibility, never merged into it. ``eligible``
@@ -1119,95 +1133,51 @@ def evaluate_objective_proposals(
     confirmation = packet['confirmation']
     revision = payload.expected_revision
 
+    # D-1: an explicit manual request is a new dispatch, not a replay of the
+    # first one. No automatic pass precedes it -- nothing on this route
+    # dispatches one -- so every call here is an explicit request, and each one
+    # reserves a fresh attempt beside the earlier ones.
+    #
+    # The ledger's three slots bound ONE RUN, not the confirmation. A pass that
+    # finds no genuine gap spends a slot without producing an approval, so three
+    # slots are not enough to reach three approvals; a confirmed revision may
+    # therefore hold several runs, one per *pass epoch*, each an independently
+    # authorized execution binding over the same assessment, confirmation,
+    # revision, source fingerprint and context. Nothing about the source changes,
+    # so the entrepreneur never edits or reconfirms the declaration to continue.
+    #
+    # The only remaining operational limit is the cost breaker, which is off
+    # unless an operator adopts a budget and which resets on every approval.
+    from sitewise.core.config import objective_pass_budget
+    from sitewise.project1 import objective_adapter
+    from sitewise.project1.objective_cardinality import ATTEMPT_SLOTS_PER_RUN
+    from sitewise.project1.runs import objective_pass_count
+
     try:
-        run_id = ensure_objective_run(
-            ledger_engine, user.user_id, assessment_id, revision,
-            source_fingerprint, context_packet_hash,
-            prompt_key=objective_prompt_key,
-            # Versioned policy identity: a real cloud execution never shares a
-            # run with a historical simulated one, so it can neither reuse the
-            # simulator's attempt slot nor redispatch across a policy change.
-            provider=PROVIDER_NAME)
-        prior_attempts = attempt_count(ledger_engine, user.user_id, run_id)
+        allowance = objective_pass_budget()
+        since = 0
+        if allowance > 0:
+            approved_at = objective_adapter.last_approval_at(
+                session, assessment_id, user.user_id, revision)
+            since = objective_pass_count(
+                ledger_engine, user.user_id, assessment_id,
+                revision=revision, after=approved_at)
     except WorkflowHeld as exc:
         raise _held(exc, _EXECUTION_HELD, 503, 'LEDGER_STORAGE_UNAVAILABLE') from None
+    except ValueError:
+        raise _refused(
+            'BDJ_OBJECTIVE_PASS_BUDGET_INVALID', 503,
+            'The operational generation budget is not a valid number, so no '
+            'pass is dispatched rather than dispatching under an unknown limit.')
 
-    # D-1: an explicit manual request is a new dispatch, not a replay of the
-    # first one. No automatic pass precedes it — nothing on this route
-    # dispatches one — so every call here is an explicit request, and each one
-    # reserves a fresh attempt beside the earlier ones in the same run. The
-    # count of prior attempts is therefore also the next free slot: the model
-    # fallback never fires on this arm (it is refused before reserving, because
-    # a governed execution spends its grant on the primary), so no attempt ever
-    # lands outside this sequence. The ledger bounds a stage at three slots per
-    # run; past that the refusal names the remedy rather than pretending the
-    # pass did not happen.
-    from sitewise.project1.ledger import MAX_ATTEMPT_SLOT
-    dispatch_slot = int(prior_attempts) + 1
-    if dispatch_slot > MAX_ATTEMPT_SLOT:
+    if allowance > 0 and since >= allowance:
         raise _refused(
             'BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED', 409,
-            'This confirmed source has used every generation attempt its run '
-            'holds. Confirm a new revision of the source to start a fresh run.',
-            execution={'run_id': str(run_id)})
-
-    # The adopted cloud adapter. The credential is read from settings and is not
-    # caller-selectable; ``enabled`` and the key together decide whether a
-    # dispatch can happen at all. With either missing the adapter raises
-    # ``PROVIDER_NOT_CONFIGURED``, which surfaces below as a 503 hold — the route
-    # does not fall back to the offline simulator.
-    provider = TokenHarbor(
-        settings.tokenharbor_api_key,
-        enabled=settings.tokenharbor_enabled,
-        structured_mode=settings.tokenharbor_structured_mode,
-        timeout=provider_timeout_seconds(),
-        identity_exception=settings.tokenharbor_model_identity_exception)
-    # Bound to the model actually configured on the adapter, so a substituted or
-    # downgraded model is refused rather than inheriting this authorisation.
-    source_disclosure = ObjectiveSimulationDisclosure.for_tokenharbour(
-        model=provider.model,
-        assessment_id=assessment_id, revision=revision,
-        confirmation_id=str(confirmation['confirmation_id']),
-        source_fingerprint=source_fingerprint,
-        context_packet_hash=context_packet_hash,
-        expected_schema_version=contract.schema_version)
-    disclosure = _compose_disclosure(
-        source_disclosure, ledger_engine=ledger_engine,
-        user=user, assessment_id=assessment_id, revision=revision,
-        confirmation=confirmation, source_fingerprint=source_fingerprint,
-        context_packet_hash=context_packet_hash,
-        prompt=PROMPTS[objective_prompt_key],
-        provider=provider, packet_source=packet_source, session=session,
-        packet=packet)
-    ledger = PostgresAttemptLedger(ledger_engine, user.user_id, run_id)
-    # One bounded fallback attempt on the designated alternative model, built by
-    # the adapter itself so every non-model term is identical. ``None`` here
-    # would be the comparative arm: a prompt comparison must not silently become
-    # a model comparison.
-    from sitewise.project1 import model_fallback
-    with_model = getattr(provider, 'with_model', None)
-    fallback = None
-    if callable(with_model):
-        fallback = model_fallback.build(
-            with_model,
-            enabled=settings.tokenharbor_fallback_enabled,
-            model=settings.tokenharbor_fallback_model)
-    runner = ModelRunner(provider, ledger, PROMPTS, disclosure=disclosure,
-                         fallback=fallback)
-    # ``rules=None`` is deliberate and truthful: the deterministic detector does
-    # not author objective proposals, and ``bdj-objective-proposal/1`` has no
-    # rule_id field, so there is no rule vocabulary to police here. Loading the
-    # BDJ findings ruleset would only add an unrelated configuration dependency.
-    engine_bdj = BDJEngine(rules=None, model_runner=runner)
-
-    # Findings already recorded for this assessment, offered to the arm as
-    # candidate material. This is a read of a *different* result family, so it is
-    # allowed to fail without stopping generation: an objective can be proposed
-    # with no prior review at all. What it must not do is fail silently -- the
-    # outcome is recorded in the execution block as a code, so "no eligible
-    # finding" and "could not read the findings" never look the same.
-    prior_findings, prior_findings_state = _prior_findings(
-        ledger_engine, user.user_id, run_id, assessment_id)
+            'The operational generation budget for this declaration is spent. '
+            'Approve one of the proposals already listed, or ask an operator to '
+            'raise the budget: it is a provider-cost control, not a limit on '
+            'this assessment, and changing your declaration is not required.',
+            budget={'allowance': allowance, 'used': since})
 
     # How many objectives this pass may propose, computed from what the owner has
     # already approved on this exact source. Read from the same rows the readback
@@ -1256,6 +1226,100 @@ def evaluate_objective_proposals(
             'confirmation, which is the maximum. Reject one to free a slot, or '
             'change the confirmed source.',
             capacity=capacity)
+
+    # The adopted cloud adapter. The credential is read from settings and is not
+    # caller-selectable; ``enabled`` and the key together decide whether a
+    # dispatch can happen at all. With either missing the adapter raises
+    # ``PROVIDER_NOT_CONFIGURED``, which surfaces below as a 503 hold — the route
+    # does not fall back to the offline simulator.
+    provider = TokenHarbor(
+        settings.tokenharbor_api_key,
+        enabled=settings.tokenharbor_enabled,
+        structured_mode=settings.tokenharbor_structured_mode,
+        timeout=provider_timeout_seconds(),
+        identity_exception=settings.tokenharbor_model_identity_exception)
+    # Bound to the model actually configured on the adapter, so a substituted or
+    # downgraded model is refused rather than inheriting this authorisation.
+    source_disclosure = ObjectiveSimulationDisclosure.for_tokenharbour(
+        model=provider.model,
+        assessment_id=assessment_id, revision=revision,
+        confirmation_id=str(confirmation['confirmation_id']),
+        source_fingerprint=source_fingerprint,
+        context_packet_hash=context_packet_hash,
+        expected_schema_version=contract.schema_version)
+    disclosure = _compose_disclosure(
+        source_disclosure, ledger_engine=ledger_engine,
+        user=user, assessment_id=assessment_id, revision=revision,
+        confirmation=confirmation, source_fingerprint=source_fingerprint,
+        context_packet_hash=context_packet_hash,
+        prompt=PROMPTS[objective_prompt_key],
+        provider=provider, packet_source=packet_source, session=session,
+        packet=packet)
+    # One bounded fallback attempt on the designated alternative model, built by
+    # the adapter itself so every non-model term is identical. ``None`` here
+    # would be the comparative arm: a prompt comparison must not silently become
+    # a model comparison.
+    from sitewise.project1 import model_fallback
+    with_model = getattr(provider, 'with_model', None)
+    fallback = None
+    if callable(with_model):
+        fallback = model_fallback.build(
+            with_model,
+            enabled=settings.tokenharbor_fallback_enabled,
+            model=settings.tokenharbor_fallback_model)
+    # Provisioning happens only for a pass that will actually be dispatched.
+    # Every gate above — budget, pending decision, capacity — has already
+    # refused, so a refused request leaves no `runs` row behind. `runs` is
+    # append-only, so a row written before a refusal could never be removed.
+    #
+    # The epoch is a floor division of the revision-wide pass count: the fourth
+    # pass of a confirmation lands in epoch 1, the seventh in epoch 2, and each
+    # epoch is a normal run with slots 1..3.
+    try:
+        prior_for_revision = objective_pass_count(
+            ledger_engine, user.user_id, assessment_id, revision=revision)
+        pass_epoch = prior_for_revision // ATTEMPT_SLOTS_PER_RUN
+        run_id = ensure_objective_run(
+            ledger_engine, user.user_id, assessment_id, revision,
+            source_fingerprint, context_packet_hash,
+            prompt_key=objective_prompt_key,
+            # Versioned policy identity: a real cloud execution never shares a
+            # run with a historical simulated one, so it can neither reuse the
+            # simulator's attempt slot nor redispatch across a policy change.
+            provider=PROVIDER_NAME,
+            pass_epoch=pass_epoch)
+        prior_attempts = attempt_count(ledger_engine, user.user_id, run_id)
+    except WorkflowHeld as exc:
+        raise _held(exc, _EXECUTION_HELD, 503, 'LEDGER_STORAGE_UNAVAILABLE') from None
+
+    dispatch_slot = int(prior_attempts) + 1
+    if dispatch_slot > ATTEMPT_SLOTS_PER_RUN:
+        # Reachable only when another request filled this binding between the
+        # epoch calculation and this read. Refuse rather than reuse a slot; the
+        # next request lands in the following epoch.
+        raise _refused(
+            'BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED', 409,
+            'Another generation request filled this execution binding first. '
+            'Request the pass again and a further binding is opened for it.',
+            execution={'run_id': str(run_id)})
+
+    ledger = PostgresAttemptLedger(ledger_engine, user.user_id, run_id)
+    runner = ModelRunner(provider, ledger, PROMPTS, disclosure=disclosure,
+                         fallback=fallback)
+    # ``rules=None`` is deliberate and truthful: the deterministic detector does
+    # not author objective proposals, and ``bdj-objective-proposal/1`` has no
+    # rule_id field, so there is no rule vocabulary to police here. Loading the
+    # BDJ findings ruleset would only add an unrelated configuration dependency.
+    engine_bdj = BDJEngine(rules=None, model_runner=runner)
+
+    # Findings already recorded for this assessment, offered to the arm as
+    # candidate material. This is a read of a *different* result family, so it is
+    # allowed to fail without stopping generation: an objective can be proposed
+    # with no prior review at all. What it must not do is fail silently -- the
+    # outcome is recorded in the execution block as a code, so "no eligible
+    # finding" and "could not read the findings" never look the same.
+    prior_findings, prior_findings_state = _prior_findings(
+        ledger_engine, user.user_id, run_id, assessment_id)
 
     # The dispatch slot is passed ONLY above slot 1, so the first dispatch on a
     # fresh run keeps the exact call shape it always had — the same rule the
@@ -1336,7 +1400,22 @@ def evaluate_objective_proposals(
     # ask again at this revision. What was dropped is reported instead, with the
     # state that blocked it, so the page can say which objective it repeated.
     from sitewise.project1 import objective_duplicates as duplicates_module
-    duplicates = duplicates_module.find(bound.proposals, existing_rows)
+    # ``dict(entry, basis=...)`` copies rather than mutates, so the module's
+    # documented return shape is unchanged for every other caller.
+    duplicates = [dict(entry, basis=entry.get('basis', 'TEXT'))
+                  for entry in duplicates_module.find(bound.proposals, existing_rows)]
+    # DD-201. Comparing sentences cannot see a restatement, which is how a real
+    # model reached 3/3 with only two distinct research needs. Compare the need as
+    # well -- same declarations, same problem type, reworded -- and report which
+    # basis fired, because "it repeated this objective, for this reason" is what
+    # lets the owner act; a bare count does not.
+    matched_index = {entry['index'] for entry in duplicates}
+    from sitewise.core.config import settings as _settings
+    if _settings.project1_objective_construct_duplicates_enabled:
+        for entry in duplicates_module.find_construct(bound.proposals, existing_rows):
+            if entry['index'] not in matched_index:
+                duplicates.append(entry)
+                matched_index.add(entry['index'])
     if duplicates:
         dropped = {entry['index'] for entry in duplicates}
         bound = bound.model_copy(update={
@@ -1786,6 +1865,67 @@ def list_objective_proposals(
 # --------------------------------------------------------------------------
 # Decision (approval) and admission
 # --------------------------------------------------------------------------
+def _record_derived_admission(engine, proposal_id, *, actor_id,
+                              source_fingerprint) -> dict:
+    """Record the derived admission that an APPROVED decision now implies.
+
+    Kept as a separate function so the HTTP route stays a thin composition and
+    tests can patch this one call. The admission service itself is unchanged:
+    it still re-checks that the proposal is approved and source-current, still
+    applies the issue-resolution policy, and still writes an append-only row.
+
+    A refusal here is never a failure of the owner's decision — the decision is
+    already committed — so this function does not raise. It used to return
+    ``None`` for *every* outcome, which made "not attempted", "refused by
+    policy" and "written" the same value on the wire; the owner then saw a bare
+    ``HELD`` and no statement of what the server had actually done. The precise
+    reason is now carried out, and the persisted state stays the authority for
+    what the proposal *is*: the envelope's ``admission`` block still reads it
+    from the row, never from this return value.
+
+    Reconciling a refusal needs no second approval. ``record_admission`` is
+    idempotent per proposal, and repeating the same APPROVED decision re-runs
+    exactly this call; a later admission recorded by ``.../readmit`` supersedes
+    the operative row rather than editing it.
+    """
+    from uuid import uuid4
+
+    from sitewise.project1 import objective_admission
+    from sitewise.project1.contracts import WorkflowHeld
+
+    try:
+        record = objective_admission.record_admission(
+            engine, proposal_id, actor_id=actor_id, request_id=uuid4(),
+            source_fingerprint=source_fingerprint, objective_id=None)
+    except WorkflowHeld as exc:
+        return {
+            'attempted': True,
+            'created': False,
+            'state': 'REFUSED',
+            # ``WorkflowHeld`` carries a safe fixed reason code as its message;
+            # every branch that raises one uses that vocabulary, so this is a
+            # code and not free text.
+            'refusal_code': str(exc),
+            'admission_id': None,
+            'detail': (
+                'The approval is recorded. The server did not record an '
+                'objective admission for it, and this is the reason. No second '
+                'approval is required to reconcile it.'),
+        }
+    return {
+        'attempted': True,
+        'created': bool(record.get('created')),
+        'state': 'ADMITTED',
+        'refusal_code': None,
+        'admission_id': record.get('admission_id'),
+        'detail': (
+            'The approval is recorded and the objective admission it implies '
+            'was written.' if record.get('created') else
+            'The approval is recorded and an objective admission for it '
+            'already existed; this call changed nothing.'),
+    }
+
+
 @router.post('/assessments/{assessment_id}/objective-proposals/{proposal_id}/decision')
 def decide_objective_proposal(
         assessment_id: UUID, proposal_id: UUID, payload: DecisionRequest,
@@ -1818,9 +1958,22 @@ def decide_objective_proposal(
     except Exception:
         raise _refused('PROPOSAL_STORAGE_UNAVAILABLE', 503) from None
 
+    # Owner-facing admission was removed from the UI on owner instruction: the
+    # approve/reject judgement is the only act asked of the owner. The governed
+    # admission row is still required by Stage 3, the QG gate and the report, so
+    # the server derives and records it here from the same APPROVED decision.
+    # Derive-only: objective_id stays None, because asking the owner to pick a
+    # construct is the dropdown that was removed. A policy refusal leaves the
+    # approval intact and is reported truthfully by the decision envelope.
+    derived = None
+    if payload.decision == 'APPROVED':
+        derived = _record_derived_admission(
+            engine, proposal_id, actor_id=user.user_id,
+            source_fingerprint=packet['source_fingerprint'])
+
     return _decision_envelope(
         engine, proposal_id, user, assessment_id, payload, packet,
-        context_packet, decided=decided)
+        context_packet, decided=decided, derived_admission=derived)
 
 
 @router.get('/assessments/{assessment_id}/objective-proposals/{proposal_id}/decision')
@@ -1960,7 +2113,8 @@ def _admission_envelope(engine, proposal_id, user, assessment_id,
 
 def _decision_envelope(engine, proposal_id, user, assessment_id,
                        payload: ProposalRequest, packet, context_packet, *,
-                       decided=None, record=None, review_state=None) -> dict:
+                       decided=None, record=None, review_state=None,
+                       derived_admission=None) -> dict:
     from sitewise.project1 import objective_adapter
 
     if record is None:
@@ -2008,6 +2162,19 @@ def _decision_envelope(engine, proposal_id, user, assessment_id,
         'decision_created': None if decided is None else bool(decided['created']),
         'review_state': review_state,
         'admission': admission,
+        # What *this request* did about admission, as distinct from `admission`,
+        # which reads the persisted state and therefore cannot say whether the
+        # server tried. A refusal is reported here with its reason code so the
+        # owner can see that the approval stands and why the derived admission
+        # did not follow, without being asked to approve anything again.
+        'derived_admission': derived_admission or {
+            'attempted': False,
+            'created': False,
+            'state': 'NOT_ATTEMPTED',
+            'refusal_code': None,
+            'admission_id': None,
+            'detail': 'Admission is derived only from an APPROVED decision.',
+        },
         'finding_authority': 'CANDIDATE_ONLY',
         'status_contract': 'UNRECONCILED_PROPOSAL',
         'qj_execution': False,

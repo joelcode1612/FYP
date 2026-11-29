@@ -418,6 +418,12 @@ def _report_payload(
         ee01_factory=_ee01_service_for_report,
     )
 
+    # The business answers the report is allowed to claim. Stage 2 may have
+    # been completed through an M2 confirmation, in which case the answers are
+    # on the M2 assessment and ``requirements`` is NULL by design — reading
+    # only the marketplace form made the report say nothing had been saved.
+    questionnaire = _questionnaire_context(record, user)
+
     return ReportService(session).generate_assessment_report(
         assessment=record,
         property_report=property_report,
@@ -425,6 +431,7 @@ def _report_payload(
         evidence=evidence,
         measurement=measurement,
         explanation_state=explanation_state,
+        questionnaire=questionnaire,
     )
 
 
@@ -439,6 +446,67 @@ def _ee01_service_for_report():
     from sitewise.api.v1.customer_questionnaire import get_ee01_service
 
     return get_ee01_service()
+
+
+def _questionnaire_context(record: dict | None, user) -> dict:
+    """What the report may say about this assessment's business answers.
+
+    Reads the M2 confirmed review — the authoritative source once stage 2 is
+    satisfied by an M2 confirmation — and reports **counts only**. No answer
+    value is copied: the report says that the answers exist, for which
+    revision, and how many of the instrument's items are answered, and it
+    reproduces none of them.
+
+    A store that cannot be read degrades to a named reason rather than failing
+    the document, exactly as the measurement association does. ``NO_M2_LINK``
+    and ``NO_ANSWERS`` are deliberately distinct: "this assessment has no M2
+    assessment" and "the M2 assessment has no answered items" are different
+    facts, and the reader is told which one they are looking at.
+    """
+    confirmation = (record or {}).get("m2_confirmation") or {}
+    m2_id = confirmation.get("m2_assessment_id")
+    confirmation_id = confirmation.get("confirmation_id")
+    revision = confirmation.get("assessment_revision")
+    if not (m2_id and confirmation_id and revision is not None):
+        return {"source": "NONE", "available": False, "reason": "NO_M2_LINK",
+                "state": "NO_M2_LINK"}
+    try:
+        from sitewise.db.m2_session import m2_session_for
+        from sitewise.repositories.m2_repository import SqlModelM2Repository
+        from sitewise.services.confirmed_review_service import ConfirmedReviewService
+
+        with m2_session_for(user.user_id) as m2:
+            review = ConfirmedReviewService(SqlModelM2Repository(m2)).read(
+                uuid.UUID(str(m2_id)), user.user_id,
+                confirmation_id=uuid.UUID(str(confirmation_id)),
+                expected_revision=int(revision))
+        # ``read`` returns a Pydantic model, not a mapping. Normalise once here
+        # so the counting below cannot depend on which shape a future contract
+        # version returns.
+        payload = review.model_dump() if hasattr(review, "model_dump") else dict(review or {})
+        answers = list(payload.get("answers") or [])
+        answered = [a for a in answers
+                    if str((a or {}).get("answer_state") or "").upper() == "ANSWERED"]
+    except Exception:  # noqa: BLE001 - an unreachable store degrades, never raises
+        return {"source": "M2_CONFIRMATION", "available": False,
+                "reason": "BUSINESS_REVIEW_UNAVAILABLE",
+                "state": "BUSINESS_REVIEW_UNAVAILABLE"}
+    if not answered:
+        return {"source": "M2_CONFIRMATION", "available": False,
+                "reason": "No answered business items are recorded for this revision.",
+                "state": "NO_ANSWERS", "answered_items": 0,
+                "total_items": len(answers),
+                "assessment_revision": revision,
+                "confirmation_id": str(confirmation_id)}
+    return {
+        "source": "M2_CONFIRMATION",
+        "available": True,
+        "answered_items": len(answered),
+        "total_items": len(answers),
+        "assessment_revision": revision,
+        "confirmation_id": str(confirmation_id),
+        "m2_assessment_id": str(m2_id),
+    }
 
 
 @router.get("/{assessment_id}/report-composition")

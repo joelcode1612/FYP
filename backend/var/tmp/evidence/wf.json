@@ -1,0 +1,58 @@
+{
+  "checkpoint": "P2_TEST_ISOLATION",
+  "generated_at": "2026-11-29T16:37:13.167939+00:00",
+  "identity": {
+    "database": "project1_pg18_migrated_tests",
+    "port": 5544
+  },
+  "database_url_host": "127.0.0.1:5544",
+  "password_source": "backend/.env (not printed, not copied)",
+  "eval_dir": "C:\\Users\\HP\\AppData\\Local\\Temp\\p2-ml-eval-dk5cagry",
+  "eval_dir_contents": [],
+  "tests": [
+    "tests/project1/test_workflow.py"
+  ],
+  "exit_code": 1,
+  "duration_seconds": 12.77,
+  "tracked_paths_watched": [
+    "backend/ml_reference/recommender_eval/model_selection_report.json",
+    "backend/ml_reference/recommender_eval"
+  ],
+  "tracked_paths_before": {
+    "status_porcelain": [],
+    "dirty": false
+  },
+  "tracked_paths_after": {
+    "status_porcelain": [],
+    "dirty": false
+  },
+  "tracked_paths_unchanged": true,
+  "stdout_tail": [
+    "        class SlowValidation:",
+    "            @classmethod",
+    "            def model_json_schema(cls):",
+    "                return BDJOutput.model_json_schema()",
+    "            @classmethod",
+    "            def model_validate(cls, value):",
+    "                clock[0] = 31.0",
+    "                return BDJOutput.model_validate(value)",
+    "        p = provider_with(envelope('{\"issues\":[],\"overall_note\":\"Synthetic\"}'))",
+    ">       with pytest.raises(WorkflowHeld, match='E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN'):",
+    "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN'",
+    "E         Actual message: 'PROVIDER_MODEL_MISMATCH'",
+    "",
+    "tests\\project1\\test_workflow.py:473: AssertionError",
+    "---------------------------- Captured stderr call -----------------------------",
+    "INFO:httpx:HTTP Request: POST https://tokenharbor.ai/v1/chat/completions \"HTTP/1.1 200 OK\"",
+    "------------------------------ Captured log call ------------------------------",
+    "INFO     httpx:_client.py:1025 HTTP Request: POST https://tokenharbor.ai/v1/chat/completions \"HTTP/1.1 200 OK\"",
+    "=========================== short test summary info ===========================",
+    "FAILED tests/project1/test_workflow.py::test_provider_structured_envelope - s...",
+    "FAILED tests/project1/test_workflow.py::test_configuration_rejects_analytics_and_superuser",
+    "FAILED tests/project1/test_workflow.py::test_local_validation_must_finish_within_budget",
+    "3 failed, 71 passed in 4.31s"
+  ],
+  "stderr_tail": []
+}

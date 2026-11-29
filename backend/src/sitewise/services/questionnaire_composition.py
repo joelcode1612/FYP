@@ -65,6 +65,7 @@ from sitewise.cq_successor.preview_catalogue import (
     PARTIAL_UNRESOLVED,
     PopulatedCatalogue,
 )
+from sitewise.project1.contracts import WorkflowHeld
 from sitewise.services.questionnaire_validation import validate_composition
 
 CONTRACT_VERSION = 'sitewise-questionnaire-composition/1'
@@ -411,6 +412,84 @@ def classify_candidate(candidate: Mapping, *, revision: int) -> tuple[bool, str 
     return True, None
 
 
+#: The five structured formats, mapped to the runtime's *answer-shape* vocabulary.
+#:
+#: `classify_answer` reads one distinction: whether a value is a list of codes or a
+#: single code. The scalar formats differ in what they mean, not in how they are
+#: read, so they share a runtime type. Nothing here decides a measurement question;
+#: it decides how a submitted value is parsed.
+_RUNTIME_TYPE = {
+    'MULTIPLE_CHOICE': 'multi_select',
+    'SINGLE_CHOICE': 'nominal_single',
+    'BINARY_CHOICE': 'nominal_single',
+    'ORDERED_SCALE': 'ordinal_single',
+    'NUMERIC_RANGE_OPTIONS': 'ordinal_single',
+}
+
+
+def runtime_validation(candidate: Mapping) -> dict:
+    """The seven fields the runtime reads from an additional item's `validation`.
+
+    `classify_answer` takes the whole answer definition from `validation`, and for a
+    Section B item `validation` *is* the composition record. A record without these
+    fields raises `KeyError` on the first respondent answer, which is what D-20 was.
+
+    Every field is derived from something the candidate actually declares. Nothing
+    is defaulted into existence:
+
+    ``id``
+        the candidate id -- the same value the item is keyed by.
+    ``type``
+        ``response_format`` through :data:`_RUNTIME_TYPE`.
+    ``codes``
+        ``response_codes``, in the candidate's own order, and required to agree
+        with the item's options.
+    ``substantive_codes``
+        the codes that are not the declared abstention.
+    ``exclusive_codes``
+        empty. No format declares an exclusive option today, and inventing one
+        would silently change how a multi-select answer is validated.
+    ``option_to_state_map``
+        every code maps to ``ANSWERED_SUBSTANTIVE`` except ``abstention_code``,
+        which maps to ``REFUSED``. A candidate that declares no abstention has no
+        REFUSED route; that absence is recorded rather than filled in, because
+        guessing which option "looks like" a refusal is how a substantive answer
+        becomes a refusal.
+    ``max_selections``
+        one for a scalar format; every code for a multi-select, since the format
+        declares no narrower cap.
+
+    A candidate whose declarations are insufficient or mutually inconsistent is
+    refused here, at composition, rather than repaired into something plausible.
+    """
+    response_format = str(candidate.get('response_format') or '')
+    if response_format not in _RUNTIME_TYPE:
+        raise WorkflowHeld('CQ_ADDITIONAL_FORMAT_UNSUPPORTED')
+
+    codes = [str(code).strip() for code in (candidate.get('response_codes') or [])]
+    if len(codes) < 2 or len(set(codes)) != len(codes) or any(not c for c in codes):
+        raise WorkflowHeld('CQ_ADDITIONAL_CODES_INCOMPLETE')
+    if [option['code'] for option in _options(candidate)] != codes:
+        raise WorkflowHeld('CQ_ADDITIONAL_CODES_DISAGREE_WITH_OPTIONS')
+
+    abstention = candidate.get('abstention_code')
+    if abstention is not None and str(abstention) not in codes:
+        raise WorkflowHeld('CQ_ADDITIONAL_ABSTENTION_NOT_A_CODE')
+
+    states = {code: ('REFUSED' if str(abstention or '') == code
+                     else 'ANSWERED_SUBSTANTIVE') for code in codes}
+    multi = response_format == 'MULTIPLE_CHOICE'
+    return {
+        'id': str(candidate.get('candidate_id')),
+        'type': _RUNTIME_TYPE[response_format],
+        'codes': codes,
+        'substantive_codes': [code for code in codes if states[code] != 'REFUSED'],
+        'exclusive_codes': [],
+        'option_to_state_map': states,
+        'max_selections': len(codes) if multi else 1,
+    }
+
+
 def build_additional_item(candidate: Mapping, *, order: int) -> dict:
     """One approved candidate as a Section B item.
 
@@ -428,6 +507,11 @@ def build_additional_item(candidate: Mapping, *, order: int) -> dict:
         'stem': str(candidate.get('question') or ''),
         'response_format': candidate.get('response_format'),
         'options': _options(candidate),
+        # The runtime answer definition (D-20). `validation` on the released item
+        # is this record, and `classify_answer` reads the answer shape from it.
+        # Derived from the candidate's own declarations, and refused when they are
+        # insufficient rather than defaulted into plausibility.
+        **runtime_validation(candidate),
         'objective_id': candidate.get('objective_id'),
         'objective_admission_id': candidate.get('objective_admission_id'),
         'measurement_id': candidate.get('measurement_id'),

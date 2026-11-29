@@ -45,16 +45,22 @@ disabled, which keeps ``CustomerQuestionnaireService._release`` in
 route keeps answering ``503 PRODUCTION_FIELDING_HOLD`` after a successful
 publication.
 
-The one refusal that is a finding, not a fault
-----------------------------------------------
-An assessment already has at most one campaign (``UNIQUE(assessment_id)``), and
-the campaign is bound to one release id. Because a release id is the digest of
-its manifest, republishing after anything in the manifest changes produces a
-*different* release id, and binding it to the existing campaign would be
-supersession -- which needs a migration that has not been authorised. So
-publication refuses with ``CQ_PUBLICATION_RELEASE_SUPERSEDED`` and reports the
-comparison rather than silently rebinding. That is DD-095's residual, stated
-where an operator will actually meet it.
+Campaign identity is the release, not the assessment
+----------------------------------------------------
+A campaign is bound to exactly one release id (``UNIQUE(release_id)`` on
+``cq_campaigns``), and a release id is the digest of its manifest. So
+republishing the *same* revision finds the existing release by manifest hash and
+therefore the same campaign -- a duplicate publication cannot create a second
+one -- while a *changed* manifest is a different release id and gets a new
+campaign beside the old one. The historical binding is never rewritten: the
+publisher holds no UPDATE anywhere (above), and ``_bind_campaign`` issues no
+UPDATE and performs no rebind. DD-095's rule -- never rebind an instrument that
+may already have respondents -- is therefore enforced structurally rather than
+by a runtime check, and an assessment may hold more than one campaign.
+
+That is why ``CQ_PUBLICATION_RELEASE_SUPERSEDED`` is **not reachable from this
+path**: supersession is prevented, not refused. Any helper that assumes one
+campaign per assessment is now wrong -- see ``campaign_for_assessment``.
 """
 from __future__ import annotations
 
@@ -111,6 +117,133 @@ def _title(slots) -> str:
 #: them would carry unresolved placeholders into respondent-facing wording.
 REQUIRED_SLOTS = ('named_area', 'exact_rm_price', 'product_spec',
                   'defined_item', 'concept_card_version')
+
+#: Where each required slot comes from, and what the owner can do about it.
+#:
+#: A refusal that says only "slots unresolved" is not actionable: the
+#: entrepreneur cannot tell whether the missing thing is a study area, a price or
+#: a concept card, and the three live on different screens. This table is what
+#: turns ``CQ_PUBLICATION_SLOTS_UNRESOLVED`` into a named declaration, a stage and
+#: an action (Stage 5 §9). It is keyed by slot, so a slot added to
+#: ``REQUIRED_SLOTS`` without an entry here is still refused -- the refusal just
+#: names the slot itself rather than a declaration it cannot vouch for.
+#:
+#: ``declaration_label`` is what the sentence names, and several slots share one:
+#: ``exact_rm_price``, ``product_spec`` and ``defined_item`` are all M2V2-14. The
+#: sentence therefore groups by declaration, because "Priced offer, Priced offer
+#: — product and size and Priced offer — defined item" is three ways of saying
+#: one thing, and an owner reads it as three separate problems.
+SLOT_SOURCES: dict[str, dict[str, str]] = {
+    'named_area': {
+        'declaration': 'M2V2-01',
+        'declaration_label': 'Study area',
+        'label': 'Study area',
+        'action': 'Decide the study area in Stage 2. The governed wording names '
+                  'the area it asks about, so it cannot be published while that '
+                  'decision is open.',
+    },
+    'exact_rm_price': {
+        'declaration': 'M2V2-14',
+        'declaration_label': 'Priced offer',
+        'label': 'Exact RM price',
+        'action': 'Price the offer in Stage 2 (Product and price). The '
+                  'questionnaire asks about an exact RM price, so an unpriced '
+                  'offer leaves it unrenderable.',
+    },
+    'product_spec': {
+        'declaration': 'M2V2-14',
+        'declaration_label': 'Priced offer',
+        'label': 'Product and size',
+        'action': 'Record the product and size for the priced offer in Stage 2.',
+    },
+    'defined_item': {
+        'declaration': 'M2V2-14',
+        'declaration_label': 'Priced offer',
+        'label': 'Defined item',
+        'action': 'Define the item being priced in Stage 2 so the questionnaire '
+                  'can name what the respondent is judging.',
+    },
+    'concept_card_version': {
+        'declaration': 'business-context',
+        'declaration_label': 'Concept card',
+        'label': 'Concept card version',
+        'action': 'Build the business context for the confirmed revision. The '
+                  'concept card is the stimulus the questionnaire shows.',
+    },
+}
+
+
+def slot_blockers(missing) -> list[dict]:
+    """One actionable blocker per unresolved slot, in ``REQUIRED_SLOTS`` order."""
+    out = []
+    for slot in missing:
+        source = SLOT_SOURCES.get(slot) or {}
+        out.append({
+            'code': 'SLOT_UNRESOLVED',
+            'slot': slot,
+            'declaration': source.get('declaration'),
+            'label': source.get('label') or slot.replace('_', ' ').capitalize(),
+            'action': source.get('action')
+                      or f'Resolve the {slot.replace("_", " ")} declaration.',
+        })
+    return out
+
+
+def _named_declarations(missing) -> list[str]:
+    """The distinct declarations behind ``missing``, in declaration order.
+
+    ``['exact_rm_price', 'product_spec']`` becomes ``['Priced offer (exact RM
+    price, product and size)']`` rather than two entries for one screen.
+    """
+    order: list[str] = []
+    grouped: dict[str, list[str]] = {}
+    for slot in missing:
+        source = SLOT_SOURCES.get(slot) or {}
+        key = source.get('declaration_label') or slot.replace('_', ' ').capitalize()
+        if key not in grouped:
+            grouped[key] = []
+            order.append(key)
+        label = source.get('label')
+        if label and label != key:
+            grouped[key].append(label)
+    named = []
+    for key in order:
+        parts = grouped[key]
+        # Drop a parenthetical that only restates the declaration: "Concept card
+        # (Concept card version)" tells the reader nothing twice.
+        if len(parts) == 1 and key.lower() in parts[0].lower():
+            parts = []
+        named.append(f"{key} ({', '.join(parts)})" if parts else key)
+    return named
+
+
+def _join(named: list[str]) -> str:
+    if len(named) == 1:
+        return named[0]
+    if len(named) == 2:
+        return f'{named[0]} and {named[1]}'
+    return f"{', '.join(named[:-1])} and {named[-1]}"
+
+
+def slots_unresolved(missing) -> CqRefused:
+    """The refusal for a questionnaire that cannot yet be rendered.
+
+    Names the declarations, not the slot keys: "M2V2-14" means nothing to an
+    entrepreneur, "Price the offer in Stage 2" does.
+    """
+    blockers = slot_blockers(missing)
+    named = _named_declarations(missing)
+    plural = len(named) != 1
+    return CqRefused(
+        'CQ_PUBLICATION_SLOTS_UNRESOLVED', 409,
+        message=(f'This questionnaire cannot be published yet: {_join(named)} '
+                 f'{"are" if plural else "is"} still undecided. '
+                 f'Resolve {"them" if plural else "it"}, then publish again.'),
+        blockers=blockers,
+        detail={'missing_slots': list(missing),
+                'undecided_declarations': named},
+    )
+
 
 #: How many research objectives are actually authorised for this confirmation.
 #:
@@ -211,25 +344,64 @@ class PublicationService:
         if assessment is None:
             # The publisher's RLS makes "not yours" indistinguishable from
             # "does not exist", which is the correct amount to disclose.
-            raise CqRefused('CQ_PUBLICATION_ASSESSMENT_NOT_FOUND', 404)
+            raise CqRefused(
+                'CQ_PUBLICATION_ASSESSMENT_NOT_FOUND', 404,
+                message='No assessment with that identifier is visible to this '
+                        'account. Either it does not exist or it belongs to '
+                        'another entrepreneur; the two are deliberately '
+                        'indistinguishable.')
         if str(assessment['owner_user_id']) != str(actor_id):
-            raise CqRefused('CQ_PUBLICATION_ASSESSMENT_NOT_FOUND', 404)
+            raise CqRefused(
+                'CQ_PUBLICATION_ASSESSMENT_NOT_FOUND', 404,
+                message='No assessment with that identifier is visible to this '
+                        'account. Either it does not exist or it belongs to '
+                        'another entrepreneur; the two are deliberately '
+                        'indistinguishable.')
         if assessment['revision'] != assessment['confirmed_revision']:
-            raise CqRefused('CQ_PUBLICATION_REVISION_UNCONFIRMED', 409)
+            raise CqRefused(
+                'CQ_PUBLICATION_REVISION_UNCONFIRMED', 409,
+                message=(
+                    f'Revision {assessment["revision"]} has not been confirmed; '
+                    f'the confirmed revision is '
+                    f'{assessment["confirmed_revision"]}. Only a confirmed '
+                    f'revision can be published, because confirmation is what '
+                    f'freezes the declarations the instrument is built from.'),
+                detail={'revision': int(assessment['revision']),
+                        'confirmed_revision': int(assessment['confirmed_revision'])})
 
         revision = int(assessment['revision'])
         context = self._select_context(session, assessment_id, revision)
         if context is None:
-            raise CqRefused('CQ_PUBLICATION_CONTEXT_UNAVAILABLE', 409)
+            raise CqRefused(
+                'CQ_PUBLICATION_CONTEXT_UNAVAILABLE', 409,
+                message=(
+                    f'No persisted business context exists for revision '
+                    f'{revision}. Build the business context for the confirmed '
+                    f'revision before publishing: the release binds its concept '
+                    f'card and offer text, and neither can be invented here.'),
+                detail={'revision': revision})
         if context['assessment_revision'] != revision:
-            raise CqRefused('CQ_PUBLICATION_CONTEXT_STALE', 409)
+            raise CqRefused(
+                'CQ_PUBLICATION_CONTEXT_STALE', 409,
+                message=(
+                    f'The business context belongs to revision '
+                    f'{context["assessment_revision"]}, but revision {revision} '
+                    f'is the confirmed one. Rebuild the business context for '
+                    f'revision {revision}.'),
+                detail={'context_revision': int(context['assessment_revision']),
+                        'confirmed_revision': revision})
 
         confirmation = session.execute(text(
             'SELECT id, assessment_id, assessment_revision '
             'FROM m2_confirmation_snapshots WHERE id = :id'),
             {'id': str(context['confirmation_id'])}).mappings().first()
         if confirmation is None:
-            raise CqRefused('CQ_PUBLICATION_CONTEXT_UNAVAILABLE', 409)
+            raise CqRefused(
+                'CQ_PUBLICATION_CONTEXT_UNAVAILABLE', 409,
+                message='The business context names a confirmation snapshot that '
+                        'no longer exists. Rebuild the business context for the '
+                        'confirmed revision.',
+                detail={'revision': revision})
 
         from sitewise.cq_successor.preview_catalogue import build_slot_values
 
@@ -342,7 +514,14 @@ class PublicationService:
                 return row
             # The bound context is no longer PERSISTED. Falling through to a
             # different context would silently change the instrument, so stop.
-            raise CqRefused('CQ_PUBLICATION_BOUND_CONTEXT_UNAVAILABLE', 409)
+            raise CqRefused(
+                'CQ_PUBLICATION_BOUND_CONTEXT_UNAVAILABLE', 409,
+                message=(
+                    f'This revision is already bound to business context '
+                    f'{bound}, which is no longer PERSISTED. Publishing under a '
+                    f'different context would silently change an instrument that '
+                    f'may already have respondents, so it is refused.'),
+                detail={'bcb_context_id': str(bound), 'revision': revision})
 
         return session.execute(text(
             "SELECT c.context_id, c.confirmation_id, c.assessment_revision, "
@@ -438,7 +617,7 @@ class PublicationService:
         # declarations instead, which is what the entrepreneur can act on.
         missing = [s for s in REQUIRED_SLOTS if not records['slot_values'].get(s)]
         if missing:
-            raise CqRefused('CQ_PUBLICATION_SLOTS_UNRESOLVED', 409)
+            raise slots_unresolved(missing)
         composed, assignment, stimuli, document = self._compose_full(
             records, contract, policy)
         revision = int(records['assessment']['revision'])
@@ -488,7 +667,9 @@ class PublicationService:
 
     def publish(self, assessment_id: str, actor_id: str, *,
                 optional_context: bool = False, mode: str = 'C0',
-                q02_policy: str = 'UNDECIDED') -> dict:
+                q02_policy: str = 'UNDECIDED',
+                expected_revision: int | None = None,
+                expected_manifest_hash: str | None = None) -> dict:
         """Publish, then bind the campaign, in one transaction.
 
         Order is deliberate and is the builder's: verify the manifest, compare
@@ -496,6 +677,13 @@ class PublicationService:
         only then write. A refusal at any point leaves no bank version, no
         release and no assignment, because the store rolls back and no commit
         happened.
+
+        ``expected_revision`` / ``expected_manifest_hash`` are the caller's
+        statement of what it previewed. They are checked against what this call
+        would actually write, *before* the write, so a publish cannot land on a
+        revision the owner never saw. Both default to ``None``: an unbound
+        request behaves exactly as it did, which is what keeps the ``{}`` body
+        working.
         """
         self._require_enabled()
         aid, actor = self._identities(assessment_id, actor_id)
@@ -503,26 +691,28 @@ class PublicationService:
 
         with self.store.open(actor, role=PUBLICATION_ROLE) as unit:
             prepared = self._prepare(unit, aid, str(actor))
+            self._verify_binding(prepared, expected_revision, expected_manifest_hash)
             if optional_context or mode != 'C0' or q02_policy != 'UNDECIDED':
                 # The builder takes these as arguments with fail-closed defaults
                 # and refuses to choose them on the owner's behalf. Until the
                 # owner decides, a caller asking for a non-default is refused
                 # rather than quietly given the default.
-                raise CqRefused('CQ_PUBLICATION_OPTIONS_UNAUTHORISED', 409)
+                raise CqRefused(
+                    'CQ_PUBLICATION_OPTIONS_UNAUTHORISED', 409,
+                    message='This deployment publishes with the builder\'s '
+                            'fail-closed defaults. Optional context, a non-C0 '
+                            'mode and a Q02 policy are owner decisions that have '
+                            'not been taken, so no caller may set them.')
 
-            plan = prepared['plan']
-            if prepared.get('gates_skipped'):
-                # Fail closed at the write, and only at the write. Preview reports
-                # the same list so the owner sees *which* design could not be
-                # applied; publishing anyway would fall back to the inherited
-                # screen gate, showing the question to everyone and silently
-                # ignoring an adopted design the report still displays.
-                raise CqRefused('CQ_PUBLICATION_ROUTING_DESIGN_STALE', 409)
-            if plan['authorized_count'] < 1:
-                # A release with no authorised question is not a questionnaire.
-                # The builder would happily persist it; refusing here keeps an
-                # empty instrument out of the release table.
-                raise CqRefused('CQ_PUBLICATION_NO_AUTHORIZED_QUESTIONS', 409)
+            # One list, read by both paths. Preview reports exactly these so the
+            # button is disabled for the reason the write would actually refuse
+            # on; publish raises the first. Before this the checks existed only
+            # here, so a preview could describe a publishable instrument that the
+            # very next request refused -- the two paths answered the same
+            # question differently.
+            blockers = self.write_blockers(prepared)
+            if blockers:
+                raise self._refusal(blockers[0])
 
             published = builder.publish(
                 unit, prepared['manifest'], prepared['policy'],
@@ -535,6 +725,121 @@ class PublicationService:
                                 published=published, campaign=campaign)
 
     # -- helpers ----------------------------------------------------------
+
+    @staticmethod
+    def write_blockers(prepared: dict) -> list[dict]:
+        """Every reason this prepared document may not be written. No I/O.
+
+        The single source of truth for publication eligibility, deliberately
+        shared by :meth:`preview` and :meth:`publish`. It is a *list* rather than
+        a raise-then-catch because the preview has to show all of it: an owner
+        who fixes the first refusal and is then refused again by the second has
+        been made to discover the rules one request at a time.
+
+        Each entry carries the refusal code, the HTTP status it maps to, an
+        actionable sentence, per-item blockers and machine detail, so the same
+        dict can be rendered by the panel and raised as ``CqRefused`` without a
+        second copy of the reasoning.
+        """
+        plan = prepared['plan']
+        blockers: list[dict] = []
+
+        skipped = prepared.get('gates_skipped') or []
+        if skipped:
+            # Fail closed. Publishing anyway would fall back to the inherited
+            # screen gate, showing questions an adopted design withholds, while
+            # the report still displays that design as applied.
+            blockers.append({
+                'code': 'CQ_PUBLICATION_ROUTING_DESIGN_STALE',
+                'status': 409,
+                'message': (
+                    f'{len(skipped)} adopted routing design'
+                    f'{"" if len(skipped) == 1 else "s"} could not be '
+                    f'applied to this instrument. Publishing would silently '
+                    f'fall back to the inherited screen gate and show '
+                    f'questions the design withholds. Re-save the affected '
+                    f'design, then publish.'),
+                'blockers': [{'code': 'ROUTING_DESIGN_NOT_APPLIED', **dict(s)}
+                             for s in skipped],
+                'detail': {'skipped': skipped},
+            })
+
+        if plan['authorized_count'] < 1:
+            # A release with no authorised question is not a questionnaire. The
+            # builder would happily persist it; this keeps an empty instrument
+            # out of the release table.
+            blockers.append({
+                'code': 'CQ_PUBLICATION_NO_AUTHORIZED_QUESTIONS',
+                'status': 409,
+                'message': (
+                    f'None of the {plan["question_count"]} questions in this '
+                    f'instrument survived authorisation, so the release '
+                    f'would be empty. Each exclusion below names the '
+                    f'declaration or stimulus it needs.'),
+                'blockers': [{
+                    'code': 'QUESTION_NOT_AUTHORIZED',
+                    'question_id': q['question_id'],
+                    'reasons': list(q['reasons']),
+                    'action': '; '.join(builder.explain_exclusion(r)
+                                        for r in q['reasons']),
+                } for q in plan['questions'] if not q['authorized']],
+                'detail': {'question_count': plan['question_count'],
+                           'authorized_count': plan['authorized_count']},
+            })
+        return blockers
+
+    @staticmethod
+    def _refusal(blocker: dict) -> CqRefused:
+        """The first write blocker as the refusal the route raises."""
+        return CqRefused(
+            blocker['code'], blocker.get('status', 409),
+            message=blocker.get('message'),
+            blockers=blocker.get('blockers') or [],
+            detail=blocker.get('detail') or {})
+
+    @staticmethod
+    def _verify_binding(prepared: dict, expected_revision: int | None,
+                        expected_manifest_hash: str | None) -> None:
+        """Refuse a publish that would write something other than the preview.
+
+        The preview and the publish are two requests, so the document can move
+        between them: the owner confirms a new revision, or the business context
+        is rebuilt under a different package version, and the manifest digest
+        changes. Without this check the second request silently publishes the
+        new instrument while the screen still describes the old one -- and the
+        release id the owner read is not the release id that exists.
+
+        Compared against ``prepared``, i.e. against the manifest this call would
+        actually write, not against the stored release. A stored-release
+        comparison would pass for an already-published document and say nothing
+        about the revision being published.
+        """
+        actual_revision = int(prepared['manifest']['assignment']['assessment_revision'])
+        actual_hash = prepared['plan']['manifest_hash']
+        if expected_revision is not None and int(expected_revision) != actual_revision:
+            raise CqRefused(
+                'CQ_PUBLICATION_STALE_PREVIEW', 409,
+                message=(
+                    f'This questionnaire was previewed at revision '
+                    f'{int(expected_revision)}, but the confirmed revision is '
+                    f'now {actual_revision}. Nothing was published. Reload the '
+                    f'publication preview and confirm you are publishing the '
+                    f'revision you reviewed.'),
+                detail={'expected_revision': int(expected_revision),
+                        'actual_revision': actual_revision})
+        if (expected_manifest_hash is not None
+                and str(expected_manifest_hash) != str(actual_hash)):
+            raise CqRefused(
+                'CQ_PUBLICATION_STALE_PREVIEW', 409,
+                message=(
+                    'The questionnaire changed after it was previewed: the '
+                    'manifest digest this call would publish is not the one the '
+                    'preview reported. Nothing was published. Reload the '
+                    'publication preview before publishing.'),
+                detail={'expected_manifest_hash': str(expected_manifest_hash),
+                        'actual_manifest_hash': str(actual_hash),
+                        'actual_revision': actual_revision})
+
 
     def _bind_campaign(self, unit, assessment_id: str, actor: UUID, release_id) -> dict:
         """Bind the release to the campaign that carries it.
@@ -566,7 +871,13 @@ class PublicationService:
             # None means the row exists but the publisher's policy cannot see
             # it -- i.e. it belongs to another owner. Refuse rather than report
             # a phantom success.
-            raise CqRefused('CQ_PUBLICATION_CAMPAIGN_UNAVAILABLE', 409)
+            raise CqRefused(
+                'CQ_PUBLICATION_CAMPAIGN_UNAVAILABLE', 409,
+                message=(
+                    'The campaign for this release could not be bound: a row '
+                    'exists that this principal cannot see, which means it '
+                    'belongs to another account. No campaign was created.'),
+                detail={'release_id': str(release_id)})
         return campaign
 
     def _report(self, unit, prepared, assessment_id, actor, *, state,
@@ -576,9 +887,24 @@ class PublicationService:
         stored = unit.release_by_manifest_hash(plan['manifest_hash'])
         existing_campaign = (unit.campaign_for_release(stored['id'])
                              if stored is not None else None)
+        # The same list publish raises on. A PREVIEW reports it so the panel can
+        # explain the refusal before the owner presses anything; a publish report
+        # is therefore always empty here, because a non-empty list raises first.
+        write_blockers = self.write_blockers(prepared)
         report = {
             'contract_version': CONTRACT_VERSION,
             'state': state,
+            # Whether this document may be written *at all*, from the one
+            # authority that decides it. Distinct from `state`, which says what
+            # this request did, and from the authority flags below, which say
+            # what a release is permitted to be used for.
+            'publication_eligible': not write_blockers,
+            'publication_blockers': [{
+                'code': b['code'],
+                'message': b.get('message'),
+                'blockers': b.get('blockers') or [],
+                'detail': b.get('detail') or {},
+            } for b in write_blockers],
             'assessment_id': assessment_id,
             'actor_id': str(actor),
             'principal': PUBLICATION_ROLE,
@@ -711,21 +1037,32 @@ class PublicationService:
         from sitewise.services import interim_testing_policy as interim
         if interim.test_publication_allowed():
             return
-        raise CqRefused('CQ_PUBLICATION_DISABLED', 503)
+        raise CqRefused(
+            'CQ_PUBLICATION_DISABLED', 503,
+            message='Publication is switched off in this deployment. An '
+                    'operator must enable CQ publication, or authorize the '
+                    'interim TEST ONLY policy, before anything can be '
+                    'published.')
 
     @staticmethod
     def _identities(assessment_id, actor_id) -> tuple[str, UUID]:
         try:
             aid = str(UUID(str(assessment_id)))
         except (ValueError, TypeError):
-            raise CqRefused('CQ_PUBLICATION_ASSESSMENT_INVALID', 400) from None
+            raise CqRefused(
+                'CQ_PUBLICATION_ASSESSMENT_INVALID', 400,
+                message='The assessment identifier in the path is not a '
+                        'universally unique identifier.') from None
         if not isinstance(actor_id, UUID):
             try:
                 actor_id = UUID(str(actor_id))
             except (ValueError, TypeError):
-                raise CqRefused('CQ_ACTOR_REQUIRED', 401) from None
+                raise CqRefused(
+                    'CQ_ACTOR_REQUIRED', 401,
+                    message='No authenticated actor is bound to this request.') from None
         return aid, actor_id
 
 
 __all__ = ['CONTRACT_VERSION', 'CONSENT_TEXT', 'CONSENT_VERSION',
-           'PublicationService', 'SOURCE_CLASS']
+           'PublicationService', 'REQUIRED_SLOTS', 'SLOT_SOURCES', 'SOURCE_CLASS',
+           'slot_blockers', 'slots_unresolved']

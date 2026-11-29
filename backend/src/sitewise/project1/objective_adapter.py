@@ -275,6 +275,32 @@ def read(engine, proposal_id, owner_user_id) -> dict | None:
         return out
 
 
+def last_approval_at(conn, assessment_id, owner_user_id,
+                     confirmation_revision):
+    """When this confirmed revision last had an objective approved, or ``None``.
+
+    Used only by the operational pass budget: the breaker counts passes *since*
+    the last approval, so an approval is the reset. Reading it from the decision
+    rows rather than from ``review_state`` keeps the reset tied to the recorded
+    decision, which is append-only, instead of to a mutable column.
+
+    ``conn`` is a session already bound to the owner; RLS applies, so a caller
+    cannot read another owner's decisions by guessing an id.
+    """
+    row = conn.execute(text("""
+        SELECT max(d.decided_at) AS approved_at
+          FROM public.m2_bdj_objective_decisions d
+          JOIN public.m2_bdj_objective_proposals p
+            ON p.proposal_id = d.proposal_id
+         WHERE p.assessment_id = :assessment
+           AND p.owner_user_id = :owner
+           AND p.confirmation_revision = :revision
+           AND d.decision = 'APPROVED'
+    """), {"assessment": str(assessment_id), "owner": str(owner_user_id),
+           "revision": int(confirmation_revision)}).mappings().one_or_none()
+    return None if row is None else row["approved_at"]
+
+
 def read_for_assessment(engine, assessment_id, owner_user_id,
                         confirmation_revision, limit=50) -> list[dict]:
     """Owner-scoped proposal history for one confirmed assessment revision."""

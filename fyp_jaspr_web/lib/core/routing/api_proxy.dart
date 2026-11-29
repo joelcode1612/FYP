@@ -10,9 +10,34 @@
 library;
 
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:http/http.dart' as http;
 import 'package:shelf/shelf.dart' as shelf;
+
+/// How long the proxy waits for the FastAPI upstream before answering 502.
+///
+/// This ceiling must exceed the *longest governed call* the backend is allowed
+/// to make. Otherwise the browser is told the request failed while the backend
+/// is still working, and the two sides disagree about what happened.
+///
+/// The objective-generation route dispatches a cloud model with
+/// `TOKENHARBOR_TIMEOUT_SECONDS` (90 s in the pg18 profile). A 25 s ceiling made
+/// a slow-but-successful generation look like a dead server: the attempt slot
+/// was spent, the provider return was recorded, and the page showed "the server
+/// did not respond in time" (DD-204). Measured on the owner's own assessment,
+/// two of six dispatches took 26.1 s and 32.9 s -- both over the old ceiling,
+/// both recorded as successful returns.
+///
+/// Override with `SITEWISE_API_PROXY_TIMEOUT_SECONDS`.
+const int defaultUpstreamTimeoutSeconds = 120;
+
+/// The effective ceiling, honouring `SITEWISE_API_PROXY_TIMEOUT_SECONDS`.
+int upstreamTimeoutSeconds() {
+  final raw = Platform.environment['SITEWISE_API_PROXY_TIMEOUT_SECONDS'];
+  final parsed = raw == null ? null : int.tryParse(raw.trim());
+  return (parsed != null && parsed > 0) ? parsed : defaultUpstreamTimeoutSeconds;
+}
 
 /// Hop-by-hop and framing headers must not be copied across a proxy boundary.
 const Set<String> _skipRequestHeaders = {
@@ -101,7 +126,7 @@ Future<shelf.Response> _forward(
   try {
     final streamed = await client
         .send(upstream)
-        .timeout(const Duration(seconds: 25));
+        .timeout(Duration(seconds: upstreamTimeoutSeconds()));
     final bytes = await streamed.stream.toBytes();
     final out = <String, String>{};
     streamed.headers.forEach((name, value) {

@@ -105,9 +105,27 @@ def _read_objectives(evidence: dict, assessment, actor_id: UUID, m2_service) -> 
     ).get(str(assessment.assessment_id))
     if loaded is None:
         return
-    for key in ("store_readable", "instrument_version", "objectives", "candidates",
-                "preview", "stage3", "m2_assessment_id"):
-        evidence[key] = loaded[key]
+
+    # Copy *every* key the loader produced except the five this module has
+    # already established authoritatively above. A fixed allow-list used to be
+    # copied here, and it silently dropped ``composition``, ``coverage``,
+    # ``readiness`` and ``report``. ``evaluate()`` reads those four for stage 4
+    # and stage 5, so the readiness API reported stage 4 as
+    # REASON_COMPOSITION_NOT_VALID and stage 5 as STAGE_4_INCOMPLETE even when
+    # the composed document was valid and every objective was covered -- the
+    # same record then disagreed with the stage panels, which read the loader
+    # directly. Copying the loader's own key set cannot drift again when a new
+    # evidence key is added.
+    #
+    # The excluded keys are the ones resolved against the locked, provenance-
+    # validated source in ``workflow_readiness``: ``load_evidence`` re-derives
+    # them from a plain link query, which has not been provenance-checked, so
+    # letting it overwrite them would weaken the confirmation validation.
+    authoritative = {"property_selected_at", "requirements_saved_at",
+                     "linked", "declaration", "declaration_reason"}
+    for key, value in loaded.items():
+        if key not in authoritative:
+            evidence[key] = value
 
 
 def _payload(assessment, evidence: dict, *, link, source) -> dict:

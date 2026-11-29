@@ -2998,6 +2998,17 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
             // browser reload re-read the record.
             _reloadRecordAfterDeclaration(record.propertyId);
           },
+          onAnswerSaved: () {
+            // An answer was stored; the declaration was not confirmed. Stage 2
+            // completes on the confirmation alone, so neither the record nor
+            // the readiness envelope changed and re-reading either here is what
+            // made one radio tick remount the workspace around the form. The
+            // only thing a save changes on this page is the editing hold: the
+            // autosave path set it on the first keystroke, and leaving it set
+            // would block every later readiness refresh.
+            if (!_declarationEditing) return;
+            setState(() => _declarationEditing = false);
+          },
           onDeclarationEditing: () {
             _readinessRequest++;
             _declarationEditing = true;

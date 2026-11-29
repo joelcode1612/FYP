@@ -697,227 +697,6 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
   /// three places.
   AiExecutionReading? _execution;
 
-  /// Stage 3's own evaluation request. The trigger lives here rather than in the
-  /// Stage 2 declaration panel because this is the stage that reads the result:
-  /// one governed action, on the surface that shows what it produced.
-  bool _bdjRunBusy = false;
-  String? _bdjRunError;
-
-  /// True once the server has said the attempt is spent for this confirmation.
-  ///
-  /// `MODEL_STAGE_ALREADY_RESERVED` is terminal for this source revision: the
-  /// ledger is append-only, so pressing the control again can only produce the
-  /// same refusal. Offering a button that cannot succeed is the "repeated same
-  /// action" the owner objected to, so it is withdrawn for the rest of the
-  /// session and the reason is stated in its place. A reload re-reads the source
-  /// and starts from the server's answer again — this flag never overrides it.
-  bool _bdjRunTerminal = false;
-
-  /// Runs the governed Approach B source evaluation for the confirmed revision.
-  ///
-  /// The revision is the one this page already verified against the server's
-  /// current-source contract, never a locally incremented number: a stale
-  /// revision is refused by the route with 409 and would read as a consent or
-  /// configuration failure. On success the page re-reads its whole payload, so
-  /// the findings card is rendered from the server's answer rather than from
-  /// the POST response.
-  Future<void> _runBusinessReview(String m2Id, int revision) async {
-    if (_bdjRunBusy) return;
-    setState(() {
-      _bdjRunBusy = true;
-      _bdjRunError = null;
-    });
-    try {
-      await AppLocator.m2.evaluateConfirmed(m2Id, revision);
-      if (!mounted) return;
-      setState(() {
-        _bdjRunError = null;
-        _future = _fetch();
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _bdjRunError = _bdjRefusal(error);
-        final code = error is AppFailure ? error.backendCode : null;
-        if (code == 'MODEL_STAGE_ALREADY_RESERVED' ||
-            code == 'MODEL_ATTEMPT_BUDGET_EXHAUSTED') {
-          _bdjRunTerminal = true;
-        }
-      });
-    } finally {
-      if (mounted) setState(() => _bdjRunBusy = false);
-    }
-  }
-
-  /// A refusal the owner can act on, not a bare code.
-  ///
-  /// The route answers with a `WorkflowHeld` identifier, and several of them are
-  /// 409s that look identical on screen. Each one below is a different fact with
-  /// a different next step, so they are named rather than collapsed into
-  /// "could not be completed". An unrecognised code is still shown — a refusal
-  /// whose cause is unknown must not be dressed up as a known one.
-  String _bdjRefusal(Object error) {
-    if (error is! AppFailure) {
-      return 'The business review could not be completed.';
-    }
-    final code = error.backendCode;
-    switch (code) {
-      case 'MODEL_STAGE_ALREADY_RESERVED':
-        return 'This confirmation has already used its one business-review '
-            'attempt, and the ledger is append-only: it cannot be re-run against '
-            'the same confirmed source. The attempt recorded no finding, so '
-            'there is nothing to show. A new confirmed revision is what makes '
-            'another review possible.';
-      case 'MODEL_ATTEMPT_BUDGET_EXHAUSTED':
-        return 'The single permitted attempt for this review has been spent. '
-            'No further dispatch is possible for this confirmation.';
-      case 'AI_PROCESSING_CONSENT_REQUIRED':
-        return 'The AI-processing permission is not recorded for this exact '
-            'confirmation, so the source cannot be sent to the model. Confirm '
-            'the declaration again with that permission granted.';
-      case 'DISCLOSURE_REAL_DATA_NOT_AUTHORIZED':
-        return 'No live real-data authorisation covers this confirmed source. '
-            'An authorisation is issued outside the application and is separate '
-            'from your consent.';
-      case 'DISCLOSURE_PURPOSE_MISMATCH':
-      case 'DISCLOSURE_SOURCE_MISMATCH':
-        return 'An authorisation exists but does not cover this exact source, '
-            'purpose or prompt. It must be issued again for the current '
-            'confirmation.';
-      case 'PROVIDER_NOT_CONFIGURED':
-        return 'The model provider is not configured for this environment, so '
-            'no dispatch was attempted.';
-      default:
-        return code == null
-            ? error.userMessage
-            : '$code — ${error.userMessage}';
-    }
-  }
-
-  /// Dismisses the refusal notice without retrying anything.
-  void _dismissBdjError() {
-    if (_bdjRunError == null) return;
-    setState(() => _bdjRunError = null);
-  }
-
-  /// The BDJ source reading, but only when it describes *this* confirmation.
-  ///
-  /// The server reports the newest `BDJ-SOURCE-*` attempt whatever revision
-  /// produced it, and marks it `stale` when that revision is not the current
-  /// one. A stale attempt is a true fact about a superseded confirmation, and
-  /// every question this card asks -- "has this confirmation already been
-  /// reviewed?", "was this confirmation's result lost?", "may the review be run
-  /// again?" -- is a question about the *current* confirmation. Answering it
-  /// with a superseded attempt is how the card came to withdraw the review
-  /// action permanently: revision 24's lost result made every later revision
-  /// look like a confirmation whose one attempt was already spent, so the
-  /// control never reappeared and Stage 3 could not be started at all.
-  ///
-  /// `null` therefore means "nothing is known about this confirmation", which
-  /// is the same starting state as never having run the review.
-  AiExecutionPurpose? _bdjCurrentPurpose() {
-    final purpose = _execution?.forPurpose('BDJ');
-    if (purpose == null) return null;
-    if (purpose.stale) return null;
-    final current = _execution?.currentRevision;
-    if (current != null &&
-        purpose.assessmentRevision != null &&
-        purpose.assessmentRevision != current) {
-      return null;
-    }
-    return purpose;
-  }
-
-  /// Whether the ledger already records a returned attempt for this source.
-  ///
-  /// Read from the execution reading the page has *already* fetched, not from a
-  /// local guess: `RETURNED` means the provider answered this exact attempt,
-  /// which is the same fact the route refuses on. The card uses it to withdraw
-  /// the action before the owner spends a click discovering it.
-  ///
-  /// There is deliberately no exception for a returned-but-unpersisted attempt.
-  /// A completion needs a second real-data dispatch, and a real-data
-  /// authorization is single use and bound to one confirmed source: one live row
-  /// per (assessment, revision, source fingerprint, ruleset, prompt), with a
-  /// spent row still holding that slot because the spend is an append-only event
-  /// rather than a `consumed_at` write. So no second grant can exist at this
-  /// revision, and a control that can only be refused is not an action. See
-  /// [_resultLost] for what the card says instead.
-  bool _attemptAlreadyReturned() {
-    final purpose = _bdjCurrentPurpose();
-    if (purpose == null) return false;
-    if (purpose.state.toUpperCase() == 'RETURNED') return true;
-    if (purpose.state.toUpperCase() == 'PERSISTED') return true;
-    for (final milestone in purpose.milestones) {
-      if (milestone.name == 'RETURNED' && milestone.status == 'COMPLETED') {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /// The provider answered and the governed write did not land.
-  ///
-  /// Only the server can say this: it requires reading `bdj_results` beside the
-  /// ledger, which is a different table from the one the receipt lives in.
-  ///
-  /// This used to re-offer a "complete the review" action here, on the reasoning
-  /// that the ledger permits one completion attempt beside the original. It does
-  /// — but the action could never be authorized, so the control was a dead end.
-  /// A real-data authorization is bound to one confirmed source and is single
-  /// use: `uq_bdj_real_auth_live` admits one live row per (assessment, revision,
-  /// source fingerprint, ruleset, prompt), and a spent row keeps occupying that
-  /// slot because the spend is recorded as an append-only event rather than in
-  /// `consumed_at`. So the second dispatch a completion needs can never be
-  /// granted at the same revision. The card states that instead of offering it.
-  bool _resultLost() {
-    final purpose = _bdjCurrentPurpose();
-    if (purpose == null) return false;
-    return purpose.state.toUpperCase() == 'RETURNED' &&
-        purpose.reason == 'RETURNED_NOT_PERSISTED';
-  }
-
-  /// A superseded review, named with the revision it actually belongs to.
-  ///
-  /// The sentence this replaces said "the provider answered *this
-  /// confirmation's* review" and offered a new confirmed revision as the
-  /// remedy. Both were wrong once the owner had re-confirmed: the execution
-  /// belonged to revision 24 while the confirmation was at 35, and five new
-  /// confirmed revisions had already been made without producing another
-  /// review. A superseded execution is reported as superseded, with its own
-  /// revision, and the action below stays available.
-  String? _supersededReviewNote() {
-    final purpose = _execution?.forPurpose('BDJ');
-    if (purpose == null) return null;
-    final current = _execution?.currentRevision;
-    final performedAt = purpose.assessmentRevision;
-    final superseded =
-        purpose.stale ||
-        (current != null && performedAt != null && performedAt != current);
-    if (!superseded) return null;
-    if (purpose.state.toUpperCase() == 'PERSISTED') {
-      return 'The last business review was recorded against revision '
-          '${performedAt ?? 'unknown'}. This confirmation is revision '
-          '${current ?? 'unknown'}, so that result is not shown as current.';
-    }
-    if (purpose.state.toUpperCase() == 'RETURNED') {
-      return 'A business review was run against revision '
-          '${performedAt ?? 'unknown'} and no result was stored from it. This '
-          'confirmation is revision ${current ?? 'unknown'} and has not been '
-          'reviewed; that earlier attempt does not spend this revision\'s '
-          'authorization.';
-    }
-    return 'The last recorded business review belongs to revision '
-        '${performedAt ?? 'unknown'}, not to this confirmation (revision '
-        '${current ?? 'unknown'}).';
-  }
-
-  /// Whether the status read has answered, not answered yet, or failed.
-  ///
-  /// Kept separate from [_execution] because a null reading means three
-  /// different things and the card must not word them the same way: the request
-  /// is still in flight, the request failed, or the server answered without
-  /// this purpose. Only the middle case may say "could not be read".
   RailReadState _executionRead = RailReadState.pending;
 
   /// The status reader.
@@ -2516,9 +2295,11 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
                 ? null
                 : () => component.onOpenStage!('assessment_report'),
             [
-              Component.text(deferred && !(stageReady && reviewsComplete)
-                  ? 'Continue to Stage 5 · completion not enforced'
-                  : 'Continue to Stage 5'),
+              Component.text(
+                deferred && !(stageReady && reviewsComplete)
+                    ? 'Continue to Stage 5 · completion not enforced'
+                    : 'Continue to Stage 5',
+              ),
             ],
           )
         else
@@ -2600,40 +2381,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
   /// rendered as current, and a validation failure is not softened into
   /// "no findings" -- those are different facts and only one of them is an
   /// answer.
-  String _bdjResultLabel(String status) {
-    switch (status) {
-      case 'COMPLETED_WITH_FINDINGS':
-        return 'Completed · findings recorded';
-      case 'COMPLETED_ZERO_FINDINGS':
-        return 'Completed · no candidate finding';
-      case 'NO_CURRENT_RESULT':
-        return 'No result for this confirmation';
-      case 'UNKNOWN_OUTCOME':
-        return 'Outcome unknown';
-      case 'STALE_RESULT':
-        return 'Recorded against an earlier source';
-      case 'VALIDATION_FAILED':
-        return 'Validation failed';
-      case 'RESULT_UNAVAILABLE':
-        return 'Not presentable as current';
-      default:
-        return status;
-    }
-  }
-
   /// One labelled field of a finding. Absent optional fields are omitted rather
   /// than printed as "null": a `RULES_V1` finding genuinely has no disposition,
   /// and an empty row would read as a missing value instead of a different
   /// contract.
-  Component _findingField(String label, Object? value) {
-    final text = _v(value).trim();
-    if (text.isEmpty) return const Component.empty();
-    return div(classes: 'p1-finding__field', [
-      span(classes: 'p1-fieldlabel', [Component.text(label)]),
-      p(classes: 'p1-finding__value', [Component.text(text)]),
-    ]);
-  }
-
   /// Stage 3's statement of what the business review recorded.
   ///
   /// Every value is read from [CurrentBdjResult], which the page only receives
@@ -2641,171 +2392,7 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
   /// revision and this source fingerprint. Nothing here recomputes a status, and
   /// a zero-finding completion is shown as a completion -- it is a real answer,
   /// not an empty state.
-  Component _bdjFindingsCard(
-    CurrentBdjResult? current,
-    Map<String, dynamic> data,
-  ) {
-    // The confirmed identity this page already verified. A review cannot be
-    // requested against anything else, and an absent id or revision disables the
-    // action rather than falling back to a guess.
-    final m2Id = _s(data['m2_assessment_id']);
-    final revision = data['m2_revision'] is int
-        ? data['m2_revision'] as int
-        : null;
-    final canRun = m2Id.isNotEmpty && revision != null;
-    if (current == null) {
-      return section(classes: 'p1-card', [
-        div(classes: 'p1-card__head', [
-          h3(classes: 'p1-card__title', [
-            Component.text('Business review findings'),
-          ]),
-          _chip('Not read', tone: 'gray'),
-        ]),
-        p(classes: 'p1-muted', [
-          Component.text(
-            'The current-source business review could not be read for this '
-            'confirmation, so no finding is shown. This is a read failure, not '
-            'a review that found nothing.',
-          ),
-        ]),
-      ]);
-    }
-
-    final findings = current.findings;
-    final completed =
-        current.status == 'COMPLETED_WITH_FINDINGS' ||
-        current.status == 'COMPLETED_ZERO_FINDINGS';
-
-    return section(classes: 'p1-card', [
-      div(classes: 'p1-card__head', [
-        h3(classes: 'p1-card__title', [
-          Component.text('Business review findings'),
-        ]),
-        _chip(
-          completed ? '${findings.length} finding(s)' : 'Not evaluated',
-          tone: completed ? 'neutral' : 'gray',
-        ),
-      ]),
-      p(classes: 'p1-muted', [Component.text(_bdjResultLabel(current.status))]),
-      if (!completed)
-        p(classes: 'p1-muted', [
-          Component.text(
-            // A superseded execution is answered first: every sentence below
-            // describes *this* confirmation, and none of them may be used to
-            // describe an attempt that belongs to a revision the owner has
-            // already left.
-            _supersededReviewNote() ??
-                (current.status == 'VALIDATION_FAILED'
-                    ? 'A response was received but did not pass validation. No '
-                          'finding from it is shown, because none was established.'
-                    : current.status == 'STALE_RESULT'
-                    ? 'A result exists but was recorded against an earlier source. '
-                          'It is not shown as current; re-running the review is a '
-                          'separate, authorized action.'
-                    : current.status == 'UNKNOWN_OUTCOME'
-                    ? 'An execution was reserved and no outcome was recorded. It is '
-                          'not presented as a result.'
-                    : _resultLost()
-                    ? 'The provider answered this confirmation\'s review and the '
-                          'result could not be stored, so there is nothing to '
-                          'present. The authorization for this confirmed source has '
-                          'been spent, and one authorization covers one confirmed '
-                          'source: a new confirmed revision is what makes another '
-                          'review possible.'
-                    : _attemptAlreadyReturned()
-                    ? 'The provider answered this confirmation\'s one recorded '
-                          'attempt and no result was stored from it, so there is '
-                          'nothing to present. The attempt cannot be repeated '
-                          'against the same confirmed source: the ledger is '
-                          'append-only, and a new confirmed revision is what makes '
-                          'another review possible.'
-                    : 'No business review result is recorded for this confirmation. '
-                          'Running the review is a separate, authorized action.'),
-          ),
-        ]),
-      if (completed && findings.isEmpty)
-        p(classes: 'p1-muted', [
-          Component.text(
-            'The review completed and recorded no candidate uncertainty. That is '
-            'not a viability or completeness judgement.',
-          ),
-        ]),
-      // One governed action, on the stage that reads its result. It is not
-      // offered for a completed review: re-running would spend another
-      // authorization on a source that already has a current result. Nor is it
-      // offered once the ledger records a completed attempt, or once the server
-      // has said this confirmation's attempt is spent — a control that can only
-      // be refused is not an action.
-      if (!completed && !_bdjRunTerminal && !_attemptAlreadyReturned())
-        div(classes: 'p1-toolbar', [
-          button(
-            attributes: const {'type': 'button'},
-            classes: 'p1-btn p1-btn--primary',
-            disabled: _bdjRunBusy || !canRun,
-            onClick: _bdjRunBusy || !canRun
-                ? null
-                : () => _runBusinessReview(m2Id, revision),
-            [
-              Component.text(
-                _bdjRunBusy
-                    ? 'Running business review…'
-                    : 'Run business review',
-              ),
-            ],
-          ),
-        ]),
-      // A refusal belongs to the attempt that produced it, not to the card for
-      // ever. It is dismissible, and the page clears it on the next read of the
-      // source, so a spent attempt cannot leave a permanent warning sitting under
-      // a card that already states the outcome correctly.
-      if (_bdjRunError != null)
-        div(classes: 'p1-notice p1-notice--warn p1-notice--dismissable', [
-          p(classes: 'p1-notice__text', [Component.text(_bdjRunError!)]),
-          button(
-            attributes: const {'type': 'button', 'aria-label': 'Dismiss'},
-            classes: 'p1-notice__dismiss',
-            onClick: _dismissBdjError,
-            [Component.text('Dismiss')],
-          ),
-        ]),
-      for (final finding in findings) _findingCard(finding),
-    ]);
-  }
-
   /// One finding, with the fields the Approach B contract defines.
-  Component _findingCard(Map<String, dynamic> finding) {
-    final refs = _rows(finding['source_refs']);
-    final disposition = _s(finding['disposition']).trim();
-    return div(classes: 'p1-finding', [
-      div(classes: 'p1-chips', [
-        _chip(
-          _s(finding['rule_id']).isEmpty
-              ? 'Unlabelled'
-              : _s(finding['rule_id']),
-        ),
-        _chip(_human(_s(finding['kind'])), tone: 'gray'),
-        if (disposition.isNotEmpty) _chip(_human(disposition), tone: 'neutral'),
-      ]),
-      _findingField('Business attribute', finding['business_attribute']),
-      _findingField('Observed condition', finding['observed_condition']),
-      _findingField('Nature of uncertainty', finding['nature_of_uncertainty']),
-      _findingField('Evidence limitations', finding['evidence_limitations']),
-      _findingField('Decision relevance', finding['decision_relevance']),
-      _findingField('Counterargument', finding['counterargument']),
-      _findingField('Justification', finding['justification']),
-      _findingField('Next action', finding['next_action']),
-      _findingField('Covered by', finding['covered_by']),
-      if (refs.isNotEmpty)
-        div(classes: 'p1-chips', [
-          for (final ref in refs)
-            _chip(
-              _s(ref['item_key']).isEmpty ? 'Source' : _s(ref['item_key']),
-              tone: 'gray',
-            ),
-        ]),
-    ]);
-  }
-
   List<ExecutionDetail> _executionDetails({
     required AiExecutionStatus status,
     required CurrentBdjResult? current,
@@ -2917,14 +2504,23 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
       // research goals" heading plus an explanatory sentence was repetition on
       // the exact surface the owner reads to decide what to do next. The stage's
       // purpose is carried by the sections themselves: findings, then objectives.
-      // What the review actually recorded, before the objectives derived from
-      // it. A finding's disposition is what decides whether it may inform an
-      // objective, so it cannot be a click away from the objectives themselves.
-      _bdjFindingsCard(currentBdj, data),
       // The panel owns the objectives themselves: it renders the section
       // heading, the scope rail and the cards as one block.
       BdjObjectiveProposalPanel(
-        marketplaceAssessmentId: component.marketplaceAssessmentId,
+        // The identity this panel has already resolved and verified, passed as
+        // the *M2* id rather than the marketplace one. The embedded panel takes
+        // exactly one of the two (`_bindingError`), and supplying the M2 id is
+        // what lets it skip `by-marketplace`, `m2/assessments/{id}` and
+        // `confirmation-current` — three duplicate round-trips per Stage 3
+        // load, because the parent had just read all three. The embedded panel
+        // still re-checks the business context and source against the server.
+        m2AssessmentId: _s(data['m2_assessment_id']),
+        expectedRevision: data['m2_revision'] is int
+            ? data['m2_revision'] as int
+            : null,
+        confirmationId: _s(data['confirmation_id']).isEmpty
+            ? null
+            : _s(data['confirmation_id']),
         // An admitted objective is the evidence stage 3 waits for.
         onDecisionRecorded: component.onStageProgressChanged,
         // Stage 3's only execution card, handed to the rail the panel owns.

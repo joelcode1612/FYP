@@ -192,6 +192,12 @@ _CONFLICT_CODES = {
     # A pending question is waiting for review. Generating again would produce a
     # second unreviewed candidate for the same objective.
     'QG_OBJECTIVE_PENDING_QUESTION_EXISTS': 409,
+    # The attempt and its consent were already reserved, and then something
+    # failed before the execution reservation existed. That is a server-side
+    # failure, not a judgement about the owner's request, so it is 503. It is
+    # named and logged with its origin rather than reaching the client as a bare
+    # "Internal server error." with no record anywhere (DD-205).
+    'QG_PRE_DISPATCH_ABORT': 503,
 }
 
 #: Refusals whose fixed generic sentence would hide the reason. Keyed by code so
@@ -203,6 +209,9 @@ _REFUSAL_MESSAGES = {
     'QG_OBJECTIVE_PENDING_QUESTION_EXISTS': (
         'This research objective already has a question awaiting review. '
         'Review it before generating another.'),
+    'QG_PRE_DISPATCH_ABORT': (
+        'The attempt stopped after it was reserved and before it was dispatched. '
+        'No model was called. The failure has been recorded for investigation.'),
 }
 
 
@@ -351,6 +360,20 @@ def _record_refusal(exc, *, assessment_id, authorization_id, runner,
     from one place so they cannot disagree.
     """
     execution = getattr(runner, 'last_execution', None) or {}
+    # The runner knows its run even when no execution receipt was produced:
+    # ``ensure_qg_run`` assigns ``last_run_id`` before any provider call, and the
+    # attempt reservation happens after that. Reading it here is what lets a
+    # failure that occurred *after* the run existed still be recorded. That is
+    # precisely the case that used to leave no trace: five authorizations were
+    # consumed and the outcome table stayed empty because ``last_execution`` was
+    # never set (DD-207).
+    run_id = execution.get('run_id') or getattr(runner, 'last_run_id', None)
+    attempt_no = execution.get('attempt_no')
+    if attempt_no is None and run_id is not None:
+        # 0 means "reserved, never executed". ``attempt_no`` is NOT NULL with no
+        # lower bound, and the unique (run_id, attempt_no) key keeps this to one
+        # settlement row per run, so it cannot masquerade as a real attempt.
+        attempt_no = 0
     logging.getLogger('sitewise').warning(
         'direct-qg refused code=%s assessment=%s authorization=%s '
         'dispatched=%s http_status=%s model_returned=%s finish_reason=%s',
@@ -365,10 +388,9 @@ def _record_refusal(exc, *, assessment_id, authorization_id, runner,
 
         outcome_store.record(
             engine,
-            run_id=execution.get('run_id'),
-            attempt_no=(execution.get('attempt_no')
-                        or outcome_store.latest_attempt_no(
-                            engine, execution.get('run_id'))),
+            run_id=run_id,
+            attempt_no=(attempt_no if attempt_no is not None
+                        else outcome_store.latest_attempt_no(engine, run_id)),
             outcome=outcome_store.REFUSED,
             refusal_code=str(exc),
             prompt_version=getattr(prompt, 'version', None),

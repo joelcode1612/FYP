@@ -455,9 +455,9 @@ enum BdjGenerationReason {
     BdjGenerationReason.capacityExhausted =>
       'Three additional objectives are already approved. Reject one to free a slot.',
     BdjGenerationReason.attemptsExhausted =>
-      'This confirmed source has used every generation attempt its run holds. '
-          'Approval capacity is separate and may still remain; a new confirmed '
-          'revision starts a fresh run.',
+      'An operational limit on generation spend has been reached for this '
+          'declaration. Approving a proposal resets it; your declaration does '
+          'not need to change.',
     BdjGenerationReason.unavailable =>
       'Objective generation is not currently available for this assessment.',
     BdjGenerationReason.unrecognised =>
@@ -472,6 +472,17 @@ final class BdjObjectiveGeneration {
   final BdjGenerationReason reason;
   final int attempts;
 
+  /// The operational provider-cost budget, when a deployment adopts one.
+  ///
+  /// Zero means no breaker is adopted, which is the default: the entrepreneur
+  /// may run as many passes as the approval capacity requires. This is NOT a
+  /// cardinality rule and it is not derived from the approval cap — the server
+  /// sends both numbers so the page can state them without inventing either.
+  final int passAllowance;
+
+  /// Passes reserved since the last approval. An approval resets it.
+  final int passesSinceApproval;
+
   /// Null when the ledger could not be read, so "no run" is not inferred.
   final bool? runRecorded;
 
@@ -483,6 +494,8 @@ final class BdjObjectiveGeneration {
     required this.eligible,
     required this.reason,
     required this.attempts,
+    this.passAllowance = 0,
+    this.passesSinceApproval = 0,
     this.runRecorded,
     this.executionState,
   });
@@ -500,6 +513,13 @@ final class BdjObjectiveGeneration {
   /// that reports `eligible: true` with an unrecognised reason is not trusted.
   bool get canGenerate => eligible && reason.allowsGenerate;
 
+  /// Whether an operational cost breaker is adopted at all.
+  bool get hasPassBudget => passAllowance > 0;
+
+  /// Passes left under the operational budget; null when no breaker is adopted.
+  int? get passesRemaining =>
+      hasPassBudget ? (passAllowance - passesSinceApproval).clamp(0, passAllowance) : null;
+
   factory BdjObjectiveGeneration.fromJson(Map<String, dynamic> json) {
     final attempts = (json['attempts'] as num?)?.toInt() ?? 0;
     final runRecorded = json['run_recorded'];
@@ -508,6 +528,9 @@ final class BdjObjectiveGeneration {
       eligible: json['eligible'] == true,
       reason: BdjGenerationReason.parse(json['reason']),
       attempts: attempts,
+      passAllowance: (json['pass_allowance'] as num?)?.toInt() ?? 0,
+      passesSinceApproval:
+          (json['passes_since_approval'] as num?)?.toInt() ?? 0,
       runRecorded: runRecorded is bool ? runRecorded : null,
       executionState: json['execution_state'] as String?,
     );
@@ -539,6 +562,15 @@ final class BdjObjectiveCapacity {
   final int propose;
   final int remaining;
 
+  /// The permanent fixed objectives the server counts. Sent by the server
+  /// (`capacity.fixed`) so the page never has to know that the number is six.
+  final int fixed;
+
+  /// The ceiling on **active** objectives: `fixed + approveCap`. Sent by the
+  /// server (`capacity.active_cap`) and used verbatim; the page must not
+  /// recompute a maximum it was given, or the two can disagree.
+  final int activeCap;
+
   const BdjObjectiveCapacity({
     required this.contract,
     required this.approved,
@@ -546,6 +578,8 @@ final class BdjObjectiveCapacity {
     required this.perPass,
     required this.propose,
     required this.remaining,
+    this.fixed = 0,
+    this.activeCap = 0,
   });
 
   static const unknown = BdjObjectiveCapacity(
@@ -566,6 +600,18 @@ final class BdjObjectiveCapacity {
   /// The cap has been reached: no pass is offered and no approval is accepted.
   bool get exhausted => known && remaining <= 0;
 
+  /// The ceiling to show beside the current count, or null when unknown.
+  ///
+  /// Server-first: `active_cap` when it was sent, otherwise derived from the two
+  /// halves the same response carries. Never a literal, and never a guess when
+  /// the budget could not be read at all.
+  int? get scopeCeiling {
+    if (!known) return null;
+    if (activeCap > 0) return activeCap;
+    if (fixed > 0) return fixed + approveCap;
+    return null;
+  }
+
   factory BdjObjectiveCapacity.fromJson(Map<String, dynamic> json) =>
       BdjObjectiveCapacity(
         contract: (json['contract'] ?? '') as String,
@@ -574,6 +620,8 @@ final class BdjObjectiveCapacity {
         perPass: (json['per_pass'] as num?)?.toInt() ?? 0,
         propose: (json['propose'] as num?)?.toInt() ?? 0,
         remaining: (json['remaining'] as num?)?.toInt() ?? 0,
+        fixed: (json['fixed'] as num?)?.toInt() ?? 0,
+        activeCap: (json['active_cap'] as num?)?.toInt() ?? 0,
       );
 }
 

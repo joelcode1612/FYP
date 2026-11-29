@@ -58,11 +58,25 @@ OWNER_ID = 'owner:project1-routing-design-evaluation'
 
 #: The receipt recorded in the artifact. It quotes the act that authorised the
 #: round so a reader can trace it without the conversation.
-RECEIPT = (
-    'PROJECT1 owner direction 2026-11-29: authorize controlled cloud LLM '
-    'evaluation of adaptive routing design, synthetic assessment data only, '
-    'one call per configuration A/B/C/D, no publication, no customer fielding, '
-    'no automatic adoption.')
+#: The owner's receipt, **per round**. A receipt that still says "one call per
+#: configuration A/B/C/D" while the artifact binds a single B-A5 call describes a
+#: different act from the one being authorised, which is how a reviewer ends up
+#: approving one thing and spending another.
+RECEIPTS = {
+    'cloud_round4': (
+        'PROJECT1 owner direction 2026-11-29: authorize controlled cloud LLM '
+        'evaluation of adaptive routing design, synthetic assessment data only, '
+        'one call per configuration A/B/C/D, no publication, no customer fielding, '
+        'no automatic adoption.'),
+    'cloud_round7': (
+        'PROJECT1 owner direction 2026-11-29 (revision 3): authorize ONE controlled '
+        'cloud LLM evaluation of adaptive routing design, configuration B-A5 only '
+        '(call CL-05; additional objective TEST-OBJ-A5; question TESTQ-A5-1; '
+        'respondent-answer-dependent dependency Q04_ANSWER EQ SUBSTANTIVE_NONZERO), '
+        'synthetic assessment data only, one attempt, no retry, no publication, no '
+        'customer fielding, no automatic adoption.'),
+}
+RECEIPT = RECEIPTS['cloud_round4']
 
 
 def _load_retest():
@@ -102,8 +116,16 @@ def build_artifact(round_name: str = 'cloud_round4', *,
     # call table. The suffix exists because a re-issue must be a *separate*
     # artifact: the earlier one named the ceiling each spent call ran under, and
     # overwriting it would erase the record of what was approved.
-    calls_to_authorise = (SCN.ROUND4_CALLS if round_name.startswith('cloud_round4')
-                          else SCN.BASELINE_CALLS)
+    # Each round has its own call table. Round 7 is the single focused
+    # respondent-answer-dependent call; it is a separate table rather than an
+    # extra entry in BASELINE_CALLS so the historical rounds keep the exact call
+    # set they were authorised under.
+    if round_name.startswith('cloud_round4'):
+        calls_to_authorise = SCN.ROUND4_CALLS
+    elif round_name.startswith('cloud_round7'):
+        calls_to_authorise = SCN.ROUND7_CALLS
+    else:
+        calls_to_authorise = SCN.BASELINE_CALLS
     if call_ids:
         known = {c['call_id'] for c in calls_to_authorise}
         unknown = sorted(set(call_ids) - known)
@@ -132,7 +154,12 @@ def build_artifact(round_name: str = 'cloud_round4', *,
         }
 
     status = budget.status()
-    cap = min(MAX_CALLS_THIS_ROUND, int(status['remaining']))
+    # `max_attempts` is the number of attempts this artifact can actually spend.
+    # The round ceiling and the remaining budget are upper bounds; the bindings are
+    # the real limit, because each binding can be dispatched once and is then
+    # marked consumed. Reporting 12 here for a one-call round would overstate the
+    # authority the artifact carries.
+    cap = min(MAX_CALLS_THIS_ROUND, int(status['remaining']), len(calls))
     if cap < len(calls):
         raise SystemExit(
             f'only {cap} attempt(s) remain but {len(calls)} calls are requested; '
@@ -153,7 +180,7 @@ def build_artifact(round_name: str = 'cloud_round4', *,
         'purpose': RD_PURPOSE,
         'consent_version': RD_CONSENT_VERSION,
         'authorized_by': 'PROJECT1 owner direction 2026-11-29',
-        'operator_receipt': RECEIPT,
+        'operator_receipt': RECEIPTS.get(round_name, RECEIPT),
         'issued_at': datetime.now(timezone.utc).isoformat(),
         'actor_id': OWNER_ID,
         'consent_owner_id': OWNER_ID,

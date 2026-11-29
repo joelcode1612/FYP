@@ -57,6 +57,15 @@ class M2WorkflowPanel extends StatefulComponent {
   final bool embedded;
   final String? marketplaceAssessmentId;
   final void Function()? onDeclarationChanged;
+
+  /// Called when answers were stored but the declaration was **not** confirmed.
+  ///
+  /// A tick is a write, not a confirmation. Stage 2 completes on the
+  /// confirmation alone, so the assessment record and the readiness envelope
+  /// are unchanged by a saved answer -- firing [onDeclarationChanged] for one
+  /// made a single radio tick re-read the whole assessment and remount the
+  /// page around the form, which is what the owner saw as a page reload.
+  final void Function()? onAnswerSaved;
   final void Function()? onDeclarationEditing;
 
   const M2WorkflowPanel({
@@ -66,6 +75,7 @@ class M2WorkflowPanel extends StatefulComponent {
     this.embedded = false,
     this.marketplaceAssessmentId,
     this.onDeclarationChanged,
+    this.onAnswerSaved,
     this.onDeclarationEditing,
   });
 
@@ -601,11 +611,17 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     return out;
   }
 
-  void _setComposite(String key, String name, Object? value) {
+  void _setComposite(Map<String, dynamic> item, String name, Object? value) {
+    final key = item['item_key'] as String;
     setState(() {
       final current = _editorComposite[key] ?? <String, dynamic>{};
       _editorComposite[key] = {...current, name: value};
       _touched.add(key);
+      // Editing a field IS an answer. Without this an item that had been
+      // skipped (NOT_PROVIDED) kept that state through every keystroke, so the
+      // Save control stayed disabled and the value could never be stored --
+      // the owner saw a question they could not answer or save.
+      if (_answerable(item)) _editorState[key] = 'ANSWERED';
     });
     _scheduleAutoSave(textInput: true);
   }
@@ -682,6 +698,18 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     }
     return states;
   }
+
+  /// True when this card can still produce an ANSWERED record.
+  ///
+  /// A skip is a record, not a lock. `NOT_PROVIDED` and `SKIPPED_OPTIONAL`
+  /// stay inside the item's allowed states precisely so the owner may change
+  /// their mind, and M2V2-18's own rule says an unanswered hypothesis "is a
+  /// valid outcome and is never treated as a defect" -- which only holds if
+  /// answering it later is still possible. Keying the editor's `disabled` flag
+  /// off `state == 'ANSWERED'` made a single click on "Not applicable"
+  /// permanent: the fields greyed out and Save stayed disabled forever.
+  bool _answerable(Map<String, dynamic> item) =>
+      _editable(item) && _allowedStates(item).contains('ANSWERED');
 
   bool _editable(Map<String, dynamic> item) {
     if (!_applicable(item)) return false;
@@ -965,7 +993,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       // produces has changed. Rebuilding it here keeps the preview on the
       // revision the reader is looking at instead of the one they arrived with.
       unawaited(_loadConceptPreview());
-      if (_dirtyCount() == 0) component.onDeclarationChanged?.call();
+      if (_dirtyCount() == 0) component.onAnswerSaved?.call();
     } catch (_) {
       if (mounted) {
         setState(
@@ -1862,7 +1890,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final type = '${field['type']}';
     final fieldLabel = _compositeFieldLabel(field);
     final required = _compositeFieldRequired(item, field, values);
-    final disabled = state != 'ANSWERED';
+    final disabled = !_answerable(item);
     final value = values[name];
     final id = 'm2-$key-$name';
     // A single-choice field stores one String; a multi-choice field stores a
@@ -1895,9 +1923,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                     } else {
                       next.add(code);
                     }
-                    _setComposite(key, name, next);
+                    _setComposite(item, name, next);
                   } else {
-                    _setComposite(key, name, code);
+                    _setComposite(item, name, code);
                   }
                 },
               ),
@@ -1930,7 +1958,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             'inputmode': 'decimal',
             'placeholder': '0.00',
           },
-          events: events<String>(onInput: (v) => _setComposite(key, name, v)),
+          events: events<String>(onInput: (v) => _setComposite(item, name, v)),
         )
       else
         // TEXT is arbitrary text. A single-line input silently drops newlines,
@@ -1940,7 +1968,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           rows: field['max_length'] is int && (field['max_length'] as int) > 200 ? 4 : 1,
           classes: 'm1-textarea',
           attributes: {'id': id, 'aria-label': fieldLabel},
-          events: events<String>(onInput: (v) => _setComposite(key, name, v)),
+          events: events<String>(onInput: (v) => _setComposite(item, name, v)),
           [Component.text(value is String ? value : '')],
         ),
       // Guidance sits outside the control, so it stays readable while the owner
@@ -1960,7 +1988,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   Component _compositeList(Map<String, dynamic> item, Map<String, dynamic> field,
       Map<String, dynamic> values, String state) {
-    final key = item['item_key'] as String? ?? '';
     final name = '${field['name']}';
     final raw = values[name];
     final rows = raw is List
@@ -1975,7 +2002,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
               if (sub is Map) Map<String, dynamic>.from(sub),
           ]
         : <Map<String, dynamic>>[];
-    final disabled = state != 'ANSWERED';
+    final disabled = !_answerable(item);
 
     return div(classes: 'asw-composite__list', [
       for (var i = 0; i < rows.length; i++)
@@ -1993,7 +2020,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                   onInput: (v) {
                     final next = [for (final row in rows) {...row}];
                     next[i] = {...next[i], '${sub['name']}': v};
-                    _setComposite(key, name, next);
+                    _setComposite(item, name, next);
                   },
                 ),
               ),
@@ -2006,7 +2033,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                 : () {
                     final next = [for (final row in rows) {...row}]
                       ..removeAt(i);
-                    _setComposite(key, name, next);
+                    _setComposite(item, name, next);
                   },
             [Component.text('Remove')],
           ),
@@ -2021,7 +2048,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                   for (final row in rows) {...row},
                   <String, dynamic>{},
                 ];
-                _setComposite(key, name, next);
+                _setComposite(item, name, next);
               },
         [Component.text('Add ${_humanise(name)} entry')],
       ),
@@ -2039,8 +2066,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final options = _options(item);
     final editable = _editable(item);
     final multi = kind == 'MULTI';
-    final state = _editorState[key] ??
-        (!_applicable(item) ? 'NOT_APPLICABLE' : 'ANSWERED');
     final codes = _editorCodes[key] ?? const <String>[];
     final saved = draft.answers.containsKey(key) && !_isDirty(item);
     final mode = _cardMode(item);
@@ -2141,7 +2166,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                   type: multi ? InputType.checkbox : InputType.radio,
                   name: 'm2-$key',
                   checked: codes.contains(option['code']),
-                  disabled: state != 'ANSWERED',
+                  // A skipped single/multi item keeps ANSWERED among its
+                  // allowed states, so the same rule applies here: the
+                  // choice stays open and picking one re-opens the answer.
+                  disabled: !_answerable(item),
                   events: events(
                     onChange: (_) {
                       setState(() {
@@ -2747,7 +2775,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         error = null;
         notice = 'No changes to save.';
       });
-      component.onDeclarationChanged?.call();
+      component.onAnswerSaved?.call();
       return;
     }
     setState(() {
@@ -2827,7 +2855,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             'kept. ${failureMessages.toSet().join(' ')}';
       }
     });
-    if (_dirtyCount() == 0) component.onDeclarationChanged?.call();
+    if (_dirtyCount() == 0) component.onAnswerSaved?.call();
     // Only re-read when something was actually stored: a fully failed round
     // leaves the revision untouched, and refetching would replace a readable
     // preview with a spinner for no new information.

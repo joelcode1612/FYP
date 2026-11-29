@@ -44,11 +44,14 @@ sys.path.insert(0, str(ROOT / 'src'))
 
 PSQL = r'C:/Program Files/PostgreSQL/16/bin/psql.exe'
 CLONE = 'project1_pg18_audit_proof'
-#: Owner decision 1 (2026-11-29) REJECTED creating these tables. The migration
-#: now lives under `migrations/rejected/` and is kept only so this proof stays
-#: reproducible as a historical record. This script is the *only* thing allowed
-#: to run it, and it only ever runs it against the disposable clone above.
-MIGRATION = ROOT / 'migrations' / 'rejected' / '20261129_04_qg_explanation_audit.sql'
+#: Owner decision 1 (2026-11-29) refused *creating* these tables; the 2026-11-29
+#: continuation directive changed the verdict from REJECTED to DEFERRED, so the
+#: migration now lives under `migrations/deferred/`. It is kept so this proof
+#: stays reproducible as a historical record and so the schema is the artefact a
+#: future approval would apply. This script is the *only* thing allowed to run
+#: it, and it only ever runs it against the disposable clone above.
+MIGRATION = (ROOT / 'migrations' / 'deferred'
+             / '20261129_04_qg_explanation_audit.sql')
 
 
 def _psql(db: str, sql: str | None = None, *, file: Path | None = None) -> tuple[int, str, str]:
@@ -70,8 +73,13 @@ def main() -> int:
     report: dict = {
         'report': 'p2_1-audit-clone-proof/1',
         'generated_at': datetime.now(timezone.utc).isoformat(),
-        'owner_decision': 'REJECTED (decision 1, 2026-11-29)',
-        'purpose': 'historical design record only; not a deployment candidate',
+        'owner_decision': 'DEFERRED (was REJECTED under decision 1, 2026-11-29)',
+        'owner_decision_history': [
+            '2026-11-29 decision 1: REJECTED — create the audit tables: reject',
+            '2026-11-29 continuation directive: DEFERRED, not rejected',
+        ],
+        'purpose': ('historical design record and the schema a future approval '
+                    'would apply; not a deployment candidate'),
         'migration': MIGRATION.name,
         'migration_location': str(MIGRATION.relative_to(ROOT)),
         'clone_database': CLONE,

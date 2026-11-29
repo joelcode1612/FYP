@@ -53,11 +53,16 @@ FIXTURE_OWNER = '32ef694a-69b0-4863-a77f-b9cf6c056b56'
 #: The additional question. A UUID, not a ``TESTQ-*`` name: the runtime's
 #: assignment table refuses any additional-question identity that is neither a
 #: governed code nor a UUID, so a release physically cannot carry the pretest name.
-ADDITIONAL_Q = 'a0480000-0000-4000-8000-000000000048'
-ADDITIONAL_VERSION = 'TESTONLY-AQ48/1'
-CANDIDATE_KEY = 'TESTONLY-ARD-AQ48'
-CALL_ID = 'TESTONLY-ARD-48'
-ADOPTION_RECEIPT = 'TESTONLY-ARD-20261129-48'
+ADDITIONAL_Q = 'a5a5a5a5-0000-4000-8000-000000000051'
+ADDITIONAL_VERSION = 'TESTONLY-AQ5/1'
+CANDIDATE_KEY = 'TESTONLY-ARD-AQ5'
+CALL_ID = 'TESTONLY-ARD-5'
+ADOPTION_RECEIPT = 'TESTONLY-ARD-20261129-A5'
+#: The cloud call whose proposal was evaluated. The runtime rehearsal below runs
+#: the authored REF-A5-1 rule, which the CL-05 response matched exactly; adopting
+#: the cloud *record* additionally requires retiring the rule already ACTIVE on
+#: this question, which is a separate step.
+CLOUD_CALL_ID = 'CL-05'
 REVIEW_RECEIPT = 'REVIEW-ARD-TESTONLY-48'
 
 RESPONDENTS = [f'synthetic-cq-{i:03d}@example.invalid' for i in range(6)]
@@ -135,8 +140,10 @@ def ensure_candidate(conn) -> str:
         def __init__(self, fact, operator, values=()):
             self.fact, self.operator, self.values = fact, operator, tuple(values)
 
-    conditions = [Cond('Q02_VISIBLE', 'IS_TRUE'),
-                  Cond('Q04_ANSWER', 'EQ', ('SUBSTANTIVE_NONZERO',))]
+    # The authored reference rule (REF-A5-1): the additional question is admitted
+    # only when the respondent reported at least one existing-cafe purchase in the
+    # past 30 days. One clause, ADMIT, ALL -- the whole scope the compiler has.
+    conditions = [Cond('Q04_ANSWER', 'EQ', ('SUBSTANTIVE_NONZERO',))]
     verdict = SEM.assess_relationship(question_id=ADDITIONAL_Q,
                                       conditions=conditions, routing_effect='ADMIT')
     if list(verdict.defects):
@@ -158,16 +165,15 @@ def ensure_candidate(conn) -> str:
     payload = {
         'candidate_id': CANDIDATE_KEY,
         'contract_version': 'p1-routing-design/1.2',
-        'design_title': ('TEST ONLY — admit the additional question only when the '
-                         'presence question is shown and existing use is substantive'),
-        'related_objectives': ['TEST-OBJ-A4'],
+        'design_title': ('TEST ONLY — admit the time-of-day question only to '
+                         'respondents who reported a recent cafe purchase'),
+        'related_objectives': ['TEST-OBJ-A5'],
         'related_questions': [ADDITIONAL_Q],
         'research_contribution': ('None. This design exists to exercise the '
                                   'compile, release and runtime path.'),
         'research_limitation': ('It is a fixture and is never presented as a '
                                 'scientific adaptive design.'),
         'cause_conditions': [
-            {'fact': 'Q02_VISIBLE', 'operator': 'IS_TRUE', 'values': []},
             {'fact': 'Q04_ANSWER', 'operator': 'EQ',
              'values': ['SUBSTANTIVE_NONZERO']},
         ],
@@ -176,6 +182,8 @@ def ensure_candidate(conn) -> str:
         'measurement_implications': 'None. A fixture does not change a denominator.',
         'scientific_uncertainties': 'Not assessed. A fixture is not a proposal.',
     }
+    # NOTE: the cloud-proposal override lives in `main()` rather than here, so the
+    # candidate this function registers is always the authored REF-A5-1 fixture.
     admission = {
         'call_id': CALL_ID,
         'configuration_id': 'TEST-ONLY-FIXTURE',
@@ -240,6 +248,17 @@ def ensure_rule(candidate_id: str) -> str:
     engine = create_engine(os.environ['DATABASE_URL'], future=True)
     try:
         with Session(engine) as session:
+            # After CL-05's adoption the rule in force on this question is the cloud
+            # one. Verify *that* rule rather than adopting a second candidate: the
+            # point of the rehearsal is what the engine will actually read.
+            in_force = session.execute(text(
+                "SELECT id, candidate_id FROM project1.routing_design_rules "
+                "WHERE question_id = :q AND status = 'ACTIVE'"),
+                {'q': ADDITIONAL_Q}).mappings().first()
+            if in_force is not None:
+                print(f"  ACTIVE rule in force: {str(in_force['id'])[:8]} "
+                      f"from candidate {str(in_force['candidate_id'])[:8]}")
+                return str(in_force['id'])
             status = session.execute(text(
                 'SELECT status FROM project1.routing_design_candidates '
                 'WHERE id = CAST(:id AS uuid)'), {'id': candidate_id}).scalar_one()
@@ -335,20 +354,30 @@ def build_release(conn) -> tuple[str, dict, dict]:
               'response_format': row.question.response_type,
               'question_version': str(contract['spec_version'])}
              for row in populated.questions]
-    items.append({
-        'item_id': ADDITIONAL_Q,
-        'section': builder.SECTION_ADDITIONAL,
-        'stem': ('TEST ONLY — would you buy from this concept again?'),
-        'response_format': 'ordinal_single',
-        'options': [{'code': 'YES', 'label': 'Yes'},
-                    {'code': 'NO', 'label': 'No'}],
+    # The additional item is composed by the production Section B mechanism from
+    # the fixture the model is shown, so the released question *is* the fixture's
+    # question: same objective, same stem, same four bands, same validation
+    # definition. The UUID is the fixture's own declared runtime identity, so the
+    # binding is exercised rather than restated.
+    from sitewise.project1 import routing_design_fixtures as _fixtures
+    from sitewise.services.questionnaire_composition import build_additional_item
+
+    _fixture = _fixtures.question('TESTQ-A5-1')
+    if _fixture.runtime_question_id != ADDITIONAL_Q:
+        raise SystemExit('the fixture runtime identity is not the one under test')
+    items.append(build_additional_item({
+        'candidate_id': ADDITIONAL_Q,
+        'question': _fixture.stem,
+        'response_format': _fixture.response_format,
+        'response_codes': [o['code'] for o in _fixture.measurement['options']],
+        'options': [{'code': o['code'], 'label': o['label'], 'order': o.get('order')}
+                    for o in _fixture.measurement['options']],
+        'abstention_code': None,
+        'objective_id': _fixture.objective_id,
         'measurement_version': ADDITIONAL_VERSION,
-        'objective_id': 'TEST-OBJ-A4',
         'candidate_state': 'APPROVED',
-        # The adapter requires an individually approved candidate by name; this is
-        # the fixture's TEST ONLY review decision, not a scientific approval.
-        'review_decision': 'APPROVE_FOR_REVIEW',
-    })
+        'review': {'decision': 'APPROVE_FOR_REVIEW'},
+    }, order=len(items) + 1))
     composed = {'items': items, 'declarations': {'slot_values': dict(slots)}}
 
     from sqlmodel import Session
@@ -434,6 +463,112 @@ def build_release(conn) -> tuple[str, dict, dict]:
     return UUID(str(release_id)), manifest, policy
 
 
+def ensure_respondents(conn, run_tag):
+    """Six synthetic respondents scoped to this run.
+
+    A fixed set would make the harness non-repeatable: `create_session` returns an
+    existing session rather than a new one, so the second run would inherit the
+    first run's answers and every scenario would start mid-questionnaire. Fresh
+    identities per run give each scenario a genuine first session, and keep each
+    run's evidence separately identifiable.
+    """
+    cur = conn.cursor()
+    people = []
+    for index in range(6):
+        person = uuid4()
+        cur.execute(
+            'INSERT INTO public.users(user_id, email, role, account_status, '
+            "email_verified, created_at, updated_at) VALUES (%s, %s, 'entrepreneur', "
+            "'active', true, now(), now())",
+            (str(person), f'synthetic-cq-cp48-{run_tag}-{index:02d}@example.invalid'))
+        people.append(person)
+    return people
+
+
+def establish_preview_chain(conn, campaign, release_id, manifest_hash, people):
+    """Grant the synthetic respondents read access to this campaign.
+
+    Why this is required
+    --------------------
+    `cq_sessions` INSERT is gated by `cq_respondent_insert`, and that predicate
+    *is* satisfied here (actor matches the respondent, and
+    `cq_participant_campaign_release` returns the release). The insert still
+    fails, because `create_session` issues `INSERT ... RETURNING` and PostgreSQL
+    checks the **SELECT** policy against the returned row. The only SELECT
+    policy is `ee01_owner_read`:
+
+        cq_campaign_owned_by_actor(campaign_id)
+        OR cq_session_respondent(id)
+        OR cq_synthetic_can_read('cq_campaigns', campaign_id)
+
+    All three are STABLE, so `cq_session_respondent(id)` cannot see a row this
+    very statement is inserting, and a respondent is never the campaign owner.
+    The consequence is general, not fixture-specific: **no real respondent can
+    start a session**, because the row cannot satisfy any SELECT policy before it
+    exists. That defect is reported, not patched here -- the policies are left
+    exactly as they are.
+
+    A developer-preview session can start, because the campaign already exists
+    and `cq_synthetic_can_read` resolves it. This harness drives synthetic
+    sessions, so it establishes precisely the chain the operator script
+    establishes: a run, the campaign binding, a preview grant and an execution
+    grant -- all `SYNTHETIC_TEST` / `DEVELOPER_PREVIEW` / `real_reportable=false`.
+    """
+    from sitewise.domain.customer_questionnaire import digest as _d
+
+    cur = conn.cursor()
+    run_id = uuid4()
+    key = {'id': str(campaign['id'])}
+    source = {'release_id': str(release_id),
+              'assessment_id': str(campaign['assessment_id'])}
+    imported = {k: str(v) for k, v in dict(campaign).items()}
+
+    cur.execute(
+        'INSERT INTO cq_synthetic_import_runs(run_id, owner_user_id, package_sha256, '
+        'plan_sha256, origin, effective_mode, consent_semantics, real_reportable, '
+        'operator_receipt, manifest_json) VALUES (%s, %s, %s, %s, '
+        "'SYNTHETIC_TEST', 'DEVELOPER_PREVIEW', "
+        "'SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT', false, %s, %s) "
+        'ON CONFLICT DO NOTHING',
+        (str(run_id), str(campaign['owner_user_id']), manifest_hash, manifest_hash,
+         ADOPTION_RECEIPT,
+         json.dumps({'contract_version': 'cq-publication-run/1',
+                     'release_id': str(release_id),
+                     'manifest_hash': manifest_hash,
+                     'source_class': 'SYNTHETIC_FIXTURE'})))
+
+    # `cq_synthetic_import_records` is keyed by (table_name, record_key_hash), so
+    # a re-run finds the binding from a previous run. The grants must hang off the
+    # run that actually owns the binding, or `cq_synthetic_can_read` joins to a run
+    # whose grant row does not exist and returns false.
+    cur.execute(
+        'INSERT INTO cq_synthetic_import_records(run_id, table_name, source_key, '
+        'source_key_hash, record_key, record_key_hash, source_sha256, imported_sha256, '
+        "record_kind, origin, real_reportable) VALUES (%s, 'cq_campaigns', %s, %s, "
+        "%s, %s, %s, %s, 'DEVELOPER_ACTION', 'SYNTHETIC_TEST', false) "
+        'ON CONFLICT (table_name, record_key_hash) DO NOTHING',
+        (str(run_id), json.dumps(source, sort_keys=True), _d(source),
+         json.dumps(key, sort_keys=True), _d(key), manifest_hash, _d(imported)))
+    cur.execute('SELECT run_id FROM cq_synthetic_import_records '
+                "WHERE table_name = 'cq_campaigns' AND record_key_hash = %s",
+                (_d(key),))
+    run_id = cur.fetchone()[0]
+
+    for person in people:
+        cur.execute(
+            'INSERT INTO cq_synthetic_preview_grants(run_id, developer_user_id, '
+            'principal_source, profile_anchor_sha256, may_pause_resume, operator_receipt) '
+            "VALUES (%s, %s, 'EXISTING_VERIFIED_APP_PROFILE', %s, true, %s) "
+            'ON CONFLICT DO NOTHING',
+            (str(run_id), str(person), _d({'run': str(run_id), 'person': str(person)}),
+             ADOPTION_RECEIPT))
+        cur.execute(
+            'INSERT INTO cq_synthetic_execution_grants(run_id, developer_user_id, '
+            'operator_receipt) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING',
+            (str(run_id), str(person), ADOPTION_RECEIPT))
+    return run_id
+
+
 def main() -> int:
     load_env()
     conn = admin()
@@ -459,8 +594,8 @@ def main() -> int:
     predicate = policy['gate']['token_predicates'].get(token) if token else None
     record(bool(token) and token.startswith('RD_'),
            'the release policy routes it through a compiled token', str(token))
-    record(bool(predicate) and len(predicate['clauses']) == 3,
-           'the predicate is the screen clause plus the rule clauses',
+    record(bool(predicate) and len(predicate['clauses']) == 2,
+           'the predicate is the screen clause plus the rule clause',
            json.dumps(predicate) if predicate else 'missing')
     record(policy.get('compiled_gates', [{}])[0].get('rule_id') == rule_id,
            'the policy records which rule produced the gate',
@@ -476,11 +611,7 @@ def main() -> int:
     campaign = service.create_campaign(FIXTURE_M2, release_id, owner)
     record(True, 'a campaign binds the release', str(campaign['id'])[:8])
 
-    cur.execute('SELECT user_id FROM public.users WHERE email = ANY(%s) ORDER BY email',
-                (RESPONDENTS,))
-    # psycopg2 returns uuid columns as text here, and the store refuses an actor
-    # that is not a UUID instance -- deliberately, so a caller cannot pass a name.
-    people = [UUID(str(row[0])) for row in cur.fetchall()]
+    people = ensure_respondents(conn, uuid4().hex[:8])
     record(len(people) >= 5, 'synthetic respondents are available', f'{len(people)}')
     for person in people:
         service.invite(campaign['id'], person, owner)
@@ -488,6 +619,10 @@ def main() -> int:
     from sitewise.domain.customer_questionnaire import digest as _digest
 
     mh = _digest(manifest)
+
+    run_id = establish_preview_chain(conn, campaign, release_id, mh, people)
+    record(True, 'the synthetic preview chain admits the respondents',
+           f'run {str(run_id)[:8]}')
 
     def new_session(person):
         s = service.start(campaign['id'], mh, 'EN', person)
@@ -503,8 +638,14 @@ def main() -> int:
 
     def answer(s, person, slot, value):
         s = deliver(s, person)
+        # `present` takes `edit_slot_id` only to re-open a slot that already has an
+        # answer event (`row['event_id'] is not None`). A first answer presents the
+        # runtime's own next question, so the slot is asserted rather than forced.
         view = service.present(s['session_id'], person, revision=s['revision'],
-                               manifest_hash=mh, edit_slot_id=slot)
+                               manifest_hash=mh)
+        presented = view['presentation']['slot_id']
+        if presented != slot:
+            raise RuntimeError(f'expected {slot} to be next, runtime offered {presented}')
         return service.answer(s['session_id'], person, revision=s['revision'],
                               manifest_hash=mh, request_id=uuid4(),
                               display_id=view['presentation']['display_id'],
@@ -513,15 +654,40 @@ def main() -> int:
     def row_of(view, slot):
         return next((r for r in view['routing'] if r['slot_id'] == slot), None)
 
+    # Fixed-core answers, in the order the runtime itself selects them. A
+    # single-select takes its code as a scalar; a multi-select takes a list.
+    def auto_value(slot):
+        question = next(q for q in manifest['questions'] if q['id'] == slot)
+        item = question['validation']
+        codes = item.get('substantive_codes') or item.get('codes') or []
+        if not codes:
+            raise RuntimeError(f'{slot} declares no code the harness can answer')
+        return [codes[0]] if item['type'].startswith('multi_select') else codes[0]
+
     def drive(person, q04_value, *, answer_q04=True):
+        """Answer the fixed core in the runtime's own order, then stop.
+
+        The additional question is composed after the fixed core, so it can only
+        become the next slot once every shown fixed-core question has been
+        answered. Driving the whole core is what makes "the rule controls
+        progression" a statement about the real questionnaire rather than about a
+        one-question fixture, and it exercises fixed-core routing on the way.
+        """
         s = new_session(person)
-        s = deliver(s, person)
-        s = answer(s, person, 'Q01', ['LIVE'])
-        if s['next_slot_id'] == 'Q02':
-            s = answer(s, person, 'Q02', ['LIVE'])
-        if answer_q04:
-            s = answer(s, person, 'Q04', q04_value)
-        return s
+        for _ in range(40):
+            # A slot whose gate reads a stimulus fact only becomes next once that
+            # stimulus has been delivered.
+            s = deliver(s, person)
+            slot = s['next_slot_id']
+            if slot is None or slot == ADDITIONAL_Q:
+                return s
+            if slot == 'Q04':
+                if not answer_q04:
+                    return s
+                s = answer(s, person, slot, q04_value)
+            else:
+                s = answer(s, person, slot, auto_value(slot))
+        raise RuntimeError('fixed core did not terminate')
 
     # 1. condition true
     s = drive(people[0], 'ONE')
@@ -537,12 +703,30 @@ def main() -> int:
     record(presented['presentation']['slot_id'] == ADDITIONAL_Q,
            'condition true: it can actually be presented',
            str(presented['presentation']['display_id'])[:8])
+    # An invalid band must be refused by the session service, not only by the
+    # classifier, and the session must survive it -- the valid answer below still
+    # has to be accepted on the same revision.
+    invalid = None
+    try:
+        service.answer(s['session_id'], people[0], revision=s['revision'],
+                       manifest_hash=mh, request_id=uuid4(),
+                       display_id=presented['presentation']['display_id'],
+                       slot_id=ADDITIONAL_Q, value='NOT_A_BAND')
+    except Exception as exc:  # noqa: BLE001 - the refusal is the result
+        invalid = f'{type(exc).__name__}: {exc}'
+    record(invalid is not None,
+           'an invalid time band is refused by CustomerQuestionnaireService.answer',
+           invalid or 'accepted an unknown code')
+    survivor = service.start(campaign['id'], mh, 'EN', people[0])
+    record(survivor.get('revision') == s['revision'],
+           'the refused answer did not corrupt the session',
+           f'revision={survivor.get("revision")} expected {s["revision"]}')
     answered = service.answer(s['session_id'], people[0], revision=s['revision'],
                               manifest_hash=mh, request_id=uuid4(),
                               display_id=presented['presentation']['display_id'],
-                              slot_id=ADDITIONAL_Q, value='YES')
+                              slot_id=ADDITIONAL_Q, value='BEFORE_10')
     r2 = row_of(answered, ADDITIONAL_Q)
-    record(r2 is not None and r2['state'] == 'ANSWERED',
+    record(r2 is not None and r2['state'] == 'ANSWERED_SUBSTANTIVE',
            'condition true: the answer is accepted and recorded',
            f'state={r2["state"] if r2 else None}')
 
@@ -560,23 +744,39 @@ def main() -> int:
            'input missing: the additional question is withheld',
            f'verdict={r["verdict"] if r else None}')
     from sitewise.project1 import routing_design_engine as engine
-    st = engine.project(manifest, policy, r, s['routing'], {},
-                        rules=policy.get('compiled_gates'), rule_current=True) if r else None
-    record(st is not None and st.state == engine.REQUIRED_INPUT_UNDECIDED,
+
+    def projected_state(view):
+        """The engine's own reading of the additional question for this session."""
+        states = engine.project(
+            view['routing'], manifest=manifest, policy=policy, exposures={},
+            authorized=manifest['authorized_question_ids'],
+            rules={ADDITIONAL_Q: policy['compiled_gates'][0]},
+            rule_current={ADDITIONAL_Q: True})
+        return next((x for x in states if x['question_id'] == ADDITIONAL_Q), None)
+
+    st = projected_state(s)
+    record(st is not None and st['state'] == engine.REQUIRED_INPUT_UNDECIDED,
            'input missing is undecided, not "not applicable"',
-           getattr(st, 'state', 'none'))
+           st['state'] if st else 'none')
 
     # 4. refusal
     s = drive(people[3], 'PREFER_NOT_TO_ANSWER')
+    q04 = row_of(s, 'Q04')
     r = row_of(s, ADDITIONAL_Q)
+    record(q04 is not None and q04['state'] == 'REFUSED',
+           'refusal: Q04 records REFUSED, not a zero answer',
+           f'Q04 state={q04["state"] if q04 else None}')
+    # `Q04_ANSWER` is ZERO only when the value *is* ZERO, and the raw answer state
+    # otherwise -- so a refusal yields REFUSED, which is neither ZERO nor
+    # SUBSTANTIVE_NONZERO. The rule therefore withholds the question rather than
+    # inferring that a respondent who declined to answer spends nothing.
+    fact = (r or {}).get('facts', {}).get('Q04_ANSWER')
+    record(fact == 'REFUSED',
+           'refusal: a refusal is not silently converted into zero spend',
+           f'Q04_ANSWER={fact} verdict={r["verdict"] if r else None}')
     record(r is not None and r['verdict'] == 'NOT_SHOWN',
-           'refusal: the additional question is withheld',
+           'refusal: the rule withholds on a refusal rather than admitting it',
            f'verdict={r["verdict"] if r else None}')
-    st = engine.project(manifest, policy, r, s['routing'], {},
-                        rules=policy.get('compiled_gates'), rule_current=True) if r else None
-    record(st is not None and st.state == engine.REQUIRED_INPUT_UNDECIDED,
-           'a refusal is not read as "their spend was zero"',
-           getattr(st, 'state', 'none'))
 
     # 5. stimulus: structurally unreachable for an adopted rule
     from sitewise.project1 import routing_design_semantics as SEM
@@ -616,31 +816,85 @@ def main() -> int:
             record(False, f'invalid rule refused ({code})', 'compiled anyway')
         except compiler.CompileRefused as exc:
             record(exc.code == code, f'invalid rule refused: {code}', exc.code)
-    record(True, 'a rule that cannot be compiled produces no gate',
-           'resolve_rules reports it in skipped; publish refuses on any skip')
 
-    # persistence
+    # 6b. a stale rule resolves to no gate at all. This is the runtime-level
+    # consequence of staleness: the additional question is not routed by a rule
+    # bound to a superseded assessment revision, and publication fails closed
+    # rather than shipping a release whose routing cannot be justified.
+    from sqlmodel import Session
+
+    from sitewise.db.session import engine as app_engine
+
+    cur.execute('SELECT revision FROM public.m2_assessments WHERE id = %s', (FIXTURE_M2,))
+    live_revision = int(cur.fetchone()[0])
+    with Session(app_engine) as session:
+        stale_gates, stale_skipped = compiler.resolve_rules(
+            session, assessment_id=FIXTURE_M2, revision=live_revision + 1,
+            question_ids=[ADDITIONAL_Q])
+    record(not stale_gates
+           and any(s['reason'] == compiler.RULE_REVISION_STALE for s in stale_skipped),
+           'a rule bound to a superseded revision yields no gate',
+           f'gates={len(stale_gates)} skipped={[s["reason"] for s in stale_skipped]}')
+
+    # The publication path must carry that refusal, not swallow it.
+    from sitewise.services import cq_release_builder as builder
+    from sitewise.services.cq_publication_service import PublicationService
+    from sitewise.services.customer_questionnaire_candidate import load_sources
+
+    def refusing_reader(**_kwargs):
+        # Same shape as the real reader: (policy, bindings, skipped).
+        return {}, [], [{'question_id': ADDITIONAL_Q, 'rule_id': 'stale',
+                         'reason': compiler.RULE_REVISION_STALE}]
+
+    _, _base_policy, _ = load_sources()
+    # The document only has to say which additional questions the release will
+    # carry; `_derive_policy` reads the composed items for exactly that.
+    _document = {'items': [{'item_id': ADDITIONAL_Q, 'section': builder.SECTION_ADDITIONAL,
+                            'version': ADDITIONAL_VERSION}]}
+    _derived, _bindings, skipped_out = PublicationService(
+        store=None, rule_reader=refusing_reader)._derive_policy(
+            _document, dict(_base_policy), FIXTURE_M2, live_revision)
+    record(bool(skipped_out),
+           'the publication path carries the refusal rather than dropping it',
+           f'{len(skipped_out)} skipped')
+
+    # persistence. `cq_routing_decisions` is keyed by session and revision, not by
+    # campaign, and `decision_json` is the array of per-slot decisions.
     cur.execute("""SELECT count(*) FROM public.cq_routing_decisions
-                    WHERE campaign_id = %s""", (str(campaign['id']),))
+                    WHERE session_id IN (SELECT id FROM public.cq_sessions
+                                          WHERE campaign_id = %s)""",
+                (str(campaign['id']),))
     decisions = cur.fetchone()[0]
     record(decisions > 0, 'the runtime persisted its routing decisions',
            f'{decisions} rows')
-    cur.execute("""SELECT count(*) FROM public.cq_routing_decisions
-                    WHERE campaign_id = %s AND decision_json->>'slot_id' = %s""",
+    cur.execute("""SELECT count(*) FROM public.cq_routing_decisions d
+                    WHERE d.session_id IN (SELECT id FROM public.cq_sessions
+                                            WHERE campaign_id = %s)
+                      AND EXISTS (SELECT 1 FROM jsonb_array_elements(d.decision_json) e
+                                   WHERE e->>'slot_id' = %s)""",
                 (str(campaign['id']), ADDITIONAL_Q))
     slot_rows = cur.fetchone()[0]
     record(slot_rows > 0, 'decisions for the additional question were persisted',
            f'{slot_rows} rows')
 
     # determinism
+    #
+    # `context_digest` is deliberately excluded: it hashes the dependency *event*
+    # ids, which are fresh UUIDs in every session, so two identical sessions can
+    # never share it. What must be identical is the decision itself -- verdict,
+    # state, the gate token that produced it and the facts it was computed from.
+    def signature(view):
+        return [(d['slot_id'], d['verdict'], d['state'], d['gate'], d['facts'])
+                for d in view['routing']]
+
     a = drive(people[4], 'ONE')
-    first = [(d['slot_id'], d['verdict'], d['state'], d['context_digest'])
-             for d in a['routing']]
+    first = signature(a)
     b = drive(people[5], 'ONE')
-    second = [(d['slot_id'], d['verdict'], d['state'], d['context_digest'])
-              for d in b['routing']]
+    second = signature(b)
     record(first == second, 'identical authorised inputs produce identical decisions',
-           f'{len(first)} slots compared')
+           f'{len(first)} slots compared' if first == second else
+           f'{len(first)} vs {len(second)}; first diff: ' +
+           str(next(((x, y) for x, y in zip(first, second) if x != y), None)))
 
     passed = sum(1 for ok, _l, _d in RESULTS if ok)
     print(f'\n{passed}/{len(RESULTS)} checks passed')

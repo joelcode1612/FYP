@@ -31,9 +31,14 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-#: The Project Owner's authorized cumulative limit (directive V3.0, CP-03).
-#: Historical attempts are preserved; this is a ceiling, not a reset.
-AUTHORIZED_CUMULATIVE_LIMIT = 50
+#: The Project Owner's authorized cumulative limit. Historical attempts are
+#: preserved; this is a ceiling, not a reset.
+#:
+#: Raised 50 -> 120 by the Owner on 2026-11-29, authorising up to four further
+#: routing-design calls (``CL-01…CL-04``). The 50 attempts already spent stay in
+#: ``attempts`` and in ``spent``: the ledger is a history, so raising the ceiling
+#: grants headroom and never refunds an attempt.
+AUTHORIZED_CUMULATIVE_LIMIT = 120
 
 #: Slots the QG-explanation pilot asks the Owner for. **A request, not a grant.**
 #:
@@ -181,6 +186,186 @@ def reserve(path: Path | str | None = None, scenario: str = '', *,
         return spent
 
 
+#: What became of a reserved slot.
+#:
+#: A reservation is a *claim*, not an event. The four outcomes below are what a
+#: slot actually became, and they are not interchangeable:
+#:
+#: ``COMPLETED``          the provider answered and the answer was accepted
+#: ``PROVIDER_REFUSED``   the provider answered with a refusal (bad request,
+#:                        content refusal, schema rejection at its end)
+#: ``TRANSPORT_FAILED``   no usable answer: connection, timeout, TLS, 5xx
+#: ``NOT_DISPATCHED``     the slot was consumed and no request was ever sent —
+#:                        a pre-dispatch refusal, or a crash before dispatch
+#:
+#: A slot with **no** outcome is ``UNSETTLED``: reserved, and nobody recorded
+#: what happened. That is a real state, not a missing one, and it is reported as
+#: unknown rather than assumed to be a completed call or a zero cost.
+OUTCOMES = ('COMPLETED', 'PROVIDER_REFUSED', 'TRANSPORT_FAILED', 'NOT_DISPATCHED')
+UNSETTLED = 'UNSETTLED'
+
+
+def settle(path: Path | str | None = None, *, request_id: str, outcome: str,
+           run_id: str | None = None, attempt_no: int | None = None,
+           usage: dict | None = None, provider_reported_cost=None,
+           detail: str = '') -> dict:
+    """Record what a reserved slot became. Idempotent; never rewrites history.
+
+    Why this exists
+    ---------------
+    ``reserve`` recorded a slot and nothing else, so ``spent`` counted *claims*.
+    A reader could not tell a slot that produced an answer from one that was
+    consumed by a crash, and every downstream figure inherited that ambiguity.
+
+    The join key
+    ------------
+    ``run_id`` and ``attempt_no`` are the Postgres attempt ledger's identity of
+    the same call. Recording them here is what makes the two ledgers joinable:
+    before this, the file ledger held a sequence number and the database held a
+    (run, attempt) pair, and nothing connected them.
+
+    Cost
+    ----
+    ``provider_reported_cost`` is stored exactly as reported. A provider that
+    reported nothing yields ``None``, and ``None`` is never rewritten to ``0``:
+    an unknown figure is not a free one. A caller that passes ``0.0`` is
+    asserting the provider reported zero, which is a different claim.
+
+    Idempotency
+    -----------
+    Re-settling the same slot with the same outcome returns the stored record
+    and writes nothing, so a retried call after a crash is safe. A *different*
+    outcome for an already-settled slot is refused: that would be rewriting what
+    happened, which is exactly what this ledger exists to prevent.
+    """
+    if outcome not in OUTCOMES:
+        raise ValueError(f'unknown outcome: {outcome!r}')
+    if not request_id:
+        raise ValueError('settle requires the reservation request_id')
+    if provider_reported_cost is not None:
+        if isinstance(provider_reported_cost, bool) or not isinstance(
+                provider_reported_cost, (int, float)):
+            raise ValueError('provider_reported_cost must be a number or None')
+        if provider_reported_cost < 0:
+            raise ValueError('provider_reported_cost cannot be negative')
+    if usage is not None:
+        if not isinstance(usage, dict):
+            raise ValueError('usage must be a mapping or None')
+        # Counts only. A non-integer count is not a measurement.
+        for key in ('prompt_tokens', 'completion_tokens', 'total_tokens'):
+            value = usage.get(key)
+            if value is not None and (isinstance(value, bool)
+                                      or not isinstance(value, int)):
+                raise ValueError(f'usage.{key} must be an integer or None')
+
+    target = state_path(path)
+    with _exclusive(target):
+        state = read_state(path)
+        requests = state.get('requests') or {}
+        if request_id not in requests:
+            raise KeyError(f'no reservation for {request_id!r}')
+        settlements = state.get('settlements') or {}
+        existing = settlements.get(request_id)
+        if existing is not None:
+            if existing.get('outcome') != outcome:
+                raise ValueError(
+                    f'{request_id!r} already settled as {existing.get("outcome")!r}; '
+                    f'refusing to rewrite it as {outcome!r}')
+            return existing
+        record = {
+            'outcome': outcome,
+            'slot': int(requests[request_id]),
+            'settled_at': datetime.now(timezone.utc).isoformat(),
+            'run_id': run_id,
+            'attempt_no': attempt_no,
+            'usage': usage,
+            'provider_reported_cost': provider_reported_cost,
+            'detail': detail,
+        }
+        settlements[request_id] = record
+        state['settlements'] = settlements
+        _write_atomic(target, state)
+        return record
+
+
+def accounting(path: Path | str | None = None) -> dict:
+    """Every reserved slot, classified. A reservation is not a request.
+
+    The distinctions the Owner asked for, in the order they narrow:
+
+    ``reserved_slots``    what ``spent`` counts — claims on the ceiling
+    ``dispatched``        slots that reached the provider at all
+    ``completed``         slots the provider answered and validation accepted
+    ``provider_refused``  slots the provider answered with a refusal
+    ``transport_failed``  slots with no usable answer
+    ``not_dispatched``    slots consumed without a request being sent
+    ``unsettled``         slots with no recorded outcome — unknown, not zero
+
+    ``dispatched`` is deliberately *not* ``reserved_slots``. Equating them is the
+    error this function exists to make impossible: a crash after ``reserve``
+    consumes a slot and sends nothing.
+
+    Cost is reported three ways and none of them is a guess:
+    ``reported_cost_usd`` is the sum over slots that reported one, ``None`` when
+    no slot did; ``cost_unknown_slots`` counts dispatched slots whose cost was
+    never reported; and ``cost_complete`` is true only when every dispatched slot
+    reported a cost.
+    """
+    state = read_state(path)
+    attempts = [a for a in (state.get('attempts') or []) if isinstance(a, dict)]
+    settlements = state.get('settlements') or {}
+    counts = {name: 0 for name in OUTCOMES}
+    unsettled = 0
+    costs = []
+    unknown_cost = 0
+    tokens = {'prompt_tokens': 0, 'completion_tokens': 0, 'total_tokens': 0}
+    tokens_unknown = 0
+    for attempt in attempts:
+        slot = attempt.get('n')
+        # A settlement is keyed by request id; a slot without one is unsettled.
+        record = None
+        for request_id, settlement in settlements.items():
+            if settlement.get('slot') == slot:
+                record = settlement
+                break
+        if record is None:
+            unsettled += 1
+            continue
+        counts[record['outcome']] += 1
+        if record['outcome'] in {'COMPLETED', 'PROVIDER_REFUSED',
+                                 'TRANSPORT_FAILED'}:
+            cost = record.get('provider_reported_cost')
+            if cost is None:
+                unknown_cost += 1
+            else:
+                costs.append(cost)
+            usage = record.get('usage') or {}
+            if usage.get('total_tokens') is None:
+                tokens_unknown += 1
+            else:
+                for key in tokens:
+                    value = usage.get(key)
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        tokens[key] += value
+    dispatched = counts['COMPLETED'] + counts['PROVIDER_REFUSED'] + counts['TRANSPORT_FAILED']
+    return {
+        'reserved_slots': int(state.get('spent', 0)),
+        'attempts_recorded': len(attempts),
+        'dispatched': dispatched,
+        'completed': counts['COMPLETED'],
+        'provider_refused': counts['PROVIDER_REFUSED'],
+        'transport_failed': counts['TRANSPORT_FAILED'],
+        'not_dispatched': counts['NOT_DISPATCHED'],
+        'unsettled': unsettled,
+        'reported_cost_usd': (sum(costs) if costs else None),
+        'cost_unknown_slots': unknown_cost,
+        'cost_complete': dispatched > 0 and unknown_cost == 0,
+        'tokens': tokens,
+        'tokens_unknown_slots': tokens_unknown,
+        'settlements_recorded': len(settlements),
+    }
+
+
 def status(path: Path | str | None = None) -> dict:
     """Report the budget and any disagreement between the file and the code.
 
@@ -220,9 +405,12 @@ def status(path: Path | str | None = None) -> dict:
         'actual_cost_observed_usd': (sum(reported)
                                      if len(reported) == len(attempts) and attempts
                                      else None),
+        # The classification a reader needs to avoid reading `spent` as "calls
+        # that happened". Nested so no existing field changes meaning.
+        'accounting': accounting(path),
     }
 
 
 __all__ = ['AUTHORIZED_CUMULATIVE_LIMIT', 'BudgetExhausted', 'DEFAULT_STATE_PATH',
-           'QG_EXPLANATION_PILOT_REQUEST', 'read_state', 'remaining', 'reserve',
-           'state_path', 'status']
+           'OUTCOMES', 'QG_EXPLANATION_PILOT_REQUEST', 'UNSETTLED', 'accounting',
+           'read_state', 'remaining', 'reserve', 'settle', 'state_path', 'status']

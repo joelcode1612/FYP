@@ -1,27 +1,38 @@
 -- P2.1 — immutable, version-aware auditability for QG explanations.
 --
--- Status: **REJECTED BY OWNER, 2026-11-29.** Decision 1 of the Owner's seven
--- decisions was "Create the immutable QG explanation audit tables: Reject".
+-- Status: **DEFERRED, 2026-11-29.** Owner decision 1 was "Create the immutable QG
+-- explanation audit tables: Reject". The 2026-11-29 continuation directive
+-- supersedes that verdict: *"QG Explanation audit tables remain DEFERRED, not
+-- rejected."* Deferred means the design is neither abandoned nor authorised — it
+-- waits on the governance approvals the P2 package still lists as outstanding
+-- (disclosure purpose, source-packet classification, model/endpoint
+-- authorisation, fallback policy, reservation/dispatch/cost accounting, and a
+-- finite extended-evaluation budget).
 --
--- This file is therefore NOT a pending migration. It has been moved out of
--- `migrations/project1_ai/` into `migrations/rejected/` so that no migration
--- runner, no `psql -f` sweep and no future session can apply it by accident.
--- It is retained for one reason only: the design was proven 11/11 on the
--- disposable clone `project1_pg18_audit_proof`, and that proof is a historical
--- record of work performed. Deleting the file would destroy the record; leaving
--- it in the applyable directory would risk an unauthorised schema change.
+-- This file is therefore NOT a pending migration. It lives in
+-- `migrations/deferred/` rather than `migrations/project1_ai/` so that no
+-- migration runner, no `psql -f` sweep and no future session can apply it by
+-- accident, while the design record stays intact and reviewable. The previous
+-- location, `migrations/rejected/`, named a verdict the owner has since changed;
+-- keeping the file there would have misreported the decision.
 --
--- CONSEQUENCE OF THE REJECTION (recorded, not worked around):
---   There is now NO durable record of a QG explanation being generated, served
---   or viewed. `QG_EXPLANATION_AUDIT_READY` is REJECTED BY OWNER, not BLOCKED —
---   the blocker was approval, approval was refused, so the capability is absent
---   by decision rather than pending. No substitute table, no reuse of
---   `project1_ai.explanation_results` (incompatible semantics), and no
---   application-side log-only shim is implemented: each would present as
---   auditability without providing it.
+-- It is retained for two reasons: the design was proven 11/11 on the disposable
+-- clone `project1_pg18_audit_proof`, and that proof is a historical record of
+-- work performed; and the schema is the artefact the P2 approvals would apply.
+-- Deleting the file would destroy the record; leaving it in the applyable
+-- directory would risk an unauthorised schema change.
+--
+-- CONSEQUENCE WHILE DEFERRED (recorded, not worked around):
+--   There is no durable record of a QG explanation being generated, served or
+--   viewed. `QG_EXPLANATION_AUDIT_READY` is DEFERRED, not BLOCKED — the
+--   capability is absent by decision rather than by obstacle. No substitute
+--   table, no reuse of `project1_ai.explanation_results` (incompatible
+--   semantics), and no application-side log-only shim is implemented: each would
+--   present as auditability without providing it.
 --
 -- The file below is byte-identical to the reviewed candidate except for this
--- banner. It must not be applied to any non-disposable database.
+-- banner. It must not be applied to any non-disposable database, and it must not
+-- be applied at all until the P2 approvals are recorded.
 --
 -- --- original header follows ---------------------------------------------
 --

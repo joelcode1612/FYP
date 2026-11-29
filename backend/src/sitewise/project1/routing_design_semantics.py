@@ -203,6 +203,35 @@ CONSTRUCT_READING: dict[str, ConstructReading] = {
                  'only meaningful once the concept has been shown.'),
         admissible_categories=(STIMULUS_DEPENDENCY, RESPONDENT_APPLICABILITY),
     ),
+    # -- Q04: the governed question a respondent-answer dependency reads ------
+    # Registered so a rule conditioned on `Q04_ANSWER` has a *source* construct to
+    # be assessed against. The reading is the governed contract's own: Q04 asks how
+    # many occasions in the past 30 days the respondent bought food or drink from an
+    # existing cafe, with its own option_to_state_map. A reported purchase count in a
+    # fixed recall window, channel-specific to existing-cafe purchases -- not
+    # takeaway, and not an amount spent.
+    'Q04': ConstructReading(
+        question_id='Q04',
+        kind=PREVIOUS_BEHAVIOUR,
+        reading=('Reports how many occasions in the past 30 days the respondent '
+                 'bought food or drink from an existing cafe. A reported purchase '
+                 'count in a fixed recall window, channel-specific to existing-cafe '
+                 'purchases -- not takeaway, and not an amount spent.'),
+        admissible_categories=(RESPONDENT_APPLICABILITY,),
+    ),
+    # -- A5: the respondent-answer-dependent fixture -------------------------
+    # Missing until now, which is why `assess_relationship` returned UNRESOLVED and
+    # `source_construct: unknown construct` for the CL-05 proposal: the assessor
+    # reads the *target* question's reading, and this question had none.
+    'TESTQ-A5-1': ConstructReading(
+        question_id='TESTQ-A5-1',
+        kind=PREVIOUS_BEHAVIOUR,
+        reading=('States the usual time of day of the cafe purchases the respondent '
+                 'reported in the past 30 days. A recalled pattern over purchases '
+                 'that already happened, so it has no referent for a respondent who '
+                 'reported none -- and it is not takeaway timing.'),
+        admissible_categories=(RESPONDENT_APPLICABILITY,),
+    ),
     'TESTQ-A3-1': ConstructReading(
         question_id='TESTQ-A3-1',
         kind=FUTURE_STATED_PREFERENCE,
@@ -343,6 +372,23 @@ class RelationshipAssessment:
         }
 
 
+def _source_construct(facts: list[str]) -> str:
+    """The construct of the fact the rule reads, not of the question it gates.
+
+    `source_construct` used to report the *target* reading. That is why a rule
+    conditioned on `Q04_ANSWER` described its source as the question it gates, and
+    reported "unknown construct" whenever the target had no reading. A fact named
+    `<question>_ANSWER` is produced by that question, so that question's reading is
+    the source construct.
+    """
+    for fact in facts:
+        if fact.endswith('_ANSWER'):
+            source = CONSTRUCT_READING.get(fact[:-len('_ANSWER')])
+            if source is not None:
+                return source.reading
+    return 'unknown construct'
+
+
 def assess_relationship(*, question_id: str, conditions, routing_effect: str,
                         rationale: str = '',
                         counterexamples: tuple[str, ...] = ()) -> RelationshipAssessment:
@@ -397,7 +443,7 @@ def assess_relationship(*, question_id: str, conditions, routing_effect: str,
                   else 'Only respondents satisfying: ' + ', '.join(facts))
 
     return RelationshipAssessment(
-        source_construct=(reading.reading if reading else 'unknown construct'),
+        source_construct=_source_construct(facts),
         target_construct=question_id,
         required_information=required,
         cause_necessity=necessity,

@@ -88,7 +88,7 @@ SUPERSEDED_CONTRACT_VERSIONS = ('p1-routing-design/1.0', 'p1-routing-design/1.1'
 #: two arrays, the report fields are required by the schema, and a citation must
 #: name a fact in the packet. Bumping this constant without changing the text is
 #: defect D-13, which is why the two now live in one edit.
-PROMPT_VERSION = 'AR-LT-PROMPT-3'
+PROMPT_VERSION = 'AR-LT-PROMPT-4'
 
 #: The five formats the directive requires the fixtures to cover. This is the
 #: same vocabulary ``qg_fixed_options`` validates, so a synthetic question is
@@ -431,6 +431,7 @@ class BoundResponseSchema:
     def __init__(self, context: DesignContext):
         self._schema = _bind_fact_vocabulary(
             RoutingDesignResponse.model_json_schema(), context)
+        self._schema = _bind_compiler_scope(self._schema)
         self.fact_ids = tuple(sorted(context.facts))
 
     def model_json_schema(self) -> dict:
@@ -439,6 +440,51 @@ class BoundResponseSchema:
     @staticmethod
     def model_validate(parsed):
         return RoutingDesignResponse.model_validate(parsed)
+
+
+def _bind_compiler_scope(schema: dict) -> dict:
+    """Narrow `effect` and `logical_operator` to what the compiler implements.
+
+    The contract model admits `ADMIT`/`WITHHOLD` and `ALL`/`ANY`, which is the
+    right general vocabulary for a routing design. `routing_design_compiler` only
+    implements `ADMIT` and `ALL`, so a proposal using either alternative was
+    structurally valid and then refused at compile time. That gap cost a real
+    attempt: an answer that parses and validates should not be one the pipeline is
+    guaranteed to reject.
+
+    Narrowing the provider schema makes the unsupported values unemittable rather
+    than merely inadmissible, which is the honest way to state a scope limit. The
+    narrowing is applied only where the enum actually intersects the supported
+    set, so a schema that does not carry these properties is left alone instead of
+    being given an empty enum.
+    """
+    # Imported here rather than at module scope: the compiler is the authority for
+    # what it can express, and a second copy of these two strings is exactly the
+    # kind of duplicate that drifts.
+    from sitewise.project1.routing_design_compiler import (
+        ADMITTING_EFFECT, SUPPORTED_OPERATOR,
+    )
+    effects = (ADMITTING_EFFECT,)
+    operators = (SUPPORTED_OPERATOR,)
+
+    def narrow(props: dict, key: str, allowed: tuple[str, ...]) -> None:
+        node = props.get(key)
+        if not isinstance(node, dict):
+            return
+        values = node.get('enum')
+        if not isinstance(values, list):
+            return
+        kept = [value for value in values if value in allowed]
+        if kept:
+            node['enum'] = kept
+
+    targets = [schema.get('properties') or {}]
+    targets.extend((definition or {}).get('properties') or {}
+                   for definition in (schema.get('$defs') or {}).values())
+    for props in targets:
+        narrow(props, 'effect', effects)
+        narrow(props, 'logical_operator', operators)
+    return schema
 
 
 def _bind_fact_vocabulary(schema: dict, context: DesignContext) -> dict:

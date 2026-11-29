@@ -10,7 +10,7 @@ from pydantic import BaseModel,ConfigDict,Field,model_validator
 
 from sitewise.core.config import settings
 from sitewise.dependencies import AuthenticatedUser,get_active_user,require_entrepreneur
-from sitewise.domain.cq_runtime import CqRefused
+from sitewise.domain.cq_runtime import CqRefused,refusal_detail
 
 logger = logging.getLogger(__name__)
 
@@ -149,14 +149,27 @@ Publication=Annotated[object,Depends(get_publication_service)]
 
 
 class PublicationRequest(BaseModel):
-    """No option is accepted from the client except none.
+    """No *option* is accepted from the client except none.
 
     ``optional_context``, ``mode`` and ``q02_policy`` are the builder's
     fail-closed defaults and the owner has not decided them, so the request
     body carries no way to set them. A client that wants a different instrument
     is asking for a different publication decision, not a different parameter.
+
+    ``expected_revision`` and ``expected_manifest_hash`` are *not* options: they
+    are the caller's statement of what it previewed, and they exist so that a
+    publish cannot land on a revision the owner never saw. Both are optional, so
+    ``{}`` remains a valid body and every existing caller keeps working -- an
+    omitted field means "no binding requested", not "bind to whatever is there
+    now". Stage 5 §5.
     """
     model_config=ConfigDict(extra='forbid')
+
+    #: The confirmed revision the preview was read from.
+    expected_revision:int|None=Field(default=None,ge=0)
+    #: The manifest digest the preview reported. Checked against the manifest
+    #: this call would actually write, which is what makes the check a check.
+    expected_manifest_hash:str|None=Field(default=None,pattern=r'^[0-9a-f]{64}$')
 
 
 @router.get('/publication/{assessment_id}')
@@ -173,7 +186,11 @@ def publication_publish(assessment_id:UUID,user:Owner,service:Publication,respon
     Idempotent by content: republishing an unchanged questionnaire returns
     ``ALREADY_PUBLISHED`` with the same release id and writes nothing.
     """
-    return call(response,lambda:service.publish(str(assessment_id),user.user_id))
+    body=body or PublicationRequest()
+    return call(response,lambda:service.publish(
+        str(assessment_id),user.user_id,
+        expected_revision=body.expected_revision,
+        expected_manifest_hash=body.expected_manifest_hash))
 
 
 def _synthetic_preview(user):
@@ -205,9 +222,9 @@ def call(response,operation):
     response.headers['Cache-Control']='no-store'
     try: return operation()
     except CqRefused as exc:
-        raise HTTPException(exc.status,detail={'code':exc.code,'message':'The questionnaire operation could not be authorized or completed.'},headers={'Cache-Control':'no-store'}) from exc
+        raise HTTPException(exc.status,detail=refusal_detail(exc),headers={'Cache-Control':'no-store'}) from exc
     except (KeyError,TypeError,ValueError) as exc:
-        raise HTTPException(503,detail={'code':'CQ_CONTRACT_UNAVAILABLE','message':'The versioned questionnaire contract is unavailable.'},headers={'Cache-Control':'no-store'}) from exc
+        raise HTTPException(503,detail={'code':'CQ_CONTRACT_UNAVAILABLE','category':'INFRASTRUCTURE','message':'The versioned questionnaire contract is unavailable.'},headers={'Cache-Control':'no-store'}) from exc
 
 
 class Strict(BaseModel): model_config=ConfigDict(extra='forbid')

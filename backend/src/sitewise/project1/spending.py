@@ -72,6 +72,44 @@ def adopted_output_cap() -> int:
     return cap
 
 
+#: The adopted output cap per stage, where a stage's cap differs from the
+#: deployment default.
+#:
+#: Owner decision, 2026-11-29: the QG Explanation stage dispatches under 4,000
+#: tokens. The value is a *stage* term, not a deployment term, because the
+#: output contract it was sized against is that stage's own: the ``pg18``
+#: profile's global ``TOKENHARBOR_MAX_TOKENS=12000`` was adopted for other
+#: stages, and sending it here would dispatch under a limit nobody adopted for
+#: this contract — while recording a figure the cap was never checked against.
+STAGE_OUTPUT_CAPS = {
+    'QG_EXPLANATION': 4000,
+}
+
+
+def stage_output_cap(stage: str, *, adopted: int | None = None) -> int:
+    """The ``max_tokens`` [stage] must dispatch under.
+
+    Refuses rather than clamps, in both directions:
+
+    * a stage with no adopted cap of its own — there is no number to substitute,
+      and the deployment default is not that stage's adopted term;
+    * a stage cap *above* the deployment's adopted cap — requesting more than
+      the deployment funded is exactly the silent increase the owner forbade.
+
+    A stage cap *below* the adopted cap is the normal case: the deployment
+    adopted more room than this contract needs, and this contract uses only what
+    it was sized for.
+    """
+    cap = STAGE_OUTPUT_CAPS.get(stage)
+    if cap is None:
+        raise WorkflowHeld('STAGE_OUTPUT_CAP_NOT_DEFINED')
+    if adopted is None:
+        adopted = adopted_output_cap()
+    if cap > adopted:
+        raise WorkflowHeld('STAGE_OUTPUT_CAP_EXCEEDS_ADOPTED')
+    return cap
+
+
 def require_dispatch_terms() -> dict:
     """Every term a dispatch path must hold before it builds a request.
 

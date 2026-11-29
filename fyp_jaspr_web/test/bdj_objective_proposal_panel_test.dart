@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:jaspr/dom.dart';
 import 'package:jaspr_test/jaspr_test.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
@@ -383,113 +382,31 @@ void main() {
     // A persisted read carries no execution block, so the panel must not
     // invent a provenance line for it.
     expect(
-      find.textContaining('drafted by the built-in simulator'),
+      find.textContaining('Simulated pass — no cloud model was called'),
       findsNothing,
     );
     // The governed read used the confirmation's revision and context.
     expect(port.listCalls.single, '$m2AssessmentId|$confirmationRevision|$contextId');
   });
 
-  testComponents('approval is shown as a decision, admission as still held', (
+  testComponents('approval is shown without an admission status', (
     tester,
   ) async {
     tester.pumpComponent(panel());
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Held for question generation'), findsOneComponent);
-    expect(
-      find.text(
-        'Question generation: not authorised · Fielding: not authorised',
-      ),
-      findsOneComponent,
-    );
-    expect(
-      find.text(
-        'A source-linked BDJ finding review is not adopted; the objective '
-        'cannot be linked to a confirmed uncertainty yet.',
-      ),
-      findsOneComponent,
-    );
-    // The decision is the entrepreneur's own record, so it stays visible next
-    // to the hold rather than being overwritten by it.
+    // The owner's decision is still shown, but the admission axis is no longer
+    // a separate UI act: no held badge, no QG/fielding line, no admit button.
     expect(find.text('Approved by you'), findsOneComponent);
+    expect(find.text('Held for question generation'), findsNothing);
+    expect(find.textContaining('Question generation:'), findsNothing);
+    expect(find.text('Admit objective'), findsNothing);
+    expect(
+      find.textContaining('Your decision is recorded'),
+      findsOneComponent,
+    );
   });
-
-  testComponents(
-    'admitting with a chosen objective declares it to the server',
-    (tester) async {
-      // The owner's explicit objective declaration. Before 2026-11-29 the
-      // client could not send `objective_id` at all, so every UI admission
-      // derived nothing and no journey could ever become QG-eligible through
-      // the application. The select is the repair: the choice must reach the
-      // transport verbatim, and "derive automatically" must keep omitting the
-      // field so the pre-selector behaviour is unchanged.
-      port.admitResult = ApiResult.success(<String, dynamic>{
-        'admission_created': true,
-        'admission_id': '5f0e8d7c-6b5a-4948-8372-61504f3e2d10',
-        'proposal_id': approvedProposalId,
-        'objective_id': 'O1',
-        'qg_eligible': true,
-      });
-      tester.pumpComponent(panel());
-      await tester.pump();
-      await tester.pump();
-
-      // The control renders with the conservative default.
-      expect(find.text('Derive automatically'), findsOneComponent);
-      expect(find.text('O1 — Concept interest'), findsOneComponent);
-
-      // One select on this panel: the admission objective picker.
-      final selects = find.byType(select).evaluate().toList();
-      expect(selects, hasLength(1));
-      (selects.single.component as select).onChange!(<String>['O1']);
-      await tester.pump();
-
-      await tester.click(
-        find.byComponentPredicate(
-          (component) =>
-              component is ActionButton && component.label == 'Admit objective',
-        ),
-      );
-      for (var i = 0; i < 4; i++) {
-        await tester.pump();
-      }
-
-      expect(port.admitCalls.single, '$approvedProposalId|O1');
-    },
-  );
-
-  testComponents(
-    'admitting without a choice omits the objective field entirely',
-    (tester) async {
-      // The default state is the pre-selector request: no `objective_id` key,
-      // so the server's own derivation decides. A fixture that always sent a
-      // chosen id would silently change what "derive automatically" means.
-      port.admitResult = ApiResult.success(<String, dynamic>{
-        'admission_created': true,
-        'admission_id': '5f0e8d7c-6b5a-4948-8372-61504f3e2d10',
-        'proposal_id': approvedProposalId,
-        'objective_id': null,
-        'qg_eligible': false,
-      });
-      tester.pumpComponent(panel());
-      await tester.pump();
-      await tester.pump();
-
-      await tester.click(
-        find.byComponentPredicate(
-          (component) =>
-              component is ActionButton && component.label == 'Admit objective',
-        ),
-      );
-      for (var i = 0; i < 4; i++) {
-        await tester.pump();
-      }
-
-      expect(port.admitCalls.single, '$approvedProposalId|auto');
-    },
-  );
 
   testComponents('an empty result is rendered as empty, not as a proposal', (
     tester,
@@ -674,14 +591,11 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('The confirmed source is not current'), findsOneComponent);
-    expect(
-      find.textContaining(
-        'The M2 confirmation is missing or no longer matches revision '
-        '$confirmationRevision.',
-      ),
-      findsOneComponent,
-    );
+    // Stale is its own state: a headline and one way forward, not an empty
+    // list and not an error. The server's bookkeeping sentence is no longer
+    // rendered -- the owner gets the instruction instead.
+    expect(find.text('Your declaration changed'), findsOneComponent);
+    expect(find.text('Reload this stage'), findsOneComponent);
     // Nothing is proposed from a source that no longer agrees.
     expect(port.listCalls, isEmpty);
     expect(find.text('Most suggested'), findsNothing);
@@ -698,8 +612,15 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('The confirmed source is not current'), findsOneComponent);
-    expect(find.textContaining('(status HELD)'), findsOneComponent);
+    expect(
+      find.text('Your research objectives are not built yet'),
+      findsOneComponent,
+    );
+    expect(find.text('Build the research objectives'), findsOneComponent);
+    // One action, not two: the old pair of controls made the owner choose
+    // between building and re-reading for the same job.
+    expect(find.text('Re-read'), findsNothing);
+    expect(find.textContaining('(status HELD)'), findsNothing);
     expect(port.listCalls, isEmpty);
   });
 
@@ -717,10 +638,11 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('The confirmed source is not current'), findsOneComponent);
+    expect(find.text('Your declaration changed'), findsOneComponent);
+    expect(find.text('Reload this stage'), findsOneComponent);
     expect(
       find.textContaining(BdjObjectiveCodes.sourceNotCurrent),
-      findsOneComponent,
+      findsNothing,
     );
   });
 
@@ -768,14 +690,16 @@ void main() {
     await tester.pump();
 
     expect(port.decideCalls.single, '$sourcedProposalId|APPROVED');
-    // The badge now reports the stored decision, and the admission card still
-    // states that question generation and fielding are not authorised.
+    // The badge now reports the stored decision. The admission card is gone:
+    // the owner is asked for one judgement, not two, and the server derives
+    // the governed admission from it. What must survive is the honesty --
+    // approving records intent; it does not authorise contacting a model or
+    // a customer.
     expect(find.text('Approved by you'), findsNComponents(2));
-    expect(find.text('Held for question generation'), findsNComponents(2));
+    expect(find.text('Held for question generation'), findsNothing);
+    expect(find.textContaining('Question generation:'), findsNothing);
     expect(
-      find.text(
-        'Question generation: not authorised · Fielding: not authorised',
-      ),
+      find.textContaining('Your decision is recorded'),
       findsNComponents(2),
     );
     // The decided proposal no longer offers Approve/Reject.
@@ -852,7 +776,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(
-      find.textContaining('drafted by the built-in simulator'),
+      find.textContaining('Simulated pass — no cloud model was called'),
       findsNothing,
     );
 
@@ -863,7 +787,7 @@ void main() {
     await tester.pump();
     // A simulated pass must never read like a live model result.
     expect(
-      find.textContaining('drafted by the built-in simulator'),
+      find.textContaining('Simulated pass — no cloud model was called'),
       findsOneComponent,
     );
 
@@ -875,7 +799,7 @@ void main() {
     // The list endpoint returns persisted rows only, so the note cannot outlive
     // the re-read and imply a run that this read did not perform.
     expect(
-      find.textContaining('drafted by the built-in simulator'),
+      find.textContaining('Simulated pass — no cloud model was called'),
       findsNothing,
     );
   });
@@ -904,7 +828,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.textContaining('updated from the latest analysis'),
+      find.textContaining('Latest governed LLM result updated'),
       findsOneComponent,
     );
     // The provider is named, and the pass is stated as live rather than
@@ -912,17 +836,12 @@ void main() {
     // owner can act on, so it is not the headline.
     expect(
       find.textContaining(
-        'Produced by a live AI model from your confirmed business '
-        'information — not sample data.',
+        'Source: live model result from TokenHarbour, not synthetic data.',
       ),
       findsOneComponent,
     );
     expect(
-      find.textContaining('drafted by an AI model'),
-      findsOneComponent,
-    );
-    expect(
-      find.textContaining('drafted by the built-in simulator'),
+      find.textContaining('Simulated pass — no cloud model was called'),
       findsNothing,
     );
   });

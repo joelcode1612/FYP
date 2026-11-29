@@ -167,8 +167,12 @@ record('the retired rule points at its replacement',
 record('the retired rule keeps its adoption receipt',
        bool(retired) and retired[0][3] == 'TESTONLY-ARD-20261129-01',
        'nothing was rewritten to hide the old adoption')
-record('exactly one ACTIVE rule exists and it names an additional question',
-       len(active_rules) == 1 and active_rules[0][0] not in contract_ids,
+# `>= 1`, not `== 1`: this fixture shares the database with the CP-ARD-48
+# harness, which adopts its own TEST ONLY rule. What the check is about is that no
+# ACTIVE rule ever names a governed fixed-core question, not how many test
+# fixtures happen to be active.
+record('every ACTIVE rule names an additional question',
+       len(active_rules) >= 1 and all(r[0] not in contract_ids for r in active_rules),
        f'{active_rules}')
 record('the supersession is recorded as an event',
        supersede_events >= 1, f'{supersede_events} supersession event(s)')
@@ -193,8 +197,11 @@ record('the designs read succeeds', response.status_code == 200,
 body = response.json() if response.status_code == 200 else {'designs': []}
 additional = [d for d in body['designs'] if d['kind'] == 'ADDITIONAL']
 
-record('two additional designs are reported',
-       len(additional) == 2, f'{len(additional)}')
+# `>= 2`: the CP-ARD-48 harness contributes a third TEST ONLY design on the same
+# database. The property is that the two pre-existing designs are still reported,
+# not that the count never grows.
+record('the additional designs are reported',
+       len(additional) >= 2, f'{len(additional)}')
 record('no additional design routes a governed fixed-core question',
        all(not (set(d['questions']) & contract_ids) for d in additional),
        '; '.join(f'{d["design_id"]}: {d["questions"]}' for d in additional))

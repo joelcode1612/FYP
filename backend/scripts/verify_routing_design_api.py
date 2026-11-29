@@ -217,7 +217,7 @@ def _evidence(call_id: str, candidate_id: str, question: str, *, assessment: str
         'call_id': call_id,
         'configuration_id': 'B-A4',
         'contract_version': 'p1-routing-design/1.2',
-        'prompt_version': 'AR-LT-PROMPT-3',
+        'prompt_version': 'AR-LT-PROMPT-4',
         'prompt_fingerprint': 'f' * 64,
         'context_digest': 'b' * 64,
         'request_sha256': 'c' * 64,

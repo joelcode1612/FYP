@@ -383,22 +383,41 @@ def objective_policy_fingerprint(prompt_key: str = 'BDJ_OBJECTIVE',
 
 def objective_work_identity(assessment_id, revision: int, source_fingerprint: str,
                             context_packet_hash: str,
-                            policy_fingerprint: str) -> str:
-    """Deterministic identity: source revision + context packet + policy terms."""
-    return hashlib.sha256(canonical({
+                            policy_fingerprint: str,
+                            pass_epoch: int = 0) -> str:
+    """Deterministic identity: source revision + context packet + policy terms.
+
+    ``pass_epoch`` is the one term that lets a *confirmed revision* hold more than
+    one run. A ledger run structurally holds three attempt slots, and a pass that
+    finds no genuine gap spends one without producing an approval, so three slots
+    are not enough to reach three approvals. Each epoch is a further
+    independently authorized execution binding over the **same** assessment,
+    confirmation, revision, source fingerprint and context -- nothing about the
+    source changes, so the entrepreneur never edits or reconfirms the declaration.
+
+    Epoch 0 deliberately hashes the payload this function has always hashed: the
+    key is added only when the epoch is non-zero. Adding it unconditionally would
+    change every existing run's identity, orphaning the rows already written and
+    silently restarting each in-flight assessment's budget.
+    """
+    payload = {
         'stage': 'BDJ_OBJECTIVE',
         'assessment_id': str(assessment_id),
         'revision': revision,
         'source_fingerprint': source_fingerprint,
         'context_packet_hash': context_packet_hash,
         'policy_fingerprint': policy_fingerprint,
-    }).encode('utf-8')).hexdigest()
+    }
+    if pass_epoch:
+        payload['pass_epoch'] = pass_epoch
+    return hashlib.sha256(canonical(payload).encode('utf-8')).hexdigest()
 
 
 def objective_identity(assessment_id, revision: int, source_fingerprint: str,
                        context_packet_hash: str, *,
                        prompt_key: str = 'BDJ_OBJECTIVE',
-                       provider: str | None = None) -> tuple[str, str]:
+                       provider: str | None = None,
+                       pass_epoch: int = 0) -> tuple[str, str]:
     """``(policy_fingerprint, work_identity)`` for one objective pass.
 
     Shared by :func:`ensure_objective_run`, which *writes* the run row, and
@@ -409,29 +428,41 @@ def objective_identity(assessment_id, revision: int, source_fingerprint: str,
     """
     policy = objective_policy_fingerprint(prompt_key, provider=provider)
     return policy, objective_work_identity(
-        assessment_id, revision, source_fingerprint, context_packet_hash, policy)
+        assessment_id, revision, source_fingerprint, context_packet_hash, policy,
+        pass_epoch=pass_epoch)
 
 
 def ensure_objective_run(engine, actor_id: UUID, assessment_id,
                          revision: int, source_fingerprint: str,
                          context_packet_hash: str,
                          prompt_key: str = 'BDJ_OBJECTIVE',
-                         provider: str | None = None) -> UUID:
+                         provider: str | None = None,
+                         pass_epoch: int = 0) -> UUID:
     """Provision or reuse the objective run for this source + context + policy.
 
     ``assessment_revision`` records the real M2 revision (unlike the QG run,
     which is revision-free), because the proposal table is revision-bound and
     ``objective_adapter`` filters readback on it.
+
+    ``pass_epoch`` selects which run of this confirmed revision is wanted. Epoch 0
+    is the run that has always existed; a higher epoch is a further independently
+    authorized execution binding over the same source, created only when the
+    earlier run's three slots are spent. The insert is unchanged: the epoch is
+    carried by ``work_identity``, so ``ON CONFLICT`` still dedupes concurrent
+    requests onto one row.
     """
     if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
         raise WorkflowHeld('WORKFLOW_RUN_REVISION_INVALID')
+    if (isinstance(pass_epoch, bool) or not isinstance(pass_epoch, int)
+            or pass_epoch < 0):
+        raise WorkflowHeld('WORKFLOW_RUN_EPOCH_INVALID')
     for value in (source_fingerprint, context_packet_hash):
         if not isinstance(value, str) or not re.fullmatch(r'[a-f0-9]{64}', value):
             raise WorkflowHeld('WORKFLOW_RUN_FINGERPRINT_INVALID')
 
     policy, work_identity = objective_identity(
         assessment_id, revision, source_fingerprint, context_packet_hash,
-        prompt_key=prompt_key, provider=provider)
+        prompt_key=prompt_key, provider=provider, pass_epoch=pass_epoch)
     run_id = uuid4()
     try:
         with Session(engine) as session:
@@ -542,6 +573,46 @@ def attempt_count(engine, actor_id: UUID, run_id: UUID) -> int:
         raise WorkflowHeld('WORKFLOW_STORAGE_UNAVAILABLE') from None
 
 
+def objective_pass_count(engine, actor_id: UUID, assessment_id, *,
+                         revision: int, after=None) -> int:
+    """Objective generation passes on this confirmed revision.
+
+    Scoped by **revision**, not by run and not by source fingerprint: a pass
+    epoch adds a run, and the cost breaker is about how many passes this
+    declaration has seen since the owner last approved something. Counting per
+    run would reset the breaker every time a run filled up, which is the defect
+    this change removes.
+
+    ``after`` restricts the count to passes reserved after that instant -- the
+    moment of the last approval -- so an approval resets the budget.
+    """
+    clause = ''
+    params = {'actor': actor_id, 'assessment': assessment_id,
+              'revision': revision}
+    if after is not None:
+        clause = ' AND a.reserved_at > :after'
+        params['after'] = after
+    try:
+        with Session(engine) as session:
+            restricted_scope(session, actor_id)
+            count = session.execute(text(
+                'SELECT count(*) FROM project1_ai.attempts a'
+                ' JOIN project1_ai.runs r'
+                '   ON r.id = a.run_id AND r.owner_user_id = a.owner_user_id'
+                ' WHERE a.owner_user_id = :actor'
+                '   AND r.assessment_id = :assessment'
+                '   AND r.assessment_revision = :revision'
+                "   AND a.stage = 'BDJ'"
+                "   AND a.prompt_version LIKE 'BDJ-OBJECTIVE-%'" + clause),
+                params).scalar()
+            session.rollback()
+            return int(count or 0)
+    except WorkflowHeld:
+        raise
+    except SQLAlchemyError:
+        raise WorkflowHeld('WORKFLOW_STORAGE_UNAVAILABLE') from None
+
+
 #: The closed set of reasons a governed objective pass may or may not be offered.
 #:
 #: There is no "maybe": the caller renders one of these or nothing at all.
@@ -562,7 +633,8 @@ OBJECTIVE_GENERATION_REASONS = (
 
 def objective_generation_state(engine, actor_id: UUID, assessment_id, *,
                                revision: int, source_fingerprint: str,
-                               rows=(), now=None) -> dict:
+                               rows=(), now=None,
+                               attempts_since_approval: int | None = None) -> dict:
     """Whether a governed objective pass may be offered for this context.
 
     Eligibility is **capacity and decisions**, not history. The owner's
@@ -612,7 +684,18 @@ def objective_generation_state(engine, actor_id: UUID, assessment_id, *,
     approved = cardinality.approved_count(rows)
     pending = cardinality.pending_count(rows)
 
+    # The operational breaker is disabled by default (allowance 0) and is not
+    # part of the cardinality contract. It is read here so the control and the
+    # route state the same budget.
+    try:
+        from sitewise.core.config import objective_pass_budget
+        allowance = objective_pass_budget()
+    except Exception:
+        allowance = 0
+
     def answer(reason: str, *, state=None, attempts: int = 0) -> dict:
+        budget = cardinality.pass_budget(attempts_since_approval or 0,
+                                         allowance=allowance)
         return {
             'contract': contract,
             'eligible': reason == 'AVAILABLE',
@@ -622,6 +705,8 @@ def objective_generation_state(engine, actor_id: UUID, assessment_id, *,
             'approve_cap': cardinality.APPROVED_CAP,
             'remaining': max(0, cardinality.APPROVED_CAP - approved),
             'attempts': attempts,
+            'pass_allowance': budget['allowance'],
+            'passes_since_approval': budget['used'],
             'execution_state': state,
         }
 
@@ -634,6 +719,53 @@ def objective_generation_state(engine, actor_id: UUID, assessment_id, *,
     if pending > 0:
         return answer('AWAITING_DECISION')
 
+    try:
+        attempts = objective_attempt_total(
+            engine, actor_id, assessment_id, revision=revision,
+            source_fingerprint=source_fingerprint)
+        state = _objective_attempt_state(
+            engine, actor_id, assessment_id, revision=revision,
+            source_fingerprint=source_fingerprint, now=now) if attempts else None
+    except WorkflowHeld:
+        raise
+    except SQLAlchemyError:
+        return answer('UNAVAILABLE')
+
+    # Only a reservation with no receipt yet, still inside the dispatch window,
+    # is in progress. ``RETURNED`` and ``FAILED`` are finished: the attempt is
+    # spent, which is a fact about that attempt and not about the next one.
+    if state == 'PROCESSING':
+        return answer('IN_PROGRESS', state=state, attempts=attempts)
+
+    # The attempt count is carried for diagnosis only. It does not decide
+    # anything: a spent pass is not a spent *confirmation*, and the ledger's
+    # three slots bound one run, not the revision. The route opens a further
+    # independently authorized run (a pass epoch) over the same confirmed source
+    # when a run's slots are spent, so the previous rule here -- withhold the
+    # control once three attempts existed -- was reporting a ceiling that no
+    # longer exists.
+    #
+    # The one remaining operational limit is the cost breaker, and it is
+    # disabled unless an operator adopts a budget. It counts passes since the
+    # last approval, so progress resets it, and it is never satisfied by editing
+    # the declaration.
+    if allowance > 0 and (attempts_since_approval or 0) >= allowance:
+        return answer('ATTEMPTS_EXHAUSTED', state=state, attempts=attempts)
+
+    return answer('AVAILABLE', state=state, attempts=attempts)
+
+
+def objective_attempt_total(engine, actor_id: UUID, assessment_id, *,
+                            revision: int, source_fingerprint: str) -> int:
+    """Objective passes recorded against this **exact source**.
+
+    The predicate is ``objective_pass_count``'s, narrowed by source fingerprint:
+    "has this source been executed" is a different question from "how many
+    passes has this revision seen", and the eligibility answer needs the former.
+    Kept as its own function so the read is a single named seam -- the same shape
+    ``attempt_count`` and ``objective_pass_count`` already have -- rather than SQL
+    embedded in a function that is otherwise pure reasoning about capacity.
+    """
     try:
         with Session(engine) as session:
             restricted_scope(session, actor_id)
@@ -652,40 +784,11 @@ def objective_generation_state(engine, actor_id: UUID, assessment_id, *,
                    'revision': revision,
                    'source': source_fingerprint}).mappings().one()
             session.rollback()
+            return int(row['attempts'] or 0)
     except WorkflowHeld:
         raise
     except SQLAlchemyError:
-        return answer('UNAVAILABLE')
-
-    attempts = int(row['attempts'] or 0)
-    state = _objective_attempt_state(
-        engine, actor_id, assessment_id, revision=revision,
-        source_fingerprint=source_fingerprint, now=now) if attempts else None
-
-    # Only a reservation with no receipt yet, still inside the dispatch window,
-    # is in progress. ``RETURNED`` and ``FAILED`` are finished: the attempt is
-    # spent, which is a fact about that attempt and not about the next one.
-    if state == 'PROCESSING':
-        return answer('IN_PROGRESS', state=state, attempts=attempts)
-
-    # The attempt count is carried for diagnosis only. It no longer decides
-    # anything: an assessment with ten spent passes and one free slot offers the
-    # control, and one with no passes spent and no free slot does not.
-    #
-    # CP-CAP-02: with one exception, and it is a refusal the route already
-    # makes. The ledger admits three attempt slots per run
-    # (``ledger.MAX_ATTEMPT_SLOT``), and the objective route refuses a fourth
-    # with ``BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED`` *before* dispatch. Offering
-    # the control here while that route refuses it produced a button that looked
-    # available and answered 409 -- measured on revision 37 (three slots spent,
-    # one approved objective, capacity still 2 of 3). Reporting the ceiling is
-    # not a new restriction: it is the same one, stated where the control can
-    # read it. Approval capacity is unaffected and still governs approvals.
-    from sitewise.project1.ledger import MAX_ATTEMPT_SLOT
-    if attempts >= MAX_ATTEMPT_SLOT:
-        return answer('ATTEMPTS_EXHAUSTED', state=state, attempts=attempts)
-
-    return answer('AVAILABLE', state=state, attempts=attempts)
+        raise WorkflowHeld('WORKFLOW_STORAGE_UNAVAILABLE') from None
 
 
 def _objective_attempt_state(engine, actor_id: UUID, assessment_id, *,

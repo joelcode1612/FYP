@@ -32,7 +32,7 @@ from sitewise.project1.routing_design_contract import (
     CONTRACT_VERSION, DesignContext, RoutingDesignResponse,
 )
 
-PROMPT_VERSION = 'AR-LT-PROMPT-3'
+PROMPT_VERSION = 'AR-LT-PROMPT-4'
 
 #: Why 3 and not a silent edit of 2
 #: --------------------------------
@@ -68,10 +68,13 @@ respondent depends on something the questionnaire already knows, and if so on wh
 WHAT YOU MAY PROPOSE
 - A cause condition is a test over one fact listed in `facts`. Use only the facts and
   only the values listed there. A value that is not in a fact's domain cannot occur.
-- `logical_operator` combines your conditions: ALL requires every condition, ANY
-  requires one.
-- A routing effect applies to a question in `questions`: ADMIT (the question becomes
-  applicable) or WITHHOLD (it does not).
+- `logical_operator` combines your conditions. Only ALL is supported by this
+  evaluation's interpreter: every condition must hold. ANY is not available, so a
+  rule that would need one of several conditions cannot be expressed and should be
+  declined rather than approximated with ALL.
+- A routing effect applies to a question in `questions`. Only ADMIT (the question
+  becomes applicable) is supported. WITHHOLD is not available: a proposed rule can
+  add a question for the respondents it applies to, and cannot remove one.
 - `declared_dependencies` must list exactly the questions whose answers your conditions
   read - no more, no fewer. Deriving it from your conditions is how it is checked.
 

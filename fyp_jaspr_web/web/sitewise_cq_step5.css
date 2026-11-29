@@ -1116,22 +1116,38 @@
   color: #7a2f2f;
 }
 
-/* Publication readiness. The control is present but inert: the document states
-   its own blockers, and a disabled button is not an available action. */
+/* Publication readiness.
+   The control used to be styled inert unconditionally, from when the gate
+   could never open (DD-096). The gate now opens whenever the server admits the
+   revision, so a permanently greyed-out button contradicted the DOM: it looked
+   unavailable while carrying no `disabled` attribute and firing a real publish.
+   The style therefore follows the same `_publishAvailable` decision the
+   component uses — available reads as an action, unavailable reads as inert. */
 .cq5 .cq-publish {
   width: 100%;
   margin-top: 10px;
   padding: 10px 14px;
-  border: 1px solid #c9d4e4;
+  border: 1px solid var(--cq-blue);
   border-radius: 10px;
-  background: #eef2f8;
-  color: #8b98ac;
+  background: var(--cq-blue);
+  color: #fff;
   font-size: 0.88rem;
   font-weight: 600;
-  cursor: not-allowed;
+  cursor: pointer;
 }
 
+.cq5 .cq-publish:hover:not([disabled]) {
+  background: var(--cq-blue-dark);
+  border-color: var(--cq-blue-dark);
+}
+
+/* Inert: the server has not admitted this revision. Not a warning and not a
+   denial of the document's own blockers — those are stated in the caption. */
 .cq5 .cq-publish[disabled] {
+  border-color: #c9d4e4;
+  background: #eef2f8;
+  color: #8b98ac;
+  cursor: not-allowed;
   opacity: 1;
 }
 

@@ -42,7 +42,7 @@ class ResearchObjectiveCard extends StatelessComponent {
 
   final BdjObjectiveProposal proposal;
 
-  /// The stored decision and its admission block, when one has been read back.
+  /// The stored decision, when one has been read back.
   final BdjObjectiveDecision? decision;
 
   final void Function()? onApprove;
@@ -157,31 +157,8 @@ class ResearchObjectiveCard extends StatelessComponent {
           },
           dot: true,
         ),
-        if (decided && decision != null) _admissionBadge(),
       ]),
     ]);
-  }
-
-  Component _admissionBadge() {
-    final admission = decision!.admission;
-    return StatusBadge(
-      switch (admission.state) {
-        BdjAdmissionState.admitted => 'Admitted for research',
-        BdjAdmissionState.held => 'Held for question generation',
-        // The server refused the gap; it did not assess whether customers
-        // could answer the question. "Not answerable by customer research"
-        // asserted a research conclusion the backend never reached, and for a
-        // keyword-anchor miss it was simply wrong.
-        BdjAdmissionState.notAdmissible => 'Not admitted for research',
-        BdjAdmissionState.unrecognised => 'Research status unreadable',
-      },
-      tone: switch (admission.state) {
-        BdjAdmissionState.admitted => 'success',
-        BdjAdmissionState.held => 'neutral',
-        BdjAdmissionState.notAdmissible => 'danger',
-        BdjAdmissionState.unrecognised => 'neutral',
-      },
-    );
   }
 
   // -- the eleven fields -------------------------------------------------
@@ -454,66 +431,12 @@ class ResearchObjectiveCard extends StatelessComponent {
   // -- status and actions ------------------------------------------------
   Component _status(bool decided) {
     if (decided) {
-      final admission = decision?.admission;
-      // The server's own sentence about *what is still outstanding*, not its
-      // reason code. `admission_reason` is an identifier such as
-      // `M2_UNCERTAINTY_LINK_REQUIRED`: it belongs in the audit trail, and
-      // printing it here would name an internal gate instead of the fact the
-      // owner needs. Without the pending requirement a held objective is
-      // indistinguishable from an admitted one.
-      final pending = (admission?.pendingRequirement ?? '').trim();
-      final refusalBasis = admission == null
-          ? null
-          : _refusalExplanation(admission.reason);
-      // A refusal used to print two paragraphs saying the same thing: the
-      // mapped explanation, then the server's `pending_requirement` — which for
-      // this state is another sentence about the same refusal and carries
-      // internal codes (`disposition BUSINESS_DECISION_REQUIRED`). One statement
-      // is enough, and the mapped one is the one written in the owner's terms.
-      // The server sentence is still used when nothing maps, and for HELD, where
-      // it is the actionable requirement rather than a restatement.
-      final refusalText = refusalBasis ??
-          (admission?.state == BdjAdmissionState.notAdmissible && pending.isNotEmpty
-              ? pending
-              : null);
-      return div(classes: 'stack stack--xs', [
-        p(classes: 'p1-muted', [
-          Component.text(
-            admission == null
-                ? 'Your decision is recorded. Its research status could not be '
-                      'read back, so nothing further is claimed here.'
-                : switch (admission.state) {
-                    BdjAdmissionState.admitted =>
-                      'Recorded. This objective is admitted for research. '
-                          'Admission is not a fielding or publication '
-                          'permission.',
-                    BdjAdmissionState.held =>
-                      'Recorded. Question generation is not authorised for this '
-                          'objective yet.',
-                    BdjAdmissionState.notAdmissible =>
-                      'Recorded, but the research policy did not admit this '
-                          'objective, so no question will be generated from '
-                          'it. Your approval stands; admission is a separate '
-                          'decision.',
-                    BdjAdmissionState.unrecognised =>
-                      'Recorded. Its research status could not be read back.',
-                  },
-          ),
-        ]),
-        if (refusalText != null)
-          p(classes: 'p1-muted', [Component.text(refusalText)]),
-        if (admission?.state != BdjAdmissionState.notAdmissible &&
-            pending.isNotEmpty)
-          p(classes: 'p1-muted', [Component.text(pending)]),
-        if (admission != null)
-          p(classes: 'p1-muted', [
-            Component.text(
-              'Question generation: '
-              '${admission.qgExecution ? 'authorised' : 'not authorised'} · '
-              'Fielding: '
-              '${admission.fieldingAuthorized ? 'authorised' : 'not authorised'}',
-            ),
-          ]),
+      return p(classes: 'p1-muted', [
+        Component.text(
+          'Your decision is recorded. Approval records that you want this '
+          'objective researched; contacting a model and asking customers are '
+          'separate permissions later in the workflow.',
+        ),
       ]);
     }
     return p(classes: 'p1-muted', [
@@ -547,50 +470,6 @@ class ResearchObjectiveCard extends StatelessComponent {
     _label(label),
     p([Component.text(value)]),
   ]);
-
-  /// Why the policy refused this objective, in the owner's terms.
-  ///
-  /// The server reports a stable suffix on `admission_reason`; the code itself
-  /// belongs in the audit trail, not on the card. A miss on the business-anchor
-  /// test is a *linkage* fact — the objective is not tied to a recorded
-  /// declaration — not a verdict that customers could not answer the question.
-  /// Presenting the second as the first is what made a foot-traffic objective
-  /// look unanswerable by research.
-  static String? _refusalExplanation(String? reason) {
-    final code = (reason ?? '').toUpperCase();
-    if (code.isEmpty) return null;
-    if (code.endsWith('NO_VERIFIED_BUSINESS_ANCHOR')) {
-      return 'Reason: this objective is not tied to anything you have recorded '
-          'about the business, so it is not treated as a research gap yet. '
-          'That is a missing link to your declarations, not a finding that '
-          'customers could not answer it.';
-    }
-    if (code.endsWith('UNRELATED_BUSINESS_DOMAIN')) {
-      return 'Reason: this objective concerns a different business domain, so '
-          'a questionnaire about this business cannot address it.';
-    }
-    if (code.endsWith('EMPTY_CANDIDATE')) {
-      return 'Reason: the proposal carried no objective text.';
-    }
-    // The three disposition-level refusals. These are the cases where a
-    // questionnaire really is the wrong instrument, and they used to render no
-    // explanation at all — the badge said "not admitted" and the card left the
-    // owner to guess why.
-    if (code.endsWith('BUSINESS_DECISION_REQUIRED')) {
-      return 'Reason: this rests on a business decision you have not settled '
-          'yet. There is nothing for customers to answer until it is decided, '
-          'so it is not a questionnaire item.';
-    }
-    if (code.endsWith('HOLD_REVIEW')) {
-      return 'Reason: this objective was held for review rather than admitted, '
-          'so no question is generated from it.';
-    }
-    if (code.endsWith('NO_ACTION')) {
-      return 'Reason: no research gap was identified for this objective, so '
-          'there is nothing to ask customers.';
-    }
-    return null;
-  }
 
   static String _formatLabel(String format) => switch (format) {
     'SINGLE_CHOICE' => 'One answer from a fixed list',

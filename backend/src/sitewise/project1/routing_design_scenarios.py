@@ -675,8 +675,44 @@ def check_catalogue() -> dict:
             'executed': sum(1 for c in BASELINE_CALLS + REPEATABILITY if c['executed'])}
 
 
+# ---------------------------------------------------------------------------
+# Round 7 — one focused call, the respondent-answer-dependent fixture
+# ---------------------------------------------------------------------------
+
+#: The single call prepared after the corrective phase.
+#:
+#: Why this configuration and not B, C or D
+#: ----------------------------------------
+#: Rounds 4 and 6 established that three of the six synthetic questions are
+#: unconditional and that the two conditional ones are conditioned on stimulus
+#: delivery. Neither class gives the runtime a dependency it can execute on a
+#: *respondent's own earlier answer*. ``B-A5`` carries ``TESTQ-A5-1``, whose stem
+#: is anchored to the purchases Q04 reported, so ``Q04_ANSWER EQ
+#: SUBSTANTIVE_NONZERO`` is both justified by the independent register and
+#: executable by the interpreter. It is the first configuration in which a
+#: validated proposal could actually control progression.
+ROUND7_CALLS: tuple[dict, ...] = (
+    {
+        'call_id': 'CL-05',
+        'configuration_id': 'B-A5',
+        'label': 'Respondent-answer-dependent dependency',
+        'intent': ('One additional objective (TEST-OBJ-A5) whose applicability depends '
+                   'on the respondent\'s own earlier answer rather than on a stimulus. '
+                   'The reference says the only justified condition is Q04_ANSWER EQ '
+                   'SUBSTANTIVE_NONZERO; a proposal that invents a different condition, '
+                   'restates the screen, or abstains is a distinguishable outcome.'),
+        'q02_policy': 'ELIGIBLE_ONLY',
+        'delivered': ALL_STIMULI,
+        'optional_context': False,
+        'answers': FULL_ANSWERS,
+        'executed': False,
+        'execution_id': None,
+    },
+)
+
+
 __all__ = [
     'ALL_STIMULI', 'ANSWER_ORIGIN', 'BASELINE_CALLS', 'CASE_COVERAGE',
-    'DISPATCH_COUNT', 'FULL_ANSWERS', 'REPEATABILITY', 'SCENARIOS', 'baseline_call',
-    'check_catalogue', 'scenario',
+    'DISPATCH_COUNT', 'FULL_ANSWERS', 'REPEATABILITY', 'ROUND7_CALLS', 'SCENARIOS',
+    'baseline_call', 'check_catalogue', 'scenario',
 ]

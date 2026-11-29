@@ -10,9 +10,145 @@ FACTS = {'Q01_SCREEN','Q01_COMPLETED','Q02_VISIBLE','Q04_ANSWER',
 
 
 class CqRefused(ValueError):
-    def __init__(self, code, status=409):
+    """A refusal the caller can act on, or at least understand.
+
+    ``code`` stays the machine contract -- every consumer already branches on it
+    and it must not change. ``message`` and ``blockers`` are the *actionable*
+    half, and they exist because one refusal sentence for every cause is not a
+    report: an entrepreneur whose study area is undecided and one whose
+    publication principal is missing saw the identical string, so neither could
+    tell what to do next (Stage 5 §9).
+
+    Both are optional and default to ``None``/``{}``, so every existing
+    ``CqRefused(code, status)`` keeps working unchanged. The route layer fills a
+    default sentence per code for refusals that carry no message, which is what
+    makes the specific wording a property of the *cause* rather than of the
+    call site remembering to pass it.
+    """
+
+    def __init__(self, code, status=409, *, message=None, blockers=None, detail=None):
         self.code,self.status=code,status
+        self.message=message
+        self.blockers=list(blockers or ())
+        self.detail=dict(detail or {})
         super().__init__(code)
+
+
+#: What each refusal means, for the codes that can be raised without a message.
+#:
+#: The refusal type carries its own ``message`` wherever the call site knows
+#: something specific (which declaration is undecided, which revision is
+#: confirmed). This table is the floor, not the ceiling: it exists so that a bare
+#: ``CqRefused(code, status)`` still answers with a sentence a reader can act on
+#: instead of one sentence shared by every failure mode -- which is what made an
+#: undecided study area, a missing principal and a stale confirmation
+#: indistinguishable (Stage 5 §9).
+REFUSAL_MESSAGES: dict[str, str] = {
+    # -- authentication and ownership -----------------------------------
+    'CQ_ACTOR_REQUIRED':
+        'No authenticated actor is bound to this request.',
+    'CQ_PUBLICATION_ASSESSMENT_NOT_FOUND':
+        'No assessment with that identifier is visible to this account.',
+    'CQ_PUBLICATION_ASSESSMENT_INVALID':
+        'The assessment identifier in the path is not a universally unique '
+        'identifier.',
+    # -- the confirmed document ------------------------------------------
+    'CQ_PUBLICATION_REVISION_UNCONFIRMED':
+        'This revision has not been confirmed, so its declarations are not '
+        'frozen and nothing can be published from it.',
+    'CQ_PUBLICATION_CONTEXT_UNAVAILABLE':
+        'No persisted business context exists for the confirmed revision.',
+    'CQ_PUBLICATION_CONTEXT_STALE':
+        'The business context belongs to a different revision than the '
+        'confirmed one.',
+    'CQ_PUBLICATION_BOUND_CONTEXT_UNAVAILABLE':
+        'This revision is already bound to a business context that is no longer '
+        'persisted.',
+    'CQ_PUBLICATION_SLOTS_UNRESOLVED':
+        'A governed questionnaire slot is still unresolved, so the instrument '
+        'cannot be rendered.',
+    # -- the instrument ---------------------------------------------------
+    'CQ_PUBLICATION_NO_AUTHORIZED_QUESTIONS':
+        'No question survived authorisation, so the release would be empty.',
+    'CQ_PUBLICATION_ROUTING_DESIGN_STALE':
+        'An adopted routing design could not be applied to this instrument.',
+    'CQ_PUBLICATION_OPTIONS_UNAUTHORISED':
+        'The requested publication options are owner decisions that have not '
+        'been taken.',
+    # -- deployment and infrastructure -------------------------------------
+    'CQ_PUBLICATION_DISABLED':
+        'Publication is switched off in this deployment.',
+    'CQ_PUBLICATION_TARGET_UNVERIFIED':
+        'The publication database principal is not configured for this '
+        'deployment, so nothing can be written.',
+    'CQ_PUBLICATION_CAMPAIGN_UNAVAILABLE':
+        'The campaign for this release could not be bound.',
+    'CQ_PUBLICATION_STALE_PREVIEW':
+        'The questionnaire changed since it was previewed.',
+    # -- fielding ----------------------------------------------------------
+    # The most common refusal in a held deployment, and until now the one with no
+    # sentence of its own: it fell through to the generic fallback, so "this
+    # release is not authorised for customers yet" read the same as a broken
+    # questionnaire.
+    'PRODUCTION_FIELDING_HOLD':
+        'Customer participation is not authorised in this deployment. Publishing '
+        'a questionnaire does not authorise fielding: inviting a respondent and '
+        'starting a session both require a separate fielding authorisation.',
+    'CQ_CAMPAIGN_NOT_FOUND':
+        'No campaign with that identifier is visible to this account. A campaign '
+        'is visible to its owner and to respondents who have been invited to it.',
+}
+
+#: Which of the codes above are a property of the *deployment* rather than of
+#: the document. The screen renders these differently: a document refusal is
+#: something the owner can fix, an infrastructure refusal is not.
+INFRASTRUCTURE_CODES = frozenset({
+    'CQ_PUBLICATION_DISABLED',
+    'CQ_PUBLICATION_TARGET_UNVERIFIED',
+    'CQ_CONTRACT_UNAVAILABLE',
+    'PRODUCTION_FIELDING_HOLD',
+})
+
+#: Refusals that are about *who is asking*, not about what is being published.
+#: Kept apart from ``DOCUMENT`` because the remedy is different -- sign in again,
+#: or use the account that owns the record -- and because reporting "this
+#: questionnaire is not ready" for another account's identifier would confirm
+#: that the identifier exists.
+ACCESS_CODES = frozenset({
+    'CQ_ACTOR_REQUIRED',
+    'CQ_PUBLICATION_ASSESSMENT_NOT_FOUND',
+    'CQ_PUBLICATION_ASSESSMENT_INVALID',
+})
+
+
+def refusal_detail(exc: 'CqRefused') -> dict:
+    """The refusal as data, with its own specific cause intact.
+
+    ``code`` is unchanged and remains the machine contract. ``message`` is the
+    actionable sentence. ``blockers`` carries the structured reasons when the
+    cause names something (an unresolved declaration, an unapplied design, an
+    unauthorised question), so the screen can list them rather than parse a
+    sentence. ``category`` separates the three things a reader must not confuse:
+    "the document is not ready" (``DOCUMENT``), "you are not the right caller"
+    (``ACCESS``), and "this deployment cannot publish" (``INFRASTRUCTURE``).
+    """
+    if exc.code in INFRASTRUCTURE_CODES:
+        category = 'INFRASTRUCTURE'
+    elif exc.code in ACCESS_CODES:
+        category = 'ACCESS'
+    else:
+        category = 'DOCUMENT'
+    detail = {
+        'code': exc.code,
+        'message': exc.message or REFUSAL_MESSAGES.get(exc.code)
+                   or 'The questionnaire operation was refused.',
+        'category': category,
+    }
+    if exc.blockers:
+        detail['blockers'] = exc.blockers
+    for key, value in (exc.detail or {}).items():
+        detail.setdefault(key, value)
+    return detail
 
 
 def verify_release(manifest, policy, contract, reference):

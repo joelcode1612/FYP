@@ -233,10 +233,16 @@ class QgLiveRunner:
         from sitewise.core.config import settings
         fallback = None
         with_model = getattr(self.provider, 'with_model', None)
-        if callable(with_model):
+        # Direct-QG V1 keeps the single authorized model (owner decision
+        # 2026-11-30). The fallback used to be built and then refused one gate
+        # later, because the authorization binds a model identity and is
+        # single-use. Building a rescue that can never run made the interface
+        # imply an option the system would always deny, so it is now not built
+        # at all. BDJ policies are unaffected: they read their own switch.
+        if settings.tokenharbor_qg_fallback_enabled and callable(with_model):
             fallback = model_fallback.build(
                 with_model,
-                enabled=settings.tokenharbor_fallback_enabled,
+                enabled=True,
                 model=settings.tokenharbor_fallback_model)
         runner = ModelRunner(self.provider, ledger, self.prompts,
                              disclosure=disclosure, fallback=fallback)

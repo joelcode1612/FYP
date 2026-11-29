@@ -38,6 +38,7 @@ three-value domain would have hidden it.
 from __future__ import annotations
 
 from sitewise.project1 import routing_design_fixtures as F
+from sitewise.project1.contracts import WorkflowHeld
 from sitewise.project1.routing_design_contract import (
     AdditionalObjective, DesignContext, DesignQuestion, FactSpec,
 )
@@ -65,7 +66,9 @@ FACT_DESCRIPTIONS = {
     'Q01_SCREEN': 'the area screen result',
     'Q01_COMPLETED': 'the area screen is answered',
     'Q02_VISIBLE': 'the visit-frequency question is shown under this policy',
-    'Q04_ANSWER': 'the spend-frequency answer',
+    'Q04_ANSWER': ('the existing-cafe purchase-frequency answer: how many occasions '
+                   'in the past 30 days the respondent bought food or drink from an '
+                   'existing cafe, split into ZERO and SUBSTANTIVE_NONZERO'),
     'CONCEPT_READY': 'the confirmed concept card was delivered',
     'MENU_READY': 'the menu was delivered',
     'OCCASION_READY': 'the occasion card was delivered',
@@ -237,15 +240,31 @@ def build_context(configuration_id: str, *, contract: dict, policy: dict,
             codes=q.codes,
             objective_ids=(obj.objective_id,),
         ))
-        # A test-only question exposes its own option codes and nothing
-        # else. A semantic class (the way Q04 exposes ZERO) would be an
-        # unapproved measurement interpretation, so it is not offered.
-        facts[f'{q.question_id}_ANSWER'] = FactSpec(
-            fact_id=f'{q.question_id}_ANSWER', kind='ENUM',
-            question_id=q.question_id,
-            domain=('NOT_ANSWERED',) + q.codes,
-            description=f'the answer to {q.question_id}',
-        )
+        # A test-only question's own answer is deliberately NOT registered as a
+        # fact.
+        #
+        # `cq_runtime.route()` computes exactly ten facts and none of them is
+        # `<question>_ANSWER` for a Section B question: the interpreter has no
+        # producer for it. Registering it made it *citable*, because the bound
+        # response schema narrows `fact` to this packet's ids -- so a model could
+        # propose a rule on it, pass structural validation, and still be
+        # uncompilable (`RD_RULE_CONDITION_FACT_NOT_A_RUNTIME_FACT`). CL-04 did
+        # exactly that with `TESTQ-A1-1_ANSWER`.
+        #
+        # The question itself stays in `questions` with its option codes, so the
+        # model still knows what the question asks and how it is answered. That is
+        # research context. Only the *executable predicate input* is withdrawn.
+        # A question that is genuinely gated by an earlier answer would need the
+        # runtime to produce that fact first; that is a deferred capability, not
+        # something the packet may assert on the runtime's behalf.
+
+    # The packet's executable vocabulary must be a subset of what the runtime
+    # computes. This is the invariant the CL-04 mismatch violated, so it is
+    # enforced here rather than left to review.
+    from sitewise.domain.cq_runtime import FACTS as _RUNTIME_FACTS
+    unsupported = sorted(set(facts) - set(_RUNTIME_FACTS))
+    if unsupported:
+        raise WorkflowHeld('RD_CONTEXT_FACT_NOT_EXECUTABLE')
 
     return DesignContext(
         configuration_id=configuration_id,

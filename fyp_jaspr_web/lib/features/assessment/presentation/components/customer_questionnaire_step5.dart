@@ -136,6 +136,14 @@ class _CustomerQuestionnaireStep5State
   String? _publishNote;
   String? _publishCode;
 
+  /// The HTTP status behind [_publishCode], so a refusal can be classified as a
+  /// document problem or a deployment problem without parsing the sentence.
+  int? _publishStatus;
+
+  /// Why the last publication read or publish was refused, as the screen says
+  /// it. Derived from the server's code and status, never asserted locally.
+  PublicationBlock _publishBlock = PublicationBlock.unknown;
+
   /// Whether the excluded candidates are listed with their rejected wording.
   ///
   /// Starts true: the owner asked to see which questions were rejected, so the
@@ -586,7 +594,12 @@ class _CustomerQuestionnaireStep5State
         ),
         _metaCell(
           'Business context (BCB)',
-          _contextStatus == 'PERSISTED' ? 'Persisted' : _contextStatus,
+          // §14: the status arrives as a machine token (`PERSISTED`,
+          // `UNRESOLVED`, `UNKNOWN`, or whatever the server adds next). The
+          // neighbouring cells already pass their tokens through [_pretty];
+          // this one echoed them verbatim, so the failure path rendered
+          // "UNRESOLVED" to the entrepreneur. Never echo the raw token.
+          _pretty(_contextStatus),
           sub: _contextStatus == 'PERSISTED'
               ? '${_short(_contextId)} · ${contextCurrent ? 'current' : 'not current'}'
               : (_contextError ?? 'no context resolved'),
@@ -880,7 +893,7 @@ class _CustomerQuestionnaireStep5State
           ul([
             for (final item in extra)
               li([
-                strong([Component.text(item.itemId)]),
+                strong([Component.text(_short(item.itemId))]),
                 Component.text(
                   ' — objective ${_short(item.objectiveId)}, '
                   'admission ${_short(item.objectiveAdmissionId)}, '
@@ -898,7 +911,8 @@ class _CustomerQuestionnaireStep5State
                       '(${_short(_contextId)}). It is the declaration the '
                       'questions describe; it is not a routing rule.'
                 : 'No current persisted business context was resolved for this '
-                      'confirmation (status $_contextStatus'
+                      'confirmation (status '
+                      '${_pretty(_contextStatus).toLowerCase()}'
                       '${_contextError == null ? '' : '; $_contextError'}). The '
                       'composed document is still shown, because composition is '
                       'gated on the confirmation, not on the context.',
@@ -944,7 +958,11 @@ class _CustomerQuestionnaireStep5State
   Component _itemDetailBox(ComposedItem item) => div(classes: 'cq-detail-box', [
     h4([
       Component.text(
-        '${item.itemId} — ${_pretty(item.questionClass ?? item.source)}',
+        // §14: an item id can be a UUID. Every other identifier on this page is
+        // passed through [_short] so the reader can tell two records apart
+        // without being handed an internal key; these five sites interpolated
+        // it verbatim, and the respondent progress line was one of them.
+        '${_short(item.itemId)} — ${_pretty(item.questionClass ?? item.source)}',
       ),
     ]),
     p([Component.text(item.stem)]),
@@ -1080,7 +1098,7 @@ class _CustomerQuestionnaireStep5State
     final open = _expanded.contains(item.itemId);
     return div(classes: 'cqr-row-wrap', [
       div(classes: 'cqr-row', [
-        span(classes: 'cqr-id', [Component.text(item.itemId)]),
+        span(classes: 'cqr-id', [Component.text(_short(item.itemId))]),
         div([
           p(classes: 'cqr-stem', [Component.text(item.stem)]),
           if (item.hasUnresolvedRequiredSlot)
@@ -1105,7 +1123,7 @@ class _CustomerQuestionnaireStep5State
           attributes: {
             'type': 'button',
             'aria-expanded': open.toString(),
-            'aria-label': 'Show details for ${item.itemId}',
+            'aria-label': 'Show details for ${_short(item.itemId)}',
           },
           events: events(
             onClick: () => setState(() {
@@ -1125,7 +1143,7 @@ class _CustomerQuestionnaireStep5State
 
   Component _coreDetail(ComposedItem item) => div(classes: 'cqr-inline', [
     div(classes: 'cq-detail-box', [
-      h4([Component.text('${item.itemId} — governed record')]),
+      h4([Component.text('${_short(item.itemId)} — governed record')]),
       if ((item.stemTemplate ?? '').trim().isNotEmpty &&
           item.stemTemplate != item.stem)
         p([Component.text('Template: ${item.stemTemplate}')]),
@@ -1201,7 +1219,9 @@ class _CustomerQuestionnaireStep5State
 
   Component _additionalCard(ComposedItem item) => div(classes: 'cqr-add', [
     div(classes: 'cqr-add__head', [
-      span(classes: 'cqr-id cqr-id--extra', [Component.text(item.itemId)]),
+      span(classes: 'cqr-id cqr-id--extra', [
+        Component.text(_short(item.itemId)),
+      ]),
       span(classes: 'cqr-add__ok', [
         Component.text(_pretty(item.reviewDecision ?? 'APPROVED')),
       ]),
@@ -1275,7 +1295,7 @@ class _CustomerQuestionnaireStep5State
             div(classes: 'cqr-block__t', [
               Component.text(
                 (requirement.itemId ?? '').isNotEmpty
-                    ? '${requirement.itemId} · ${requirement.label}'
+                    ? '${_short(requirement.itemId)} · ${requirement.label}'
                     : requirement.label,
               ),
               span(classes: 'cqr-block__code', [
@@ -1363,13 +1383,7 @@ class _CustomerQuestionnaireStep5State
           div(classes: 'cqr-card__head', [
             h3([Component.text('Publication')]),
             span(classes: 'cqr-card__state', [
-              Component.text(
-                (_publication?.isAlreadyPublished ?? false)
-                    ? 'Published'
-                    : _publishAvailable
-                    ? 'Ready'
-                    : 'Not publishable',
-              ),
+              Component.text(_publishStateLabel()),
             ]),
           ]),
           // The owner removed the red requirement rows from this surface. The
@@ -1406,6 +1420,7 @@ class _CustomerQuestionnaireStep5State
               Component.text(_publishCaption(document)),
             ]),
           ]),
+          _publishDetails(),
           _readinessDetails(document),
         ]),
       ],
@@ -1459,6 +1474,99 @@ class _CustomerQuestionnaireStep5State
 
   // --------------------------------------------------------------- helpers
 
+  /// The single state label the publish card and its caption both read.
+  ///
+  /// These are the states the page must be able to be in, and they are
+  /// deliberately distinct: "publication blocked" is a property of *this
+  /// questionnaire* and the owner can clear it, while "publication service
+  /// unavailable" is a property of the *deployment* and they cannot. Collapsing
+  /// the two into "Not publishable" is what made a missing database principal
+  /// look like an unfinished questionnaire (Stage 5 §9).
+  String _publishStateLabel() {
+    if (_publishing) return 'Publishing…';
+    final report = _publication;
+    if (report == null) {
+      if (_publishCode == null) return 'Reading readiness…';
+      return switch (_publishBlock) {
+        PublicationBlock.unavailable => 'Service unavailable',
+        PublicationBlock.unauthenticated => 'Sign in again',
+        PublicationBlock.ownership => 'Not your assessment',
+        PublicationBlock.stalePreview => 'Changed since preview',
+        PublicationBlock.document => 'Publication blocked',
+        PublicationBlock.unknown => 'Reading readiness…',
+      };
+    }
+    if (report.isAlreadyPublished) return 'Already published';
+    if (report.receiptVerified) return 'Published';
+    if (report.isPublishable) return 'Ready to publish';
+    return 'Publication blocked';
+  }
+
+  /// The server's refusal, with its code, behind a disclosure.
+  ///
+  /// The caption carries the actionable sentence; this carries the machine code
+  /// and the category, for a reader who is reporting the problem rather than
+  /// fixing it. Nothing here is invented: an absent refusal renders nothing.
+  Component _publishDetails() {
+    // Two sources, because a refusal arrives two ways. `_publishCode` is a
+    // refusal this screen received from a publish attempt; `publicationBlockers`
+    // is the same list reported by the preview, before anything was pressed.
+    // Rendering only the first meant a preview that had already said "this
+    // cannot be published" showed no reason at all until the owner pressed the
+    // disabled button.
+    final blockers =
+        _publication?.publicationBlockers ?? const <PublicationBlocker>[];
+    if (_publishCode == null && blockers.isEmpty) {
+      return const Component.empty();
+    }
+    final category = switch (_publishBlock) {
+      PublicationBlock.unavailable => 'the publication service',
+      PublicationBlock.unauthenticated => 'your sign-in',
+      PublicationBlock.ownership => 'assessment ownership',
+      PublicationBlock.stalePreview => 'the revision you previewed',
+      PublicationBlock.document => 'this questionnaire',
+      PublicationBlock.unknown => 'publication',
+    };
+    return details(classes: 'cqr-ready cqr-ready--code', [
+      summary(classes: 'cqr-ready__summary', [
+        Component.text('More details'),
+      ]),
+      if (_publishCode != null)
+        div(classes: 'cqr-ready__row', [
+          span(classes: 'cqr-ready__status', [Component.text('Code')]),
+          div(classes: 'cqr-ready__copy', [
+            strong([Component.text(_publishCode!)]),
+            span([Component.text('Reported against $category.')]),
+            if (_publishStatus != null)
+              span([Component.text('HTTP ${_publishStatus!}')]),
+          ]),
+        ]),
+      // What the preview says would stop the write, with the server's own
+      // sentence and — where it names one — the question or design it belongs
+      // to. Nothing is summarised into a count: "1 blocker" is not actionable.
+      for (final blocker in blockers)
+        div(classes: 'cqr-ready__row', [
+          span(classes: 'cqr-ready__status', [
+            Component.text(blocker.code),
+          ]),
+          div(classes: 'cqr-ready__copy', [
+            if ((blocker.message ?? '').isNotEmpty)
+              span([Component.text(blocker.message!)]),
+            for (final item in blocker.items)
+              span([
+                Component.text(
+                  [
+                    item.code,
+                    if ((item.questionId ?? '').isNotEmpty) item.questionId!,
+                    if ((item.action ?? '').isNotEmpty) item.action!,
+                  ].join(' — '),
+                ),
+              ]),
+          ]),
+        ]),
+    ]);
+  }
+
   /// True when the server says this questionnaire can be published now.
   ///
   /// Two conditions, both answered by the server rather than by this component:
@@ -1470,48 +1578,174 @@ class _CustomerQuestionnaireStep5State
   bool get _publishAvailable =>
       !_publishing && (_publication?.isPublishable ?? false);
 
-  /// Every condition still missing, in the order the reader can act on them.
+  /// The server's publication decision is the single authority for this
+  /// control: the button and the caption beneath it must never disagree.
   ///
-  /// Listing all of them matters here: a reader who fixes one and sees the
-  /// button stay closed would otherwise read it as a broken control.
+  /// Two different questions live here and were previously conflated:
+  ///
+  /// * [PublicationReport.isPublishable] — "will the publication endpoint
+  ///   accept a publish right now". It is derived from the server's own
+  ///   authorisation count and report state, and it is what [_publishAvailable]
+  ///   gates the button on.
+  /// * [ComposedQuestionnaire.isPublishable] — whether the *document* carries
+  ///   production publication authority or an interim test-release stamp. That
+  ///   is a document-completion concern, not the action's admission.
+  ///
+  /// Closing the caption on the second while gating the button on the first is
+  /// what produced the contradiction: an enabled button captioned "Disabled:
+  /// the document is not publishable". The document verdict is now reported as
+  /// a separate note, so the warning survives without contradicting the
+  /// control.
   String _publishCaption(ComposedQuestionnaire? document) {
     if (document == null) {
       return 'Unavailable until a composed questionnaire is retrieved.';
     }
-    if (_publishing) return 'Publishing…';
+    if (_publishing) return 'Publishing questionnaire…';
+    // The server's own sentence wins whenever there is one: it names the
+    // undecided declaration, the stale revision or the unconfigured principal,
+    // which no local wording can. The state label above the caption says which
+    // *kind* of refusal it is.
     if (_publishNote != null) return _publishNote!;
     final report = _publication;
     if (report == null) {
       return _publishCode == null
           ? 'Reading publication readiness…'
-          : 'Disabled: publication readiness could not be read '
-                '($_publishCode).';
+          : _publishCaptionForCode(_publishCode!);
     }
+
+    // Already released. Say so, and say why pressing again writes nothing:
+    // publication is idempotent by manifest hash, so no duplicate release or
+    // campaign can be created from here.
     if (report.isAlreadyPublished) {
-      return 'Already published. This questionnaire is unchanged since release '
-          '${_short(report.releaseId)}, so publishing again would write '
-          'nothing.';
-    }
-    if (report.isPublished) {
-      return 'Published as release ${_short(report.releaseId)} '
+      // The button label already says "TEST ONLY"; the caption must not read as
+      // a production publication either, so the stamp travels with it.
+      final stamp = document.publicationReadiness.testOnly
+          ? ' It is the TEST ONLY release, not a production instrument.'
+          : '';
+      return 'Questionnaire already published as release '
+          '${_short(report.releaseId)} '
           '(${report.authorizedCount} of ${report.questionCount} questions '
-          'authorised). Customer fielding is still disabled.';
+          'authorised). Publishing again writes nothing — the release is keyed '
+          'by manifest hash.$stamp${_fieldingNote(report)}';
     }
+    // Success is claimed on the persisted receipt only. A 200 that carries no
+    // release id, no manifest digest or no assignment count is not evidence
+    // that a release exists, so it is reported as an unconfirmed write rather
+    // than as a publication (Stage 5 §9).
+    if (report.isPublished) {
+      if (!report.receiptVerified) {
+        return 'The publication request was accepted, but the response carried '
+            'no release receipt (release id, manifest digest and assignment '
+            'count). Treat this as unconfirmed and reload before retrying.';
+      }
+      return 'Questionnaire published successfully as release '
+          '${_short(report.releaseId)} '
+          '(${report.authorizedCount} of ${report.questionCount} questions '
+          'authorised, ${report.assignments} assignments written).'
+          '${_fieldingNote(report)}';
+    }
+
+    // Genuinely blocked by the server. The document verdict is true here as
+    // well, so it is still listed — it is context for a closed control, not
+    // the thing that closes it. What closes it is the server's own admission.
+    if (!report.isPublishable) {
+      // The server's own blocker sentences come first, because they name the
+      // cause. Deriving the caption from the counts instead reported an
+      // unapplied routing design as "the document is not publishable": every
+      // question authorised, the write refused for a reason the counts cannot
+      // express. The local reasons survive only as a fallback for a report that
+      // carries no blockers at all.
+      final serverReasons = report.publicationBlockers
+          .map((blocker) => (blocker.message ?? '').trim())
+          .where((sentence) => sentence.isNotEmpty)
+          .toList(growable: false);
+      final reasons = <String>[
+        ...serverReasons,
+        if (serverReasons.isEmpty && !document.isPublishable)
+          'the document is not publishable — nothing in it is scientifically '
+              'accepted or authorised for fielding',
+        if (serverReasons.isEmpty && report.authorizedCount < 1)
+          'no question survived authorisation, so the release would be empty',
+        if (serverReasons.isEmpty &&
+            report.state != 'PREVIEW' &&
+            report.state != 'ALREADY_PUBLISHED')
+          'the publication report is in state ${report.state}',
+      ];
+      return reasons.isEmpty
+          ? 'Publication blocked: the server has not admitted this revision for '
+                'publication.'
+          : 'Publication blocked: ${reasons.join('; ')}.';
+    }
+
+    // Publishable. The interim test-release stamp is part of the action's own
+    // meaning, so it leads rather than following a "Ready" claim.
     if (document.publicationReadiness.testOnly) {
       return 'TEST ONLY: publishing creates a test release stamped '
           '"${document.publicationReadiness.testReleaseMarker ?? 'TEST ONLY'}". '
           'It is not scientifically accepted and not authorised for '
-          'unrestricted fielding.';
+          'unrestricted fielding.${_documentCompletionNote(document)}';
     }
-    final missing = <String>[
-      if (!document.isPublishable)
-        'the document is not publishable — nothing in it is scientifically '
-            'accepted or authorised for fielding',
-      if (report.authorizedCount < 1)
-        'no question survived authorisation, so the release would be empty',
-    ];
-    if (missing.isEmpty) return 'Ready to publish.';
-    return 'Disabled: ${missing.join('; ')}.';
+    return 'Ready to publish.${_documentCompletionNote(document)}';
+  }
+
+  /// The fallback sentence when a refusal arrived with no message of its own.
+  ///
+  /// The server sends a specific sentence for every refusal it raises, so this
+  /// is the path for a transport-level failure — no response body, a timeout, an
+  /// old deployment. It still separates the deployment from the document, which
+  /// is the distinction that matters when there is nothing else to read.
+  String _publishCaptionForCode(String code) {
+    return switch (publicationBlockFor(status: _publishStatus, code: code)) {
+      PublicationBlock.unavailable =>
+        'Publication service unavailable: this deployment cannot publish '
+            '($code).',
+      PublicationBlock.unauthenticated =>
+        'Publication service unavailable: your sign-in was not accepted '
+            '($code). Sign in again.',
+      PublicationBlock.ownership =>
+        'Publication blocked: this assessment belongs to another account '
+            '($code).',
+      PublicationBlock.stalePreview =>
+        'Publication blocked: the questionnaire changed since it was previewed '
+            '($code). Reload the readiness check.',
+      PublicationBlock.document =>
+        'Publication blocked: the server refused this questionnaire ($code).',
+      PublicationBlock.unknown =>
+        'Reading publication readiness…',
+    };
+  }
+
+  /// Fielding is a separate axis from publication, and the report answers it.
+  ///
+  /// A published instrument that is not authorised for production fielding is
+  /// exactly the state both releases in this build are in, so it must read as
+  /// "published but not servable" rather than as a bare success.
+  String _fieldingNote(PublicationReport report) {
+    if (report.productionFieldingAuthorized && report.runtimeActivated) {
+      return ' Customer fielding is authorised.';
+    }
+    return ' Not authorised for production fielding: the instrument is '
+        'published, but no respondent can be served it.';
+  }
+
+  /// Document completion, reported beside the publication decision and never
+  /// as the reason the control is closed.
+  String _documentCompletionNote(ComposedQuestionnaire document) {
+    final blocking = document.blockingRequirements;
+    if (blocking.isNotEmpty) {
+      final codes = blocking.take(4).map((requirement) => requirement.code);
+      final remainder = blocking.length > 4
+          ? ' and ${blocking.length - 4} more'
+          : '';
+      return ' Separately, the document still reports ${blocking.length} '
+          'blocking requirement${blocking.length == 1 ? '' : 's'} '
+          '(${codes.join(', ')}$remainder); publishing does not resolve them.';
+    }
+    if (!document.isPublishable) {
+      return ' Separately, the document carries no production publication '
+          'authority, so this release is a test release only.';
+    }
+    return '';
   }
 
   // -- candidate target -------------------------------------------------------
@@ -1633,6 +1867,13 @@ class _CustomerQuestionnaireStep5State
       setState(() {
         _publication = result.ok ? result.value : null;
         _publishCode = result.ok ? null : result.failure?.code;
+        _publishStatus = result.ok ? null : result.failure?.status;
+        _publishBlock = result.ok
+            ? PublicationBlock.unknown
+            : publicationBlockFor(
+                status: result.failure?.status,
+                code: result.failure?.code,
+              );
         _publishNote = result.ok
             ? null
             : (result.failure?.message ??
@@ -1643,6 +1884,8 @@ class _CustomerQuestionnaireStep5State
       setState(() {
         _publication = null;
         _publishCode = null;
+        _publishStatus = null;
+        _publishBlock = PublicationBlock.unknown;
         _publishNote = 'Publication readiness could not be read: $error';
       });
     }
@@ -1746,19 +1989,36 @@ class _CustomerQuestionnaireStep5State
   Future<void> _publish() async {
     final m2Id = _m2Id;
     if (m2Id == null || _publishing) return;
+    final request = _loadRequest;
     setState(() {
       _publishing = true;
       _publishNote = null;
       _publishCode = null;
+      _publishStatus = null;
+      _publishBlock = PublicationBlock.unknown;
     });
     try {
-      final result = await component.publication.publish(assessmentId: m2Id);
+      // The binding is the previewed report: the server refuses to publish a
+      // revision or manifest other than the one this page is describing, so a
+      // confirmation made in another tab cannot silently change the instrument
+      // under the reader (Stage 5 §5).
+      final previewed = _publication;
+      final result = await component.publication.publish(
+        assessmentId: m2Id,
+        expectedRevision: previewed?.bindingRevision,
+        expectedManifestHash: previewed?.manifestHash,
+      );
       if (!mounted) return;
       if (!result.ok) {
         final failure = result.failure!;
         setState(() {
           _publishing = false;
           _publishCode = failure.code;
+          _publishStatus = failure.status;
+          _publishBlock = publicationBlockFor(
+            status: failure.status,
+            code: failure.code,
+          );
           _publishNote = failure.message;
         });
         return;
@@ -1767,13 +2027,22 @@ class _CustomerQuestionnaireStep5State
         _publishing = false;
         _publication = result.value;
         _publishCode = null;
+        _publishStatus = null;
+        _publishBlock = PublicationBlock.unknown;
         _publishNote = null;
       });
+      // Publication changes what the collection can do — a published release is
+      // what a respondent target belongs to — so the collection state is
+      // re-read now rather than left stale until the next page load. No browser
+      // reload, and no optimistic local guess about what was written.
+      await _loadCollection(m2Id, request);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _publishing = false;
         _publishCode = null;
+        _publishStatus = null;
+        _publishBlock = PublicationBlock.unknown;
         _publishNote = 'The publication request could not be completed: $error';
       });
     }
@@ -1839,7 +2108,8 @@ class _CustomerQuestionnaireStep5State
           ]),
           div(classes: 'respondent-question-number', [
             Component.text(
-              'Question ${_previewIndex + 1} of ${items.length} · ${item.itemId}',
+              'Question ${_previewIndex + 1} of ${items.length} · '
+              '${_short(item.itemId)}',
             ),
           ]),
           h3(classes: 'respondent-question-title', [Component.text(item.stem)]),

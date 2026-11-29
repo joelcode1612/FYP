@@ -59,7 +59,9 @@ class ReadinessTests(unittest.TestCase):
 
     def test_unlinked_and_stale_confirmation_fail_closed(self):
         self.link.resolve = lambda **kw: (_ for _ in ()).throw(AssessmentLinkError("ASSESSMENT_NOT_LINKED", "missing", 404))
-        unlinked = self.run_read()
+        # Enforcement pinned on: this asserts the rule, not the deployment's
+        # temporary CP-TEMP-02 deferral.
+        unlinked = self._read_with_enforcement(False)
         self.assertFalse(unlinked["stage_3"]["enterable"])
         self.assertTrue(unlinked["stage_5"]["preview_enterable"])
         self.assertFalse(unlinked["stage_5"]["complete"])
@@ -74,7 +76,7 @@ class ReadinessTests(unittest.TestCase):
             yield
         self.m2.locked_confirmed_source = invalid
         self.assertEqual(self.run_read()["stage_2"]["reason"], "CONFIRMATION_STALE_OR_INVALID")
-        self.assertFalse(self.run_read()["stage_3"]["enterable"])
+        self.assertFalse(self._read_with_enforcement(False)["stage_3"]["enterable"])
 
     def test_foreign_owner_refusal_is_not_swallowed(self):
         self.link.resolve = lambda **kw: (_ for _ in ()).throw(AssessmentLinkError("ASSESSMENT_NOT_OWNED", "forbidden", 403))
@@ -83,7 +85,7 @@ class ReadinessTests(unittest.TestCase):
 
     def test_stage_one_still_required(self):
         self.assessment.property_selected_at = None
-        self.assertFalse(self.run_read()["stage_3"]["enterable"])
+        self.assertFalse(self._read_with_enforcement(False)["stage_3"]["enterable"])
 
     def test_readiness_and_record_share_one_progress_number(self):
         """The stepper and the dashboard must not derive the count themselves."""
@@ -93,6 +95,80 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["progress"]["total_stages"], 5)
         self.assertEqual(result["progress"]["progress_percent"], 40)
         self.assertEqual(result["progress"]["remaining_stages"], 3)
+
+    def test_loaded_evidence_reaches_the_stage_four_and_five_evaluators(self):
+        """Every key the loader produces must survive ``_read_objectives``.
+
+        ``_read_objectives`` used to copy a fixed allow-list of seven keys and
+        silently dropped ``composition``, ``coverage``, ``readiness`` and
+        ``report``. ``evaluate()`` reads those four for stages 4 and 5, so this
+        endpoint reported stage 4 as QUESTIONNAIRE_COMPOSITION_NOT_VALID and
+        stage 5 as STAGE_4_INCOMPLETE on a record whose composed document was
+        valid and every objective was covered -- while the stage panels, which
+        read the loader directly, showed the opposite. The allow-list is gone;
+        this test pins the behaviour it was hiding.
+        """
+        from sitewise.services import assessment_progress
+
+        loaded = {
+            # Authoritative keys the caller re-derives; these must NOT win.
+            "property_selected_at": "set",
+            "requirements_saved_at": None,
+            "linked": True,
+            "declaration": {"confirmation_id": str(self.receipt),
+                            "assessment_revision": 7,
+                            "snapshot_digest": "fixture-digest"},
+            "declaration_reason": None,
+            # Everything the loader adds, including the four that were dropped.
+            "store_readable": True,
+            "instrument_version": "M2V1-20261114-1",
+            "m2_assessment_id": str(self.m2_id),
+            "objectives": {"total": 1, "verified": 1, "completed_at": None},
+            "candidates": {"current": 1, "approved": 1, "rejected": 0,
+                           "pending": 0, "completed_at": None},
+            "stage3": {"complete": True, "reason": None, "completed_at": None},
+            "composition": {"status": assessment_progress.COMPOSITION_VALID,
+                            "reason": None},
+            "coverage": {"complete": True, "reason": None},
+            "readiness": {"ready": False},
+            "report": {"sections": 0},
+            "stage5": {},
+            "preview": {"status": "DRAFT_AVAILABLE", "reason": None},
+        }
+        # A non-None session makes ``_read_objectives`` take the loader branch.
+        self.m2.repo.session = object()
+
+        with patch.object(assessment_progress, "load_evidence",
+                          return_value={str(self.assessment.assessment_id): loaded}):
+            result = self.run_read()
+
+        # Stage 4 is only COMPLETE when composition and coverage both arrived;
+        # before the fix it reported QUESTIONNAIRE_COMPOSITION_NOT_VALID here.
+        self.assertTrue(result["stage_4"]["complete"],
+                        result["stage_4"]["reason"])
+        # Stage 5 completes on S5-01..S5-04 (publication readiness is deliberately
+        # *not* a completion predicate), so this record is now fully assembled.
+        self.assertTrue(result["stage_5"]["complete"],
+                        result["stage_5"]["reason"])
+
+        # Pin the propagation directly, including the four keys that were dropped.
+        from sitewise.services import assessment_workflow_readiness as readiness_mod
+
+        with patch.object(assessment_progress, "load_evidence",
+                          return_value={str(self.assessment.assessment_id): loaded}):
+            evidence = assessment_progress.empty_evidence("set", None)
+            sentinel = {"confirmation_id": "already-validated"}
+            evidence["declaration"] = sentinel
+            evidence["declaration_reason"] = None
+            readiness_mod._read_objectives(evidence, self.assessment, self.actor, self.m2)
+
+        for key in ("composition", "coverage", "readiness", "report",
+                    "stage3", "candidates", "objectives", "instrument_version",
+                    "store_readable", "m2_assessment_id", "preview"):
+            self.assertEqual(evidence[key], loaded[key], key)
+        # The provenance-validated declaration is authoritative and must not be
+        # replaced by the loader's plain link query.
+        self.assertIs(evidence["declaration"], sentinel)
         # The stages the progress block counts are the same stage objects.
         completed = sum(1 for key in ("stage_1", "stage_2", "stage_3", "stage_4", "stage_5")
                         if result[key]["complete"])

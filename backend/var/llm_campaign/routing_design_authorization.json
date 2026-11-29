@@ -1,0 +1,78 @@
+{
+  "purpose": "SYNTHETIC_ROUTING_DESIGN_EVALUATION",
+  "consent_version": "ai-processing-consent-rd/1",
+  "authorized_by": "PROJECT1 owner direction 2026-11-29",
+  "operator_receipt": "PROJECT1 owner direction 2026-11-29 (revision 3): authorize ONE controlled cloud LLM evaluation of adaptive routing design, configuration B-A5 only (call CL-05; additional objective TEST-OBJ-A5; question TESTQ-A5-1; respondent-answer-dependent dependency Q04_ANSWER EQ SUBSTANTIVE_NONZERO), synthetic assessment data only, one attempt, no retry, no publication, no customer fielding, no automatic adoption.",
+  "issued_at": "2026-11-29T15:24:11.907378+00:00",
+  "actor_id": "owner:project1-routing-design-evaluation",
+  "consent_owner_id": "owner:project1-routing-design-evaluation",
+  "max_attempts": 1,
+  "calls_requested": 1,
+  "max_tokens": 12000,
+  "max_tokens_deployment_default": 12000,
+  "max_tokens_origin": "AUTHORIZATION_OVERRIDE",
+  "timeout_seconds": 90,
+  "timeout_deployment_default": 90,
+  "timeout_origin": "AUTHORIZATION_OVERRIDE",
+  "prompt_key": "ROUTING_DESIGN",
+  "prompt_version": "AR-LT-PROMPT-4",
+  "prompt_fingerprint": "18b91800b3a3503dff9cb6dceb59173a3c9252747ee5d0b53e7cbb48a58e57ae",
+  "prompt_registered": true,
+  "model": "deepseek-v4.1-flash-1017",
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "data_class": "SYNTHETIC_NONHUMAN",
+  "fielding_authorized": false,
+  "publication_authorized": false,
+  "adoption_authorized": false,
+  "budget_at_issue": {
+    "authorized_limit": 120,
+    "spent": 53,
+    "remaining": 67
+  },
+  "disclosure_shown": {
+    "contract_version": "ai-processing-consent-rd/1",
+    "provider": "tokenharbor",
+    "purpose": "Evaluate whether an external AI model can propose adaptive routing rules for a customer questionnaire, using this assessment's governed question definitions and synthetic test-only research objectives. No confirmed business declaration and no customer response is sent. The proposals are not adopted, not published and not shown to any respondent.",
+    "data_shared": [
+      "question_definitions",
+      "fact_domains",
+      "routing_policy",
+      "synthetic_objectives"
+    ],
+    "entire_context_packet": false,
+    "max_attempts": 1,
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "note": "This permission is separate from deriving your research objectives, generating questions and confirming declarations. Declining it does not affect any of them, and no proposal it produces is ever shown to a customer."
+  },
+  "consent": {
+    "contract_version": "ai-processing-consent-rd/1",
+    "decision": "GRANTED",
+    "provider": "tokenharbor",
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "purpose": "Evaluate whether an external AI model can propose adaptive routing rules for a customer questionnaire, using this assessment's governed question definitions and synthetic test-only research objectives. No confirmed business declaration and no customer response is sent. The proposals are not adopted, not published and not shown to any respondent.",
+    "data_shared": [
+      "question_definitions",
+      "fact_domains",
+      "routing_policy",
+      "synthetic_objectives"
+    ],
+    "entire_context_packet": false,
+    "single_attempt": true,
+    "max_attempts": 1,
+    "granted_by": "owner:project1-routing-design-evaluation",
+    "consent_digest": "76013fdc75809fa32d16cc45f2c0e6c17e33de2e99fbb4a567b84b5ae73d1847"
+  },
+  "calls": {
+    "CL-05": {
+      "configuration_id": "B-A5",
+      "label": "Respondent-answer-dependent dependency",
+      "repeat_of": null,
+      "context_digest": "a20ecf1267fa747d03259cbc2aed2b5aa8bfee54a82157a97781fb91027a8c90",
+      "prompt_sha256": "047db9804dfad5ef68de23378a614e39348b69997a5c964bb8e8f63f197c20ff",
+      "consumed": true,
+      "consumed_at": "2026-11-29T15:25:21.164339+00:00"
+    }
+  }
+}

@@ -34,15 +34,26 @@ abstract final class Stage5PublicationCodes {
   static const assessmentNotFound = 'CQ_PUBLICATION_ASSESSMENT_NOT_FOUND';
 
   /// A governed stem still has an unresolved slot, so nothing can be rendered.
+  /// The server's `message` names *which* declaration is undecided.
   static const slotsUnresolved = 'CQ_PUBLICATION_SLOTS_UNRESOLVED';
 
   /// The confirmed revision moved, or the business context is stale.
   static const revisionUnconfirmed = 'CQ_PUBLICATION_REVISION_UNCONFIRMED';
   static const contextStale = 'CQ_PUBLICATION_CONTEXT_STALE';
   static const contextUnavailable = 'CQ_PUBLICATION_CONTEXT_UNAVAILABLE';
+  static const boundContextUnavailable =
+      'CQ_PUBLICATION_BOUND_CONTEXT_UNAVAILABLE';
+
+  /// The questionnaire changed between the preview and the publish. Nothing was
+  /// written; reloading the preview is the remedy.
+  static const stalePreview = 'CQ_PUBLICATION_STALE_PREVIEW';
 
   /// No question survived authorisation, so the release would be empty.
   static const noAuthorizedQuestions = 'CQ_PUBLICATION_NO_AUTHORIZED_QUESTIONS';
+
+  /// An adopted routing design could not be applied, so publishing would show
+  /// questions the design withholds.
+  static const routingDesignStale = 'CQ_PUBLICATION_ROUTING_DESIGN_STALE';
 
   /// The assessment is already bound to a different release. Rebinding it is a
   /// supersession decision, not something pressing Publish may do (DD-095).
@@ -51,6 +62,63 @@ abstract final class Stage5PublicationCodes {
   /// The publisher principal is not configured for this deployment.
   static const targetUnverified = 'CQ_PUBLICATION_TARGET_UNVERIFIED';
   static const disabled = 'CQ_PUBLICATION_DISABLED';
+
+  /// No authenticated actor reached the route.
+  static const actorRequired = 'CQ_ACTOR_REQUIRED';
+}
+
+/// Why a publication could not proceed, at the granularity the screen renders.
+///
+/// The server already distinguishes these — `category` is `DOCUMENT` when the
+/// owner can fix the cause and `INFRASTRUCTURE` when the deployment cannot
+/// publish — but the distinction has to survive the trip through the transport,
+/// which carries only `status` and `code`. Classifying on the code keeps one
+/// source of truth: the screen never decides *whether* something is wrong, only
+/// how to say it.
+enum PublicationBlock {
+  /// No answer yet, or the request is still in flight.
+  unknown,
+
+  /// The questionnaire is not ready: a declaration is undecided, the revision
+  /// moved, the composition is empty, or the routing design is stale.
+  document,
+
+  /// The revision moved between the preview and the publish.
+  stalePreview,
+
+  /// The caller is not signed in, or the credential has expired.
+  unauthenticated,
+
+  /// The caller is signed in but does not own this assessment.
+  ownership,
+
+  /// This deployment cannot publish at all: no principal, or publication is
+  /// switched off.
+  unavailable,
+}
+
+PublicationBlock publicationBlockFor({int? status, String? code}) {
+  if (code == Stage5PublicationCodes.stalePreview) {
+    return PublicationBlock.stalePreview;
+  }
+  if (code == Stage5PublicationCodes.assessmentNotFound) {
+    return PublicationBlock.ownership;
+  }
+  if (code == Stage5PublicationCodes.actorRequired ||
+      code == 'api_unavailable' ||
+      status == 401 ||
+      status == 403) {
+    // 403 is also what an ownership failure can answer with, but the server
+    // answers ownership with 404 precisely so the two do not collide.
+    return PublicationBlock.unauthenticated;
+  }
+  if (code == Stage5PublicationCodes.targetUnverified ||
+      code == Stage5PublicationCodes.disabled ||
+      code == Stage5PublicationCodes.releaseSuperseded ||
+      (status != null && status >= 500)) {
+    return PublicationBlock.unavailable;
+  }
+  return PublicationBlock.document;
 }
 
 /// True when retrying the same request cannot succeed; the reader has to act.
@@ -58,9 +126,80 @@ bool isPublicationBlocked(String? code) =>
     code == Stage5PublicationCodes.assessmentNotFound ||
     code == Stage5PublicationCodes.slotsUnresolved ||
     code == Stage5PublicationCodes.noAuthorizedQuestions ||
+    code == Stage5PublicationCodes.routingDesignStale ||
+    code == Stage5PublicationCodes.stalePreview ||
     code == Stage5PublicationCodes.releaseSuperseded ||
     code == Stage5PublicationCodes.targetUnverified ||
     code == Stage5PublicationCodes.disabled;
+
+/// One item inside a publication blocker — a question, or a routing design.
+///
+/// The server puts these on `publication_blockers[].blockers`, and they are what
+/// makes a refusal actionable: `QUESTION_NOT_AUTHORIZED` names the question and
+/// the declarations it needs, `ROUTING_DESIGN_NOT_APPLIED` names the design.
+class PublicationBlockerItem {
+  const PublicationBlockerItem({
+    required this.code,
+    this.questionId,
+    this.action,
+    this.reasons = const <String>[],
+  });
+
+  final String code;
+  final String? questionId;
+
+  /// The sentence that says what clears this item, when the server sends one.
+  final String? action;
+
+  /// The machine reasons, e.g. `STIMULUS_ABSENT`.
+  final List<String> reasons;
+
+  factory PublicationBlockerItem.fromJson(Map<String, dynamic> json) {
+    final reasons = json['reasons'];
+    return PublicationBlockerItem(
+      code: json['code'] as String? ?? 'UNKNOWN',
+      questionId: json['question_id'] as String?,
+      action: json['action'] as String?,
+      reasons: reasons is List
+          ? reasons.whereType<String>().toList(growable: false)
+          : const <String>[],
+    );
+  }
+}
+
+/// One reason this questionnaire may not be written, as the server states it.
+///
+/// Read from `publication_blockers`, which the preview and the publish derive
+/// from the *same* list — so a refusal shown here is the refusal the write would
+/// actually raise, not a local guess about it.
+class PublicationBlocker {
+  const PublicationBlocker({
+    required this.code,
+    this.message,
+    this.items = const <PublicationBlockerItem>[],
+  });
+
+  final String code;
+
+  /// The actionable sentence, when the server sends one.
+  final String? message;
+
+  final List<PublicationBlockerItem> items;
+
+  factory PublicationBlocker.fromJson(Map<String, dynamic> json) {
+    final items = json['blockers'];
+    return PublicationBlocker(
+      code: json['code'] as String? ?? 'UNKNOWN',
+      message: json['message'] as String?,
+      items: items is List
+          ? items
+                .whereType<Map<String, dynamic>>()
+                .map(PublicationBlockerItem.fromJson)
+                .toList(growable: false)
+          : const <PublicationBlockerItem>[],
+    );
+  }
+}
 
 /// The server's answer to "what would publishing do", and to "publish".
 ///
@@ -85,6 +224,9 @@ class PublicationReport {
     this.assignments,
     this.campaignId,
     this.campaignReleaseMatches,
+    this.bindingRevision,
+    this.publicationEligible,
+    this.publicationBlockers = const <PublicationBlocker>[],
   });
 
   /// `PREVIEW`, `PUBLISHED` or `ALREADY_PUBLISHED`.
@@ -112,7 +254,42 @@ class PublicationReport {
   final String? campaignId;
   final bool? campaignReleaseMatches;
 
+  /// The confirmed revision this report describes, from `binding`.
+  ///
+  /// Read from the server rather than from the page, so the value the publish is
+  /// bound to is the revision the *release* was built from — the two are the same
+  /// number only while the confirmation has not moved.
+  final int? bindingRevision;
+
+  /// The server's own verdict on whether this document may be written.
+  ///
+  /// `null` means the server did not send one (an older build), which is treated
+  /// as "not established" rather than as permission.
+  final bool? publicationEligible;
+
+  /// Every reason the write would be refused, in the server's own words.
+  ///
+  /// The preview and the publish compute this from one list, so what is rendered
+  /// here is what the next request would raise — including refusals that are
+  /// invisible in the counts, such as an adopted routing design that could not
+  /// be applied.
+  final List<PublicationBlocker> publicationBlockers;
+
   bool get isPublished => state == 'PUBLISHED';
+
+  /// True only when the *persisted* receipt is present, not merely when the
+  /// request was accepted.
+  ///
+  /// A `200` with `state: PUBLISHED` but no release id, no manifest digest or no
+  /// assignment count is not evidence that anything was written: the release id
+  /// and the manifest digest are the receipt, and `assignments` is the count the
+  /// publication transaction actually committed. The screen claims success on
+  /// this getter and on nothing else (Stage 5 §9).
+  bool get receiptVerified =>
+      isPublished &&
+      releaseId.isNotEmpty &&
+      manifestHash.isNotEmpty &&
+      (assignments ?? 0) > 0;
 
   /// A `GET` preview reports `state: 'PREVIEW'` with `already_published: true`;
   /// only a `POST` answers `state: 'ALREADY_PUBLISHED'`. Reading the state alone
@@ -123,6 +300,15 @@ class PublicationReport {
 
   /// True when this questionnaire can be published now.
   ///
+  /// Read from the server's [publicationEligible], which is derived from the
+  /// same list `publish` raises on. It is deliberately **not** re-derived here:
+  /// the previous rule was `authorizedCount > 0`, and a count cannot see a
+  /// refusal whose cause is not a count. An adopted routing design that could
+  /// not be applied is exactly that case — every question authorized, the write
+  /// refused, and the button enabled to offer it.
+  ///
+  /// Fail-closed where the server said nothing: `null` is not permission.
+  ///
   /// `already_published` must **not** close this gate. Publishing is idempotent
   /// by `manifest_hash`: publishing an already-published document returns
   /// `ALREADY_PUBLISHED` and writes nothing. Excluding it made a published
@@ -130,11 +316,12 @@ class PublicationReport {
   /// is the opposite of the truth. Fielding is a separate axis, reported by
   /// [productionFieldingAuthorized] and [runtimeActivated].
   bool get isPublishable =>
-      authorizedCount > 0 &&
+      publicationEligible == true &&
       (state == 'PREVIEW' || state == 'ALREADY_PUBLISHED');
 
   factory PublicationReport.fromJson(Map<String, dynamic> json) {
     final campaign = json['campaign'];
+    final binding = json['binding'];
     final ids = json['authorized_question_ids'];
     return PublicationReport(
       state: json['state'] as String? ?? 'UNKNOWN',
@@ -160,7 +347,22 @@ class PublicationReport {
       campaignReleaseMatches: campaign is Map<String, dynamic>
           ? campaign['release_matches'] == true
           : null,
+      bindingRevision: binding is Map<String, dynamic>
+          ? (binding['assessment_revision'] as num?)?.toInt()
+          : null,
+      publicationEligible: json['publication_eligible'] is bool
+          ? json['publication_eligible'] as bool
+          : null,
+      publicationBlockers: _blockers(json['publication_blockers']),
     );
+  }
+
+  static List<PublicationBlocker> _blockers(Object? raw) {
+    if (raw is! List) return const <PublicationBlocker>[];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(PublicationBlocker.fromJson)
+        .toList(growable: false);
   }
 }
 
@@ -169,7 +371,19 @@ class PublicationReport {
 abstract interface class Stage5PublicationPort {
   Future<ApiResult<PublicationReport>> preview({required String assessmentId});
 
-  Future<ApiResult<PublicationReport>> publish({required String assessmentId});
+  /// Publishes, optionally binding the request to what was previewed.
+  ///
+  /// The two expected values are the caller's statement of *which* instrument it
+  /// is publishing. They are optional because the server treats an absent
+  /// binding as "no binding requested", so a caller that omits them keeps the
+  /// behaviour it had; this screen always passes them, so a confirmation made in
+  /// another tab is refused instead of silently publishing a different
+  /// questionnaire than the one on screen.
+  Future<ApiResult<PublicationReport>> publish({
+    required String assessmentId,
+    int? expectedRevision,
+    String? expectedManifestHash,
+  });
 }
 
 final class Stage5PublicationApi implements Stage5PublicationPort {
@@ -183,21 +397,34 @@ final class Stage5PublicationApi implements Stage5PublicationPort {
   @override
   Future<ApiResult<PublicationReport>> publish({
     required String assessmentId,
-  }) => _send(assessmentId, 'POST');
+    int? expectedRevision,
+    String? expectedManifestHash,
+  }) => _send(
+    assessmentId,
+    'POST',
+    body: <String, dynamic>{
+      // An empty object is still sent when nothing is bound: the route declares
+      // a body model with `extra='forbid'`, so the client states "no options"
+      // explicitly and a future attempt to pass one is refused by the server
+      // rather than silently ignored.
+      // Null-aware entry: an unbound preview sends no key at all, which is what
+      // the server reads as "no binding requested".
+      'expected_revision': ?expectedRevision,
+      if (expectedManifestHash != null && expectedManifestHash.isNotEmpty)
+        'expected_manifest_hash': expectedManifestHash,
+    },
+  );
 
   Future<ApiResult<PublicationReport>> _send(
     String assessmentId,
-    String method,
-  ) async {
+    String method, {
+    Map<String, dynamic>? body,
+  }) async {
     final path = '$_base/${Uri.encodeComponent(assessmentId)}';
     final response = await WebAuth.requestDetailed(
       path,
       method: method,
-      // An empty object, not null: the route declares a body model with
-      // `extra='forbid'`, so the client states "no options" explicitly and a
-      // future attempt to pass one is refused by the server rather than
-      // silently ignored.
-      body: method == 'POST' ? const <String, dynamic>{} : null,
+      body: method == 'POST' ? (body ?? const <String, dynamic>{}) : null,
     );
     if (response['ok'] != true) {
       return ApiResult<PublicationReport>.error(

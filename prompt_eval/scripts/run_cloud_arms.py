@@ -58,6 +58,19 @@ from sitewise.project1.qg_fixed_options import (  # noqa: E402
 from contracts_v6 import FixedOptionCandidateV6  # noqa: E402
 import sitewise.project1.provider as provider_module  # noqa: E402
 from sitewise.project1.provider import MODEL, TokenHarbor  # noqa: E402
+from sitewise.project1.qg_explanation_contract import (  # noqa: E402
+    QGExplanationInput, QGExplanationOutput)
+from sitewise.project1.qg_explanation_prompt import (  # noqa: E402
+    EXPECTED_REGISTRY_FINGERPRINT, EXPECTED_PROMPT_SHA256, INTENDED_STAGE,
+    PROMPT_VERSION as QGE_PROMPT_VERSION, build_request as build_qge_request,
+    is_registered as qge_is_registered, prompt_sha256 as qge_prompt_sha256)
+from sitewise.project1.qg_explanation_validation import (  # noqa: E402
+    refused as qge_refused, validate as qge_validate)
+from sitewise.project1.disclosure import (  # noqa: E402
+    QG_EXPLANATION_PURPOSE, SyntheticQgExplanationAuthorization,
+    request_fingerprint as qge_request_fingerprint,
+    validate_qg_explanation_diagnostic as qge_disclosure_check)
+from sitewise.project1.spending import stage_output_cap  # noqa: E402
 
 ROLE = 'Draft an unfieldable fixed-option research question for owner review.'
 FENCE = '`' * 3
@@ -100,7 +113,21 @@ EXPECTED = {
     # OUTPUT DISCIPLINE rule made two DRAFTs close with fixed_measurement null.
     'v622': ('QG-FIXED-OPTION-6.2.2-CAND',
              '8d39f3a901ccad4e4c32bc12a28279fad0a40fcfc1ed3672aebdda490b075c91'),
+    # QG_EXPLANATION is a different *kind* of arm: it interprets a proposed item
+    # rather than drafting one, so its input packet and output schema differ. It is
+    # pinned by the same two identities the prompt module publishes, and
+    # ``build_arms`` refuses to dispatch unless both match. The instruction digest
+    # is checked separately from the registry fingerprint, because a fingerprint
+    # match alone would still pass if both sides drifted together.
+    'qge': ('QG-EXPLANATION-1-CAND',
+            '978a816b0a936099e35065d3082d7756df7bfed49480f2f8453426a6e65f3628'),
 }
+
+#: The instruction digest for the explanation arm. Kept apart from ``EXPECTED``
+#: because ``EXPECTED`` holds registry fingerprints; conflating the two would make
+#: the "is this the reviewed text?" check pass on the wrong value.
+QGE_INSTRUCTION_SHA256 = (
+    '635e3683982f8ca33e05acd5dc0f056e46afabebaf0fbbc01afeb55ddfff82eb')
 
 V62_DIR = ROOT / 'deliverables' / 'QG_V62_20261128'
 V621_DIR = ROOT / 'deliverables' / 'QG_V621_20261128'
@@ -152,6 +179,11 @@ def build_arms() -> dict:
                        _read_instruction(V621_DIR / 'QG_FIXED_OPTION_V6_2_1.md'), ()),
         'v622': Prompt(EXPECTED['v622'][0], ROLE,
                        _read_instruction(V621_DIR / 'QG_FIXED_OPTION_V6_2_2.md'), ()),
+        # Read from the registry, never from a text capture: the dispatched bytes
+        # must be the ones production would send, and the digest check then proves
+        # it. The explanation prompt owns its own ROLE and INSTRUCTION, so it is
+        # not wrapped here.
+        'qge': PROMPTS['QG_EXPLANATION'],
     }
     for key, prompt in arms.items():
         version, expected = EXPECTED[key]
@@ -161,6 +193,24 @@ def build_arms() -> dict:
             raise SystemExit(
                 f'{key}: digest {prompt.fingerprint} does not match published '
                 f'{expected} — refusing to dispatch against an unverified text')
+        if key == 'qge':
+            # Two identities, both required: the registry fingerprint above proves
+            # the dispatcher would send *this* entry; the instruction digest proves
+            # the entry carries the text that was reviewed.
+            if qge_prompt_sha256() != QGE_INSTRUCTION_SHA256:
+                raise SystemExit(
+                    f'qge: instruction sha256 {qge_prompt_sha256()} is not the '
+                    f'reviewed {QGE_INSTRUCTION_SHA256} — refusing to dispatch')
+            if not qge_is_registered():
+                raise SystemExit(
+                    'qge: is_registered() is False — the text, the registry entry '
+                    'and their pins do not all agree')
+            if prompt.version != QGE_PROMPT_VERSION:
+                raise SystemExit('qge: version does not match the prompt module')
+            print(f'qge: {prompt.version} verified as stage {INTENDED_STAGE}, '
+                  f'instruction {qge_prompt_sha256()[:12]}…, '
+                  f'registry {prompt.fingerprint[:12]}…')
+            continue
         print(f'{key}: {prompt.version} verified, {len(prompt.instruction)} chars, '
               f'{prompt.fingerprint[:12]}…')
     return arms
@@ -176,6 +226,179 @@ def qg_input(facts: ConfirmedFacts) -> dict:
                                 'confirmed_fields_are_facts': True,
                                 'scientifically_adopted': False,
                                 'fielding_authorized': False}}
+
+
+# -- QG_EXPLANATION ---------------------------------------------------------
+#
+# A different arm shape, not a variation of the drafting arms: the packet is one
+# item plus the record's verdicts, and the answer explains rather than drafts. It
+# is kept in the same harness on purpose -- one dispatcher, one cost ledger, one
+# record format -- so two arms can never be compared across two different
+# bookkeeping conventions.
+
+def qge_input(input_: QGExplanationInput) -> dict:
+    """The explanation packet, built by the prompt module's own request builder.
+
+    Not re-assembled here: ``build_request`` is what production calls, so the
+    bytes dispatched are the bytes the service would send.
+    """
+    return build_qge_request(input_)
+
+
+def qge_preflight(case: dict) -> dict:
+    """Apply the registered disclosure policy to a case, before any dispatch.
+
+    This is the connection between the arm and the
+    ``SYNTHETIC_QG_EXPLANATION_DIAGNOSTIC`` purpose: the arm cannot dispatch a
+    case the policy would refuse, and it cannot dispatch one whose packet is not
+    reproducible from the persisted input.
+
+    Everything the policy needs is read from the case — the persisted source
+    record (``source``), the owning actor (``actor_id``) and the operator
+    receipt. A case that lacks any of them is *refused*, never defaulted: a
+    fabricated receipt or an assumed source would make the policy decorative.
+    """
+    input_ = case['input']
+    packet = qge_input(input_)
+    authorization = SyntheticQgExplanationAuthorization(
+        run_id=case.get('run_id') or f"prompt-eval:{case['id']}",
+        candidate_id=input_.candidate_id,
+        assessment_id=input_.assessment_id,
+        output_sha256=input_.output_sha256,
+        request_fingerprint=qge_request_fingerprint(packet),
+        operator_receipt=case.get('operator_receipt', ''),
+        max_attempts=1)
+    qge_disclosure_check(authorization=authorization, input_=input_,
+                         packet=packet, actor_id=case.get('actor_id', ''),
+                         source=case.get('source') or {})
+    return {'authorization': authorization, 'packet': packet,
+            'purpose': QG_EXPLANATION_PURPOSE}
+
+
+def validate_qge(raw: dict, input_: QGExplanationInput):
+    """The nine grounding rules, applied to the parsed answer.
+
+    A rule that does not pass is a refusal, not a low score: the explanation
+    either is supported by the record or it is not. The harness reports the first
+    failing rule so a record names one cause rather than a count.
+    """
+    output = QGExplanationOutput.model_validate(raw)
+    findings = qge_validate(output, input_)
+    blocking = qge_refused(findings)
+    if blocking:
+        first = blocking[0]
+        raise WorkflowHeld(first.code or first.rule_id)
+    return {'decision': output.decision,
+            'format_adequacy': output.format_adequacy,
+            'stem_option_alignment': output.stem_option_alignment,
+            'rules_run': len(findings),
+            'rules_refused': 0}
+
+
+def qge_cases() -> list[dict]:
+    """One item per response format, plus an abstention and a misaligned stem.
+
+    A *list*, deliberately: the extended evaluation adds cases by adding entries
+    here, and the dispatch loop iterates whatever this returns. Nothing in this
+    module assumes five calls -- the fixed-option benchmark happens to have five
+    fixture cases, but that is a property of its case set, not of the harness.
+
+    Each case is an ``QGExplanationInput``: the item under explanation, the facts
+    it may draw on, and the verdicts the record already holds. The model is never
+    given a finished explanation (see ``test_the_request_does_not_carry_a_finished
+    _explanation``), so it cannot merely paraphrase one.
+    """
+    facts = ConfirmedFacts.model_validate(fixtures._facts())  # noqa: SLF001
+    assessment = '11111111-1111-4111-8111-111111111111'
+
+    def build(case_id: str, *, fmt: str, measurement_overrides: dict,
+              candidate_overrides: dict | None = None,
+              expected: dict | None = None) -> dict:
+        candidate = {**fixtures._qg_draft(),  # noqa: SLF001
+                     'fixed_measurement': fixtures._measurement(  # noqa: SLF001
+                         response_format=fmt, **measurement_overrides)}
+        candidate.update(candidate_overrides or {})
+        input_ = QGExplanationInput(
+            candidate_id=f'cand-{case_id}',
+            assessment_id=assessment,
+            output_sha256=digest(candidate),
+            response_format=fmt,
+            decision=candidate.get('decision') or 'DRAFT',
+            execution_mode='LIVE',
+            prompt_version='QG-FIXED-OPTION-6.2.2-CAND',
+            measurement_basis=POPULATION_BASIS,
+            candidate=candidate,
+            confirmed_facts=facts,
+            structural_status='STRUCTURALLY_VALID',
+            semantic_status='UNDER_REVIEW',
+            provenance_status='SOURCE_BOUND',
+        )
+        return {'id': case_id, 'split': 'dev', 'input': input_,
+                'expected': expected or {}}
+
+    binary_options = [
+        {'code': 'ACCEPTABLE', 'label': 'Acceptable', 'order': 0},
+        {'code': 'NOT_ACCEPTABLE', 'label': 'Not acceptable', 'order': 1},
+    ]
+    scale_options = [
+        {'code': f'L{i}', 'label': label, 'order': i}
+        for i, label in enumerate(('Very unlikely', 'Unlikely', 'Neutral',
+                                   'Likely', 'Very likely'))
+    ]
+    range_options = [
+        {'code': f'B{i}', 'label': label, 'order': i,
+         'lower': low, 'upper': high, 'lower_inclusive': True,
+         'upper_inclusive': True}
+        for i, (label, low, high) in enumerate((
+            ('Under RM5', 0, 5), ('RM5 to under RM10', 5, 10),
+            ('RM10 to under RM15', 10, 15), ('RM15 and above', 15, None)))
+    ]
+    multi_options = [
+        {'code': 'TASTE', 'label': 'Taste', 'order': 0},
+        {'code': 'PRICE', 'label': 'Price', 'order': 1},
+        {'code': 'LOCATION', 'label': 'Location', 'order': 2},
+        {'code': 'SERVICE', 'label': 'Service', 'order': 3},
+    ]
+
+    return [
+        build('qge_single_choice', fmt='SINGLE_CHOICE',
+              measurement_overrides={},
+              expected={'format_adequacy': 'APPROPRIATE'}),
+        build('qge_binary_choice', fmt='BINARY_CHOICE',
+              measurement_overrides={'options': binary_options,
+                                     'min_selections': 1, 'max_selections': 1},
+              expected={'format_adequacy': 'APPROPRIATE'}),
+        build('qge_ordered_scale', fmt='ORDERED_SCALE',
+              measurement_overrides={'options': scale_options,
+                                     'min_selections': 1, 'max_selections': 1},
+              expected={'format_adequacy': 'APPROPRIATE'}),
+        build('qge_numeric_range', fmt='NUMERIC_RANGE_OPTIONS',
+              measurement_overrides={'options': range_options, 'unit': 'RM',
+                                     'min_selections': 1, 'max_selections': 1},
+              expected={'format_adequacy': 'APPROPRIATE'}),
+        build('qge_multiple_choice', fmt='MULTIPLE_CHOICE',
+              measurement_overrides={'options': multi_options,
+                                     'min_selections': 1, 'max_selections': 4},
+              expected={'format_adequacy': 'APPROPRIATE'}),
+        # A stem that asks the respondent to describe, rather than to select: the
+        # alignment rule must fire, and the explanation must say MISALIGNED.
+        build('qge_stem_misaligned', fmt='SINGLE_CHOICE',
+              measurement_overrides={},
+              candidate_overrides={
+                  'question': 'Please describe how you feel about this café and '
+                              'what you would change about it.'},
+              expected={'stem_option_alignment': 'MISALIGNED'}),
+        # No draftable item at all: the explanation must report the abstention
+        # rather than invent a construct.
+        build('qge_abstention', fmt='SINGLE_CHOICE',
+              measurement_overrides={},
+              candidate_overrides={
+                  'decision': 'ABSTAIN_NEEDS_REVIEW',
+                  'fixed_measurement': None,
+                  'abstention_code': 'QG_OBJECTIVE_NOT_MEASURABLE',
+                  'question': ''},
+              expected={'decision': 'ABSTAIN_NEEDS_REVIEW'}),
+    ]
 
 
 def validate_v6(raw: dict, facts: ConfirmedFacts):
@@ -231,7 +454,7 @@ def validate_v4(raw: dict, facts: ConfirmedFacts):
 
 VALIDATORS = {'v4': validate_v4, 'v5': validate_v4, 'v6': validate_v6,
               'v61': validate_v6, 'v62': validate_v6, 'v621': validate_v6,
-              'v622': validate_v6}
+              'v622': validate_v6, 'qge': validate_qge}
 
 #: The output type each arm is asked for, and therefore the schema it is shown.
 #: V6 needs the 2.1 candidate, because a strict schema will not let a model emit
@@ -239,14 +462,44 @@ VALIDATORS = {'v4': validate_v4, 'v5': validate_v4, 'v6': validate_v6,
 OUT_TYPES = {'v4': FixedOptionCandidate, 'v5': FixedOptionCandidate,
              'v6': FixedOptionCandidateV6, 'v61': FixedOptionCandidateV6,
              'v62': FixedOptionCandidateV6, 'v621': FixedOptionCandidateV6,
-             'v622': FixedOptionCandidateV6}
+             'v622': FixedOptionCandidateV6, 'qge': QGExplanationOutput}
 CONTRACT_BASIS = {'v4': 'P1-QG-CONTRACT-2.0 (live)',
                   'v5': 'P1-QG-CONTRACT-2.0 (live)',
                   'v6': 'P1-QG-CONTRACT-2.1 (proposed, emulated in harness)',
                   'v61': 'P1-QG-CONTRACT-2.1 (proposed, emulated in harness)',
                   'v62': 'P1-QG-CONTRACT-2.1 (proposed, emulated in harness)',
                   'v621': 'P1-QG-CONTRACT-2.1 (proposed, emulated in harness)',
-                  'v622': 'P1-QG-CONTRACT-2.1 (proposed, emulated in harness)'}
+                  'v622': 'P1-QG-CONTRACT-2.1 (proposed, emulated in harness)',
+                  # A candidate contract, not an adopted one: nothing in the record
+                  # is ADOPTED, so an explanation is interpreted against a
+                  # *proposed* measurement and the record's own verdicts.
+                  'qge': 'qg-explanation/1 (candidate, grounded on recorded verdicts)'}
+
+#: Which registry entry each arm dispatches under. Recorded per call so a QG
+#: explanation attempt can never be read back as an EE-01 one.
+PROMPT_KEYS = {'v4': 'QG_FIXED_OPTION', 'v5': 'QG_FIXED_OPTION_V5',
+               'v6': 'QG_FIXED_OPTION', 'v61': 'QG_FIXED_OPTION',
+               'v62': 'QG_FIXED_OPTION', 'v621': 'QG_FIXED_OPTION',
+               'v622': 'QG_FIXED_OPTION', 'qge': 'QG_EXPLANATION'}
+
+
+def case_set(arm: str, *, matrix: bool, full: bool) -> list[dict]:
+    """The cases one arm runs. Each arm owns its set; nothing is shared by index.
+
+    The drafting arms share one benchmark because they answer the same question
+    about the same packets. The explanation arm answers a different question about
+    a different packet, so it has its own set -- and that set is as long as it
+    needs to be, which is how an extended evaluation grows without a fixed-call
+    assumption baked into the loop.
+    """
+    if arm == 'qge':
+        return qge_cases()
+    if full:
+        return fixtures.qg_cases() + load_matrix_cases()
+    if matrix:
+        return load_matrix_cases()
+    return fixtures.qg_cases()
+
 
 
 def capture_raw():
@@ -335,16 +588,6 @@ def main() -> int:
 
     arms = build_arms()
     wanted_arms = [a.strip() for a in args.arms.split(',') if a.strip()]
-    if args.full:
-        cases = fixtures.qg_cases() + load_matrix_cases()
-    elif args.matrix:
-        cases = load_matrix_cases()
-    else:
-        cases = fixtures.qg_cases()
-    if args.cases:
-        keep = {c.strip() for c in args.cases.split(',') if c.strip()}
-        cases = [c for c in cases if c['id'] in keep]
-
     out_path = pathlib.Path(args.out) if args.out else (
         OUT_DIR / '04_CLOUD_EXECUTION_RECORDS.jsonl')
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -354,42 +597,99 @@ def main() -> int:
     with io.open(out_path, 'a', encoding='utf-8', newline='\n') as sink:
         for arm in wanted_arms:
             prompt = arms[arm]
-            for case in cases:
-                facts = ConfirmedFacts.model_validate(case['facts'])
-                payload = qg_input(facts)
+            # Each arm resolves its own case set. A drafting arm keeps the shared
+            # benchmark; the explanation arm brings its own. Nothing here caps the
+            # number of calls: the loop runs the cases it was given, so an extended
+            # evaluation is a longer list, not a code change.
+            arm_cases = case_set(arm, matrix=args.matrix, full=args.full)
+            if args.cases:
+                keep = {c.strip() for c in args.cases.split(',') if c.strip()}
+                arm_cases = [c for c in arm_cases if c['id'] in keep]
+            for case in arm_cases:
+                if arm == 'qge':
+                    context = case['input']
+                    payload = qge_input(context)
+                    packet_fingerprint = digest(payload)
+                    # Disclosure is a precondition of dispatch. A refused case
+                    # is recorded and skipped: no socket is opened, so it costs
+                    # nothing and leaves no attempt behind.
+                    try:
+                        preflight = qge_preflight(case)
+                    except WorkflowHeld as exc:
+                        sink.write(json.dumps({
+                            'test_case_id': case['id'],
+                            'split': case.get('split'),
+                            'arm': arm,
+                            'prompt_version': prompt.version,
+                            'prompt_fingerprint': prompt.fingerprint,
+                            'input_packet_fingerprint': packet_fingerprint,
+                            'dispatched': False,
+                            'disclosure_purpose': QG_EXPLANATION_PURPOSE,
+                            'validation': {'result': 'REFUSED',
+                                           'code': str(exc)},
+                        }, ensure_ascii=False) + '\n')
+                        written += 1
+                        print(f"  {case['id']}: REFUSED {exc} (nothing dispatched)")
+                        continue
+                    # The stage's own adopted output cap, not the deployment
+                    # default. Resolved before the request is built so an
+                    # unadopted or unaffordable cap refuses without a socket.
+                    stage_provider = provider.with_max_tokens(
+                        stage_output_cap(INTENDED_STAGE))
+                else:
+                    context = ConfirmedFacts.model_validate(case['facts'])
+                    payload = qg_input(context)
+                    packet_fingerprint = context.fingerprint
+                    stage_provider = provider
                 output_type = OUT_TYPES[arm]
                 schema = output_type.model_json_schema()
                 messages = prompt.messages(payload, schema)
                 box = capture_raw()
                 started = time.monotonic()
+                settings_record = {
+                    'temperature': 0, 'timeout_seconds': TIMEOUT_SECONDS,
+                    'structured_mode': stage_provider.mode,
+                    # The value the request body will actually carry, not the
+                    # deployment default: a record that names one number while
+                    # the provider was sent another cannot be reconciled later.
+                    'max_tokens': stage_provider.effective_max_tokens(),
+                    'attempts': 1, 'retries': 0,
+                    'output_schema': output_type.__name__,
+                    'contract_basis': CONTRACT_BASIS[arm]}
+                if arm == 'qge':
+                    # The explanation packet is not a ConfirmedFacts packet, so the
+                    # population basis it records is the one the item carries.
+                    settings_record['input_schema'] = 'qg-explanation-input/1'
+                    settings_record['stage'] = INTENDED_STAGE
+                    settings_record['disclosure_purpose'] = preflight['purpose']
+                    settings_record['disclosure_preflight'] = 'PASS'
+                    settings_record['output_cap_basis'] = (
+                        'stage-adopted (QG_EXPLANATION)')
+                else:
+                    settings_record['population_basis'] = POPULATION_BASIS
                 record = {
                     'test_case_id': case['id'], 'split': case['split'],
-                    'arm': arm, 'prompt_key': 'QG_FIXED_OPTION',
+                    'arm': arm, 'prompt_key': PROMPT_KEYS[arm],
                     'prompt_version': prompt.version,
                     'prompt_fingerprint': prompt.fingerprint,
-                    'input_packet_fingerprint': facts.fingerprint,
+                    'input_packet_fingerprint': packet_fingerprint,
                     'input_packet': payload,
                     'requested_model': MODEL, 'returned_model': None,
-                    'settings': {'temperature': 0, 'timeout_seconds': TIMEOUT_SECONDS,
-                                 'structured_mode': provider.mode,
-                                 'max_tokens': settings.tokenharbor_max_tokens,
-                                 'attempts': 1, 'retries': 0,
-                                 'population_basis': POPULATION_BASIS,
-                                 'output_schema': output_type.__name__,
-                                 'contract_basis': CONTRACT_BASIS[arm]},
+                    'settings': settings_record,
                     'request_sha256': digest({'messages': messages, 'model': MODEL,
-                                              'schema': schema, 'mode': provider.mode}),
+                                              'schema': schema,
+                                              'mode': stage_provider.mode}),
                     'expected': case.get('expected'),
                 }
                 try:
-                    raw = provider.complete(messages, output_type)
+                    raw = stage_provider.complete(messages, output_type)
                     record['raw_response'] = box.get('content')
                     record['parsed_response'] = raw
-                    record['provider_execution'] = provider.last_execution
-                    record['identity'] = provider.last_identity
+                    record['provider_execution'] = stage_provider.last_execution
+                    record['identity'] = stage_provider.last_identity
                     try:
                         record['validation'] = {'result': 'PASS',
-                                                'detail': VALIDATORS[arm](raw, facts)}
+                                                'detail': VALIDATORS[arm](raw, context)}
                     except WorkflowHeld as exc:
                         record['validation'] = {'result': 'FAIL', 'code': str(exc)}
                 except WorkflowHeld as exc:

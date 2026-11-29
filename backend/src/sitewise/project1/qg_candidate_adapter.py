@@ -45,6 +45,7 @@ never counted as an approved measurement. A structurally valid candidate is a
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from dataclasses import dataclass
 
@@ -55,6 +56,25 @@ from sitewise.project1 import qg_attempt
 from sitewise.project1 import qg_authorization
 from sitewise.project1 import source_currentness
 from sitewise.project1.contracts import WorkflowHeld, digest
+
+_log = logging.getLogger('sitewise')
+
+
+def _origin(exc: BaseException) -> tuple[str, str]:
+    """Where an exception came from, as (file, line) — structure, not content.
+
+    Only the last traceback frame is reported: the file name and the line number
+    locate the raiser without exposing any value that was in scope, which matters
+    because this path can run while confirmed business declarations are loaded.
+    """
+    import traceback
+
+    frames = traceback.extract_tb(exc.__traceback__)
+    if not frames:
+        return ('unknown', '0')
+    last = frames[-1]
+    name = last.filename.replace('\\', '/').rsplit('/', 1)[-1]
+    return (name, str(last.lineno))
 from sitewise.project1.qg_contract import ConfirmedFacts, field_authority
 from sitewise.project1.qg_fixed_options import (
     FIXED_OPTION_CONTRACT, validate_fixed_candidate,
@@ -565,14 +585,35 @@ class QgCandidateAdapter:
 
         # Dispatch happens only now, after every gate above has passed.
         self.dispatch_calls += 1
-        produced = self.generate({
-            'facts': facts,
-            'measurement': measurement,
-            'objective_id': objective_id,
-            'response_format': approved_format,
-            'population': approved_population,
-            'stimulus': stimulus,
-        })
+        try:
+            produced = self.generate({
+                'facts': facts,
+                'measurement': measurement,
+                'objective_id': objective_id,
+                'response_format': approved_format,
+                'population': approved_population,
+                'stimulus': stimulus,
+            })
+        except WorkflowHeld:
+            # A judged refusal already carries a named code; the route records
+            # it. Nothing to add, and nothing to guess.
+            raise
+        except Exception as exc:  # noqa: BLE001 - converted, never swallowed
+            # The attempt and its consent were already reserved above, so this
+            # failure used to reach the catch-all handler as a bare HTTP 500
+            # ("Internal server error.") with no durable record anywhere: the
+            # spend survived, the attempt did not, and the cause was lost with
+            # the process. Owner decision 5 requires that a future 500 be
+            # traceable to its source.
+            #
+            # What is logged is structural only - exception type, module and the
+            # originating file:line. Never the message, never a repr: the
+            # exception can be raised while business declarations are in scope,
+            # and this log is not a disclosure surface.
+            _log.warning(
+                'qg-pre-dispatch abort after reservation type=%s module=%s at=%s:%s',
+                type(exc).__name__, type(exc).__module__, *_origin(exc))
+            raise WorkflowHeld('QG_PRE_DISPATCH_ABORT') from None
         raw, receipt = self._unwrap(
             produced, prompt_version=prompt_version, prompt_sha256=prompt_sha256)
 

@@ -119,7 +119,7 @@ def schema_checks(context) -> None:
 
     check('contract and prompt versions moved together',
           CONTRACT_VERSION == 'p1-routing-design/1.2'
-          and PROMPT_VERSION == P.PROMPT_VERSION == 'AR-LT-PROMPT-3',
+          and PROMPT_VERSION == P.PROMPT_VERSION == 'AR-LT-PROMPT-4',
           f'{CONTRACT_VERSION} / {PROMPT_VERSION}')
 
 

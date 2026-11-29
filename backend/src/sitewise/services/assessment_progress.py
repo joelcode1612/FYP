@@ -1120,12 +1120,22 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
     # Publication readiness, derived from the same document. Kept beside the
     # composition and never folded into it: a valid, fully populated document is
     # still not publishable, and that separation is what the stage-5 contract
-    # asserts. `publication_authorized` is hard False -- no code path grants it.
+    # asserts.
+    #
+    # QR-04 is read from the one authority that can grant it. This used to pass a
+    # hard ``False``, which was true when nothing could grant it but became a
+    # second, disagreeing derivation once CP-TEMP-03 landed: the Stage 5 composed
+    # route reported a TEST ONLY release as publishable while this evaluator
+    # reported the same assessment as blocked, and both feed the same panel.
+    # ``test_publication_allowed()`` still cannot grant scientific acceptance or
+    # unrestricted fielding; those stay outside this module.
     from sitewise.project1 import questionnaire_readiness
+    from sitewise.services import interim_testing_policy as interim
+
     readiness = questionnaire_readiness.derive(
         composed=composed,
         admitted_objective_count=admitted,
-        publication_authorized=False,
+        publication_authorized=interim.test_publication_allowed(),
     )
     return {
         "status": composed["composition_status"],

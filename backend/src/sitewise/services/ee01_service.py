@@ -217,6 +217,18 @@ class Ee01Service:
                          synthetic_preview if synthetic_preview is not None else self.synthetic_preview)
             return self._read(c, snapshot_id, assessment_id, campaign_id)
 
+    #: How the campaign behind an assessment's measurement chain is chosen.
+    #:
+    #: One assessment can own several campaigns: every release that fielded the
+    #: instrument creates its own row, and a re-release does not move the
+    #: snapshots an earlier campaign already froze. The chain a reader needs is
+    #: therefore the one that *carries* the snapshots, so evidence decides the
+    #: campaign and recency only breaks ties. Ordering by ``created_at`` alone
+    #: would name a campaign that never measured anything and report the
+    #: assessment as unmeasured while its frozen snapshots were still attached
+    #: to an older campaign.
+    CAMPAIGN_SELECTION_POLICY = 'LATEST_SNAPSHOT_THEN_CAMPAIGN_CREATED_AT/1'
+
     def explanation_binding(self, actor, assessment_id):
         """Resolve the authoritative campaign/snapshot chain for an assessment.
 
@@ -226,12 +238,19 @@ class Ee01Service:
         read. No finding or measurement value is disclosed here.
         """
         with self.connection(actor) as c:
-            campaign = c.execute(text(
-                'SELECT id,release_id FROM cq_campaigns '
-                'WHERE assessment_id=:aid AND owner_user_id=:actor'),
-                {'aid': assessment_id, 'actor': actor}).mappings().one_or_none()
-            if not campaign:
+            campaigns = list(c.execute(text(
+                'SELECT c.id,c.release_id,c.created_at,'
+                '  (SELECT max(s.created_at) FROM ee01_measurement_snapshots s '
+                '    WHERE s.campaign_id=c.id AND s.assessment_id=c.assessment_id '
+                '      AND s.owner_user_id=:actor) AS last_snapshot '
+                'FROM cq_campaigns c '
+                'WHERE c.assessment_id=:aid AND c.owner_user_id=:actor '
+                'ORDER BY last_snapshot DESC NULLS LAST,'
+                '         c.created_at DESC,c.id DESC'),
+                {'aid': assessment_id, 'actor': actor}).mappings())
+            if not campaigns:
                 raise CqRefused('EXPLANATION_BINDING_NOT_FOUND', 404)
+            campaign = campaigns[0]
             rows = c.execute(text(
                 'SELECT id,slot_id,question_version,fingerprint,cutoff,created_at '
                 'FROM ee01_measurement_snapshots '
@@ -261,6 +280,15 @@ class Ee01Service:
                 'assessment_id': str(assessment_id),
                 'campaign_id': str(campaign['id']),
                 'release_id': str(campaign['release_id']),
+                # Which campaign this chain belongs to is identity, not a
+                # measurement: an assessment that has been released more than
+                # once owns more than one campaign, and a reader who is not told
+                # how the chain was picked cannot tell a re-release from a
+                # second, competing measurement. Additive to
+                # ``ee01-explanation-binding/1`` — no existing key moved.
+                'campaign_created_at': campaign['created_at'],
+                'campaigns_considered': len(campaigns),
+                'campaign_selection': self.CAMPAIGN_SELECTION_POLICY,
                 'snapshots': snapshots,
             })
 

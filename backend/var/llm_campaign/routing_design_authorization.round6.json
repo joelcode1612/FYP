@@ -1,0 +1,97 @@
+{
+  "purpose": "SYNTHETIC_ROUTING_DESIGN_EVALUATION",
+  "consent_version": "ai-processing-consent-rd/1",
+  "authorized_by": "PROJECT1 owner direction 2026-11-29",
+  "operator_receipt": "PROJECT1 owner direction 2026-11-29: authorize controlled cloud LLM evaluation of adaptive routing design, synthetic assessment data only, one call per configuration A/B/C/D, no publication, no customer fielding, no automatic adoption.",
+  "issued_at": "2026-11-29T13:15:42.543788+00:00",
+  "actor_id": "owner:project1-routing-design-evaluation",
+  "consent_owner_id": "owner:project1-routing-design-evaluation",
+  "max_attempts": 12,
+  "calls_requested": 3,
+  "max_tokens": 12000,
+  "max_tokens_deployment_default": 4000,
+  "max_tokens_origin": "AUTHORIZATION_OVERRIDE",
+  "timeout_seconds": 90,
+  "timeout_deployment_default": 30,
+  "timeout_origin": "AUTHORIZATION_OVERRIDE",
+  "prompt_key": "ROUTING_DESIGN",
+  "prompt_version": "AR-LT-PROMPT-3",
+  "prompt_fingerprint": "bd0f9d3422ade3d6a3b95f617b96639f12b3efda57343ff5ea0fc8e95df22d55",
+  "prompt_registered": true,
+  "model": "deepseek-v4.1-flash-1017",
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "data_class": "SYNTHETIC_NONHUMAN",
+  "fielding_authorized": false,
+  "publication_authorized": false,
+  "adoption_authorized": false,
+  "budget_at_issue": {
+    "authorized_limit": 120,
+    "spent": 50,
+    "remaining": 70
+  },
+  "disclosure_shown": {
+    "contract_version": "ai-processing-consent-rd/1",
+    "provider": "tokenharbor",
+    "purpose": "Evaluate whether an external AI model can propose adaptive routing rules for a customer questionnaire, using this assessment's governed question definitions and synthetic test-only research objectives. No confirmed business declaration and no customer response is sent. The proposals are not adopted, not published and not shown to any respondent.",
+    "data_shared": [
+      "question_definitions",
+      "fact_domains",
+      "routing_policy",
+      "synthetic_objectives"
+    ],
+    "entire_context_packet": false,
+    "max_attempts": 1,
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "note": "This permission is separate from deriving your research objectives, generating questions and confirming declarations. Declining it does not affect any of them, and no proposal it produces is ever shown to a customer."
+  },
+  "consent": {
+    "contract_version": "ai-processing-consent-rd/1",
+    "decision": "GRANTED",
+    "provider": "tokenharbor",
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "purpose": "Evaluate whether an external AI model can propose adaptive routing rules for a customer questionnaire, using this assessment's governed question definitions and synthetic test-only research objectives. No confirmed business declaration and no customer response is sent. The proposals are not adopted, not published and not shown to any respondent.",
+    "data_shared": [
+      "question_definitions",
+      "fact_domains",
+      "routing_policy",
+      "synthetic_objectives"
+    ],
+    "entire_context_packet": false,
+    "single_attempt": true,
+    "max_attempts": 1,
+    "granted_by": "owner:project1-routing-design-evaluation",
+    "consent_digest": "76013fdc75809fa32d16cc45f2c0e6c17e33de2e99fbb4a567b84b5ae73d1847"
+  },
+  "calls": {
+    "BL-02": {
+      "configuration_id": "B",
+      "label": "Six fixed objectives plus one additional objective",
+      "repeat_of": null,
+      "context_digest": "56558f5f10cee7f5420dfb844b6466ff2446098220b94f98f1c0cdcbcfa7a04d",
+      "prompt_sha256": "bcb308e8f39dc70b65c34f5e07955830269eee35b984ae90b38bb990868dab8f",
+      "consumed": true,
+      "consumed_at": "2026-11-29T13:17:01.290381+00:00"
+    },
+    "BL-03": {
+      "configuration_id": "C",
+      "label": "Six fixed objectives plus two additional objectives",
+      "repeat_of": null,
+      "context_digest": "8d0ccfe745c9731b9dab086a6a7aadffc1caa38093f7fe00782c26d4cb7121fd",
+      "prompt_sha256": "c22015b64361d3784b76e71fce4d40918886468ee640d2bd69086a1e38a0e416",
+      "consumed": true,
+      "consumed_at": "2026-11-29T13:17:48.749100+00:00"
+    },
+    "BL-04": {
+      "configuration_id": "D",
+      "label": "Six fixed objectives plus three additional objectives",
+      "repeat_of": null,
+      "context_digest": "f8641f1bb74ee1339d822de6fa4861b9d2fb8ae70cc7ed73fba920cb2bf3f5e9",
+      "prompt_sha256": "490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603",
+      "consumed": true,
+      "consumed_at": "2026-11-29T13:18:41.932406+00:00"
+    }
+  },
+  "superseded_by": "cloud_round7 / CL-05 (B-A5), issued 2026-11-29"
+}

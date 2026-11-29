@@ -36,6 +36,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
 
+from sitewise.project1 import qg_capacity
 from sitewise.project1.contracts import WorkflowHeld
 
 #: Version of the authorization rule set.
@@ -168,14 +169,45 @@ def _count_attempts(conn, *, assessment_id, objective_id) -> dict:
            'objective_id': str(objective_id)}).mappings().one()
     issued = int(row['issued'] or 0)
     consumed = int(row['consumed'] or 0)
+    # A governed, owner-signed exclusion may retire a row that is *proven* never
+    # to have been dispatched. It never changes the rule below; it removes
+    # specific rows from it. Raw ``issued`` stays reported so the operator can
+    # always see the difference between "five were issued" and "five were used".
+    reconciled = _reconciled_not_dispatched(
+        conn, assessment_id=assessment_id, objective_id=objective_id)
+    effective = max(0, issued - reconciled)
     return {
         'limit': MAX_ATTEMPTS_PER_OBJECTIVE,
         'issued': issued,
         'consumed': consumed,
-        'remaining': max(0, MAX_ATTEMPTS_PER_OBJECTIVE - issued),
-        'exhausted': issued >= MAX_ATTEMPTS_PER_OBJECTIVE,
+        'reconciled_not_dispatched': reconciled,
+        'effective_issued': effective,
+        'remaining': max(0, MAX_ATTEMPTS_PER_OBJECTIVE - effective),
+        'exhausted': effective >= MAX_ATTEMPTS_PER_OBJECTIVE,
         'counted': 'ISSUED',
     }
+
+
+def _reconciled_not_dispatched(conn, *, assessment_id, objective_id) -> int:
+    """How many of this scope's issued rows a signed reconciliation retired.
+
+    Counted against the rows that actually exist in this scope, so an entry for
+    another assessment, another objective, or an id that is not present cannot
+    subtract anything.
+    """
+    ids = qg_capacity.not_dispatched_ids(
+        assessment_id=assessment_id, objective_id=objective_id)
+    if not ids:
+        return 0
+    return int(conn.execute(text("""
+        SELECT count(*)
+          FROM public.m2_qg_authorizations
+         WHERE assessment_id = :assessment_id
+           AND objective_id  = :objective_id
+           AND authorization_id = ANY(CAST(:ids AS uuid[]))
+    """), {'assessment_id': str(assessment_id),
+           'objective_id': str(objective_id),
+           'ids': sorted(ids)}).scalar() or 0)
 
 
 #: Public name for the count, so a projection can ask on a connection it already

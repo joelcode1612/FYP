@@ -148,7 +148,12 @@ def evaluate_response(response, context) -> dict:
     accepted, refused = [], []
     per_candidate = []
 
-    for raw in response.candidates:
+    # The response envelope is `proposals` + `abstentions`. This loop used to read
+    # `response.candidates`, a field the contract no longer has, so it crashed
+    # *after* the dispatcher had already spent the attempt and written its own
+    # evidence. Only proposals are evaluated here; an abstention is a recorded
+    # outcome, not a candidate.
+    for raw in response.proposals:
         body = raw.model_dump()
         try:
             cand = validate_design_candidate(body, context)
@@ -224,7 +229,7 @@ def evaluate_response(response, context) -> dict:
 
     return {
         'contract_version': response.contract_version,
-        'candidates_returned': len(response.candidates),
+        'candidates_returned': len(response.proposals),
         'abstentions': len(abstained),
         'accepted': len(accepted),
         'refused': refused,
@@ -281,7 +286,15 @@ def run(round_label: str, only: set[str] | None) -> dict:
     dispatcher = RoutingDesignDispatcher(authorization=authorization)
 
     results = []
-    for call in SCN.BASELINE_CALLS:
+    # Same round -> call-table selection as the authorisation generator, so a
+    # binding can never be issued for one call set and dispatched from another.
+    if round_label.startswith('cloud_round4'):
+        call_table = SCN.ROUND4_CALLS
+    elif round_label.startswith('cloud_round7'):
+        call_table = SCN.ROUND7_CALLS
+    else:
+        call_table = SCN.BASELINE_CALLS
+    for call in call_table:
         cid = call['call_id']
         if only and cid not in only:
             continue
@@ -297,7 +310,7 @@ def run(round_label: str, only: set[str] | None) -> dict:
 
         context = _context_for(retest, contract, policy, call)
         body = P.build_prompt(context)
-        record = dispatcher.dispatch(cid, prompt_body=body)
+        record = dispatcher.dispatch(cid, prompt_body=body, context=context)
 
         if record['validation'].get('result') != 'PARSED':
             evaluation = {'candidates_returned': 0, 'refused': [], 'coverage': None,
