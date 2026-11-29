@@ -922,6 +922,14 @@ _STATE_MILESTONES = {
     # the thing that did not happen.
     'RETURNED_NOT_PERSISTED': (2, 2),
     'PERSISTENCE_UNATTRIBUTABLE': (2, 2),
+    # DD-209/DD-210: the disposition reasons refine RETURNED_NOT_PERSISTED, so
+    # they inherit exactly its rail position — the receipt is real, the write
+    # is what did not happen. Added here rather than derived so a typo in the
+    # vocabulary is a KeyError at import, not a silent fallback at render.
+    'RETURNED_DUPLICATE_WITHHELD': (2, 2),
+    'RETURNED_ZERO_RECOMMENDATION': (2, 2),
+    'VALIDATION_REFUSED': (2, 2),
+    'PERSISTENCE_FAILED': (2, 2),
 }
 
 #: What the *active* milestone is allowed to say once a state is known to be
@@ -936,6 +944,10 @@ _STATE_MILESTONES = {
 _TERMINAL_MILESTONE = {
     'RETURNED_NOT_PERSISTED': 'NOT_REACHED',
     'PERSISTENCE_UNATTRIBUTABLE': 'UNKNOWN',
+    'RETURNED_DUPLICATE_WITHHELD': 'NOT_REACHED',
+    'RETURNED_ZERO_RECOMMENDATION': 'NOT_REACHED',
+    'VALIDATION_REFUSED': 'NOT_REACHED',
+    'PERSISTENCE_FAILED': 'NOT_REACHED',
 }
 
 #: What every milestone *after* the active one is allowed to say once the state is
@@ -963,8 +975,23 @@ _TERMINAL_MILESTONE = {
 _TERMINAL_TAIL = {
     'RETURNED_NOT_PERSISTED': 'NOT_REACHED',
     'PERSISTENCE_UNATTRIBUTABLE': 'UNKNOWN',
+    'RETURNED_DUPLICATE_WITHHELD': 'NOT_REACHED',
+    'RETURNED_ZERO_RECOMMENDATION': 'NOT_REACHED',
+    'VALIDATION_REFUSED': 'NOT_REACHED',
+    'PERSISTENCE_FAILED': 'NOT_REACHED',
     'FAILED': 'NOT_REACHED',
     'UNKNOWN_OUTCOME': 'UNKNOWN',
+}
+
+#: Route-recorded disposition → the reason a zero-row RETURNED reports. Only
+#: the four non-happy endings map; PERSISTED and PRE_DISPATCH_ABORT never reach
+#: this branch (PERSISTED contradicts a zero count; a pre-dispatch abort never
+#: produced a receipt at all, so the state is FAILED/UNKNOWN before refinement).
+_DISPOSITION_REASONS = {
+    'DUPLICATE_WITHHELD': 'RETURNED_DUPLICATE_WITHHELD',
+    'ZERO_RECOMMENDATION': 'RETURNED_ZERO_RECOMMENDATION',
+    'VALIDATION_REFUSED': 'VALIDATION_REFUSED',
+    'PERSISTENCE_FAILED': 'PERSISTENCE_FAILED',
 }
 
 
@@ -1285,7 +1312,8 @@ def execution_status(engine, actor_id: UUID, assessment_id: UUID, *,
 
 def refine_with_domain(status: dict, *, persisted: int,
                        pending_validation: int,
-                       attributable: bool = True) -> dict:
+                       attributable: bool = True,
+                       disposition: str | None = None) -> dict:
     """Upgrade a ledger ``RETURNED`` once the domain table has been consulted.
 
     The ledger records that the provider answered. Whether the governed write
@@ -1307,9 +1335,18 @@ def refine_with_domain(status: dict, *, persisted: int,
     ``PERSISTED`` milestone: the state stays ``RETURNED`` with the explicit
     reason ``PERSISTENCE_UNATTRIBUTABLE``. This fails closed, which is the point
     — a historical proposal must never mark a new attempt as persisted.
+
+    ``disposition`` (DD-209/DD-210) is the route-recorded ending from
+    ``objective_disposition``. A zero-row ``RETURNED`` with a known disposition
+    names the ending instead of the catch-all: the owner can then see "the
+    duplicate guard withheld this" rather than "the write failed". It refines
+    only the ``persisted <= 0`` branch — a disposition claiming PERSISTED over
+    a zero count is a contradictory record and is reported, never believed.
     """
     domain = {'persisted': persisted, 'pending_validation': pending_validation,
               'attributable': attributable}
+    if disposition is not None:
+        domain['disposition'] = disposition
     if status.get('state') != 'RETURNED':
         return {**status, 'domain': domain}
     if not attributable:
@@ -1318,9 +1355,10 @@ def refine_with_domain(status: dict, *, persisted: int,
                 'domain': domain,
                 'milestones': milestones('PERSISTENCE_UNATTRIBUTABLE')}
     if persisted <= 0:
-        return {**status, 'state': 'RETURNED', 'reason': 'RETURNED_NOT_PERSISTED',
+        reason = _DISPOSITION_REASONS.get(disposition, 'RETURNED_NOT_PERSISTED')
+        return {**status, 'state': 'RETURNED', 'reason': reason,
                 'domain': domain,
-                'milestones': milestones('RETURNED_NOT_PERSISTED')}
+                'milestones': milestones(reason)}
     if pending_validation > 0:
         return {**status, 'state': 'VALIDATING', 'reason': 'PERSISTED_PENDING_VALIDATION',
                 'domain': domain, 'milestones': milestones('VALIDATING')}

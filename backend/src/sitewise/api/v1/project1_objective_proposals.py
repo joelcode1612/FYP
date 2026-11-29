@@ -1308,6 +1308,7 @@ def evaluate_objective_proposals(
     except WorkflowHeld as exc:
         raise _held(exc, _EXECUTION_HELD, 503, 'LEDGER_STORAGE_UNAVAILABLE') from None
 
+<<<<<<< Updated upstream
     # Owner decision, 2026-11-30: the cumulative attempt ceiling is WITHDRAWN.
     #
     # E2 briefly made the three-slot budget revision-wide, which is what refused
@@ -1327,6 +1328,32 @@ def evaluate_objective_proposals(
     # that made an assessment with three spent attempts un-generatable is gone.
     try:
         pass_epoch = prior_for_revision // ATTEMPT_SLOTS_PER_RUN
+=======
+    # E2: the attempt budget belongs to the *revision*, not to a run. A pass
+    # epoch used to open a fresh run with three new slots, so the ceiling
+    # replenished itself every third pass and an unchanged request could be
+    # dispatched without limit (rev 37 reached six attempts on one request
+    # hash). The ceiling is now enforced across every run that belongs to this
+    # confirmed revision, before a run is provisioned -- `runs` is append-only,
+    # so a refusal after the insert would leave an orphan row.
+    #
+    # `pass_epoch` is therefore pinned to 0 rather than derived. Deriving it
+    # would still be arithmetically correct, but it would leave the
+    # replenishment reachable the moment this ceiling is relaxed; pinning it
+    # makes "one revision, one execution binding" structural.
+    if prior_for_revision >= ATTEMPT_SLOTS_PER_RUN:
+        raise _refused(
+            'BDJ_OBJECTIVE_ATTEMPT_SLOTS_EXHAUSTED', 409,
+            'The generation attempts for this confirmed declaration are spent '
+            f'({prior_for_revision} of {ATTEMPT_SLOTS_PER_RUN}). A further pass '
+            'needs a changed declaration, or an approval that frees capacity.',
+            budget={'allowance': ATTEMPT_SLOTS_PER_RUN,
+                    'used': prior_for_revision,
+                    'scope': 'ASSESSMENT_REVISION'})
+
+    try:
+        pass_epoch = 0
+>>>>>>> Stashed changes
         run_id = ensure_objective_run(
             ledger_engine, user.user_id, assessment_id, revision,
             source_fingerprint, context_packet_hash,
@@ -1384,7 +1411,12 @@ def evaluate_objective_proposals(
     #
     # The prior attempt is captured rather than passed through the exception, so
     # the refusal can say whether an identical request is still in flight (a
+<<<<<<< Updated upstream
     # duplicate submission) or already finished without adding anything.
+=======
+    # duplicate submission) or already finished without adding anything (a
+    # request that cannot produce a different answer).
+>>>>>>> Stashed changes
     identical: dict = {}
 
     def _guard_identical_request(stage, request_hash):
@@ -1434,6 +1466,7 @@ def evaluate_objective_proposals(
     except WorkflowHeld as exc:
         if str(exc) == _IDENTICAL_RETRY:
             in_flight = identical.get('outcome') is None
+<<<<<<< Updated upstream
             # Why the previous attempt produced nothing. A refusal that says
             # only "repeating would return the same answer" is true and useless:
             # the owner cannot tell a duplicate from a validator refusal, and
@@ -1462,15 +1495,29 @@ def evaluate_objective_proposals(
                     'answer. Approve or reject the objective on record, change '
                     'the confirmed declaration, or free a slot, and a further '
                     'pass will be a genuinely different request.')
+=======
+>>>>>>> Stashed changes
             raise _refused(
                 _IDENTICAL_RETRY, 409,
                 ('An identical generation request is already in flight for this '
                  'confirmation. Nothing was dispatched a second time.'
+<<<<<<< Updated upstream
                  if in_flight else message),
                 prior=identical, prior_ending=prior_ending,
                 execution={'run_id': str(run_id),
                            'attempt_no': prior_attempts,
                            'dispatched': False}) from None
+=======
+                 if in_flight else
+                 'This exact request has already been evaluated and added no new '
+                 'objective, so repeating it would return the same answer. '
+                 'Approve or reject the objective on record, change the '
+                 'confirmed declaration, or free a slot, and a further pass '
+                 'will be a genuinely different request.'),
+                prior=identical, execution={'run_id': str(run_id),
+                                            'attempt_no': prior_attempts,
+                                            'dispatched': False}) from None
+>>>>>>> Stashed changes
         raise _held(exc, _EXECUTION_HELD, 503, 'BDJ_OBJECTIVE_EXECUTION_HELD') from None
 
     execution = _execution_block(
@@ -1492,6 +1539,7 @@ def evaluate_objective_proposals(
                        execution=execution)
     if outcome != 'reviewed':
         code = _checkpoint_reason(result, 4) or 'CANDIDATE_VALIDATION_FAILED'
+<<<<<<< Updated upstream
         # DD-212: keep what the model proposed and which field the validator
         # rejected. Without this the owner is told "validation refused" and
         # nothing else -- the raw response is not retained on this path, so the
@@ -1503,6 +1551,12 @@ def evaluate_objective_proposals(
             detail={'diagnostics': list(result.get('diagnostics') or [])[:12],
                     'refused_objectives': list(
                         result.get('refused_objectives') or [])[:3]})
+=======
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='VALIDATION_REFUSED', validation_detail=str(code)[:200])
+>>>>>>> Stashed changes
         raise _refused('BDJ_OBJECTIVE_CANDIDATE_REJECTED', 422, reason=code,
                        execution=execution)
 
@@ -1565,9 +1619,16 @@ def evaluate_objective_proposals(
     # The comparison is revision-aware and deliberately narrow: only approved or
     # pending history blocks, because a rejected objective may legitimately be
     # proposed again once the source has changed. The entry keeps ``basis``
+<<<<<<< Updated upstream
     # 'TEXT' -- the disposition store's CHECK accepts only TEXT and CONSTRUCT --
     # and carries ``origin_revision`` beside it, so the page can say *which*
     # revision the repeated objective came from.
+=======
+    # 'TEXT' — the disposition store's CHECK accepts only TEXT and CONSTRUCT —
+    # and carries ``origin_revision`` beside it, so the page can say *which*
+    # revision the objective it repeated came from rather than reporting a bare
+    # duplicate.
+>>>>>>> Stashed changes
     historical = [row for row in prior_objectives
                   if str(row.get('review_state') or '').upper()
                   in ('APPROVED', 'CANDIDATE')]
@@ -1592,7 +1653,11 @@ def evaluate_objective_proposals(
 
     # DD-209/DD-210: an attempt that produced no row is a *disposition*, not a
     # persistence failure. Distinguish "the duplicate guard withheld everything"
+<<<<<<< Updated upstream
     # from "the model legitimately proposed nothing" -- both spend a slot, and
+=======
+    # from "the model legitimately proposed nothing" — both spend a slot, and
+>>>>>>> Stashed changes
     # until now both were reported as RETURNED_NOT_PERSISTED.
     if not bound.proposals:
         ending = ('DUPLICATE_WITHHELD' if duplicates else 'ZERO_RECOMMENDATION')
@@ -1634,8 +1699,17 @@ def evaluate_objective_proposals(
             run_id=execution.get('run_id'),
             attempt_no=persisted_attempt_no)
     except WorkflowHeld as exc:
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='PERSISTENCE_FAILED', validation_detail=str(exc)[:200])
         raise _held(exc, _EXECUTION_HELD, 503, 'PROPOSAL_STORAGE_UNAVAILABLE') from None
     except Exception:
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='PERSISTENCE_FAILED',
+            validation_detail='PERSISTENCE_EXCEPTION')
         raise _refused('PROPOSAL_STORAGE_UNAVAILABLE', 503) from None
 
     created = {row['proposal_id']: bool(row['created']) for row in written}
@@ -1672,6 +1746,7 @@ def _record_objective_disposition(ledger_engine, actor_id, execution, *,
                                   assessment_id, prior_attempts, disposition,
                                   proposal_count=0, withheld_count=None,
                                   duplicate_basis=None,
+<<<<<<< Updated upstream
                                   validation_detail=None, detail=None) -> dict | None:
     """Record how this attempt actually ended (DD-209/DD-210).
 
@@ -1681,6 +1756,18 @@ def _record_objective_disposition(ledger_engine, actor_id, execution, *,
     attempt already has its receipt, and a 503 here would discard a real
     provider answer to save a diagnostic. ``recorded=False`` is the observable
     signal that the disposition store is absent or refused the write.
+=======
+                                  validation_detail=None) -> dict | None:
+    """Record how this attempt actually ended (DD-209/DD-210).
+
+    Returns the echo for the response — ``{'disposition': …, 'recorded': …}`` —
+    or ``None`` when the attempt identity is unknown (a refusal that happened
+    before any reservation). Recording failure never fails the request: the
+    attempt already has its receipt, and a 503 here would discard a real
+    provider answer to save a diagnostic. ``recorded=False`` is the observable
+    signal that the disposition store is absent (migration unapplied) or
+    refused the write.
+>>>>>>> Stashed changes
     """
     from sitewise.project1 import objective_disposition
 
@@ -1695,7 +1782,11 @@ def _record_objective_disposition(ledger_engine, actor_id, execution, *,
         attempt_no=attempt_no, assessment_id=assessment_id,
         disposition=disposition, proposal_count=proposal_count,
         withheld_count=withheld_count, duplicate_basis=duplicate_basis,
+<<<<<<< Updated upstream
         validation_detail=validation_detail, detail=detail)
+=======
+        validation_detail=validation_detail)
+>>>>>>> Stashed changes
     return {'disposition': disposition, 'recorded': bool(written)}
 
 
@@ -1937,6 +2028,11 @@ def _evaluation_envelope(*, packet, payload: ProposalRequest, rows, created,
         # response can tell what was asked for from what came back. ``None`` when
         # the route did not compute it (a reused pass), never a guess.
         'capacity': capacity,
+        # DD-209/DD-210: which ending this attempt actually had, and whether the
+        # disposition store accepted it. ``None`` when no disposition applies
+        # (a normal persisted pass on a database without the table still reports
+        # ``{'disposition': 'PERSISTED', 'recorded': False}``).
+        'disposition': disposition,
         'execution': execution,
         'checkpoints': checkpoints,
         'finding_authority': 'CANDIDATE_ONLY',

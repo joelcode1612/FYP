@@ -171,6 +171,11 @@ class PostgresAttemptLedger:
         most recent match, or ``None``. ``outcome`` is the receipt's outcome, or
         ``None`` when no receipt exists yet -- which is how a caller tells a
         still-running duplicate submission from a finished unproductive pass.
+<<<<<<< Updated upstream
+=======
+        ``None`` also covers an unreadable ledger: a guard that cannot read
+        history must not invent a refusal.
+>>>>>>> Stashed changes
         """
         if not isinstance(request_hash, str) or not request_hash:
             return None
@@ -211,6 +216,12 @@ class PostgresAttemptLedger:
         primary attempt has already taken one, so a hardcoded slot 2 collides
         with ``attempts_run_stage_slot_key`` on the second and third pass of a
         run and turns a provider hiccup into an integrity error (E4).
+<<<<<<< Updated upstream
+=======
+
+        Raises ``MODEL_ATTEMPT_BUDGET_EXHAUSTED`` when the run has no slot left,
+        which the caller treats as "the fallback cannot run", not as a crash.
+>>>>>>> Stashed changes
         """
         try:
             with Session(self.engine) as session:

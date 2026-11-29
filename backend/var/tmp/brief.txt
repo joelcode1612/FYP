@@ -1,0 +1,763 @@
+<system-reminder data-role="user-context">
+<craft_mode>
+You are now in Agent mode. Continue with the task in the new mode, you can edit files freely. File writing and editing capabilities are now enabled, allowing you to create, modify, and save files directly to complete the task.
+</craft_mode>
+<current-expert>
+当前会话已选择 Expert「ex_oFNPTEM9VRml」。请遵循该 Expert 的角色与工作流。
+禁止读取 recommend-experts，也不要调用 suggest_plugin_install 提交 expert 分组；Connector 推荐可正常进行。
+</current-expert>
+</system-reminder>
+<system-reminder data-role="additional-data">
+<current_time>
+Monday, November 30, 2026 at 00:37:46 GMT+8
+</current_time>
+<manually_attached_skills>
+Please use the Skill tool to invoke this skill.
+name: 全栈开发
+description: Full-stack backend architecture and frontend-backend integration guide.
+TRIGGER when: building a full-stack app, creating REST API with frontend, scaffolding backend service,
+building todo app, building CRUD app, building real-time app, building chat app,
+Express + React, Next.js API, Node.js backend, Python backend, Go backend,
+designing service layers, implementing error handling, managing config/auth,
+setting up API clients, implementing auth flows, handling file uploads,
+adding real-time features (SSE/WebSocket), hardening for production.
+DO NOT TRIGGER when: pure frontend UI work, pure CSS/styling, database schema only.
+path: C:\Users\HP\.workbuddy-ai\skills\fullstack-dev\SKILL.md
+
+name: 前端开发
+description: Full-stack frontend development combining premium UI design, cinematic animations,
+AI-generated media assets, persuasive copywriting, and visual art. Builds complete,
+visually striking web pages with real media, advanced motion, and compelling copy.
+Use when: building landing pages, marketing sites, product pages, dashboards,
+generating media assets (image/video/audio/music), writing conversion copy,
+creating generative art, or implementing cinematic scroll animations.
+path: C:\Users\HP\.workbuddy-ai\skills\frontend-dev\SKILL.md
+</manually_attached_skills>
+</system-reminder>
+<user_query>@skill:fullstack-dev @skill:fullstack-dev @long-text:"# SiteWise..." <long_text_quote># SiteWise — Stage 3–5 Completion, Objective Admission and Questionnaire Publication Fix
+
+## 1. Execution authorization
+
+Act as a Senior Full-Stack Engineer, Software Architect and QA Engineer.
+
+Proceed directly with implementation based on the requirements below.
+
+- Do not return another implementation plan.
+- Do not request repeated approval for already authorized changes.
+- Use a single agent executing sequentially.
+- Inspect the current implementation, modify the affected components, execute tests, correct discovered defects and verify the deployed application.
+- Do not stop after changing source code without verifying actual behavior.
+- Avoid unrelated refactoring, unnecessary server restarts and destructive database operations.
+
+The objective is to resolve the complete Stage 3 → Stage 4 → Stage 5 → Questionnaire Publication workflow without introducing another completion loop.
+
+The only exception to independent execution is the Owner Decision Gate defined below.
+
+## 1A. Stage-based requirement verification and owner decision gate
+
+Before implementing, completing or transitioning between each stage, collect and verify the applicable requirements, dependencies, evidence and authorization conditions.
+
+Apply this verification to:
+
+- Stage 3 business review and research objectives.
+- Stage 3 → Stage 4 transition.
+- Stage 4 question generation and review.
+- Stage 4 → Stage 5 transition.
+- Stage 5 questionnaire composition.
+- Questionnaire publication.
+- Questionnaire launch and respondent collection.
+
+### Requirement classification
+
+Classify each applicable requirement using one of the following statuses:
+
+| Status | Meaning |
+|---|---|
+| VERIFIED | Requirement is established and supported by evidence. |
+| MISSING | Required information or evidence has not been collected. |
+| AMBIGUOUS | Requirement exists but its intended behavior is unclear. |
+| CONFLICTING | Requirement conflicts with another adopted requirement. |
+| FAILED | Requirement is established but implementation or verification failed. |
+| NOT_APPLICABLE | Requirement legitimately does not apply. |
+| DEFERRED | Owner explicitly permits postponement within applicable safeguards. |
+| BLOCKED | Requirement cannot currently be satisfied. |
+| ABORTED | Owner explicitly terminates the affected task or requirement. |
+
+Do not treat missing, deferred, aborted or unverified requirements as satisfied.
+
+### Independent correction
+
+When a missing requirement or failed verification can be resolved using existing owner-approved requirements and authorized implementation scope:
+
+- Investigate the root cause.
+- Collect the missing evidence.
+- Correct the implementation.
+- Repeat verification.
+- Continue execution without requesting unnecessary approval.
+
+Do not ask the owner to decide routine engineering matters already covered by this authorization.
+
+### Mandatory owner decision gate
+
+If a material requirement is missing, ambiguous, conflicting, uncollectable or requires an unauthorized policy decision, stop the affected operation and present the following information:
+
+- Stage and checkpoint.
+- Requirement ID and description.
+- Current requirement status.
+- Expected behavior.
+- Actual observed behavior.
+- Missing evidence or dependency.
+- Root cause, if established.
+- Affected source files, API contracts and database records.
+- Impact on subsequent stages.
+- Risk and severity.
+- Recommended decision.
+
+Then request one of the following owner decisions.
+
+**Option A — PROCEED**
+
+Continue with unaffected implementation work, or defer the specific requirement where an authorized policy permits it.
+
+Conditions:
+
+- Explicitly record the unresolved requirement.
+- Explain the downstream consequences.
+- Do not mark the requirement as PASS.
+- Do not bypass mandatory security, authorization, integrity or scientific validity controls.
+- Do not formally complete a stage if an applicable mandatory requirement remains unsatisfied.
+
+**Option B — FIX**
+
+Resolve the missing requirement, evidence gap, dependency or implementation defect.
+
+Conditions:
+
+- Obtain any necessary owner decision or missing information.
+- Implement the correction within the approved scope.
+- Repeat the relevant verification.
+- Continue only when the affected operation becomes legitimately eligible.
+
+**Option C — ABORT**
+
+Terminate the affected requirement, checkpoint or operation.
+
+Conditions:
+
+- Preserve completed implementation and historical records.
+- Identify affected downstream operations.
+- Document why the requirement was aborted.
+- Do not silently remove the requirement from the completion contract.
+- Do not represent the affected operation as successfully completed.
+
+### Owner decision request format
+
+Use the following format when a material decision is required:
+
+| Field | Information |
+|---|---|
+| Checkpoint | Stage and checkpoint identifier |
+| Requirement | Requirement ID and description |
+| Status | MISSING / AMBIGUOUS / CONFLICTING / BLOCKED |
+| Expected | Required behavior |
+| Actual | Verified current behavior |
+| Evidence | Source files, API responses or database records |
+| Impact | Affected operations and subsequent stages |
+| Severity | Critical / High / Medium / Low |
+| Recommendation | PROCEED / FIX / ABORT |
+| Reason | Technical justification |
+
+Request the owner's decision using these three options:
+
+- A — Proceed with the stated limitations.
+- B — Fix the requirement before continuing.
+- C — Abort the affected requirement or operation.
+
+Group related unresolved requirements into one decision request where practical.
+
+Do not repeatedly request decisions already provided by the owner.
+
+### Requirement decision traceability
+
+Maintain a requirement decision register throughout implementation.
+
+Record:
+
+- Requirement ID.
+- Associated stage and checkpoint.
+- Original requirement.
+- Verification evidence.
+- Requirement status.
+- Owner decision, where required.
+- Decision justification.
+- Implementation changes.
+- Subsequent verification result.
+- Remaining limitations and downstream dependencies.
+
+An owner decision applies only to the identified requirement, scope and current evidence. Re-evaluate it when the underlying source, policy or relevant circumstances materially change.
+
+### Non-waivable requirements
+
+The PROCEED option must never bypass:
+
+- Authentication and authorization.
+- Assessment ownership.
+- Database RLS.
+- Current source and confirmation integrity.
+- Immutable decision history.
+- Transaction integrity.
+- Required release and fielding authorization.
+- Mandatory questionnaire validity.
+- Required measurement and applicable coverage controls.
+- Data privacy protections.
+
+If a mandatory non-waivable requirement fails, the available choices are FIX or ABORT for the affected operation. Unaffected work may continue.
+
+Owner permission must not be used to fabricate evidence or mark an incomplete stage as complete.
+
+## 2. Authoritative owner business requirements
+
+### Research objectives
+
+- Exactly six permanent and immutable fixed research objectives: O1–O6.
+- Maximum three active additional approved research objectives.
+- Maximum nine active research objectives.
+- Maximum one additional proposal per generation pass.
+- Additional objectives are optional.
+- Fixed objectives do not require entrepreneur registration, approval or rejection.
+- Generated additional objectives require only an Approve or Reject decision.
+- No separate manual admission action.
+
+### Research questions
+
+- Fixed questionnaire items remain view-only.
+- Generated additional questions require the applicable entrepreneur review and intended-response selection.
+- Approved and rejected decisions must remain persisted.
+- Previously rejected questions must not be treated as outstanding reviews.
+
+### Workflow
+
+- Preserve existing Stage 4 → Stage 5 completion criteria.
+- Correct obsolete Stage 3 completion requirements.
+- Update questionnaire publication and launch eligibility to reflect current business rules.
+- Keep completion, questionnaire publication and respondent fielding as separate states.
+- Apply the requirement verification and Owner Decision Gate at every material checkpoint.
+
+## 3. Stage 3 — Update completion criteria
+
+Retain T3-01 through T3-04 and replace the obsolete T3-05 and T3-06 requirements.
+
+| ID | Completion criterion |
+|---|---|
+| T3-01 | Assessment ownership and association verified. |
+| T3-02 | Current M2 business declaration confirmed. |
+| T3-03 | Current business context persisted and verified. |
+| T3-04 | Authorized and valid BDJ evaluation completed, including legitimate zero-finding outcomes. |
+| T3-05 | Every current additional proposal has a persisted final APPROVED or REJECTED decision. |
+| T3-06 | Exactly six permanent fixed objectives exist in the authoritative registry and their definitions are valid. |
+
+Stage 3 completes when all six independent predicates are satisfied.
+
+### T3-05 — Additional objective decisions
+
+Remove the separate admission-record requirement from Stage 3 completion.
+
+The following must not independently block completion:
+
+- An approved objective awaiting internal admission processing.
+- Rejected objectives.
+- Unused additional objective capacity.
+- Historical proposals belonging to superseded confirmations.
+- Absence of additional objectives following a valid evaluation.
+
+Pending current proposals must continue to block T3-05.
+
+### T3-06 — Fixed objective integrity
+
+Verify the identities O1–O6, registry integrity, uniqueness and required metadata.
+
+Do not make this predicate dependent on:
+
+- M2V2-09 topic selection.
+- Manually created research objective records.
+- Entrepreneur approval or rejection.
+- Additional objective generation.
+- Question generation.
+- Measurement readiness.
+- Previous predicate completion.
+
+Report applicability and measurement readiness independently.
+
+Missing M2 research-intention data must not unregister permanent fixed objectives. Where that information is genuinely required for downstream measurement, report the specific downstream limitation.
+
+## 4. Automatic internal objective admission
+
+Remove the separate Admit objective button and manual admission requirement from the entrepreneur workflow.
+
+When an entrepreneur approves an additional objective:
+
+1. Validate the current source and ownership.
+2. Persist the immutable approval decision.
+3. Automatically evaluate and perform internal admission where required by downstream services.
+4. Refresh the authoritative objective state.
+5. Update workflow readiness.
+
+When the entrepreneur rejects an objective:
+
+1. Persist the immutable rejection decision.
+2. Exclude the rejected proposal from the active research scope.
+3. Retain its historical record.
+4. Refresh workflow readiness.
+
+Internal admission records may remain where required for provenance, question generation, measurement and reporting.
+
+Do not remove necessary integrity controls or fabricate admission records.
+
+If internal admission fails:
+
+- Preserve the recorded approval.
+- Report the precise downstream eligibility reason.
+- Provide an idempotent reconciliation mechanism.
+- Do not require a second entrepreneur approval.
+- Do not silently omit an approved objective from the downstream research scope.
+- Do not authorize question generation for an invalid or unresolved binding.
+
+Support reconciliation of previously approved objectives without rewriting historical decisions.
+
+## 5. Research objective capacity regression protection
+
+Preserve the previously authorized generation and cardinality corrections.
+
+- FIXED_OBJECTIVES = 6
+- APPROVED_CAP = 3
+- ACTIVE_CAP = 9
+- PER_PASS = 1
+
+The entrepreneur must be able to progress from six to seven, eight and nine active objectives on the same confirmed M2 revision when sufficient legitimate research gaps exist.
+
+Previous unsuccessful passes and rejected proposals must not permanently exhaust approval capacity.
+
+Preserve execution history, authorization receipts, concurrency protections and operational cost controls.
+
+Do not reintroduce the original three-attempt-per-confirmation restriction.
+
+Display the actual scope as 6 of 9, 7 of 9, 8 of 9 or 9 of 9, derived from authoritative backend values.
+
+## 6. Stage 4 → Stage 5 — Preserve existing completion criteria
+
+Do not redesign the adopted Stage 4 completion policy.
+
+Retain:
+
+- Stage 3 completion under the revised contract.
+- Verified research objective requirements.
+- Per-objective coverage of applicable research objectives.
+- Approved and validated current questions where required.
+- Valid questionnaire composition.
+- Final entrepreneur decisions on generated questions.
+
+Retain the legitimate distinction between questionnaire-applicable objectives, other-evidence objectives and out-of-scope objectives.
+
+Do not require manual approval of fixed questionnaire items.
+
+Rejected questions must count as decided but must not count as approved measurement coverage.
+
+Preserve existing preview navigation and controlled testing policies.
+
+### Correct readiness evidence propagation
+
+Inspect `assessment_workflow_readiness.py`, particularly `_read_objectives()`.
+
+The inspected implementation appears to omit the following evidence fields when transferring results from `assessment_progress.load_evidence()`:
+
+- composition
+- coverage
+- readiness
+- report
+
+Verify and correct this integration defect.
+
+Ensure Stage 4 and Stage 5 completion evaluators receive all authoritative evidence required by their existing contracts.
+
+Do not weaken completion predicates to compensate for missing evidence.
+
+Ensure the Continue to Stage 5 button, journey stepper, workflow-readiness API and assessment progress indicator remain consistent with their intended navigation and completion semantics.
+
+## 7. Stage 5 — Preserve questionnaire assembly completion
+
+Retain the existing Stage 5 completion contract:
+
+- S5-01: Stage 4 complete.
+- S5-02: Questionnaire composition valid.
+- S5-03: No unresolved blocking composition requirements.
+- S5-04: Every applicable research objective covered.
+
+Stage 5 completion must not require the questionnaire to have already been published.
+
+Questionnaire publication, customer fielding and scientific acceptance are separate from questionnaire assembly completion.
+
+Do not introduce circular dependencies where publication requires a completion state that itself requires publication.
+
+## 8. Update questionnaire publication readiness criteria
+
+Replace obsolete QR-01 through QR-04 wording and implementation where inconsistent with the current workflow.
+
+### QR-01 — Fixed questionnaire readiness
+
+PASS when:
+
+- The authoritative fixed questionnaire is available.
+- Required population slots for the intended release are resolved.
+- Governed question definitions and response options are valid.
+- Applicable fixed questions can be composed successfully.
+
+No entrepreneur approval is required for fixed questions.
+
+### QR-02 — Additional question review completion
+
+PASS when all current generated questions requiring review have persisted final decisions and every included additional question is approved and validated.
+
+The following must not independently block publication:
+
+- Zero additional objectives.
+- Zero additional questions where legitimately permitted by existing completion and coverage rules.
+- Rejected additional questions.
+- Historical or superseded candidates.
+- Optional candidates legitimately excluded from the release.
+
+Pending required reviews remain subject to the adopted completion policy.
+
+### QR-03 — Objective and question eligibility
+
+Replace the aggregate scientific admission requirement based on `admitted_objective_count > 0`.
+
+Verify eligibility individually for every included additional question.
+
+Each included additional question must have:
+
+- A valid current objective binding.
+- A verified source and confirmation binding.
+- A persisted qualifying entrepreneur review.
+- Successful candidate validation.
+- Required internal admission or equivalent authority where applicable.
+- Valid response options and measurement metadata.
+
+A fixed-only questionnaire must not require an additional objective admission record.
+
+Rejected or legitimately excluded candidates must not create an artificial admission blocker.
+
+An unresolved approved objective must remain visible in coverage and eligibility evaluation. It must not disappear merely because its internal admission failed.
+
+Do not require manual entrepreneur admission or invent scientific acceptance.
+
+### QR-04 — Publication prerequisites
+
+Derive publication readiness from authoritative server-side release validation.
+
+Verify:
+
+- Assessment ownership.
+- Current confirmed M2 revision.
+- Current persisted business context.
+- Applicable completion requirements.
+- Valid questionnaire composition.
+- Resolved required release slots.
+- Valid question identities and response codes.
+- Valid applicable routing rules and dependencies.
+- At least one authorized question eligible for the intended release.
+- Required deployment and release authorization.
+- Consistent release manifest and campaign binding.
+
+The publication operation must be capable of creating the release when these requirements are satisfied.
+
+Do not require an existing release as a prerequisite for creating the first release.
+
+If a publication requirement is missing or unresolved, apply the Owner Decision Gate before introducing a new business rule or modifying an existing mandatory requirement.
+
+## 9. Unify publication preview and actual publication
+
+Inspect:
+
+- `questionnaire_readiness.py`
+- `questionnaire_composition.py`
+- `cq_publication_service.py`
+- `cq_release_builder.py`
+- `customer_questionnaire.py`
+- `stage5_publication_api.dart`
+- `customer_questionnaire_step5.dart`
+
+The current frontend derives publication availability primarily from the publication report's authorized question count and state.
+
+Replace this incomplete inference with an authoritative publication eligibility verdict derived from the same validation logic used by the actual POST operation.
+
+The publication preview must:
+
+- Report whether publication is currently permitted.
+- Report all actionable blocking requirements.
+- Distinguish legitimate exclusions from blocking failures.
+- Report the current revision and release manifest binding.
+- Report whether an equivalent release already exists.
+- Perform no writes.
+
+The actual publication operation must:
+
+- Revalidate current ownership, source and release eligibility.
+- Reject stale or modified source bindings.
+- Preserve transaction integrity.
+- Persist the release and campaign association correctly.
+- Roll back all partial writes if publication fails.
+- Return the persisted release and campaign identifiers.
+- Remain idempotent for an unchanged manifest.
+- Refuse unauthorized supersession of an existing campaign release.
+
+The preview and POST operation must agree on eligibility when their authoritative inputs remain unchanged. Operational write failures must be reported separately.
+
+Update versioned API contracts and frontend parsers where necessary.
+
+## 10. Questionnaire launch and collection lifecycle
+
+Keep the following operations distinct:
+
+1. Compose questionnaire.
+2. Verify publication readiness.
+3. Publish questionnaire and persist the release.
+4. Configure the respondent target and collection.
+5. Activate respondent access under the appropriate fielding authorization.
+6. Collect and measure responses.
+
+The respondent target is an operational planning value, not scientific sufficiency or objective coverage.
+
+Inspect the existing target persistence dependency on the campaign record. Do not create a circular requirement where a target must be persisted before publication but the campaign needed to store it only exists after publication.
+
+Do not incorrectly require publication to have already succeeded before the Publish button becomes available.
+
+If the product provides a Launch Questionnaire action, derive its eligibility from:
+
+- A successfully published release.
+- A verified campaign-to-release binding.
+- Valid applicable collection configuration.
+- An open or legitimately activatable collection lifecycle.
+- Appropriate respondent fielding authorization.
+- Available and authorized runtime services.
+
+Do not automatically enable production customer fielding merely because publication succeeded.
+
+Preserve controlled TEST ONLY publication and synthetic respondent testing.
+
+Never label a synthetic release as production-adopted or scientifically accepted.
+
+If production launch authorization is unavailable, report the exact missing requirement rather than bypassing the control.
+
+Apply the Owner Decision Gate if a new collection, routing, release or launch policy is required but has not been established.
+
+## 11. Frontend implementation
+
+### Stage 3
+
+- Show six permanent fixed objectives.
+- Show only Approve and Reject actions for generated objectives.
+- Remove manual admission buttons and obsolete admission instructions.
+- Display actual approval capacity and active scope.
+- Display precise completion blockers.
+- Refresh readiness after successful decisions.
+
+### Stage 4
+
+- Retain existing question-review functionality and transition criteria.
+- Display actual pending review counts.
+- Display applicable objective coverage.
+- Display specific composition and readiness failures.
+- Refresh readiness after question decisions.
+
+### Stage 5
+
+- Display questionnaire composition separately from publication status.
+- Display actual publication eligibility.
+- Display actionable publication blockers under More details.
+- Remove obsolete manual admission instructions.
+- Enable Publish Questionnaire when the authoritative publication service permits it.
+- Disable publication when legitimate requirements are unsatisfied.
+- Display successful persisted publication accurately.
+- Display launch and collection availability separately.
+
+Do not expose unnecessary internal technical details in ordinary entrepreneur-facing messages.
+
+The Owner Decision Gate concerns the coding agent's implementation process. Do not introduce new entrepreneur-facing override controls or change application authorization policies unless separately authorized.
+
+## 12. Implementation scope
+
+Inspect and modify the necessary components, including:
+
+### Backend
+
+- `stage3_completion.py`
+- `objective_resolution.py`
+- `objective_admission.py`
+- `objective_adapter.py`
+- `objective_registry.py`
+- `objective_cardinality.py`
+- `assessment_progress.py`
+- `assessment_workflow_readiness.py`
+- `project1_objective_proposals.py`
+- `question_coverage.py`
+- `questionnaire_readiness.py`
+- `questionnaire_composition.py`
+- `stage5_completion.py`
+- `cq_publication_service.py`
+- `cq_release_builder.py`
+- `cq_collection_state_service.py`
+- `customer_questionnaire.py`
+
+### Frontend
+
+- `bdj_objective_proposal_panel.dart`
+- `bdj_objective_proposal.dart`
+- `project1_research_stage_panel.dart`
+- `assessment_workspace_page.dart`
+- `assessment_journey_stepper.dart`
+- `customer_questionnaire_step5.dart`
+- `stage5_publication_api.dart`
+- `stage5_collection_api.dart`
+
+Modify only files requiring changes.
+
+Update affected versioned contracts, API schemas, message mappings and regression tests.
+
+Preserve database history, ownership boundaries, RLS, authorization and immutable source records.
+
+## 13. Mandatory acceptance tests
+
+### Stage 3
+
+| Scenario | Expected result |
+|---|---|
+| Six fixed objectives and valid zero-proposal outcome | Stage 3 can complete |
+| One approved additional objective | No manual admission required |
+| Two approved additional objectives | No manual admission required |
+| Three approved additional objectives | Maximum nine active objectives |
+| All generated proposals rejected | Decisions resolved |
+| Current proposal pending | T3-05 incomplete |
+| Internal admission temporarily unavailable | Approval preserved; downstream hold reported |
+| Previously approved objective | Idempotent reconciliation supported |
+| Missing measurement readiness | T3-06 unaffected |
+| Missing M2V2-09 answer | Fixed registry remains intact |
+| Missing or duplicate fixed identity | T3-06 fails |
+
+### Stage 4 → Stage 5
+
+| Scenario | Expected result |
+|---|---|
+| Existing Stage 4 completion criteria satisfied | Continue permitted |
+| Applicable objective uncovered | Completion blocked with precise reason |
+| Required question review pending | Existing review requirement enforced |
+| Invalid questionnaire composition | Completion blocked |
+| Fixed questionnaire not manually approved | No artificial approval blocker |
+| Composition and coverage available | Readiness evaluator receives both |
+| Return to Stage 3 and revisit Stage 4 | Existing decisions preserved |
+
+### Publication and launch
+
+| Scenario | Expected result |
+|---|---|
+| Eligible fixed-only questionnaire | Publication permitted under applicable authorization |
+| Valid fixed and additional questionnaire | Eligible questions included in release |
+| Rejected additional questions | Excluded without artificial admission failure |
+| Invalid current additional question | Excluded or blocked according to applicable requirements |
+| Required release slot unresolved | Publication refused |
+| Stale M2 or context binding | Publication refused |
+| Invalid routing design | Publication refused |
+| Publication preview permits release | POST succeeds with unchanged valid inputs and available dependencies |
+| Unchanged questionnaire published twice | Idempotent; no duplicate release |
+| Unauthorized campaign supersession | Refused |
+| Publication fails during persistence | No partial release or campaign writes |
+| Browser refresh after publication | Published state restored |
+| Synthetic test publication | Correctly marked TEST ONLY |
+| Production fielding authorization absent | Production respondent access remains unavailable |
+| Authorized collection configuration | Correct launch eligibility reported |
+
+### Requirement verification and owner decision process
+
+| Scenario | Expected agent behavior |
+|---|---|
+| Existing requirement verified | Continue independently |
+| Ordinary implementation defect discovered | Fix and repeat verification |
+| Missing evidence recoverable within approved scope | Collect evidence and continue |
+| Material requirement not established | Request owner decision |
+| Conflicting business requirements | Present conflict and request decision |
+| Owner selects PROCEED for a deferrable requirement | Record deferral and continue permitted work |
+| Owner selects FIX | Resolve requirement and repeat verification |
+| Owner selects ABORT | Stop affected operation and preserve existing work |
+| Mandatory security or integrity requirement missing | Never bypass |
+| Owner decision already recorded | Do not request duplicate approval |
+| Source or relevant policy changes | Re-evaluate affected requirement |
+| Mandatory requirement deferred or aborted | Do not falsely mark stage complete |
+
+Verify the agent's decision register and demonstrate that unresolved requirements have not been silently removed or marked as satisfied.
+
+## 14. End-to-end implementation verification
+
+Execute a complete controlled test using real PostgreSQL persistence, authenticated HTTP requests and correctly bound RLS actor context.
+
+Verify the workflow:
+
+Stage 2 confirmed → Stage 3 completed → Stage 4 completed → Stage 5 assembled → Questionnaire published → Authorized test collection available.
+
+Use deterministic provider-stubbed tests where repeatable AI output is necessary.
+
+Clearly distinguish deterministic integration testing from live-provider verification and controlled respondent testing from production fielding.
+
+Verify:
+
+- Actual API requests and responses.
+- Actual persisted database records.
+- Actual completion predicates.
+- Actual publication receipt.
+- Actual release and campaign association.
+- Actual deployed frontend bundle.
+- Browser refresh and navigation behavior.
+
+Run relevant backend, frontend, contract, integration and regression tests.
+
+If implementation introduces a failure, investigate and correct it within this task before repeating verification.
+
+If a material unresolved requirement cannot be corrected within the approved scope, apply the Owner Decision Gate.
+
+Do not delete historical data, suppress failed tests, fabricate evidence or weaken validation merely to achieve PASS.
+
+## 15. Final completion report
+
+Provide:
+
+- Modified files and functions.
+- Final completion criteria.
+- Final publication and launch criteria.
+- Before-and-after behavior.
+- API request and response evidence.
+- Database persistence evidence.
+- Test results and regression comparison.
+- Browser or deployed application evidence.
+- Complete requirement decision register.
+- Owner-approved deferrals and aborted operations.
+- Outstanding requirements and downstream consequences.
+- Any unresolved environmental, authorization or implementation blockers.
+
+Use accurate checkpoint verdicts:
+
+| Verdict | Meaning |
+|---|---|
+| PASS | All applicable mandatory requirements satisfied and verified. |
+| PARTIAL PASS | Independent portions verified; remaining requirements unresolved. |
+| BLOCKED | A mandatory prerequisite remains unsatisfied. |
+| DEFERRED | Specific eligible work postponed with explicit owner approval. |
+| ABORTED | Affected operation terminated by owner decision. |
+| FAIL | Verification failed. |
+
+Completion requires verified implementation, not another implementation proposal.
+
+Declare PASS only when the relevant acceptance tests succeed and the requested workflow is demonstrated under an authorized environment.
+
+If an external prerequisite prevents successful verification, report the precise blocker and completed work. Do not claim success without evidence.
+
+Start implementation now. Do not return another implementation plan.
+
+Continue independently for authorized engineering work, but request the owner's PROCEED, FIX or ABORT decision whenever a material unresolved requirement requires an owner-level decision.</long_text_quote>@skill:frontend-dev</user_query>

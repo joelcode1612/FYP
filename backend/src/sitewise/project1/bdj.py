@@ -504,6 +504,16 @@ class BDJEngine:
         # a second resolution from ``packet['schema_version']`` would silently
         # discard the caller's choice. ``None`` preserves the adopted prompt.
         selected_prompt_key = prompt_key or contract.objective_prompt_key
+        # The pass ceiling is read from the plan the caller supplied, before the
+        # call rather than after it, because it is now part of the request: the
+        # schema sent to the provider narrows `recommendations.maxItems` to this
+        # number (E8), and the identical-request guard hashes that schema.
+        pass_ceiling = None
+        if objective_request is not None:
+            try:
+                pass_ceiling = int(objective_request.get('propose'))
+            except (TypeError, ValueError):
+                pass_ceiling = None
         # ``attempt_slot`` is passed ONLY above slot 1. The ordinary path must
         # call the runner exactly as it always has, so every existing double --
         # and every caller that has not heard of slots -- keeps working

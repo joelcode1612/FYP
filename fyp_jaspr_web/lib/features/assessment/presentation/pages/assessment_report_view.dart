@@ -580,6 +580,19 @@ final class AssessmentReportView extends StatelessComponent {
       ];
     }
 
+    // A context exists but the service declined to serve it. This is a
+    // refusal, not an absence: the reader did confirm a declaration and the
+    // readback refused it for a named reason. Rendering it as "nothing is
+    // stored" told them their declaration was missing when it was in fact
+    // held, so every non-available status gets its own state card here and
+    // only a genuinely missing response may fall through to the empty state.
+    if (confirmed != null && confirmed.hasState) {
+      return [
+        _businessStateCard(confirmed),
+        if (property != null) _boundPropertyCard(property),
+      ];
+    }
+
     if (scope.isEmpty) {
       return [
         _empty(
@@ -617,6 +630,106 @@ final class AssessmentReportView extends StatelessComponent {
       if (property != null) _boundPropertyCard(property),
     ];
   }
+
+  /// The refusal state for section 02, naming the check that refused it.
+  ///
+  /// The backend separates "never confirmed" from "confirmed, then failed
+  /// verification". The second is a held state with a stable reason code.
+  /// Printing the empty-state sentence for it told the reader nothing was
+  /// declared when something was, so the held state gets its own card: the
+  /// code is shown verbatim so the state can be traced, and the sentence comes
+  /// from a closed map — an unrecognised code is reported as unrecognised
+  /// rather than guessed at.
+  Component _businessStateCard(BusinessDescription held) {
+    final (title, body) = _businessStateCopy(held.reasonCode);
+    final detail = held.detail?.trim();
+    return _card(
+      icon: 'info',
+      title: 'Business description held',
+      trailing: Pill('Not shown', tone: 'warning'),
+      children: [
+        p(classes: 'asw-rpt__note', [
+          strong([Component.text('$title ')]),
+          Component.text(body),
+        ]),
+        if (detail != null && detail.isNotEmpty)
+          p(classes: 'asw-rpt__note', [Component.text(detail)]),
+        p(classes: 'asw-rpt__note', [
+          strong([Component.text('Reason code: ')]),
+          Component.text(held.reasonCode ?? held.status),
+        ]),
+        p(classes: 'asw-rpt__note', [
+          Component.text(
+            'Nothing is inferred here. This is a read-only verification of the '
+            'stored declaration: the record has not been changed, and no '
+            'description is substituted from another assessment.',
+          ),
+        ]),
+      ],
+    );
+  }
+
+  /// Why a confirmed description was withheld, in the report's own words.
+  ///
+  /// One entry per code the service can emit. The fallback is deliberately
+  /// vague — inventing a cause for an unknown code would be worse than saying
+  /// the state is unrecognised.
+  static (String, String) _businessStateCopy(String? code) => switch (code) {
+        'BCB_CONTEXT_SOURCE_CHANGED' => (
+            'The confirmed description no longer matches its source.',
+            'Your confirmed answers or research objectives have changed since '
+                'this description was built, so it cannot be re-derived and '
+                're-verified. The report will not print a description it cannot '
+                'check against the confirmation it came from.',
+          ),
+        'BCB_CONTEXT_UNCERTAINTY_SUPERSEDED' => (
+            'The research objective this description was built on has been '
+                'replaced.',
+            'A newer objective version now governs this assessment, so the '
+                'stored description no longer reproduces.',
+          ),
+        'BCB_CONTEXT_UNCERTAINTY_ABSENT' => (
+            'The research objective this description was built on is no longer '
+                'present.',
+            'The objective version the description was bound to cannot be found, '
+                'so the stored description cannot be re-verified.',
+          ),
+        'BCB_CONTEXT_HISTORICAL_INCOMPATIBLE' => (
+            'This description was built under an earlier contract version.',
+            'The current builder no longer reproduces that projection, so the '
+                'stored description cannot be re-verified. Nothing was rewritten '
+                'to make it fit.',
+          ),
+        'BCB_STORED_INTEGRITY_INVALID' ||
+        'BCB_PACKET_INTEGRITY_INVALID' => (
+            'The stored description failed its integrity check.',
+            'The stored packet does not match its own recorded hash, so the '
+                'report will not present it as confirmed.',
+          ),
+        'BCB_PERSISTENCE_UNAVAILABLE' => (
+            'The stored description could not be read.',
+            'The context store did not answer, so this section cannot say '
+                'whether a description exists.',
+          ),
+        'BCB_CONTRACT_VERSION_UNSUPPORTED' ||
+        'BCB_CONTRACT_INSTRUMENT_MISMATCH' => (
+            'This description was built against a contract this report cannot '
+                'reproduce.',
+            'The stored contract version or instrument does not match the '
+                'builder that is running, so the description cannot be '
+                're-verified.',
+          ),
+        'BCB_BINDING_SCOPE_INVALID' => (
+            'The stored description is bound to a different scope.',
+            'The context was built for another assessment, owner or '
+                'confirmation, so it is not shown here.',
+          ),
+        _ => (
+            'The confirmed description could not be served.',
+            'The service returned a state this report does not recognise, so it '
+                'is reported as unrecognised rather than interpreted.',
+          ),
+      };
 
   /// The confirmed declaration, with its own provenance and limitations.
   ///

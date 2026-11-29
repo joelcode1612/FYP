@@ -168,12 +168,18 @@ key.properties
 .sitewise_patch_backups/
 
 # ---------------------------------------------------------------------------
+<<<<<<< Updated upstream
 # Handoff cleanup 2026-11-30 (restored twice - see note at the bottom).
 #
 # This block has now been destroyed twice by a concurrent session:
 #   1. merge 09fdf1ac replaced .gitignore with an older 168-line revision
 #   2. `git reset --hard HEAD` at 03:10:04 reverted it again
 # Commit this file as soon as it is correct, or it will keep disappearing.
+=======
+# Handoff cleanup 2026-11-30. This block was lost when merge 09fdf1ac
+# ("Resolve stash-pop conflicts and commit pending work") replaced .gitignore
+# with an older revision. Restored here.
+>>>>>>> Stashed changes
 #
 # Every rule is root-anchored (`/`) on purpose. An unanchored `tool/` or
 # `var/` would also swallow backend/tools, fyp_jaspr_web/tool,

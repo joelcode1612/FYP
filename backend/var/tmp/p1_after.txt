@@ -1,0 +1,113 @@
+[env] adopted 61 assignments from app_pg18.env
+[env]   ANALYTICS_DATABASE_URL=postgresql+psycopg2://sitewise_e2e:sitewise_e2e_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   CQ_PUBLICATION_DATABASE_URL=postgresql+psycopg2://p1_cq_publisher:cq_publisher_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   DATABASE_URL=postgresql+psycopg2://sitewise_e2e:sitewise_e2e_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   EE01_DATABASE_URL=postgresql+psycopg2://p1_ee01_runtime:ee01_runtime_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   EXPLANATION_STORE_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   M2_DATABASE_URL=postgresql+psycopg2://p1_m2_runtime:m2_runtime_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   PROJECT1_AUDIT_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   PROJECT1_RUNTIME_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+................................................................. [  1%]
+............................F..F.F.F...........FF....................... [  4%]
+........................................................F.FFF........... [  6%]
+........................................................................ [  8%]
+.........................................F....F......................... [ 10%]
+........................................................................ [ 12%]
+...............................FFFFF.F.................................. [ 14%]
+..................F..................................................... [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+..................................................................ssssss [ 33%]
+ssssssssssssssssssssssssss.............................................. [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+.....sss........................F.F.................FFFF................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+....................................................F................... [ 52%]
+......................ssssssssss...sss.................................. [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+..........................................FFF........................... [ 60%]
+......................F................................................. [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................ssssssssssssssss [ 69%]
+s....................................................................... [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+.......sssssssssssssssssssssssss................................FF...... [ 81%]
+........................................................................ [ 83%]
+...................F.................................................... [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+.....FFF............................................................F... [ 94%]
+...F..................F................................................. [ 96%]
+.............................F.....................FFFFFFFFFFF.......... [ 98%]
+...............F....F..........F...............                          [100%]
+=========================== short test summary info ===========================
+FAILED tests/project1/llm_campaign/test_llm01_preparation.py::test_m2v1_catalogue_is_empty_under_the_adopted_ruleset
+FAILED tests/project1/llm_campaign/test_llm01_preparation.py::test_runner_request_body_is_valid_and_never_sent
+FAILED tests/project1/llm_campaign/test_llm01_preparation.py::test_configuration_gate_is_intact_and_accepts_only_a_non_superuser_dss_principal
+FAILED tests/project1/llm_campaign/test_llm01_preparation.py::test_model_assisted_gate_requires_all_four_settings
+FAILED tests/project1/llm_campaign/test_m2v1_rekeyed_rules.py::test_it_would_have_survived_full_admission
+FAILED tests/project1/llm_campaign/test_m2v1_rekeyed_rules.py::test_retired_ruleset_is_not_registered
+FAILED tests/project1/llm_campaign/test_run_llm_campaign.py::test_budget_comes_from_the_authoritative_module_and_is_not_a_flag
+FAILED tests/project1/llm_campaign/test_run_llm_campaign.py::test_a_caller_cannot_raise_the_ceiling_past_the_authorized_limit
+FAILED tests/project1/llm_campaign/test_run_llm_campaign.py::test_raising_the_limit_preserves_every_historical_attempt
+FAILED tests/project1/llm_campaign/test_run_llm_campaign.py::test_main_defaults_to_dry_run_and_spends_nothing
+FAILED tests/project1/test_artifact_adoption.py::test_fully_bound_artefacts_are_accepted
+FAILED tests/project1/test_artifact_adoption.py::test_prompt_fingerprint_covers_the_prompt_content_not_the_file
+FAILED tests/project1/test_bdj_m2v1_rules.py::test_correctly_sourced_cloud_finding_passes_full_admission
+FAILED tests/project1/test_bdj_m2v1_rules.py::test_question_text_quote_is_rejected_end_to_end
+FAILED tests/project1/test_bdj_m2v1_rules.py::test_unregistered_rule_from_model_is_refused
+FAILED tests/project1/test_bdj_m2v1_rules.py::test_model_returning_nothing_cannot_suppress_a_deterministic_finding
+FAILED tests/project1/test_bdj_m2v1_rules.py::test_stale_source_is_reported_not_served
+FAILED tests/project1/test_bdj_m2v1_rules.py::test_model_receives_the_registered_rule_vocabulary
+FAILED tests/project1/test_bdj_trial_v101.py::test_owner_selected_artifact_is_accepted_only_by_synthetic_trial
+FAILED tests/project1/test_m2_bdj_execution_bridge.py::test_current_confirmation_reaches_server_orchestrator
+FAILED tests/project1/test_m2_bdj_execution_bridge.py::test_disclosure_hold_from_server_is_not_zero_findings
+FAILED tests/project1/test_m2v1_cleanup_compatibility.py::test_information_gap_proposal_reuses_engine_without_adoption
+FAILED tests/project1/test_m2v1_cleanup_compatibility.py::test_empty_findings_remain_valid_for_test_proposal
+FAILED tests/project1/test_m2v1_cleanup_compatibility.py::test_legacy_rules_hold_m2v1_without_calling_model[sitewise.domain.bdj_rules]
+FAILED tests/project1/test_m2v1_cleanup_compatibility.py::test_legacy_rules_hold_m2v1_without_calling_model[sitewise.domain.bdj_candidate_rules]
+FAILED tests/project1/test_n04c_sdk_parity.py::test_the_request_carries_only_the_documented_parameters
+FAILED tests/project1/test_objective_review_scope.py::TestProjectionWiring::test_a_refusal_is_passed_in_as_not_applicable
+FAILED tests/project1/test_objective_review_scope.py::TestProjectionWiring::test_a_bound_objective_passes_its_specification_through
+FAILED tests/project1/test_objective_review_scope.py::TestProjectionWiring::test_a_failed_policy_read_is_not_rendered_as_a_verdict
+FAILED tests/project1/test_payload_protection.py::test_the_projection_still_excludes_the_payload_and_the_quote
+FAILED tests/project1/test_qg_policy_resolver.py::test_the_factory_wires_the_two_injected_reads
+FAILED tests/project1/test_qg_policy_resolver.py::test_the_factory_still_refuses_when_the_measurement_is_unapproved
+FAILED tests/project1/test_qg_source_gate.py::test_a_matching_current_source_reaches_the_generator
+FAILED tests/project1/test_retention.py::test_requirement_3_redacted_payload_contains_no_quote_text
+FAILED tests/project1/test_retention.py::test_requirement_3_redaction_preserves_references_and_prose
+FAILED tests/project1/test_retention.py::test_redaction_does_not_mutate_the_callers_payload
+FAILED tests/project1/test_routing_design_contract.py::test_a_rule_that_gates_its_own_dependency_is_refused
+FAILED tests/project1/test_routing_design_contract.py::test_two_proposals_that_depend_on_each_other_are_a_cycle
+FAILED tests/project1/test_routing_design_contract.py::test_no_rendered_card_field_carries_a_governed_code
+FAILED tests/project1/test_stage3_source_fingerprint.py::test_the_retry_does_not_disturb_unrelated_predicates
+FAILED tests/project1/test_workflow.py::test_rule_adoption_missing_is_hold_without_default_selection
+FAILED tests/project1/test_workflow.py::test_five_checkpoints_source_linked_finding
+FAILED tests/project1/test_workflow.py::test_changed_source_during_review_suppresses_findings
+FAILED tests/project1/test_workflow.py::test_source_conflict_during_recheck_is_stale_not_success
+FAILED tests/project1/test_workflow.py::test_model_cannot_invent_refs_or_approval[unknown_answer]
+FAILED tests/project1/test_workflow.py::test_model_cannot_invent_refs_or_approval[wrong_item]
+FAILED tests/project1/test_workflow.py::test_model_cannot_invent_refs_or_approval[invented_quote]
+FAILED tests/project1/test_workflow.py::test_model_cannot_invent_refs_or_approval[approval]
+FAILED tests/project1/test_workflow.py::test_model_cannot_invent_refs_or_approval[missing_note]
+FAILED tests/project1/test_workflow.py::test_optional_absence_and_prompt_injection_do_not_rewrite_source
+FAILED tests/project1/test_workflow.py::test_provider_structured_envelope - s...
+FAILED tests/project1/test_workflow.py::test_configuration_rejects_analytics_and_superuser
+FAILED tests/project1/test_workflow.py::test_model_cannot_hide_reproducible_conflict
+FAILED tests/project1/test_workflow.py::test_local_validation_must_finish_within_budget
+54 failed, 3280 passed, 98 skipped, 7 subtests passed in 59.39s

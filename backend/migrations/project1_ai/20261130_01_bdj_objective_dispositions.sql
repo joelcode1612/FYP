@@ -52,12 +52,12 @@ BEGIN;
 
 CREATE TABLE IF NOT EXISTS project1_ai.bdj_objective_dispositions (
     run_id            uuid        NOT NULL,
-    attempt_no        integer     NOT NULL,
+    attempt_no        integer     NOT NULL CHECK (attempt_no >= 1 AND attempt_no <= 6),
     owner_user_id     uuid        NOT NULL,
     assessment_id     uuid        NOT NULL,
     disposition       text        NOT NULL,
-    proposal_count    integer     NOT NULL DEFAULT 0,
-    withheld_count    integer,
+    proposal_count    integer     NOT NULL DEFAULT 0 CHECK (proposal_count >= 0),
+    withheld_count    integer     CHECK (withheld_count IS NULL OR withheld_count > 0),
     duplicate_basis   text,
     validation_detail text,
     detail            jsonb,
@@ -82,8 +82,8 @@ CREATE TABLE IF NOT EXISTS project1_ai.bdj_objective_dispositions (
             'VALIDATION_REFUSED'::text,
             'PERSISTENCE_FAILED'::text,
             'PRE_DISPATCH_ABORT'::text])),
-    -- A withheld or refused ending carries nothing by definition; a persisted
-    -- one must carry at least the count it persisted.
+    -- A persisted ending must carry the count it persisted; a withheld or
+    -- refused ending carries nothing by definition.
     CONSTRAINT bdj_objective_dispositions_count_check
         CHECK (disposition <> 'PERSISTED' OR proposal_count > 0),
     -- duplicate_basis only makes sense for the duplicate ending (the `basis`
@@ -91,36 +91,43 @@ CREATE TABLE IF NOT EXISTS project1_ai.bdj_objective_dispositions (
     CONSTRAINT bdj_objective_dispositions_basis_check
         CHECK (duplicate_basis IS NULL
                OR (disposition = 'DUPLICATE_WITHHELD'
-                   AND duplicate_basis IN ('TEXT', 'CONSTRUCT'))),
-    CONSTRAINT bdj_objective_dispositions_withheld_check
-        CHECK (withheld_count IS NULL OR withheld_count > 0)
+                   AND duplicate_basis IN ('TEXT', 'CONSTRUCT')))
 );
 
--- Append-only, same mechanism bdj_raw_responses uses: the row is written once
--- by its attempt and can never be revised or removed by any code path.
-CREATE TRIGGER IF NOT EXISTS bdj_objective_dispositions_immutable
+-- Append-only, same mechanism and trigger name bdj_results and
+-- bdj_raw_responses use: the row is written once by its attempt and can never
+-- be revised or removed by any code path. DROP IF EXISTS first so re-running
+-- this file (a verification replay) is idempotent.
+DROP TRIGGER IF EXISTS immutable_history ON project1_ai.bdj_objective_dispositions;
+CREATE TRIGGER immutable_history
     BEFORE UPDATE OR DELETE ON project1_ai.bdj_objective_dispositions
     FOR EACH ROW EXECUTE FUNCTION project1_ai.deny_mutation();
 
--- Row-level security: an owner sees and writes own rows; the audit role reads
--- everything. Mirrors bdj_results so no principal needs a new right.
+-- Row-level security mirrors bdj_results exactly: owner_scope for the actor,
+-- technical_audit_read for the audit path. The NULLIF guard is copied because
+-- current_setting(..., true) returns the empty string — not NULL — when the
+-- setting is unset, and a bare cast of '' raises instead of filtering.
 ALTER TABLE project1_ai.bdj_objective_dispositions ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS bdj_objective_dispositions_owner_scope
-    ON project1_ai.bdj_objective_dispositions;
-CREATE POLICY bdj_objective_dispositions_owner_scope
+DROP POLICY IF EXISTS owner_scope ON project1_ai.bdj_objective_dispositions;
+CREATE POLICY owner_scope
     ON project1_ai.bdj_objective_dispositions
-    USING (owner_user_id = current_setting('project1.actor_id', true)::uuid)
-    WITH CHECK (owner_user_id = current_setting('project1.actor_id', true)::uuid);
+    USING (owner_user_id
+           = (NULLIF(current_setting('project1.actor_id'::text, true), ''))::uuid)
+    WITH CHECK (owner_user_id
+                = (NULLIF(current_setting('project1.actor_id'::text, true), ''))::uuid);
 
-DROP POLICY IF EXISTS bdj_objective_dispositions_technical_audit_read
+DROP POLICY IF EXISTS technical_audit_read
     ON project1_ai.bdj_objective_dispositions;
-CREATE POLICY bdj_objective_dispositions_technical_audit_read
+CREATE POLICY technical_audit_read
     ON project1_ai.bdj_objective_dispositions
     FOR SELECT
-    USING (pg_has_role(current_user, 'p1ai_audit', 'MEMBER'));
+    USING (true);
 
+-- Grants mirror bdj_results: the runtime principal writes, the engine login
+-- keeps its own INSERT for the direct-ledger paths, the M2 runtime reads.
 GRANT SELECT, INSERT ON project1_ai.bdj_objective_dispositions TO p1ai_runtime;
-GRANT SELECT ON project1_ai.bdj_objective_dispositions TO p1ai_audit;
+GRANT SELECT, INSERT ON project1_ai.bdj_objective_dispositions TO p1ai_engine;
+GRANT SELECT ON project1_ai.bdj_objective_dispositions TO p1_m2_runtime;
 
 COMMIT;

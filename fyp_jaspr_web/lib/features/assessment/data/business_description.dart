@@ -107,6 +107,22 @@ class BusinessDescription {
   bool get isNotYetConfirmed =>
       status == 'NO_M2_LINK' || status == 'NO_CONFIRMED_BUSINESS_CONTEXT';
 
+  /// True when a context exists but the service declined to serve it.
+  ///
+  /// Distinct from [isNotYetConfirmed] and from "nothing stored": the reader
+  /// did confirm a declaration, and the readback refused it for [reasonCode].
+  /// The two states call for different actions, so they must not collapse into
+  /// one sentence.
+  bool get isHeld =>
+      status == 'BUSINESS_CONTEXT_HELD' || status == 'UNAVAILABLE';
+
+  /// True when the service answered, whatever it answered.
+  ///
+  /// A null [BusinessDescription] means the request itself never produced a
+  /// body; anything else is a state the report has to draw. Callers use this
+  /// to keep "no response" and "a refusal" from rendering the same way.
+  bool get hasState => status.isNotEmpty;
+
   factory BusinessDescription.fromJson(Map<String, dynamic> json) {
     if (json['contract_version'] != 'report-business-description/1') {
       throw const FormatException('Unrecognized business description contract.');

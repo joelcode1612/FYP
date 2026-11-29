@@ -469,7 +469,13 @@ class ModelRunner:
         """The hash this call *would* reserve, without reserving it.
 
         One owner for the formula: ``__call__`` uses this too, so a guard built
+<<<<<<< Updated upstream
         on it cannot drift from the attempt it is meant to predict.
+=======
+        on it cannot drift from the attempt it is meant to predict. Returns
+        ``(request_hash, messages, schema)`` so a caller that proceeds does not
+        have to rebuild the prompt.
+>>>>>>> Stashed changes
         """
         from sitewise.project1.contracts import digest
         prompt = self.prompts[prompt_key or stage]
@@ -515,7 +521,12 @@ class ModelRunner:
         # E1/E3: a hook that may refuse this dispatch while nothing has been
         # reserved. It runs after the request is known to be well-formed and
         # after every disclosure gate, so a refusal here is about the request's
+<<<<<<< Updated upstream
         # identity, never about authorisation.
+=======
+        # identity, never about authorisation. Raising leaves the ledger
+        # untouched: no attempt, no spent authorization, no consumed budget.
+>>>>>>> Stashed changes
         if pre_dispatch is not None:
             pre_dispatch(stage, request_hash)
         # DD-005 mechanism B: a real-data BDJ attempt spends exactly one

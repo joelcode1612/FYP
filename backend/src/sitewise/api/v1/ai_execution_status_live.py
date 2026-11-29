@@ -54,6 +54,7 @@ from sqlalchemy import text
 
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.project1 import runs
+from sitewise.project1 import objective_disposition as objective_disposition_module
 from sitewise.project1.contracts import WorkflowHeld
 from sitewise.api.v1.project1_objective_proposals import (
     AuthorizedLedgerEngine, AuthorizedProposalStorageEngine,
@@ -405,6 +406,19 @@ def read_execution_status(assessment_id: UUID, user: Owner, response: Response,
     except Exception:  # noqa: BLE001 - unknown capability is reported as absent
         bdj_capable = False
 
+    # DD-209/DD-210: the route records *why* an objective attempt ended with no
+    # row (duplicate withheld / valid empty set / validation refused / write
+    # failed). Fetch the attempt-bound disposition so the refinement below can
+    # name the ending instead of the catch-all. Unreadable or unrecorded is
+    # None, which leaves the reason exactly as it was — the disposition is an
+    # upgrade, never a downgrade, and never a precondition.
+    objective_disposition = None
+    if bdj_objective.get('run_id') and bdj_objective.get('attempt_no'):
+        objective_disposition = objective_disposition_module.latest_for_attempt(
+            ledger_engine, actor_id=actor,
+            run_id=bdj_objective['run_id'],
+            attempt_no=int(bdj_objective['attempt_no']))
+
     purposes = []
     for purpose, stage, family in PURPOSES:
         status = statuses[purpose]
@@ -443,7 +457,10 @@ def read_execution_status(assessment_id: UUID, user: Owner, response: Response,
             attributable = bool(bound.get('bound'))
         refined = runs.refine_with_domain(
             status, persisted=persisted, pending_validation=pending,
-            attributable=attributable)
+            attributable=attributable,
+            disposition=(objective_disposition['disposition']
+                         if (purpose == 'BDJ_OBJECTIVE'
+                             and objective_disposition) else None))
         purposes.append({
             'purpose': purpose,
             **refined,
