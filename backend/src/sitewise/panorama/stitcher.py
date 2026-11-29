@@ -26,6 +26,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from . import plan_compatibility
 from .equirect_bounds import equirect_frame_bounds
 from .frame_registration import (
     SphereRegistrationFrame,
@@ -80,6 +81,21 @@ def _pow6(values):
     return v2 * v2 * v2
 
 
+def _optional_float(value: object) -> float | None:
+    """A float from an optional manifest field, or ``None``.
+
+    A capture manifest is open metadata: a value that is absent, null or not
+    numeric must mean "not recorded", never a silent 0.0 that would be read as
+    "the camera pointed at the horizon".
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
 @dataclass(frozen=True, slots=True)
 class FrameRecord:
     target_id: int
@@ -91,6 +107,12 @@ class FrameRecord:
     source_height: int
     crop_offset_x: int
     crop_offset_y: int
+    #: The direction this photograph was aimed at, when the manifest carries it
+    #: (every plan from v4 onward does). ``None`` for a legacy manifest that
+    #: only recorded the target id, in which case the caller falls back to the
+    #: historical id tables.
+    target_pitch_deg: float | None = None
+    target_yaw_deg: float | None = None
 
     @staticmethod
     def from_dict(raw: dict) -> "FrameRecord":
@@ -110,6 +132,8 @@ class FrameRecord:
             source_height=int(raw.get("sourceImageHeight") or 0),
             crop_offset_x=int(raw.get("cropOffsetX") or 0),
             crop_offset_y=int(raw.get("cropOffsetY") or 0),
+            target_pitch_deg=_optional_float(raw.get("targetPitchDegrees")),
+            target_yaw_deg=_optional_float(raw.get("targetYawDegrees")),
         )
 
 
@@ -128,6 +152,61 @@ class StitchOutcome:
     elapsed_ms: int = 0
 
 
+def _pole_frames(
+    frame_records: list[FrameRecord], plan_version: str | None
+) -> tuple[set[int], int | None]:
+    """Which frames point at a pole, and which one is the nadir.
+
+    Derived from the CAPTURE GEOMETRY, never from a target id table. The old
+    code hard-coded ``{13, 38}`` for the 38-target plan and ``{19, 56}`` for the
+    56-target one; under the 80-target derived grid that silently treated target
+    38 — an ordinary mid-column frame — as the nadir, applying nadir-specific
+    projection to a photograph pointed 29° down.
+
+    A frame is a pole frame when it actually points at a pole. Every plan from
+    v4 onward records its directions, and none of them has an isolated zenith or
+    nadir frame: the derived grid stops at ±58° and the 48-target plans use
+    oblique ±60° ceiling and floor rings, which is what keeps wall structure in
+    frame for registration.
+
+    The id table is only consulted for manifests that recorded ids and no
+    directions at all (plans 1–3), and then it is keyed by the plan version
+    rather than guessed from the set of ids present — guessing is what made a
+    mid-column frame inherit the nadir's projection.
+    """
+    if any(record.target_pitch_deg is not None for record in frame_records):
+        return (
+            {
+                record.target_id
+                for record in frame_records
+                if record.target_pitch_deg is not None
+                and abs(record.target_pitch_deg) >= 80.0
+            },
+            next(
+                (
+                    record.target_id
+                    for record in frame_records
+                    if record.target_pitch_deg is not None
+                    and record.target_pitch_deg <= -89.999
+                ),
+                None,
+            ),
+        )
+
+    version = plan_compatibility.normalize_version(plan_version)
+    if plan_compatibility.is_oblique_only_version(version):
+        # Canonical and historical adaptive plans: no isolated pole photograph.
+        return set(), None
+    if version == "3":
+        return {19, 56}, None
+    if version in {"1", "2"}:
+        return {13, 38}, 38
+    # Unknown legacy manifest. It predates recorded directions, so it can only
+    # be one of the plans that did have isolated poles; keep the 38-target
+    # behaviour rather than inventing a rule for a layout we cannot identify.
+    return {13, 38}, 38
+
+
 def stitch_equirectangular(
     *,
     records: list[dict],
@@ -137,6 +216,7 @@ def stitch_equirectangular(
     vertical_fov_deg: float = 65.0,
     strict_photo_coverage: bool = False,
     enable_cv_stitcher: bool = False,
+    plan_version: str | None = None,
     progress=None,
 ) -> StitchOutcome:
     """Stitches the station's photographs into ``out_dir/panorama.jpg``.
@@ -144,6 +224,10 @@ def stitch_equirectangular(
     ``records`` is the capture manifest — one map per photograph with
     ``targetId``, ``imagePath``, ``cameraOrientation`` [x, y, z, w] and the
     dimension/crop fields, exactly the JSON the mobile app already writes.
+
+    ``plan_version`` only decides how a manifest that recorded target ids but no
+    directions is interpreted (see :func:`_pole_frames`); a manifest that
+    carries its directions is always handled geometrically.
     """
     started = time.monotonic()
 
@@ -229,14 +313,7 @@ def stitch_equirectangular(
     cos_lat = np.cos(lat_table)
 
     frame_records = [FrameRecord.from_dict(r) for r in sorted_records]
-    # Target IDs 13/38 are the zenith/nadir only in the standard v1/v2
-    # capture plan. Version 3 has 56 targets, with poles at 19/56. Use the
-    # complete manifest to identify the plan so lower-ring target 38 is never
-    # treated as the nadir photograph in an enhanced session.
-    target_ids = {record.target_id for record in frame_records}
-    is_enhanced_plan = target_ids == set(range(1, 57))
-    pole_target_ids = {19, 56} if is_enhanced_plan else {13, 38}
-    nadir_target_id = None if is_enhanced_plan else 38
+    pole_target_ids, nadir_target_id = _pole_frames(frame_records, plan_version)
     for frame_index, record in enumerate(frame_records):
         path = record.image_path
         if not path or not Path(path).exists():
@@ -387,6 +464,51 @@ def stitch_equirectangular(
     double_coverage = double_area / total_area
     triple_coverage = triple_area / total_area
 
+    # Ceiling/floor band coverage, at the capture spec's ±55° bands, measured
+    # from the same photograph-projection counts — never from the gap-filled
+    # output. These are the numbers a coverage review reads when deciding
+    # whether the supplementary ceiling (45) or floor (46) photograph is
+    # needed: single says whether the band is covered at all, double says
+    # whether there is a seam band to blend in.
+    band_lat_deg = 55.0
+    row_lat = 90.0 - (np.arange(height) + 0.5) / height * 180.0
+    ceiling_rows = row_lat >= band_lat_deg
+    floor_rows = row_lat <= -band_lat_deg
+    if np.any(ceiling_rows):
+        ceiling_weight = float(row_weight[ceiling_rows].sum())
+        ceiling_single = (
+            float((row_weight[ceiling_rows, None] * (hits_grid[ceiling_rows] >= 1)).sum())
+            / ceiling_weight
+            if ceiling_weight > 0
+            else 0.0
+        )
+        ceiling_double = (
+            float((row_weight[ceiling_rows, None] * (hits_grid[ceiling_rows] >= 2)).sum())
+            / ceiling_weight
+            if ceiling_weight > 0
+            else 0.0
+        )
+    else:
+        ceiling_single = 0.0
+        ceiling_double = 0.0
+    if np.any(floor_rows):
+        floor_weight = float(row_weight[floor_rows].sum())
+        floor_single = (
+            float((row_weight[floor_rows, None] * (hits_grid[floor_rows] >= 1)).sum())
+            / floor_weight
+            if floor_weight > 0
+            else 0.0
+        )
+        floor_double = (
+            float((row_weight[floor_rows, None] * (hits_grid[floor_rows] >= 2)).sum())
+            / floor_weight
+            if floor_weight > 0
+            else 0.0
+        )
+    else:
+        floor_single = 0.0
+        floor_double = 0.0
+
     gap_cols, gap_rows = 24, 12
     gap_cells = np.zeros(gap_cols * gap_rows, dtype=np.float64)
     uncovered_y, uncovered_x = np.nonzero(hits_grid == 0)
@@ -443,6 +565,13 @@ def stitch_equirectangular(
             "aspect": "2:1 equirectangular",
         },
         "photographCount": len(frame_records),
+        "supplementaryTargets": {
+            "captured": sorted(
+                record.target_id
+                for record in frame_records
+                if plan_compatibility.is_supplementary_target_id(record.target_id)
+            ),
+        },
         "verticalFovAssumedDeg": vertical_fov_deg,
         "resolution": {
             "requestedWidth": width,
@@ -477,6 +606,15 @@ def stitch_equirectangular(
             "single": single * 100,
             "double": double_coverage * 100,
             "triple": triple_coverage * 100,
+            "ceiling": {
+                "single": ceiling_single * 100,
+                "double": ceiling_double * 100,
+            },
+            "floor": {
+                "single": floor_single * 100,
+                "double": floor_double * 100,
+            },
+            "ceilingFloorBandDeg": band_lat_deg,
         },
         "uncoveredPercent": (1 - single) * 100,
         "coverageMapPath": str(map_path),

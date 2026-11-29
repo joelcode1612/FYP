@@ -8,7 +8,7 @@ import 'package:fyp/features/capture_360/presentation/sphere/widgets/sphere_ring
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/vectors.dart';
 import 'package:fyp/features/capture_360/presentation/widgets/capture_theme.dart';
 
-/// The 38-node capture progress map for the top-right corner.
+/// The canonical capture progress map for the top-right corner.
 ///
 /// It draws the same `buildSphereTargets()` directions the projection and the
 /// shutter use, orthographically and untilted, so each ring projects to a
@@ -65,7 +65,7 @@ class SphereProgressMap extends StatelessWidget {
             left: 0,
             right: 0,
             child: Text(
-              '${controller.capturedCount} / ${controller.targets.length}',
+              '${controller.capturedCount} / ${controller.targetCount}',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.78),
@@ -145,11 +145,7 @@ class _SphereProgressPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.7
       ..color = Colors.white.withValues(alpha: 0.13);
-    for (final pitch in <double>[
-      0,
-      kSphereRingPitchDeg,
-      -kSphereRingPitchDeg,
-    ]) {
+    for (final pitch in <double>[0, kSphereRingPitchDeg, -kSphereRingPitchDeg]) {
       final path = Path();
       for (var i = 0; i <= 36; i++) {
         final p = project(sphereDirection(i * 10.0, pitch));
@@ -216,7 +212,11 @@ class _SphereProgressPainter extends CustomPainter {
       }
 
       if (isGuide) {
-        canvas.drawCircle(point, 1.7, Paint()..color = Colors.white);
+        canvas.drawCircle(
+          point,
+          1.7,
+          Paint()..color = Colors.white,
+        );
       }
     }
 

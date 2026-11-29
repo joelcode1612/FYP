@@ -119,11 +119,11 @@ class GetAssessmentSelectableProperties {
       unresolved = saved.unresolved;
     } on UnauthorizedFailure catch (failure) {
       return AssessmentSelectableProperties(
-        errorMessage: failure.message,
+        errorMessage: failure.userMessage,
         isUnauthorized: true,
       );
     } on AppFailure catch (failure) {
-      return AssessmentSelectableProperties(errorMessage: failure.message);
+      return AssessmentSelectableProperties(errorMessage: failure.userMessage);
     } on Object {
       return const AssessmentSelectableProperties(
         errorMessage: 'The saved properties service could not be reached.',
@@ -150,7 +150,7 @@ class GetAssessmentSelectableProperties {
           try {
             property = await properties.getPropertyById(ref);
           } on AppFailure catch (failure) {
-            unavailableReason = failure.message;
+            unavailableReason = failure.userMessage;
           } on Object {
             unavailableReason =
                 'The listing details could not be loaded from the catalogue.';

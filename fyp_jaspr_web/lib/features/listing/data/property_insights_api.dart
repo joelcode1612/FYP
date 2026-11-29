@@ -541,10 +541,10 @@ class PropertyInsightsApi {
         '/api/v1/catalog/properties/${Uri.encodeComponent(propertyId)}/insights$query',
       );
       return PropertyInsights.fromJson(response);
-    } on Object catch (error) {
+    } on Object {
       return PropertyInsights.unavailable(
         propertyId,
-        'The location analysis could not be loaded. $error',
+        'The location analysis could not be loaded. Please try again.',
       );
     }
   }

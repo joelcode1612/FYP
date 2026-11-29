@@ -60,6 +60,8 @@ abstract final class ServiceLocator {
   /// `MobileConfig.usesLiveApi` gates the live provider overrides on — a
   /// demo build never touches the network through it.
   static final MobileApiClient apiClient = MobileApiClient();
+  static final SitewiseNotificationService notifications =
+      SitewiseNotificationService(ApiSitewiseNotificationRepository(apiClient));
 
   /// M2 assessment/research workspace transport. The research-question page
   /// resolves this through the locator; the repository itself is shared with

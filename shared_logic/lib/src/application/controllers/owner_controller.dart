@@ -1,5 +1,6 @@
 import '../../domain/entities/commercial_property.dart';
 import '../../domain/entities/virtual_tour.dart';
+import '../../core/errors/app_failure.dart';
 import '../services/property_service.dart';
 import '../services/tour_service.dart';
 import '../states/owner_state.dart';
@@ -66,7 +67,7 @@ class OwnerController extends StateController<OwnerState> {
         state.copyWith(properties: properties, tours: tours, loading: false),
       );
     } catch (e) {
-      setState(state.copyWith(error: e.toString(), loading: false));
+      setState(state.copyWith(error: readableFailure(e, fallback: 'Unable to load your properties.'), loading: false));
     }
   }
 

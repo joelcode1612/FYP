@@ -29,7 +29,13 @@ def test_agent_submission_binds_required_inspection_json(monkeypatch):
 
     def execute(statement, params=None):
         captured.append((statement, params or {}))
-        return SimpleNamespace(scalar=lambda: uuid4())
+        # The submission now also emits a notification, which probes the
+        # listing with .mappings().first(). No row keeps that side effect a
+        # no-op here while the assignment UPDATE still gets its scalar.
+        return SimpleNamespace(
+            scalar=lambda: uuid4(),
+            mappings=lambda: SimpleNamespace(first=lambda: None),
+        )
 
     session.execute.side_effect = execute
 

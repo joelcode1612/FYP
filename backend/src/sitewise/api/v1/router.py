@@ -11,6 +11,7 @@ from sitewise.api.v1 import (
     explore,
     geospatial,
     ml_predictions,
+    notifications,
     personalised_recommendations,
     preferences,
     properties,
@@ -68,6 +69,7 @@ router.include_router(
     property_verification.staff_router, prefix="/staff/properties", tags=["property_verification"]
 )
 router.include_router(users.router, prefix="/users", tags=["users"])
+router.include_router(notifications.router, prefix="/notifications", tags=["notifications"])
 # Owner / Agent (Provider) workspace: the shared inbox, performance report and
 # account verification. One route set serves both provider roles — what differs
 # is the ownership / assignment relationship resolved server-side, not the API.

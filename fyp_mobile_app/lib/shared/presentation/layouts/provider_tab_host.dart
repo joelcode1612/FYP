@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 
 import 'package:fyp/core/theme/sitewise_m3.dart';
+import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/features/property_management/presentation/pages/sitewise_add_property_mobile_page.dart';
 import 'package:fyp/shared/presentation/layouts/mobile_bottom_nav.dart';
 import 'package:fyp/core/routing/mobile_navigation.dart';
@@ -14,6 +15,8 @@ import 'package:fyp/features/listing/presentation/pages/provider_listings_mobile
 import 'package:fyp/features/property_management/presentation/pages/provider_owner_requests_mobile_page.dart';
 import 'package:fyp/features/dashboard/presentation/pages/provider_performance_mobile_page.dart';
 import 'package:fyp/features/profile/presentation/provider_profile_mobile_page.dart';
+import 'package:fyp/features/notifications/application/notification_providers.dart';
+import 'package:fyp/features/notifications/presentation/notification_inbox_sheet.dart';
 import 'package:fyp/features/property_management/presentation/pages/provider_tasks_mobile_page.dart';
 import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
 
@@ -108,7 +111,8 @@ class ProviderTabHost extends ConsumerStatefulWidget {
   ConsumerState<ProviderTabHost> createState() => _ProviderTabHostState();
 }
 
-class _ProviderTabHostState extends ConsumerState<ProviderTabHost> {
+class _ProviderTabHostState extends ConsumerState<ProviderTabHost>
+    with WidgetsBindingObserver {
   late int _pageIndex;
 
   /// Where Android Back goes while the Add form is open. It is the tab that
@@ -124,6 +128,8 @@ class _ProviderTabHostState extends ConsumerState<ProviderTabHost> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    ServiceLocator.listingsRevision.addListener(_refreshNotificationCount);
     final user = ref.read(authNotifierProvider).user;
     if (user != null && user.role == AppRole.agent) {
       unawaited(FrameUploadQueue.restorePanoramaUploads(user.id));
@@ -133,6 +139,36 @@ class _ProviderTabHostState extends ConsumerState<ProviderTabHost> {
         ? ProviderTabHost.homeIndex
         : _pageIndex;
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    ServiceLocator.listingsRevision.removeListener(_refreshNotificationCount);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(unreadNotificationsProvider);
+    }
+  }
+
+  Future<void> _openNotifications() async {
+    ref.invalidate(unreadNotificationsProvider);
+    final selected = await NotificationInboxSheet.show(
+      context,
+      ServiceLocator.notifications,
+    );
+    ref.invalidate(unreadNotificationsProvider);
+    if (!mounted || selected?.propertyId == null) return;
+    final route = selected!.actionType == 'resubmit_ownership'
+        ? ProviderTabHost.requestsRoute
+        : '/provider/property-detail';
+    _go(route, arguments: selected.propertyId);
+  }
+
+  void _refreshNotificationCount() => ref.invalidate(unreadNotificationsProvider);
 
   /// The signed-in role. The verified session is authoritative; the app
   /// notifier (kept in step at every entry point) covers a session that has
@@ -248,6 +284,7 @@ class _ProviderTabHostState extends ConsumerState<ProviderTabHost> {
   @override
   Widget build(BuildContext context) {
     final role = _roleOf(ref);
+    final unreadCount = ref.watch(unreadNotificationsProvider).value;
     final highlight = ProviderTabHost.highlightForStack[_pageIndex];
     // The shared Add Property page brings its own MobileAppShell chrome. Hide
     // the host chrome while it is selected so there is exactly one top bar and
@@ -276,6 +313,8 @@ class _ProviderTabHostState extends ConsumerState<ProviderTabHost> {
                   // the header must never pop the whole workspace.
                   showBack: false,
                   roleBadge: role == AppRole.agent ? 'Agent' : 'Property Owner',
+                  unreadNotifications: unreadCount,
+                  onNotifications: _openNotifications,
                 ),
           body: IndexedStack(
             index: _pageIndex,

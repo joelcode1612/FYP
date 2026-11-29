@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:shared_logic/shared_logic.dart';
 
 import 'package:sitewise_jaspr_web/features/authentication/presentation/components/auth_icons.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/dom_helpers.dart';
@@ -61,7 +62,7 @@ class _ForgotState extends State<ForgotPasswordPage> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _alert = error.toString();
+          _alert = readableFailure(error, fallback: 'Unable to complete this request. Please try again.');
           _alertTone = 'err';
         });
       }

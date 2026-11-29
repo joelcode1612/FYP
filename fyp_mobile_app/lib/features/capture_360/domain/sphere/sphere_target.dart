@@ -1,10 +1,20 @@
 import 'dart:math' as math;
 
+import 'package:fyp/features/capture_360/domain/sphere/adaptive_sphere_plan.dart';
+import 'package:fyp/features/capture_360/domain/sphere/legacy/sphere_plan_v11.dart';
+import 'package:fyp/features/capture_360/domain/sphere/sphere_capture_plan.dart';
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/quaternions.dart';
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/scalars.dart';
 import 'package:fyp/features/capture_360/domain/virtual_tour/math/vectors.dart';
 
-// The fixed 38-direction sphere of the 3DoF capture architecture.
+// This file is the single plan façade: screens import it instead of knowing
+// which file declares a symbol. The canonical table comes from
+// `sphere_capture_plan.dart`; the only other table is the read-only V11
+// compatibility source under `legacy/`, used solely to restore old sessions.
+export 'package:fyp/features/capture_360/domain/sphere/legacy/sphere_plan_v11.dart';
+export 'package:fyp/features/capture_360/domain/sphere/sphere_capture_plan.dart';
+
+// The sphere of the 3DoF capture architecture.
 //
 // ## The one architectural difference from the ARCore flow
 //
@@ -30,44 +40,118 @@ import 'package:fyp/features/capture_360/domain/virtual_tour/math/vectors.dart';
 // `+Z` up (East–North–Up); this project's own pose helpers use `+Y`. Getting
 // those two confused tilts every target by 90°, so the axis is never guessed.
 //
-// ## Layout (R = 1.0) — 38 directions
+// ## Layouts
 //
-// ids 1–12:  Middle Ring, pitch 0°,   yaw 0°, 30°, … 330°
-// id 13:     Zenith,      pitch +90°
-// ids 14–25: Upper Ring,  pitch +40°, yaw −30°, −60°, … 0° (reverse sweep)
-// ids 26–37: Lower Ring,  pitch −40°, yaw 0°, 30°, … 330°
-// id 38:     Nadir,       pitch −90°
+// **Plan 12 (canonical, persisted as "12")** — the single active five-ring
+// layout in `sphere_capture_plan.dart`: 4 upper polar (+65°), 12 upper (+30°),
+// 12 middle (0°), 12 lower (−30°) and 4 lower polar (−65°), with target ids
+// equal to the connected-sector capture order. Every new capture and recapture
+// uses this plan.
 //
-// ## Why 38 and not 26
-//
-// The rear camera measures ~53° horizontal and ~67° vertical in portrait (a
-// 3072 × 4096 still). At 45° yaw spacing — the 26-target template — adjacent
-// frames share only 8°, i.e. 15% overlap, and the ±30° rings leave a 60° gap to
-// the poles. That is enough for coverage but thin for blending: the seam band
-// is a few degrees wide, so a 1–2° orientation error shows as a visible step.
-//
-// Twelve per ring puts the yaw step at 30°, i.e. 44% horizontal overlap. Rings
-// at ±40° put the vertical ring gap at 40° (≈38% overlap against the 65°
-// assumed vertical field of view) while the pole gap is 50° (≈23% overlap).
-// Every adjacent pair of rings still shares a real band of sky at the assumed
-// lens — the zenith frame reaches down to ≈57.5° and the upper ring up to
-// ≈72.5° — so the blend seams stay inside overlapping content; re-run
-// tool/sphere_coverage_report.py whenever the lens assumption changes. The ring
-// target IDs describe geometry; the guided capture order is separate and is
-// middle → upper → lower → zenith → nadir, establishing ring overlaps before
-// the pole caps.
-//
-// The upper ring sweeps backwards so it starts at the yaw where the middle ring
-// ended, preserving continuity when the flow moves from the middle to upper
-// ring.
+// Plans 1, 2, 3, 4 and 11 are historical only. They are never selectable and
+// are never reinterpreted as plan 12. Their stored target directions, not the
+// current table, remain the authority for old photographs.
 
-/// How many directions a complete sphere has.
-const int kSphereTargetCount = 38;
+/// The retired measured-lens five-ring plan version (historical only).
+///
+/// Kept so a stored V4 session can still be read. New sessions always use
+/// [kCanonicalCapturePlanVersion].
+const int kAdaptiveSpherePlanVersion = 4;
+
+/// The canonical adaptive five-ring capture plan for every new session.
+///
+/// Plan 12 carries the reference configuration — 36 primary targets on
+/// 0°/±30° rings plus 8 polar targets at ±65° — with target ids equal to the
+/// connected-sector capture order. Plans 4 and 11 remain readable for
+/// historical sessions; they are never selected for a new capture.
+const int kSphereCanonicalPlanVersion = kCanonicalCapturePlanVersion;
+
+/// Reference target count of the canonical capture plan.
+///
+/// The value comes from [kCanonicalCapturePlanTargetCount] rather than being
+/// repeated here, so the guide, progress view and session store cannot drift
+/// away from the plan table. Historical layouts are read-only.
+const int kSphereTargetCount = kCanonicalCapturePlanTargetCount;
+
+/// The retired 38-target layout (plan 2), still readable.
+const int kSphereLegacyTargetCount = 38;
+
+/// The retired 56-target experiment (plan 3), still readable.
 const int kSphereEnhancedTargetCount = 56;
 const int kSphereEnhancedPlanVersion = 3;
 
-int sphereTargetCountForPlan(int version) =>
-    version == kSphereEnhancedPlanVersion ? kSphereEnhancedTargetCount : kSphereTargetCount;
+/// The retired 38-target plan version.
+const int kSphereLegacyPlanVersion = 2;
+
+int sphereTargetCountForPlan(int version) {
+  if (version == kCanonicalCapturePlanVersion) {
+    return kCanonicalCapturePlanTargetCount;
+  }
+  if (version == kSpherePlanV11Version) {
+    return kCanonicalCapturePlanTargetCount;
+  }
+  if (version == kAdaptiveSpherePlanVersion) {
+    return kAdaptiveSpherePlan.targetCount;
+  }
+  if (version == kSphereEnhancedPlanVersion) {
+    return kSphereEnhancedTargetCount;
+  }
+  if (version == 1) {
+    return kSphereLegacyTargetCount;
+  }
+  if (version == kSphereLegacyPlanVersion) {
+    return kSphereLegacyTargetCount;
+  }
+  throw StateError('Unsupported sphere capture plan version: $version');
+}
+
+bool planIsBackendStitched(int version) =>
+    version == kCanonicalCapturePlanVersion ||
+    version == kSpherePlanV11Version ||
+    version == kAdaptiveSpherePlanVersion;
+
+AdaptiveSpherePlan planForVersion(
+  int version, {
+  SphereCameraProfile? cameraProfile,
+}) {
+  if (version == kCanonicalCapturePlanVersion) {
+    return cameraProfile == null
+        ? kCanonicalCapturePlan
+        : buildCanonicalCapturePlan(profile: cameraProfile);
+  }
+  if (version == kSpherePlanV11Version) {
+    return cameraProfile == null
+        ? kSpherePlanV11
+        : buildPlanV11(profile: cameraProfile);
+  }
+  if (version == kAdaptiveSpherePlanVersion) {
+    // Historical V4 read path. A session with frames keeps its saved geometry;
+    // this reference is only a preview fallback for an empty old session.
+    return cameraProfile == null
+        ? kAdaptiveSpherePlan
+        : generateAdaptivePlan(camera: cameraProfile);
+  }
+  throw StateError(
+    'Capture plan $version is backup or unsupported for plan evaluation.',
+  );
+}
+
+/// The plan a **session with [count] saved targets** hands to the backend.
+///
+/// Unlike [planForVersion], which knows only the version's reference table,
+/// this respects the session's own target count: a canonical session extended
+/// with the supplementary ceiling/floor targets replays its full 45/46-target
+/// geometry, because the backend refuses a plan whose target count disagrees
+/// with the stored session. Pure and deterministic for a given count/version.
+AdaptiveSpherePlan planForSessionTargets(int count, int version) {
+  if (version == kCanonicalCapturePlanVersion) {
+    final supplements = canonicalSupplementaryIdsForCount(count);
+    return supplements.isEmpty
+        ? planForVersion(version)
+        : buildCanonicalCapturePlan(supplementaryTargetIds: supplements);
+  }
+  return planForVersion(version);
+}
 
 /// The vertical field of view **assumed** for the rear camera, in degrees.
 ///
@@ -103,22 +187,19 @@ const double kSphereAssumedVerticalFovDeg = _kSphereFovOverride > 0
 /// documentation and future 3D previews rather than a placement input.
 const double kSphereRadiusM = 1.0;
 
-/// Elevation of the upper and lower rings, in degrees.
+/// Elevation of the upper and lower rings of the **retired** 38-target plan.
 ///
-/// The SiteWise capture specification fixes the rings at **±40°**: with the
-/// assumed 65° vertical field of view every adjacent ring pair still overlaps
-/// (the between-ring band is ≈25° of frame height and the pole band ≈15°), so
-/// stitching keeps real shared content while the layout matches the spec's
-/// three-ring-plus-poles geometry.
+/// The adaptive plan derives its ring pitches from the camera footprint
+/// instead; this constant survives so historical plan-1/2 sessions can still
+/// be read and so the guide can illustrate the retired geometry.
 const double kSphereRingPitchDeg = 40;
 
-/// The capture-plan version recorded with every session and frame.
+/// The capture-plan version recorded with every new session and frame.
 ///
-/// **2** is the ±40° three-ring-plus-poles layout above. Version 1 sessions
-/// (the earlier ±35° rings) remain readable: every frame persists its own
-/// intended yaw/pitch, so recovery and stitching never depend on the current
-/// constant matching the layout the older photographs were taken with.
-const int kSphereCapturePlanVersion = 2;
+/// Every new capture and recapture is recorded as the canonical adaptive
+/// five-ring plan (plan 12). Historical plans remain readable for sessions
+/// captured with them.
+const int kSphereCapturePlanVersion = kSphereCanonicalPlanVersion;
 
 /// The alignment cone that turns a target green and starts the hold ring.
 ///
@@ -143,9 +224,10 @@ const double kSphereAlignmentToleranceDeg = 2.0;
 /// as it always has.
 const double kSphereAlignmentExitDeg = 2.6;
 
-/// One of the 38 directions, before any photograph exists.
+/// One capture direction, before any photograph exists.
 class SphereTargetSpec {
-  /// 1-based, 1…38.
+  /// 1-based. Assigned by ring, so it is a stable geometry key rather than a
+  /// capture-order position.
   final int targetId;
 
   /// Azimuth within its ring, in degrees. `0` is straight ahead at Start.
@@ -154,7 +236,8 @@ class SphereTargetSpec {
   /// Elevation, in degrees: `+90` zenith, `0` horizon, `−90` nadir.
   final double pitchDeg;
 
-  /// `Middle Ring`, `Upper Ring`, `Lower Ring`, `Zenith` or `Nadir`.
+  /// `Upper polar ring`, `Upper ring`, `Middle ring`, `Lower ring`,
+  /// `Lower polar ring`, `Zenith` or `Nadir`.
   final String ringName;
 
   /// 1-based position within [ringName]; the poles leave it `null`.
@@ -176,25 +259,42 @@ class SphereTargetSpec {
 
   bool get isNadir => pitchDeg <= -89.999;
 
-  /// `Zenith`, `Nadir`, or `Middle Ring (0°)`.
+  /// `Zenith`, `Nadir`, or `Middle ring (0°)`.
   String get ringLabel {
     if (isZenith || isNadir) return ringName;
     return '$ringName (${yawDeg.round()}°)';
   }
 
-  /// The bottom pill's sentence: `Target 1 / 38 — Middle Ring (0°)`.
-  String get progressLabel =>
-      'Target $targetId / $kSphereTargetCount — '
-      '$ringLabel';
+  /// The ring in words, for the guidance sentence: `middle`, `upper polar`.
+  String get ringWord {
+    final lower = ringName.toLowerCase();
+    if (lower.contains('polar')) {
+      return lower.startsWith('upper') ? 'upper polar' : 'lower polar';
+    }
+    if (lower.startsWith('middle')) return 'middle';
+    if (lower.startsWith('upper')) return 'upper';
+    if (lower.startsWith('lower')) return 'lower';
+    return 'next';
+  }
+
+  /// `Step 3 / 44 — Upper ring (0°)`.
+  ///
+  /// The step is the position in the guided sequence, which is what the
+  /// photographer is counting; [targetId] is a stable geometry key and would be
+  /// misleading here because ids are assigned by ring, not by capture order.
+  String progressLabel({int? step, int total = kSphereTargetCount}) {
+    if (step == null) return ringLabel;
+    return 'Step $step / $total — $ringLabel';
+  }
 
   /// The target as the guidance says it out loud.
   String get shortName {
-    if (isZenith) return 'the zenith target';
-    if (isNadir) return 'the nadir target';
+    if (isZenith) return 'the ceiling target';
+    if (isNadir) return 'the floor target';
     if (yawDeg.abs() < 1e-9 && pitchDeg.abs() < 1e-9) {
       return 'the front target';
     }
-    return 'target $targetId';
+    return 'the $ringWord target';
   }
 }
 
@@ -214,18 +314,35 @@ Vec3 sphereDirection(double yawDeg, double pitchDeg) {
   );
 }
 
-/// Builds the fixed 38-target layout in capture order.
+/// Builds the target layout for [planVersion], in deterministic target-id order.
 ///
-/// Pure and deterministic: the id→angle mapping is asserted once in the test
-/// suite rather than re-derived per session. The order is the sequence the
-/// progress pill counts through and the order the guide arrow follows, so the
-/// two cannot disagree.
+/// Plan 12 is the canonical five-ring layout; its ids are the guided capture
+/// order. Plans 1–4 and 11 are historical-only compatibility layouts. None of
+/// them is selected for a new capture.
 ///
-/// Target **1 is always the middle ring at yaw 0** — the direction the user was
-/// facing when the sphere was calibrated. The controller refuses to capture
-/// anything else until it is saved, which is what makes the first photograph a
-/// known, horizon-level frame rather than whatever happened to be nearest.
-List<SphereTargetSpec> buildSphereTargets({int planVersion = kSphereCapturePlanVersion}) {
+/// Pure and deterministic for a given plan version and camera.
+List<SphereTargetSpec> buildSphereTargets({
+  int planVersion = kSphereCapturePlanVersion,
+}) {
+  if (![
+    1,
+    kSphereLegacyPlanVersion,
+    kSphereEnhancedPlanVersion,
+    kAdaptiveSpherePlanVersion,
+    kSpherePlanV11Version,
+    kCanonicalCapturePlanVersion,
+  ].contains(planVersion)) {
+    throw StateError('Unsupported sphere capture plan version: $planVersion');
+  }
+  if (planVersion == kCanonicalCapturePlanVersion) {
+    return kCanonicalCapturePlan.targets;
+  }
+  if (planVersion == kSpherePlanV11Version) {
+    return kSpherePlanV11.targets;
+  }
+  if (planVersion == kAdaptiveSpherePlanVersion) {
+    return kAdaptiveSpherePlan.targets;
+  }
   if (planVersion == kSphereEnhancedPlanVersion) {
     final targets = <SphereTargetSpec>[];
     double wrap(double yaw) => ((yaw + 180) % 360 + 360) % 360 - 180;
@@ -233,17 +350,48 @@ List<SphereTargetSpec> buildSphereTargets({int planVersion = kSphereCapturePlanV
       for (var i = 0; i < yaws.length; i++) {
         final yaw = wrap(yaws[i]);
         final id = targets.length + 1;
-        targets.add(SphereTargetSpec(targetId: id, yawDeg: yaw, pitchDeg: pitch,
-          ringName: name, indexInRing: i + 1, direction: sphereDirection(yaw, pitch)));
+        targets.add(
+          SphereTargetSpec(
+            targetId: id,
+            yawDeg: yaw,
+            pitchDeg: pitch,
+            ringName: name,
+            indexInRing: i + 1,
+            direction: sphereDirection(yaw, pitch),
+          ),
+        );
       }
     }
+
     ring(List<double>.generate(18, (i) => i * 20.0), 0, 'Middle Ring');
-    targets.add(SphereTargetSpec(targetId: targets.length + 1, yawDeg: 0, pitchDeg: 90,
-      ringName: 'Zenith', direction: sphereDirection(0, 90)));
-    ring(List<double>.generate(18, (i) => -20.0 - i * 20.0), kSphereRingPitchDeg, 'Upper Ring');
-    ring(List<double>.generate(18, (i) => i * 20.0), -kSphereRingPitchDeg, 'Lower Ring');
-    targets.add(SphereTargetSpec(targetId: targets.length + 1, yawDeg: 0, pitchDeg: -90,
-      ringName: 'Nadir', direction: sphereDirection(0, -90)));
+    targets.add(
+      SphereTargetSpec(
+        targetId: targets.length + 1,
+        yawDeg: 0,
+        pitchDeg: 90,
+        ringName: 'Zenith',
+        direction: sphereDirection(0, 90),
+      ),
+    );
+    ring(
+      List<double>.generate(18, (i) => -20.0 - i * 20.0),
+      kSphereRingPitchDeg,
+      'Upper Ring',
+    );
+    ring(
+      List<double>.generate(18, (i) => i * 20.0),
+      -kSphereRingPitchDeg,
+      'Lower Ring',
+    );
+    targets.add(
+      SphereTargetSpec(
+        targetId: targets.length + 1,
+        yawDeg: 0,
+        pitchDeg: -90,
+        ringName: 'Nadir',
+        direction: sphereDirection(0, -90),
+      ),
+    );
     return List<SphereTargetSpec>.unmodifiable(targets);
   }
   const List<double> middleYaws = <double>[
@@ -326,8 +474,9 @@ List<SphereTargetSpec> buildSphereTargets({int planVersion = kSphereCapturePlanV
     ),
   );
 
-  addRing(upperYaws, kSphereRingPitchDeg, 'Upper Ring');
-  addRing(lowerYaws, -kSphereRingPitchDeg, 'Lower Ring');
+  final legacyPitch = planVersion == 1 ? 35.0 : kSphereRingPitchDeg;
+  addRing(upperYaws, legacyPitch, 'Upper Ring');
+  addRing(lowerYaws, -legacyPitch, 'Lower Ring');
 
   // Yaw is undefined at the poles and stays 0, so the recorded value is stable
   // rather than NaN.
@@ -344,16 +493,48 @@ List<SphereTargetSpec> buildSphereTargets({int planVersion = kSphereCapturePlanV
   return List<SphereTargetSpec>.unmodifiable(targets);
 }
 
-/// Capture order for new standard-plan sessions. Target IDs remain the
-/// geometry keys persisted to storage and consumed by the backend; this list
-/// only controls the guided order shown to the photographer.
+/// Capture order for new sessions. Target ids remain the geometry keys
+/// persisted to storage and consumed by the backend; this list only controls
+/// the guided order shown to the photographer.
 ///
-/// Establish the horizon first, then capture both connecting rings, and leave
-/// the pole caps until ring-to-ring overlap has been recorded. Historical
-/// 56-target sessions retain their original sequence.
+/// Plan 12 uses the connected-sector order: two neighbouring middle frames
+/// first, then their upper and lower counterparts and a polar pair, then
+/// sector by sector. Target ids are that order, so the stored plan and the
+/// guided sequence cannot disagree.
+///
+/// Historical sessions retain their original sequence.
 List<int> sphereCaptureSequence({int planVersion = kSphereCapturePlanVersion}) {
+  if (![
+    1,
+    kSphereLegacyPlanVersion,
+    kSphereEnhancedPlanVersion,
+    kAdaptiveSpherePlanVersion,
+    kSpherePlanV11Version,
+    kCanonicalCapturePlanVersion,
+  ].contains(planVersion)) {
+    throw StateError('Unsupported sphere capture plan version: $planVersion');
+  }
+  if (planVersion == kCanonicalCapturePlanVersion) {
+    // Plan 12's ids ARE the capture order: the connected-sector sequence is
+    // 1…44 by construction.
+    return kCanonicalCapturePlan.captureOrder;
+  }
+  if (planVersion == kSpherePlanV11Version) {
+    // Ids are the capture order: each middle target is followed by a ceiling or
+    // floor arch, so almost every step is 15° of yaw with 30° of pitch and the
+    // previous photograph is still inside the frame (39/43 verified). The four
+    // upper→lower steps that cannot be visible are published by the plan and
+    // exempted from the shutter gate.
+    return kSpherePlanV11.captureOrder;
+  }
+  if (planVersion == kAdaptiveSpherePlanVersion) {
+    return kAdaptiveSpherePlan.captureOrder;
+  }
   if (planVersion == kSphereEnhancedPlanVersion) {
-    return List<int>.generate(sphereTargetCountForPlan(planVersion), (i) => i + 1);
+    return List<int>.generate(
+      sphereTargetCountForPlan(planVersion),
+      (i) => i + 1,
+    );
   }
   return <int>[
     ...List<int>.generate(12, (i) => i + 1),
@@ -465,22 +646,106 @@ double cameraElevationDeg(Quat deviceToWorld, {Vec3 worldUp = Vec3.unitY}) {
   return math.asin(clampDouble(forward.dot(up), -1, 1)) * radToDeg;
 }
 
-
 // SITEWISE_CAPTURE_PLAN_WIRING_V2: backend-verified v3 geometry, existing standard generator retained.
 const int kSitewiseEnhancedTargetCount = 56;
 
+/// The version a **new** session with [count] targets is created under.
+///
+/// The canonical adaptive five-ring plan (12) is returned for the 44-target
+/// reference capture and for its 45/46-target extensions (the authorised
+/// supplementary ceiling/floor photographs). Historical sessions use the
+/// explicit version saved with the session rather than inferring it from
+/// count.
 int sitewisePlanVersionForCount(int count) {
-  if (count == 38) return 2;
-  if (count == kSitewiseEnhancedTargetCount) return 3;
-  throw StateError('Unsupported sphere capture plan: $count');
+  if (count >= kCanonicalCapturePlanTargetCount &&
+      count <= kCanonicalMaxTargetCount) {
+    return kSphereCanonicalPlanVersion;
+  }
+  if (count == kSitewiseEnhancedTargetCount) return kSphereEnhancedPlanVersion;
+  throw StateError(
+    'The saved capture plan version is required for this target count.',
+  );
 }
 
-List<SphereTargetSpec> buildSitewiseSessionTargets(int count) {
-  sitewisePlanVersionForCount(count);
-  if (count == 38) {
-    final standard = buildSphereTargets(planVersion: 2);
-    if (standard.length != 38) throw StateError('Standard sphere plan must have 38 targets.');
-    return standard;
+/// Whether a canonical session's stored geometry includes target 45.
+bool sessionCarriesCeilingSupplement(int count) =>
+    count > kCanonicalCapturePlanTargetCount;
+
+/// Whether a canonical session's stored geometry includes target 46.
+///
+/// The supplements are appended in id order, so a session with exactly one
+/// more target than the baseline carries the ceiling only; the floor is
+/// present when both are.
+bool sessionCarriesFloorSupplement(int count) =>
+    count >= kCanonicalMaxTargetCount;
+
+/// The supplementary target ids a canonical session with [count] targets
+/// carries, in id order.
+List<int> canonicalSupplementaryIdsForCount(int count) => <int>[
+  if (sessionCarriesCeilingSupplement(count)) kCanonicalCeilingTargetId,
+  if (sessionCarriesFloorSupplement(count)) kCanonicalFloorTargetId,
+];
+
+bool planVersionMatchesCount(int version, int count) {
+  if (version == kCanonicalCapturePlanVersion) {
+    // The 44-target tour plus at most both supplementary pole photographs.
+    return count >= kCanonicalCapturePlanTargetCount &&
+        count <= kCanonicalMaxTargetCount;
+  }
+  if (version == kSpherePlanV11Version ||
+      version == kAdaptiveSpherePlanVersion) {
+    return count == kCanonicalCapturePlanTargetCount;
+  }
+  if (version == kSphereLegacyPlanVersion) {
+    return count == kSphereLegacyTargetCount;
+  }
+  if (version == 1) {
+    return count == kSphereLegacyTargetCount;
+  }
+  if (version == kSphereEnhancedPlanVersion) {
+    return count == kSitewiseEnhancedTargetCount;
+  }
+  return false;
+}
+
+List<SphereTargetSpec> buildSitewiseSessionTargets(
+  int count, {
+  int? planVersion,
+}) {
+  // A bare 44 without a stored version is ambiguous — plans 4, 11 and 12 all
+  // have exactly 44 targets — so the saved session must say which it is. The
+  // 45/46 counts are unambiguous: only the canonical plan carries
+  // supplements, and the legacy 38 has its own count.
+  final ambiguousWithoutVersion =
+      count == kSphereLegacyTargetCount ||
+      count == kCanonicalCapturePlanTargetCount;
+  if (planVersion == null && ambiguousWithoutVersion) {
+    throw StateError(
+      'This saved session must record its plan version because multiple plans share its target count.',
+    );
+  }
+  final version = planVersion ?? sitewisePlanVersionForCount(count);
+  if (!planVersionMatchesCount(version, count)) {
+    throw StateError('Plan $version does not have $count targets.');
+  }
+  if (version == kCanonicalCapturePlanVersion) {
+    final supplements = canonicalSupplementaryIdsForCount(count);
+    return supplements.isEmpty
+        ? kCanonicalCapturePlan.targets
+        : buildCanonicalCapturePlan(supplementaryTargetIds: supplements)
+              .targets;
+  }
+  if (version == kSpherePlanV11Version) {
+    return kSpherePlanV11.targets;
+  }
+  if (version == kAdaptiveSpherePlanVersion) {
+    return kAdaptiveSpherePlan.targets;
+  }
+  if (version == 1 || version == kSphereLegacyPlanVersion) {
+    return buildSphereTargets(planVersion: version);
+  }
+  if (version != kSphereEnhancedPlanVersion) {
+    throw StateError('Unsupported saved sphere capture plan version: $version');
   }
   const directions = <(double, double)>[
     (0.000000, 0.000000),
@@ -548,9 +813,12 @@ List<SphereTargetSpec> buildSitewiseSessionTargets(int count) {
     final (yaw, pitch) = directions[i];
     final t = enhanced[i];
     final yawError = ((t.yawDeg - yaw + 180) % 360 - 180).abs();
-    if (t.targetId != i + 1 || yawError > 0.0001 ||
+    if (t.targetId != i + 1 ||
+        yawError > 0.0001 ||
         (t.pitchDeg - pitch).abs() > 0.0001) {
-      throw StateError('Mobile enhanced plan differs from backend v3 at target ${i + 1}.');
+      throw StateError(
+        'Mobile enhanced plan differs from backend v3 at target ${i + 1}.',
+      );
     }
   }
   return List<SphereTargetSpec>.unmodifiable(enhanced);

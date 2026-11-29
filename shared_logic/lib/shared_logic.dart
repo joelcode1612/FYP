@@ -56,6 +56,7 @@ export 'src/domain/entities/research_candidate.dart';
 export 'src/domain/entities/personalised_recommendations.dart';
 export 'src/domain/entities/sitewise_records.dart';
 export 'src/domain/entities/user.dart';
+export 'src/domain/entities/sitewise_notification.dart';
 export 'src/domain/entities/virtual_tour.dart';
 
 // --- Domain: contracts & services -------------------------------------------
@@ -192,6 +193,9 @@ export 'src/application/services/staff_onboarding_service.dart';
 export 'src/application/services/tour_service.dart';
 export 'src/application/services/upload_service.dart';
 export 'src/application/services/verification_service.dart';
+export 'src/application/services/sitewise_notification_service.dart';
+export 'src/domain/repositories/sitewise_notification_repository.dart';
+export 'src/data/repositories/api_sitewise_notification_repository.dart';
 export 'src/domain/entities/project1_readiness.dart';
 export 'src/data/repositories/api_project1_read_repository.dart';
 
