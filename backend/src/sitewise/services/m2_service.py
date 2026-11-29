@@ -138,8 +138,14 @@ class M2Service:
             record = self.repo.get_confirmation(confirmation_id, actor_id)
             if record is None or record["assessment_id"] != assessment_id:
                 raise NotFoundError("Confirmation snapshot not found.")
-            if (record["actor_user_id"] != actor_id or
-                    record["assessment_revision"] != expected_revision):
+            # ``get_confirmation`` projects ``assessment_revision`` as text (the
+            # row is read through a cast), while callers pass the integer
+            # revision. Comparing them directly refused every confirmation with
+            # "does not match the current owner and revision" even when owner and
+            # revision agreed — which is why the admitted-objective adapter had
+            # no working call path. Compare numerically; the value is the same.
+            if (str(record["actor_user_id"]) != str(actor_id) or
+                    int(record["assessment_revision"]) != int(expected_revision)):
                 raise ConflictError("Confirmation source does not match the current owner and revision.")
             instrument = self.repo.get_instrument(assessment["instrument_id"])
             if not instrument_is_usable(instrument):

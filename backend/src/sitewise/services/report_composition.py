@@ -468,6 +468,175 @@ def _stage_counts(stages: Sequence[str]) -> dict:
 
 # -- composition ------------------------------------------------------------
 
+# -- section 04: research and question decisions ---------------------------
+
+#: How each decision-register state renders: ``availability``, ``reason_code``.
+#: The reason code is the register's own state name, so a consumer never has to
+#: map two vocabularies, and the three "nothing here" cases stay distinguishable:
+#: nothing recorded, only superseded records, and not read at all.
+_DECISION_PRESENTATION: dict[str, tuple[str, str]] = {
+    'DECISION_REGISTER_PRESENT': (ADMINISTRATIVE, 'DECISION_REGISTER_PRESENT'),
+    'DECISIONS_SUPERSEDED': (PARTIAL, 'DECISIONS_SUPERSEDED'),
+    'NO_DECISION_RECORDED': (UNAVAILABLE, 'NO_DECISION_RECORDED'),
+    'NO_M2_LINK': (UNAVAILABLE, 'NO_M2_LINK'),
+    'M2_REVISION_UNRESOLVED': (UNAVAILABLE, 'M2_REVISION_UNRESOLVED'),
+    'DECISION_REGISTER_UNAVAILABLE': (UNAVAILABLE, 'DECISION_REGISTER_UNAVAILABLE'),
+}
+
+#: Not a register state: the composer was never given one. Kept out of the table
+#: above so a caller cannot pass it as if it were a measurement of the store.
+_DECISION_NOT_READ = 'DECISION_REGISTER_NOT_READ'
+
+_DECISION_KIND_LABEL = {
+    'OBJECTIVE': 'Research objective',
+    'OBJECTIVE_PROPOSAL': 'Objective proposal',
+    'OBJECTIVE_ADMISSION': 'Objective admission',
+    'QUESTION': 'Question candidate',
+}
+
+
+def _decision_item(kind: str, identity: str, label: Any, state: Any,
+                   detail: Any, *, objective_id: Any = None,
+                   revision: Any = None) -> dict:
+    """One row of the decision register, at the authority it actually reached.
+
+    ``state`` is the row's own stored status — ``review_state`` for a proposal,
+    ``decision`` for an admission, ``candidate_state`` for a question. Nothing
+    here upgrades a row: a proposal the owner approved *for review* is not an
+    admitted objective, and a rejected candidate is not a question.
+    """
+    text_value = label.strip() if isinstance(label, str) else None
+    return {
+        'kind': kind,
+        'kind_label': _DECISION_KIND_LABEL.get(kind, kind),
+        'id': identity,
+        'label': text_value or None,
+        'state': (str(state) if state is not None else None),
+        'detail': (str(detail) if detail is not None else None),
+        'objective_id': (str(objective_id) if objective_id else None),
+        'assessment_revision': revision,
+    }
+
+
+def _decision_section(
+    *, assessment_id: str | None, revision: Any, decisions: Mapping | None,
+    section_map: Mapping, m2_revision: Any, legacy_decision_count: int,
+) -> dict:
+    """Section 04, fed by the M2 decision register instead of the legacy form.
+
+    The register is the authority. ``legacy_decision_count`` is reported only as
+    a provenance note, so a reader comparing this document with an older one can
+    see why the item count changed — it is never used to decide availability.
+    """
+    register = decisions or {}
+    state = str(register.get('state') or _DECISION_NOT_READ)
+    availability, reason_code = _DECISION_PRESENTATION.get(
+        state, (UNAVAILABLE, state))
+
+    counts = dict(register.get('counts') or {})
+    superseded = dict(register.get('superseded') or {})
+    items: list[dict] = []
+
+    for objective in register.get('objectives') or []:
+        items.append(_decision_item(
+            'OBJECTIVE', str(objective.get('id')),
+            objective.get('exact_text'),
+            'VERIFIED' if objective.get('verified') else 'UNVERIFIED',
+            ' · '.join(str(x) for x in (
+                objective.get('owner_decision'), objective.get('approval_status'))
+                if x) or None,
+            revision=objective.get('assessment_revision')))
+    for proposal in register.get('proposals') or []:
+        items.append(_decision_item(
+            'OBJECTIVE_PROPOSAL', str(proposal.get('proposal_id')),
+            proposal.get('research_objective') or proposal.get('problem'),
+            proposal.get('review_state'),
+            ' · '.join(str(x) for x in (
+                proposal.get('recommendation_status'),
+                proposal.get('validation_status'),
+                proposal.get('owner_decision')) if x) or None,
+            revision=proposal.get('assessment_revision')))
+    for admission in register.get('admissions') or []:
+        items.append(_decision_item(
+            'OBJECTIVE_ADMISSION', str(admission.get('admission_id')),
+            admission.get('objective_id'),
+            admission.get('decision'),
+            ' · '.join(str(x) for x in (
+                admission.get('policy_classification'),
+                admission.get('policy_disposition')) if x) or None,
+            objective_id=admission.get('objective_id'),
+            revision=admission.get('assessment_revision')))
+    for question in register.get('questions') or []:
+        items.append(_decision_item(
+            'QUESTION', str(question.get('candidate_id')),
+            question.get('objective_kind'),
+            question.get('candidate_state'),
+            ' · '.join(str(x) for x in (
+                question.get('review_decision'),
+                question.get('structural_status'),
+                question.get('semantic_status')) if x) or None,
+            objective_id=question.get('objective_id'),
+            revision=question.get('assessment_revision')))
+
+    if state == _DECISION_NOT_READ:
+        detail = (
+            'The research and question decisions were not read while this '
+            'document was composed, so the report does not say whether any '
+            'exist. This is not a measured absence.')
+    elif state == 'DECISION_REGISTER_PRESENT':
+        detail = (
+            'The research objective and the question decisions recorded at the '
+            'confirmed revision this report describes. These are design '
+            'decisions, not findings.')
+    elif state == 'DECISIONS_SUPERSEDED':
+        detail = str(register.get('detail') or (
+            'No decision is recorded at the confirmed revision this report '
+            'describes. Earlier decisions exist and are not shown as current.'))
+    else:
+        detail = str(register.get('detail') or (
+            'No research objective or question decision is recorded for this '
+            'assessment.'))
+
+    return _section(
+        index='04', dom_id='asw-rpt-decisions',
+        title='Research and question decisions',
+        purpose='The research objective and every question decision in this session.',
+        availability=availability,
+        reason_code=reason_code,
+        detail=detail,
+        a10_states=_a10_states(('R12',), section_map),
+        evidence=[_evidence(
+            claim_id='S04-C01', section='04',
+            source_type=ADMINISTRATIVE_SOURCE,
+            source_ref={
+                'register_state': state,
+                'm2_assessment_id': register.get('m2_assessment_id'),
+                'confirmation_id': register.get('confirmation_id'),
+                'm2_confirmation_revision': register.get('assessment_revision'),
+                'counts': counts,
+                'superseded_counts': superseded,
+                'legacy_requirements_question_decisions': legacy_decision_count,
+            },
+            evidence_status='PRESENT' if items else 'ABSENT',
+            admission_status='NOT_REQUIRED',
+            assessment_id=assessment_id,
+            assessment_revision=(register.get('assessment_revision')
+                                 if register.get('assessment_revision') is not None
+                                 else revision),
+        )],
+        items=items,
+        extra={'decision_register': {
+            'contract_version': register.get('contract_version'),
+            'state': state,
+            'm2_confirmation_revision': (register.get('assessment_revision')
+                                         if register.get('assessment_revision')
+                                         is not None else m2_revision),
+            'counts': counts,
+            'superseded_counts': superseded,
+        }},
+    )
+
+
 def compose(
     *,
     assessment: Mapping | None,
@@ -476,6 +645,7 @@ def compose(
     business_description: Mapping | None = None,
     additional: Mapping | None = None,
     findings: Mapping | None = None,
+    decisions: Mapping | None = None,
     section_map: Mapping | None = None,
     a10_counts: Mapping | None = None,
     decision_counts: Mapping | None = None,
@@ -488,6 +658,13 @@ def compose(
     ``section_map``/``a10_counts``/``decision_counts`` default to the live A10
     contract so production cannot silently diverge from it, while a test can
     pass a fixed map.
+
+    ``decisions`` is section 04's register, read by
+    :mod:`sitewise.services.report_decision_register`. When it is omitted the
+    section reports ``DECISION_REGISTER_NOT_READ`` rather than the historical
+    claim that a register was rendered: the old body read the marketplace
+    requirements blob, which is NULL once stage 2 is completed by an M2
+    confirmation, so it asserted a render while carrying nothing.
     """
     if section_map is None or a10_counts is None or decision_counts is None:
         from sitewise.project1 import a10_decisions, a10_gates
@@ -594,25 +771,11 @@ def compose(
     # -- 04 research and question decisions --------------------------------
     requirements = (assessment or {}).get('requirements') or {}
     decision_items = requirements.get('question_decisions') or []
-    sections.append(_section(
-        index='04', dom_id='asw-rpt-decisions',
-        title='Research and question decisions',
-        purpose='The research objective and every question decision in this session.',
-        availability=ADMINISTRATIVE,
-        reason_code='DECISION_REGISTER_RENDERED',
-        detail='The research objective and the question decisions recorded for '
-               'this assessment. These are design decisions, not findings.',
-        a10_states=_a10_states(('R12',), section_map),
-        evidence=[_evidence(
-            claim_id='S04-C01', section='04',
-            source_type=ADMINISTRATIVE_SOURCE,
-            source_ref={'question_decision_count': len(decision_items),
-                        'requirements_version': revision},
-            evidence_status='PRESENT' if decision_items else 'ABSENT',
-            admission_status='NOT_REQUIRED',
-            assessment_id=assessment_id, assessment_revision=revision,
-        )],
-    ))
+    sections.append(_decision_section(
+        assessment_id=assessment_id, revision=revision, decisions=decisions,
+        section_map=section_map,
+        m2_revision=m2.get('assessment_revision'),
+        legacy_decision_count=len(decision_items)))
 
     # -- 05 customer questionnaire ----------------------------------------
     sections.append(_questionnaire_section(

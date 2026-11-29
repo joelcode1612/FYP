@@ -11,6 +11,8 @@
 /// assumed here, and it is false for every response in this deployment.
 library;
 
+import 'package:sitewise_jaspr_web/features/assessment/data/decision_register.dart';
+
 /// The availability vocabulary, mirrored from `services/report_composition.py`.
 ///
 /// Kept as strings rather than an enum so an unknown state from a newer server
@@ -150,6 +152,7 @@ class ComposedSection {
     this.additionalCounts,
     this.admittedSlots,
     this.withheldSlots,
+    this.decisionRegister,
   });
 
   final String index;
@@ -177,6 +180,13 @@ class ComposedSection {
 
   final int? admittedSlots;
   final int? withheldSlots;
+
+  /// Section 04's decision register, read from the M2 decision chain.
+  ///
+  /// `null` outside section 04, and `null` for a section composed before the
+  /// register contract existed. The view keeps its older presentation in that
+  /// case instead of claiming to have read a register it never received.
+  final DecisionRegister? decisionRegister;
 
   /// True when the section carries evidence the reader may see.
   bool get hasEvidence =>
@@ -222,6 +232,12 @@ class ComposedSection {
           : null,
       admittedSlots: (json['admitted_slots'] as num?)?.toInt(),
       withheldSlots: (json['withheld_slots'] as num?)?.toInt(),
+      decisionRegister: DecisionRegister.fromSectionJson(
+        json['decision_register'] is Map
+            ? Map<String, dynamic>.from(json['decision_register'] as Map)
+            : null,
+        (json['items'] as List?) ?? const <dynamic>[],
+      ),
     );
   }
 }

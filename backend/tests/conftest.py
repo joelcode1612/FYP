@@ -21,6 +21,26 @@ Strategy
 from __future__ import annotations
 
 import os
+
+# --- the live model provider is denied by default for regression runs -------
+#
+# ``backend/var/tmp/run_with_pg18_env.py`` adopts
+# ``backend/var/e2e/pg18/app_pg18.env`` verbatim, and that file arms the
+# production provider (``TOKENHARBOR_ENABLED=true``) together with a live API
+# key. Every ordinary regression test therefore ran with the provider armed, and
+# any test that reached the dispatch boundary issued a real request to
+# ``tokenharbor.ai`` — which is why a sweep reported ``PROVIDER_MODEL_MISMATCH``
+# failures that had nothing to do with the code under test.
+#
+# ``sitewise.core.config`` builds ``Settings()`` at import time, so an autouse
+# fixture would be too late; the flag has to be rewritten before ``sitewise`` is
+# imported below. This narrows the test harness, not the production gate: the
+# route-level authorization is untouched, and a test that genuinely needs a live
+# dispatch must say so explicitly by exporting
+# ``PROJECT1_TEST_ALLOW_LIVE_PROVIDER=1``.
+if os.environ.get('PROJECT1_TEST_ALLOW_LIVE_PROVIDER') != '1':
+    os.environ['TOKENHARBOR_ENABLED'] = 'false'
+
 import uuid
 import warnings
 from datetime import datetime, timedelta, timezone

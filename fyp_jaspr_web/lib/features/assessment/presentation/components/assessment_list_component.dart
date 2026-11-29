@@ -6,8 +6,9 @@ import 'package:jaspr/jaspr.dart';
 enum AssessmentCardStatus { draft, inProgress, completed, onHold }
 
 /// Which report belongs to an assessment. The host derives this from the
-/// persisted `report_available` flag and the server-computed stage progress;
-/// it is never inferred from the visual status of the row.
+/// server's `report_access` facts — a frozen snapshot, a renderable report
+/// page, and the release verdict are separate facts and are not
+/// interchangeable. It is never inferred from the visual status of the row.
 enum AssessmentReportState { available, preview, unavailable }
 
 /// Presentation model deliberately named differently from the existing

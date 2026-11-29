@@ -5,6 +5,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:shared_logic/shared_logic.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/execution_status_poller.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/confirmed_worksheet_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/ai_execution_progress.dart';
@@ -114,7 +115,8 @@ class Project1ResearchStagePanel extends StatefulComponent {
       _Project1ResearchStageState();
 }
 
-class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
+class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
+    with AssessmentChangeSync<Project1ResearchStagePanel> {
   late Future<Map<String, dynamic>> _future = _fetch();
   bool _saving = false;
 
@@ -235,7 +237,71 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // Subscribe before the first read settles: a write that lands while the
+    // initial fetch is in flight still moves the revision, and the handler
+    // coalesces it into a trailing read rather than dropping it.
+    attachChangeSyncTo(component.marketplaceAssessmentId);
+  }
+
+  /// Re-reads everything this panel derives from the assessment.
+  ///
+  /// Reached from the change bus, so it runs for a write this panel did not
+  /// make: an objective approved in the embedded BDJ panel, a question decided
+  /// elsewhere, a generation that finished while the reader was on Stage 4, or
+  /// a publication recorded in Stage 5. It never writes, so it cannot loop.
+  ///
+  /// The generated-question list is deliberately re-read here rather than
+  /// trusting `_qgLoaded`: that latch was one-shot, which is why a question
+  /// persisted by a generation attempt only appeared after a browser reload.
+  @override
+  Future<void> onAssessmentChanged() async {
+    if (!mounted) return;
+    final future = _fetch();
+    setState(() => _future = future);
+    Map<String, dynamic> data;
+    try {
+      data = await future;
+    } catch (_) {
+      // `_fetch` throws for a missing link or a stale confirmation. The
+      // FutureBuilder renders that failure; there is nothing to refresh on top
+      // of it, and swallowing it here keeps the bus handler quiet.
+      return;
+    }
+    if (!mounted) return;
+    final m2Id = data['m2_assessment_id'];
+    if (m2Id is! String || m2Id.isEmpty) return;
+    final revision = data['m2_revision'];
+    // The cap and the blocker are per-objective and change whenever a decision
+    // resolves a pending candidate, so the eligibility answers are discarded
+    // with the question list rather than kept across the refresh.
+    _qgEligibility.clear();
+    _eligibilityAsked.clear();
+    _qgLoaded = false;
+    await _loadQg(m2Id, revision is int ? revision : 0);
+  }
+
+  @override
+  void didUpdateComponent(
+    covariant Project1ResearchStagePanel oldComponent,
+  ) {
+    super.didUpdateComponent(oldComponent);
+    // The parent keys these panels by assessment, so a different assessment is
+    // normally a new State. Re-point anyway: a key is an optimisation, not a
+    // guarantee, and subscribing to the wrong assessment would silently leave
+    // this panel frozen.
+    if (oldComponent.marketplaceAssessmentId !=
+        component.marketplaceAssessmentId) {
+      attachChangeSyncTo(component.marketplaceAssessmentId);
+    }
+  }
+
+  @override
   void dispose() {
+    // Leaving the bus behind would keep a listener alive for the whole session,
+    // re-reading an assessment nobody is looking at.
+    detachChangeSync();
     // A timer that outlives the component would call setState on a disposed
     // State, which is a crash rather than a leak.
     _stopGenerationClock();
@@ -699,6 +765,15 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
 
   RailReadState _executionRead = RailReadState.pending;
 
+  /// Whether the previous reading still had a purpose producing evidence.
+  ///
+  /// The rail is the only thing the poller updates, so an execution finishing
+  /// while the reader watched moved the progress card but left the objectives
+  /// and questions it produced unread. The active → terminal edge is what says
+  /// "the result now exists"; publishing on that edge is what makes the result
+  /// appear without a reload.
+  bool _executionWasActive = false;
+
   /// The status reader.
   ///
   /// A *read*: nothing here can dispatch, retry or authorise an execution, which
@@ -724,10 +799,21 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
 
   void _onExecutionChanged(ExecutionStatusView view) {
     if (!mounted) return;
+    final reading = view.reading;
+    final active = reading != null && reading.purposes.any(purposeIsActive);
+    // Only the falling edge publishes. A poll that stays terminal (the poller
+    // stops scheduling, but a manual refresh can still read it) must not
+    // announce a second completion, or a manual refresh would become a read
+    // loop.
+    final becameTerminal = _executionWasActive && !active;
+    _executionWasActive = active;
     setState(() {
-      _execution = view.reading;
+      _execution = reading;
       _executionRead = view.readState;
     });
+    if (becameTerminal) {
+      publishChange(reason: 'execution-terminal');
+    }
   }
 
   /// Begins reading the status for [m2Id], and keeps reading it while the
@@ -779,6 +865,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
             ? 'Question generation is unavailable ($code). No approval was recorded.'
             : 'Question generation is unavailable. Check the current research context.';
       });
+      // A prepared candidate is a new row in the objective's history. It
+      // changes the cap, the question list and Stage 4's input, so every reader
+      // is told rather than only this panel.
+      publishChange(reason: 'qg-candidate-prepared');
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -936,7 +1026,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
             'and review it rather than continuing.';
       }
     });
-    component.onStageProgressChanged?.call();
+    // A recorded decision changes what Stage 4 may show and what the cap counts,
+    // so it is announced to every surface rather than only to the page that
+    // happened to pass a callback in.
+    publishChange(reason: 'qg-decision');
     // A decision resolves the pending candidate, and a pending candidate is
     // exactly what the cap counts: the objective becomes available for another
     // generation the moment the decision is recorded. Re-read so the blocker
@@ -983,6 +1076,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
       _qgBusyId = null;
       if (refreshed.ok) _qgCandidates = refreshed.value ?? _qgCandidates;
     });
+    // Recording an intended response is a write the server stores, even though
+    // it does not resolve the candidate. Announce it so an approval made
+    // afterwards is never refused for an intention the server already holds.
+    publishChange(reason: 'qg-intended-response');
   }
 
   /// One governed Direct-QG attempt for an objective the owner approved at
@@ -1097,6 +1194,11 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
             ? 'Question candidate saved. Review its wording and options below.'
             : 'The returned candidate could not be verified in saved history. Refresh before retrying.';
       });
+      // Only a produced candidate is a result. An abstention wrote no row, so
+      // announcing it would cause every reader to re-read for nothing.
+      if (value.candidateId != null) {
+        publishChange(reason: 'qg-generation-complete');
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -1562,6 +1664,11 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
         _future = Future.value(refreshed);
         _message = 'Saved and reloaded from the server.';
       });
+      // `_commit` carries the objective review decisions (approve / clarify /
+      // reject) and the "add an objective" write. Each of those moves the
+      // admitted-objective set, which is what Stage 3 completion and the
+      // derived admission reconciliation read.
+      publishChange(reason: 'objective-commit');
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -1626,6 +1733,7 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
             ? 'Revised question saved and reloaded.'
             : 'A revised question could not be verified. Check the current source before retrying.';
       });
+      if (verified) publishChange(reason: 'candidate-revised');
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -2521,8 +2629,11 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
         confirmationId: _s(data['confirmation_id']).isEmpty
             ? null
             : _s(data['confirmation_id']),
-        // An admitted objective is the evidence stage 3 waits for.
-        onDecisionRecorded: component.onStageProgressChanged,
+        // An admitted objective is the evidence stage 3 waits for. Announced on
+        // the bus so the stage rail, the workspace count and any other reader
+        // move together, including for the internal admission reconciliation
+        // the server derives after an approval.
+        onDecisionRecorded: () => publishChange(reason: 'objective-decision'),
         // Stage 3's only execution card, handed to the rail the panel owns.
         // Mounting the page rail here as well produced three columns and two
         // cards both claiming to be the business review status (D-H01 / D-M07).
@@ -4090,7 +4201,7 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel> {
     // The objective is now occupied, so the header must stop offering
     // Generate in the same update that records the selection.
     await _refreshEligibility(m2Id, candidate.objectiveId);
-    component.onStageProgressChanged?.call();
+    publishChange(reason: 'qg-selection');
   }
 
   /// The selection an option click produces, matched to the recorded format.

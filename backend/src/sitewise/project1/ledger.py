@@ -158,6 +158,76 @@ class PostgresAttemptLedger:
             session.commit()  # No provider dispatch before this succeeds.
             return number
 
+    def prior_request(self, stage, request_hash):
+        """An earlier attempt of this stage that sent byte-identical bytes.
+
+        Scope is the **assessment revision**, not the run. A run is one pass
+        epoch; the same request can be dispatched again from a later epoch, and
+        that is exactly the repetition this answers (E1/E2). Both ``attempts``
+        and ``runs`` live in ``project1_ai``, so the read needs no join across
+        schemas and no privilege the ledger does not already hold.
+
+        Returns ``{'run_id', 'attempt_no', 'reserved_at', 'outcome'}`` for the
+        most recent match, or ``None``. ``outcome`` is the receipt's outcome, or
+        ``None`` when no receipt exists yet -- which is how a caller tells a
+        still-running duplicate submission from a finished unproductive pass.
+        """
+        if not isinstance(request_hash, str) or not request_hash:
+            return None
+        try:
+            with Session(self.engine) as session:
+                self._scope(session)
+                row = session.execute(text("""
+                    SELECT a.run_id, a.attempt_no, a.reserved_at,
+                           rc.outcome AS receipt_outcome
+                      FROM project1_ai.attempts a
+                      JOIN project1_ai.runs r ON r.id = a.run_id
+                      JOIN project1_ai.runs me ON me.id = :run
+                      LEFT JOIN project1_ai.attempt_receipts rc
+                             ON rc.run_id = a.run_id
+                            AND rc.owner_user_id = a.owner_user_id
+                            AND rc.attempt_no = a.attempt_no
+                     WHERE a.owner_user_id = :actor
+                       AND a.stage = :stage
+                       AND a.request_hash = :hash
+                       AND r.assessment_id = me.assessment_id
+                       AND r.assessment_revision = me.assessment_revision
+                     ORDER BY a.reserved_at DESC
+                     LIMIT 1
+                """), {'run': self.run_id, 'actor': self.actor_id,
+                       'stage': stage, 'hash': request_hash}).mappings().first()
+        except Exception:  # noqa: BLE001 - unreadable history is not a refusal
+            return None
+        if row is None:
+            return None
+        return {'run_id': str(row['run_id']), 'attempt_no': int(row['attempt_no']),
+                'reserved_at': row['reserved_at'],
+                'outcome': row['receipt_outcome']}
+
+    def next_free_slot(self, stage):
+        """The lowest attempt slot (1..3) this run has not used for ``stage``.
+
+        Used by the fallback path, which must never assume a fixed slot: the
+        primary attempt has already taken one, so a hardcoded slot 2 collides
+        with ``attempts_run_stage_slot_key`` on the second and third pass of a
+        run and turns a provider hiccup into an integrity error (E4).
+        """
+        try:
+            with Session(self.engine) as session:
+                self._scope(session)
+                used = {int(value) for (value,) in session.execute(text(
+                    'SELECT attempt_slot FROM project1_ai.attempts '
+                    'WHERE run_id=:id AND stage=:stage'),
+                    {'id': self.run_id, 'stage': stage}).all()}
+        except WorkflowHeld:
+            raise
+        except Exception:  # noqa: BLE001 - unreadable ledger cannot be planned
+            raise WorkflowHeld('MODEL_ATTEMPT_BUDGET_EXHAUSTED') from None
+        for slot in range(1, _MAX_ATTEMPT_SLOT + 1):
+            if slot not in used:
+                return slot
+        raise WorkflowHeld('MODEL_ATTEMPT_BUDGET_EXHAUSTED')
+
     def finish(self, attempt, outcome, output_digest, *,
                model_returned=None, provider_response_status=None):
         """Record the receipt for one reserved attempt.

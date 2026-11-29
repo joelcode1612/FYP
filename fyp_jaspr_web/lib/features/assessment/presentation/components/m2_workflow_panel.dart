@@ -7,6 +7,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:shared_logic/shared_logic.dart' show M2Draft, AppFailure, NetworkFailure, ResponseFormatFailure;
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/m2_sample_guidance.dart';
 // The four stage panels this file used to import (the BDJ objective proposals,
 // the research candidate panel, the Stage 4 question review and the Stage 5
@@ -87,6 +88,20 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   bool busy = true;
   String? error;
   String notice = '';
+
+  /// Announces a persisted change to the assessment this panel belongs to.
+  ///
+  /// This panel publishes and never subscribes, on purpose. It owns the owner's
+  /// in-progress draft (`_editorState`, `_draft`), and reloading on an unrelated
+  /// change — a question decision recorded elsewhere, an execution finishing —
+  /// would discard answers the owner has typed but not yet saved. A declaration
+  /// confirmation is announced so every *other* surface (the workspace count,
+  /// the stage rail, Stage 3's readiness) re-reads immediately.
+  void _announce(String reason) {
+    final id = component.marketplaceAssessmentId;
+    if (id == null || id.isEmpty) return;
+    AssessmentChangeBus.instance.notify(id, reason: reason);
+  }
 
   List<Map<String, dynamic>> _assessments = const [];
   List<Map<String, dynamic>> _instruments = const [];
@@ -1060,6 +1075,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             'qj_handoff_authorized = false: confirmation is a research input, '
             'not a QJ authorization.';
       });
+      _announce('m2-declaration-confirmed');
     } catch (_) {
       if (mounted) {
         setState(
@@ -1264,6 +1280,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             'Confirmation did not run BDJ. Open Stage 3 to continue.';
       });
       component.onDeclarationChanged?.call();
+      _announce('m2-declaration-confirmed');
       // Then settle against the server, bounded, exactly as the workspace
       // settles readiness after a write. This is presentation only: it replaces
       // the receipt with the persisted row and moves `_draft` to the revision
@@ -1296,6 +1313,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                 'nothing further was written. Open Stage 3 to continue.';
           });
           component.onDeclarationChanged?.call();
+          _announce('m2-declaration-confirmed');
           return;
         }
         // The revision moved instead: the confirmation is not current, so the

@@ -258,6 +258,73 @@ final class AssessmentNextAction {
       );
 }
 
+/// The four report facts the server distinguishes, decoded.
+///
+/// They used to be one boolean, `report_available`, which meant only "a
+/// persisted snapshot exists". Every surface read it as "the report can be
+/// opened", so once the report-page workflow stopped writing
+/// `report_generated_at` — it composes the nine sections on read instead of
+/// freezing a snapshot — no record could reach its own report. The flags
+/// answer different questions and are kept apart here so a caller cannot
+/// accidentally substitute one for another:
+///
+///   * [pageAccessible] — the report route can render this record. Its only
+///     precondition is that the record has a report subject (the property),
+///     which stage 1 writes.
+///   * [composable] — the nine-section composition can be built. It tracks
+///     the same precondition and never implies that evidence exists: each
+///     section degrades a missing source to a named state.
+///   * [snapshotPersisted] — a frozen report document was written. This is
+///     what `report_available` has always meant.
+///   * [releaseAuthorized] — the report was authorized for release under the
+///     research-admission rules. This is a governance fact, not a rendering
+///     fact, and is never inferred from the other three.
+final class ReportAccessFacts {
+  final bool pageAccessible;
+  final bool composable;
+  final bool snapshotPersisted;
+  final bool releaseAuthorized;
+
+  /// Which authority answers [releaseAuthorized]. Reported so the UI can say
+  /// where the verdict came from instead of implying it was derived locally.
+  final String? releaseAuthorizationSource;
+
+  const ReportAccessFacts({
+    required this.pageAccessible,
+    required this.composable,
+    required this.snapshotPersisted,
+    required this.releaseAuthorized,
+    this.releaseAuthorizationSource,
+  });
+
+  /// A backend that predates `report_access` only knows the snapshot fact.
+  /// Everything else stays conservative rather than optimistic.
+  factory ReportAccessFacts.legacy({required bool snapshotPersisted}) =>
+      ReportAccessFacts(
+        pageAccessible: snapshotPersisted,
+        composable: snapshotPersisted,
+        snapshotPersisted: snapshotPersisted,
+        releaseAuthorized: false,
+      );
+
+  factory ReportAccessFacts.fromJson(Map<String, dynamic> json) {
+    final persisted = json['snapshot_persisted'] == true;
+    return ReportAccessFacts(
+      // A missing key falls back to the snapshot fact rather than to `true`:
+      // an incomplete block must not widen access.
+      pageAccessible: json.containsKey('page_accessible')
+          ? json['page_accessible'] == true
+          : persisted,
+      composable: json.containsKey('composable')
+          ? json['composable'] == true
+          : persisted,
+      snapshotPersisted: persisted,
+      releaseAuthorized: json['release_authorized'] == true,
+      releaseAuthorizationSource: json['release_authorization_source'] as String?,
+    );
+  }
+}
+
 /// The persisted assessment record, decoded.
 final class AssessmentRecord {
   final String assessmentId;
@@ -308,8 +375,29 @@ final class AssessmentRecord {
   /// showing an old arithmetic result.
   final int progressPercent;
 
-  /// True only once `report_generated_at` is set.
+  /// True only once `report_generated_at` is set — that is, a frozen report
+  /// snapshot exists. Kept because deployed consumers still read it; new code
+  /// should prefer [reportAccess] / [reportPageAccessible], which separate
+  /// "a snapshot exists" from "the report can be opened".
   final bool reportAvailable;
+
+  /// The server's `report_access` block, or null when the response predates
+  /// it. Never synthesised from progress: a client guess here would be the
+  /// same defect this block was added to remove.
+  final ReportAccessFacts? reportAccess;
+
+  /// The report route can render this record. Falls back to the legacy
+  /// snapshot flag when the backend does not send `report_access`.
+  bool get reportPageAccessible =>
+      reportAccess?.pageAccessible ?? reportAvailable;
+
+  /// A frozen report document exists.
+  bool get reportSnapshotPersisted =>
+      reportAccess?.snapshotPersisted ?? reportAvailable;
+
+  /// The report was authorized for release under the research-admission
+  /// rules. False when the backend does not say — absence is not permission.
+  bool get reportReleaseAuthorized => reportAccess?.releaseAuthorized ?? false;
 
   /// Optional participation counts. The history endpoint did not carry these
   /// for a long time, and a deployed backend may still omit them — every
@@ -360,6 +448,7 @@ final class AssessmentRecord {
     required this.totalStages,
     required this.progressPercent,
     required this.reportAvailable,
+    this.reportAccess,
     this.respondentCount,
     this.responseCount,
     this.externalSourceCount,
@@ -397,6 +486,15 @@ final class AssessmentRecord {
       totalStages: (json['total_stages'] as num).toInt(),
       progressPercent: (json['progress_percent'] as num).toInt(),
       reportAvailable: json['report_available'] == true,
+      reportAccess: json['report_access'] is Map
+          ? ReportAccessFacts.fromJson(
+              (json['report_access'] as Map).cast<String, dynamic>(),
+            )
+          : (json['report_available'] is bool
+                ? ReportAccessFacts.legacy(
+                    snapshotPersisted: json['report_available'] == true,
+                  )
+                : null),
       respondentCount: (json['respondent_count'] as num?)?.toInt(),
       responseCount: (json['response_count'] as num?)?.toInt(),
       externalSourceCount: (json['external_source_count'] as num?)?.toInt(),
@@ -572,28 +670,52 @@ final class AssessmentHistory {
   final List<AssessmentRecord> items;
   final int total;
 
-  /// Number of completed reports across all assessments, not just this page.
+  /// Number of assessments whose report was frozen into a persisted snapshot,
+  /// across all assessments and not just this page. This is the original
+  /// meaning of the field and is kept for compatibility; it is 0 whenever the
+  /// report page composes on read instead of freezing a document.
   final int reportsTotal;
+
+  /// Number of assessments whose report page can render, across all
+  /// assessments. A rendering count — it does not claim the evidence is
+  /// present, authorized or disclosed; the composed report states that per
+  /// section.
+  final int reportsOpenableTotal;
 
   const AssessmentHistory({
     required this.items,
     required this.total,
     this.reportsTotal = 0,
+    this.reportsOpenableTotal = 0,
   });
 
-  factory AssessmentHistory.fromJson(Map<String, dynamic> json) =>
-      AssessmentHistory(
-        items: [
-          for (final row in (json['data'] as List? ?? const []))
-            AssessmentRecord.fromJson((row as Map).cast<String, dynamic>()),
-        ],
-        total: ((json['meta'] as Map?)?['total'] as num?)?.toInt() ?? 0,
-        reportsTotal:
-            ((json['meta'] as Map?)?['reports_total'] as num?)?.toInt() ??
-            (json['data'] as List? ?? const [])
-                .where((row) => row is Map && row['report_available'] == true)
-                .length,
-      );
+  factory AssessmentHistory.fromJson(Map<String, dynamic> json) {
+    final data = (json['data'] as List? ?? const []);
+    bool flagOf(Object? row, String key) =>
+        row is Map && row[key] == true;
+    return AssessmentHistory(
+      items: [
+        for (final row in data)
+          AssessmentRecord.fromJson((row as Map).cast<String, dynamic>()),
+      ],
+      total: ((json['meta'] as Map?)?['total'] as num?)?.toInt() ?? 0,
+      reportsTotal:
+          ((json['meta'] as Map?)?['reports_total'] as num?)?.toInt() ??
+          data.where((row) => flagOf(row, 'report_available')).length,
+      reportsOpenableTotal:
+          ((json['meta'] as Map?)?['reports_openable_total'] as num?)?.toInt() ??
+          data
+              .where(
+                (row) =>
+                    flagOf(row, 'report_available') ||
+                    (row is Map &&
+                        row['report_access'] is Map &&
+                        (row['report_access'] as Map)['page_accessible'] ==
+                            true),
+              )
+              .length,
+    );
+  }
 }
 
 /// Maps a stored criteria payload onto the [BusinessPreferences] the ranking

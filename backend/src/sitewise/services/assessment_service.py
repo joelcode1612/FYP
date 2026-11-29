@@ -941,7 +941,41 @@ class AssessmentService:
                 if confirmation is not None and stage_2_basis == 'M2_CONFIRMATION'
                 else None
             ),
+            # DEPRECATED, kept for compatibility: this key means "a report
+            # snapshot was persisted". Nothing in this checkout writes
+            # ``report_generated_at`` — there is no report snapshot store — so it
+            # is false for every record while the report page renders perfectly
+            # well. Consumers that mean "can the reader open the report" must
+            # read ``report_access.page_accessible`` instead.
             "report_available": assessment.report_generated_at is not None,
+            # Four facts that were previously collapsed into the single key
+            # above. They answer different questions and must not be read as
+            # each other:
+            #   page_accessible      — the report route can render this record,
+            #                          because its report subject (the property)
+            #                          has been selected.
+            #   composable           — the nine-section composition can be built.
+            #                          It always can: ``report_composition``
+            #                          degrades each missing source to a named
+            #                          state, so this tracks the same subject
+            #                          precondition and never implies evidence.
+            #   snapshot_persisted   — a frozen report snapshot exists. Never
+            #                          true today; this is what the legacy key
+            #                          has always reported.
+            #   release_authorized   — the scientific report release is
+            #                          authorized. No A10 admission decision is
+            #                          adopted anywhere in this checkout, so this
+            #                          is false by the same rule that keeps every
+            #                          measurement withheld. Its authority is
+            #                          ``report-composition``'s ``admission``
+            #                          block, not this payload.
+            "report_access": {
+                "page_accessible": assessment.property_selected_at is not None,
+                "composable": assessment.property_selected_at is not None,
+                "snapshot_persisted": assessment.report_generated_at is not None,
+                "release_authorized": False,
+                "release_authorization_source": "report-composition#admission",
+            },
             "requirements": requirements,
             "requirements_version": requirements_version_of(requirements),
             # Only a v1 record gets a derived view. A v2 record's own answers are
@@ -1078,7 +1112,14 @@ class AssessmentService:
             "data": rows,
             "meta": {
                 "total": self.repo.count_by_user(user_id),
+                # Frozen snapshots. Kept under its original key so deployed
+                # clients keep working; it is *not* the number of reports a
+                # reader can open.
                 "reports_total": self.repo.count_reports_by_user(user_id),
+                # Reports whose page can render. A rendering count: it says
+                # nothing about evidence presence or research authorization.
+                "reports_openable_total": self.repo.count_openable_reports_by_user(
+                    user_id),
                 "limit": limit,
                 "offset": offset,
             },

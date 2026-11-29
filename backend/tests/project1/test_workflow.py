@@ -158,7 +158,13 @@ def envelope(content):
     # The provider reports its canonical model name without the ':free' tier
     # marker. These doubles therefore need the explicit test exception; the
     # identity check itself stays strict (see test_provider_transport_recovery).
-    return {'model':'mimo-v2.6-flash', 'choices':[{'finish_reason':'stop','message':{'content':content}}]}
+    #
+    # The name is taken from ``provider.MODEL`` rather than pinned: a hardcoded
+    # double silently became a mismatch test once the adapter's model changed,
+    # so fourteen tests failed with PROVIDER_MODEL_MISMATCH before reaching the
+    # behaviour they name. The identity rule is unchanged — a double that wants
+    # to test a mismatch sets ``model`` explicitly (see the 'model' case below).
+    return {'model':MODEL, 'choices':[{'finish_reason':'stop','message':{'content':content}}]}
 
 
 def test_provider_structured_envelope():

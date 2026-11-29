@@ -348,6 +348,126 @@ def _registry_integrity() -> dict:
     }
 
 
+_ATTEMPTS_SQL = (
+    "select a.run_id, a.attempt_no, r.assessment_revision, a.reserved_at "
+    "from project1_ai.attempts a "
+    "join project1_ai.runs r on r.id = a.run_id "
+    "where r.assessment_id = %s and r.owner_user_id = %s "
+    "order by a.reserved_at desc")
+
+_RECEIPTS_SQL = (
+    "select run_id, attempt_no, outcome, provider_response_status, "
+    "       model_returned, created_at "
+    "from project1_ai.attempt_receipts "
+    "where owner_user_id = %s and run_id in ("
+    "  select id from project1_ai.runs "
+    "  where assessment_id = %s and owner_user_id = %s)")
+
+_DISPOSITIONS_SQL = (
+    "select run_id, attempt_no, disposition, proposal_count, "
+    "       withheld_count, duplicate_basis "
+    "from project1_ai.bdj_objective_dispositions "
+    "where owner_user_id = %s and assessment_id = %s")
+
+
+def _rows_in_savepoint(cur, sql: str, params: tuple = ()) -> list[dict]:
+    """``_rows`` that can be refused without poisoning the caller's transaction.
+
+    The readiness path runs this read inside its own savepoint; a permission
+    error on a nested statement would otherwise abort everything after it.
+    """
+    cur.execute("SAVEPOINT stage3_objective_probe")
+    try:
+        rows = _rows(cur, sql, params)
+    except Exception:
+        cur.execute("ROLLBACK TO SAVEPOINT stage3_objective_probe")
+        raise
+    cur.execute("RELEASE SAVEPOINT stage3_objective_probe")
+    return rows
+
+
+def _ledger_connection(actor_id):
+    """A short read-only connection to the attempt ledger, actor bound.
+
+    ``p1_m2_runtime`` holds SELECT on ``bdj_objective_dispositions`` and
+    ``bdj_results`` but not on ``attempts``/``attempt_receipts``. When the
+    caller's cursor cannot read the attempt ledger, the configured runtime DSN
+    (``PROJECT1_RUNTIME_DATABASE_URL``) is used instead. Nothing is written and
+    no privilege is widened.
+    """
+    try:
+        from sqlalchemy import text
+
+        from sitewise.core.config import settings
+        raw = settings.project1_runtime_database_url.get_secret_value()
+        if not raw:
+            return None
+        engine = _ledger_engine(raw)
+        conn = engine.connect()
+        conn.execute(text("select set_config('project1.actor_id', :a, true)"),
+                     {'a': str(actor_id)})
+        return conn
+    except Exception:  # noqa: BLE001 - no ledger principal is a named state
+        return None
+
+
+def _ledger_engine(raw: str):
+    from functools import lru_cache
+
+    from sqlalchemy import create_engine
+
+    @lru_cache(maxsize=2)
+    def build(value: str):
+        return create_engine(value, hide_parameters=True, pool_pre_ping=True)
+
+    return build(raw)
+
+
+def _read_objective_evidence(cur, *, m2_assessment_id, actor_id):
+    attempts = _rows_in_savepoint(cur, _ATTEMPTS_SQL, (m2_assessment_id, actor_id))
+    receipts = {(str(r["run_id"]), r["attempt_no"]): r
+                for r in _rows(cur, _RECEIPTS_SQL,
+                               (actor_id, m2_assessment_id, actor_id))}
+    try:
+        dispositions = {(str(r["run_id"]), r["attempt_no"]): r
+                        for r in _rows(cur, _DISPOSITIONS_SQL,
+                                       (actor_id, m2_assessment_id))}
+        available = True
+    except Exception:  # noqa: BLE001 - deferred migration, not a failure
+        dispositions, available = {}, False
+    return attempts, receipts, dispositions, available
+
+
+def _objective_evidence(ledger, *, m2_assessment_id, actor_id):
+    """The objective arm's evidence, from the best principal available.
+
+    Returns ``(attempts, receipts, dispositions, dispositions_available,
+    readable)``. ``readable`` is False only when neither the caller's cursor nor
+    the configured ledger DSN could read the attempt ledger — in which case the
+    absence of an evaluation is unproven rather than established.
+    """
+    if ledger is not None:
+        try:
+            attempts, receipts, dispositions, available = _read_objective_evidence(
+                ledger, m2_assessment_id=m2_assessment_id, actor_id=actor_id)
+            return attempts, receipts, dispositions, available, True
+        except Exception:  # noqa: BLE001 - escalate to the ledger principal
+            pass
+
+    conn = _ledger_connection(actor_id)
+    if conn is None:
+        return [], {}, {}, True, False
+    try:
+        attempts, receipts, dispositions, available = _read_objective_evidence(
+            conn.connection.cursor(), m2_assessment_id=m2_assessment_id,
+            actor_id=actor_id)
+        return attempts, receipts, dispositions, available, True
+    except Exception:  # noqa: BLE001 - a refused read is unproven, not absent
+        return [], {}, {}, True, False
+    finally:
+        conn.close()
+
+
 def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
             actor_id: UUID, assessment: dict | None = None,
             link: dict | None = None, ledger_cur=None,
@@ -382,6 +502,15 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
         "proposals": [],
         "decisions": {},
         "admissions": {},
+        # Which BDJ arm this deployment runs. ``findings`` keeps the original
+        # T3-04 (an authoritative ``bdj_results`` row); ``objective`` is decided
+        # from the objective arm's own attempt ledger, which never writes one.
+        "contract": "findings",
+        "objective_attempts": [],
+        "objective_receipts": {},
+        "objective_dispositions": {},
+        "objective_dispositions_available": True,
+        "objective_ledger_readable": True,
         # /2: the research-intention answers and the verified objectives they
         # must resolve to. Both are read at the *confirmed* revision, because
         # registration is about the confirmation being completed, not about
@@ -508,6 +637,27 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
             records["evaluations"] = []
             records["authorizations"] = []
 
+        # ---- objective arm: its own execution evidence -------------------
+        #
+        # ``PROJECT1_BDJ_CONTRACT=objective`` does not write ``bdj_results``:
+        # the route dispatches the model, records the attempt and its receipt,
+        # persists the proposals bound to that run/attempt, and records one
+        # disposition for the ending. Requiring a findings-arm result row here
+        # made T3-04 unsatisfiable on the objective contract (no matter how many
+        # objectives were approved), so the arm's own ledger is read instead.
+        #
+        # Nothing new is stored: attempts + receipts + proposals +
+        # ``bdj_objective_dispositions`` are the records the route already
+        # writes. A deployment that has not applied the dispositions migration
+        # has no rows there, and the proposals alone still prove persistence.
+        records["contract"] = _bdj_contract()
+        if records["contract"] == "objective":
+            (records["objective_attempts"], records["objective_receipts"],
+             records["objective_dispositions"],
+             records["objective_dispositions_available"],
+             records["objective_ledger_readable"]) = _objective_evidence(
+                ledger, m2_assessment_id=m2_assessment_id, actor_id=actor_id)
+
     # ---- /2 registration evidence ---------------------------------------
     # Read at the confirmation's own revision. A confirmation that is stale is
     # already T3-02's finding; registration still reports what was confirmed.
@@ -530,7 +680,8 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
         records["proposals"] = _rows(
             cur,
             "select proposal_id, review_state, owner_user_id, context_packet_hash, "
-            "confirmation_revision, execution_mode "
+            "confirmation_revision, execution_mode, run_id, attempt_no, "
+            "validation_status, created_at "
             "from public.m2_bdj_objective_proposals "
             "where assessment_id = %s and context_id = %s",
             (m2_assessment_id, str(records["context"]["context_id"])),
@@ -553,6 +704,293 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
 # ---------------------------------------------------------------------------
 # decide - pure function over the collected records
 # ---------------------------------------------------------------------------
+
+def _bdj_contract() -> str:
+    """The configured BDJ arm, read from settings with a findings default.
+
+    Imported lazily: this module is also used by tests and probes that never
+    build the application settings object.
+    """
+    try:
+        from sitewise.core.config import settings
+        value = (getattr(settings, "project1_bdj_contract", "findings") or "")
+        value = value.strip().lower()
+    except Exception:  # noqa: BLE001 - an unreadable setting is the default arm
+        value = "findings"
+    return value if value in ("findings", "objective") else "findings"
+
+
+#: The six endings ``bdj_objective_dispositions`` admits, and whether each one
+#: is a *valid completed evaluation* for T3-04.
+#:
+#: ``PERSISTED`` / ``ZERO_RECOMMENDATION`` / ``DUPLICATE_WITHHELD`` are all
+#: evaluations that ran to completion: the model returned, the output parsed,
+#: and either rows were stored, the model legitimately proposed nothing, or
+#: every proposal repeated an objective already decided in this context.
+#: ``VALIDATION_REFUSED`` / ``PERSISTENCE_FAILED`` / ``PRE_DISPATCH_ABORT`` are
+#: not: no valid output exists, so they must never complete the stage.
+OBJECTIVE_ENDINGS = {
+    "PERSISTED": ("OBJECTIVE_EVALUATION_VERIFIED", True),
+    "ZERO_RECOMMENDATION": ("OBJECTIVE_ZERO_RECOMMENDATION", True),
+    "DUPLICATE_WITHHELD": ("OBJECTIVE_DUPLICATE_WITHHELD", True),
+    "VALIDATION_REFUSED": ("OBJECTIVE_VALIDATION_REFUSED", False),
+    "PERSISTENCE_FAILED": ("OBJECTIVE_PERSISTENCE_FAILED", False),
+    "PRE_DISPATCH_ABORT": ("OBJECTIVE_PRE_DISPATCH_ABORT", False),
+}
+
+
+def _attempts_from_proposals(records: dict, revision) -> list[dict]:
+    """Attempt identities recoverable from proposals bound to ``revision``.
+
+    Only used when the attempt ledger itself is unreadable. A persisted
+    proposal carries its run and attempt, so the ending recorded for that pair
+    is attributable to the revision the proposal states.
+    """
+    seen: dict = {}
+    for proposal in records.get("proposals") or []:
+        run_id, attempt_no = proposal.get("run_id"), proposal.get("attempt_no")
+        if run_id is None or attempt_no is None:
+            continue
+        if proposal.get("confirmation_revision") != revision:
+            continue
+        seen.setdefault((str(run_id), attempt_no), {
+            "run_id": run_id, "attempt_no": attempt_no,
+            "assessment_revision": revision})
+    return list(seen.values())
+
+
+def _objective_evaluation(records: dict, *, revision, actor: str) -> dict:
+    """T3-04 on the objective arm: was there a completed evaluation here?
+
+    Evidence, all already persisted by the generation route:
+
+    * ``project1_ai.attempts`` — the reserved attempt (one per dispatch slot);
+    * ``project1_ai.attempt_receipts`` — what the execution actually did
+      (``outcome``, provider status). A missing receipt is *unproven*, never a
+      success;
+    * ``project1_ai.bdj_objective_dispositions`` — the ending, when the
+      migration is applied;
+    * ``public.m2_bdj_objective_proposals`` — rows bound to the run/attempt,
+      which prove persistence even for attempts recorded before the
+      dispositions table existed.
+
+    Only attempts at the *current* revision count: an evaluation of an older
+    confirmation says nothing about this one. Any single completed attempt
+    satisfies the predicate; when none did, the newest failure is reported.
+    """
+    attempts = [a for a in (records.get("objective_attempts") or [])
+                if a.get("assessment_revision") == revision]
+    unreadable = records.get("objective_ledger_readable") is False
+    if not attempts and unreadable:
+        # No attempt ledger to filter. A disposition is still attributable when
+        # a proposal bound to the same run/attempt states this revision.
+        attempts = _attempts_from_proposals(records, revision)
+    if not attempts:
+        if unreadable and records.get("objective_dispositions"):
+            return _pred(
+                "T3-04", False, "OBJECTIVE_EVIDENCE_UNATTRIBUTED",
+                contract="objective", assessment_revision=revision,
+                note="dispositions exist for this assessment but none could be "
+                     "attributed to the current revision: the attempt ledger was "
+                     "unreadable and no proposal bound to this revision exists")
+        if unreadable:
+            return _pred(
+                "T3-04", False, "LEDGER_UNAVAILABLE", contract="objective",
+                note="the attempt ledger could not be read by this principal, so "
+                     "the absence of an evaluation is unproven rather than "
+                     "established")
+        return _pred(
+            "T3-04", False, "NO_OBJECTIVE_EVALUATION",
+            contract="objective", assessment_revision=revision,
+            note="no reserved BDJ attempt exists at the current revision")
+
+    receipts = records.get("objective_receipts") or {}
+    dispositions = records.get("objective_dispositions") or {}
+    by_attempt: dict = {}
+    for proposal in records.get("proposals") or []:
+        key = (str(proposal.get("run_id")), proposal.get("attempt_no"))
+        by_attempt.setdefault(key, []).append(proposal)
+
+    newest_failure = None
+    for attempt in attempts:  # newest first
+        key = (str(attempt["run_id"]), attempt["attempt_no"])
+        evidence = {"contract": "objective", "run_id": key[0],
+                    "attempt_no": key[1], "assessment_revision": revision}
+
+        receipt = receipts.get(key)
+        if receipt is None:
+            newest_failure = newest_failure or (
+                "OBJECTIVE_EXECUTION_UNRECEIPTED", evidence)
+            continue
+        if str(receipt.get("outcome") or "") != "returned":
+            newest_failure = newest_failure or (
+                "OBJECTIVE_EXECUTION_FAILED",
+                {**evidence, "outcome": receipt.get("outcome")})
+            continue
+        status = receipt.get("provider_response_status")
+        if status is not None and int(status) != 200:
+            newest_failure = newest_failure or (
+                "OBJECTIVE_EXECUTION_FAILED",
+                {**evidence, "provider_response_status": status})
+            continue
+
+        disposition = dispositions.get(key)
+        if disposition is not None:
+            reason, satisfied = OBJECTIVE_ENDINGS.get(
+                str(disposition.get("disposition") or ""),
+                ("OBJECTIVE_EVALUATION_UNCLASSIFIED", False))
+            detail = {
+                **evidence,
+                "disposition": disposition.get("disposition"),
+                "proposal_count": disposition.get("proposal_count"),
+                "withheld_count": disposition.get("withheld_count"),
+                "duplicate_basis": disposition.get("duplicate_basis"),
+                "evidence": "DISPOSITION",
+            }
+            if satisfied:
+                return _pred("T3-04", True, reason, **detail)
+            newest_failure = newest_failure or (reason, detail)
+            continue
+
+        # No disposition row: either the migration is not applied, or the
+        # attempt predates it. The persisted proposals still carry the run and
+        # attempt, so persistence is provable without the disposition table.
+        rows = by_attempt.get(key) or []
+        valid = [r for r in rows
+                 if str(r.get("validation_status") or "").upper() == "VALID"]
+        if valid:
+            return _pred(
+                "T3-04", True, "OBJECTIVE_EVALUATION_VERIFIED",
+                **evidence, evidence_source="PROPOSALS",
+                proposal_count=len(valid),
+                dispositions_available=bool(
+                    records.get("objective_dispositions_available", True)))
+        if rows:
+            newest_failure = newest_failure or (
+                "OBJECTIVE_VALIDATION_REFUSED",
+                {**evidence, "proposal_count": len(rows),
+                 "evidence_source": "PROPOSALS"})
+            continue
+        newest_failure = newest_failure or (
+            "OBJECTIVE_EVIDENCE_INCOMPLETE",
+            {**evidence, "note": "the attempt returned but no persisted "
+                                 "proposal, disposition or result proves what "
+                                 "it produced"})
+
+    reason, detail = newest_failure
+    return _pred("T3-04", False, reason, **detail)
+
+
+def _findings_evaluation(records, *, context_id, snapshot_digest) -> dict:
+    """T3-04 on the findings arm: an authoritative ``bdj_results`` row.
+
+    Moved out of ``decide`` unchanged so the findings contract keeps every
+    provenance, ruleset, authorization and review requirement it always had —
+    the objective arm's arrival must not weaken this predicate.
+    """
+    evaluations = records["evaluations"]
+    accepted = None
+    for row in evaluations:
+        if _is_authoritative(row):
+            accepted = row
+            break
+
+    if not evaluations:
+        # A refused ledger read is not the same fact as "no evaluation exists".
+        # ``collect`` already distinguishes them in ``ledger_readable``, but this
+        # predicate used to emit NO_EVALUATION for both, so an operator looking at
+        # a caller without USAGE on ``project1_ai`` was told to hunt for a missing
+        # receipt or authorization when the real answer was "I was not allowed to
+        # look". Reported separately so the two causes stay distinguishable.
+        ledger_readable = records.get("ledger_readable", True)
+        return _pred(
+            "T3-04", False,
+            "NO_EVALUATION" if ledger_readable else "LEDGER_UNAVAILABLE",
+            note=("no bdj_results row for the current revision; a missing receipt or "
+                  "a missing authorization produces exactly this state"
+                  if ledger_readable else
+                  "project1_ai.bdj_results could not be read by this principal, so "
+                  "the absence of an evaluation is unproven rather than established"))
+
+    if accepted is None:
+        # Report the disposition of the most recent row so the refusal names its
+        # cause instead of only saying "not valid". The reason code stays
+        # EVALUATION_NOT_VALID: it is the single refusal this predicate has
+        # always emitted, and widening the vocabulary would force every client
+        # copy map to change for a diagnostic improvement.
+        best = evaluations[0]
+        return _pred(
+            "T3-04", False, "EVALUATION_NOT_VALID",
+            execution_outcome=best.get("execution_outcome"),
+            review_outcome=best.get("review_outcome"),
+            validation_status=best.get("validation_status"),
+            execution_mode=best.get("execution_mode"),
+            provider_dispatched=best.get("provider_dispatched"),
+            note="a stored result exists but is not an authoritative evaluation: "
+                 "it must be returned + reviewed + valid, from a real execution mode")
+
+    payload = accepted.get("result_payload") or {}
+    payload_context = payload.get("context_id") if isinstance(payload, dict) else None
+    # Provenance is measured against the *projection* fingerprint, not the
+    # confirmation snapshot digest. They are different hashes over
+    # different objects: `bdj_results.source_fingerprint` is
+    # digest(project1-m2-projection/1-candidate) while
+    # `m2_confirmation_snapshots.snapshot_digest` digests the confirmation
+    # snapshot. Comparing them would fail for every valid evaluation.
+    expected = records.get("expected") or {}
+    current_source = expected.get("source_fingerprint")
+    fingerprint_ok = (current_source is not None
+                      and accepted["source_fingerprint"] == current_source)
+    context_ok = payload_context is None or str(payload_context) == context_id
+    # A ruleset or prompt change supersedes the evaluation that used the
+    # previous one: the disposition is no longer about the current rules.
+    #
+    # An *absent* expected identity is not a pass. It used to be: the test
+    # read ``expected.get(x) is None or ...``, so a caller that supplied
+    # nothing — which the readiness path did, passing only the fingerprint —
+    # got ``ruleset_ok = True`` without comparing anything. "Not checked" and
+    # "checked and equal" are different answers, and only the second may
+    # complete a milestone (CP-PROG-02).
+    expected_ruleset = expected.get("ruleset_version")
+    expected_prompt = expected.get("prompt_version")
+    identity_supplied = (expected_ruleset is not None
+                         and expected_prompt is not None)
+    ruleset_ok = (identity_supplied
+                  and accepted["ruleset_version"] == expected_ruleset)
+    prompt_ok = (identity_supplied
+                 and accepted["prompt_version"] == expected_prompt)
+    auth = [a for a in records["authorizations"]
+            if str(a["consumed_run_id"]) == str(accepted["run_id"])
+            and a["consumed_at"] is not None]
+    authorized = bool(auth)
+    ok = (fingerprint_ok and context_ok and identity_supplied
+          and ruleset_ok and prompt_ok and authorized)
+    reason = ("EVALUATION_AUTHORIZED" if ok else
+              "SOURCE_FINGERPRINT_UNAVAILABLE" if current_source is None else
+              "EVALUATION_PROVENANCE_MISMATCH" if not fingerprint_ok else
+              "EVALUATION_CONTEXT_MISMATCH" if not context_ok else
+              "EVALUATION_RULESET_UNVERIFIED" if not identity_supplied else
+              "EVALUATION_RULESET_SUPERSEDED" if not (ruleset_ok and prompt_ok) else
+              "EVALUATION_NOT_AUTHORIZED")
+    return _pred(
+        "T3-04", ok, reason,
+        result_id=str(accepted["result_id"]), run_id=str(accepted["run_id"]),
+        execution_outcome=accepted["execution_outcome"],
+        review_outcome=accepted.get("review_outcome"),
+        validation_status=accepted["validation_status"],
+        finding_count=accepted["finding_count"],
+        source_fingerprint=accepted["source_fingerprint"],
+        current_source_fingerprint=current_source,
+        confirmation_snapshot_digest=snapshot_digest,
+        context_id=context_id,
+        ruleset_version=accepted["ruleset_version"],
+        prompt_version=accepted["prompt_version"],
+        expected_ruleset_version=expected.get("ruleset_version"),
+        expected_prompt_version=expected.get("prompt_version"),
+        authorization_consumed=authorized,
+        zero_findings=accepted["finding_count"] == 0,
+    )
+
 
 def decide(records: dict) -> dict:
     """Apply the six predicates. No I/O, no clock, no randomness."""
@@ -640,107 +1078,16 @@ def decide(records: dict) -> dict:
     context_id = str(context["context_id"]) if context else None
 
     # ---- T3-04 BDJ execution disposition --------------------------------
-    evaluations = records["evaluations"]
-    accepted = None
-    for row in evaluations:
-        if _is_authoritative(row):
-            accepted = row
-            break
-
-    if not evaluations:
-        # A refused ledger read is not the same fact as "no evaluation exists".
-        # ``collect`` already distinguishes them in ``ledger_readable``, but this
-        # predicate used to emit NO_EVALUATION for both, so an operator looking at
-        # a caller without USAGE on ``project1_ai`` was told to hunt for a missing
-        # receipt or authorization when the real answer was "I was not allowed to
-        # look". Reported separately so the two causes stay distinguishable.
-        ledger_readable = records.get("ledger_readable", True)
-        preds["T3-04"] = _pred(
-            "T3-04", False,
-            "NO_EVALUATION" if ledger_readable else "LEDGER_UNAVAILABLE",
-            note=("no bdj_results row for the current revision; a missing receipt or "
-                  "a missing authorization produces exactly this state"
-                  if ledger_readable else
-                  "project1_ai.bdj_results could not be read by this principal, so "
-                  "the absence of an evaluation is unproven rather than established"))
-    elif accepted is None:
-        # Report the disposition of the most recent row so the refusal names its
-        # cause instead of only saying "not valid". The reason code stays
-        # EVALUATION_NOT_VALID: it is the single refusal this predicate has
-        # always emitted, and widening the vocabulary would force every client
-        # copy map to change for a diagnostic improvement.
-        best = evaluations[0]
-        preds["T3-04"] = _pred(
-            "T3-04", False, "EVALUATION_NOT_VALID",
-            execution_outcome=best.get("execution_outcome"),
-            review_outcome=best.get("review_outcome"),
-            validation_status=best.get("validation_status"),
-            execution_mode=best.get("execution_mode"),
-            provider_dispatched=best.get("provider_dispatched"),
-            note="a stored result exists but is not an authoritative evaluation: "
-                 "it must be returned + reviewed + valid, from a real execution mode")
+    # The two arms record an evaluation differently, so the predicate is
+    # contract-aware. ``findings`` keeps the original rule (an authoritative
+    # ``bdj_results`` row for this revision); ``objective`` is decided from the
+    # attempt ledger the objective route actually writes, because that arm never
+    # stores a ``bdj_results`` row at all.
+    if records.get("contract") == "objective":
+        preds["T3-04"] = _objective_evaluation(records, revision=revision, actor=actor)
     else:
-        payload = accepted.get("result_payload") or {}
-        payload_context = payload.get("context_id") if isinstance(payload, dict) else None
-        # Provenance is measured against the *projection* fingerprint, not the
-        # confirmation snapshot digest. They are different hashes over
-        # different objects: `bdj_results.source_fingerprint` is
-        # digest(project1-m2-projection/1-candidate) while
-        # `m2_confirmation_snapshots.snapshot_digest` digests the confirmation
-        # snapshot. Comparing them would fail for every valid evaluation.
-        expected = records.get("expected") or {}
-        current_source = expected.get("source_fingerprint")
-        fingerprint_ok = (current_source is not None
-                          and accepted["source_fingerprint"] == current_source)
-        context_ok = payload_context is None or str(payload_context) == context_id
-        # A ruleset or prompt change supersedes the evaluation that used the
-        # previous one: the disposition is no longer about the current rules.
-        #
-        # An *absent* expected identity is not a pass. It used to be: the test
-        # read ``expected.get(x) is None or ...``, so a caller that supplied
-        # nothing — which the readiness path did, passing only the fingerprint —
-        # got ``ruleset_ok = True`` without comparing anything. "Not checked" and
-        # "checked and equal" are different answers, and only the second may
-        # complete a milestone (CP-PROG-02).
-        expected_ruleset = expected.get("ruleset_version")
-        expected_prompt = expected.get("prompt_version")
-        identity_supplied = (expected_ruleset is not None
-                             and expected_prompt is not None)
-        ruleset_ok = (identity_supplied
-                      and accepted["ruleset_version"] == expected_ruleset)
-        prompt_ok = (identity_supplied
-                     and accepted["prompt_version"] == expected_prompt)
-        auth = [a for a in records["authorizations"]
-                if str(a["consumed_run_id"]) == str(accepted["run_id"])
-                and a["consumed_at"] is not None]
-        authorized = bool(auth)
-        ok = (fingerprint_ok and context_ok and identity_supplied
-              and ruleset_ok and prompt_ok and authorized)
-        reason = ("EVALUATION_AUTHORIZED" if ok else
-                  "SOURCE_FINGERPRINT_UNAVAILABLE" if current_source is None else
-                  "EVALUATION_PROVENANCE_MISMATCH" if not fingerprint_ok else
-                  "EVALUATION_CONTEXT_MISMATCH" if not context_ok else
-                  "EVALUATION_RULESET_UNVERIFIED" if not identity_supplied else
-                  "EVALUATION_RULESET_SUPERSEDED" if not (ruleset_ok and prompt_ok) else
-                  "EVALUATION_NOT_AUTHORIZED")
-        preds["T3-04"] = _pred(
-            "T3-04", ok, reason,
-            result_id=str(accepted["result_id"]), run_id=str(accepted["run_id"]),
-            execution_outcome=accepted["execution_outcome"],
-            review_outcome=accepted.get("review_outcome"),
-            validation_status=accepted["validation_status"],
-            finding_count=accepted["finding_count"],
-            source_fingerprint=accepted["source_fingerprint"],
-            current_source_fingerprint=current_source,
-            confirmation_snapshot_digest=snapshot_digest,
-            context_id=context_id,
-            ruleset_version=accepted["ruleset_version"],
-            prompt_version=accepted["prompt_version"],
-            expected_ruleset_version=expected.get("ruleset_version"),
-            expected_prompt_version=expected.get("prompt_version"),
-            authorization_consumed=authorized,
-            zero_findings=accepted["finding_count"] == 0,
-        )
+        preds["T3-04"] = _findings_evaluation(
+            records, context_id=context_id, snapshot_digest=snapshot_digest)
 
     # ---- T3-05 objective resolution -------------------------------------
     #

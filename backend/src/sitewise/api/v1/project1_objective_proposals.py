@@ -389,6 +389,12 @@ def assert_ledger_target(engine) -> None:
 # --------------------------------------------------------------------------
 # Execution / decision error mapping
 # --------------------------------------------------------------------------
+#: E1/E3 refusal. Distinct from ``BDJ_OBJECTIVE_ALREADY_ATTEMPTED``, which is the
+#: ledger's per-slot uniqueness: this one means the *request* is byte-identical
+#: to one already sent for this revision, so dispatching it again cannot produce
+#: a different answer and must not consume an attempt.
+_IDENTICAL_RETRY = 'BDJ_OBJECTIVE_IDENTICAL_RETRY'
+
 _EXECUTION_HELD = {
     'RESTRICTED_WORKFLOW_PRINCIPAL_REQUIRED': (503, 'LEDGER_PRINCIPAL_REFUSED'),
     'WORKFLOW_STORAGE_UNAVAILABLE': (503, 'LEDGER_STORAGE_UNAVAILABLE'),
@@ -607,8 +613,17 @@ def _current_rows(engine, session, *, assessment_id, user, revision, context_id,
         rows = objective_adapter.read_for_assessment(
             engine, assessment_id, user.user_id, revision, 100)
     except WorkflowHeld as exc:
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='PERSISTENCE_FAILED', validation_detail=str(exc)[:200])
         raise _held(exc, _EXECUTION_HELD, 503, 'PROPOSAL_STORAGE_UNAVAILABLE') from None
     except Exception:
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='PERSISTENCE_FAILED',
+            validation_detail='PERSISTENCE_EXCEPTION')
         raise _refused('PROPOSAL_STORAGE_UNAVAILABLE', 503) from None
 
     scoped = []
@@ -1191,6 +1206,18 @@ def evaluate_objective_proposals(
         confirmation_id=confirmation_id,
         source_fingerprint=source_fingerprint,
         context_packet_hash=context_packet_hash)
+
+    # E7: the objectives recorded under *earlier* confirmations. Comparison
+    # material only -- they are never added to ``existing_rows``, never counted
+    # toward capacity and never carried forward as approvals. A read failure
+    # degrades to an empty history: the pass can run without it, and a broken
+    # history read must not become a refusal to generate.
+    try:
+        prior_objectives = _history_rows(
+            engine, session, assessment_id=assessment_id, user=user,
+            confirmation_id=confirmation_id)
+    except Exception:  # noqa: BLE001 - history is advisory, never a gate
+        prior_objectives = []
     try:
         # Capacity is measured over the rows that still hold a slot, not over
         # every row the readback returned. An objective released by a recorded
@@ -1278,6 +1305,27 @@ def evaluate_objective_proposals(
     try:
         prior_for_revision = objective_pass_count(
             ledger_engine, user.user_id, assessment_id, revision=revision)
+    except WorkflowHeld as exc:
+        raise _held(exc, _EXECUTION_HELD, 503, 'LEDGER_STORAGE_UNAVAILABLE') from None
+
+    # Owner decision, 2026-11-30: the cumulative attempt ceiling is WITHDRAWN.
+    #
+    # E2 briefly made the three-slot budget revision-wide, which is what refused
+    # an assessment whose three attempts had already run. That ceiling is gone.
+    # What remains is exactly what the decision retains:
+    #
+    # * the per-run slot bound 1..3 is *technical* -- it is the shape of the
+    #   attempt ledger, and a further run is provisioned for a further pass. It
+    #   is never a limit on how many passes a confirmation may make.
+    # * the repeated identical request is refused before dispatch (E1), so a
+    #   withheld pass cannot be re-sent and cannot burn spend.
+    # * the operational cost breaker (``objective_pass_budget``) is the financial
+    #   control, and approval capacity (``APPROVED_CAP``) is the real limit.
+    #
+    # Historical attempt counts are therefore never consulted as a gate again:
+    # ``prior_for_revision`` is read only to select the epoch, and the ceiling
+    # that made an assessment with three spent attempts un-generatable is gone.
+    try:
         pass_epoch = prior_for_revision // ATTEMPT_SLOTS_PER_RUN
         run_id = ensure_objective_run(
             ledger_engine, user.user_id, assessment_id, revision,
@@ -1326,6 +1374,43 @@ def evaluate_objective_proposals(
     # engine applies to its own runner call.
     slot_kwargs = ({'attempt_slot': dispatch_slot}
                    if dispatch_slot > 1 else {})
+    # E1/E3: refuse an ineffective repeat *before* the provider is called.
+    #
+    # A pass the duplicate guard withholds writes no row, so the next attempt
+    # rebuilds a byte-identical request; at temperature 0 that returns the same
+    # answer and is withheld again, forever. The request hash is the request's
+    # identity, so recognising it here costs nothing and consumes no attempt, no
+    # authorization and no budget.
+    #
+    # The prior attempt is captured rather than passed through the exception, so
+    # the refusal can say whether an identical request is still in flight (a
+    # duplicate submission) or already finished without adding anything.
+    identical: dict = {}
+
+    def _guard_identical_request(stage, request_hash):
+        # A ledger that cannot answer is not evidence of a repeat: the guard
+        # proceeds rather than refusing, exactly as ``prior_request`` returns
+        # ``None`` when history is unreadable. That also keeps every ledger
+        # double that predates this method working unchanged.
+        prior_request = getattr(ledger, 'prior_request', None)
+        if not callable(prior_request):
+            return
+        prior = prior_request(stage, request_hash)
+        if prior is None:
+            return
+        # Normalised to JSON scalars here: this dict goes into an HTTP error
+        # detail, and the ledger returns a UUID and a timestamp.
+        reserved_at = prior.get('reserved_at')
+        identical.update({
+            'run_id': str(prior.get('run_id')),
+            'attempt_no': int(prior.get('attempt_no') or 0),
+            'reserved_at': (reserved_at.isoformat()
+                            if hasattr(reserved_at, 'isoformat') else reserved_at),
+            'outcome': prior.get('outcome'),
+        })
+        identical['request_sha256'] = request_hash
+        raise WorkflowHeld(_IDENTICAL_RETRY)
+
     try:
         result = engine_bdj.propose_objectives(
             packet,
@@ -1341,8 +1426,51 @@ def evaluate_objective_proposals(
             # What the assessment already holds, so the model can avoid repeating
             # one. The server still refuses a repeat (below); this only makes the
             # honest answer the easy one.
-            existing_objectives=existing_rows, **slot_kwargs)
+            existing_objectives=existing_rows,
+            # What earlier confirmations held, for comparison only (E7).
+            prior_objectives=prior_objectives,
+            pre_dispatch=_guard_identical_request,
+            **slot_kwargs)
     except WorkflowHeld as exc:
+        if str(exc) == _IDENTICAL_RETRY:
+            in_flight = identical.get('outcome') is None
+            # Why the previous attempt produced nothing. A refusal that says
+            # only "repeating would return the same answer" is true and useless:
+            # the owner cannot tell a duplicate from a validator refusal, and
+            # those need different actions (DD-212).
+            prior_ending = None
+            try:
+                from sitewise.project1 import objective_disposition as _disp
+                prior_ending = _disp.latest_for_assessment(
+                    ledger_engine, actor_id=user.user_id,
+                    assessment_id=assessment_id)
+            except Exception:  # noqa: BLE001 - a diagnostic never fails the refusal
+                prior_ending = None
+            cause = (prior_ending or {}).get('validation_detail')
+            if cause:
+                message = (
+                    'This exact request has already been evaluated and its '
+                    f'answer was refused by validation ({cause}), so repeating '
+                    'it unchanged would return the same refused answer and '
+                    'spend another provider call. Nothing was dispatched. '
+                    'Change the confirmed declaration, or decide the objective '
+                    'on record, and the next pass will be a different request.')
+            else:
+                message = (
+                    'This exact request has already been evaluated and added no '
+                    'new objective, so repeating it would return the same '
+                    'answer. Approve or reject the objective on record, change '
+                    'the confirmed declaration, or free a slot, and a further '
+                    'pass will be a genuinely different request.')
+            raise _refused(
+                _IDENTICAL_RETRY, 409,
+                ('An identical generation request is already in flight for this '
+                 'confirmation. Nothing was dispatched a second time.'
+                 if in_flight else message),
+                prior=identical, prior_ending=prior_ending,
+                execution={'run_id': str(run_id),
+                           'attempt_no': prior_attempts,
+                           'dispatched': False}) from None
         raise _held(exc, _EXECUTION_HELD, 503, 'BDJ_OBJECTIVE_EXECUTION_HELD') from None
 
     execution = _execution_block(
@@ -1364,6 +1492,17 @@ def evaluate_objective_proposals(
                        execution=execution)
     if outcome != 'reviewed':
         code = _checkpoint_reason(result, 4) or 'CANDIDATE_VALIDATION_FAILED'
+        # DD-212: keep what the model proposed and which field the validator
+        # rejected. Without this the owner is told "validation refused" and
+        # nothing else -- the raw response is not retained on this path, so the
+        # refusal was uninvestigable after the fact.
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='VALIDATION_REFUSED', validation_detail=str(code)[:200],
+            detail={'diagnostics': list(result.get('diagnostics') or [])[:12],
+                    'refused_objectives': list(
+                        result.get('refused_objectives') or [])[:3]})
         raise _refused('BDJ_OBJECTIVE_CANDIDATE_REJECTED', 422, reason=code,
                        execution=execution)
 
@@ -1381,6 +1520,11 @@ def evaluate_objective_proposals(
             proposal, context_packet=context_packet,
             context_id=str(payload.context_id))
     except ValidationError:
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='VALIDATION_REFUSED',
+            validation_detail='CANDIDATE_VALIDATION_FAILED')
         raise _refused('BDJ_OBJECTIVE_CANDIDATE_REJECTED', 422,
                        reason='CANDIDATE_VALIDATION_FAILED') from None
     except WorkflowHeld as exc:
@@ -1416,11 +1560,50 @@ def evaluate_objective_proposals(
             if entry['index'] not in matched_index:
                 duplicates.append(entry)
                 matched_index.add(entry['index'])
+    # E7: a repeat of an objective approved under an *earlier* confirmation.
+    #
+    # The comparison is revision-aware and deliberately narrow: only approved or
+    # pending history blocks, because a rejected objective may legitimately be
+    # proposed again once the source has changed. The entry keeps ``basis``
+    # 'TEXT' -- the disposition store's CHECK accepts only TEXT and CONSTRUCT --
+    # and carries ``origin_revision`` beside it, so the page can say *which*
+    # revision the repeated objective came from.
+    historical = [row for row in prior_objectives
+                  if str(row.get('review_state') or '').upper()
+                  in ('APPROVED', 'CANDIDATE')]
+    if historical:
+        origin_by_proposal = {str(row.get('proposal_id')): row.get('origin_revision')
+                              for row in historical}
+        for entry in duplicates_module.find(bound.proposals, historical):
+            if entry['index'] in matched_index:
+                continue
+            entry['basis'] = 'TEXT'
+            entry['historical'] = True
+            entry['origin_revision'] = origin_by_proposal.get(
+                str(entry.get('proposal_id')))
+            duplicates.append(entry)
+            matched_index.add(entry['index'])
+
     if duplicates:
         dropped = {entry['index'] for entry in duplicates}
         bound = bound.model_copy(update={
             'proposals': [rec for position, rec in enumerate(bound.proposals)
                           if position not in dropped]})
+
+    # DD-209/DD-210: an attempt that produced no row is a *disposition*, not a
+    # persistence failure. Distinguish "the duplicate guard withheld everything"
+    # from "the model legitimately proposed nothing" -- both spend a slot, and
+    # until now both were reported as RETURNED_NOT_PERSISTED.
+    if not bound.proposals:
+        ending = ('DUPLICATE_WITHHELD' if duplicates else 'ZERO_RECOMMENDATION')
+        disposition_echo = _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition=ending, proposal_count=0,
+            withheld_count=len(duplicates) or None,
+            duplicate_basis=(duplicates[0].get('basis') if duplicates else None))
+    else:
+        disposition_echo = None
 
     # Truthful provenance. A real dispatch is recorded as LIVE, with the model the
     # adapter requested and — when the provider envelope reported one — the model
@@ -1456,6 +1639,21 @@ def evaluate_objective_proposals(
         raise _refused('PROPOSAL_STORAGE_UNAVAILABLE', 503) from None
 
     created = {row['proposal_id']: bool(row['created']) for row in written}
+    # The disposition describes what this pass *persisted*, so the count is the
+    # surviving recommendation set, not the number of rows newly inserted. A
+    # pass whose recommendations were all already stored inserts nothing; using
+    # the insert count wrote ``PERSISTED`` with 0, which the store's own
+    # invariant refuses, and the refusal surfaced as a 500 on a legitimate
+    # replay (E9).
+    #
+    # ``disposition_echo`` is deliberately NOT reset here: the withheld or
+    # zero-recommendation ending was recorded above, and clearing it would report
+    # a pass that produced nothing as a pass with no disposition at all.
+    if bound.proposals:
+        disposition_echo = _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='PERSISTED', proposal_count=len(bound.proposals))
     rows, _ = _current_rows(
         engine, session, assessment_id=assessment_id, user=user,
         revision=revision, context_id=payload.context_id,
@@ -1466,7 +1664,39 @@ def evaluate_objective_proposals(
     return _evaluation_envelope(
         packet=packet, payload=payload, rows=rows, created=created,
         execution=execution, checkpoints=result.get('checkpoints') or [],
-        capacity=capacity, duplicates=duplicates)
+        capacity=capacity, duplicates=duplicates,
+        disposition=disposition_echo)
+
+
+def _record_objective_disposition(ledger_engine, actor_id, execution, *,
+                                  assessment_id, prior_attempts, disposition,
+                                  proposal_count=0, withheld_count=None,
+                                  duplicate_basis=None,
+                                  validation_detail=None, detail=None) -> dict | None:
+    """Record how this attempt actually ended (DD-209/DD-210).
+
+    Returns the echo for the response -- ``{'disposition': ..., 'recorded': ...}``
+    -- or ``None`` when the attempt identity is unknown (a refusal that happened
+    before any reservation). Recording failure never fails the request: the
+    attempt already has its receipt, and a 503 here would discard a real
+    provider answer to save a diagnostic. ``recorded=False`` is the observable
+    signal that the disposition store is absent or refused the write.
+    """
+    from sitewise.project1 import objective_disposition
+
+    run_id = execution.get('run_id')
+    if run_id is None:
+        return None
+    attempt_no = execution.get('attempt_no')
+    if attempt_no is None:
+        attempt_no = int(prior_attempts) + 1
+    written = objective_disposition.record(
+        ledger_engine, actor_id=actor_id, run_id=run_id,
+        attempt_no=attempt_no, assessment_id=assessment_id,
+        disposition=disposition, proposal_count=proposal_count,
+        withheld_count=withheld_count, duplicate_basis=duplicate_basis,
+        validation_detail=validation_detail, detail=detail)
+    return {'disposition': disposition, 'recorded': bool(written)}
 
 
 class _BothGates:
@@ -1670,7 +1900,7 @@ def _execution_block(*, runner, run_id, ledger_engine, actor_id,
 
 def _evaluation_envelope(*, packet, payload: ProposalRequest, rows, created,
                          execution, checkpoints, capacity=None,
-                         duplicates=()) -> dict:
+                         duplicates=(), disposition=None) -> dict:
     confirmation = packet['confirmation']
     context_packet_hash = execution.get('context_packet_hash')
     proposals = []
@@ -1700,6 +1930,9 @@ def _evaluation_envelope(*, packet, payload: ProposalRequest, rows, created,
         # held, with the state that blocked each one. They are not stored again,
         # so a reader who sees an empty proposal list is owed the reason.
         'duplicates': list(duplicates),
+        # DD-209/DD-210: which ending this attempt actually had, so a reader can
+        # tell "the guard withheld a repeat" from "the write failed".
+        'disposition': disposition,
         # Additive: the cardinality the pass ran under, so a reader of this
         # response can tell what was asked for from what came back. ``None`` when
         # the route did not compute it (a reused pass), never a guess.
@@ -1966,14 +2199,22 @@ def decide_objective_proposal(
     # construct is the dropdown that was removed. A policy refusal leaves the
     # approval intact and is reported truthfully by the decision envelope.
     derived = None
+    resolution = None
     if payload.decision == 'APPROVED':
         derived = _record_derived_admission(
             engine, proposal_id, actor_id=user.user_id,
             source_fingerprint=packet['source_fingerprint'])
+        # The admission is the server's own act, so the objective it implies is
+        # resolved here too: one owner decision, one request, no second control.
+        admission_id = (derived or {}).get('admission_id')
+        if admission_id:
+            resolution = _resolve_admitted_objective(
+                actor_id=user.user_id, admission_id=admission_id)
 
     return _decision_envelope(
         engine, proposal_id, user, assessment_id, payload, packet,
-        context_packet, decided=decided, derived_admission=derived)
+        context_packet, decided=decided, derived_admission=derived,
+        objective_resolution=resolution)
 
 
 @router.get('/assessments/{assessment_id}/objective-proposals/{proposal_id}/decision')
@@ -2111,10 +2352,91 @@ def _admission_envelope(engine, proposal_id, user, assessment_id,
     }
 
 
+def _resolve_admitted_objective(*, actor_id, admission_id) -> dict:
+    """Turn an admitted objective into a verified research objective.
+
+    Owner instruction 2026-11-30: approval implies admission, and admission
+    implies objective resolution. There is no second owner action — the manual
+    admission control was removed earlier and is not reintroduced here. This
+    runs immediately after the derived admission is written, inside the same
+    request that recorded the approval.
+
+    What it does, and nothing more:
+
+    * reads the admission the server just wrote (owner-scoped);
+    * refuses to invent a fixed objective when the admission binds none —
+      ``BDJ_ADMISSION_BINDS_NO_FIXED_OBJECTIVE`` is reported instead;
+    * calls the existing ``ConfirmationService.confirm_admitted_objective``,
+      which re-verifies every identity against the current confirmation and
+      writes the objective plus its ``bdj-admitted-objective/1`` provenance.
+
+    A refusal never undoes the approval and never asks the owner to approve
+    again: it returns the precise blocker so the page can state it. Nothing here
+    authorises QG, fielding or publication.
+    """
+    from uuid import UUID as _UUID
+
+    from sqlalchemy import text
+
+    from sitewise.db.m2_session import m2_session_for
+    from sitewise.domain.m2_provenance import M2ConfirmationConflict
+    from sitewise.repositories.m2_repository import SqlModelM2Repository
+    from sitewise.services.confirmation_service import ConfirmationService
+
+    def refused(code, detail):
+        return {'attempted': True, 'status': 'REFUSED', 'code': code,
+                'objective_id': None, 'objective_version': None,
+                'detail': detail}
+
+    try:
+        with m2_session_for(actor_id) as session:
+            row = session.execute(text("""
+                SELECT admission_id, decision, objective_id, policy_disposition,
+                       confirmation_id, confirmation_revision
+                FROM public.m2_bdj_objective_admissions
+                WHERE admission_id = :aid AND actor_user_id = :uid
+            """), {'aid': str(admission_id), 'uid': str(actor_id)}).mappings().one_or_none()
+            if row is None:
+                return refused('BDJ_ADMISSION_NOT_FOUND',
+                               'The admission this approval implies could not be read.')
+            if row['objective_id'] is None:
+                return refused(
+                    'BDJ_ADMISSION_BINDS_NO_FIXED_OBJECTIVE',
+                    'The approved objective is not one of the six fixed objectives, '
+                    'so it cannot become a measurement target yet.')
+            if row['policy_disposition'] == 'ENTREPRENEUR_CLARIFICATION':
+                return refused(
+                    'BDJ_ADMISSION_CLARIFICATION_PENDING',
+                    'The objective needs clarification before it can be registered.')
+            try:
+                objective = ConfirmationService(
+                    repository=SqlModelM2Repository(session)
+                ).confirm_admitted_objective(
+                    _UUID(str(row['confirmation_id'])), actor_id,
+                    int(row['confirmation_revision']),
+                    admission_id=_UUID(str(row['admission_id'])))
+            except M2ConfirmationConflict as exc:
+                return refused(getattr(exc, 'code', 'BDJ_ADMISSION_REFUSED'), str(exc))
+            except Exception as exc:  # noqa: BLE001 - a named state, not a 500
+                return refused(type(exc).__name__, str(exc)[:200])
+            return {
+                'attempted': True,
+                'status': 'RESOLVED',
+                'code': 'OBJECTIVE_VERIFIED',
+                'objective_id': str(objective.get('id')),
+                'objective_version': str(objective.get('id')),
+                'fixed_objective_id': row['objective_id'],
+                'detail': ('The approved objective is registered as a verified '
+                           'research objective for this confirmation.'),
+            }
+    except Exception as exc:  # noqa: BLE001 - the approval stands regardless
+        return refused(type(exc).__name__, str(exc)[:200])
+
+
 def _decision_envelope(engine, proposal_id, user, assessment_id,
                        payload: ProposalRequest, packet, context_packet, *,
                        decided=None, record=None, review_state=None,
-                       derived_admission=None) -> dict:
+                       derived_admission=None, objective_resolution=None) -> dict:
     from sitewise.project1 import objective_adapter
 
     if record is None:
@@ -2174,6 +2496,18 @@ def _decision_envelope(engine, proposal_id, user, assessment_id,
             'refusal_code': None,
             'admission_id': None,
             'detail': 'Admission is derived only from an APPROVED decision.',
+        },
+        # Automatic objective resolution, reported beside the admission. An
+        # approval is never rolled back because this refused; the code names the
+        # precise eligibility blocker so the page can state it instead of asking
+        # the owner to approve again.
+        'objective_resolution': objective_resolution or {
+            'attempted': False,
+            'status': 'NOT_ATTEMPTED',
+            'code': None,
+            'objective_id': None,
+            'objective_version': None,
+            'detail': 'Objective resolution is attempted only for an APPROVED decision.',
         },
         'finding_authority': 'CANDIDATE_ONLY',
         'status_contract': 'UNRECONCILED_PROPOSAL',

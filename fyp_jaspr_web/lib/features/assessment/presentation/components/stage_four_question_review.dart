@@ -484,6 +484,13 @@ class _StageFourState extends State<StageFourQuestionReview> {
             'The expected answer could not be recorded.';
       }
     });
+    // The intended response is a stored decision, and an approval carries it as
+    // its authority. `_decide` already reported its own writes; without this the
+    // selection was recorded but the page's record was never told, so a stage
+    // that had just gained its last intention kept reading as incomplete until a
+    // browser reload. Only on success: a refusal must not trigger a re-read that
+    // could be mistaken for the record having changed.
+    if (result.ok) component.onStageProgressChanged?.call();
   }
 
   Component _optionRow(QuestionOption option, {String? expected}) => div(

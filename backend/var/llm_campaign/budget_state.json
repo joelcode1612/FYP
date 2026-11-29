@@ -274,6 +274,26 @@
       "at": "2026-11-29T15:25:07.559780+00:00",
       "n": 54,
       "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T20:47:38.263149+00:00",
+      "n": 55,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T20:50:11.501372+00:00",
+      "n": 56,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T20:50:52.529036+00:00",
+      "n": 57,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T20:52:05.245457+00:00",
+      "n": 58,
+      "scenario": "CP-08 synthetic QG research evaluation"
     }
   ],
   "limit": 120,
@@ -289,5 +309,5 @@
     "R4-03:2dac69cc19da0dd8bb624d1b5441404ff023fddce452c8758b190c456a0aefa8": 49,
     "R4-04:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 50
   },
-  "spent": 54
+  "spent": 58
 }

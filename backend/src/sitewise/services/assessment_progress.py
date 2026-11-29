@@ -965,25 +965,40 @@ def _report_evidence(evidence: dict) -> dict:
     """A summary of the Assessment Report skeleton for this confirmation.
 
     Reported, never gated. ``report_composition.compose`` degrades every missing
-    input to a named state and always returns its nine sections, so it cannot
-    fail; a predicate built on it would always pass and would therefore assert
-    nothing. The summary is attached so the report surface and the stage-5 verdict
-    can be read together.
+    *value* to a named state and always returns its nine sections, so the
+    summary cannot fail once the call is made correctly.
+
+    It was not made correctly: ``compose`` takes ``report`` and ``measurement``
+    as **required** keyword arguments, and this function passed neither. The call
+    therefore raised ``TypeError`` on every assessment and the ``except`` below
+    returned ``{'composed': False, 'section_count': 0}`` — permanently, for every
+    record, no matter how complete the report actually was. The docstring's
+    premise ("it cannot fail") was true of the composer and false of this call.
+
+    The two inputs are now passed as empty mappings rather than being omitted.
+    An empty measurement is *not* the same fact as an unread one, so the summary
+    still reports composition only: ``composed`` says the document was built,
+    ``section_count`` says how many sections it has. Section states are read from
+    ``report-composition``, which resolves the real measurement association.
     """
     try:
         from sitewise.services import report_composition
 
         declaration = evidence.get("declaration") or {}
-        composed = report_composition.compose(assessment={
-            "assessment_id": evidence.get("m2_assessment_id"),
-            "requirements_version": declaration.get("assessment_revision"),
-            "m2_confirmation": {
-                "m2_assessment_id": evidence.get("m2_assessment_id"),
-                "confirmation_id": declaration.get("confirmation_id"),
-                "assessment_revision": declaration.get("assessment_revision"),
-                "snapshot_digest": declaration.get("snapshot_digest"),
+        composed = report_composition.compose(
+            assessment={
+                "assessment_id": evidence.get("m2_assessment_id"),
+                "requirements_version": declaration.get("assessment_revision"),
+                "m2_confirmation": {
+                    "m2_assessment_id": evidence.get("m2_assessment_id"),
+                    "confirmation_id": declaration.get("confirmation_id"),
+                    "assessment_revision": declaration.get("assessment_revision"),
+                    "snapshot_digest": declaration.get("snapshot_digest"),
+                },
             },
-        })
+            report={},
+            measurement={},
+        )
         return {
             "composed": True,
             "contract_version": composed.get("contract_version"),

@@ -36,6 +36,18 @@ RESEARCH_INTENTION_ITEMS: dict[str, tuple[str, str, str]] = {
 }
 
 
+#: The admission decisions that mean "the owner admitted this objective".
+#:
+#: ``objective_admission.record_admission`` writes ``WORTH_RESEARCHING`` — that
+#: is the single vocabulary the admission table has ever held (the column's
+#: CHECK admits it, and the admission service's only write uses it). Requiring
+#: the literal token ``ADMITTED`` here refused every real admission, so an
+#: approved objective could never become a research objective and Stage 4's
+#: rule (b) was unreachable. ``ADMITTED`` stays accepted for forward
+#: compatibility with a row written by a future admission path.
+ADMITTED_DECISIONS = frozenset({'ADMITTED', 'WORTH_RESEARCHING'})
+
+
 def admitted_objective_refusal(row, *, confirmation_id, assessment_id, revision):
     """Why an admission may not become a research objective, or ``None``.
 
@@ -55,7 +67,7 @@ def admitted_objective_refusal(row, *, confirmation_id, assessment_id, revision)
             str(row['assessment_id']) != str(assessment_id)):
         return ('BDJ_ADMISSION_CONFIRMATION_MISMATCH',
                 'The admission belongs to a different confirmation or revision.')
-    if row['admission_decision'] != 'ADMITTED':
+    if row['admission_decision'] not in ADMITTED_DECISIONS:
         return ('BDJ_ADMISSION_NOT_ADMITTED',
                 'The owner has not admitted this objective.')
     if row['review_state'] != 'APPROVED':
@@ -382,7 +394,10 @@ class ConfirmationService:
                     confirmation_id=confirmation_id, expected_revision=revision) as verified:
                 verified_digest = verified['snapshot_digest']
             record = self.repo.get_confirmation(confirmation_id, actor_id)
-            if (record is None or record['assessment_revision'] != revision or
+            # Same text-vs-int projection as ``locked_confirmed_source``: compare
+            # the revision numerically so a matching confirmation is not refused.
+            if (record is None or
+                    int(record['assessment_revision']) != int(revision) or
                     record['snapshot_digest'] != verified_digest):
                 raise ConflictError("Reload the current confirmation.")
 

@@ -188,8 +188,14 @@ class TokenHarbor:
             return self.max_tokens
         return core_config.provider_max_tokens()
 
-    def prepare_payload(self, messages, output_type):
-        """Build the exact provider payload without opening a network connection."""
+    def prepare_payload(self, messages, output_type, *, schema=None):
+        """Build the exact provider payload without opening a network connection.
+
+        ``schema`` overrides the model's own JSON schema. The objective arm
+        supplies one whose ``recommendations.maxItems`` equals the number this
+        pass is permitted to return (E8), so the schema the model is held to and
+        the pass ceiling are the same number instead of six versus one.
+        """
         if self.mode not in {'json_schema', 'json_object'}:
             raise WorkflowHeld('PROVIDER_STRUCTURED_MODE_UNVERIFIED')
         max_tokens = self.effective_max_tokens()
@@ -199,7 +205,8 @@ class TokenHarbor:
             raise WorkflowHeld('PROVIDER_MAX_TOKENS_NOT_ADOPTED')
         if max_tokens > MAX_OUTPUT_TOKENS_CEILING:
             raise WorkflowHeld('PROVIDER_MAX_TOKENS_EXCEEDS_CEILING')
-        schema = output_type.model_json_schema()
+        if schema is None:
+            schema = output_type.model_json_schema()
         response_format = {'type': self.mode}
         if self.mode == 'json_schema':
             response_format['json_schema'] = {'name': output_type.__name__,
@@ -211,7 +218,7 @@ class TokenHarbor:
             raise WorkflowHeld('PROVIDER_INPUT_TOO_LARGE')
         return payload
 
-    def complete(self, messages: list[dict], output_type):
+    def complete(self, messages: list[dict], output_type, *, schema=None):
         # Reset per call: an earlier call's identity must never be attributed to
         # a later one that failed before its envelope was parsed.
         self.last_identity = None
@@ -243,7 +250,7 @@ class TokenHarbor:
 
         if not self.enabled or not self._key.get_secret_value():
             raise WorkflowHeld('PROVIDER_NOT_CONFIGURED')
-        payload = self.prepare_payload(messages, output_type)
+        payload = self.prepare_payload(messages, output_type, schema=schema)
         self.last_execution['max_tokens'] = payload['max_tokens']
         if telemetry is not None:
             telemetry['request_bytes'] = len(json.dumps(payload).encode())
@@ -411,6 +418,10 @@ class ModelRunner:
     #: this the ledger would have to learn a new stage name, which is a schema
     #: change for what is really a prompt-version distinction.
     supports_prompt_key = True
+    #: Tells callers this runner accepts the dispatch controls (``pre_dispatch``
+    #: and ``max_recommendations``). Opted into by capability so a double that
+    #: predates them keeps its exact three-argument call shape.
+    supports_dispatch_controls = True
 
     def __init__(self, provider, ledger, prompts, *, disclosure, fallback=None):
         self.provider, self.ledger, self.prompts, self.disclosure = provider, ledger, prompts, disclosure
@@ -435,8 +446,59 @@ class ModelRunner:
         """Identity record of the most recent completed call (for the audit trail)."""
         return getattr(self.provider, 'last_identity', None)
 
+    @staticmethod
+    def output_schema(output_type, max_recommendations=None):
+        """The JSON schema sent to the provider, optionally narrowed.
+
+        ``recommendations.maxItems`` is set to the pass ceiling when one is
+        supplied, so the structure the model is held to states the same number
+        as the policy. Before this, the schema allowed six while the pass
+        permitted one, and a model that used the room it was given had its whole
+        answer refused (E8).
+        """
+        schema = output_type.model_json_schema()
+        if max_recommendations is None:
+            return schema
+        recommendations = (schema.get('properties') or {}).get('recommendations')
+        if isinstance(recommendations, dict) and 'items' in recommendations:
+            recommendations['maxItems'] = int(max_recommendations)
+        return schema
+
+    def prospective_request_hash(self, stage, packet, output_type, *,
+                                 prompt_key=None, max_recommendations=None):
+        """The hash this call *would* reserve, without reserving it.
+
+        One owner for the formula: ``__call__`` uses this too, so a guard built
+        on it cannot drift from the attempt it is meant to predict.
+        """
+        from sitewise.project1.contracts import digest
+        prompt = self.prompts[prompt_key or stage]
+        schema = self.output_schema(output_type, max_recommendations)
+        messages = prompt.messages(packet, schema)
+        return (digest({'messages': messages, 'model': self.model,
+                        'schema': schema, 'mode': self.provider.mode}),
+                messages, schema)
+
+    @staticmethod
+    def _dispatch(provider, messages, output_type, schema):
+        """Call the provider's ``complete`` with the narrowed schema.
+
+        The schema override is passed only to an adapter that declares it. A
+        double written before this change keeps its exact two-argument call
+        shape, so adding the override cannot break an existing test seam.
+        """
+        import inspect
+        try:
+            accepts = 'schema' in inspect.signature(
+                provider.complete).parameters
+        except (TypeError, ValueError):
+            accepts = False
+        if accepts:
+            return provider.complete(messages, output_type, schema=schema)
+        return provider.complete(messages, output_type)
+
     def __call__(self, stage, packet, output_type, *, prompt_key=None,
-                 attempt_slot=1):
+                 attempt_slot=1, max_recommendations=None, pre_dispatch=None):
         self._execution_receipt = None
         from sitewise.project1.contracts import digest
         # `stage` is the governed ledger label; `prompt_key` selects the template.
@@ -445,11 +507,17 @@ class ModelRunner:
         prompt = self.prompts[prompt_key or stage]
         # Trusted adapter must verify exact source purpose/consent/version and provider policy.
         self.disclosure.require_current(stage, packet, ENDPOINT, self.model)
-        messages = prompt.messages(packet, output_type.model_json_schema())
+        request_hash, messages, schema = self.prospective_request_hash(
+            stage, packet, output_type, prompt_key=prompt_key,
+            max_recommendations=max_recommendations)
         if hasattr(self.disclosure, 'require_request'):
             self.disclosure.require_request(self.provider, prompt, messages, output_type)
-        request_hash = digest({'messages': messages, 'model': self.model,
-                               'schema': output_type.model_json_schema(), 'mode': self.provider.mode})
+        # E1/E3: a hook that may refuse this dispatch while nothing has been
+        # reserved. It runs after the request is known to be well-formed and
+        # after every disclosure gate, so a refusal here is about the request's
+        # identity, never about authorisation.
+        if pre_dispatch is not None:
+            pre_dispatch(stage, request_hash)
         # DD-005 mechanism B: a real-data BDJ attempt spends exactly one
         # authorization, in the same transaction as the attempt reservation.
         # The keywords are passed ONLY when there is something to spend, so the
@@ -479,7 +547,7 @@ class ModelRunner:
             'prompt_version':prompt.version, 'prompt_sha256':prompt.fingerprint,
             'request_sha256':request_hash, 'receipt_recorded':False}
         try:
-            output = self.provider.complete(messages, output_type)
+            output = self._dispatch(self.provider, messages, output_type, schema)
         except WorkflowHeld as exc:
             reason = ('unknown_outcome' if str(exc) in {
                 'E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN',
@@ -493,7 +561,7 @@ class ModelRunner:
             self._execution_receipt.update(receipt_recorded=True, receipt_outcome=reason)
             recovered = self._recover_on_fallback(
                 exc, stage=stage, packet=packet, prompt=prompt,
-                output_type=output_type, messages=messages)
+                output_type=output_type, messages=messages, schema=schema)
             if recovered is not None:
                 return recovered
             raise
@@ -504,7 +572,7 @@ class ModelRunner:
 
 
     def _recover_on_fallback(self, exc, *, stage, packet, prompt, output_type,
-                             messages):
+                             messages, schema=None):
         """One bounded attempt on the alternative model, or ``None``.
 
         ``None`` means "the primary's failure stands": the caller re-raises it
@@ -555,12 +623,36 @@ class ModelRunner:
 
         from sitewise.project1.contracts import digest
         request_hash = digest({'messages': messages, 'model': fallback_model,
-                               'schema': output_type.model_json_schema(),
+                               'schema': schema if schema is not None
+                               else output_type.model_json_schema(),
                                'mode': self.fallback.provider.mode})
-        attempt = self.ledger.reserve(stage, prompt.version, prompt.fingerprint,
-                                      request_hash, attempt_slot=2)
+        # E4: the fallback must take a slot that is actually free. A hardcoded
+        # slot 2 collides with ``attempts_run_stage_slot_key`` on the second and
+        # third pass of a run -- the primary has already taken that slot -- and
+        # the collision surfaced as an integrity error rather than as "the
+        # fallback could not run". Asking the ledger is the only way to know.
         try:
-            output = self.fallback.provider.complete(messages, output_type)
+            plan_slot = getattr(self.ledger, 'next_free_slot', None)
+            fallback_slot = (plan_slot(stage) if callable(plan_slot) else 2)
+        except WorkflowHeld as no_slot:
+            self._record_fallback(
+                decision=decision.as_dict(), outcome='REFUSED',
+                refusal='MODEL_ATTEMPT_BUDGET_EXHAUSTED', detail=str(no_slot))
+            return None
+        try:
+            attempt = self.ledger.reserve(
+                stage, prompt.version, prompt.fingerprint,
+                request_hash, attempt_slot=fallback_slot)
+        except WorkflowHeld as taken:
+            # Lost a race for the slot between the read and the insert. The
+            # primary's failure stands; nothing is dispatched.
+            self._record_fallback(
+                decision=decision.as_dict(), outcome='REFUSED',
+                refusal=str(taken), detail='SLOT_TAKEN_BEFORE_RESERVE')
+            return None
+        try:
+            output = self._dispatch(self.fallback.provider, messages,
+                                    output_type, schema)
         except WorkflowHeld as failed:
             outcome = ('unknown_outcome' if str(failed) in {
                 'E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN',

@@ -1,0 +1,208 @@
+import 'dart:async';
+
+import 'package:jaspr/jaspr.dart';
+
+/// A per-assessment change signal.
+///
+/// Every successful write against an assessment bumps one monotonic counter for
+/// that assessment. Widgets that render derived state subscribe and re-read when
+/// the counter moves, instead of every write site having to remember to call
+/// every other widget's refresh callback.
+///
+/// ## Why a counter and not the M2 confirmation revision
+///
+/// The server's confirmation revision only moves when the declaration is
+/// re-confirmed. Several objective approvals, question decisions, generations
+/// and publications can all land inside one confirmed revision, so comparing
+/// revisions would miss every one of them. This counter is client-side and moves
+/// on every successful write, whatever the server's revision does.
+///
+/// ## Why notifications are scheduled, not synchronous
+///
+/// A write handler bumps the counter and then adopts the returned value (see
+/// [AssessmentChangeSync.publishChange]). If listeners ran inside [notify], the
+/// writer's own listener would observe a revision it had not adopted yet and
+/// start a second read of data it is already re-reading. Deferring to a
+/// microtask lets the writer adopt first, and lets a burst of writes in one turn
+/// collapse into a single notification — which is what keeps a five-question
+/// save from becoming five reads.
+///
+/// ## What this is not
+///
+/// It carries no data and is not a cache. It is a "something moved" signal; the
+/// authoritative payload is always re-read from the server. It also does not
+/// cross browser tabs or users — that needs a server-side revision token and is
+/// deliberately out of scope here.
+class AssessmentChangeBus {
+  AssessmentChangeBus();
+
+  /// The process-wide bus. One instance is enough because the key is the
+  /// assessment id, so two assessments never observe each other.
+  static final AssessmentChangeBus instance = AssessmentChangeBus();
+
+  final Map<String, _Channel> _channels = <String, _Channel>{};
+
+  /// The revision currently recorded for [assessmentId]. Zero when nothing has
+  /// been published (including for an empty id, which is not an assessment).
+  int revisionOf(String assessmentId) =>
+      assessmentId.isEmpty ? 0 : (_channels[assessmentId]?.revision ?? 0);
+
+  /// The last reason published for [assessmentId]. Diagnostics only: no
+  /// behaviour depends on it, so a mislabelled write cannot corrupt state.
+  String reasonOf(String assessmentId) =>
+      assessmentId.isEmpty ? '' : (_channels[assessmentId]?.reason ?? '');
+
+  /// Records that the persisted state of [assessmentId] changed.
+  ///
+  /// Returns the new revision. A writer that is about to re-read the same data
+  /// itself should adopt it with [AssessmentChangeSync.adoptChange] (or call
+  /// [AssessmentChangeSync.publishChange], which does both) so its own write
+  /// does not schedule a second read.
+  int notify(String assessmentId, {String reason = ''}) {
+    if (assessmentId.isEmpty) return 0;
+    final channel = _channels.putIfAbsent(assessmentId, _Channel.new);
+    channel.revision += 1;
+    channel.reason = reason;
+    if (!channel.scheduled) {
+      channel.scheduled = true;
+      scheduleMicrotask(() => _flush(channel));
+    }
+    return channel.revision;
+  }
+
+  void _flush(_Channel channel) {
+    channel.scheduled = false;
+    // A copy, because a listener may detach itself (or another) while running.
+    // Membership is re-checked before each call: a widget that disposed during
+    // this flush must not be invoked at all, rather than relying on its own
+    // `mounted` guard to make a dead call harmless.
+    for (final listener in List<void Function()>.of(channel.listeners)) {
+      if (!channel.listeners.contains(listener)) continue;
+      listener();
+    }
+  }
+
+  /// Subscribes [listener] and returns the revision current at subscription, so
+  /// a widget starts "up to date" instead of treating its own attach as a
+  /// change. Subscribing twice with the same listener is a no-op.
+  int attach(String assessmentId, void Function() listener) {
+    if (assessmentId.isEmpty) return 0;
+    final channel = _channels.putIfAbsent(assessmentId, _Channel.new);
+    if (!channel.listeners.contains(listener)) {
+      channel.listeners.add(listener);
+    }
+    return channel.revision;
+  }
+
+  void detach(String assessmentId, void Function() listener) {
+    if (assessmentId.isEmpty) return;
+    _channels[assessmentId]?.listeners.remove(listener);
+  }
+
+  /// How many listeners are attached to [assessmentId]. Tests use this to prove
+  /// a disposed widget left nothing behind.
+  int listenerCount(String assessmentId) =>
+      assessmentId.isEmpty ? 0 : (_channels[assessmentId]?.listeners.length ?? 0);
+}
+
+class _Channel {
+  int revision = 0;
+  String reason = '';
+  bool scheduled = false;
+  final List<void Function()> listeners = <void Function()>[];
+}
+
+/// Adds "re-read when this assessment changes" to a Jaspr [State].
+///
+/// The host provides [onAssessmentChanged] and calls [attachChangeSyncTo] with
+/// the marketplace assessment id. The mixin guarantees:
+///
+///  * **One read at a time.** A burst of changes produces at most one trailing
+///    read, so a five-question save does not become five concurrent reads that
+///    can land out of order and overwrite each other.
+///  * **No double read after your own write.** [publishChange] bumps the bus
+///    *and* adopts the new revision, so the write handler's own re-read is the
+///    only read it causes.
+///  * **No read after dispose.** Every entry point checks [mounted], and
+///    [detachChangeSync] removes the listener.
+///  * **No loop.** A read never publishes, so a refresh cannot re-trigger
+///    itself.
+mixin AssessmentChangeSync<T extends StatefulComponent> on State<T> {
+  /// Re-read the authoritative state. Must not write to the server.
+  Future<void> onAssessmentChanged();
+
+  String _attachedKey = '';
+  int _seenRevision = 0;
+  bool _refreshInFlight = false;
+  bool _refreshQueued = false;
+
+  /// The assessment this State is currently subscribed to, or empty.
+  String get changeSyncKey => _attachedKey;
+
+  /// Subscribes to [assessmentId], replacing any previous subscription.
+  ///
+  /// Safe to call on every build: a repeat call with the same id does nothing.
+  void attachChangeSyncTo(String assessmentId) {
+    if (assessmentId.isEmpty) return;
+    if (_attachedKey == assessmentId) return;
+    detachChangeSync();
+    _attachedKey = assessmentId;
+    _seenRevision = AssessmentChangeBus.instance.attach(
+      assessmentId,
+      _handleChange,
+    );
+  }
+
+  void detachChangeSync() {
+    if (_attachedKey.isEmpty) return;
+    AssessmentChangeBus.instance.detach(_attachedKey, _handleChange);
+    _attachedKey = '';
+  }
+
+  /// Marks [revision] as already seen. Used by a writer that has re-read (or is
+  /// about to re-read) the state it changed.
+  void adoptChange(int revision) {
+    if (revision > _seenRevision) _seenRevision = revision;
+  }
+
+  /// Announces that this State just persisted a change to the assessment, and
+  /// adopts the resulting revision so the State does not read twice.
+  ///
+  /// [reason] is diagnostic only — see [AssessmentChangeBus.reasonOf].
+  int publishChange({String reason = ''}) {
+    if (_attachedKey.isEmpty) return 0;
+    final revision = AssessmentChangeBus.instance.notify(
+      _attachedKey,
+      reason: reason,
+    );
+    adoptChange(revision);
+    return revision;
+  }
+
+  void _handleChange() {
+    if (!mounted) return;
+    final revision = AssessmentChangeBus.instance.revisionOf(_attachedKey);
+    if (revision == _seenRevision) return;
+    // Adopt before awaiting: a second change during the read must schedule a
+    // trailing read, not be swallowed by this one.
+    _seenRevision = revision;
+    unawaited(_runChangeRefresh());
+  }
+
+  Future<void> _runChangeRefresh() async {
+    if (_refreshInFlight) {
+      _refreshQueued = true;
+      return;
+    }
+    _refreshInFlight = true;
+    try {
+      do {
+        _refreshQueued = false;
+        if (!mounted) return;
+        await onAssessmentChanged();
+      } while (_refreshQueued && mounted);
+    } finally {
+      _refreshInFlight = false;
+    }
+  }
+}

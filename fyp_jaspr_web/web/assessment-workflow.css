@@ -78,9 +78,12 @@
   background: #d7dee9;
 }
 
+/* Completed and current steps both advance the line. The line is the action
+   colour (blue), matching the completed circle below — the green `--success`
+   pair this used to read belongs to status badges, not to the journey. */
 .sw-assessment-journey__step--complete::before,
 .sw-assessment-journey__step--current::before {
-  background: var(--success, #0d9488);
+  background: var(--action, #1d4ed8);
 }
 
 .sw-assessment-journey__control {
@@ -133,17 +136,21 @@ a.sw-assessment-journey__control:hover
   font-size: 13px;
 }
 
+/* A completed step is the journey's own colour (blue), not the status-badge
+   green: on this tracker the tick already says "done", and the green circle
+   read as a different kind of state beside the blue current step. The lighter
+   accent keeps "you are here" distinguishable from "already done". */
 .sw-assessment-journey__step--complete
 .sw-assessment-journey__circle {
-  background: var(--success, #0d9488);
-  border-color: var(--success, #0d9488);
+  background: var(--action, #1d4ed8);
+  border-color: var(--action, #1d4ed8);
   color: #fff;
 }
 
 .sw-assessment-journey__step--current
 .sw-assessment-journey__circle {
-  background: var(--action, #1d4ed8);
-  border-color: var(--action, #1d4ed8);
+  background: var(--accent, #3b82f6);
+  border-color: var(--accent, #3b82f6);
   color: #fff;
 }
 

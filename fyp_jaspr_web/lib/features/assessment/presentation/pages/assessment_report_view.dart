@@ -8,6 +8,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/assessment_report.da
 import 'package:sitewise_jaspr_web/features/assessment/data/business_description.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/chart_spec.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/chart_preview.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/decision_register.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/explanation_candidate.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/measurement_chart_preview.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/q01_synthetic_preview.dart';
@@ -763,6 +764,183 @@ final class AssessmentReportView extends StatelessComponent {
   };
 
   List<Component> _decisions() {
+    // The server's register wins whenever it was composed. It is read from the
+    // confirmed research record (`m2_bdj_objective_proposals`,
+    // `m2_bdj_objective_admissions`, `m2_qg_candidate_reviews`) at the revision
+    // this report describes, so it is the stored history — not this session.
+    final composed = composition?.byIndex('04');
+    final registerPayload = composed?.decisionRegister;
+    if (composed != null && registerPayload != null) {
+      return _decisionsFromRegister(composed, registerPayload);
+    }
+    return _decisionsFromSession();
+  }
+
+  /// Section 04, rendered from the server's decision register.
+  ///
+  /// Nothing is upgraded here: each row prints its own stored status. A BDJ
+  /// proposal the owner approved *for review* is shown as a proposal at
+  /// `APPROVED`, beside the admission row that decides whether it became a
+  /// research objective — because those are two different acts and the earlier
+  /// page collapsed them into one "Research objective" sentence.
+  List<Component> _decisionsFromRegister(
+    ComposedSection composed,
+    DecisionRegister register,
+  ) {
+    final objectives =
+        register.items.where((item) => item.kind == 'OBJECTIVE').toList();
+    final proposals =
+        register.items.where((item) => item.kind == 'OBJECTIVE_PROPOSAL').toList();
+    final admissions =
+        register.items.where((item) => item.kind == 'OBJECTIVE_ADMISSION').toList();
+    final questions =
+        register.items.where((item) => item.kind == 'QUESTION').toList();
+
+    final revision = register.m2ConfirmationRevision;
+    final revisionLabel =
+        revision == null ? '' : ' · revision $revision';
+    final tone = register.isPresent
+        ? 'success'
+        : register.isSuperseded
+            ? 'warning'
+            : 'neutral';
+
+    final objectiveCards = <Component>[];
+    for (final row in objectives) {
+      objectiveCards.add(p(classes: 'asw-rpt__body', [
+        Component.text(row.label ?? 'Research objective recorded.'),
+      ]));
+      objectiveCards.add(_decisionStateRow(row, tone: 'neutral'));
+    }
+    for (final row in proposals) {
+      objectiveCards.add(p(classes: 'asw-rpt__body', [
+        Component.text(row.label ?? 'Objective proposal recorded.'),
+      ]));
+      objectiveCards.add(_decisionStateRow(row, tone: 'neutral'));
+    }
+    for (final row in admissions) {
+      objectiveCards.add(_decisionStateRow(row, tone: 'success'));
+    }
+
+    return [
+      _card(
+        icon: 'track_changes',
+        title: 'Research objective',
+        trailing: Pill('Confirmed record$revisionLabel', tone: tone),
+        children: [
+          if (objectiveCards.isEmpty)
+            _emptyInline(
+              register.isUnestablished
+                  ? 'The research decision record could not be read for this '
+                      'report, so nothing is claimed about it.'
+                  : 'No research objective is recorded at the confirmed '
+                      'revision this report describes.',
+            )
+          else
+            ...objectiveCards,
+        ],
+      ),
+      _card(
+        icon: 'checklist',
+        title: 'Question decision register',
+        trailing: Pill(
+          '${questions.length} candidate'
+          '${questions.length == 1 ? '' : 's'}',
+          tone: questions.isEmpty ? 'neutral' : 'success',
+        ),
+        children: [
+          if (questions.isEmpty)
+            _emptyInline(
+              'No question candidate is recorded at the confirmed revision '
+              'this report describes.',
+            )
+          else
+            div(classes: 'table-scroll', [
+              table(classes: 'asw-rpt__table', [
+                thead([
+                  tr([
+                    th([Component.text('Candidate')]),
+                    th([Component.text('Objective')]),
+                    th([Component.text('State')]),
+                    th([Component.text('Review')]),
+                  ]),
+                ]),
+                tbody([
+                  for (final row in questions)
+                    tr([
+                      td([
+                        span(classes: 'asw-rpt__id', [
+                          Component.text(row.id),
+                        ]),
+                      ]),
+                      td([Component.text(row.objectiveId ?? '—')]),
+                      td([
+                        StatusBadge(
+                          row.state ?? 'UNKNOWN',
+                          tone: row.state == 'VALIDATED' ? 'success' : 'neutral',
+                        ),
+                      ]),
+                      td([Component.text(row.detail ?? 'Undecided')]),
+                    ]),
+                ]),
+              ]),
+            ]),
+          p(classes: 'asw-rpt__note', [
+            strong([Component.text('Stored record: ')]),
+            Component.text(
+              register.isPresent
+                  ? 'these decisions are read from the confirmed research '
+                      'record at the revision this report describes. They are '
+                      'design decisions, not findings.'
+                  : register.isSuperseded
+                      ? 'no decision is recorded at the revision this report '
+                          'describes. ${register.supersededCount} decision '
+                          'record(s) exist at earlier revisions and describe a '
+                          'previous version of the business declaration.'
+                      : 'no decision is recorded for this assessment at any '
+                          'revision.',
+            ),
+          ]),
+        ],
+      ),
+      if (register.isPresent && register.supersededCount > 0)
+        _card(
+          icon: 'history',
+          title: 'Earlier decision records',
+          trailing: Pill('Not current', tone: 'warning'),
+          children: [
+            p(classes: 'asw-rpt__body', [
+              Component.text(
+                '${register.supersededCount} decision record(s) exist at '
+                'earlier revisions. They are not shown as current: a decision '
+                'recorded against an earlier confirmation does not apply to '
+                'the revision this report describes.',
+              ),
+            ]),
+          ],
+        ),
+    ];
+  }
+
+  /// One register row's stored status, with the row's own kind label.
+  Component _decisionStateRow(DecisionRegisterItem row, {String tone = 'neutral'}) =>
+      div(classes: 'asw-rpt__kpis', [
+        span(classes: 'asw-rpt__id', [Component.text(row.kindLabel)]),
+        if (row.state != null)
+          StatusBadge(row.state!, tone: tone),
+        if (row.detail != null)
+          span(classes: 'asw-rpt__note', [Component.text(row.detail!)]),
+      ]);
+
+  /// Section 04 as the page used to build it, kept only as a fallback.
+  ///
+  /// This is this browser session's own view: the question register derived in
+  /// Step 4 and the clicks held in memory. It is **not** the stored history —
+  /// the backend persists every decision in `m2_qg_candidate_reviews` and the
+  /// BDJ objective tables — so the note says which of the two a reader is
+  /// looking at instead of claiming, as this page once did, that no endpoint
+  /// persists them.
+  List<Component> _decisionsFromSession() {
     final approved = decisions.values.where((v) => v == 'approve').length;
     final rejected = decisions.values.where((v) => v == 'reject').length;
     final pending = register.length - approved - rejected;
@@ -833,11 +1011,11 @@ final class AssessmentReportView extends StatelessComponent {
               ]),
             ]),
           p(classes: 'asw-rpt__note', [
-            strong([Component.text('Session only: ')]),
+            strong([Component.text('Session view: ')]),
             Component.text(
-              'these decisions are held in this browser session. No endpoint '
-              'persists them yet, so the report shows them as session '
-              'decisions rather than a stored history.',
+              'these are this browser session\'s own selections. The stored '
+              'decisions are read from the confirmed research record and shown '
+              'here once the backend composition for this report is available.',
             ),
           ]),
         ],
@@ -1165,6 +1343,8 @@ final class AssessmentReportView extends StatelessComponent {
     final drawn = charts.drawable.length;
     final held = charts.heldCount;
     final unmeasured = charts.notMeasuredCount;
+    final unchartable = charts.notChartableCount;
+    final unknownState = charts.unknownStateCount;
     final unreadable = QuestionCharts.fixedQuestionCount - rows.length;
     final campaign = charts.campaignId;
 
@@ -1192,6 +1372,13 @@ final class AssessmentReportView extends StatelessComponent {
                     'a drawable distribution',
                 '$held hold measured evidence that may not be disclosed',
                 '$unmeasured have no evidence for this campaign',
+                // Not "no evidence": the question was asked, but its contract
+                // has no question-level distribution to draw. Omitting the
+                // bucket made the parts sum to less than the instrument.
+                if (unchartable > 0)
+                  '$unchartable cannot be charted at question level',
+                if (unknownState > 0)
+                  '$unknownState carry a state this report does not recognise',
                 if (unreadable > 0) '$unreadable panel(s) could not be read',
               ].join('; '),
             ),

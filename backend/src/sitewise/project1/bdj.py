@@ -256,6 +256,46 @@ def _require_approach_b_grounding(issue, labels: set,
     labels.add(issue.rule_id)
 
 
+def _refused_objectives(raw, limit: int = 3) -> list[dict]:
+    """The objectives a refused response proposed, bounded and sanitised.
+
+    A validation refusal used to discard the model's output entirely: the
+    exception names a code, ``bdj_raw_responses`` is not written on this path,
+    and the route recorded only that code. The owner was therefore told
+    "validation refused" with no way to learn *what* was refused or why (DD-212).
+
+    This keeps the sentence and the cited item keys -- never a value, never a
+    provider body -- so a refusal can be explained and, where the contract
+    permits, not repeated. Bounded so a hostile or runaway response cannot turn
+    a diagnostic into a payload.
+    """
+    if not isinstance(raw, dict):
+        return []
+    recommendations = raw.get('recommendations')
+    if not isinstance(recommendations, list):
+        return []
+    out = []
+    for rec in recommendations[:limit]:
+        if not isinstance(rec, dict):
+            continue
+        text = rec.get('research_objective')
+        if not isinstance(text, str) or not text.strip():
+            continue
+        refs = rec.get('source_refs')
+        keys = []
+        if isinstance(refs, list):
+            for ref in refs[:8]:
+                key = ref.get('item_key') if isinstance(ref, dict) else None
+                if isinstance(key, str) and key.strip():
+                    keys.append(key.strip())
+        out.append({
+            'research_objective': text.strip()[:500],
+            'recommendation_status': rec.get('recommendation_status'),
+            'source_item_keys': keys,
+        })
+    return out
+
+
 class BDJEngine:
     def __init__(self, rules=None, model_runner=None):
         self.rules, self.model_runner = rules, model_runner
@@ -355,7 +395,8 @@ class BDJEngine:
                            prompt_key: str | None = None,
                            optional_coverage=(), prior_findings=(),
                            objective_request: dict | None = None,
-                           existing_objectives=(), attempt_slot: int = 1) -> dict:
+                           existing_objectives=(), prior_objectives=(),
+                           pre_dispatch=None, attempt_slot: int = 1) -> dict:
         """Objective-proposal path: model-authored, candidate-only, no findings.
 
         The deterministic detector does not invent proposals. It supplies the
@@ -438,8 +479,19 @@ class BDJEngine:
         # store a repeat whatever the model was told. The field exists to make the
         # honest case the easy one, not to make the check unnecessary.
         from sitewise.project1 import objective_duplicates as duplicates_module
-        model_packet[duplicates_module.MODEL_FIELD] = \
-            duplicates_module.brief(existing_objectives)
+        # E7: the brief now carries the objectives approved under *earlier*
+        # confirmations as well, tagged with the revision they came from and
+        # ``in_force: false``. The adopted prompt already says "never propose an
+        # objective that restates one already approved"; before this, the only
+        # "already approved" the model could see was the current confirmation, so
+        # a new confirmation started blind and re-derived the same objective.
+        #
+        # This is comparison material only. It is not scope: capacity, approval
+        # counting and the duplicate guard's blocking set all stay
+        # confirmation-scoped, so nothing is carried forward as an approval.
+        model_packet[duplicates_module.MODEL_FIELD] = (
+            duplicates_module.brief(existing_objectives) +
+            duplicates_module.brief_history(prior_objectives))
         # The persisted attempt ledger registers governed *stages* (BDJ/QJ/QG),
         # not prompt names. A governed runner therefore keeps the BDJ stage and
         # selects the objective prompt through `prompt_key` — the same mechanism
@@ -457,11 +509,28 @@ class BDJEngine:
         # and every caller that has not heard of slots -- keeps working
         # unchanged. Same rule as ``review()`` and the ledger's
         # ``attempt_kwargs``.
+        # The pass ceiling is read from the plan the caller supplied, before the
+        # call rather than after it, because it is now part of the request: the
+        # schema sent to the provider narrows `recommendations.maxItems` to this
+        # number (E8), and the identical-request guard hashes that schema.
+        pass_ceiling = None
+        if objective_request is not None:
+            try:
+                pass_ceiling = int(objective_request.get('propose'))
+            except (TypeError, ValueError):
+                pass_ceiling = None
         slot_kwargs = ({'attempt_slot': attempt_slot}
                        if attempt_slot != 1 else {})
+        # Dispatch controls are opted into by capability, like ``prompt_key``, so
+        # a double that predates them keeps its exact call shape.
+        control_kwargs = ({'max_recommendations': pass_ceiling,
+                           'pre_dispatch': pre_dispatch}
+                          if getattr(runner, 'supports_dispatch_controls', False)
+                          else {})
         if getattr(runner, 'supports_prompt_key', False):
             raw = runner('BDJ', model_packet, ObjectiveProposal,
-                         prompt_key=selected_prompt_key, **slot_kwargs)
+                         prompt_key=selected_prompt_key,
+                         **control_kwargs, **slot_kwargs)
         elif prompt_key is not None:
             # A runner that cannot select a prompt must not silently run the
             # adopted one while the receipt claims the requested arm.
@@ -471,17 +540,11 @@ class BDJEngine:
                          **slot_kwargs)
         events.append({'checkpoint': 3, 'name': 'Uncertainty interpretation',
                        'outcome': 'model_returned'})
-        # The pass ceiling is re-applied to the model's output, not merely
-        # requested from it. ``objective_request['propose']`` is the number this
-        # pass was asked for; ``None`` when the caller supplied no plan, in which
-        # case only the schema ceiling applies. Read from the plan rather than
-        # from the constant so the request and the enforcement cannot disagree.
-        pass_ceiling = None
-        if objective_request is not None:
-            try:
-                pass_ceiling = int(objective_request.get('propose'))
-            except (TypeError, ValueError):
-                pass_ceiling = None
+        # The pass ceiling is re-applied to the model's output as well, not
+        # merely requested from it: the schema narrowed what the model could
+        # return, and this refuses anything that ignored the schema anyway.
+        # ``pass_ceiling`` was resolved before the dispatch because it is part of
+        # the request, so the request and the enforcement cannot disagree.
         try:
             proposal = validate_objective_proposal(raw, packet,
                                                    max_recommendations=pass_ceiling)
@@ -493,7 +556,8 @@ class BDJEngine:
                  'reason': 'CANDIDATE_VALIDATION_FAILED'},
                 {'checkpoint': 5, 'outcome': 'held'}], [], 'rejected',
                 diagnostics=validation_diagnostics.collect(
-                    exc, detail_code='CANDIDATE_VALIDATION_FAILED'))
+                    exc, detail_code='CANDIDATE_VALIDATION_FAILED'),
+                refused_objectives=_refused_objectives(raw))
         except WorkflowHeld as exc:
             # Record the actual hold code on the internal checkpoint. Codes are
             # safe identifiers; the external API keeps its sanitised message, so
@@ -502,7 +566,8 @@ class BDJEngine:
                 {'checkpoint': 4, 'outcome': 'rejected', 'reason': str(exc)},
                 {'checkpoint': 5, 'outcome': 'held'}], [], 'rejected',
                 diagnostics=validation_diagnostics.collect(
-                    exc, detail_code=str(exc)))
+                    exc, detail_code=str(exc)),
+                refused_objectives=_refused_objectives(raw))
         events.append({'checkpoint': 4, 'name': 'Candidate validation', 'outcome': 'checked'})
 
         try:
@@ -522,7 +587,7 @@ class BDJEngine:
     @staticmethod
     def _objective_result(packet, events, proposals, outcome, *,
                           context_packet_hash=None, context_id=None,
-                          diagnostics=None):
+                          diagnostics=None, refused_objectives=None):
         return {'contract_version': 'bdj-objective-proposal/2',
                 'assessment_id': packet['assessment_id'],
                 'assessment_revision': packet['assessment_revision'],
@@ -530,6 +595,11 @@ class BDJEngine:
                 'context_id': context_id, 'context_packet_hash': context_packet_hash,
                 'outcome': outcome, 'checkpoints': events,
                 'proposals': proposals, 'findings': [],
+                # What the model actually proposed when validation refused it.
+                # Without this a refusal left no evidence at all: the raw
+                # response is not retained on this path and the validator's
+                # exception only names a code (DD-212).
+                'refused_objectives': list(refused_objectives or []),
                 # Structural explanation of a refusal. Empty on success, never
                 # absent, so a caller cannot mistake "no diagnostics" for "not
                 # recorded".

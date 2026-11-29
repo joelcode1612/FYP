@@ -124,6 +124,18 @@ def record(engine, *, run_id, attempt_no, outcome, refusal_code=None,
 
     try:
         with engine.begin() as conn:
+            # The table's RLS policy is ``owner_user_id = current_setting(
+            # 'project1.actor_id')`` with FORCE ROW LEVEL SECURITY, so an INSERT
+            # without the actor set is refused by the WITH CHECK clause. That is
+            # what happened on 2026-11-30: every refusal write raised
+            # InsufficientPrivilege, was logged as a bare ``ProgrammingError``,
+            # and the table stayed empty through 29 dispatches. Setting the GUC
+            # transaction-locally (``true``) is the same pattern the rest of the
+            # tree uses, and it cannot leak to the next borrower of a pooled
+            # connection.
+            conn.execute(
+                text("SELECT set_config('project1.actor_id', :actor, true)"),
+                {'actor': str(owner_user_id)})
             conn.execute(text("""
                 INSERT INTO project1_ai.qg_dispatch_outcomes
                     (run_id, attempt_no, outcome, refusal_code, refusal_recoverable,
@@ -140,10 +152,14 @@ def record(engine, *, run_id, attempt_no, outcome, refusal_code=None,
                    'owner': str(owner_user_id)})
         return True
     except Exception as exc:  # noqa: BLE001 - diagnostics must not replace a refusal
+        # The type name alone is not a diagnosis: ``ProgrammingError`` covered an
+        # RLS WITH CHECK violation for a whole session on 2026-11-30 and read as
+        # an unrelated schema problem. The message names the actual clause.
         logger.warning(
             'qg-dispatch-outcome write failed run=%s attempt=%s outcome=%s '
-            'refusal=%s reason=%s',
-            run_id, attempt_no, outcome, refusal_code, type(exc).__name__)
+            'refusal=%s reason=%s detail=%s',
+            run_id, attempt_no, outcome, refusal_code, type(exc).__name__,
+            ' '.join(str(exc).split())[:300])
         return False
 
 

@@ -11,7 +11,10 @@ import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
 /// The existing `/entrepreneur/report?id=...` is a property-specific report;
 /// a top-level navbar link cannot use that route without a property id.
 /// This page lists only real persisted assessments, and enables the report
-/// link only when the backend says `report_available == true`.
+/// link when the backend says the report page can render the record
+/// (`report_access.page_accessible`). It is deliberately not gated on
+/// `report_available`: that flag means a frozen snapshot exists, and this
+/// workflow composes the report on read, so no record would ever qualify.
 @client
 class ReportsPage extends StatefulComponent {
   const ReportsPage({super.key});
@@ -98,7 +101,9 @@ class _ReportsPageState extends State<ReportsPage> {
           }
           return const EmptyState(
             title: 'No assessments or reports yet',
-            body: 'Start a property assessment. When its report has been saved, you can open it here.',
+            body:
+                'Start a property assessment. Once a property is selected, its report can be opened '
+                'here and composed from the evidence stored for that assessment.',
             action: ActionLink(
               'Start an assessment',
               href: '/entrepreneur/assessments',
@@ -112,11 +117,23 @@ class _ReportsPageState extends State<ReportsPage> {
   );
 
   Component _table(AssessmentHistory history) {
-    final availableOnPage = history.items.where((x) => x.reportAvailable).length;
+    // "Openable" is `report_page_accessible`, not "a snapshot was frozen":
+    // the report is composed from stored evidence on read, so the frozen-
+    // snapshot flag is false for every record and counting it reported zero
+    // ready reports on a page where every report opens.
+    final openableOnPage = history.items
+        .where((x) => x.reportPageAccessible)
+        .length;
+    final frozenOnPage = history.items
+        .where((x) => x.reportSnapshotPersisted)
+        .length;
     final remaining = history.total - _offset - history.items.length;
     return div(classes: 'stack stack--md', [
       SectionCard(
-        title: '$availableOnPage ready on this page · ${history.total} saved assessments',
+        title:
+            '$openableOnPage openable on this page'
+            '${frozenOnPage > 0 ? ' · $frozenOnPage frozen' : ''}'
+            ' · ${history.total} saved assessments',
         flush: true,
         child: div(classes: 'table-scroll', [
           table(classes: 'audit-table', [
@@ -142,8 +159,9 @@ class _ReportsPageState extends State<ReportsPage> {
         ]),
       p(classes: 'disclaimer', [
         Component.text(
-          'Reports are not created by opening this page. Availability is read from the saved assessment record. '
-          'If the backend has not generated a report, continue the assessment instead.',
+          'Opening a report does not create one. The report is composed from the evidence already stored '
+          'for the assessment; a section whose source is absent, withheld or not yet authorized says so '
+          'in place. A report is listed as "Frozen" only when a persisted snapshot exists.',
         ),
       ]),
     ]);
@@ -170,8 +188,10 @@ class _ReportsPageState extends State<ReportsPage> {
         ),
       ]),
       td([
-        if (record.reportAvailable)
-          const StatusBadge('Ready', tone: 'success')
+        if (record.reportSnapshotPersisted)
+          const StatusBadge('Frozen', tone: 'success')
+        else if (record.reportPageAccessible)
+          const StatusBadge('Composed on open', tone: 'info')
         else
           span(classes: 'small asw-muted', [
             Component.text(
@@ -180,7 +200,7 @@ class _ReportsPageState extends State<ReportsPage> {
           ]),
       ]),
       td([
-        if (record.reportAvailable)
+        if (record.reportPageAccessible)
           AppLink(
             // The assessment report is addressed by assessment id. The property
             // report at `/entrepreneur/report?id=` takes a *property* id and
@@ -189,7 +209,13 @@ class _ReportsPageState extends State<ReportsPage> {
                 '/entrepreneur/assessment-report'
                 '?assessment=${Uri.encodeComponent(record.assessmentId)}',
             classes: 'text-action',
-            children: [Component.text('View report')],
+            children: [
+              Component.text(
+                record.reportSnapshotPersisted
+                    ? 'View report'
+                    : 'Open report',
+              ),
+            ],
           )
         else
           AppLink(

@@ -334,6 +334,21 @@ class QuestionCharts {
   int get notMeasuredCount =>
       questions.where((row) => row.state.isNoEvidence).length;
 
+  /// A question the instrument asks but whose contract has no question-level
+  /// distribution — Q10 arrives only as per-feature slots, so it can never be
+  /// drawn or counted as "not measured". It needs its own bucket: without one
+  /// the coverage sentence silently dropped it, so the parts summed to twelve
+  /// against a thirteen-question instrument.
+  int get notChartableCount => questions
+      .where((row) => row.state == QuestionChartState.notChartable)
+      .length;
+
+  /// A row carrying a state this client does not recognise. Counted rather
+  /// than absorbed into "no evidence", which would be a claim about the
+  /// evidence instead of about the reader.
+  int get unknownStateCount =>
+      questions.where((row) => row.state == QuestionChartState.unknown).length;
+
   /// Every fixed question the report shows a panel for.
   static const int fixedQuestionCount = 13;
 

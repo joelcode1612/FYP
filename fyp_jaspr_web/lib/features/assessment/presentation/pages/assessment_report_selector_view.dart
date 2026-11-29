@@ -142,8 +142,10 @@ String? assessmentReportHref(
 ///     they are null when the backend response does not carry them, and the
 ///     page renders "—" for null. They are never coerced to 0, which would
 ///     read as "zero were recorded";
-///   * report access is taken from the persisted `report_available` flag plus
-///     the stage progress the server computed — never guessed from the client.
+///   * report access is taken from the server's `report_access` facts — the
+///     snapshot, page-accessibility and release flags are read separately, so
+///     "a frozen report exists" and "the report can be opened" cannot be
+///     confused — and never guessed from the client.
 List<AssessmentListItem> selectorItemsFrom(List<AssessmentRecord> records) => [
   for (final record in records) _selectorItem(record),
 ];
@@ -203,18 +205,25 @@ AssessmentListItem _selectorItem(AssessmentRecord record) {
   );
 }
 
-/// Access is derived from what the server persisted, not from progress alone.
+/// Access is derived from what the server reported, not from progress alone.
 /// These are location-report flags, not scientific or A10 research admission.
 ///
-///   * `admitted` — the report has actually been generated;
-///   * `draftPreview` — no admitted report yet, but the record has advanced, so
-///     the read-only report shell can still be opened;
-///   * `unavailable` — nothing has been recorded yet, so there is no report to
-///     open. The backend independently re-authorizes every report read, so this
-///     label only decides which button state the screen shows.
+///   * `admitted` — a frozen report document exists (`snapshot_persisted`);
+///   * `draftPreview` — no frozen document, but the report route can render
+///     this record (`page_accessible`), so the composed read-only report is
+///     reachable and is labelled as a preview;
+///   * `unavailable` — the record has no report subject yet, so there is
+///     nothing to open. The backend independently re-authorizes every report
+///     read, so this label only decides which button state the screen shows.
+///
+/// `page_accessible` is what makes the report reachable. Gating the button on
+/// `snapshot_persisted` instead made the report unreachable for every record:
+/// the report-page workflow composes the nine sections on read and never
+/// writes `report_generated_at`, so that flag is false across the whole
+/// assessment table.
 ReportAccess _reportAccess(AssessmentRecord record) {
-  if (record.reportAvailable) return ReportAccess.admitted;
-  if (record.completedStages > 0) return ReportAccess.draftPreview;
+  if (record.reportSnapshotPersisted) return ReportAccess.admitted;
+  if (record.reportPageAccessible) return ReportAccess.draftPreview;
   return ReportAccess.unavailable;
 }
 

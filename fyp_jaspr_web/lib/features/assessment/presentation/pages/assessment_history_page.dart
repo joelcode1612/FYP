@@ -227,11 +227,12 @@ class _AssessmentHistoryPageState extends State<AssessmentHistoryPage> {
           assessmentStampOrNull(record.updatedAt) ?? 'Not recorded',
         ),
       ]),
-      // Report availability is the persisted flag, not a guess from progress:
-      // a completed assessment whose report generator is unavailable still
-      // reads as unavailable here.
+      // Report access is the server's `page_accessible` fact, not a guess from
+      // progress and not the frozen-snapshot flag. This workflow composes the
+      // report on read, so gating on `report_available` hid the link for every
+      // record; the composed report itself states which sections are withheld.
       td([
-        if (record.reportAvailable)
+        if (record.reportPageAccessible)
           AppLink(
             // By assessment, not by property: this link used to open the
             // property location report, which is a different document and

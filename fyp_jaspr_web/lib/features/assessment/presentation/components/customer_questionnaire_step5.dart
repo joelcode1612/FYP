@@ -5,6 +5,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_collection_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_questionnaire.dart';
@@ -97,6 +98,18 @@ class _CustomerQuestionnaireStep5State
     extends State<CustomerQuestionnaireStep5> {
   _Phase _phase = _Phase.loading;
   ComposedQuestionnaire? _document;
+
+  /// Announces a persisted publication or collection change.
+  ///
+  /// This panel publishes and does not subscribe: it holds the reader's
+  /// in-progress target draft, and reloading it on an unrelated change would
+  /// discard it. Announcing is what lets the workspace's stage rail and the
+  /// report gate learn that an instrument was published.
+  void _announce(String reason) {
+    final id = component.assessmentId;
+    if (id.isEmpty) return;
+    AssessmentChangeBus.instance.notify(id, reason: reason);
+  }
 
   /// The server's own refusal sentence or failure message, rendered verbatim.
   String? _message;
@@ -1952,6 +1965,7 @@ class _CustomerQuestionnaireStep5State
               result.failure?.message ?? 'The target could not be saved.';
         }
       });
+      if (result.ok) _announce('collection-target-saved');
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -2036,6 +2050,10 @@ class _CustomerQuestionnaireStep5State
       // re-read now rather than left stale until the next page load. No browser
       // reload, and no optimistic local guess about what was written.
       await _loadCollection(m2Id, request);
+      // And every other surface that reports stage progress is told: a
+      // published instrument is what stage 5 completion reads, so the workspace
+      // rail and the report gate must move with it.
+      _announce('questionnaire-published');
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {

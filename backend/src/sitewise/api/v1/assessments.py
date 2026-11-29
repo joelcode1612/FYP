@@ -535,6 +535,7 @@ def assessment_report_composition(
     from sitewise.project1 import a10_decisions, a10_gates
     from sitewise.services import report_composition
     from sitewise.services.report_additional_research import load_additional_research
+    from sitewise.services.report_decision_register import load_decision_register
     from sitewise.services.report_findings_state import load_findings_state
 
     response.headers['Cache-Control'] = 'no-store'
@@ -574,6 +575,7 @@ def assessment_report_composition(
     m2_id = (record.get('m2_confirmation') or {}).get('m2_assessment_id')
     additional = None
     findings = None
+    decisions = None
     if m2_id:
         try:
             with Session(get_m2_engine()) as m2_session:
@@ -584,6 +586,16 @@ def assessment_report_composition(
                     m2_session, actor_id=user.user_id, m2_assessment_id=str(m2_id),
                     has_measurement=bool(
                         (report.get('measurement') or {}).get('slots')),
+                )
+                # Section 04's register. Read from the M2 decision chain rather
+                # than ``requirements['question_decisions']``: that blob is NULL
+                # by design once stage 2 is completed by an M2 confirmation, so
+                # the section used to claim a rendered register while carrying
+                # nothing, and the research objective was absent from the
+                # document entirely.
+                decisions = load_decision_register(
+                    m2_session, actor_id=user.user_id,
+                    m2_assessment_id=str(m2_id),
                 )
         except Exception as exc:  # noqa: BLE001 - degrades to a named state
             additional = {
@@ -601,6 +613,7 @@ def assessment_report_composition(
         business_description=description,
         additional=additional,
         findings=findings,
+        decisions=decisions,
         section_map=a10_gates.section_map(),
         a10_counts=a10_gates.counts(),
         decision_counts=a10_decisions.counts(),

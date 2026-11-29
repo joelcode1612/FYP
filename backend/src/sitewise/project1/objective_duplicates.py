@@ -108,6 +108,46 @@ def brief(rows) -> list[dict]:
     return kept[:BRIEF_LIMIT]
 
 
+def brief_history(rows, limit: int = BRIEF_LIMIT) -> list[dict]:
+    """The model-facing view of objectives from *earlier* confirmations (E7).
+
+    Same shape as :func:`brief`, plus ``origin_revision`` and ``in_force``, and
+    deliberately a separate function because the two lists mean different
+    things:
+
+    * ``brief`` is the current confirmation's set. Those rows hold capacity and
+      are what the pass may not shadow.
+    * ``brief_history`` is earlier confirmations' set. Those rows hold **no**
+      capacity here -- a confirmed revision is a rebuild -- so they must never be
+      read as approvals in force. They are shown only because a new confirmation
+      used to start blind: with nothing on record, a deterministic model
+      re-derived the same objective from the same declarations, and five
+      near-identical approvals accumulated across revisions 29 to 37.
+
+    ``in_force`` is always ``False`` and is stated rather than implied, so a
+    reader cannot mistake comparison material for live scope.
+    """
+    order = {'APPROVED': 0, 'CANDIDATE': 1, 'REJECTED': 2}
+    kept = []
+    for row in (rows or ()):
+        state = (row or {}).get('review_state')
+        state = state.strip().upper() if isinstance(state, str) else ''
+        if state not in BLOCKING_STATES:
+            continue
+        text = row.get('research_objective')
+        if not isinstance(text, str) or not text.strip():
+            continue
+        entry = {'research_objective': text, 'review_state': state,
+                 'in_force': False}
+        revision = row.get('origin_revision', row.get('confirmation_revision'))
+        if isinstance(revision, int) and not isinstance(revision, bool):
+            entry['origin_revision'] = revision
+        kept.append(entry)
+    kept.sort(key=lambda entry: (order[entry['review_state']],
+                                 entry.get('origin_revision') or 0))
+    return kept[:limit]
+
+
 def signature(text) -> str:
     """The identity of an objective for duplicate purposes.
 
@@ -416,6 +456,6 @@ def fixed_overlap(recommendations, *, threshold: float = FIXED_OVERLAP_SIMILARIT
 
 __all__ = ['BLOCKING_STATES', 'BRIEF_LIMIT', 'CONSTRUCT_CONTRACT',
            'CONSTRUCT_SIMILARITY', 'CONTRACT', 'DUPLICATE',
-           'FIXED_OVERLAP_SIMILARITY', 'MODEL_FIELD', 'brief', 'construct_key',
-           'find', 'find_construct', 'fixed_overlap', 'index_existing',
-           'signature']
+           'FIXED_OVERLAP_SIMILARITY', 'MODEL_FIELD', 'brief', 'brief_history',
+           'construct_key', 'find', 'find_construct', 'fixed_overlap',
+           'index_existing', 'signature']

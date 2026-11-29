@@ -2,6 +2,7 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal_api.dart';
@@ -127,6 +128,19 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
   String? _error;
   String? _staleMessage;
   String? _notice;
+
+  /// Announces a persisted objective decision on the assessment change bus.
+  ///
+  /// The panel keeps its own read of the proposal list, so it does not need to
+  /// subscribe: it announces, and the workspace, the stage rail and Stage 3's
+  /// research panel re-read from that signal. Publishing here rather than only
+  /// through [BdjObjectiveProposalPanel.onDecisionRecorded] means a decision is
+  /// announced even when the panel is mounted without a parent callback.
+  void _announce(String reason) {
+    final id = component.marketplaceAssessmentId;
+    if (id.isEmpty) return;
+    AssessmentChangeBus.instance.notify(id, reason: reason);
+  }
 
   String _m2Id = '';
   String _contextId = '';
@@ -625,6 +639,10 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       // the browser keeps the evaluate envelope in memory and only a manual
       // Refresh reveals that the result came from a live TokenHarbour call.
       await _load(preserveLastRun: true, quiet: true);
+      // A non-reused pass persisted a new proposal set. A reused pass returned
+      // the set already stored, so nothing moved and announcing it would cause
+      // every reader to re-read for nothing.
+      if (!reused) _announce('objective-proposal-pass');
     } on Object catch (error) {
       setState(() {
         _proposing = false;
@@ -708,6 +726,7 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
       // The decision is stored, so the assessment may have moved a stage. Tell
       // the owner; it re-reads the authoritative record rather than trusting a
       // local increment.
+      _announce('objective-decision');
       if (notifyParent) component.onDecisionRecorded?.call();
       return true;
     } on Object catch (error) {
@@ -793,7 +812,10 @@ class _BdjObjectiveProposalPanelState extends State<BdjObjectiveProposalPanel> {
     }
     // One parent notification for the batch: the page re-reads the authoritative
     // record once, after the last write, instead of once per proposal.
-    if (recorded > 0) component.onDecisionRecorded?.call();
+    if (recorded > 0) {
+      _announce('objective-batch-decision');
+      component.onDecisionRecorded?.call();
+    }
   }
 
   /// The whole region while it is loading, stale or failed.

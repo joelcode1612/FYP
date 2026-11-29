@@ -21,6 +21,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart
 import 'package:sitewise_jaspr_web/features/assessment/data/report_composition.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_measurement.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/synthetic_preview_gate.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage3_access.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/pages/assessment_report_view.dart';
@@ -88,7 +89,8 @@ class AssessmentWorkspacePage extends StatefulComponent {
   State<AssessmentWorkspacePage> createState() => _AssessmentWorkspaceState();
 }
 
-class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
+class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
+    with AssessmentChangeSync<AssessmentWorkspacePage> {
   static const _api = AssessmentApi();
 
   /// The two stages whose body lives inside the workspace. The other three
@@ -193,16 +195,17 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
   int _readinessRequest = 0;
   bool _declarationEditing = false;
 
-  /// Coalescing guard for [_reloadAfterStagePanel].
+  /// Coalescing guard for [_reloadRecord].
   ///
   /// The governed Stage 3/4 panels can save several decisions in a row (one
-  /// objective, then five questions). Each save asks the page to re-read the
-  /// record. Letting every request run would be wasteful and, worse, wrong: the
-  /// answers can arrive out of order and an older record could land last and
-  /// overwrite a newer one. So one read runs at a time, and any request that
-  /// arrives while it is in flight sets [_stageReloadQueued] instead, causing
-  /// exactly one more read afterwards — which is enough, because that read
-  /// already reflects every save that queued it.
+  /// objective, then five questions). Each save publishes on the assessment
+  /// change bus, and the page answers by re-reading the record. Letting every
+  /// request run would be wasteful and, worse, wrong: the answers can arrive out
+  /// of order and an older record could land last and overwrite a newer one. So
+  /// one read runs at a time, and any request that arrives while it is in flight
+  /// sets [_stageReloadQueued] instead, causing exactly one more read afterwards
+  /// — which is enough, because that read already reflects every save that
+  /// queued it.
   bool _stageReloadInFlight = false;
   bool _stageReloadQueued = false;
 
@@ -504,6 +507,15 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     if (_inlineStages.contains(component.stage)) _openStage = component.stage;
     if (_stageKeys.contains(component.stage)) _checkpoint = component.stage;
     if (component.reportAssessmentId.isNotEmpty) _openReportById();
+    _trackAssessmentOf(_future);
+  }
+
+  @override
+  void dispose() {
+    // Without this the bus keeps this State alive for the session and keeps
+    // re-reading an assessment the reader has left.
+    detachChangeSync();
+    super.dispose();
   }
 
   /// Resolves the standalone report route's record and opens the document.
@@ -591,6 +603,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     _selectedAssessmentId = null;
     _listSort = 'recent';
     _future = _open(component.propertyId);
+    // Re-point the change subscription at the new assessment. Leaving it on the
+    // previous one would refresh this page whenever the assessment it no longer
+    // shows changed.
+    detachChangeSync();
+    _trackAssessmentOf(_future);
   }
 
   // ------------------------------------------------------------------- load
@@ -1050,41 +1067,64 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     await _refreshWorkflowReadiness(assessmentId, afterWrite: true);
   }
 
-  /// Re-reads the record after a governed Stage 3/4 panel reported a save.
+  /// Re-reads everything the workspace derives from the assessment.
   ///
-  /// Stages 3 and 4 do not complete through a stage-write endpoint: they
-  /// complete when their own evidence exists (an admitted research objective
-  /// for stage 3, an approved question per verified objective for stage 4).
-  /// Those writes are issued *inside* [Project1ResearchStagePanel], which is why
-  /// the count used to sit at 40% after a stage had genuinely finished — the
-  /// page had no idea anything had changed and nothing re-read the record.
+  /// Reached from the change bus rather than from a per-panel callback, so a
+  /// write made anywhere — an objective approved in the embedded BDJ panel, a
+  /// question decided in Stage 4, a questionnaire published in Stage 5, or an AI
+  /// execution that finished while the reader watched — moves the count, the
+  /// stepper, the blocker sentence and the readiness rail in one update.
   ///
-  /// The panel now calls back here. This re-reads the authoritative record and
-  /// then readiness, so the count, the percentage, the bar and the stepper all
-  /// move together the moment the evidence exists — 3/5 → 60%, 4/5 → 80%, with
-  /// no page reload and no client-side arithmetic.
+  /// Reads only. It publishes nothing, so it cannot re-trigger itself.
   ///
-  /// Coalesced by [_stageReloadInFlight] / [_stageReloadQueued]: a burst of
-  /// decisions produces at most one trailing read, and an older response can
-  /// never overwrite a newer one.
-  Future<void> _reloadAfterStagePanel(String propertyId) async {
+  /// It deliberately does **not** clear the declaration editing hold: a change
+  /// arriving from elsewhere while the owner is typing must not unlock a form
+  /// whose draft has not been saved. [_refreshWorkflowReadiness] already returns
+  /// early while that hold is set, so the refresh simply waits for the save that
+  /// the panel itself will publish.
+  @override
+  Future<void> onAssessmentChanged() async {
+    if (!mounted) return;
+    // The standalone report route is not the workspace flow: its record is
+    // resolved by id and has no property to reload through.
+    if (component.reportAssessmentId.isNotEmpty) {
+      _openReportById();
+      return;
+    }
+    final propertyId = _record?.propertyId ?? component.propertyId;
+    if (propertyId.isEmpty) return;
     final updated = await _reloadRecord(propertyId);
-    if (updated == null) return;
+    if (!mounted || updated == null) return;
     _applyToSharedPreferences(updated);
-    await _refreshAfterStageWrite(updated.assessmentId);
+    // No `afterWrite` retry: the panel publishes only after the server has
+    // answered, so there is no read-before-write race to absorb — and a retry
+    // loop here would multiply requests for every write in a burst.
+    await _refreshWorkflowReadiness(updated.assessmentId);
+  }
+
+  /// Subscribes to the assessment the resolved record belongs to.
+  ///
+  /// The page does not know the assessment id until the first read answers, so
+  /// the subscription follows the future rather than being attached up front.
+  void _trackAssessmentOf(Future<_Load> future) {
+    future.then((load) {
+      if (!mounted) return;
+      if (load is _Started) attachChangeSyncTo(load.record.assessmentId);
+    });
   }
 
   /// Re-reads the persisted record and adopts it as the page's own state.
   ///
   /// One read runs at a time, coalesced by [_stageReloadInFlight] /
-  /// [_stageReloadQueued] exactly as [_reloadAfterStagePanel] documents: a burst
-  /// of writes produces at most one trailing read, and an older response can
-  /// never overwrite a newer one. Returns the record that was adopted, or null
-  /// when nothing could be read (or the read was queued behind one in flight).
+  /// [_stageReloadQueued]: a burst of writes produces at most one trailing read,
+  /// and an older response can never overwrite a newer one. Returns the record
+  /// that was adopted, or null when nothing could be read (or the read was
+  /// queued behind one in flight).
   ///
-  /// Split out because two different writes change the record and only one of
-  /// them used to re-read it: a governed Stage 3/4 panel save, and an M2
-  /// declaration confirmation. See [_reloadRecordAfterDeclaration].
+  /// Every writer funnels through here now — a governed Stage 3/4 panel save, an
+  /// M2 declaration confirmation, a Stage 5 publication — because they all
+  /// announce themselves on the assessment change bus and [onAssessmentChanged]
+  /// is the single reader.
   Future<AssessmentRecord?> _reloadRecord(String propertyId) async {
     if (_stageReloadInFlight) {
       _stageReloadQueued = true;
@@ -1112,27 +1152,6 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     return adopted;
   }
 
-  /// Re-reads the record after the M2 declaration was confirmed.
-  ///
-  /// Confirming the declaration is what makes stage 2 COMPLETE on the server:
-  /// `assessment_progress.evaluate` reads stage 2's verdict from
-  /// `evidence["declaration"]`, so the confirmation flips
-  /// `business_requirements` from IN_PROGRESS/`CURRENT_CONFIRMATION_REQUIRED` to
-  /// COMPLETE, moves `completed_stages`, and clears the stage's blocker reason.
-  ///
-  /// None of that is carried by workflow readiness. [AssessmentJourneyStepper]
-  /// renders the "N / 5" count and the per-stage tick from [AssessmentRecord]
-  /// alone (see its `record.completedStages` / `stage.isComplete` reads). So
-  /// refreshing readiness alone left the page still asserting the old count
-  /// after a confirmation that had already been persisted — until the browser
-  /// was reloaded and `_open` re-read the record.
-  ///
-  /// Readiness is refreshed by the caller, with the existing bounded retry: a
-  /// readiness read that lands before the confirmation is visible must not
-  /// report "confirm first" for a declaration that is already confirmed.
-  Future<void> _reloadRecordAfterDeclaration(String propertyId) =>
-      _reloadRecord(propertyId);
-
   /// Points the shared [BusinessPreferences] at the values just persisted, so
   /// the recommendation engine reads the same numbers the assessment stores.
   /// The mapping is [businessPreferencesFrom] — the same one the preferences
@@ -1153,22 +1172,42 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
     if (_openStage == 'business_requirements') _seedDraft();
   });
 
+  /// The three checkpoints whose *access* the server gates. Entering one
+  /// re-reads the verdict rather than trusting the page-load snapshot.
+  static const _gatedCheckpoints = {
+    'location_evidence',
+    'ai_explanation',
+    'assessment_report',
+  };
+
   /// Opens one independent checkpoint view. The journey stepper navigates
   /// between the five checkpoints; the workspace renders exactly one at a time.
-  void _openCheckpoint(String key) => setState(() {
-    // Written before the rebuild so a refresh during the transition still
-    // restores this checkpoint. Only the `stage` parameter is replaced.
-    replaceStageInUrl(key);
-    _checkpoint = key;
-    _notice = null;
-    _writeError = null;
-    if (_inlineStages.contains(key)) {
-      _openStage = key;
-      if (key == 'business_requirements') _seedDraft();
-    } else {
-      _openStage = null;
+  void _openCheckpoint(String key) {
+    setState(() {
+      // Written before the rebuild so a refresh during the transition still
+      // restores this checkpoint. Only the `stage` parameter is replaced.
+      replaceStageInUrl(key);
+      _checkpoint = key;
+      _notice = null;
+      _writeError = null;
+      if (_inlineStages.contains(key)) {
+        _openStage = key;
+        if (key == 'business_requirements') _seedDraft();
+      } else {
+        _openStage = null;
+      }
+    });
+    // The gated panel reads `workflowReadiness` for its rail and completion
+    // claims. That payload is otherwise fetched once at page load, so a stage
+    // that became enterable (or completed) after the page opened rendered its
+    // stale verdict — the reader's only way through was a browser reload. The
+    // stepper's own guard already refreshes on a *refused* click; this covers
+    // the accepted one. A read never grants anything: it only reports.
+    final assessmentId = _record?.assessmentId;
+    if (assessmentId != null && _gatedCheckpoints.contains(key)) {
+      Future.microtask(() => _refreshWorkflowReadiness(assessmentId));
     }
-  });
+  }
 
   /// Builds the form from the persisted requirements, or from the shared
   /// preferences when the assessment has none yet — so the first save starts
@@ -2621,6 +2660,13 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
           ..._preferencesStep(record, property),
         if (selected.key == 'location_evidence') ...[
           Project1ResearchStagePanel(
+            // One State per (assessment, stage). The panel's records future is
+            // `late ... = _fetch()`, so it is fetched once per State. Switching
+            // checkpoints swaps this widget for the stage-4 mount below at the
+            // same position in the children list; without a key the framework
+            // reuses the stage-3 State, the future is never re-run, and the
+            // stage-4 view shows stage-3 records until a full browser reload.
+            key: ValueKey('p1-stage-3-${record.assessmentId}'),
             marketplaceAssessmentId: record.assessmentId,
             propertyId: record.propertyId,
             stageNumber: 3,
@@ -2629,10 +2675,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
             // computing a verdict, so this page stays the single fetch point.
             workflowReadiness: _workflowReadiness,
             // Stage 3 completes when an objective is admitted inside this
-            // panel. Without this the page never learned about it and the
-            // count stayed at 2/5 after the stage had finished.
-            onStageProgressChanged: () =>
-                _reloadAfterStagePanel(record.propertyId),
+            // panel. The panel announces that on the assessment change bus, so
+            // the count, the stepper and the readiness rail all move together —
+            // no per-mount callback to forget when a new write site is added.
             onOpenStage: (key) {
               _openStageWhenEnterable(record, key);
             },
@@ -2643,6 +2688,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
         ],
         if (selected.key == 'ai_explanation')
           Project1ResearchStagePanel(
+            // Distinct key from the stage-3 mount: the two panels are the same
+            // widget type in the same slot, so without it the framework would
+            // keep the stage-3 State (and its already-fetched future) when the
+            // reader clicks "View Stage 4". See the stage-3 mount above.
+            key: ValueKey('p1-stage-4-${record.assessmentId}'),
             marketplaceAssessmentId: record.assessmentId,
             propertyId: record.propertyId,
             stageNumber: 4,
@@ -2651,11 +2701,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
             // control read. Publication readiness is not part of this verdict.
             workflowReadiness: _workflowReadiness,
             // Stage 4 completes when every verified objective carries an
-            // approved question. Those decisions are saved inside this panel,
-            // so it reports them and the page re-reads the record: 3/5 → 60%
-            // when stage 3 finishes, 4/5 → 80% when this one does.
-            onStageProgressChanged: () =>
-                _reloadAfterStagePanel(record.propertyId),
+            // approved question. The panel announces those decisions on the
+            // change bus: 3/5 → 60% when stage 3 finishes, 4/5 → 80% when this
+            // one does, with no per-mount callback.
             onOpenStage: (key) {
               if (key == 'location_evidence') {
                 _continueToBusinessReview(record.assessmentId);
@@ -2986,22 +3034,19 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage> {
           embedded: true,
           marketplaceAssessmentId: record.assessmentId,
           onDeclarationChanged: () {
-            // A confirmed declaration is a write followed by a read. Clear the
-            // editing hold *and* adopt this assessment id before re-reading, so
-            // the refresh cannot no-op and strand the Continue control.
+            // Confirming the declaration is what completes stage 2 on the
+            // server, so the editing hold must be released synchronously: the
+            // refresh that follows reads readiness, and
+            // `_refreshWorkflowReadiness` returns early while the hold is set.
+            // The re-read itself is driven by the assessment change bus, which
+            // the panel publishes on — so the record, the "N / 5" count, the
+            // stepper and the readiness rail all move in one update instead of
+            // this callback having to remember each of them.
             setState(() {
               _declarationEditing = false;
               _readinessAssessmentId = record.assessmentId;
               _readinessError = null;
             });
-            _refreshWorkflowReadiness(record.assessmentId, afterWrite: true);
-            // Readiness decides *enterability*; the record decides completeness.
-            // Confirming is what completes stage 2 server-side, and the stepper,
-            // the "N / 5" count and the blocker sentence are rendered from the
-            // record — so without this the page kept saying "Confirm your current
-            // business declaration" for a declaration already confirmed, until a
-            // browser reload re-read the record.
-            _reloadRecordAfterDeclaration(record.propertyId);
           },
           onAnswerSaved: () {
             // An answer was stored; the declaration was not confirmed. Stage 2

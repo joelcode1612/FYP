@@ -163,7 +163,10 @@ class _DashboardPageState extends State<DashboardPage> {
         'description',
         '#475569',
         'Reports',
-        _historyKpiValue((history) => '${history.reportsTotal}'),
+        // Openable, not frozen: the report page composes the document from
+        // stored evidence, so the frozen-snapshot count is 0 for a workspace
+        // whose reports all render. The note says which count this is.
+        _historyKpiValue((history) => '${history.reportsOpenableTotal}'),
         _reportsKpiNote(),
         '/entrepreneur/reports',
       ),
@@ -229,9 +232,14 @@ class _DashboardPageState extends State<DashboardPage> {
         final reports = (snapshot.connectionState == ConnectionState.done &&
                 load != null &&
                 load.failure == null)
-            ? load.value!.reportsTotal
+            ? load.value!.reportsOpenableTotal
             : null;
-        return Component.text(reports == 1 ? 'Report ready' : 'Reports ready');
+        // "Openable" is a rendering fact. The note must not read as a claim
+        // that the research evidence is present or released — the report
+        // states each section's state itself.
+        return Component.text(
+          reports == 1 ? 'Report openable' : 'Reports openable',
+        );
       },
     );
   }

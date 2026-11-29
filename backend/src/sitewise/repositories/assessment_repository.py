@@ -65,7 +65,14 @@ class AssessmentRepository:
         )
 
     def count_reports_by_user(self, user_id: uuid.UUID) -> int:
-        """Count all completed reports, not only the current history page."""
+        """Count assessments whose report was frozen into a snapshot.
+
+        A frozen snapshot is one fact about a report, not the fact that the
+        report exists: the report page composes the document from stored
+        evidence on read and never writes ``report_generated_at``, so this
+        count is 0 for a workspace whose reports all render. Use
+        :meth:`count_openable_reports_by_user` for "can be opened".
+        """
         from sqlalchemy import func
 
         return int(
@@ -73,6 +80,25 @@ class AssessmentRepository:
                 select(func.count()).select_from(Assessment).where(
                     Assessment.user_id == user_id,
                     Assessment.report_generated_at.is_not(None),
+                )
+            ).one()
+        )
+
+    def count_openable_reports_by_user(self, user_id: uuid.UUID) -> int:
+        """Count assessments whose report page can render.
+
+        The precondition is the report subject: a record with no selected
+        property has nothing to report on. This is a rendering fact and says
+        nothing about whether the evidence is present, authorized or withheld
+        — every section of the composed document states that for itself.
+        """
+        from sqlalchemy import func
+
+        return int(
+            self.session.exec(
+                select(func.count()).select_from(Assessment).where(
+                    Assessment.user_id == user_id,
+                    Assessment.property_selected_at.is_not(None),
                 )
             ).one()
         )

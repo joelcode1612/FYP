@@ -189,6 +189,15 @@ def project_candidate(row: dict) -> dict:
         'question': body.get('question'),
         'response_format': row.get('response_format'),
         'options': _options(body),
+        # The candidate's own declared code list, and the one option that means
+        # "refused". Composition's `runtime_validation` reads exactly these two
+        # keys and refuses a record without at least two distinct codes
+        # (``CQ_ADDITIONAL_CODES_INCOMPLETE``); omitting them from this
+        # projection made every approved question fail to compose, so Stage 4
+        # was blocked by a missing key rather than by its owner's work. Nothing
+        # is invented here: both values come from the persisted candidate body.
+        'response_codes': list(body.get('response_codes') or []),
+        'abstention_code': body.get('abstention_code'),
         'routing': body.get('routing') or {},
         # How many options the question admits, and which of them cannot be
         # combined with any other. The server enforces these on every write, so
