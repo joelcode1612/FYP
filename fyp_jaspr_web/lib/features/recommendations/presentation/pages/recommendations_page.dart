@@ -1278,7 +1278,10 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
       5 => const ['Very low', 'Low', 'Moderate', 'High', 'Very high'],
       _ => List<String>.generate(
         ordered.length,
-        (i) => 'Population level ${i + 1} of ${ordered.length}',
+        // Named `index`, not `i`: jaspr's DOM library exports lowercase HTML
+        // element classes (`i`, `b`, `u`, …), so a parameter named `i` shadows
+        // a visible type.
+        (index) => 'Population level ${index + 1} of ${ordered.length}',
       ),
     };
     return [

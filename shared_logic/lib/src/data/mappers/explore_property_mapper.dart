@@ -74,22 +74,14 @@ abstract final class ExplorePropertyMapper {
     );
   }
 
-  /// `verification_status` → shared enum. The explore API only serves
-  /// `approved` rows (server-gated), but the mapping stays total so a
-  /// contract change surfaces as a visible state instead of a crash.
+  /// `verification_status` → shared enum, through the one shared rule in
+  /// [verificationStatusFromListing]. The explore API only serves `approved`,
+  /// published rows, but the mapping stays total so a contract change surfaces
+  /// as a visible state instead of a crash.
   static VerificationStatus verification(
     String? raw, {
     required bool isPublished,
-  }) => switch (raw?.trim().toLowerCase()) {
-    'approved' || 'verified' => isPublished
-        ? VerificationStatus.verified
-        : VerificationStatus.pending,
-    'pending' || 'under_review' || 'in_review' =>
-      VerificationStatus.pending,
-    'rejected' => VerificationStatus.rejected,
-    'draft' => VerificationStatus.draft,
-    _ => VerificationStatus.draft,
-  };
+  }) => verificationStatusFromListing(raw, isPublished: isPublished);
 
   /// Detail payload (row + photos + amenities + listing_sources). The detail
   /// endpoint returns the same column set as the list under the top-level

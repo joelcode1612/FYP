@@ -712,8 +712,8 @@
 }
 
 .cq5 .respondent-dialog {
-  width: min(600px, calc(100vw - 28px));
-  max-height: min(88vh, 820px);
+  width: min(600px, calc(100% - 28px));
+  max-height: min(820px, calc(100dvh - 40px));
   border: 1px solid #d2deee;
   border-radius: 15px;
   box-shadow: 0 18px 60px #192f4d30;

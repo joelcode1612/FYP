@@ -709,6 +709,21 @@ class _EntrepreneurPropertyDetailMobilePageState
     return parts.length == 1 ? whole : '$whole.${parts.last}';
   }
 
+  /// F&B permission as the recorded data supports it — never as a guess.
+  ///
+  /// `landlordFnbPermission` is the owner-declared contractual answer and wins
+  /// whenever the operational listing records it. Otherwise the listing's own
+  /// suitability flag answers the question. Only when neither is recorded does
+  /// this return "Unknown", which is the same tri-state the web detail page
+  /// shows, so the two apps cannot disagree about one property.
+  String _fnbApproval(CommercialProperty p) {
+    final permission = p.landlordFnbPermission?.trim() ?? '';
+    if (permission.isNotEmpty) return permission;
+    final suitable = p.isFnbSuitable;
+    if (suitable == null) return 'Unknown';
+    return suitable ? 'Permitted' : 'Not permitted';
+  }
+
   String _referenceRent(CommercialProperty p) {
     final low = 'RM ${_referenceNumber(p.rentalRm)}';
     if (!p.hasRentalRange) return low;
@@ -925,10 +940,16 @@ class _EntrepreneurPropertyDetailMobilePageState
               child: _Fact(label: 'Unit type', value: p.propertyType),
             ),
             const SizedBox(width: 12),
-            // The repository carries no F&B licensing data — the Option A
-            // marker stays honestly "Unknown" rather than guessed.
-            const Expanded(
-              child: _Fact(label: 'F&B approval', value: 'Unknown'),
+            // The owner-declared contractual answer wins when the listing
+            // records it; otherwise the listing's own suitability flag is
+            // used. Only when NEITHER is recorded is "Unknown" the honest
+            // answer. This previously printed a hardcoded "Unknown" for every
+            // property, so a recorded permission could never appear.
+            Expanded(
+              child: _Fact(
+                label: 'F&B approval',
+                value: _fnbApproval(p),
+              ),
             ),
           ],
         ),
@@ -949,9 +970,11 @@ class _EntrepreneurPropertyDetailMobilePageState
             Expanded(
               child: _Fact(
                 label: 'Verification',
-                value: p.verification == VerificationStatus.verified
-                    ? 'Verified'
-                    : 'Unverified',
+                // The lifecycle the backend recorded, not a boolean. Printing
+                // "Unverified" for every non-approved state collapsed draft,
+                // pending review and rejected into one word and contradicted
+                // the listing's actual status.
+                value: p.verification.label,
               ),
             ),
             const SizedBox(width: 12),
@@ -986,12 +1009,12 @@ class _EntrepreneurPropertyDetailMobilePageState
             children: [for (final r in p.requirements) _Tag(r, positive: true)],
           ),
         ],
-        if (p.tags.isNotEmpty) ...[
+        if (p.customerTags.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(
             spacing: 6,
             runSpacing: 6,
-            children: [for (final t in p.tags) _Tag(t)],
+            children: [for (final t in p.customerTags) _Tag(t)],
           ),
         ],
         const SizedBox(height: 12),

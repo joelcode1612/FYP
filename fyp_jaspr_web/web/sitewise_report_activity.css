@@ -186,12 +186,12 @@
 
 /* JSON log dialog. */
 .sr-json-backdrop { position: fixed; inset: 0; background: rgba(19, 39, 67, .52); display: grid; place-items: center; padding: 18px; z-index: 60; }
-.sr-json-dialog { max-width: min(680px, calc(100vw - 32px)); width: 100%; border-radius: 15px; border: 1px solid var(--sr-border-strong); padding: 23px; box-shadow: 0 24px 100px rgba(18, 44, 86, .38); color: var(--sr-ink); background: var(--sr-white); max-height: calc(100vh - 40px); overflow: auto; }
+.sr-json-dialog { max-width: min(680px, calc(100% - 32px)); width: 100%; border-radius: 15px; border: 1px solid var(--sr-border-strong); padding: 23px; box-shadow: 0 24px 100px rgba(18, 44, 86, .38); color: var(--sr-ink); background: var(--sr-white); max-height: calc(100dvh - 40px); overflow: auto; }
 .sr-dialog-head { display: flex; gap: 15px; align-items: center; justify-content: space-between; }
 .sr-dialog-head h2 { margin: 0; font-size: 21px; }
 .sr-dialog-head button { border: 0; background: var(--sr-soft); border-radius: 8px; height: 37px; width: 37px; font-size: 17px; cursor: pointer; color: inherit; }
 .sr-json-dialog > p { font-size: 12px; color: var(--sr-muted); line-height: 1.6; margin-top: 9px; }
-.sr-json-dialog pre { overflow: auto; max-height: 50vh; background: var(--sr-soft); border: 1px solid var(--sr-border); border-radius: 10px; padding: 15px; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 9px 0 0; }
+.sr-json-dialog pre { overflow: auto; max-height: 50dvh; background: var(--sr-soft); border: 1px solid var(--sr-border); border-radius: 10px; padding: 15px; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; margin: 9px 0 0; }
 .sr-dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
 
 .sr-footnote { display: flex; gap: 9px; align-items: flex-start; margin-top: 18px !important; color: var(--sr-muted); font-size: 12px; }

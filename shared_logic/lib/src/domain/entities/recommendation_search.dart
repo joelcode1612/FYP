@@ -290,13 +290,14 @@ class RankedProperty {
       match: RecommendationMatch.fromJson(
         json['recommendation'] as Map<String, dynamic>? ?? const {},
       ),
-      // The catalogue records no owner and no owner-verification state, so
-      // those fields are reported empty rather than borrowed from an
-      // unrelated listing. `verification` stays `pending`: a catalogue row
-      // has not been verified as an available listing, and the UI must not
-      // imply that it has. Photos and the panorama ARE reported: the search
-      // response batch-resolves them server-side through the verified
-      // catalogue chain.
+      // The catalogue records no owner, so that field is reported empty rather
+      // than borrowed from an unrelated listing. Verification, however, is NOT
+      // assumed: the search payload carries the canonical operational fields
+      // (`verification_status` / `is_published`, resolved server-side through
+      // the verified subject link) and they are mapped through the same shared
+      // rule as every other listing surface. Hardcoding `pending` here was the
+      // reason an approved, published listing opened from Recommendations
+      // displayed "Unverified".
       property: CommercialProperty(
         id: json['property_id'] as String? ?? '',
         title: json['title'] as String? ?? '',
@@ -309,7 +310,10 @@ class RankedProperty {
         latitude: (json['latitude'] as num?)?.toDouble() ?? 0,
         longitude: (json['longitude'] as num?)?.toDouble() ?? 0,
         propertyType: json['property_type'] as String? ?? '',
-        verification: VerificationStatus.pending,
+        verification: verificationStatusFromListing(
+          json['verification_status'],
+          isPublished: json['is_published'] == true,
+        ),
         suitabilityScore: suitability ?? 0,
         hasSuitabilityScore: suitability != null,
         ownerId: '',

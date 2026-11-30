@@ -93,6 +93,10 @@ abstract final class CatalogPropertyMapper {
       hasParking: detail['has_parking'] as bool?,
       isCornerLot: detail['is_corner_lot'] as bool?,
       isFreehold: detail['is_freehold'] as bool?,
+      // Landlord suitability for a food business. Distinct from the
+      // contractual `landlordFnbPermission` text and from regulatory approval;
+      // the backend leaves it null unless the operational listing records it.
+      isFnbSuitable: detail['is_fnb_suitable'] as bool?,
       unitPosition: detail['unit_position'] as String?,
       facingDirection: detail['facing_direction'] as String?,
       frontageFt: (detail['frontage_ft'] as num?)?.toDouble(),
@@ -111,18 +115,8 @@ abstract final class CatalogPropertyMapper {
     );
   }
 
-  static VerificationStatus _verification(Object? raw, Object? published) {
-    final status = raw?.toString().trim().toLowerCase();
-    return switch (status) {
-      'approved' || 'verified' => published == true
-          ? VerificationStatus.verified
-          : VerificationStatus.pending,
-      'pending' || 'under_review' || 'in_review' =>
-        VerificationStatus.pending,
-      'rejected' => VerificationStatus.rejected,
-      'draft' => VerificationStatus.draft,
-      // Missing operational state must never be interpreted as approval.
-      _ => VerificationStatus.pending,
-    };
-  }
+  static VerificationStatus _verification(Object? raw, Object? published) =>
+      // One rule for every payload: see [verificationStatusFromListing]. The
+      // research `dataset_validation` value is never consulted here.
+      verificationStatusFromListing(raw, isPublished: published == true);
 }
