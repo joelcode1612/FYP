@@ -9,7 +9,9 @@ import 'package:fyp/shared/presentation/components/m3_kit.dart';
 import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
 import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart'
-    show ProviderListing, ProviderStage, isMfaRequired;
+    show ProviderListing, isMfaRequired;
+import 'package:fyp/features/property_management/domain/entities/agent_workflow.dart';
+import 'package:fyp/features/property_management/presentation/widgets/agent_workflow_ui.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
 import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 import 'package:fyp/shared/presentation/components/sitewise_network_image.dart';
@@ -35,16 +37,25 @@ class ProviderTasksMobilePage extends ConsumerStatefulWidget {
       _ProviderTasksMobilePageState();
 }
 
-/// The four approved filter segments. `all` shows every section at once; the
-/// rest narrow to one real assignment state — no new status values.
+/// The task screen's filters — the same lifecycle groups Assigned Properties
+/// uses, so the two screens cannot disagree about which bucket a property is
+/// in, or about how many rows that bucket holds.
 enum _TaskFilter {
-  all('All'),
-  pending('Pending'),
-  assigned('Assigned'),
-  declined('Declined');
+  all('All', AgentPropertyFilter.all),
+  requests('Requests', AgentPropertyFilter.requests),
+  inspection('Inspection', AgentPropertyFilter.inspection),
+  review('In review', AgentPropertyFilter.review),
+  corrections('Corrections', AgentPropertyFilter.corrections),
+  completed('Completed', AgentPropertyFilter.completed),
+  declined('Declined', AgentPropertyFilter.declined);
 
-  const _TaskFilter(this.label);
+  const _TaskFilter(this.label, this.group);
+
   final String label;
+  final AgentPropertyFilter group;
+
+  bool matches(ProviderListing listing) =>
+      group.matches(AgentWorkflow.of(listing));
 }
 
 class _ProviderTasksMobilePageState
@@ -133,24 +144,18 @@ class _TasksBody extends StatelessWidget {
   List<ProviderAgentTask> _of(ProviderAgentTaskKind kind) =>
       data.agentTasks.where((task) => task.kind == kind).toList();
 
-  List<ProviderAgentTask> _filteredTasks() => data.agentTasks.where((task) {
-    final listing = task.listing;
-    return switch (filter) {
-      _TaskFilter.all => true,
-      _TaskFilter.pending => listing.isRequestPending,
-      _TaskFilter.assigned =>
-        listing.isInspectionActive ||
-            listing.isSubmittedForReview ||
-            listing.stage == ProviderStage.approved,
-      _TaskFilter.declined => listing.isDeclined,
-    };
-  }).toList();
+  List<ProviderAgentTask> _filteredTasks() =>
+      data.agentTasks.where((task) => filter.matches(task.listing)).toList();
 
   @override
   Widget build(BuildContext context) {
     final attention = _of(ProviderAgentTaskKind.needsAttention);
     final awaiting = _of(ProviderAgentTaskKind.awaitingReview);
     final approved = _of(ProviderAgentTaskKind.completed);
+    // Declined assignments and rejected submissions are closed records. They
+    // are listed here — read-only — so the Declined filter and its count agree
+    // with the rows, but they never contribute to active workload figures.
+    final closed = _of(ProviderAgentTaskKind.declined);
 
     // One assignment list with no property behind it is a different fact from
     // "nothing needs doing": say so, and never fill the gap with invented work.
@@ -205,6 +210,13 @@ class _TasksBody extends StatelessWidget {
           title: 'Completed',
           caption: 'Approved by an administrator.',
           tasks: filter == _TaskFilter.all ? approved : tasksForView,
+          onOpen: onOpen,
+        ),
+      if (filter == _TaskFilter.all && closed.isNotEmpty)
+        _Section(
+          title: 'Declined and rejected',
+          caption: 'Closed records — read-only history.',
+          tasks: closed,
           onOpen: onOpen,
         ),
     ];
@@ -414,21 +426,8 @@ class _FilterStrip extends StatelessWidget {
   final _TaskFilter selected;
   final ValueChanged<_TaskFilter> onSelect;
 
-  int _count(_TaskFilter filter) => switch (filter) {
-    _TaskFilter.all => data.listings.length,
-    _TaskFilter.pending =>
-      data.listings.where((l) => l.isRequestPending).length,
-    _TaskFilter.assigned => data.listings
-        .where(
-          (l) =>
-              l.isInspectionActive ||
-              l.isSubmittedForReview ||
-              l.stage == ProviderStage.approved,
-        )
-        .length,
-    _TaskFilter.declined =>
-      data.listings.where((l) => l.isDeclined).length,
-  };
+  int _count(_TaskFilter filter) =>
+      data.agentTasks.where((task) => filter.matches(task.listing)).length;
 
   @override
   Widget build(BuildContext context) {
@@ -648,7 +647,7 @@ class _TaskCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                _TaskStateBadge(listing: task.listing, kind: task.kind),
+                _TaskStateBadge(listing: task.listing),
               ],
             ),
             const SizedBox(height: 11),
@@ -818,28 +817,19 @@ class _TaskCard extends StatelessWidget {
   }
 }
 
+/// The task's state, rendered by the shared lifecycle badge.
+///
+/// The previous version re-worded the status from `assignmentStatus` and
+/// `kind` locally, which is how a task row could say "In Progress" beside a
+/// property card that said "Draft". One classifier, one badge.
 class _TaskStateBadge extends StatelessWidget {
-  const _TaskStateBadge({required this.listing, required this.kind});
+  const _TaskStateBadge({required this.listing});
+
   final ProviderListing listing;
-  final ProviderAgentTaskKind kind;
 
   @override
-  Widget build(BuildContext context) {
-    final label = listing.assignmentStatus == 'requested'
-        ? 'Requested'
-        : listing.assignmentStatus == 'needs_correction'
-        ? 'Corrections Required'
-        : kind == ProviderAgentTaskKind.awaitingReview
-        ? 'In Review'
-        : kind == ProviderAgentTaskKind.completed
-        ? listing.isPublished ? 'Published' : 'Approved'
-        : listing.isInspectionActive ? 'In Progress' : 'Inspection';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(color: listing.isPublished ? SitewiseM3.greenWash : SitewiseM3.quiet, borderRadius: BorderRadius.circular(SitewiseM3.radiusPill)),
-      child: Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AgentLifecycleBadge(workflow: AgentWorkflow.of(listing), compact: true);
 }
 
 class _MetaChip extends StatelessWidget {

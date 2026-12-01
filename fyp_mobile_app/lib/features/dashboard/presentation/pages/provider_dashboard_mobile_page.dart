@@ -10,8 +10,11 @@ import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 import 'package:fyp/shared/presentation/components/sitewise_network_image.dart';
 import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
 import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
+import 'package:fyp/features/property_management/domain/entities/agent_workflow.dart';
+import 'package:fyp/features/property_management/presentation/widgets/agent_workflow_ui.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
+import 'package:fyp/features/property_management/presentation/widgets/owner_workflow_ui.dart';
 
 /// Owner / Agent dashboard, rebuilt to the Agent / Property Owner reference
 /// layouts.
@@ -111,10 +114,13 @@ class _ProviderDashboardMobilePageState
           children: [
             _Greeting(data: data),
             const SizedBox(height: 4),
-            _OverviewCard(data: data, onOpen: _open),
+            if (data.isAgent)
+              _OverviewCard(data: data, onOpen: _open)
+            else
+              _OwnerPortfolioOverview(data: data),
             const SizedBox(height: 16),
             _QuickActionRow(data: data, onOpen: _open),
-            const SizedBox(height: 18),
+            SizedBox(height: data.isAgent ? 18 : 10),
             M3SectionRow(
               title: data.isAgent
                   ? 'Assigned properties (${data.listingCount})'
@@ -140,14 +146,17 @@ class _ProviderDashboardMobilePageState
               for (final listing in data.recentListings)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: _PropertyCard(
-                    listing: listing,
-                    manageLabel: data.isAgent ? 'Open' : 'Manage',
-                    onOpen: () => _open(
-                      '/provider/property-detail',
-                      arguments: listing.id,
-                    ),
-                  ),
+                  child: data.isAgent
+                      ? _PropertyCard(
+                          listing: listing,
+                          isAgent: true,
+                          manageLabel: 'Open',
+                          onOpen: () => _open('/provider/property-detail', arguments: listing.id),
+                        )
+                      : _OwnerRecentPropertyRow(
+                          listing: listing,
+                          onOpen: () => _open('/provider/property-detail', arguments: listing.id),
+                        ),
                 ),
             if (!data.isAgent) ...[
               const M3SectionRow(title: 'Tasks to do'),
@@ -295,9 +304,9 @@ class _OverviewCard extends StatelessWidget {
           '/provider/tasks',
         ),
         _Metric(
-          Icons.layers_outlined,
-          '${data.publishedCount}',
-          'Published',
+          Icons.task_alt_outlined,
+          '${data.approvedCount}',
+          'Completed',
           null,
           '/provider/listings',
         ),
@@ -625,16 +634,127 @@ class _QuickActionTile extends StatelessWidget {
 
 // ── Property card ────────────────────────────────────────────────────────────
 
+// SITEWISE_OWNER_POLISH_V3: owner-only overview, same lifecycle as My Properties.
+class _OwnerPortfolioOverview extends StatelessWidget {
+  const _OwnerPortfolioOverview({required this.data});
+  final ProviderDashboardData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final states = data.listings.map((listing) => OwnerWorkflow.of(listing).lifecycle).toList();
+    final published = states.where((state) => state == OwnerLifecycle.published).length;
+    final inspection = states.where((state) =>
+      state == OwnerLifecycle.awaitingAgent || state == OwnerLifecycle.inspecting).length;
+    final drafts = states.where((state) =>
+      state == OwnerLifecycle.draft || state == OwnerLifecycle.readyToRequest).length;
+    final metrics = <(IconData, int, String, Color, Color)>[
+      (Icons.apartment_outlined, data.listingCount, 'Total properties', SitewiseColors.action, const Color(0xFFEDF3FF)),
+      (Icons.verified_outlined, published, 'Published', const Color(0xFF166534), const Color(0xFFEFF8F2)),
+      (Icons.fact_check_outlined, inspection, 'Inspection', SitewiseColors.action, const Color(0xFFEDF3FF)),
+      (Icons.edit_note_outlined, drafts, 'Drafts', const Color(0xFF475569), const Color(0xFFF2F4F7)),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: SitewiseM3.surface,
+        border: Border.all(color: SitewiseM3.line),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Portfolio overview', style: TextStyle(fontFamily: kFontFamily,
+          fontSize: 18, fontWeight: FontWeight.w800, color: SitewiseM3.ink)),
+        const SizedBox(height: 12),
+        LayoutBuilder(builder: (context, constraints) {
+          final twoColumns = constraints.maxWidth >= 240 && MediaQuery.textScalerOf(context).scale(16) <= 23;
+          final width = twoColumns ? (constraints.maxWidth - 8) / 2 : constraints.maxWidth;
+          return Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final m in metrics)
+              SizedBox(width: width, child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: m.$5, borderRadius: BorderRadius.circular(10)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [Icon(m.$1, color: m.$4, size: 20), const SizedBox(width: 7),
+                    Expanded(child: Text('${m.$2}', style: const TextStyle(fontFamily: kFontFamily,
+                      fontSize: 23, fontWeight: FontWeight.w800, color: SitewiseM3.ink))) ]),
+                  const SizedBox(height: 4),
+                  Text(m.$3, style: const TextStyle(fontFamily: kFontFamily, fontSize: 14,
+                    height: 1.2, color: SitewiseM3.muted, fontWeight: FontWeight.w600)),
+                ]),
+              )),
+          ]);
+        }),
+      ]),
+    );
+  }
+}
+
+class _OwnerRecentPropertyRow extends StatelessWidget {
+  const _OwnerRecentPropertyRow({required this.listing, required this.onOpen});
+  final ProviderListing listing;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final workflow = OwnerWorkflow.of(listing);
+    final state = workflow.lifecycle;
+    return Semantics(
+      button: true,
+      label: 'View property ${listing.displayTitle}, ${workflow.displayLabel}, ${listing.rentDisplay}',
+      child: M3Card(
+        onTap: onOpen,
+        padding: const EdgeInsets.all(12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: SitewiseNetworkImage(
+            url: listing.imageUrl, width: 74, height: 80, fit: BoxFit.cover,
+            semanticLabel: 'Photo of ${listing.displayTitle}',
+            fallback: Container(width: 74, height: 80, color: providerWash,
+              alignment: Alignment.center,
+              child: const Icon(Icons.image_outlined, color: SitewiseColors.muted, size: 24)),
+          )),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(listing.displayTitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: kFontFamily, fontSize: 17,
+                fontWeight: FontWeight.w800, color: SitewiseM3.ink)),
+            const SizedBox(height: 3),
+            Text(listing.address.isEmpty ? 'Address not set' : listing.address,
+              maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: kFontFamily, fontSize: 14,
+                height: 1.3, color: SitewiseM3.muted)),
+            const SizedBox(height: 4),
+            Text(listing.rentDisplay, style: const TextStyle(fontFamily: kFontFamily,
+              fontSize: 15, fontWeight: FontWeight.w700, color: SitewiseColors.action)),
+            const SizedBox(height: 6),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(color: state.wash, borderRadius: BorderRadius.circular(7)),
+              child: Text(workflow.displayLabel, style: TextStyle(fontFamily: kFontFamily,
+                fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: state.color))),
+          ])),
+          const SizedBox(width: 5),
+          const Icon(Icons.chevron_right_rounded, color: SitewiseM3.muted, size: 22),
+        ]),
+      ),
+    );
+  }
+}
+
 class _PropertyCard extends StatelessWidget {
   const _PropertyCard({
     required this.listing,
     required this.manageLabel,
     required this.onOpen,
+    this.isAgent = false,
   });
 
   final ProviderListing listing;
   final String manageLabel;
   final VoidCallback onOpen;
+
+  /// An Agent row is classified by the assignment lifecycle. The raw
+  /// verification stage is the OWNER's dimension: showing it here is how an
+  /// accepted assignment used to read "Draft" on Home while the same property
+  /// read "Inspection in progress" on Assigned Properties.
+  final bool isAgent;
 
   @override
   Widget build(BuildContext context) {
@@ -732,7 +852,12 @@ class _PropertyCard extends StatelessWidget {
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerLeft,
-              child: ProviderStatusPill(stage: listing.stage, compact: true),
+              child: isAgent
+                  ? AgentLifecycleBadge(
+                      workflow: AgentWorkflow.of(listing),
+                      compact: true,
+                    )
+                  : ProviderStatusPill(stage: listing.stage, compact: true),
             ),
             const SizedBox(height: 12),
             ProviderCardActions(

@@ -19,6 +19,10 @@ import 'package:fyp/shared/presentation/components/mobile_section_header.dart';
 import 'package:fyp/shared/presentation/components/mobile_skeleton.dart';
 import 'package:fyp/shared/presentation/components/mobile_suitability_badge.dart';
 import 'package:fyp/core/routing/app_routes.dart';
+import 'package:fyp/features/property_management/domain/entities/agent_workflow.dart';
+import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
+import 'package:fyp/features/property_management/application/provider_listings_service.dart';
+import 'package:fyp/features/property_management/presentation/widgets/agent_workflow_ui.dart';
 
 /// Mobile property detail — Option A layout over the existing evaluation flow.
 ///
@@ -136,7 +140,44 @@ class _EntrepreneurPropertyDetailMobilePageState
           .read(entrepreneurNotifierProvider.notifier)
           .loadAnalysis(widget.propertyId);
     });
+    // An Agent's own workflow row decides what this screen may offer: which
+    // footer action applies, and whether the Extra (public analysis) tab is
+    // legal yet. It is read from the SAME authorized assignment endpoint the
+    // Agent workspace uses, never guessed from the catalogue record.
+    if (widget.agentView) _loadAgentWorkflow();
   }
+
+  ProviderListing? _agentListing;
+
+  Future<void> _loadAgentWorkflow() async {
+    final id = int.tryParse(widget.propertyId);
+    if (id == null) return;
+    try {
+      final workspace = await ProviderListingsService.load(AppRole.agent);
+      if (!mounted) return;
+      ProviderListing? found;
+      for (final listing in workspace.listings) {
+        if (listing.id == id) {
+          found = listing;
+          break;
+        }
+      }
+      setState(() => _agentListing = found);
+    } on Object {
+      // The workflow block is presentation guidance. Failing to read it must
+      // not blank the property record that already loaded: the footer then
+      // shows an honest unavailable state and no action is offered.
+      if (mounted) setState(() => _agentListing = null);
+    }
+  }
+
+  AgentWorkflow? get _agentWorkflow =>
+      _agentListing == null ? null : AgentWorkflow.of(_agentListing!);
+
+  /// Public analysis (the Extra tab) is legal only for an approved AND
+  /// published listing. An Agent sees Basic information before that.
+  bool get _showExtraTab =>
+      !widget.agentView || (_agentWorkflow?.showExtra ?? false);
 
   /// Resolves the listing in whichever id space the entry point carried, and
   /// brings back the whole photo set with it.
@@ -385,9 +426,19 @@ class _EntrepreneurPropertyDetailMobilePageState
                         const SizedBox(height: 18),
                         _keyFacts(p),
                         const SizedBox(height: 16),
-                        _referenceTabs(),
-                        const SizedBox(height: 14),
-                        if (_referenceDetailTab == 0)
+                        if (widget.agentView) ...[
+                          _agentWorkflowBanner(),
+                          const SizedBox(height: 16),
+                        ],
+                        // The Extra tab carries public Location Intelligence.
+                        // Before approval AND publication an Agent sees Basic
+                        // information only — the control is not rendered at all,
+                        // not rendered disabled.
+                        if (_showExtraTab) ...[
+                          _referenceTabs(),
+                          const SizedBox(height: 14),
+                        ],
+                        if (_referenceDetailTab == 0 || !_showExtraTab)
                           _referenceBasic(p)
                         else ...[
                           const MobileSectionHeader(
@@ -421,7 +472,7 @@ class _EntrepreneurPropertyDetailMobilePageState
                   ),
                 ),
                 if (widget.agentView)
-                  _agentInspectionFooter(p)
+                  _agentFooter(p)
                 else if (!widget.ownerPreview)
                   _referenceFooter(p, saved),
               ],
@@ -634,30 +685,140 @@ class _EntrepreneurPropertyDetailMobilePageState
     ),
   );
 
-  Widget _agentInspectionFooter(CommercialProperty p) => Container(
-    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-    decoration: const BoxDecoration(
-      color: SitewiseColors.surface,
-      border: Border(top: BorderSide(color: SitewiseColors.border)),
-    ),
-    child: SizedBox(
-      width: double.infinity,
-      child: FilledButton.icon(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 52),
-          backgroundColor: SitewiseColors.action,
-          foregroundColor: Colors.white,
-          shape: const StadiumBorder(),
+  /// The Agent's current lifecycle, stated once on the property record.
+  ///
+  /// Before this existed the page showed a catalogue-style verification chip
+  /// and a generic inspection button, so an Agent could not tell an accepted
+  /// assignment from a submitted one. The wording and colour come from the
+  /// shared classifier, so this banner can never disagree with the card on
+  /// Assigned Properties.
+  Widget _agentWorkflowBanner() {
+    final workflow = _agentWorkflow;
+    if (workflow == null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: SitewiseColors.surface,
+          border: Border.all(color: SitewiseColors.border),
+          borderRadius: BorderRadius.circular(16),
         ),
-        onPressed: () => _open('/provider/inspection', arguments: p.id),
-        icon: const Icon(Icons.fact_check_outlined),
-        label: const Text(
-          'Open property inspection',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        child: const Text(
+          'Workflow status unavailable for this property.',
+          style: TextStyle(fontSize: 13, color: SitewiseColors.muted),
+        ),
+      );
+    }
+    final listing = _agentListing!;
+    final reason = (listing.correctionNote ?? listing.rejectionReason ?? '').trim();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: agentLifecycleWash(workflow.lifecycle),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: SitewiseColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                agentLifecycleIcon(workflow.lifecycle),
+                size: 20,
+                color: agentLifecycleColor(workflow.lifecycle),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  workflow.displayLabel,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: agentLifecycleColor(workflow.lifecycle),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            workflow.lifecycle.detail,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.45,
+              color: SitewiseColors.muted,
+            ),
+          ),
+          if (reason.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              reason,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                fontWeight: FontWeight.w600,
+                color: SitewiseColors.ink,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// The Agent footer — one action, chosen by the actual lifecycle.
+  ///
+  /// The previous implementation always offered "Open property inspection",
+  /// which is wrong for a pending request, a submitted inspection, a
+  /// correction, a decline and an approved listing. Terminal and protected
+  /// records get no active inspection action at all.
+  Widget _agentFooter(CommercialProperty p) {
+    final workflow = _agentWorkflow;
+    final action = workflow?.action ?? AgentAction.none;
+    final blocked = workflow == null ||
+        action == AgentAction.none ||
+        action == AgentAction.viewProperty ||
+        action == AgentAction.viewListing;
+    final label = workflow == null
+        ? 'Workflow status unavailable'
+        : action == AgentAction.viewListing
+        ? 'Approved · read-only details'
+        : action.label;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      decoration: const BoxDecoration(
+        color: SitewiseColors.surface,
+        border: Border(top: BorderSide(color: SitewiseColors.border)),
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 52),
+            backgroundColor: SitewiseColors.action,
+            foregroundColor: Colors.white,
+            shape: const StadiumBorder(),
+          ),
+          onPressed: blocked
+              ? null
+              : () => _open(workflow.route, arguments: p.id),
+          icon: Icon(
+            workflow == null
+                ? Icons.help_outline_rounded
+                : agentLifecycleIcon(workflow.lifecycle),
+          ),
+          label: Text(
+            label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   /// Media block over the house gallery: every photograph the record returned,
   /// primary first, with the fullscreen viewer behind the counter and the

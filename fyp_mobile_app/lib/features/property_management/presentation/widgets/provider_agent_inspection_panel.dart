@@ -37,6 +37,10 @@ class ProviderAgentInspectionPanel extends StatefulWidget {
   State<ProviderAgentInspectionPanel> createState() => _InspectionState();
 }
 
+/// What one requirement row actually knows. `unknown` is a first-class state:
+/// a readiness response that has not loaded is never presented as a pass.
+enum _RequirementState { complete, incomplete, unknown, blocked, processing }
+
 class _InspectionState extends State<ProviderAgentInspectionPanel>
     with WidgetsBindingObserver, RouteAware {
   PageRoute<dynamic>? _route;
@@ -55,6 +59,20 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   // SITEWISE_READINESS_V1: authoritative prerequisites from FastAPI.
   bool serverReadinessKnown = false;
   List<String> submissionBlockers = const [];
+
+  /// The backend's complete readiness verdict, kept verbatim. Requirement
+  /// states are read from HERE, never re-derived from local widget state: an
+  /// unsaved checkbox is not evidence, and a loading screen is not a pass.
+  Map<String, dynamic>? readiness;
+
+  /// Section anchors for the Next Action control. The action scrolls to the
+  /// section that owns the outstanding requirement; it never starts a camera,
+  /// submits, or confirms a document on the Agent's behalf.
+  final GlobalKey _overviewKey = GlobalKey();
+  final GlobalKey _ownershipKey = GlobalKey();
+  final GlobalKey _detailsKey = GlobalKey();
+  final GlobalKey _checklistKey = GlobalKey();
+  final GlobalKey _panoramaKey = GlobalKey();
   bool _loaded = false;
   int _refreshRevision = 0;
   int tourRevision = 0;
@@ -544,9 +562,11 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       // Compatible with an older backend. Final server-side checks still apply.
       serverReadinessKnown = false;
       submissionBlockers = const [];
+      this.readiness = null;
       return;
     }
     serverReadinessKnown = true;
+    this.readiness = Map<String, dynamic>.from(readiness);
     submissionBlockers = [
       for (final reason in (readiness['blockers'] as List? ?? const []))
         if (reason is String && reason.trim().isNotEmpty) reason.trim(),
@@ -753,7 +773,10 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             padding: EdgeInsets.fromLTRB(providerGutter, 0, providerGutter, 10),
             child: Text('Verify property information and complete the inspection.'),
           ),
-          _InspectionOverview(listing: listing, detail: detail, status: status),
+          KeyedSubtree(
+            key: _overviewKey,
+            child: _InspectionOverview(listing: listing, detail: detail, status: status),
+          ),
           if (status.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -768,12 +791,6 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                 compact: true,
               ),
             ),
-          _InspectionWorkflow(
-            detailsDone: missingPropertyDetails.isEmpty,
-            checklistDone: allConfirmed,
-            panoramaDone: panoramaId != null,
-            submitted: status == 'submitted',
-          ),
           _InspectionStatusCard(
             status: status,
             completed: confirmed,
@@ -783,21 +800,29 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             panoramaId: panoramaId,
             awaitingOwner: ownershipCorrectionReason != null,
           ),
-          _completionChecklist(),
-          ownershipEvidenceCard(),
-          if (editable) ...[const SizedBox(height: 12), propertyDetailsCard()],
+          _requirementsSummary(),
+          _nextActionCard(),
+          _accessCard(),
+          KeyedSubtree(key: _ownershipKey, child: ownershipEvidenceCard()),
+          if (editable) ...[
+            const SizedBox(height: 12),
+            KeyedSubtree(key: _detailsKey, child: propertyDetailsCard()),
+          ],
           const SizedBox(height: 16),
-          checklist(context),
+          KeyedSubtree(key: _checklistKey, child: checklist(context)),
           const SizedBox(height: 16),
-          ProviderPanoramaTourSection(
-            key: ValueKey(tourRevision),
-            propertyId: widget.propertyId,
-            onStartCapture: canUseCapture ? openCapture : null,
-            beforeSync: canUseCapture ? () async => canUseCapture : null,
-            onSynced: propertyLocked
-                ? null
-                : () => refresh(loadChecklist: false),
-            readOnly: propertyLocked,
+          KeyedSubtree(
+            key: _panoramaKey,
+            child: ProviderPanoramaTourSection(
+              key: ValueKey(tourRevision),
+              propertyId: widget.propertyId,
+              onStartCapture: canUseCapture ? openCapture : null,
+              beforeSync: canUseCapture ? () async => canUseCapture : null,
+              onSynced: propertyLocked
+                  ? null
+                  : () => refresh(loadChecklist: false),
+              readOnly: propertyLocked,
+            ),
           ),
         ],
       ),
@@ -979,44 +1004,315 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           ),
   );
 
-  Widget _completionChecklist() {
-    final addressReady = !serverReadinessKnown ||
-        !submissionBlockers.any(
-          (blocker) => blocker.toLowerCase().contains('address') ||
-              blocker.toLowerCase().contains('geospatial'),
-        );
-    final photoCount = widget.listing?.photoCount ??
-        (widget.listing?.imageUrl != null ? 1 : 0);
-    final items = <(String, bool)>[
-      ('Ownership evidence', ownershipEvidence?['confirmed'] == true &&
-          ownershipCorrectionReason == null),
-      ('Property information', missingPropertyDetails.isEmpty),
-      ('Address and location', addressReady),
-      ('Physical property inspection', allConfirmed),
-      ('Property photographs', photoCount > 0),
-      ('360° panorama', panoramaId != null),
-    ];
-    final done = items.where((item) => item.$2).length;
+  /// One requirement summary — the screen's ONLY progress indicator.
+  ///
+  /// The previous build rendered four competing indicators (a stepper, a status
+  /// card with a count, this six-row list with a bar, and the checklist's own
+  /// bar) and computed two of the six rows from local state, so an unknown
+  /// server state or an empty pre-load list read as "complete". Every row here
+  /// is now read from the backend's readiness verdict and can say
+  /// Unknown / Blocked / Processing as well as Complete or Incomplete.
+
+  /// Practical access guidance, kept strictly separate from recorded workflow
+  /// state.
+  ///
+  /// Accepting an assignment establishes responsibility for the inspection —
+  /// not that the Agent has visited, been given access, or entered. SiteWise
+  /// records no access-confirmation step, so this card says how to arrange a
+  /// legitimate visit and states plainly that no confirmation is stored. It
+  /// never blocks a valid inspection, and it never claims access was granted.
+  Widget _accessCard() {
+    if (status != 'requested' &&
+        status != 'accepted' &&
+        status != 'needs_correction') {
+      return const SizedBox.shrink();
+    }
+    final owner = widget.inspectionDetail?.owner;
+    final name = owner?.displayName ?? '';
+    final email = (owner?.email ?? '').trim();
     return ProviderCard(
-      title: 'Inspection progress',
+      title: 'Property access',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (name.isEmpty)
+            const Text(
+              'The Owner is not named in this record.',
+              style: TextStyle(fontSize: 13, color: SitewiseM3.muted),
+            )
+          else
+            Text(
+              'Owner: $name${email.isEmpty ? '' : ' · $email'}',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: SitewiseM3.ink,
+              ),
+            ),
+          const SizedBox(height: 6),
+          const Text(
+            'Arrange the visit with the Owner. The Owner does not have to be '
+            'present throughout, but access must be authorised before you '
+            'inspect.',
+            style: TextStyle(fontSize: 13, height: 1.45, color: SitewiseM3.muted),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'SiteWise does not record an access confirmation, so this screen '
+            'never reports access as confirmed.',
+            style: TextStyle(fontSize: 11.5, height: 1.4, color: SitewiseM3.muted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _requirementsSummary() {
+    final items = _requirements();
+    final done = items.where((item) => item.$2 == _RequirementState.complete).length;
+    final pending = items.where((item) => item.$2 == _RequirementState.unknown).length;
+    final summary = !serverReadinessKnown
+        ? 'Checking the server readiness report…'
+        : pending > 0
+        ? '$done of ${items.length} requirements confirmed · $pending unknown'
+        : '$done of ${items.length} requirements complete';
+    return ProviderCard(
+      title: 'Inspection requirements',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('$done of ${items.length} requirements complete'),
-          const SizedBox(height: 6),
-          LinearProgressIndicator(value: done / items.length),
+          Text(summary),
           const SizedBox(height: 8),
-          for (final item in items)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                item.$2 ? Icons.check_circle : Icons.radio_button_unchecked,
-                color: item.$2 ? SitewiseColors.success : SitewiseM3.muted,
-                size: 18,
+          for (final (label, state, note) in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(_requirementIcon(state), size: 18, color: _requirementColor(state)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: SitewiseM3.ink,
+                          ),
+                        ),
+                        if (note != null)
+                          Text(
+                            note,
+                            style: const TextStyle(fontSize: 12, color: SitewiseM3.muted),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _requirementLabel(state),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: _requirementColor(state),
+                    ),
+                  ),
+                ],
               ),
-              title: Text(item.$1),
             ),
+          if (!saved && editable)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                'Local checklist changes are not saved evidence until you save.',
+                style: TextStyle(fontSize: 11.5, color: SitewiseM3.muted),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The six requirement groups the workflow already defines, each with the
+  /// state the records support.
+  List<(String, _RequirementState, String?)> _requirements() {
+    final data = readiness;
+    final unknown = data == null;
+    final missingFields = _strings(data?['missing_property_fields']);
+    final missingChecks = _strings(data?['missing_inspection_checks']);
+    final running = _strings(data?['enrichment_running']);
+    final evidence = data?['ownership_evidence'];
+    final evidenceMap = evidence is Map ? evidence : const {};
+    final correctionRequested = evidenceMap['correction_requested'];
+    final evidenceConfirmed = evidenceMap['confirmed'] == true;
+    final proofUploaded = data?['ownership_proof_uploaded'] == true;
+    final photo = data?['primary_photo_available'] == true;
+    final panorama = data?['panorama_confirmed'] == true;
+
+    _RequirementState state(bool complete, {String? note}) => unknown
+        ? _RequirementState.unknown
+        : complete
+        ? _RequirementState.complete
+        : _RequirementState.incomplete;
+
+    return [
+      (
+        'Ownership evidence',
+        unknown
+            ? _RequirementState.unknown
+            : correctionRequested != null
+            ? _RequirementState.blocked
+            : evidenceConfirmed
+            ? _RequirementState.complete
+            : _RequirementState.incomplete,
+        correctionRequested != null
+            ? 'Correction requested from the Owner'
+            : !proofUploaded
+            ? 'No readable proof uploaded yet'
+            : evidenceConfirmed
+            ? null
+            : 'Uploaded — your review is still required',
+      ),
+      (
+        'Property information',
+        state(missingFields.isEmpty),
+        unknown || missingFields.isEmpty ? null : 'Missing ${missingFields.join(', ')}',
+      ),
+      (
+        'Address and location',
+        unknown
+            ? _RequirementState.unknown
+            : running.isNotEmpty
+            ? _RequirementState.processing
+            : _RequirementState.complete,
+        unknown
+            ? 'Readiness not reported by the server'
+            : running.isNotEmpty
+            ? 'Geospatial processing: ${running.join(', ')}'
+            : null,
+      ),
+      (
+        'Physical property inspection',
+        state(missingChecks.isEmpty),
+        unknown || missingChecks.isEmpty
+            ? null
+            : '${missingChecks.length} of ${checks.length} checks not saved',
+      ),
+      (
+        'Property photographs',
+        state(photo),
+        unknown || photo ? null : 'A primary photograph is required',
+      ),
+      (
+        '360° panorama',
+        state(panorama),
+        unknown || panorama ? null : 'No server-confirmed tour yet',
+      ),
+    ];
+  }
+
+  static List<String> _strings(Object? value) => value is List
+      ? [
+          for (final item in value)
+            if ('${item ?? ''}'.trim().isNotEmpty) '$item'.trim(),
+        ]
+      : const [];
+
+  String _requirementLabel(_RequirementState state) => switch (state) {
+    _RequirementState.complete => 'Complete',
+    _RequirementState.incomplete => 'Incomplete',
+    _RequirementState.unknown => 'Unknown',
+    _RequirementState.blocked => 'Blocked',
+    _RequirementState.processing => 'Processing',
+  };
+
+  IconData _requirementIcon(_RequirementState state) => switch (state) {
+    _RequirementState.complete => Icons.check_circle,
+    _RequirementState.incomplete => Icons.radio_button_unchecked,
+    _RequirementState.unknown => Icons.help_outline_rounded,
+    _RequirementState.blocked => Icons.block,
+    _RequirementState.processing => Icons.autorenew_rounded,
+  };
+
+  Color _requirementColor(_RequirementState state) => switch (state) {
+    _RequirementState.complete => SitewiseColors.success,
+    _RequirementState.incomplete => SitewiseM3.muted,
+    _RequirementState.unknown => SitewiseM3.muted,
+    _RequirementState.blocked => SitewiseColors.danger,
+    _RequirementState.processing => SitewiseColors.action,
+  };
+
+  void _focus(GlobalKey key) {
+    final target = key.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 280),
+      alignment: 0.05,
+    );
+  }
+
+  /// The single recommended next action, derived from the backend's blockers.
+  ///
+  /// It only ever focuses an existing section. It never starts the camera,
+  /// submits the inspection, or confirms ownership evidence.
+  (String, IconData, GlobalKey?, VoidCallback?) _nextAction() {
+    if (!serverReadinessKnown) {
+      return ('Readiness not reported by the server', Icons.help_outline_rounded, null, null);
+    }
+    final blocker = submissionBlockers.isEmpty ? null : submissionBlockers.first;
+    if (blocker == null) {
+      if (status == 'submitted') {
+        return ('Submitted · awaiting administrator review', Icons.hourglass_top_rounded, null, null);
+      }
+      return ('Review and submit the inspection', Icons.fact_check_outlined, null, previewSummary);
+    }
+    final text = blocker.toLowerCase();
+    if (text.contains('ownership')) {
+      return ('Review Ownership Evidence', Icons.verified_user_outlined, _ownershipKey, null);
+    }
+    if (text.contains('property details')) {
+      return ('Complete Property Details', Icons.edit_note_outlined, _detailsKey, null);
+    }
+    if (text.contains('inspection checks')) {
+      return ('Complete Inspection Checklist', Icons.checklist_rounded, _checklistKey, null);
+    }
+    if (text.contains('photograph')) {
+      return ('Review Property Photographs', Icons.photo_camera_outlined, _overviewKey, null);
+    }
+    if (text.contains('360')) {
+      return ('Capture 360° Tour', Icons.threesixty_rounded, _panoramaKey, null);
+    }
+    if (text.contains('geospatial')) {
+      return ('View Processing Status', Icons.autorenew_outlined, _panoramaKey, null);
+    }
+    if (text.contains('accepted')) {
+      return ('Accept or decline the request', Icons.mark_email_unread_outlined, _checklistKey, null);
+    }
+    return ('Resolve the outstanding requirement', Icons.report_problem_outlined, null, null);
+  }
+
+  /// One clear recommended action above the requirement summary.
+  Widget _nextActionCard() {
+    final (label, icon, key, tap) = _nextAction();
+    return ProviderCard(
+      title: 'Next action',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: tap ??
+                (key == null
+                    ? null
+                    : () => _focus(key)),
+            icon: Icon(icon, size: 18),
+            label: Text(tap == null && key != null ? 'Go to section' : 'Open'),
+          ),
         ],
       ),
     );
@@ -1108,31 +1404,19 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                   const Text('Use Edit property above to update them.'),
                 ],
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Inspection progress',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: SitewiseM3.ink,
-                      ),
-                    ),
-                    Text(
-                      '$confirmed / ${checks.length} verified',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: allConfirmed
-                            ? SitewiseColors.success
-                            : SitewiseM3.muted,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: confirmed / checks.length,
-                  semanticsLabel: 'Inspection checklist completion',
+                // The single requirement summary above owns overall progress.
+                // This line reports only what the four checkboxes hold locally,
+                // and says so, because a tick is not saved evidence yet.
+                Text(
+                  saved
+                      ? '$confirmed of ${checks.length} checks saved'
+                      : '$confirmed of ${checks.length} checks ticked · not saved',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: saved && allConfirmed
+                        ? SitewiseColors.success
+                        : SitewiseM3.muted,
+                  ),
                 ),
                 // SITEWISE_AGENT_COMPACT_UI_V1: dense, 48dp-accessible
                 // check rows, without changing the four backend field names.
@@ -1217,39 +1501,6 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             ],
           ),
   );
-}
-
-class _InspectionWorkflow extends StatelessWidget {
-  const _InspectionWorkflow({required this.detailsDone, required this.checklistDone, required this.panoramaDone, required this.submitted});
-  final bool detailsDone;
-  final bool checklistDone;
-  final bool panoramaDone;
-  final bool submitted;
-
-  @override
-  Widget build(BuildContext context) {
-    final complete = [detailsDone, checklistDone, panoramaDone, submitted];
-    var current = complete.indexWhere((done) => !done);
-    if (current < 0) current = 3;
-    const labels = ['Details', 'Checklist', '360° Capture', 'Submit'];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(providerGutter, 4, providerGutter, 12),
-      child: Row(children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          Expanded(child: Column(children: [
-            CircleAvatar(
-              radius: 14,
-              backgroundColor: complete[i] ? SitewiseM3.green : i == current ? SitewiseColors.action : SitewiseM3.quiet,
-              child: Icon(complete[i] ? Icons.check : Icons.circle, size: complete[i] ? 17 : 9, color: complete[i] || i == current ? Colors.white : SitewiseM3.muted),
-            ),
-            const SizedBox(height: 4),
-            Text(labels[i], textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: i == current ? FontWeight.w700 : FontWeight.w500, color: i == current ? SitewiseColors.action : SitewiseM3.muted)),
-          ])),
-          if (i < labels.length - 1) Container(width: 12, height: 2, color: complete[i] ? SitewiseM3.green : SitewiseM3.line),
-        ],
-      ]),
-    );
-  }
 }
 
 class _InspectionStatusCard extends StatelessWidget {

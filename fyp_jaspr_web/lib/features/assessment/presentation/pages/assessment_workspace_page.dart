@@ -110,7 +110,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     'assessment_report',
   };
 
-  late Future<_Load> _future = _open(component.propertyId);
+  /// The property read, or null when this route addresses no property.
+  ///
+  /// Started by [_primeReads] rather than by a field initialiser: this page
+  /// serves three mutually exclusive modes and only one of them carries a
+  /// property id. Reading `component.propertyId` unconditionally here is what
+  /// issued `GET /api/v1/assessments/by-property/` — an empty id — on both the
+  /// listing and the standalone report route, where it can only ever 404.
+  Future<_Load>? _future;
+
+  /// Bumped every time a property read is started.
+  ///
+  /// A read that answers after the reader has moved on must not re-point the
+  /// change subscription at the record it found; see [_trackAssessmentOf].
+  int _loadGeneration = 0;
 
   /// Which in-page stage panel is expanded. Seeded from `?stage=` in
   /// [initState] so a shared link lands on the panel it names.
@@ -174,14 +187,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
 
   /// The property the workspace flow is bound to: the URL's `?id=` when
   /// present, otherwise the in-place selection from the listing.
-  String get _activePropertyId => component.propertyId.isNotEmpty
-      ? component.propertyId
-      : (_openPropertyId ?? '');
+  ///
+  /// Trimmed, because a whitespace-only identifier is not a property: it would
+  /// otherwise survive as "present" and be sent to the backend as a path
+  /// segment that names nothing.
+  String get _activePropertyId {
+    final route = component.propertyId.trim();
+    if (route.isNotEmpty) return route;
+    return (_openPropertyId ?? '').trim();
+  }
 
   /// True when the workspace was opened in place from the listing (no `?id=`
   /// in the URL), so a back-to-assessments control is offered.
   bool get _openedInPlace =>
-      component.propertyId.isEmpty && _openPropertyId != null;
+      component.propertyId.trim().isEmpty && _openPropertyId != null;
 
   bool _busy = false;
   String? _notice;
@@ -515,6 +534,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     if (_inlineStages.contains(component.stage)) _openStage = component.stage;
     if (_stageKeys.contains(component.stage)) _checkpoint = component.stage;
     if (component.reportAssessmentId.isNotEmpty) _openReportById();
+    _primeReads();
     _trackAssessmentOf(_future);
   }
 
@@ -566,8 +586,14 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _reportByIdError = null;
       _reportFuture = null;
       if (component.reportAssessmentId.isNotEmpty) _openReportById();
+      // This route addresses a record by its own id: never a property, and
+      // never the listing. Re-deciding the route's read drops a property lookup
+      // left over from a previous route, and the generation bump makes a read
+      // still in flight ineligible to subscribe.
+      _primeReads();
+      _trackAssessmentOf(_future);
     }
-    if (oldComponent.propertyId == component.propertyId) {
+    if (oldComponent.propertyId.trim() == component.propertyId.trim()) {
       if (oldComponent.stage != component.stage) {
         _checkpoint = _stageKeys.contains(component.stage)
             ? component.stage
@@ -610,7 +636,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _reportRecord = null;
     _selectedAssessmentId = null;
     _listSort = 'recent';
-    _future = _open(component.propertyId);
+    // Start the read this route actually needs: the property's record, or the
+    // account's history when the route carries no id. Never a property read for
+    // an id this route does not have.
+    _future = null;
+    _primeReads();
     // Re-point the change subscription at the new assessment. Leaving it on the
     // previous one would refresh this page whenever the assessment it no longer
     // shows changed.
@@ -620,8 +650,41 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
 
   // ------------------------------------------------------------------- load
 
+  /// Starts the one read this route actually needs, and nothing else.
+  ///
+  /// The three modes that share this page are mutually exclusive:
+  ///
+  ///  * **standalone report** (`?assessment=`) — resolved by its own id in
+  ///    [_openReportById]; no property read and no listing read;
+  ///  * **listing** (no `?id=`) — the account's history through [history()],
+  ///    because there is no property to read;
+  ///  * **property** (`?id=`) — that property's record, never the history.
+  ///
+  /// Funnelling the decision through one method is what keeps the listing and
+  /// the report route from issuing a property lookup they have no identifier
+  /// for. `history()` is the listing's load: the same call the entry page and
+  /// the assessment history view make.
+  void _primeReads() {
+    if (component.reportAssessmentId.isNotEmpty) {
+      _future = null;
+      _historyFuture = null;
+      return;
+    }
+    final propertyId = _activePropertyId;
+    if (propertyId.isEmpty) {
+      _future = null;
+      _historyFuture = _loadListing();
+      return;
+    }
+    _future = _open(propertyId);
+    _historyFuture = null;
+  }
+
   /// Reads the persisted record without creating one. A page view must not
   /// start an assessment: the entrepreneur decides that with the Start button.
+  ///
+  /// Only ever called with a non-blank id — [_primeReads], [_reload] and
+  /// [_openAssessment] all trim and reject a blank one first.
   static Future<_Load> _open(String propertyId) async {
     final result = await _api.byProperty(propertyId);
     if (!result.ok) return _Failed(result.failure!);
@@ -638,65 +701,92 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     );
   }
 
-  void _reload(String propertyId) => setState(() {
-    _invalidateWorkflowReadiness();
-    _notice = null;
-    _writeError = null;
-    _draft = null;
-    _reportFuture = null;
-    _future = _open(propertyId);
-  });
+  void _reload(String propertyId) {
+    final id = propertyId.trim();
+    setState(() {
+      _invalidateWorkflowReadiness();
+      _notice = null;
+      _writeError = null;
+      _draft = null;
+      _reportFuture = null;
+      _future = id.isEmpty ? null : _open(id);
+      // A retry with no id can only be the listing: read its history instead of
+      // repeating a lookup that has nothing to look up.
+      if (id.isEmpty) _historyFuture = _loadListing();
+    });
+    // A retry after a failed read has no subscription yet, so it is re-pointed
+    // here rather than only on the first load.
+    _trackAssessmentOf(_future);
+  }
 
   /// Opens an assessment IN PLACE from the listing row (user request: row
   /// clicks must swap this page's content, not navigate — the report tab's
   /// gate→content behaviour and the mockup's showDetail/back pattern).
   /// `?id=` deep links keep working through the normal route flow.
-  void _openAssessment(String propertyId, {String? stage}) => setState(() {
-    _invalidateWorkflowReadiness();
-    _openPropertyId = propertyId;
-    _reportRecord = null;
-    _checkpoint = _stageKeys.contains(stage) ? stage : null;
-    _openStage = _inlineStages.contains(stage) ? stage : null;
-    _record = null;
-    _draft = null;
-    _draftErrors = const {};
-    _typesFuture = null;
-    _evidenceFuture = null;
-    _reportFuture = null;
-    _resetReview();
-    _propSearch = '';
-    _evidenceFilter = 'all';
-    _evidenceSearch = '';
-    _notice = null;
-    _writeError = null;
-    _busy = false;
-    _future = _open(propertyId);
-  });
+  void _openAssessment(String propertyId, {String? stage}) {
+    final id = propertyId.trim();
+    setState(() {
+      _invalidateWorkflowReadiness();
+      _openPropertyId = id.isEmpty ? null : id;
+      _reportRecord = null;
+      _checkpoint = _stageKeys.contains(stage) ? stage : null;
+      _openStage = _inlineStages.contains(stage) ? stage : null;
+      _record = null;
+      _draft = null;
+      _draftErrors = const {};
+      _typesFuture = null;
+      _evidenceFuture = null;
+      _reportFuture = null;
+      _resetReview();
+      _propSearch = '';
+      _evidenceFilter = 'all';
+      _evidenceSearch = '';
+      _notice = null;
+      _writeError = null;
+      _busy = false;
+      _future = id.isEmpty ? null : _open(id);
+      if (id.isEmpty) _historyFuture = _loadListing();
+    });
+    // The subscription has to follow the selection. It used to stay on the
+    // assessment the page was opened with, so a property picked in place
+    // refreshed the page for the record it no longer showed and never for the
+    // one it did.
+    _trackAssessmentOf(_future);
+  }
 
   /// Returns from the in-place workspace to the listing without a route
   /// change — the mockup's back-to-list control. The listing is re-read so a
   /// record changed in the workspace shows its new state.
-  void _closeAssessment() => setState(() {
-    _invalidateWorkflowReadiness();
-    _openPropertyId = null;
-    _checkpoint = null;
-    _openStage = null;
-    _record = null;
-    _reportRecord = null;
-    _draft = null;
-    _draftErrors = const {};
-    _typesFuture = null;
-    _evidenceFuture = null;
-    _reportFuture = null;
-    _resetReview();
-    _propSearch = '';
-    _evidenceFilter = 'all';
-    _evidenceSearch = '';
-    _notice = null;
-    _writeError = null;
-    _busy = false;
-    _historyFuture = _loadListing();
-  });
+  void _closeAssessment() {
+    setState(() {
+      _invalidateWorkflowReadiness();
+      _openPropertyId = null;
+      _checkpoint = null;
+      _openStage = null;
+      _record = null;
+      _reportRecord = null;
+      _draft = null;
+      _draftErrors = const {};
+      _typesFuture = null;
+      _evidenceFuture = null;
+      _reportFuture = null;
+      _resetReview();
+      _propSearch = '';
+      _evidenceFilter = 'all';
+      _evidenceSearch = '';
+      _notice = null;
+      _writeError = null;
+      _busy = false;
+      // No property is open any more, so there is no record to read: the
+      // listing's own history read is the only load this view needs.
+      _future = null;
+      _historyFuture = _loadListing();
+    });
+    // No property is open, so nothing is followed. Passing null also bumps the
+    // load generation, which is what stops a read still in flight from
+    // re-subscribing to the assessment that was just closed.
+    _trackAssessmentOf(null);
+  }
 
   /// Opens the assembled report IN PLACE.
   ///
@@ -976,6 +1066,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           : 'Your existing assessment for this property was reopened. '
                 'Nothing was duplicated.';
     });
+    // The not-started screen had no record, so nothing was subscribed. A created
+    // or resumed record is a record this page now shows, and the governed
+    // panels publish on this bus rather than calling back here.
+    attachChangeSyncTo(started.assessment.assessmentId);
   }
 
   // -- why there is no generic "complete stage" write here --------------------
@@ -1100,7 +1194,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _openReportById();
       return;
     }
-    final propertyId = _record?.propertyId ?? component.propertyId;
+    // The open record names its own property; before the first read answers,
+    // the selection does. `_activePropertyId` covers the in-place case, where
+    // `component.propertyId` is empty and the property was chosen from the list.
+    final propertyId = _record?.propertyId ?? _activePropertyId;
     if (propertyId.isEmpty) return;
     final updated = await _reloadRecord(propertyId);
     if (!mounted || updated == null) return;
@@ -1115,9 +1212,23 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   ///
   /// The page does not know the assessment id until the first read answers, so
   /// the subscription follows the future rather than being attached up front.
-  void _trackAssessmentOf(Future<_Load> future) {
+  ///
+  /// A null [future] means this route addresses no property — the listing, or
+  /// the standalone report — so there is no record to follow and any previous
+  /// subscription is dropped.
+  ///
+  /// Responses are matched against [_loadGeneration]. Without that check a read
+  /// for the property the reader has just left could land last and re-attach
+  /// the subscription to it, and every later change to that assessment would
+  /// refresh a page showing a different one.
+  void _trackAssessmentOf(Future<_Load>? future) {
+    final generation = ++_loadGeneration;
+    if (future == null) {
+      detachChangeSync();
+      return;
+    }
     future.then((load) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       if (load is _Started) attachChangeSyncTo(load.record.assessmentId);
     });
   }
@@ -1146,6 +1257,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         _stageReloadQueued = false;
         final result = await _api.byProperty(propertyId);
         if (!mounted) return adopted;
+        // The reader can switch property (or return to the listing) while this
+        // read is in flight. Adopting it then would put one property's record
+        // under another's heading, so the answer is only taken while the read
+        // still describes what is on screen.
+        if (propertyId != _activePropertyId) return adopted;
         final updated = result.value;
         if (result.ok && updated != null) {
           adopted = updated;
@@ -1460,12 +1576,33 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     if (component.reportAssessmentId.isNotEmpty) {
       return _standaloneReportShell();
     }
-    if (_activePropertyId.isEmpty) {
+    final propertyId = _activePropertyId;
+    if (propertyId.isEmpty) {
       return _listing();
     }
 
+    // A property route always primes its read in [_primeReads], so this is a
+    // backstop rather than a state the page can reach. Stated explicitly so a
+    // missing read renders a sentence instead of a skeleton that never
+    // resolves.
+    final future = _future;
+    if (future == null) {
+      return _shell(
+        showHead: !_openedInPlace,
+        title: 'Location assessment',
+        subtitle: 'Property $propertyId',
+        child: const EmptyState(
+          title: 'This assessment was not opened',
+          body:
+              'No read was started for this property, so there is nothing to '
+              'show. Open the assessment again from the list, or from the '
+              'property itself.',
+        ),
+      );
+    }
+
     final detail = FutureBuilder<_Load>(
-      future: _future,
+      future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return _shell(

@@ -1816,12 +1816,16 @@ def _next_agent_action(row: dict, readiness: dict | None) -> tuple[str | None, s
         return "review_request", "agent"
     if workflow == "declined":
         return None, "none"
+    # An administrator's decision is the CURRENT effective state and outranks a
+    # historical assignment row: an approved property whose assignment still
+    # says ``submitted`` must not be re-framed as awaiting review, and a live
+    # property must not be re-framed as anything but published.
+    if stage == "approved":
+        return ("view_published", "agent") if row.get("is_published") else (None, "admin")
     if stage in ("pending", "under_review") or workflow == "submitted":
         return "await_admin_review", "admin"
     if stage == "rejected" or row.get("task_state") == "corrections" or workflow == "needs_correction":
         return "review_corrections", "agent"
-    if stage == "approved":
-        return ("view_published", "agent") if row.get("is_published") else (None, "admin")
 
     if workflow in ("accepted", "needs_correction") and readiness is not None:
         # Owner responsibility comes first: an agent cannot substitute for the
@@ -1870,6 +1874,7 @@ def _agent_counts(rows: list[dict]) -> dict:
         workflow = row.get("workflow_status")
         stage = (row.get("verification_status") or "").strip()
         readiness = row.get("submission_readiness") or {}
+        approved = stage == "approved"
         if workflow == "requested":
             counts["new_requests"] += 1
         elif workflow == "accepted":
@@ -1881,15 +1886,18 @@ def _agent_counts(rows: list[dict]) -> dict:
                 counts["ready_to_submit"] += 1
             else:
                 counts["inspections_in_progress"] += 1
-        if stage in ("pending", "under_review") or workflow == "submitted":
+        # Approval is the current effective decision: a historical submitted
+        # assignment must not keep an approved property in the review queue,
+        # nor in the corrections bucket.
+        if not approved and (stage in ("pending", "under_review") or workflow == "submitted"):
             counts["awaiting_admin_review"] += 1
-        if (
+        if not approved and (
             stage == "rejected"
             or row.get("task_state") == "corrections"
             or workflow == "needs_correction"
         ):
             counts["corrections_required"] += 1
-        if stage == "approved":
+        if approved:
             counts["approved"] += 1
         if row.get("is_published"):
             counts["published"] += 1

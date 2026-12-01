@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
+import 'package:fyp/features/property_management/domain/entities/agent_workflow.dart';
 import 'package:fyp/features/property_management/application/provider_listings_service.dart';
 
 /// UI-ready bundle for the Owner / Agent dashboard — the Riverpod view-model
@@ -87,32 +88,46 @@ class ProviderDashboardData {
   // fabricated zero.
 
   /// Assignments still awaiting this agent's accept / decline response.
-  int get newRequestsCount =>
-      listings.where((l) => l.isRequestPending).length;
+  int get newRequestsCount => _countLifecycle(
+    (state) => state == AgentLifecycle.request,
+  );
 
-  /// Assignments the backend reports as an ACTIVE inspection: accepted (or
-  /// under correction) and not yet submitted or ready. A declined assignment
-  /// is never counted, and a draft is only counted when the assignment
-  /// workflow actually says it is active.
-  int get inspectionsInProgressCount => listings
-      .where((l) =>
-          l.isInspectionActive &&
-          !l.isSubmittedForReview &&
-          l.submissionReady != true)
-      .length;
+  /// Assignments the Agent is actively working: accepted, in progress, or
+  /// waiting on a requirement that still belongs to this inspection. A
+  /// declined or approved record is never counted, and acceptance alone is
+  /// only "in progress" once the lifecycle says so.
+  int get inspectionsInProgressCount => _countLifecycle(
+    (state) =>
+        state == AgentLifecycle.accepted ||
+        state == AgentLifecycle.draft ||
+        state == AgentLifecycle.inspecting ||
+        state == AgentLifecycle.awaitingOwnerProof ||
+        state == AgentLifecycle.awaitingOwnerCorrection ||
+        state == AgentLifecycle.awaitingEnrichment ||
+        state == AgentLifecycle.readyToSubmit ||
+        state == AgentLifecycle.corrections,
+  );
 
-  /// Submissions an administrator is currently reviewing (submitted
-  /// assignments and properties in the pending / under-review states).
-  int get pendingAdminReviewCount => listings
-      .where((l) =>
-          l.assignmentStatus == 'submitted' || l.isSubmittedForReview)
-      .length;
+  /// Submissions an administrator is currently reviewing.
+  ///
+  /// Approval is checked first by the classifier, so an approved property whose
+  /// assignment row still says `submitted` is NOT counted here — it is
+  /// completed, and the queue figure must not contradict that.
+  int get pendingAdminReviewCount =>
+      _countLifecycle((state) => state == AgentLifecycle.pendingReview);
+
+  /// Assignments this agent declined — read-only history, never active work.
+  int get declinedCount =>
+      _countLifecycle((state) => state == AgentLifecycle.declined);
 
   /// The three longest-standing items that need the agent to act, for Home.
   List<ProviderAgentTask> get attentionPreview => agentTasks
       .where((task) => task.kind == ProviderAgentTaskKind.needsAttention)
       .take(3)
       .toList();
+
+  int _countLifecycle(bool Function(AgentLifecycle state) test) =>
+      listings.where((listing) => test(AgentWorkflow.of(listing).lifecycle)).length;
 
   /// Cards for the properties strip, newest first.
   List<ProviderListing> get recentListings {
@@ -139,11 +154,18 @@ class ProviderDashboardTask {
   final Object? arguments;
 }
 
-/// The three buckets the Agent task screen filters by. §3 of the workspace
-/// has four categories; the fourth (approved properties) is a completed
-/// record, not a task, so it lives in its own bucket and never counts as
-/// work.
-enum ProviderAgentTaskKind { needsAttention, awaitingReview, completed }
+/// The four buckets the Agent task screen filters by.
+///
+/// The first three are live work; the fourth is closed history (a declined
+/// assignment or a rejected submission). Declined rows stay reachable so the
+/// screen's Declined filter and its count agree, but they are never counted as
+/// active workload.
+enum ProviderAgentTaskKind {
+  needsAttention,
+  awaitingReview,
+  completed,
+  declined,
+}
 
 /// One agent task: a real assigned listing plus what the authoritative records
 /// say still has to happen to it.
@@ -207,266 +229,178 @@ class ProviderAgentTask {
   );
 }
 
-/// The listing the backend's `task_state` is missing for, read off the status
-/// the row does carry — a payload from before the projection still cannot
-/// produce a task the database does not support.
-String _taskStateOf(ProviderListing listing) {
-  final reported = listing.taskState;
-  if (reported != null && reported.isNotEmpty) return reported;
-  return switch (listing.stage) {
-    ProviderStage.draft => 'draft',
-    ProviderStage.rejected => 'corrections',
-    ProviderStage.pending => 'awaiting_review',
-    ProviderStage.approved => 'approved',
-    ProviderStage.unknown => '',
-  };
-}
-
 /// Derives the agent's task list from the assigned records.
 ///
-/// Classification is WORKFLOW-first: when the enriched payload carries the
-/// assignment's `workflow_status` (requested | accepted | needs_correction |
-/// submitted | declined), the task comes from that status and the backend's
-/// own next-action derivation — never from a re-implementation of the
-/// readiness rules. Only a legacy payload without the workflow block falls
-/// back to the verification-record classification below.
+/// ONE classifier drives everything: [AgentWorkflow.of] over the listing, so
+/// Assigned Properties, Tasks and Agent Home cannot disagree about a property's
+/// state. The backend's `next_action` still supplies the wording of the next
+/// step and who owns it — readiness is never re-derived here.
 ///
 /// * a REQUESTED assignment asks the agent to accept or decline it;
-/// * a DECLINED assignment is a closed record — no task is built;
-/// * an ACTIVE inspection is classified by the backend's `next_action`, and
-///   the responsibility travels with it: an owner-owned step (ownership
-///   proof) is reported as waiting on the OWNER, never as agent work;
-/// * a SUBMITTED assignment is tracked, never framed as incomplete, and is
-///   locked — it offers a status view, not an edit;
-/// * administrator feedback (corrections) outranks the workflow status;
-/// * an approved listing is a completed record, not a task.
+/// * an ACCEPTED assignment is not an inspection: until saved evidence exists
+///   it asks the agent to arrange access, never to "continue" an inspection;
+/// * a DECLINED assignment is closed history. It stays in the list so the
+///   Declined filter and its count agree, but it is never active workload;
+/// * a SUBMITTED assignment is tracked and locked: a status view, not an edit;
+/// * an APPROVED property is completed, whatever its historical assignment
+///   status or old correction row says;
+/// * administrator corrections are their own actionable bucket.
 ///
-/// An unrecognised state produces nothing. Nothing here assigns work, sets a
-/// deadline, or books a viewing: the only properties considered are the ones
-/// the server assigned to this agent.
-List<ProviderAgentTask> buildAgentTasks(List<ProviderListing> listings) {
-  final tasks = <ProviderAgentTask>[];
-  for (final listing in listings) {
-    // A declined assignment is closed work — never a task.
-    if (listing.isDeclined) continue;
-    final workflow = listing.assignmentStatus;
-    if (workflow != null && workflow.isNotEmpty) {
-      final task = _workflowTask(listing, workflow);
-      if (task != null) tasks.add(task);
-      continue;
-    }
-    final state = _taskStateOf(listing);
-    final missing = listing.missingRequiredFields;
-    switch (state) {
-      case 'draft':
-        tasks.add(
-          ProviderAgentTask(
-            listing: listing,
-            kind: ProviderAgentTaskKind.needsAttention,
-            category: 'Draft property',
-            instruction: missing.isEmpty
-                ? 'Finish the draft and send it in for review.'
-                : 'Missing ${missing.join(', ')} before this can be reviewed.',
-            icon: Icons.edit_note_outlined,
-            route: '/provider/property-detail',
-            actionLabel: listing.canEdit ? 'Continue editing' : null,
-          ),
-        );
-      case 'corrections':
-        tasks.add(_correctionsTask(listing));
-      case 'awaiting_review':
-        tasks.add(_awaitingReviewTask(listing));
-      case 'approved':
-        tasks.add(_approvedTask(listing));
-      default:
-      // No recognised state — the record cannot be classified as work.
-    }
-  }
-  return tasks;
-}
+/// Nothing here assigns work, sets a deadline or books a viewing: the only
+/// properties considered are the ones the server assigned to this agent.
+List<ProviderAgentTask> buildAgentTasks(List<ProviderListing> listings) => [
+  for (final listing in listings) ?_agentTaskFor(listing),
+];
 
-/// Classifies one assignment from its authoritative workflow status plus the
-/// backend's `next_action`. Returns null for a state the records do not turn
-/// into work.
-ProviderAgentTask? _workflowTask(ProviderListing listing, String workflow) {
-  // Administrator feedback outranks everything: the records asked for a
-  // response and that response is still outstanding.
-  if (listing.taskState == 'corrections') return _correctionsTask(listing);
-  if (workflow == 'submitted' &&
-      listing.taskState == 'awaiting_owner_correction') {
-    return ProviderAgentTask(
-      listing: listing,
-      kind: ProviderAgentTaskKind.awaitingReview,
-      category: 'Awaiting Owner Correction',
-      instruction: 'No action required from you.',
-      icon: Icons.hourglass_top_rounded,
-      route: '/provider/property-detail',
-      actionLabel: 'View status',
-      responsibility: 'owner',
-    );
-  }
-
-  switch (workflow) {
-    case 'requested':
+ProviderAgentTask? _agentTaskFor(ProviderListing listing) {
+  final workflow = AgentWorkflow.of(listing);
+  switch (workflow.lifecycle) {
+    case AgentLifecycle.request:
       return ProviderAgentTask(
         listing: listing,
         kind: ProviderAgentTaskKind.needsAttention,
         category: 'New assignment request',
         instruction:
-            'This property was assigned to you. Review it and accept or '
-            'decline the request before inspecting.',
+            'Review the assignment, then accept or decline it before '
+            'inspecting.',
         icon: Icons.mark_email_unread_outlined,
-        route: '/provider/property-detail',
-        actionLabel: 'Review request',
+        route: workflow.route,
+        actionLabel: workflow.action.label,
         responsibility: 'agent',
       );
-    case 'accepted':
-    case 'needs_correction':
-    case 'submitted':
-      if (workflow == 'submitted' || listing.isSubmittedForReview) {
-        return _awaitingReviewTask(listing);
-      }
-      // Active inspection: the step comes from the backend's own next-action
-      // derivation over the readiness records. Unknown steps produce a
-      // generic tracked row, never an invented action.
-      return switch (listing.nextAction) {
-        'await_owner_proof' => ProviderAgentTask(
-          listing: listing,
-          kind: ProviderAgentTaskKind.needsAttention,
-          category: 'Waiting for owner proof',
-          instruction:
-              listing.ownershipSubmissionStatus == null ||
-                  listing.ownershipSubmissionStatus == 'not_submitted'
-              ? 'The property owner still has to upload readable ownership '
-                    'proof and submit it for verification.'
-              : 'The ownership proof is uploaded but has not been submitted '
-                    'for verification yet.',
-          icon: Icons.verified_user_outlined,
-          route: '/provider/property-detail',
-          actionLabel: 'View status',
-          responsibility: 'owner',
-        ),
-        'complete_details' => ProviderAgentTask(
-          listing: listing,
-          kind: ProviderAgentTaskKind.needsAttention,
-          category: 'Complete property details',
-          instruction: listing.missingRequiredFields.isEmpty
-              ? 'Required property information is still missing.'
-              : 'Missing ${listing.missingRequiredFields.join(', ')}.',
-          icon: Icons.edit_note_outlined,
-          route: '/provider/property-detail',
-          actionLabel: 'Complete details',
-          responsibility: 'agent',
-        ),
-        'continue_inspection' => ProviderAgentTask(
-          listing: listing,
-          kind: ProviderAgentTaskKind.needsAttention,
-          category: 'Physical inspection in progress',
-          instruction:
-              '${listing.inspectionProgressDisplay}. Save the remaining '
-              'on-site verification checks.',
-          icon: Icons.fact_check_outlined,
-          route: '/provider/property-detail',
-          actionLabel: 'Continue inspection',
-          responsibility: 'agent',
-        ),
-        'capture_panorama' => ProviderAgentTask(
-          listing: listing,
-          kind: ProviderAgentTaskKind.needsAttention,
-          category: 'Capture 360° tour',
-          instruction:
-              'No server-confirmed 360° tour exists for this inspection yet. '
-              'Capture and sync it through the Agent pipeline.',
-          icon: Icons.threesixty_outlined,
-          route: '/provider/property-detail',
-          actionLabel: 'Capture panorama',
-          responsibility: 'agent',
-        ),
-        'wait_enrichment' => ProviderAgentTask(
-          listing: listing,
-          kind: ProviderAgentTaskKind.needsAttention,
-          category: 'Geospatial processing',
-          instruction:
-              'Location enrichment is still running. Wait for it to finish '
-              'before submitting.',
-          icon: Icons.autorenew_outlined,
-          route: '/provider/property-detail',
-          actionLabel: 'View status',
-          responsibility: 'system',
-        ),
-        'submit_for_review' => ProviderAgentTask(
-          listing: listing,
-          kind: ProviderAgentTaskKind.needsAttention,
-          category: 'Ready to submit',
-          instruction:
-              'All requirements are met. Submit the inspection for '
-              'administrator review.',
-          icon: Icons.send_outlined,
-          route: '/provider/property-detail',
-          actionLabel: 'Submit for review',
-          responsibility: 'agent',
-        ),
-        _ => ProviderAgentTask(
-          listing: listing,
-          kind: ProviderAgentTaskKind.needsAttention,
-          category: 'Inspection in progress',
-          instruction: listing.submissionBlockers.isEmpty
-              ? 'The inspection is open; the next step was not reported by '
-                    'the backend.'
-              : 'Before submitting: ${listing.submissionBlockers.join(' ')}',
-          icon: Icons.fact_check_outlined,
-          route: '/provider/property-detail',
-          actionLabel: 'View status',
-          responsibility: listing.nextActionOwner,
-        ),
-      };
-    default:
-      // requested/declined handled above; an unrecognised workflow produces
-      // nothing rather than a guessed task.
+    case AgentLifecycle.declined:
+      final reason = (listing.declineReason ?? '').trim();
+      return ProviderAgentTask(
+        listing: listing,
+        kind: ProviderAgentTaskKind.declined,
+        category: 'Declined assignment',
+        instruction: reason.isEmpty
+            ? 'You declined this assignment. It is read-only history.'
+            : 'Declined: $reason',
+        icon: Icons.cancel_outlined,
+        route: workflow.route,
+        actionLabel: workflow.action.label,
+        responsibility: 'none',
+      );
+    case AgentLifecycle.rejected:
+      final reason = (listing.rejectionReason ?? '').trim();
+      return ProviderAgentTask(
+        listing: listing,
+        kind: ProviderAgentTaskKind.declined,
+        category: 'Rejected submission',
+        instruction: reason.isEmpty
+            ? 'An administrator rejected this submission.'
+            : 'Rejected by an administrator: $reason',
+        icon: Icons.report_problem_outlined,
+        route: workflow.route,
+        actionLabel: workflow.action.label,
+        responsibility: 'none',
+      );
+    case AgentLifecycle.corrections:
+      return ProviderAgentTask(
+        listing: listing,
+        kind: ProviderAgentTaskKind.needsAttention,
+        category: 'Corrections requested',
+        instruction: _correctionInstruction(listing),
+        icon: Icons.error_outline_rounded,
+        route: workflow.route,
+        // A listing locked for review cannot be edited, whatever the card says.
+        actionLabel: listing.canEdit ? workflow.action.label : null,
+        note: listing.correctionNote,
+        noteAt: listing.correctionAt,
+        responsibility: 'agent',
+      );
+    case AgentLifecycle.pendingReview:
+      return ProviderAgentTask(
+        listing: listing,
+        kind: ProviderAgentTaskKind.awaitingReview,
+        category: 'Awaiting administrator review',
+        instruction:
+            'An administrator is reviewing this submission. It is locked '
+            'until a decision is recorded.',
+        icon: Icons.hourglass_top_rounded,
+        route: workflow.route,
+        actionLabel: workflow.action.label,
+        noteAt: listing.submissionTimestamp,
+        responsibility: 'admin',
+      );
+    case AgentLifecycle.published:
+    case AgentLifecycle.approvedUnpublished:
+      return ProviderAgentTask(
+        listing: listing,
+        kind: ProviderAgentTaskKind.completed,
+        category: listing.isPublished
+            ? 'Published property'
+            : 'Approved property',
+        instruction: listing.isPublished
+            ? 'Approved and live in the catalogue.'
+            : 'Approved by an administrator; not published yet.',
+        icon: Icons.task_alt_outlined,
+        route: workflow.route,
+        actionLabel: workflow.action.label,
+        responsibility: listing.isPublished ? 'none' : 'admin',
+      );
+    case AgentLifecycle.accepted:
+    case AgentLifecycle.draft:
+    case AgentLifecycle.inspecting:
+    case AgentLifecycle.awaitingOwnerProof:
+    case AgentLifecycle.awaitingOwnerCorrection:
+    case AgentLifecycle.awaitingEnrichment:
+    case AgentLifecycle.readyToSubmit:
+      return ProviderAgentTask(
+        listing: listing,
+        kind: ProviderAgentTaskKind.needsAttention,
+        category: workflow.displayLabel,
+        instruction: _nextStepInstruction(listing, workflow),
+        icon: _lifecycleTaskIcon(workflow.lifecycle),
+        route: workflow.route,
+        actionLabel: workflow.action.label,
+        responsibility: listing.nextActionOwner ?? 'agent',
+      );
+    case AgentLifecycle.unknown:
+      // An unrecognised state is not work, and inventing one would be a lie.
       return null;
   }
 }
 
-ProviderAgentTask _correctionsTask(ProviderListing listing) => ProviderAgentTask(
-  listing: listing,
-  kind: ProviderAgentTaskKind.needsAttention,
-  category: 'Corrections requested',
-  instruction: _correctionInstruction(listing),
-  icon: Icons.error_outline_rounded,
-  route: '/provider/property-detail',
-  // A listing locked for review cannot be edited, whatever the
-  // draft/rejected label on the card says.
-  actionLabel: listing.canEdit ? 'Review corrections' : null,
-  note: listing.correctionNote,
-  noteAt: listing.correctionAt,
-  responsibility: 'agent',
-);
+/// The next step, worded from the lifecycle and the backend's own blockers.
+String _nextStepInstruction(ProviderListing listing, AgentWorkflow workflow) {
+  switch (workflow.lifecycle) {
+    case AgentLifecycle.accepted:
+      return 'You accepted the assignment. Arrange access with the Owner, then '
+          'start the inspection.';
+    case AgentLifecycle.awaitingOwnerProof:
+      return 'The Owner must upload readable ownership proof. An Agent cannot '
+          'supply it.';
+    case AgentLifecycle.awaitingOwnerCorrection:
+      return 'The Owner is replacing the ownership evidence you queried.';
+    case AgentLifecycle.awaitingEnrichment:
+      return 'Geospatial processing is still running. Submission stays blocked '
+          'until it finishes.';
+    case AgentLifecycle.readyToSubmit:
+      return 'Every requirement is satisfied. Review the inspection and submit '
+          'it to the administrator.';
+    case AgentLifecycle.draft:
+      return 'This property has no inspection request behind it yet.';
+    default:
+      final blockers = listing.submissionBlockers;
+      if (blockers.isNotEmpty) return 'Before submitting: ${blockers.join(' ')}';
+      return '${listing.inspectionProgressDisplay}. '
+          '${workflow.lifecycle.detail}';
+  }
+}
 
-ProviderAgentTask _awaitingReviewTask(ProviderListing listing) =>
-    ProviderAgentTask(
-      listing: listing,
-      kind: ProviderAgentTaskKind.awaitingReview,
-      category: 'Awaiting administrator review',
-      instruction: 'An administrator is reviewing this listing.',
-      icon: Icons.hourglass_top_rounded,
-      route: '/provider/property-detail',
-      actionLabel: 'View status',
-      noteAt: listing.submissionTimestamp,
-      responsibility: 'admin',
-    );
+IconData _lifecycleTaskIcon(AgentLifecycle lifecycle) => switch (lifecycle) {
+  AgentLifecycle.accepted => Icons.handshake_outlined,
+  AgentLifecycle.draft => Icons.edit_note_outlined,
+  AgentLifecycle.inspecting => Icons.fact_check_outlined,
+  AgentLifecycle.awaitingOwnerProof ||
+  AgentLifecycle.awaitingOwnerCorrection => Icons.verified_user_outlined,
+  AgentLifecycle.awaitingEnrichment => Icons.autorenew_outlined,
+  AgentLifecycle.readyToSubmit => Icons.send_outlined,
+  _ => Icons.fact_check_outlined,
+};
 
-ProviderAgentTask _approvedTask(ProviderListing listing) => ProviderAgentTask(
-  listing: listing,
-  kind: ProviderAgentTaskKind.completed,
-  category: 'Approved property',
-  instruction: listing.isPublished
-      ? 'Approved and live in the catalogue.'
-      : 'Approved by an administrator; not published yet.',
-  icon: Icons.task_alt_outlined,
-  route: '/provider/property-detail',
-  actionLabel: 'View status',
-  responsibility: listing.isPublished ? 'none' : 'admin',
-);
 
 /// The response an administrator actually asked for, worded from the recorded
 /// action rather than from a template.

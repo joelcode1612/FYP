@@ -976,13 +976,40 @@ final class AssessmentApi {
 
   /// Re-reads the persisted record without creating one. Returns a null value
   /// (not a failure) when the entrepreneur has no assessment for the property.
-  Future<ApiResult<AssessmentRecord?>> byProperty(String propertyId) => _call(
-    '/api/v1/assessments/by-property/$propertyId',
-    parse: (json) {
-      final assessment = (json['assessment'] as Map?)?.cast<String, dynamic>();
-      return assessment == null ? null : AssessmentRecord.fromJson(assessment);
-    },
-  );
+  ///
+  /// A blank identifier is refused locally, before any request is built.
+  /// Interpolated as-is it produced `GET /api/v1/assessments/by-property/`,
+  /// which the router answers 404 — a response the workspace then had to
+  /// explain as "this record is missing" for a property that was never named.
+  /// The listing and the standalone report route legitimately carry no property
+  /// id, so a blank id is an expected input rather than a caller bug: the
+  /// failure says what is actually wrong instead of echoing a 404.
+  ///
+  /// [AssessmentFailure.status] is null because no request was made, and
+  /// [AssessmentFailure.code] is this client's own discriminator, the same
+  /// shape the payload parsers use for `unexpected_response`.
+  Future<ApiResult<AssessmentRecord?>> byProperty(String propertyId) {
+    final id = propertyId.trim();
+    if (id.isEmpty) {
+      return Future.value(
+        const ApiResult<AssessmentRecord?>.error(
+          AssessmentFailure(
+            code: 'invalid_property_id',
+            message:
+                'No property was identified, so there is no assessment to look '
+                'up for it.',
+          ),
+        ),
+      );
+    }
+    return _call(
+      '/api/v1/assessments/by-property/${Uri.encodeComponent(id)}',
+      parse: (json) {
+        final assessment = (json['assessment'] as Map?)?.cast<String, dynamic>();
+        return assessment == null ? null : AssessmentRecord.fromJson(assessment);
+      },
+    );
+  }
 
   /// One owned assessment by its own id.
   ///
