@@ -26,7 +26,11 @@ const String _m2 = '/api/v1/m2';
 /// "the server did not say" is distinct from "the server said ineligible" — a
 /// projection that omits the flag must not be rendered as a disabled option.
 final class QuestionOption {
-  const QuestionOption({required this.code, required this.label, this.eligible});
+  const QuestionOption({
+    required this.code,
+    required this.label,
+    this.eligible,
+  });
   final String code;
   final String label;
   final bool? eligible;
@@ -79,9 +83,8 @@ final class ProposalAdmission {
   /// Both surfaces describe one server value, so both must read it through one
   /// parser. `unrecognised` means the wire value was absent or unknown — it is
   /// never used for a state the server actually sent.
-  BdjAdmissionState get parsedState => BdjAdmissionState.parse(
-    state == unreadableState ? null : state,
-  );
+  BdjAdmissionState get parsedState =>
+      BdjAdmissionState.parse(state == unreadableState ? null : state);
 
   factory ProposalAdmission.fromJson(Map<String, dynamic> json) {
     final admission = json['admission'] is Map
@@ -269,7 +272,8 @@ List<QuestionOption> parseOptions(Object? raw) {
     final entry = raw[index];
     if (entry is Map) {
       final code = entry['code'] ?? entry['value'];
-      final label = entry['label'] ?? entry['text'] ?? entry['code'] ?? entry['value'];
+      final label =
+          entry['label'] ?? entry['text'] ?? entry['code'] ?? entry['value'];
       final eligible = entry['eligible'];
       out.add(
         QuestionOption(
@@ -519,6 +523,10 @@ final class QgCandidate {
     required this.dispatched,
     required this.fieldingAuthorized,
     required this.scientificallyAccepted,
+    this.selectionConfirmed = false,
+    this.selectionActive = false,
+    this.eligibleForSelection,
+    this.selectionBlockers = const [],
     this.objectiveAdmissionId,
     this.proposalId,
     this.policyDisposition,
@@ -560,6 +568,10 @@ final class QgCandidate {
   final bool dispatched;
   final bool fieldingAuthorized;
   final bool scientificallyAccepted;
+  final bool selectionConfirmed;
+  final bool selectionActive;
+  final bool? eligibleForSelection;
+  final List<String> selectionBlockers;
   final String? objectiveAdmissionId;
   final String? proposalId;
   final String? policyDisposition;
@@ -608,7 +620,8 @@ final class QgCandidate {
       candidateId: '${json['candidate_id'] ?? ''}',
       assessmentId: '${json['assessment_id'] ?? ''}',
       objectiveId: '${json['objective_id'] ?? ''}',
-      objectiveClassification: '${json['objective_classification'] ?? 'UNCLASSIFIED'}',
+      objectiveClassification:
+          '${json['objective_classification'] ?? 'UNCLASSIFIED'}',
       question: '${json['question'] ?? ''}',
       responseFormat: '${json['response_format'] ?? ''}',
       options: options,
@@ -622,6 +635,13 @@ final class QgCandidate {
       dispatched: json['dispatched'] == true,
       fieldingAuthorized: json['fielding_authorized'] == true,
       scientificallyAccepted: json['scientifically_accepted'] == true,
+      selectionConfirmed: json['selection_confirmed'] == true,
+      selectionActive:
+          json['selected'] == true || json['selection_confirmed'] == true,
+      eligibleForSelection: json['eligible_for_selection'] as bool?,
+      selectionBlockers: (json['selection_blockers'] as List? ?? const [])
+          .whereType<String>()
+          .toList(),
       objectiveAdmissionId: json['objective_admission_id'] as String?,
       proposalId: json['proposal_id'] as String?,
       policyDisposition: json['policy_disposition'] as String?,
@@ -1008,7 +1028,6 @@ final class QgEligibility {
   }
 }
 
-
 /// The authority the owner's approval already establishes (contract 2.1).
 ///
 /// The objective identity is derived by the server from the proposal
@@ -1164,8 +1183,7 @@ final class AiExecutionPurpose {
       assessmentWidePersisted: wide is Map
           ? (wide['persisted'] as num?)?.toInt() ?? 0
           : 0,
-      assessmentWideStore:
-          wide is Map ? wide['store'] as String? ?? '' : '',
+      assessmentWideStore: wide is Map ? wide['store'] as String? ?? '' : '',
     );
   }
 }
@@ -1419,7 +1437,9 @@ abstract interface class StageFourFivePort {
   });
 
   /// Persisted Direct-QG candidates for one assessment, newest first.
-  Future<ApiResult<List<QgCandidate>>> candidates({required String assessmentId});
+  Future<ApiResult<List<QgCandidate>>> candidates({
+    required String assessmentId,
+  });
 
   /// Structured formats the governed adapter can author today.
   ///
@@ -1473,7 +1493,7 @@ abstract interface class StageFourFivePort {
   Future<ApiResult<CandidateSelectionReceipt>> selectCandidate({
     required String assessmentId,
     required String candidateId,
-    String rationale = '',
+    String rationale = 'Selected by the owner in Stage 4 for this objective.',
   });
 
   /// Records the entrepreneur's expected answer. Never a respondent answer.
@@ -1491,7 +1511,9 @@ abstract interface class StageFourFivePort {
     int? expectedRevision,
   });
 
-  Future<ApiResult<QuestionnairePreview>> preview({required String assessmentId});
+  Future<ApiResult<QuestionnairePreview>> preview({
+    required String assessmentId,
+  });
 
   /// What the AI ledger recorded for BDJ and Direct-QG on this assessment.
   ///
@@ -1599,27 +1621,70 @@ final class StageFourFiveApi implements StageFourFivePort {
   @override
   Future<ApiResult<List<QgCandidate>>> candidates({
     required String assessmentId,
-  }) => _call(
-    '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-candidates',
-    (json) {
-      final raw = json['candidates'];
-      if (raw is! List) return const <QgCandidate>[];
-      return raw
-          .whereType<Map>()
-          .map((row) => QgCandidate.fromJson(Map<String, dynamic>.from(row)))
-          .toList(growable: false);
-    },
-  );
+  }) async {
+    final legacy = await _call(
+      '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-candidates',
+      (json) => json,
+    );
+    if (!legacy.ok) return ApiResult.error(legacy.failure!);
+    final v7 = await _call(
+      '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-v7/selection',
+      (json) => json,
+    );
+    if (!v7.ok) return ApiResult.error(v7.failure!);
+    final binding = v7.value!;
+    final pool = await _call(
+      '$_workflow/${Uri.encodeComponent(assessmentId)}/confirmed-question-pool'
+      '?expected_revision=${binding['revision']}'
+      '&confirmation_id=${Uri.encodeQueryComponent('${binding['confirmation_id']}')}',
+      (json) => json,
+    );
+    if (!pool.ok) return ApiResult.error(pool.failure!);
+    final accepted = {
+      for (final row
+          in (pool.value!['questions'] as List? ?? const []).whereType<Map>())
+        '${row['candidate_id']}',
+    };
+    final excluded = <String, List<String>>{};
+    for (final field in ['excluded', 'v7_excluded']) {
+      for (final row
+          in (pool.value![field] as List? ?? const []).whereType<Map>()) {
+        excluded['${row['candidate_id'] ?? row['question_id']}'] =
+            (row['reasons'] as List? ?? const [])
+                .whereType<String>()
+                .where((reason) => reason != 'NO_CONFIRMED_SELECTION')
+                .toList();
+      }
+    }
+    final candidates = <QgCandidate>[];
+    for (final payload in [legacy.value!, binding]) {
+      for (final row
+          in (payload['candidates'] as List? ?? const []).whereType<Map>()) {
+        final id = '${row['candidate_id']}';
+        final blockers = excluded[id] ?? const <String>[];
+        candidates.add(
+          QgCandidate.fromJson({
+            ...Map<String, dynamic>.from(row),
+            'selected':
+                blockers.isEmpty &&
+                (row['selected'] == true || row['selection_confirmed'] == true),
+            'selection_confirmed': accepted.contains(id),
+            'eligible_for_selection': blockers.isEmpty,
+            'selection_blockers': blockers,
+          }),
+        );
+      }
+    }
+    return ApiResult.success(candidates);
+  }
 
   @override
-  Future<ApiResult<List<String>>> qgResponseFormats() => _call(
-    '$_m2/qg-response-formats',
-    (json) {
-      final raw = json['formats'];
-      if (raw is! List) return const <String>[];
-      return raw.whereType<String>().toList(growable: false);
-    },
-  );
+  Future<ApiResult<List<String>>> qgResponseFormats() =>
+      _call('$_m2/qg-response-formats', (json) {
+        final raw = json['formats'];
+        if (raw is! List) return const <String>[];
+        return raw.whereType<String>().toList(growable: false);
+      });
 
   /// The eligibility report for one objective.
   ///
@@ -1672,7 +1737,7 @@ final class StageFourFiveApi implements StageFourFivePort {
   Future<ApiResult<CandidateSelectionReceipt>> selectCandidate({
     required String assessmentId,
     required String candidateId,
-    String rationale = '',
+    String rationale = 'Selected by the owner in Stage 4 for this objective.',
   }) => _call(
     '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-candidates/'
     '${Uri.encodeComponent(candidateId)}/select',
@@ -1772,6 +1837,52 @@ final class StageFourFiveApi implements StageFourFivePort {
       'context_id': ?contextId,
       'request_id': _requestId(),
       ...echo,
+    },
+  );
+
+  Future<ApiResult<List<Map<String, dynamic>>>> canonicalObjectives({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+  }) => _call(
+    '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-v7/objectives'
+    '?confirmation_id=${Uri.encodeQueryComponent(confirmationId)}&context_id=${Uri.encodeQueryComponent(contextId)}',
+    (json) => (json['objectives'] as List? ?? const [])
+        .whereType<Map>()
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList(),
+  );
+
+  Future<ApiResult<Map<String, dynamic>>> v7Review({
+    required String assessmentId,
+    required String candidateId,
+    required String decision,
+  }) => _call(
+    '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-v7/questions/'
+    '${Uri.encodeComponent(candidateId.substring(3))}/decision',
+    (json) => json,
+    method: 'POST',
+    body: {'decision': decision, 'note': 'Owner review in Stage 4.'},
+  );
+
+  Future<ApiResult<Map<String, dynamic>>> v7Selection({
+    required String assessmentId,
+    required String candidateId,
+    required String confirmationId,
+    required int expectedRevision,
+    required String action,
+    required List<String> expectedOptionCodes,
+  }) => _call(
+    '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-v7/questions/'
+    '${Uri.encodeComponent(candidateId.substring(3))}/selection',
+    (json) => json,
+    method: 'POST',
+    body: {
+      'confirmation_id': confirmationId,
+      'expected_revision': expectedRevision,
+      'action': action,
+      'expected_option_codes': expectedOptionCodes,
+      'rationale': 'Owner requested $action in Stage 4.',
     },
   );
 

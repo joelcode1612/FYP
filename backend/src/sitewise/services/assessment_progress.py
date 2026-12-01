@@ -156,22 +156,24 @@ STAGE_4_RULE = (
     "Stage 4 completes when all four hold for the current confirmation: (a) "
     "Stage 3 is COMPLETE by its own contract verdict; (b) at least one research "
     "objective is verified; (c) every in-scope research objective is covered by "
-    "at least one approved, validated current question **or** by an approved "
-    "catalogue measurement item mapped to it -- verified per objective by "
+    "at least one approved, validated and entrepreneur-confirmed current "
+    "question **or** by an approved catalogue measurement item mapped to it "
+    "-- a review alone never admitted a question -- verified per objective by "
     "sitewise-question-coverage/2, not by an aggregate count; the six fixed "
     "objectives are permanent scope whatever the M2V2-09 declaration selects, "
     "and an additional objective is never merged into the fixed objective it "
     "links to; and (d) the composed questionnaire "
     "validates (composition_status = VALID), so the document does not contain a "
     "duplicate stem, a colliding option code or an item claiming authority. "
-    "Generation alone is not completion, and the fixed core is never the "
-    "evidence: none of Q01-Q13 is approved. Fielding and publication stay false "
-    "at every stage -- completion is not authorisation. "
+    "Generation alone is not completion, and an unapproved fixed item is never "
+    "evidence: none of Q01-Q13 is approved today. Fielding and publication stay "
+    "false at every stage -- completion is not authorisation. "
     "ADOPTED and APPLIED 2026-11-24; (c) AMENDED 2026-11-29 (CP-INT-04) from "
     "'approved >= verified' to per-objective coverage, and (d) ENFORCED "
     "2026-11-29 (CP-INT-03) after having been written but unapplied; (c) "
     "RE-ADOPTED 2026-11-30 by owner decision: permanent six-objective scope, the "
-    "catalogue-item path, and coverage contract /2 (see "
+    "catalogue-item path, and coverage contract /2; AMENDED 2026-12-01 (Phase 2) "
+    "so APPROVE_FOR_REVIEW alone is not questionnaire admission (see "
     "deliverables/STAGE34_STAGE5_INTEGRATION_RECOVERY/"
     "18_COVERAGE_PREDICATE_ADOPTED_20261130.md)."
 )
@@ -703,6 +705,7 @@ def load_evidence(session, actor_id, marketplace_ids: Iterable, *,
         _absorb(result, rows)
 
     _attach_stage3(result, session, actor_id, linked)
+    _attach_canonical_objectives(result, session, actor_id, linked)
     # After Stage 3: only a record whose Stage 3 verdict is complete is composed
     # or resolved, because stage 4 never reads either before ``STAGE_3_INCOMPLETE``.
     _attach_composition(result, session, actor_id, linked)
@@ -899,6 +902,70 @@ def _attach_stage3(result: dict, session, actor_id, linked: list) -> None:
         }
 
 
+def _attach_canonical_objectives(result: dict, session, actor_id, linked: list) -> None:
+    """Replace legacy uncertainty counts with canonical registry authority.
+
+    The six permanent objectives are registry facts, not rows in
+    ``m2_confirmed_uncertainties``.  Stage 3 already proves each one is
+    registered under the Restored V3 catalogue; Stage 4 must not re-derive its
+    objective authority from an unrelated entrepreneur-uncertainty table.
+    """
+    from sitewise.project1 import objective_identity
+    from sitewise.services import confirmed_question_pool
+
+    for mid in linked:
+        evidence = result.get(mid)
+        if evidence is None or evidence.get("declaration") is None:
+            continue
+        stage3 = evidence.get("stage3") or {}
+        if stage3.get("complete") is not True:
+            continue
+        savepoint = session.begin_nested()
+        try:
+            pool = confirmed_question_pool.build(
+                session=session, actor_id=actor_id,
+                assessment_id=evidence["m2_assessment_id"],
+                revision=evidence["declaration"]["assessment_revision"],
+                confirmation_id=evidence["declaration"]["confirmation_id"])
+            resolution = pool["resolution"]
+            registered = {
+                objective_identity.canonical(row["objective_id"])
+                for row in (stage3.get("registration") or {}).get("rows") or ()
+                if row.get("registered")
+            }
+            fixed = [
+                obj for obj in resolution["objectives"]
+                if obj.get("kind") == "FIXED" and obj.get("in_scope")
+                and obj.get("evidence_requirement") == "QUESTIONNAIRE"
+                and obj.get("objective_id") in registered
+            ]
+            additional = [
+                obj for obj in resolution["objectives"]
+                if obj.get("kind") == "ADDITIONAL"
+            ]
+            completed_at = (stage3.get("completed_at")
+                            or evidence["declaration"].get("confirmed_at"))
+            evidence["objectives"] = {
+                "total": len(resolution["objectives"]),
+                "verified": len(fixed) + len(additional),
+                "completed_at": completed_at,
+            }
+            evidence["objective_authority"] = {
+                "source": "RESTORED_V3_CANONICAL_REGISTRY",
+                "registry_version": objective_identity.REGISTRY_VERSION,
+                "source_sha256": objective_identity.SOURCE_SHA256,
+                "registered_fixed": len(fixed),
+                "approved_additional": len(additional),
+            }
+            savepoint.commit()
+        except Exception:  # noqa: BLE001 - an unreadable authority is a hold
+            savepoint.rollback()
+            evidence["objectives"] = {"total": 0, "verified": 0,
+                                      "completed_at": None}
+            evidence["objective_authority"] = {
+                "source": "RESTORED_V3_CANONICAL_REGISTRY", "readable": False}
+
+
 def _requirement_unresolved(coverage: dict) -> bool:
     """True when an objective's evidence requirement could not be determined.
 
@@ -939,7 +1006,7 @@ def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:
     only built for them: stage 4 is BLOCKED on ``STAGE_3_INCOMPLETE`` before
     coverage is read.
     """
-    from sitewise.services import objective_resolution, question_coverage
+    from sitewise.services import confirmed_question_pool, question_coverage
 
     for mid in linked:
         evidence = result.get(mid)
@@ -952,20 +1019,21 @@ def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:
             continue
         savepoint = session.begin_nested()
         try:
-            # ``objective_resolution`` is written against a DBAPI cursor, like
-            # ``stage3_completion``; the raw cursor from the same connection keeps
-            # the RLS actor binding and the transaction shared.
-            raw = session.connection().connection.cursor()
-            records = objective_resolution.collect(
-                raw, assessment_id=m2_id, actor_id=actor_id)
-            resolution = objective_resolution.resolve_from_records(records)
-            # ``fixed_items`` is empty because the governed catalogue defines no
-            # objective mapping and approves none of Q01-Q13: there is no item
-            # that could legitimately stand as evidence yet. The path exists in
-            # the adopted predicate, so a mapped+approved item starts counting
-            # the moment one is authorised -- no code change here.
+            pool = confirmed_question_pool.build(
+                session=session, actor_id=actor_id, assessment_id=m2_id,
+                revision=evidence["declaration"]["assessment_revision"],
+                confirmation_id=evidence["declaration"]["confirmation_id"])
+            evidence["confirmed_question_pool"] = {
+                "contract": pool["contract"],
+                "accepted": len(pool["questions"]),
+                "excluded": len(pool["excluded"]),
+                "v7_excluded": len(pool["v7_excluded"]),
+                "authorized_baseline": sum(
+                    1 for row in pool["baseline_questions"] if row["authorized"]),
+            }
             evidence["coverage"] = question_coverage.derive(
-                resolution, records.get("candidates") or (), fixed_items=())
+                pool["resolution"], pool["questions"],
+                fixed_items=pool["fixed_items"])
             savepoint.commit()
         except Exception:  # noqa: BLE001 - an unreadable resolver is a stated hold
             savepoint.rollback()
@@ -1095,7 +1163,7 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
         PreviewQuestionCatalogue,
         build_slot_values,
     )
-    from sitewise.project1.qg_candidate_read import list_candidates_in_session
+    from sitewise.services import confirmed_question_pool
     from sitewise.services import questionnaire_composition as composition
 
     # The objective-authority tables are RLS-scoped by ``project1_actor()``, and
@@ -1121,8 +1189,9 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
                 "reason": REASON_COMPOSITION_UNAVAILABLE,
                 "detail": str(exc)}
 
-    readback = list_candidates_in_session(
-        session, actor_id=actor_id, assessment_id=m2_id)
+    pool = confirmed_question_pool.build(
+        session=session, actor_id=actor_id, assessment_id=m2_id,
+        revision=revision, confirmation_id=confirmation_id)
     admitted = composition.count_authorised_objectives(
         session, assessment_id=m2_id, confirmation_id=confirmation_id,
         revision=revision)
@@ -1130,7 +1199,7 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
     context = declarations["context"]
     composed = composition.compose(
         populated=populated,
-        candidates=readback["candidates"],
+        candidates=pool["questions"],
         assessment_id=str(m2_id),
         confirmation_id=str(confirmation_id),
         revision=revision,
@@ -1181,6 +1250,9 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
         "population_status": composed["population_status"],
         "additional_status": composed["additional_status"],
         "admitted_objective_count": admitted,
+        "confirmed_question_pool": pool["contract"],
+        "confirmed_questions": len(pool["questions"]),
+        "excluded_questions": len(pool["excluded"]),
         "blocking_requirements": blocking,
         "validation_status": validation.get("status"),
         "validation_issues": len(validation.get("issues") or ()),

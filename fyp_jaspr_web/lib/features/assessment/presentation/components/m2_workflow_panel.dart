@@ -351,9 +351,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     // deterministic persisted context, so it must not issue a concept-preview
     // request at all (that route answers 409 for this instrument).
     if (!_isRestoredV3) unawaited(_loadConceptPreview());
-    // The Restored V3 submit section keeps the consent control visible before
-    // submission, so its exact server-disclosed terms must be read on open.
-    if (_isRestoredV3) unawaited(_loadAiDisclosure());
+    // Restored V3 no longer offers the AI-processing permission on this screen,
+    // so it must not fetch the disclosure terms either: an unread disclosure is
+    // a request nobody asked for. The terms are still read by the review path
+    // (`_reviewDeclarations`), which is the only surface that shows the control.
     // CP-10 DEF-06 state restoration: worksheet and confirmation are server
     // state and must survive a reload. Without this, 'Save research
     // objective' was permanently dead after any reload while the server
@@ -1576,6 +1577,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             draft,
             const <String>[],
             marketplaceAssessmentId: component.marketplaceAssessmentId,
+            // Always null on this path now: the permission is no longer offered
+            // here, so `_aiConsent` cannot become true and no AI authorisation
+            // is implied by submitting. Kept as an explicit argument so the
+            // payload says "no authorisation" rather than omitting the field.
             aiProcessing: _aiConsentEcho(),
           );
         } on AppFailure catch (failure) {
@@ -1634,8 +1639,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     Map<String, dynamic> confirmation,
   ) async {
     final confirmationId = confirmation['id'];
-    if (confirmationId is! String ||
-        !_uuidPattern.hasMatch(confirmationId)) {
+    if (confirmationId is! String || !_uuidPattern.hasMatch(confirmationId)) {
       throw const FormatException(
         'The confirmation carried no verifiable identity.',
       );
@@ -1882,9 +1886,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     switch (state) {
       case 'PERSISTED':
         if (!current) {
-          return 'Business context ${contextId ?? ''} is STALE: it was built '
-              'from an earlier revision and no longer matches the confirmed '
-              'declaration.';
+          final reason = status['context_incompatible_reason'];
+          return 'Business context ${contextId ?? ''} needs revalidation: its '
+              'saved source bindings do not match the current confirmed context'
+              '${reason == null ? '' : ' ($reason)'}. The declaration revision '
+              'alone does not establish applicability.';
         }
         return 'Business context ${contextId ?? ''} is persisted and current '
             'for this confirmation.';
@@ -2261,8 +2267,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// Restored V3 is the only instrument whose Stage 2 submits directly to a
   /// deterministic persisted business context. M2V2 keeps the older
   /// review/confirm/concept-preview flow byte-for-byte.
-  bool get _isRestoredV3 =>
-      _instrumentVersion == 'M2V3-RESTORED-06c074e10dc6';
+  bool get _isRestoredV3 => _instrumentVersion == 'M2V3-RESTORED-06c074e10dc6';
 
   static const _restoredContextVersion = 'BCB-RESTORED-V3/1';
   static final RegExp _uuidPattern = RegExp(
@@ -3067,11 +3072,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             Component.text(
               _isRestoredV3
                   ? 'Work through each group, then submit once every required '
-                      'answer is saved. Choose an undecided answer where it is '
-                      'offered; you do not need to invent details.'
+                        'answer is saved. Choose an undecided answer where it is '
+                        'offered; you do not need to invent details.'
                   : 'Work through each group, then review your declaration. '
-                      'Choose an undecided answer where it is offered; you do '
-                      'not need to invent details.',
+                        'Choose an undecided answer where it is offered; you do '
+                        'not need to invent details.',
             ),
           ]),
           p(classes: 'small asw-muted', [
@@ -3460,33 +3465,26 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   /// The single Restored V3 Stage 2 action.
   ///
-  /// No concept preview, no review summary and no separate confirm button are
-  /// mounted here. The one action performs all of them server-side, then opens
-  /// Stage 3 only after the persisted context has been verified.
+  /// No concept preview, no review summary, no AI-processing permission and no
+  /// separate confirm button are mounted here. The one action performs all of
+  /// them server-side, then opens Stage 3 only after the persisted context has
+  /// been verified.
+  ///
+  /// The AI-processing permission is deliberately *not* offered beside this
+  /// button. Clicking submit is a declaration about business answers, not
+  /// authorisation to send them to an external model, and a checkbox here made
+  /// the two look like one act. The permission is requested where the external
+  /// call actually happens — the Stage 3/4 generation action, which has its own
+  /// single-use consent grant route (`POST …/qg-consents`).
   Component _restoredV3SubmitSection() {
     final draft = _draft;
     if (draft == null) return div(const []);
-    return section(classes: 'panel asw-inline', [
-      h2([Component.text('Submit business answers')]),
-      p(classes: 'small asw-muted', [
-        Component.text(
-          'Submitting confirms your saved answers and prepares the business '
-          'context for research objective evaluation.',
-        ),
-      ]),
-      _aiConsentControl(),
-      ActionButton(
-        'Submit & Continue to Stage 3',
-        onClick: busy || _autoSaveInFlight ? null : _submitRestoredV3,
-      ),
-      if (busy)
-        p(classes: 'small asw-muted', [
-          Component.text(
-            'Checking saved answers, current confirmation and persisted '
-            'business context. Do not submit again.',
-          ),
-        ]),
-    ]);
+    // The disabled state is the duplicate-submission protection: while a submit
+    // or an autosave is in flight the button cannot be pressed again.
+    return ActionButton(
+      'Submit & Continue to Stage 3',
+      onClick: busy || _autoSaveInFlight ? null : _submitRestoredV3,
+    );
   }
 
   /// The M2 record's own status, independent of the five marketplace stages.

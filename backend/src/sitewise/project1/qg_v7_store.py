@@ -153,7 +153,7 @@ def read(engine, *, actor_id, assessment_id) -> dict:
 
 
 def decide(engine, *, actor_id, question_row_id, decision: str,
-           note: str | None = None) -> dict:
+           note: str | None = None, assessment_id=None) -> dict:
     """One irreversible decision per question. A second attempt is refused."""
     if decision not in DECISIONS:
         raise WorkflowHeld('QG_V7_DECISION_NOT_SUPPORTED')
@@ -164,15 +164,24 @@ def decide(engine, *, actor_id, question_row_id, decision: str,
                SET state = :decision, decided_by = :actor,
                    decided_at = now(), decision_note = :note
              WHERE question_row_id = :row AND state = 'UNDER_REVIEW'
+               AND owner_user_id = :actor
+               AND (:assessment IS NULL OR assessment_id = CAST(:assessment AS uuid))
+               AND EXISTS (SELECT 1 FROM public.m2_assessments a
+                            WHERE a.id=m2_qg_v7_questions.assessment_id
+                              AND a.owner_user_id=:actor
+                              AND a.revision=m2_qg_v7_questions.assessment_revision
+                              AND a.confirmed_revision=a.revision)
             RETURNING question_row_id, state, objective_id, temp_key
         """), {'decision': decision, 'actor': str(actor_id),
-               'note': note, 'row': str(question_row_id)}).mappings().one_or_none()
+               'note': note, 'row': str(question_row_id),
+               'assessment': str(assessment_id) if assessment_id else None}).mappings().one_or_none()
         if row is None:
             # Distinguish "no such row" from "already decided": the second is a
             # governance refusal, the first is a caller error.
             current = conn.execute(text("""
-                SELECT state FROM public.m2_qg_v7_questions WHERE question_row_id = :row
-            """), {'row': str(question_row_id)}).scalar()
+                SELECT state FROM public.m2_qg_v7_questions WHERE question_row_id = :row AND owner_user_id=:actor AND (:assessment IS NULL OR assessment_id=CAST(:assessment AS uuid))
+            """), {'row': str(question_row_id), 'actor':str(actor_id),
+                 'assessment':str(assessment_id) if assessment_id else None}).scalar()
             if current is None:
                 raise WorkflowHeld('QG_V7_QUESTION_NOT_FOUND')
             raise WorkflowHeld('QG_V7_QUESTION_ALREADY_DECIDED')

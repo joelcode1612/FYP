@@ -291,6 +291,56 @@ void main() {
     });
 
     testComponents(
+      'a verified-but-refused context is not rendered as "nothing stored"',
+      (tester) {
+        // The service answered: a context exists and the readback refused it.
+        // Collapsing that into the empty state told the reader their
+        // declaration was missing when it was in fact held, and dropped the
+        // reason the service had already named.
+        final held = BusinessDescription.fromJson({
+          'contract_version': 'report-business-description/1',
+          'status': 'BUSINESS_CONTEXT_HELD',
+          'reason_code': 'BCB_CONTEXT_SOURCE_CHANGED',
+          'detail': null,
+          'source': null,
+          'rows': const [],
+          'uncertainty': null,
+          'limitations': const [],
+          'evidence_class': null,
+        });
+        tester.pumpComponent(_report(businessDescription: held));
+
+        expect(find.text('Business description held'), findsOneComponent);
+        expect(find.text('Not shown'), findsOneComponent);
+        expect(
+          find.textContaining('BCB_CONTEXT_SOURCE_CHANGED'),
+          findsOneComponent,
+        );
+        expect(
+          find.textContaining('no longer matches its source'),
+          findsOneComponent,
+        );
+        // Neither the empty-state sentence nor a Step-2 draft stands in for it.
+        expect(find.text('No business description is stored'), findsNothing);
+        expect(find.text('Declared business'), findsNothing);
+      },
+    );
+
+    testComponents('an unrecognised reason code is not interpreted', (tester) {
+      final held = BusinessDescription.fromJson({
+        'contract_version': 'report-business-description/1',
+        'status': 'BUSINESS_CONTEXT_HELD',
+        'reason_code': 'BCB_SOMETHING_NEW',
+        'rows': const [],
+        'limitations': const [],
+      });
+      tester.pumpComponent(_report(businessDescription: held));
+
+      expect(find.textContaining('BCB_SOMETHING_NEW'), findsOneComponent);
+      expect(find.textContaining('does not recognise'), findsOneComponent);
+    });
+
+    testComponents(
       'falls back to the Step-2 rows when no description was read',
       (tester) {
         tester.pumpComponent(

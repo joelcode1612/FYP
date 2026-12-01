@@ -77,6 +77,12 @@ class CqSession {
     final m = d['manifest'] as Map<String, dynamic>;
     if (cqDigest(m) != d['manifest_hash'])
       throw const FormatException('Questionnaire manifest integrity failed.');
+    // Both lanes the server accepts. `cq_runtime.verify_release` pins
+    // `lane in {BASELINE, ENTREPRENEUR_SPECIFIC}` and `cq_release_builder`
+    // emits `ENTREPRENEUR_SPECIFIC`, so a decoder that accepted only
+    // `BASELINE` could never parse a release the server had just verified --
+    // every entrepreneur-specific questionnaire failed here as a
+    // FormatException before a single question was shown.
     if (m['contract_version'] != 'cq-manifest/1' ||
         !['BASELINE', 'ENTREPRENEUR_SPECIFIC'].contains(m['lane']) ||
         !['C0', 'C1'].contains(m['mode']) ||

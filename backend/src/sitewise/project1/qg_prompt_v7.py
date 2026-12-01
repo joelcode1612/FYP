@@ -41,7 +41,9 @@ meaning applies; do not rename a code to imply a different meaning. Required and
 conditional-required obligations are policy-controlled. The server assigns persistent
 IDs, instrument versions, configuration and approval. Do not emit a final navigation
 graph, termination decisions, respondent states, provider controls or approval fields.
-10–20 total objective-driven items is a planning preference, not a minimum. No forced
+When the request states a quantity, treat it as this run's target: return fewer only when
+no further distinct, justified measurement purpose exists, and never pad to reach it. 10–20
+total objective-driven items is otherwise a planning preference, not a minimum. No forced
 additions, arbitrary one-per-objective rule or duplicate paraphrases. Honor explicit
 candidate-pool limits; respondent exposure is a separate routing policy. Attempts and
 retry receipts are not question counts. Do not weaken legacy cardinality or budgets.

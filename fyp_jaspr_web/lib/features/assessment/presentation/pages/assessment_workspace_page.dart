@@ -8,7 +8,7 @@ import 'package:sitewise_jaspr_web/features/assessment/presentation/pages/resear
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/assessment_journey_stepper.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/customer_questionnaire_step5.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/m2_workflow_panel.dart';
-import 'package:sitewise_jaspr_web/features/assessment/presentation/components/project1_research_stage_panel.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/stage_four_question_development.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/dashboard_kit.dart'
     show SitewiseDialog;
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
@@ -654,6 +654,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   void _openAssessment(String propertyId, {String? stage}) => setState(() {
     _invalidateWorkflowReadiness();
     _openPropertyId = propertyId;
+    replaceStageInUrl(stage ?? '', propertyId: propertyId);
     _reportRecord = null;
     _checkpoint = _stageKeys.contains(stage) ? stage : null;
     _openStage = _inlineStages.contains(stage) ? stage : null;
@@ -678,6 +679,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// record changed in the workspace shows its new state.
   void _closeAssessment() => setState(() {
     _invalidateWorkflowReadiness();
+    replaceStageInUrl('', propertyId: '');
     _openPropertyId = null;
     _checkpoint = null;
     _openStage = null;
@@ -1195,7 +1197,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     setState(() {
       // Written before the rebuild so a refresh during the transition still
       // restores this checkpoint. Only the `stage` parameter is replaced.
-      replaceStageInUrl(key);
+      replaceStageInUrl(key, propertyId: _activePropertyId);
       _checkpoint = key;
       _notice = null;
       _writeError = null;
@@ -2680,30 +2682,21 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           // here, so opening this checkpoint issues no BDJ request of any kind.
           ResearchObjectiveSelectionPage(assessmentId: record.assessmentId),
         if (selected.key == 'ai_explanation')
-          Project1ResearchStagePanel(
-            // Distinct key from the stage-3 mount: the two panels are the same
-            // widget type in the same slot, so without it the framework would
-            // keep the stage-3 State (and its already-fetched future) when the
-            // reader clicks "View Stage 4". See the stage-3 mount above.
-            key: ValueKey('p1-stage-4-${record.assessmentId}'),
+          // Stage 4 is the Question Development surface: the reference layout,
+          // driven by the persisted proposals, eligibility reports and QG
+          // candidates rather than by a fixture. `Project1ResearchStagePanel`
+          // remains in the tree, unmounted, so a rollback is a one-line change
+          // and its governed Section A/B reads are not deleted with it.
+          //
+          // It renders the panel body only. The property header and the
+          // five-stage timeline above it belong to `_shell(...)` and the single
+          // `AssessmentJourneyStepper` mount — this component must not draw a
+          // second copy of either.
+          StageFourQuestionDevelopment(
+            key: ValueKey('s4d-${record.assessmentId}'),
             marketplaceAssessmentId: record.assessmentId,
-            propertyId: record.propertyId,
-            stageNumber: 4,
-            // Same payload as Stage 3: `stage_4.complete` is what the rail's
-            // "Question review requirements satisfied" row and the Continue
-            // control read. Publication readiness is not part of this verdict.
-            workflowReadiness: _workflowReadiness,
-            // Stage 4 completes when every verified objective carries an
-            // approved question. The panel announces those decisions on the
-            // change bus: 3/5 → 60% when stage 3 finishes, 4/5 → 80% when this
-            // one does, with no per-mount callback.
-            onOpenStage: (key) {
-              if (key == 'location_evidence') {
-                _continueToBusinessReview(record.assessmentId);
-              } else {
-                _openStageWhenEnterable(record, key);
-              }
-            },
+            onContinue: () =>
+                _openStageWhenEnterable(record, 'assessment_report'),
           ),
         if (selected.key == 'assessment_report')
           ..._reportStep(record, selected),

@@ -109,6 +109,8 @@ def load_confirmed_context(engine, *, actor_id, assessment_id) -> dict:
         revision = assessment['confirmed_revision']
         if revision is None:
             raise WorkflowHeld('QG_V7_NO_CONFIRMED_REVISION')
+        if assessment['revision'] != revision:
+            raise WorkflowHeld('QG_V7_CONFIRMATION_NOT_CURRENT')
 
         snapshot = conn.execute(text("""
             SELECT id, assessment_revision, snapshot_digest
@@ -121,16 +123,15 @@ def load_confirmed_context(engine, *, actor_id, assessment_id) -> dict:
             raise WorkflowHeld('QG_V7_CONFIRMATION_NOT_FOUND')
 
         context = conn.execute(text("""
-            SELECT context_id, confirmation_id, assessment_revision,
-                   schema_version, builder_version, lifecycle_status,
-                   snapshot_digest, packet_hash, packet_json
-              FROM public.m2_business_contexts
-             WHERE assessment_id = :a
-               AND confirmation_id = :c
-               AND assessment_revision = :r
-               AND lifecycle_status = 'PERSISTED'
-             ORDER BY created_at DESC
-             LIMIT 1
+            SELECT c.context_id, c.confirmation_id, c.assessment_revision,
+                   c.schema_version, c.builder_version, c.lifecycle_status,
+                   c.snapshot_digest, c.packet_hash, c.packet_json
+              FROM public.m2_business_context_builds b
+              JOIN public.m2_business_contexts c ON c.context_id=b.context_id
+             WHERE b.assessment_id = :a AND c.assessment_id=:a
+               AND b.confirmation_id = :c AND c.confirmation_id=:c
+               AND b.assessment_revision = :r AND c.assessment_revision=:r
+               AND b.status='PERSISTED' AND c.lifecycle_status = 'PERSISTED'
         """), {'a': str(assessment_id), 'c': str(snapshot['id']),
                'r': int(revision)}).mappings().one_or_none()
         if context is None:
@@ -158,6 +159,19 @@ def load_confirmed_context(engine, *, actor_id, assessment_id) -> dict:
              WHERE instrument_id = :i AND lifecycle = 'ACTIVE'
              ORDER BY sort_order, item_key
         """), {'i': str(instrument['id'])}).mappings().all()
+
+    # Generation, selection and objective readback use the same reproduction
+    # guard as the authenticated application, not merely a persisted hash.
+    from uuid import UUID
+    from sitewise.repositories.business_context_repository import SqlBusinessContextStore
+    from sitewise.repositories.m2_context_bindings import M2ContextBindings
+    from sitewise.services.persisted_business_context_service import PersistedBusinessContextService
+    from sitewise.services.ports.business_context_store_port import ContextActor
+    service = PersistedBusinessContextService(SqlBusinessContextStore(engine, M2ContextBindings))
+    status = service.status(UUID(str(assessment_id)), UUID(str(snapshot['id'])),
+                            ContextActor(UUID(str(actor_id)), 'entrepreneur'))
+    if status.get('source_is_current') is not True:
+        raise WorkflowHeld('QG_V7_CURRENT_CONTEXT_REQUIRED')
 
     packet = context['packet_json']
     if isinstance(packet, str):  # psycopg may hand back text for a jsonb column
@@ -675,7 +689,8 @@ def data_conflicts(packet: dict, offer: Offer) -> list[dict]:
 
 def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None,
                 candidate_pool_cap: int = 20, respondent_exposure_cap: int = 20,
-                bank: str = 'entrepreneur'
+                bank: str = 'entrepreneur', requested_count: int | None = None,
+                objective_ids: list[str] | None = None
                 ) -> tuple[Input, dict]:
     """Assemble the V7 envelope from the real records, or refuse by name.
 
@@ -721,6 +736,8 @@ def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None
         respondent_exposure_cap=respondent_exposure_cap,
         allowed_obligations=['OPTIONAL', 'CONDITIONAL_REQUIRED'],
         policy_ref='qg-v7/default',
+        requested_count=requested_count,
+        selected_objective_ids=list(objective_ids or []),
     )
     # The policy reference is itself a citable source: an obligation is only
     # permitted because a policy says so, and the validator requires every cited
@@ -753,6 +770,8 @@ def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None
         'input_version': INPUT_VERSION,
         'bank_kind': bank,
         'data_conflicts': data_conflicts(packet, offer),
+        'requested_count': resolved_policy.requested_count,
+        'selected_objective_ids': resolved_policy.selected_objective_ids,
         'bank_meta': bank_meta,
         'assessment_id': context['assessment_id'],
         'confirmation_id': context['confirmation_id'],

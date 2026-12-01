@@ -1,0 +1,222 @@
+{
+  "report": "p2_1b-audit-rls-proof/1",
+  "generated_at": "2026-11-29T22:14:03.780981+00:00",
+  "artifact": "migrations\\deferred\\20261129_04_qg_explanation_audit_rls_patch.sql",
+  "original_artifact": "migrations\\deferred\\20261129_04_qg_explanation_audit.sql",
+  "original_modified": false,
+  "applied_to_governed": false,
+  "governed_database": "project1_pg18_migrated_tests",
+  "clones": [
+    "project1_pg18_audit_rls_proof_a",
+    "project1_pg18_audit_rls_proof_b"
+  ],
+  "provider_calls": 0,
+  "gates": {
+    "upgrade_original_applies": {
+      "passed": true,
+      "stderr": "psql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit.sql:170: NOTICE:  trigger \"qg_explanation_audit_append_only\" for relation \"project1_ai.qg_explanation_audit\" does not exist, skipping\npsql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit.sql:176: NOTICE:  trigger \"qg_ex"
+    },
+    "upgrade_patch_applies": {
+      "passed": true,
+      "stderr": "psql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit_rls_patch.sql:136: NOTICE:  relation \"qg_explanation_audit\" already exists, skipping\npsql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit_rls_patch.sql:139: NOTICE:  relation \"qg_explanation_audit_candidate_idx\" already exists, skipping\npsql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit_rls_patch.sql:141: NOTICE:  relation \"qg_explanation_audit_owner_idx\" already exists, skipping\npsql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit_rls_patch.sql:158: NOTICE:  relation \"qg_explanation_"
+    },
+    "upgrade_seed": {
+      "passed": true
+    },
+    "upgrade_r1_unbound_actor_sees_zero": {
+      "passed": true,
+      "count": "0",
+      "stderr": ""
+    },
+    "upgrade_r2_engine_sees_only_own": {
+      "passed": true,
+      "count": "1"
+    },
+    "upgrade_r5_auditor_sees_all": {
+      "passed": true,
+      "count": "2"
+    },
+    "upgrade_r8_owner_role_sees_all": {
+      "passed": true,
+      "count": "2"
+    },
+    "upgrade_r4_insert_other_owner_refused": {
+      "passed": true,
+      "detail": "ERROR:  new row violates row-level security policy for table \"qg_explanation_audit\""
+    },
+    "upgrade_r3_event_owner_mismatch_refused": {
+      "passed": true,
+      "detail": "DETAIL:  Key is not present in table \"qg_explanation_audit\"."
+    },
+    "upgrade_r3_event_on_own_parent_accepted": {
+      "passed": true,
+      "stderr": ""
+    },
+    "upgrade_r6_update_refused_to_runtime_role": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for table qg_explanation_audit"
+    },
+    "upgrade_r6_update_refused_by_trigger": {
+      "passed": true,
+      "detail": "CONTEXT:  PL/pgSQL function project1_ai.deny_mutation_qg_explanation() line 3 at RAISE"
+    },
+    "upgrade_r7_delete_refused_to_runtime_role": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for table qg_explanation_audit"
+    },
+    "upgrade_r7_delete_refused_by_trigger": {
+      "passed": true,
+      "detail": "CONTEXT:  PL/pgSQL function project1_ai.deny_mutation_qg_explanation() line 3 at RAISE"
+    },
+    "upgrade_a5_truncate_refused": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for table qg_explanation_audit"
+    },
+    "upgrade_r9_engine_no_create": {
+      "passed": true,
+      "create_usage": "f|t"
+    },
+    "upgrade_r9_engine_grants": {
+      "passed": true,
+      "grants": "INSERT,SELECT"
+    },
+    "upgrade_a1_duplicate_idempotency_refused": {
+      "passed": true,
+      "detail": "ERROR:  duplicate key value violates unique constraint \"qg_explanation_audit_idempotent\""
+    },
+    "upgrade_a2_generated_is_not_an_event": {
+      "passed": true,
+      "detail": "ERROR:  new row for relation \"qg_explanation_audit_events\" violates check constraint \"qg_explanation_event_kind\""
+    },
+    "upgrade_a3_actor_must_be_owner": {
+      "passed": true,
+      "detail": "ERROR:  new row for relation \"qg_explanation_audit_events\" violates check constraint \"qg_explanation_event_actor_is_owner\""
+    },
+    "upgrade_a6_duplicate_event_refused": {
+      "passed": true,
+      "detail": "ERROR:  duplicate key value violates unique constraint \"qg_explanation_event_idempotent\""
+    },
+    "upgrade_a4_view_denied_to_engine": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for view qg_explanation_view_state"
+    },
+    "upgrade_a4_view_sees_all_for_auditor": {
+      "passed": true,
+      "count": "2",
+      "stderr": ""
+    },
+    "upgrade_a4_control_plain_view_leaks": {
+      "passed": true,
+      "count": "2",
+      "stderr": ""
+    },
+    "upgrade_a7_view_state_viewed": {
+      "passed": true,
+      "view_state": "VIEWED"
+    },
+    "greenfield_patch_applies": {
+      "passed": true,
+      "stderr": "psql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit_rls_patch.sql:165: NOTICE:  trigger \"qg_explanation_event_append_only\" for relation \"project1_ai.qg_explanation_audit_events\" does not exist, skipping\npsql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit_rls_patch.sql:183: NOTICE:  constraint \"qg_explanation_audit_audit_owner_key\" of relation \"qg_explanation_audit\" does not exist, skipping\npsql:C:/Users/HP/OneDrive/Desktop/sport-marketplace/FYP/backend/migrations/deferred/20261129_04_qg_explanation_audit_rls_patch.sql:191: NOTICE:  constraint \"qg_explanation_audit_events_audit_id_fkey\" of relation \"qg_explanation_audit_events\" does not exist, skipping\npsql:C:/Us"
+    },
+    "greenfield_seed": {
+      "passed": true
+    },
+    "greenfield_r1_unbound_actor_sees_zero": {
+      "passed": true,
+      "count": "0",
+      "stderr": ""
+    },
+    "greenfield_r2_engine_sees_only_own": {
+      "passed": true,
+      "count": "1"
+    },
+    "greenfield_r5_auditor_sees_all": {
+      "passed": true,
+      "count": "2"
+    },
+    "greenfield_r8_owner_role_sees_all": {
+      "passed": true,
+      "count": "2"
+    },
+    "greenfield_r4_insert_other_owner_refused": {
+      "passed": true,
+      "detail": "ERROR:  new row violates row-level security policy for table \"qg_explanation_audit\""
+    },
+    "greenfield_r3_event_owner_mismatch_refused": {
+      "passed": true,
+      "detail": "DETAIL:  Key is not present in table \"qg_explanation_audit\"."
+    },
+    "greenfield_r3_event_on_own_parent_accepted": {
+      "passed": true,
+      "stderr": ""
+    },
+    "greenfield_r6_update_refused_to_runtime_role": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for table qg_explanation_audit"
+    },
+    "greenfield_r6_update_refused_by_trigger": {
+      "passed": true,
+      "detail": "CONTEXT:  PL/pgSQL function project1_ai.deny_mutation_qg_explanation() line 3 at RAISE"
+    },
+    "greenfield_r7_delete_refused_to_runtime_role": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for table qg_explanation_audit"
+    },
+    "greenfield_r7_delete_refused_by_trigger": {
+      "passed": true,
+      "detail": "CONTEXT:  PL/pgSQL function project1_ai.deny_mutation_qg_explanation() line 3 at RAISE"
+    },
+    "greenfield_a5_truncate_refused": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for table qg_explanation_audit"
+    },
+    "greenfield_r9_engine_no_create": {
+      "passed": true,
+      "create_usage": "f|t"
+    },
+    "greenfield_r9_engine_grants": {
+      "passed": true,
+      "grants": "INSERT,SELECT"
+    },
+    "greenfield_a1_duplicate_idempotency_refused": {
+      "passed": true,
+      "detail": "ERROR:  duplicate key value violates unique constraint \"qg_explanation_audit_idempotent\""
+    },
+    "greenfield_a2_generated_is_not_an_event": {
+      "passed": true,
+      "detail": "ERROR:  new row for relation \"qg_explanation_audit_events\" violates check constraint \"qg_explanation_event_kind\""
+    },
+    "greenfield_a3_actor_must_be_owner": {
+      "passed": true,
+      "detail": "ERROR:  new row for relation \"qg_explanation_audit_events\" violates check constraint \"qg_explanation_event_actor_is_owner\""
+    },
+    "greenfield_a6_duplicate_event_refused": {
+      "passed": true,
+      "detail": "ERROR:  duplicate key value violates unique constraint \"qg_explanation_event_idempotent\""
+    },
+    "greenfield_a4_view_denied_to_engine": {
+      "passed": true,
+      "detail": "ERROR:  permission denied for view qg_explanation_view_state"
+    },
+    "greenfield_a4_view_sees_all_for_auditor": {
+      "passed": true,
+      "count": "2",
+      "stderr": ""
+    },
+    "greenfield_a4_control_plain_view_leaks": {
+      "passed": true,
+      "count": "2",
+      "stderr": ""
+    },
+    "greenfield_a7_view_state_viewed": {
+      "passed": true,
+      "view_state": "VIEWED"
+    }
+  },
+  "summary": {
+    "gates": 49,
+    "passed": 49,
+    "failed": 0,
+    "failures": []
+  }
+}

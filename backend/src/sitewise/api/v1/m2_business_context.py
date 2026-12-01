@@ -47,6 +47,11 @@ class BuildRequest(BaseModel):
 class ContextResponse(BaseModel):
     """Existing persisted-business-context/1 envelope, now described in OpenAPI."""
     model_config = ConfigDict(extra='forbid')
+    # The exact UTF-8 bytes ``packet_hash`` was computed over, as persisted.
+    # A browser cannot reproduce them: after JSON decoding it cannot tell an int
+    # from an integral float, and this packet contains both. Optional so a
+    # response from an older server (and every historical record) stays valid.
+    canonical_packet: str | None = None
     contract_version: Literal['persisted-business-context/1']
     context_id: UUID
     assessment_id: UUID

@@ -76,8 +76,185 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
 
   Component line(String label, Object? value) => p([
     strong([Component.text('$label: ')]),
-    Component.text('${value ?? 'Not available'}'),
+    Component.text(_value(value)),
   ]);
+
+  String _value(Object? value, [String fallback = 'Not available']) {
+    if (value == null) return fallback;
+    final text = '$value';
+    return text.trim().isEmpty ? fallback : text;
+  }
+
+  /// The reference pairs each finding with the rules that produced it. This is
+  /// presentation grouping only: the rule outcomes themselves come from the
+  /// immutable backend routing evidence, never from the prototype.
+  List<String> _routeIds(String findingId) {
+    const map = <String, List<String>>{
+      'BP01': ['A1'],
+      'BP02': ['A2'],
+      'BP03': ['A3', 'D1'],
+      'BP04': ['A4'],
+      'BP05': ['A5'],
+      'BP06': ['A6'],
+      'BP07': [],
+    };
+    return map[findingId] ?? const <String>[];
+  }
+
+  String _objectiveLine(Map? definition) {
+    if (definition == null) {
+      return 'Separate business concern: Financial review (not a customer survey objective)';
+    }
+    final id = _value(definition['id'], 'Unidentified objective');
+    final name = _value(definition['name'], 'Unnamed objective');
+    final prefix = definition['scope'] == 'Permanent'
+        ? 'Covered in principle by permanent objective:'
+        : 'Suggested additional objective:';
+    return '$prefix $id — $name';
+  }
+
+  String _whyLine(Map? definition) => definition?['scope'] == 'Initial candidate'
+      ? 'Why a possible additional objective?'
+      : 'Why this research need?';
+
+  String _readinessLine(Map? definition) {
+    if (definition == null) return 'Not applicable — separate business concern';
+    if (definition['ready'] == true) return 'Stimulus available for review';
+    return 'Held — ${_value(definition['needs'], 'measurement requirements not supplied')}';
+  }
+
+  String _coverageLine(Map? definition) {
+    if (definition == null) return 'Not applicable — separate business concern';
+    final gap = _value(definition['gap'], 'not evaluated');
+    if (definition['scope'] == 'Initial candidate') {
+      return '$gap · Candidate only; not approved';
+    }
+    return '$gap · Not evaluated; owner approval does not establish coverage';
+  }
+
+  Component _findingCard(Map f) {
+    final definition = f['objective_definition'] as Map?;
+    final mandatory = definition?['scope'] == 'Permanent';
+    final routeIds = _routeIds(_value(f['id'], ''));
+    final relatedRouting = rows('routing')
+        .where((rule) => routeIds.contains(_value(rule['id'], '')))
+        .toList();
+    return article(
+      classes: 'rv3-finding-card',
+      attributes: {'data-finding': _value(f['id'], '')},
+      [
+        span(classes: 'rv3-tag', [Component.text(_value(f['status']))]),
+        h3([Component.text(_value(f['title']))]),
+        line('Evidence', f['evidence_text']),
+        line('Objective', f['obj']),
+        line('Method', f['method']),
+        hr(classes: 'rv3-divider'),
+        div(classes: 'rv3-coverage', [
+          p([
+            strong([Component.text(_objectiveLine(definition))]),
+          ]),
+          p([
+            strong([Component.text('${_whyLine(definition)} ')]),
+            Component.text(_value(f['coverage_explanation'])),
+          ]),
+          p([
+            strong([Component.text('Research readiness: ')]),
+            Component.text(_readinessLine(definition)),
+          ]),
+          p([
+            strong([Component.text('Coverage review: ')]),
+            Component.text(_coverageLine(definition)),
+          ]),
+        ]),
+        hr(classes: 'rv3-divider'),
+        details(classes: 'rv3-audit', [
+          summary([Component.text('Routing audit')]),
+          table(classes: 'rv3-route-table', [
+            tbody([
+              for (final ev in (f['ev'] as List? ?? []))
+                if (ev is List && ev.length >= 2)
+                  tr([
+                    th(attributes: const {'scope': 'row'}, [
+                      Component.text(_value(ev[0])),
+                    ]),
+                    td([Component.text(_value(ev[1]))]),
+                  ]),
+              for (final rule in relatedRouting)
+                tr([
+                  th(attributes: const {'scope': 'row'}, [
+                    Component.text(
+                      '${_value(rule['id'])} · ${_value(rule['outcome'])}',
+                    ),
+                  ]),
+                  td([Component.text(_value(rule['reason']))]),
+                ]),
+              tr([
+                th(attributes: const {'scope': 'row'}, [
+                  Component.text('Confirmed revision'),
+                ]),
+                td([Component.text(_value(data['assessment_revision']))]),
+              ]),
+              tr([
+                th(attributes: const {'scope': 'row'}, [
+                  Component.text('Confirmation'),
+                ]),
+                td([Component.text(_value(data['confirmation_id']))]),
+              ]),
+              tr([
+                th(attributes: const {'scope': 'row'}, [
+                  Component.text('Context'),
+                ]),
+                td([Component.text(_value(data['context_packet_hash']))]),
+              ]),
+              tr([
+                th(attributes: const {'scope': 'row'}, [
+                  Component.text('Source revision'),
+                ]),
+                td([Component.text(_value(data['rules_source_sha256']))]),
+              ]),
+              tr([
+                th(attributes: const {'scope': 'row'}, [
+                  Component.text('Justification'),
+                ]),
+                td([Component.text(_value(f['justification_sha256']))]),
+              ]),
+            ]),
+          ]),
+          p(classes: 'rv3-audit-note', [
+            Component.text(
+              'Location inventory, declared intentions and reported research are not independently verified business outcomes.',
+            ),
+          ]),
+        ]),
+        if (f['decision_applicability'] == 'REVALIDATION_REQUIRED')
+          p([
+            Component.text(
+              'Historical decision retained. Its source has changed and requires separate revalidation.',
+            ),
+          ]),
+        if (f['reviewable'] == true && !mandatory)
+          div(classes: 's3v-actions', [
+            button(
+              classes: 'btn s3v-reject',
+              disabled: f['can_decide'] != true || busy != null,
+              onClick: () => decide(f, 'REJECTED'),
+              [Component.text('Reject')],
+            ),
+            button(
+              classes: 'btn btn--primary',
+              disabled: f['can_decide'] != true || busy != null,
+              onClick: () => decide(f, 'APPROVED'),
+              [
+                Component.text(
+                  busy == '${f['id']}' ? 'Saving…' : '✓ Approve objective',
+                ),
+              ],
+            ),
+          ]),
+      ],
+    );
+  }
+
   @override
   Component build(BuildContext context) {
     final findings = rows('findings'), objectives = rows('objectives');
@@ -123,74 +300,8 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
                 ]),
             ]),
           ]),
-        for (final f in findings)
-          Builder(builder: (context) {
-            // A mandatory (permanent) objective is part of the fixed instrument:
-            // it is shown for completeness and never carries an owner decision,
-            // because there is nothing to authorize. Rendering "Decision:
-            // PENDING" beside it implied an action the owner cannot take.
-            final definition = f['objective_definition'] as Map?;
-            final mandatory = definition?['scope'] == 'Permanent';
-            return article(classes: 's3e-card s3e-concern', [
-              span(classes: 's3e-tag', [Component.text('${f['status']}')]),
-              if (mandatory)
-                span(classes: 's3e-tag s3e-tag--fixed', [
-                  Component.text('Mandatory objective'),
-                ]),
-              h3([Component.text('${f['title']}')]),
-              line('Evidence', f['evidence_text']),
-              line('Objective', f['obj']),
-              line('Method', f['method']),
-              line('Related objective', f['map']),
-              line('Research justification', f['coverage_explanation']),
-              line('Measurement readiness', definition?['status']),
-              line(
-                'Decision',
-                mandatory ? 'Not required — mandatory objective' : f['decision'],
-              ),
-              if (mandatory)
-                p([
-                  Component.text(
-                    'This objective is fixed by the research instrument. It is displayed for completeness and cannot be approved, rejected or removed here.',
-                  ),
-                ]),
-              if (f['decision_applicability'] == 'REVALIDATION_REQUIRED')
-                p([
-                  Component.text(
-                    'Historical decision retained. Its source has changed and requires separate revalidation.',
-                  ),
-                ]),
-              if (f['reviewable'] == true && !mandatory)
-                div(classes: 's3v-actions', [
-                  button(
-                    classes: 'btn s3v-reject',
-                    disabled: f['can_decide'] != true || busy != null,
-                    onClick: () => decide(f, 'REJECTED'),
-                    [Component.text('Reject')],
-                  ),
-                  button(
-                    classes: 'btn btn--primary',
-                    disabled: f['can_decide'] != true || busy != null,
-                    onClick: () => decide(f, 'APPROVED'),
-                    [
-                      Component.text(
-                        busy == '${f['id']}' ? 'Saving…' : '✓ Approve objective',
-                      ),
-                    ],
-                  ),
-                ]),
-              details([
-                summary([Component.text('Routing audit')]),
-                for (final ev in (f['ev'] as List? ?? []))
-                  if (ev is List && ev.length >= 2) line('${ev[0]}', ev[1]),
-                line('Confirmed revision', data['assessment_revision']),
-                line('Confirmation', data['confirmation_id']),
-                line('Context', data['context_packet_hash']),
-                line('Source revision', data['rules_source_sha256']),
-                line('Justification', f['justification_sha256']),
-              ]),
-            ]);
-          }),
+        for (final f in data['status'] == 'READY' ? findings : <Map>[])
+          _findingCard(f),
         if (data['status'] == 'READY')
           details(classes: 's3e-card', [
             summary([

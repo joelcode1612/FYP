@@ -56,6 +56,8 @@ disabled, and a caller cannot infer otherwise from a composed document.
 """
 from __future__ import annotations
 
+from sitewise.services import question_provenance as provenance
+
 from typing import Any, Iterable, Mapping, Sequence
 
 from sqlalchemy import text
@@ -91,10 +93,13 @@ REQ_VALIDATION_FAILED = 'QUESTIONNAIRE_VALIDATION_FAILED'
 REQ_NO_ADMITTED_OBJECTIVE = 'NO_ADMITTED_OBJECTIVE'
 
 # -- exclusion codes --------------------------------------------------------
+EX_TEST_DOUBLE = 'CANDIDATE_TEST_DOUBLE_PROVENANCE'
+EX_UNKNOWN_PROVENANCE = 'CANDIDATE_PROVENANCE_UNKNOWN'
 EX_NOT_APPROVED = 'CANDIDATE_NOT_APPROVED'
 EX_NOT_VALIDATED = 'CANDIDATE_NOT_VALIDATED'
 EX_VALIDATION_NOT_PASS = 'CANDIDATE_VALIDATION_NOT_PASS'
 EX_STALE_REVISION = 'CANDIDATE_STALE_REVISION'
+EX_NEEDS_REVALIDATION = 'CANDIDATE_NEEDS_REVALIDATION'
 EX_WORDING_MISSING = 'CANDIDATE_WORDING_MISSING'
 EX_OPTIONS_UNUSABLE = 'CANDIDATE_OPTIONS_UNUSABLE'
 #: An approved question must record which option the owner expects. The
@@ -114,6 +119,21 @@ EX_INTENTION_INVALID = 'CANDIDATE_INTENTION_INVALID'
 #: reported next to the code, never instead of it, so both a machine and a human
 #: reader are served.
 EXCLUSION_EXPLANATIONS = {
+    EX_NEEDS_REVALIDATION: (
+        'The business declaration changed after this question was selected, so '
+        'it must be revalidated against the current declaration. It is kept, '
+        'not discarded: confirm it again to reuse it.'
+    ),
+    EX_TEST_DOUBLE: (
+        'This question was produced by a simulated or deterministic test run, '
+        'not by a real generation. It is never survey evidence, however well it '
+        'validates.'
+    ),
+    EX_UNKNOWN_PROVENANCE: (
+        'This question records no provenance, so it cannot be shown to be '
+        'anything other than a test double. Provenance must be stated before it '
+        'can be used.'
+    ),
     EX_NOT_APPROVED: (
         'This question was generated but has not been approved for review, so '
         'it cannot enter Section B.'
@@ -369,13 +389,21 @@ def status_verdicts(candidate: Mapping) -> tuple[bool, str | None, str | None]:
     return False, EX_VALIDATION_NOT_PASS, None
 
 
-def classify_candidate(candidate: Mapping, *, revision: int) -> tuple[bool, str | None]:
+def classify_candidate(candidate: Mapping, *, revision: int, packet_hash=None) -> tuple[bool, str | None]:
     """Decide whether one persisted candidate may enter Section B.
 
     Returns ``(eligible, reason_code)``. The reason code is the *first* failing
     predicate in a fixed order, so the same candidate always reports the same
     reason and a test can assert it exactly.
     """
+    # Provenance is checked before anything else: a simulated or deterministic
+    # candidate can be approved, validated and correctly revised and still be a
+    # question no respondent was ever asked. A candidate that states no
+    # provenance at all is refused too, and says so, rather than being promoted
+    # on the strength of its other fields.
+    if provenance.is_test_double(candidate):
+        return False, EX_TEST_DOUBLE
+
     review = candidate.get('review') or {}
     if review.get('decision') != _APPROVE:
         return False, EX_NOT_APPROVED
@@ -384,10 +412,15 @@ def classify_candidate(candidate: Mapping, *, revision: int) -> tuple[bool, str 
     affirmative, reason, _basis = status_verdicts(candidate)
     if not affirmative:
         return False, reason
-    if candidate.get('assessment_revision') != revision:
-        # A judgement about a superseded revision is not a judgement about the
-        # question the owner is looking at now.
-        return False, EX_STALE_REVISION
+    # Applicability is keyed on the declaration, not on the revision number: a
+    # save that changed nothing must not discard an approved question. A
+    # question whose declaration moved is refused *for revalidation*, which is a
+    # different reason from being stale and tells the owner what to do.
+    applicable, why = provenance.applicability(
+        candidate, revision, packet_hash)
+    if not applicable:
+        return False, (EX_NEEDS_REVALIDATION if why == provenance.NEEDS_REVALIDATION
+                       else EX_STALE_REVISION)
     if not str(candidate.get('question') or '').strip():
         return False, EX_WORDING_MISSING
     options = _options(candidate)
@@ -725,7 +758,8 @@ def compose(*, populated: PopulatedCatalogue,
     additional_items: list[dict] = []
     excluded: list[dict] = []
     for candidate in sorted(candidates, key=_sort_key):
-        eligible, reason = classify_candidate(candidate, revision=revision)
+        eligible, reason = classify_candidate(candidate, revision=revision,
+            packet_hash=(declarations or {}).get('context_packet_hash'))
         if eligible:
             additional_items.append(
                 build_additional_item(

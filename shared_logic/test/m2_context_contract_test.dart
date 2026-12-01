@@ -35,6 +35,44 @@ class RecordingClient extends ApiClient {
       throw StateError('Unexpected request');
 }
 
+const _pythonCanonical =
+    '{"confirmation":{"digest":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","id":"c","revision":27},"context_version":"BCB-RESTORED-V3/1","identity":{"assessment_id":"a"},"permissions":{"qg_execution":false,"qj_execution":false},"restored_v3":{"count":45,"revision":27},"restored_v3_inputs":{"property":{"fnb_competitors_500m":5.0,"rental_rm":900.0,"size_sqft":2460.0,"walk_m":111.9}},"restored_v3_source_sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","schema_version":"sitewise-business-context/1"}';
+const _pythonDigest =
+    '7a658e22c232212573dd6709054c0e1f5f3244177681b5dac3a06995fb671550';
+
+Map<String, dynamic> _mixedPacket({String? canonical}) => {
+      'contract_version': 'persisted-business-context/1',
+      'assessment_id': 'a',
+      'confirmation_id': 'c',
+      'assessment_revision': 27,
+      'lifecycle_status': 'PERSISTED',
+      'context_id': '00000000-0000-4000-8000-000000000001',
+      'replayed': false,
+      'created_at': null,
+      'qj_execution_authorized': false,
+      'qg_execution_authorized': false,
+      if (canonical != null) 'canonical_packet': canonical,
+      'packet': {
+        'schema_version': 'sitewise-business-context/1',
+        'context_version': 'BCB-RESTORED-V3/1',
+        'restored_v3_source_sha256': 'e' * 64,
+        'identity': {'assessment_id': 'a'},
+        'confirmation': {'id': 'c', 'revision': 27, 'digest': 'd' * 64},
+        'restored_v3': {'revision': 27, 'count': 45},
+        'restored_v3_inputs': {
+          'property': {
+            'size_sqft': 2460.0,
+            'fnb_competitors_500m': 5.0,
+            'rental_rm': 900.0,
+            'walk_m': 111.9,
+          },
+        },
+        'permissions': {'qg_execution': false, 'qj_execution': false},
+        'packet_hash': _pythonDigest,
+      },
+    };
+
+
 void main() {
   test('BCB 1.1 binds the explicitly selected objective', () async {
     const aid = '00000000-0000-4000-8000-000000000001';
@@ -128,7 +166,9 @@ void main() {
       'schema_version': 'sitewise-business-context/1',
       'context_version': 'BCB-RESTORED-V3/1',
       'identity': {'assessment_id': aid},
-      'confirmation': {'id': cid, 'revision': 7, 'status': 'CURRENT_CONFIRMED'},
+      // The real Restored V3 builder binds by snapshot digest; it does not
+      // emit the legacy CURRENT_CONFIRMED status field.
+      'confirmation': {'id': cid, 'revision': 7, 'digest': 'b' * 64},
       'permissions': {
         'report_admission': false,
         'report_release': false,
@@ -239,4 +279,31 @@ void main() {
         ? 'Set V13_CONTEXT_FIXTURE to an actual isolated FastAPI context receipt.'
         : false,
   );
+  group('Python-generated canonical bytes', () {
+    test('server canonical bytes hash to the Python digest', () {
+      final ctx = M2BusinessContext.parse(
+          _mixedPacket(canonical: _pythonCanonical), 'a', 'c', 27);
+      expect(ctx.id, '00000000-0000-4000-8000-000000000001');
+    });
+
+    test('canonical bytes that describe another packet are refused', () {
+      // Same shape, one number changed: the digest still matches the bytes, so
+      // only the structural comparison can catch this.
+      final tampered = _pythonCanonical.replaceFirst('"count":45', '"count":46');
+      expect(
+        () => M2BusinessContext.parse(
+            _mixedPacket(canonical: tampered), 'a', 'c', 27),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('a packet whose hash does not match its bytes is refused', () {
+      final payload = _mixedPacket(canonical: _pythonCanonical);
+      (payload['packet'] as Map)['packet_hash'] = '0' * 64;
+      expect(
+        () => M2BusinessContext.parse(payload, 'a', 'c', 27),
+        throwsA(isA<FormatException>()),
+      );
+    });
+  });
 }

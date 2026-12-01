@@ -158,6 +158,7 @@ def project_candidate(row: dict) -> dict:
         'assessment_id': str(row['assessment_id']),
         'confirmation_id': str(row['confirmation_id']) if row.get('confirmation_id') else None,
         'assessment_revision': row.get('assessment_revision'),
+        'context_packet_hash': row.get('context_packet_hash'),
 
         # -- objective identity -------------------------------------------------
         'objective_id': row.get('objective_id'),
@@ -251,6 +252,8 @@ def project_candidate(row: dict) -> dict:
             'reviewed': review_decision is not None,
         },
 
+        'selection_confirmed': row.get('selection_confirmed') is True,
+
         # -- authority, always false -------------------------------------------
         'fielding_authorized': False,
         'publication_authorized': False,
@@ -271,9 +274,17 @@ _SELECT = """
            a.confirmation_revision AS admission_confirmation_revision,
            r.decision AS review_decision, r.rationale AS review_rationale,
            r.recorded_at AS review_recorded_at, r.expected_option_code,
-           r.expected_option_codes
+           r.expected_option_codes, auth.context_packet_hash,
+           EXISTS (
+               SELECT 1 FROM public.m2_qg_active_question_current aq
+                WHERE aq.candidate_id = c.candidate_id
+                  AND aq.assessment_id = c.assessment_id
+                  AND aq.assessment_revision = c.assessment_revision
+                  AND aq.selected_by = :actor
+           ) AS selection_confirmed
       FROM public.m2_qg_candidates c
       JOIN public.m2_assessments m ON m.id = c.assessment_id
+      LEFT JOIN public.m2_qg_authorizations auth ON auth.authorization_id=c.qg_authorization_id
       LEFT JOIN public.m2_bdj_objective_admissions a
              ON a.admission_id = c.objective_admission_id
       LEFT JOIN public.m2_qg_candidate_reviews r

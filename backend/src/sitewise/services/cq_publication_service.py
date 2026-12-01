@@ -420,20 +420,16 @@ class PublicationService:
             priced_offer=(offer['value_json'] if offer and offer['answer_state'] == 'ANSWERED' else None),
         )
 
-        # Section B: every persisted Direct-QG candidate for this assessment,
-        # read inside the transaction that just verified the revision. The
-        # eligibility filter is the composition's, not this query's, so an
-        # excluded candidate is reported with a reason instead of vanishing.
-        #
-        # ``list_candidates_in_session`` re-binds ``project1.actor_id`` locally,
-        # which is what makes the owner predicate on ``m2_assessments`` and the
-        # RLS policies on ``m2_qg_candidates`` both apply to the publisher's
-        # session.
-        from sitewise.project1.qg_candidate_read import list_candidates_in_session
+        # Section B: the same confirmed-question projection Stage 4 and Stage 5
+        # read. A persisted candidate is not enough: it must be approved,
+        # validated, questionnaire-eligible and entrepreneur-selected for this
+        # exact revision. Exclusions stay in the projection's ledger.
+        from sitewise.services import confirmed_question_pool
 
-        candidates = list_candidates_in_session(
-            session, actor_id=actor_id, assessment_id=assessment_id,
-        )['candidates']
+        pool = confirmed_question_pool.build(
+            session=session, actor_id=actor_id, assessment_id=assessment_id,
+            revision=revision, confirmation_id=str(confirmation['id']))
+        candidates = pool['questions']
 
         admitted = session.execute(text(_ADMITTED_OBJECTIVE_SQL), {
             'assessment_id': assessment_id,
@@ -449,6 +445,12 @@ class PublicationService:
             'packet': context['packet_json'],
             'slot_values': slots,
             'candidates': candidates,
+            'confirmed_question_pool': {
+                'contract': pool['contract'],
+                'accepted': len(pool['questions']),
+                'excluded': len(pool['excluded']),
+                'v7_excluded': len(pool['v7_excluded']),
+            },
             'admitted_objective_count': int(admitted['n']) if admitted else 0,
         }
 

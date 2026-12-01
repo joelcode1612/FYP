@@ -278,8 +278,12 @@ def _registration(records: dict) -> dict:
         safeguard. ``objective_registry.coverage()`` remains the only thing that
         raises the measured count, and this function never calls it.
     """
+    from sitewise.project1 import objective_identity
     from sitewise.project1.issue_resolution import TOPIC_TO_OBJECTIVE
     from sitewise.services.objective_resolution import fixed_registration
+
+    def _legacy(ids):
+        return [objective_identity.legacy(value) or str(value) for value in ids]
 
     answers = records.get("research_intention") or {}
     resolved = fixed_registration(answers, records.get("objectives") or [])
@@ -299,7 +303,10 @@ def _registration(records: dict) -> dict:
 
     rows = [{
         "topic_code": row["topic_code"],
-        "objective_id": row["objective_id"],
+        # Stage 3's adopted payload keeps the historical O1..O6 spelling. The
+        # canonical Restored V3 id travels beside it for downstream consumers.
+        "objective_id": row.get("legacy_objective_id") or row["objective_id"],
+        "canonical_objective_id": row["objective_id"],
         "mandatory": True,
         "registered": True,
         "disposition": row["disposition"],
@@ -320,15 +327,15 @@ def _registration(records: dict) -> dict:
         # research-intention answer blocks, and that returns above.
         "blocking": [],
         "rows": rows,
-        "measurement_ready": resolved["measurement_ready"],
-        "measurement_pending": resolved["measurement_pending"],
+        "measurement_ready": _legacy(resolved["measurement_ready"]),
+        "measurement_pending": _legacy(resolved["measurement_pending"]),
         "priority": answers.get(PRIORITY_ITEM, {}).get("value"),
         "disposition": answers.get(DISPOSITION_ITEM, {}).get("value"),
         # Provenance for the single derivation this payload now projects. The
         # selected set is not computed here, so a disagreement with Stage 4 or 5
         # is a resolver defect rather than two drifting copies.
         "resolution_contract": resolved["contract_version"],
-        "selected": resolved["selected"],
+        "selected": _legacy(resolved["selected"]),
     }
 
 

@@ -147,32 +147,10 @@ router.include_router(ml_predictions.router, prefix="/ml", tags=["ml_predictions
 # named hold when the deployment is not ready.
 from sitewise.core.config import settings
 from sitewise.api.v1 import project1_workflow
-# Questionnaire Preview and the composed questionnaire are the fixed-path
-# release surface. They were implemented but never registered, so the client
-# (``stage4_preview_api.dart`` / ``stage5_composed_api.dart``, both on
-# ``/api/v1/project1-workflow``) received 404 for a route that exists. The
-# fixed Q01-Q13 path must be reachable without any optional AI execution, so
-# these are mounted beside the workflow router they belong to.
-from sitewise.api.v1 import project1_stage4_preview
-from sitewise.api.v1 import project1_stage5_composed
-# Governed BDJ objective proposals. Same defect class as the two routers
-# above: the module, its persistence adapter and its complete Dart client
-# (``bdj_objective_proposal_api.dart``, base ``/api/v1/project1-workflow/
-# assessments``) all existed, but the router was never registered, so every
-# objective request answered 404. Without it the Stage 3 objective panel
-# cannot execute, review, approve or reject anything -- and an approved
-# objective is the only route by which an additional question can become
-# eligible for Section B.
-from sitewise.api.v1 import project1_objective_proposals
+# The workflow router already includes objective proposals, Stage 4 preview
+# and Stage 5 composition. Mount once, retaining its database identity gate.
 router.include_router(project1_workflow.router, prefix="/project1-workflow",
                       tags=["project1_candidate_review"])
-router.include_router(project1_stage4_preview.router, prefix="/project1-workflow",
-                      tags=["project1_stage4_preview"])
-router.include_router(project1_stage5_composed.router, prefix="/project1-workflow",
-                      tags=["project1_stage5_composed"])
-router.include_router(project1_objective_proposals.router,
-                      prefix="/project1-workflow",
-                      tags=["project1_objective_proposals"])
 
 if settings.project1_cp07_enabled:
     from sitewise.api.v1 import project1_cp07
@@ -206,6 +184,10 @@ router.include_router(ai_execution_status_live.router, prefix="/m2",
 # measurement/authorization checks.
 from sitewise.api.v1 import qg_candidate
 from sitewise.api.v1 import qg_candidate_read
+from sitewise.api.v1 import qg_v7_generation
+router.include_router(qg_v7_generation.router, prefix="/m2",
+                      tags=["m2_qg_v7_generation"])
+
 from sitewise.api.v1 import qg_candidate_live
 from sitewise.api.v1 import qg_authorization_live
 from sitewise.api.v1 import qg_explanation

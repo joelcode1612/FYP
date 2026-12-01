@@ -39,10 +39,12 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from sitewise.project1 import objective_identity
+
 #: Version of this contract. A change to the state vocabulary or to the
 #: derivation rules is a new version, because a stored traceability record has to
 #: name the resolution it was computed under.
-CONTRACT_VERSION = 'sitewise-objective-resolution/1'
+CONTRACT_VERSION = 'sitewise-objective-resolution/2'
 
 #: Evidence-requirement vocabulary. Closed, and there is no default that grants
 #: eligibility: anything unrecognised is ``UNRESOLVED``.
@@ -81,15 +83,17 @@ _CLARIFICATION_DISPOSITIONS = frozenset({'ENTREPRENEUR_CLARIFICATION'})
 
 
 def _fixed_rows(answers: dict) -> list[dict]:
-    """The six fixed objectives, with a disposition each.
+    """The six permanent objectives, identified by the Restored V3 catalogue.
 
     Pure. ``answers`` is the ``research_intention`` mapping from the M2 store.
     Registration is a disposition over a system-defined set: no entrepreneur
     action creates or retires one of the six, and no objective row is required
-    for one to exist.
+    for one to exist.  The application boundary uses the Restored V3 canonical
+    spelling ``O01``..``O06``; the historical ``O1``..``O6`` value is carried
+    beside it so legacy records and contracts remain readable.
     """
     from sitewise.project1.issue_resolution import TOPIC_TO_OBJECTIVE
-    from sitewise.project1.objective_registry import OBJECTIVES, REGISTRY_VERSION
+    from sitewise.project1.objective_registry import OBJECTIVES
 
     topic_item = 'M2V2-09'
     answer = (answers or {}).get(topic_item)
@@ -101,10 +105,14 @@ def _fixed_rows(answers: dict) -> list[dict]:
     codes = {str(code) for code in value}
     declined = 'NONE' in codes
 
-    by_id = {o.objective_id: o for o in OBJECTIVES}
+    by_legacy = {o.objective_id: o for o in OBJECTIVES}
+    definitions = objective_identity.permanent_definitions()
+    objective_identity.validate_definitions(definitions)
     rows: list[dict] = []
-    for topic_code, objective_id in TOPIC_TO_OBJECTIVE.items():
-        objective = by_id[objective_id]
+    for topic_code, legacy_id in TOPIC_TO_OBJECTIVE.items():
+        canon = objective_identity.canonical(legacy_id)
+        objective = by_legacy[legacy_id]
+        definition = definitions[canon]
         selected = readable and (topic_code in codes) and not declined
         # The declaration records a research *intention*. It does not decide
         # whether a permanent fixed objective is in scope: OD-03's derivation
@@ -127,12 +135,13 @@ def _fixed_rows(answers: dict) -> list[dict]:
         # ``question_coverage.derive`` from items that exist.
         requirement = QUESTIONNAIRE
         rows.append({
-            'objective_id': objective_id,
+            'objective_id': canon,
+            'legacy_objective_id': legacy_id,
             'kind': 'FIXED',
-            'name': objective.name,
-            'construct': objective.construct,
+            'name': definition['name'],
+            'construct': definition['definition'],
             'topic_code': topic_code,
-            'registry_version': REGISTRY_VERSION,
+            'registry_version': objective_identity.REGISTRY_VERSION,
             'mandatory': objective.mandatory,
             'disposition': disposition,
             # Permanent scope, independent of the declaration.
@@ -141,7 +150,8 @@ def _fixed_rows(answers: dict) -> list[dict]:
             'selection': disposition,
             'applicable': requirement == QUESTIONNAIRE,
             'evidence_requirement': requirement,
-            'qg_identity': objective_id,
+            'qg_identity': canon,
+            'identity_authority': objective_identity.SOURCE_SHA256,
             'report_section': objective.report_section,
             'mapping_blocker': objective.mapping_blocker,
         })
@@ -193,8 +203,10 @@ def _additional_rows(proposals: Iterable[dict], decisions: dict,
         qg_eligible = (requirement == QUESTIONNAIRE
                        and disposition is not None
                        and objective_id is not None)
+        canon = objective_identity.canonical(objective_id) if objective_id else None
         rows.append({
-            'objective_id': objective_id,
+            'objective_id': canon,
+            'legacy_objective_id': objective_id,
             'kind': 'ADDITIONAL',
             'name': None,
             'construct': None,
@@ -211,7 +223,7 @@ def _additional_rows(proposals: Iterable[dict], decisions: dict,
             # not tell them apart. The fixed binding is carried separately, so a
             # disposition on the additional objective can never overwrite the
             # fixed objective's own requirement.
-            'fixed_objective_id': objective_id,
+            'fixed_objective_id': canon,
             'applicable': requirement == QUESTIONNAIRE,
             'evidence_requirement': requirement,
             'qg_identity': f'proposal:{pid}',
@@ -265,6 +277,22 @@ def _apply_measurement(rows: list[dict], verified_objectives: Iterable[dict],
                                     else 'NOT_REQUIRED'
                                     if row['evidence_requirement'] == OUT_OF_SCOPE
                                     else 'PENDING')
+
+
+def canonicalize_candidate_rows(candidates: list[dict], *, revision) -> list[dict]:
+    """Apply the same identity and selection rule to collected candidate rows."""
+    for candidate in candidates:
+        raw = candidate.get('objective_id')
+        if raw is not None:
+            candidate['legacy_objective_id'] = str(raw)
+            try:
+                candidate['objective_id'] = objective_identity.canonical(raw)
+            except objective_identity.ObjectiveIdentityError as exc:
+                candidate['identity_error'] = exc.code
+        candidate['selection_confirmed'] = bool(
+            candidate.get('selection_id')
+            and candidate.get('selection_revision') == revision)
+    return candidates
 
 
 def fixed_registration(answers: dict,
@@ -427,13 +455,37 @@ def collect(cur, *, assessment_id, actor_id: Any) -> dict:
 
     candidates = []
     if revision is not None:
+        # One row per current candidate, with the authoritative review and
+        # entrepreneur selection joined from their own append-only records.
+        # A plain review join could fan out or read a superseded decision;
+        # LATERAL keeps the newest one.  Selection is deliberately a separate
+        # fact: APPROVE_FOR_REVIEW is not questionnaire admission.
         candidates = rows(
-            "select candidate_id, objective_id, objective_kind, candidate_state, "
-            "       structural_status, semantic_status, provenance_status, "
-            "       measurement_id "
-            "from public.m2_qg_candidates "
-            "where assessment_id = %s and assessment_revision = %s",
+            "select c.candidate_id, c.objective_id, c.objective_kind, "
+            "       c.candidate_state, c.structural_status, c.semantic_status, "
+            "       c.provenance_status, c.measurement_id, "
+            "       rv.decision as review_decision, "
+            "       rv.recorded_at as review_recorded_at, "
+            "       aq.selection_id::text as selection_id, "
+            "       aq.assessment_revision as selection_revision, "
+            "       aq.selected_by::text as selected_by, "
+            "       aq.recorded_at as selection_recorded_at "
+            "from public.m2_qg_candidates c "
+            "left join lateral ("
+            "  select r.decision, r.recorded_at "
+            "    from public.m2_qg_candidate_reviews r "
+            "   where r.candidate_id = c.candidate_id "
+            "   order by r.recorded_at desc limit 1) rv on true "
+            "left join lateral ("
+            "  select a.selection_id, a.assessment_revision, a.selected_by, a.recorded_at "
+            "    from public.m2_qg_active_question_current a "
+            "   where a.candidate_id = c.candidate_id "
+            "     and a.assessment_id = c.assessment_id "
+            "     and a.assessment_revision = c.assessment_revision "
+            "   order by a.recorded_at desc limit 1) aq on true "
+            "where c.assessment_id = %s and c.assessment_revision = %s",
             (assessment_id, revision))
+        candidates = canonicalize_candidate_rows(candidates, revision=revision)
 
     return {
         'assessment_id': str(assessment_id),

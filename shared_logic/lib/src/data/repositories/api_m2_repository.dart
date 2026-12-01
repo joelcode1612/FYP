@@ -220,6 +220,32 @@ String _pythonDoubleRepr(double value) {
   return negative ? '-$body' : body;
 }
 
+
+/// Structural JSON equality where numbers compare by value, not by runtime type.
+///
+/// `jsonDecode` gives a browser an `int` for `21` and a `double` for `21.0` in
+/// both runtimes; Dart's `num ==` treats them as equal, which is exactly the
+/// comparison needed to prove the server's canonical bytes describe the packet.
+/// Keys, strings, booleans and null stay strict.
+bool _sameJsonValue(Object? a, Object? b) {
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final key in a.keys) {
+      if (!b.containsKey(key) || !_sameJsonValue(a[key], b[key])) return false;
+    }
+    return true;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_sameJsonValue(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  if (a is num && b is num) return a == b;
+  return a == b;
+}
+
 /// Existing persisted BCB envelope. A verified hash is not a research grant.
 Object? _freezeSource(Object? value) => value is Map<String, dynamic>
     ? Map<String, dynamic>.unmodifiable(
@@ -240,60 +266,101 @@ final class M2BusinessContext {
   ) {
     final packet = d['packet'] as Map<String, dynamic>;
     final body = {...packet}..remove('packet_hash');
-    final hash = sha256
-        .convert(utf8.encode(canonicalBusinessContextJson(body)))
-        .toString();
     // Restored V3 has its own deterministic packet schema. It carries the same
     // identity/confirmation/authority envelope, so it belongs on this verified
     // read path rather than on a second client parser that could drift.
     final schema = packet['schema_version'];
     final restored = schema == 'sitewise-business-context/1';
-    if (d['contract_version'] != 'persisted-business-context/1' ||
-        d['assessment_id'] != assessmentId ||
-        d['confirmation_id'] != confirmationId ||
-        d['assessment_revision'] != revision ||
-        d['lifecycle_status'] != 'PERSISTED' ||
-        !ApiM2Repository._uuid.hasMatch(d['context_id'] as String? ?? '') ||
-        d['replayed'] is! bool ||
-        (d['created_at'] != null &&
-            (d['created_at'] is! String ||
-                DateTime.tryParse(d['created_at'] as String) == null)) ||
-        d['qj_execution_authorized'] != false ||
-        d['qg_execution_authorized'] != false ||
-        // The server emits 1.2 for M2 V2 sections packets (BCB-V1-1.2.x).
-        // Rejecting it here made a current, PERSISTED packet unreadable on
-        // Stage 4, which in turn marked every generated-question count as
-        // "Not verified" while the Direct-QG read had succeeded. 1.0 carries
-        // geography; 1.1 and 1.2 deliberately exclude it. Restored V3 carries
-        // its frozen deterministic projection instead.
-        ![
-          'business-context-package/1.0',
-          'business-context-package/1.1',
-          'business-context-package/1.2',
-          'sitewise-business-context/1',
-        ].contains(schema) ||
-        (!restored &&
-            (schema == 'business-context-package/1.1' ||
-                schema == 'business-context-package/1.2') &&
-            packet['geography'] != null) ||
-        (restored &&
-            (packet['context_version'] != 'BCB-RESTORED-V3/1' ||
-                packet['restored_v3_source_sha256'] is! String ||
-                packet['restored_v3_inputs'] is! Map ||
-                packet['restored_v3'] is! Map)) ||
-        packet['identity']['assessment_id'] != assessmentId ||
-        packet['confirmation']['id'] != confirmationId ||
-        packet['confirmation']['revision'] != revision ||
-        packet['confirmation']['status'] != 'CURRENT_CONFIRMED' ||
-        packet['packet_hash'] != hash ||
-        packet['permissions'] is! Map ||
-        packet['permissions']['qj_execution'] != false ||
-        packet['permissions']['qg_execution'] != false ||
-        (packet['permissions'] as Map).values.any((v) => v != false)) {
-      throw const FormatException(
-        'Business context source, digest or authority mismatch.',
-      );
+
+    // One named code per condition. The previous single FormatException told the
+    // reader only that *something* did not match, which made a stale confirmation
+    // indistinguishable from a tampered packet. Codes carry no business values:
+    // a log line says which binding failed, never what the answer was.
+    void require(bool ok, String code) {
+      if (!ok) {
+        throw FormatException('Business context verification failed: $code.');
+      }
     }
+
+    // Hash the authoritative representation, not a reconstruction of it.
+    //
+    // A BCB packet mixes integers and integral floats (`"revision":27` beside
+    // `"size_sqft":2460.0`). After JSON decoding a browser cannot tell them
+    // apart, so a client-side canonicaliser renders one of the two wrongly and
+    // the digest can never match. The server therefore sends the exact UTF-8
+    // bytes its own `packet_hash` was computed over. When it does, those bytes
+    // are hashed directly -- after proving they describe the packet we were
+    // given, so a mismatched pair is still refused. Servers that predate the
+    // field keep the previous client-side canonicalisation.
+    final canonical = d['canonical_packet'];
+    final String hash;
+    if (canonical is String && canonical.isNotEmpty) {
+      final Object? decoded = jsonDecode(canonical);
+      require(decoded is Map<String, dynamic> && _sameJsonValue(decoded, body),
+          'BCB_CANONICAL_MISMATCH');
+      hash = sha256.convert(utf8.encode(canonical)).toString();
+    } else {
+      hash = sha256
+          .convert(utf8.encode(canonicalBusinessContextJson(body)))
+          .toString();
+    }
+
+    require(d['contract_version'] == 'persisted-business-context/1',
+        'BCB_CONTRACT_VERSION');
+    require(d['assessment_id'] == assessmentId, 'BCB_ASSESSMENT_MISMATCH');
+    require(d['confirmation_id'] == confirmationId, 'BCB_CONFIRMATION_MISMATCH');
+    require(d['assessment_revision'] == revision, 'BCB_REVISION_MISMATCH');
+    require(d['lifecycle_status'] == 'PERSISTED', 'BCB_LIFECYCLE_NOT_PERSISTED');
+    require(ApiM2Repository._uuid.hasMatch(d['context_id'] as String? ?? ''),
+        'BCB_CONTEXT_ID_INVALID');
+    require(d['replayed'] is bool, 'BCB_REPLAYED_NOT_BOOLEAN');
+    require(
+        d['created_at'] == null ||
+            (d['created_at'] is String &&
+                DateTime.tryParse(d['created_at'] as String) != null),
+        'BCB_CREATED_AT_INVALID');
+    require(d['qj_execution_authorized'] == false, 'BCB_QJ_NOT_AUTHORIZED');
+    require(d['qg_execution_authorized'] == false, 'BCB_QG_NOT_AUTHORIZED');
+    // The server emits 1.2 for M2 V2 sections packets (BCB-V1-1.2.x). 1.0 carries
+    // geography; 1.1 and 1.2 deliberately exclude it. Restored V3 carries its
+    // frozen deterministic projection instead.
+    require(const {
+      'business-context-package/1.0',
+      'business-context-package/1.1',
+      'business-context-package/1.2',
+      'sitewise-business-context/1',
+    }.contains(schema), 'BCB_SCHEMA_UNSUPPORTED');
+    require(
+        restored ||
+            !((schema == 'business-context-package/1.1' ||
+                    schema == 'business-context-package/1.2') &&
+                packet['geography'] != null),
+        'BCB_GEOGRAPHY_FORBIDDEN');
+    require(
+        !restored ||
+            (packet['context_version'] == 'BCB-RESTORED-V3/1' &&
+                packet['restored_v3_source_sha256'] is String &&
+                packet['restored_v3_inputs'] is Map &&
+                packet['restored_v3'] is Map),
+        'BCB_RESTORED_SHAPE');
+    require(packet['identity']['assessment_id'] == assessmentId,
+        'BCB_PACKET_ASSESSMENT_MISMATCH');
+    require(packet['confirmation']['id'] == confirmationId,
+        'BCB_PACKET_CONFIRMATION_MISMATCH');
+    require(packet['confirmation']['revision'] == revision,
+        'BCB_PACKET_REVISION_MISMATCH');
+    // Restored V3 binds the confirmation by digest; the legacy M2V2 packet states
+    // CURRENT_CONFIRMED instead. Both are server-issued bindings.
+    require(restored || packet['confirmation']['status'] == 'CURRENT_CONFIRMED',
+        'BCB_CONFIRMATION_STATUS');
+    require(!restored || packet['confirmation']['digest'] is String,
+        'BCB_CONFIRMATION_DIGEST');
+    require(packet['packet_hash'] == hash, 'BCB_PACKET_DIGEST');
+    require(packet['permissions'] is Map, 'BCB_PERMISSIONS_SHAPE');
+    require(packet['permissions']['qj_execution'] == false, 'BCB_PERMISSION_QJ');
+    require(packet['permissions']['qg_execution'] == false, 'BCB_PERMISSION_QG');
+    require(!(packet['permissions'] as Map).values.any((v) => v != false),
+        'BCB_PERMISSION_GRANTED');
     return M2BusinessContext._(_freezeSource(d) as Map<String, dynamic>);
   }
   String get id => data['context_id'] as String;

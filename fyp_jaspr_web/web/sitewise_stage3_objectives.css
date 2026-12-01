@@ -1253,3 +1253,104 @@
 .s3e .s3e-tag--fixed { display:inline-block; margin-left:8px; padding:2px 8px;
   border-radius:999px; border:1px solid var(--border); color:var(--ink);
   font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+
+/* Restored V3 diagnosis cards — source-exact hierarchy from the original HTML.
+   Scoped to .rv3-finding-card so the rest of the Stage 3 surface keeps its own
+   card, tile and badge scale. */
+.s3e .rv3-finding-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 14px 0;
+  color: #182438;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.s3e .rv3-finding-card h3 {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 700;
+  margin: 8px 0 12px;
+  letter-spacing: normal;
+  color: #182438;
+}
+.s3e .rv3-finding-card p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 10px 0;
+  color: #182438;
+  overflow-wrap: anywhere;
+}
+.s3e .rv3-finding-card strong { font-weight: 700; }
+.s3e .rv3-finding-card .rv3-tag {
+  display: inline-block;
+  background: #e8f5ee;
+  color: #154b39;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.s3e .rv3-finding-card .rv3-divider {
+  border: 0;
+  border-top: 1px solid #dbe2ea;
+  margin: 14px 0 0;
+}
+.s3e .rv3-finding-card .rv3-coverage {
+  border-top: 1px solid #dbe2ea;
+  padding-top: 10px;
+  margin-top: 14px;
+}
+.s3e .rv3-finding-card .rv3-audit {
+  margin-top: 0;
+}
+.s3e .rv3-finding-card .rv3-audit summary {
+  cursor: pointer;
+  min-height: 40px;
+  display: list-item;
+  padding: 8px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #182438;
+}
+.s3e .rv3-finding-card .rv3-route-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.s3e .rv3-finding-card .rv3-route-table th,
+.s3e .rv3-finding-card .rv3-route-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #dbe2ea;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.s3e .rv3-finding-card .rv3-route-table th {
+  width: 38%;
+  font-weight: 700;
+  white-space: normal;
+}
+.s3e .rv3-finding-card .rv3-audit-note {
+  color: #475569;
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+.s3e .rv3-finding-card .s3v-actions {
+  border-top: 1px solid #dbe2ea;
+  margin-top: 14px;
+  padding-top: 10px;
+}
+@media(max-width:600px) {
+  .s3e .rv3-finding-card { padding: 14px; }
+  .s3e .rv3-finding-card .rv3-route-table { font-size: 14px; }
+  .s3e .rv3-finding-card .rv3-route-table th,
+  .s3e .rv3-finding-card .rv3-route-table td { padding: 8px 4px; }
+}

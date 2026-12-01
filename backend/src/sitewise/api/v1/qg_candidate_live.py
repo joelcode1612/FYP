@@ -709,6 +709,17 @@ MAX_BATCH_OBJECTIVES = 12
 #: response reads a different contract rather than a shape that changed meaning.
 BATCH_CONTRACT = 'sitewise-qg-batch-generation/1'
 
+#: The largest number of new questions one owner action may ask for.
+#:
+#: This is a *target*, not a promise, and the distinction is the whole point.
+#: One governed attempt yields at most one candidate (see ``_attempt_one_
+#: objective`` and the QG prompt, which asks for a single item), so a batch can
+#: never return more questions than it attempted objectives. The reference
+#: interface offers a 1–20 quantity selector; 20 is the ceiling it offers, and
+#: the server refuses a request outside it rather than silently clamping a
+#: number the owner chose.
+MAX_QUESTIONS_PER_BATCH = 20
+
 #: Refusal codes that mean "this objective's one attempt has been taken".
 #:
 #: Repeated in Python on purpose: the Dart transport has its own copy for the
@@ -739,6 +750,16 @@ class BatchGenerationRequest(BaseModel):
     proposal_ids: list[UUID] = Field(min_length=1, max_length=MAX_BATCH_OBJECTIVES)
     prompt_key: str | None = None
     response_format: str = 'MULTIPLE_CHOICE'
+    #: How many new questions the owner asked for.
+    #:
+    #: Optional and defaulting to 1 so every existing caller keeps its exact
+    #: meaning (one question per selected objective, attempt all of them).
+    #: When it is set it bounds the number of objectives this pass attempts,
+    #: because one attempt yields at most one question: asking for 3 questions
+    #: from 6 selected objectives spends 3 attempts, not 6. It never widens a
+    #: pass — an objective is still gated, authorised and dispatched exactly as
+    #: the single-objective route does it.
+    quantity: int = Field(default=1, ge=1, le=MAX_QUESTIONS_PER_BATCH)
 
 
 def _active_question_refusal(conn, *, assessment_id, objective_id):
@@ -1171,6 +1192,12 @@ def generate_for_selected_objectives(assessment_id: UUID,
     A refusal on one objective does not stop the others. That is the point: an
     owner who selected six objectives must not lose five because the third was
     unmeasurable.
+
+    ``quantity`` is the owner's requested number of new questions and bounds how
+    many objectives this pass attempts. It is not a promise of that many
+    questions: one attempt yields at most one candidate, so the response reports
+    ``questions_returned`` and ``shortfall`` beside the request instead of
+    pretending the count was met.
     """
     response.headers['Cache-Control'] = 'no-store'
     if not tokenharbor_available():
@@ -1194,8 +1221,19 @@ def generate_for_selected_objectives(assessment_id: UUID,
         if proposal_id not in selected:
             selected.append(proposal_id)
 
+    # The requested count bounds the pass, it does not widen it.
+    #
+    # One governed attempt yields at most one candidate, so the only honest way
+    # to honour "generate N questions" is to attempt at most N objectives and
+    # report what actually came back. Truncating here — rather than inside the
+    # loop — also means the objectives that were never attempted are known by
+    # name, so the response can say which ones were skipped for the count
+    # rather than leaving the owner to guess.
+    attempted_ids = selected[:payload.quantity]
+    not_attempted_ids = selected[payload.quantity:]
+
     results: list[dict] = []
-    for proposal_id in selected:
+    for proposal_id in attempted_ids:
         single = AutomaticGenerationRequest(
             confirmation_id=payload.confirmation_id,
             context_id=payload.context_id,
@@ -1238,15 +1276,32 @@ def generate_for_selected_objectives(assessment_id: UUID,
         })
 
     completed = [r for r in results if r['status'] == 'COMPLETED']
+    persisted = [r for r in completed if r.get('candidate_id')]
     return {
         'contract_version': BATCH_CONTRACT,
         'assessment_id': str(assessment_id),
         'results': results,
         'summary': {
+            # `requested` keeps its original meaning: the number of distinct
+            # objectives the owner selected. Renaming it would have silently
+            # changed what every existing reader reports.
             'requested': len(selected),
             'completed': len(completed),
             'refused': len(results) - len(completed),
-            'persisted': len([r for r in completed if r.get('candidate_id')]),
+            'persisted': len(persisted),
+            # The count the owner actually asked for, and what came back. The
+            # shortfall is reported rather than smoothed over: one attempt
+            # yields one question, so a request for 20 against 3 eligible
+            # objectives is a shortfall of 17, and the owner is entitled to
+            # know that before confirming anything.
+            'questions_requested': payload.quantity,
+            'questions_returned': len(persisted),
+            'shortfall': max(0, payload.quantity - len(persisted)),
+            'objectives_attempted': len(attempted_ids),
+            # Named, not counted: an objective skipped because the count ran out
+            # is a different situation from one that was attempted and refused,
+            # and only the first is fixed by asking for more.
+            'objectives_not_attempted': [str(pid) for pid in not_attempted_ids],
         },
         'dispatches_model': any(r.get('dispatched') for r in results),
         'combined_prompt': False,

@@ -218,6 +218,17 @@ class PersistedBusinessContextService:
             'assessment_id':row['assessment_id'], 'confirmation_id':row['confirmation_id'],
             'assessment_revision':row['assessment_revision'], 'lifecycle_status':row['lifecycle_status'],
             'created_at':row['created_at'], 'replayed':replayed, 'packet':packet,
+            # The exact UTF-8 bytes `packet_hash` was computed over, already
+            # persisted and already verified equal to a fresh canonicalisation
+            # two lines above. A browser cannot rebuild these bytes: after JSON
+            # decoding it cannot tell an int from an integral float, and this
+            # packet contains both (`"revision":27` and `"size_sqft":2460.0`),
+            # so any client-side rule changes the digest. Sending the bytes
+            # lets the client hash the authoritative representation instead of
+            # approximating it, without a new column and without weakening the
+            # check — the client still verifies the hash, and additionally
+            # proves the bytes describe the packet it was given.
+            'canonical_packet':row['canonical_body'],
             'qj_execution_authorized':False, 'qg_execution_authorized':False}
 
     def construct_and_save(self, selection: ContextSelection, actor: ContextActor,

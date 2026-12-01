@@ -1,0 +1,48 @@
+=== 1. schema identity and owner ===
+   schema    |  owner   |                                                                                acl                                                                                 
+-------------+----------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ project1_ai | postgres | {postgres=UC/postgres,sitewise_e2e=U/postgres,p1ai_engine=U/postgres,p1_m2_runtime=U/postgres,p1ai_runtime=U/postgres,p1ai_audit=U/postgres,p1ai_owner=U/postgres}
+(1 row)
+
+=== 2. create privilege of the applying role (must be true) ===
+ applying_role | can_create | can_use 
+---------------+------------+---------
+ sitewise_e2e  | f          | t
+(1 row)
+
+=== 3. roles that hold any privilege on the schema ===
+    rolname    | usage | create_ 
+---------------+-------+---------
+ p1_m2_runtime | t     | f
+ p1ai_audit    | t     | f
+ p1ai_engine   | t     | f
+ p1ai_owner    | t     | f
+ p1ai_runtime  | t     | f
+ postgres      | t     | t
+ sitewise_e2e  | t     | f
+(7 rows)
+
+=== 4. target objects already present (all four should be absent before a first apply) ===
+ relkind | relname | owner | rls_enabled | rls_forced 
+---------+---------+-------+-------------+------------
+(0 rows)
+
+ proname | owner 
+---------+-------
+(0 rows)
+
+=== 5. row counts of the neighbouring stores (context, not a gate) ===
+             actor_bound              
+--------------------------------------
+ 32ef694a-69b0-4863-a77f-b9cf6c056b56
+(1 row)
+
+   skipped: the current role has no SELECT on one or more of these tables
+=== 6. RLS posture of the sibling audit tables this schema should mirror ===
+          relname           | rls_enabled | rls_forced | policies 
+----------------------------+-------------+------------+----------
+ bdj_objective_dispositions | t           | f          |        2
+ bdj_results                | t           | t          |        2
+ explanation_results        | t           | t          |        2
+(3 rows)
+

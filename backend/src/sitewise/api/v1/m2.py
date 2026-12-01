@@ -525,8 +525,17 @@ def read_current_confirmation(assessment_id: UUID, user: Owner, service: M2,
     """
     response.headers['Cache-Control'] = 'private, no-store'
     row = service.repo.latest_confirmation(assessment_id, user.user_id)
-    if row is None or not row['is_current']:
+    if row is None:
         raise HTTPException(status_code=404, detail='No confirmation recorded for this assessment.')
+    if not row['is_current']:
+        # A confirmation exists but the assessment has moved past it — a save
+        # advanced the revision after the owner confirmed. Answering 404 said
+        # "never confirmed", which is a different situation with a different
+        # fix, and it left the caller unable to tell the two apart. The row is
+        # returned with `is_current: false`; every existing client already maps
+        # that to "no current confirmation", so nothing else changes.
+        return {**dict(row), 'is_current': False,
+                'snapshot_contract_version': None, 'snapshot_digest': None}
     with service.locked_confirmed_source(assessment_id, user.user_id,
             confirmation_id=row['id'], expected_revision=row['assessment_revision']) as source:
         return {**dict(row), 'snapshot_contract_version':source['snapshot'].get('snapshot_contract_version'),

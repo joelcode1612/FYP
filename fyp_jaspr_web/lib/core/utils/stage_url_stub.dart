@@ -2,4 +2,4 @@
 library;
 
 /// No-op where there is no document URL (tests, non-web targets).
-void replaceStageInUrl(String stage) {}
+void replaceStageInUrl(String stage, {String? propertyId}) {}

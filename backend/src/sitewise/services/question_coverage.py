@@ -52,7 +52,8 @@ An objective is covered when at least one candidate satisfies **all** of:
 
 * it binds the objective (``objective_id`` equal to the objective's ``qg_identity``);
 * its latest owner review is ``APPROVE_FOR_REVIEW``;
-* its ``candidate_state`` is ``VALIDATED``.
+* its ``candidate_state`` is ``VALIDATED``;
+* an entrepreneur selection row is currently live for it (``selection_confirmed``).
 
 The third condition is not a tightening of rule (c) for its own sake. The
 composition service admits a question to the document only when it is approved
@@ -67,6 +68,8 @@ Approved-but-unvalidated candidates are therefore reported separately
 from __future__ import annotations
 
 from typing import Iterable, Mapping
+
+from sitewise.services import question_provenance as provenance
 
 CONTRACT_VERSION = 'sitewise-question-coverage/2'
 
@@ -107,6 +110,16 @@ def _identity(candidate: Mapping) -> str | None:
     return str(value) if value is not None else None
 
 
+def _selection_confirmed(candidate: Mapping) -> bool:
+    """Whether the entrepreneur explicitly selected this candidate for use.
+
+    ``APPROVE_FOR_REVIEW`` records a reviewer's judgement; the active-question
+    record is the separate entrepreneur act that puts a question in the
+    instrument.  A missing flag is not treated as permission.
+    """
+    return candidate.get('selection_confirmed') is True
+
+
 def derive(resolution: Mapping, candidates: Iterable[Mapping],
            fixed_items: Iterable[Mapping] = ()) -> dict:
     """Coverage for every objective the resolver reported. Pure.
@@ -129,17 +142,55 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
     """
     approved: dict[str, list[str]] = {}
     unvalidated: dict[str, list[str]] = {}
+    unselected: dict[str, list[str]] = {}
+    # Excluded for provenance or binding rather than for review state. Kept
+    # separate so "this is a test double" and "this is stale" are never reported
+    # as "nobody approved it" -- those are different problems with different
+    # owners, and a single bucket would name none of them.
+    provenance_exclusions: list[dict] = []
+    unknown_provenance: list[dict] = []
+    revalidation: list[dict] = []
+    revision = (resolution or {}).get('revision')
+    packet_hash = (resolution or {}).get('context_packet_hash')
+
     for candidate in candidates or ():
         identity = _identity(candidate)
         if identity is None:
             continue
+        cid = str(candidate.get('candidate_id'))
+        # Provenance first: a simulated or deterministic candidate can be
+        # approved, validated and selected and still be a question no respondent
+        # was ever asked. No later check may admit it.
+        # Only an explicit test double is refused. A candidate that states no
+        # provenance is not promoted to eligible *and* not dropped: baseline and
+        # hand-authored rows predate the field, and refusing them would
+        # disqualify the very questions this pool exists to carry. It is counted
+        # as `provenance_unknown` so the gap stays visible.
+        if provenance.is_test_double(candidate):
+            provenance_exclusions.append({
+                'candidate_id': cid, 'objective_id': identity,
+                'provenance': provenance.classify(candidate),
+                'reason': 'TEST_DOUBLE'})
+            continue
+        if provenance.classify(candidate) == provenance.UNKNOWN:
+            unknown_provenance.append({'candidate_id': cid, 'objective_id': identity})
+        # Applicability, not revision equality: a save that changes nothing must
+        # not discard an approved question. A question whose declaration moved
+        # is queued for revalidation rather than dropped, so unaffected
+        # questions keep their decisions.
+        current, why = provenance.applicability(candidate, revision, packet_hash)
+        if not current:
+            revalidation.append({'candidate_id': cid, 'objective_id': identity,
+                                 'reason': why})
+            continue
         if _review_decision(candidate) != _APPROVE:
             continue
-        cid = str(candidate.get('candidate_id'))
-        if candidate.get('candidate_state') == _VALIDATED:
-            approved.setdefault(identity, []).append(cid)
-        else:
+        if candidate.get('candidate_state') != _VALIDATED:
             unvalidated.setdefault(identity, []).append(cid)
+        elif not _selection_confirmed(candidate):
+            unselected.setdefault(identity, []).append(cid)
+        else:
+            approved.setdefault(identity, []).append(cid)
 
     # Catalogue items that may legitimately stand as measurement evidence.
     fixed_approved: dict[str, list[str]] = {}
@@ -149,7 +200,11 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         if identity is None:
             continue
         item_id = str(item.get('item_id') or item.get('question_id') or '')
-        if (item.get('approved') is True
+        # A catalogue item carries no execution_mode; the class comes from its
+        # origin marker. A test double dressed as a fixed item is still a test
+        # double, so the same gate applies.
+        if (provenance.eligibility(item) == 'ELIGIBLE'
+                and item.get('approved') is True
                 and not item.get('measurement_blocked')
                 and item.get('measurement_status') in (None, 'MEASURABLE')):
             fixed_approved.setdefault(str(identity), []).append(item_id)
@@ -168,10 +223,19 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         'unresolved': 0,
         'approved_questions': 0,
         'approved_unvalidated': 0,
+        'approved_unselected': 0,
         # Objectives covered by an approved, mapped catalogue item rather than by
         # a generated question (contract /2).
         'covered_by_item': 0,
+        # Candidates that were refused evidence status for provenance or
+        # binding reasons, counted so a reader can see the gate working.
+        'excluded_test_doubles': 0,
+        'provenance_unknown': 0,
+        'needs_revalidation': 0,
     }
+    counts['excluded_test_doubles'] = len(provenance_exclusions)
+    counts['provenance_unknown'] = len(unknown_provenance)
+    counts['needs_revalidation'] = len(revalidation)
 
     for objective in (resolution or {}).get('objectives') or ():
         requirement = objective.get('evidence_requirement')
@@ -179,6 +243,7 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         key = str(identity) if identity is not None else None
         covered_by = approved.get(key) or [] if key is not None else []
         pending = unvalidated.get(key) or [] if key is not None else []
+        unselected_for_key = unselected.get(key) or [] if key is not None else []
 
         if requirement == _QUESTIONNAIRE:
             items = (fixed_approved.get(key) or []) if key is not None else []
@@ -202,11 +267,12 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
                     # approval/mapping decision rather than as a demand to
                     # generate a question.
                     'detail': (
-                        'no approved, validated question binds this objective, '
-                        'and no approved catalogue item is mapped to it; '
-                        'closing this needs either an approved question or an '
-                        'approved, mapped catalogue item'),
+                        'no approved, validated and confirmed question binds '
+                        'this objective, and no approved catalogue item is '
+                        'mapped to it; closing this needs either a confirmed '
+                        'question or an approved, mapped catalogue item'),
                     'approved_unvalidated': pending,
+                    'approved_unselected': unselected_for_key,
                     'ineligible_fixed_items': ineligible,
                 })
         elif requirement == _OTHER:
@@ -233,6 +299,7 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         counts['objectives'] += 1
         counts['approved_questions'] += len(covered_by)
         counts['approved_unvalidated'] += len(pending)
+        counts['approved_unselected'] += len(unselected_for_key)
         rows.append({
             'objective_id': key,
             'kind': objective.get('kind'),
@@ -249,6 +316,7 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
             'covered_by_items': (fixed_approved.get(key) or [])
             if key is not None else [],
             'approved_unvalidated': pending,
+            'approved_unselected': unselected_for_key,
         })
 
     return {
@@ -260,6 +328,11 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         'objectives': rows,
         'counts': counts,
         'blockers': blockers,
+        # Named, not just counted: a reader can see which candidate was refused
+        # and why, without reading the candidate table.
+        'provenance_exclusions': provenance_exclusions,
+        'provenance_unknown': unknown_provenance,
+        'needs_revalidation': revalidation,
         # Complete means "every applicable objective is covered and no
         # requirement is undetermined". Non-applicability is never a blocker.
         'complete': not blockers,

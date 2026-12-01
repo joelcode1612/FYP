@@ -127,6 +127,18 @@ class Policy(StrictModel):
     respondent_exposure_cap: int = Field(ge=1)
     allowed_obligations: list[Literal['OPTIONAL', 'REQUIRED', 'CONDITIONAL_REQUIRED']]
     policy_ref: str = Field(min_length=1)
+    #: The quantity the caller asked for, or ``None`` when no quantity was
+    #: requested. This is a *request*, not a ceiling: ``candidate_pool_cap``
+    #: still bounds the pool, and a shortfall is reported rather than padded.
+    #: It is carried in the envelope so the model sees the same number the
+    #: caller set, instead of having to infer it from prompt prose.
+    requested_count: int | None = Field(default=None, ge=0)
+    #: Objectives the caller asked to generate for. Empty means "every eligible
+    #: objective". A non-empty list narrows the *coverage scope* to the
+    #: intersection with the eligible set, so selecting O03 cannot silently
+    #: suppress an objective the caller did not name, and cannot widen authority
+    #: either: selection never makes an ineligible objective eligible.
+    selected_objective_ids: list[str] = Field(default_factory=list)
 
 
 def bank_digest(questions) -> str:
@@ -256,18 +268,30 @@ def validate_output(source: Input, output: Output) -> Output:
     questions = {q.question_id: q for q in source.existing_questions}
     objectives = {o.objective_id: o for o in source.objectives}
     eligible = {k: o for k, o in objectives.items() if o.eligible()}
+    # A caller may name the objectives to generate for. Selection narrows the
+    # scope to the intersection with the eligible set: it can never make an
+    # unauthorized objective eligible, and an unknown id is a refusal rather
+    # than a silently ignored request.
+    selected = list(source.policy.selected_objective_ids)
+    if selected:
+        check(len(selected) == len(set(selected)), 'SELECTION_DUPLICATE')
+        check(set(selected) <= set(objectives), 'SELECTION_UNKNOWN_OBJECTIVE')
+        scope = {k: v for k, v in eligible.items() if k in set(selected)}
+        check(bool(scope), 'SELECTION_NOT_ELIGIBLE')
+    else:
+        scope = eligible
     evaluations = [e.question_id for e in output.question_evaluations]
     check(len(evaluations) == len(set(evaluations)) and set(evaluations) == set(questions), 'EVALUATE_EVERY_EXISTING')
     coverage = {c.objective_id: c for c in output.objective_coverage}
-    check(len(coverage) == len(output.objective_coverage) and set(coverage) == set(eligible), 'COVERAGE_SCOPE')
+    check(len(coverage) == len(output.objective_coverage) and set(coverage) == set(scope), 'COVERAGE_SCOPE')
     refs = set(source.permitted_source_refs)
     for row in [*output.question_evaluations, *output.objective_coverage, *output.measurement_gaps, *output.generated_questions]:
         check(set(row.source_refs) <= refs, 'SOURCE_REF')
     for e in output.question_evaluations:
-        check(set(e.objective_ids) <= set(eligible), 'EVALUATION_OBJECTIVE')
+        check(set(e.objective_ids) <= set(scope), 'EVALUATION_OBJECTIVE')
     for c in output.objective_coverage:
         check(set(c.existing_question_ids) <= set(questions), 'EXISTING_REFERENCE')
-        requirements = set(eligible[c.objective_id].measurement_requirements)
+        requirements = set(scope[c.objective_id].measurement_requirements)
         check(set(c.covered_requirements).isdisjoint(c.missing_requirements)
               and set(c.covered_requirements + c.missing_requirements) == requirements, 'REQUIREMENT_PARTITION')
         if c.status == 'ADEQUATE':
@@ -277,9 +301,14 @@ def validate_output(source: Input, output: Output) -> Output:
         if c.status == 'UNCERTAIN':
             check(any(u.objective_id == c.objective_id for u in output.unresolved_requirements), 'UNCERTAIN_HOLD')
     for row in [*output.measurement_gaps, *output.unresolved_requirements]:
-        check(row.objective_id in eligible, 'GAP_SCOPE')
+        check(row.objective_id in scope, 'GAP_SCOPE')
     generated = output.generated_questions
     check(len(generated) <= source.policy.candidate_pool_cap, 'POOL_CAP')
+    # The requested count is a target, not a licence to pad: it bounds the answer
+    # and a shortfall is reported through ``unresolved_requirements`` rather than
+    # being filled with filler questions.
+    requested = source.policy.requested_count
+    check(requested is None or len(generated) <= requested, 'REQUESTED_COUNT_EXCEEDED')
     keys = [q.temp_key for q in generated]
     check(len(keys) == len(set(keys)) and not set(keys) & set(questions), 'TEMP_KEYS')
     available = dict(questions)
@@ -289,8 +318,8 @@ def validate_output(source: Input, output: Output) -> Output:
     facts += ' ' + ' '.join(getattr(source.offer, k).value for k in type(source.offer).model_fields if getattr(source.offer, k))
     numbers = set(re.findall(r'\d+(?:\.\d+)?', facts))
     for q in generated:
-        check(q.objective_id in eligible, 'OBJECTIVE_AUTHORIZATION')
-        o = eligible[q.objective_id]
+        check(q.objective_id in scope, 'OBJECTIVE_AUTHORIZATION')
+        o = scope[q.objective_id]
         codes = {v.code for v in q.options}
         rules = q.measurement_rules
         check(set(rules.denominator_codes) <= codes and set(rules.non_substantive_codes) <= codes
@@ -319,7 +348,7 @@ def validate_output(source: Input, output: Output) -> Output:
             check(condition.question_ref in available, 'PREREQUISITE_ORDER')
             check(set(condition.selected_codes) <= {v.code for v in available[condition.question_ref].options}, 'PREREQUISITE_CODE')
         available[q.temp_key] = q
-    for key, o in eligible.items():
+    for key, o in scope.items():
         if o.exact_offer_required and source.offer.missing():
             check(any(u.objective_id == key and u.reason == 'MISSING_STIMULUS' for u in output.unresolved_requirements), 'STIMULUS_ABSTENTION')
     return output

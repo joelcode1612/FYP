@@ -170,6 +170,33 @@ final class QgBatchResult {
   /// rather than assume it.
   final bool combinedPrompt;
 
+  /// The number of new questions the owner asked for.
+  ///
+  /// Distinct from [requested], which counts *objectives* selected. One governed
+  /// attempt yields at most one candidate, so this is a target: the pass attempts
+  /// at most this many objectives and reports what came back.
+  final int questionsRequested;
+
+  /// How many questions the pass actually persisted.
+  final int questionsReturned;
+
+  /// `max(0, questionsRequested - questionsReturned)`, computed server-side so
+  /// the page cannot disagree with it by rounding differently.
+  final int shortfall;
+
+  /// How many selected objectives were attempted. Equal to [requested] unless
+  /// the requested count was smaller than the selection.
+  final int objectivesAttempted;
+
+  /// Proposal ids skipped because the requested count ran out, named rather than
+  /// counted: a skipped objective is fixed by asking for more, a refused one is
+  /// not.
+  final List<String> objectivesNotAttempted;
+
+  /// The server's own statement that a provider was called. False for a pass in
+  /// which every objective was refused before dispatch.
+  final bool dispatchesModel;
+
   const QgBatchResult({
     required this.contractVersion,
     required this.results,
@@ -178,7 +205,15 @@ final class QgBatchResult {
     required this.refused,
     required this.persisted,
     required this.combinedPrompt,
+    this.questionsRequested = 0,
+    this.questionsReturned = 0,
+    this.shortfall = 0,
+    this.objectivesAttempted = 0,
+    this.objectivesNotAttempted = const [],
+    this.dispatchesModel = false,
   });
+
+  bool get hasShortfall => shortfall > 0;
 
   QgBatchOutcome? forProposal(String proposalId) {
     for (final row in results) {
@@ -192,6 +227,7 @@ final class QgBatchResult {
         ? Map<String, dynamic>.from(json['summary'] as Map)
         : const <String, dynamic>{};
     final raw = json['results'];
+    final skipped = summary['objectives_not_attempted'];
     return QgBatchResult(
       contractVersion: (json['contract_version'] ?? '') as String,
       results: raw is List
@@ -207,6 +243,18 @@ final class QgBatchResult {
       refused: (summary['refused'] as num?)?.toInt() ?? 0,
       persisted: (summary['persisted'] as num?)?.toInt() ?? 0,
       combinedPrompt: json['combined_prompt'] == true,
+      questionsRequested:
+          (summary['questions_requested'] as num?)?.toInt() ?? 0,
+      questionsReturned: (summary['questions_returned'] as num?)?.toInt() ?? 0,
+      shortfall: (summary['shortfall'] as num?)?.toInt() ?? 0,
+      objectivesAttempted:
+          (summary['objectives_attempted'] as num?)?.toInt() ??
+          (summary['requested'] as num?)?.toInt() ??
+          0,
+      objectivesNotAttempted: skipped is List
+          ? [for (final id in skipped) '$id']
+          : const [],
+      dispatchesModel: json['dispatches_model'] == true,
     );
   }
 }
@@ -228,12 +276,29 @@ abstract interface class QgGenerationPort {
   /// The list is the owner's selection. The server walks it in order and
   /// reports each objective separately, so a refusal on one does not remove
   /// another's result.
+  ///
+  /// [quantity] is the number of new questions the owner asked for. It bounds
+  /// how many objectives the pass attempts — one attempt yields at most one
+  /// question — and never widens what an attempt may do. Defaulting it to 1
+  /// keeps every pre-existing caller's meaning exactly: one question per
+  /// selected objective.
   Future<ApiResult<QgBatchResult>> generateForObjectives({
     required String assessmentId,
     required String confirmationId,
     required String contextId,
     required List<String> proposalIds,
     String responseFormat,
+    int quantity,
+  });
+
+  /// One objective, up to [quantity] new questions, one cloud attempt.
+  Future<ApiResult<QgV7Result>> generateV7({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+    required List<String> objectiveIds,
+    required int quantity,
+    String? model,
   });
 
   Future<ApiResult<QgRecoveryState>> readRecovery({
@@ -241,6 +306,62 @@ abstract interface class QgGenerationPort {
     required String contextId,
     required String proposalId,
   });
+}
+
+/// One QG V7 generation: a single objective, up to N questions, one attempt.
+///
+/// Distinct from [QgBatchResult] on purpose. The batch walks objectives and can
+/// return at most one question each; this carries a *list* of questions for one
+/// objective, produced by one cloud call.
+final class QgV7Result {
+  const QgV7Result({
+    required this.runId,
+    required this.objectiveIds,
+    required this.requestedCount,
+    required this.generatedCount,
+    required this.shortfall,
+    required this.modelRequested,
+    required this.modelReturned,
+    required this.questions,
+    required this.unresolvedRequirements,
+  });
+
+  final String runId;
+  final List<String> objectiveIds;
+  final int requestedCount;
+  final int generatedCount;
+  final int shortfall;
+  final String modelRequested;
+  final String? modelReturned;
+
+  /// The generated question bodies, in the V7 contract's own shape. They are
+  /// temporary-keyed drafts: no persistent id exists until the server stores
+  /// them, and none is approved by generating them.
+  final List<Map<String, dynamic>> questions;
+
+  /// Why fewer than [requestedCount] came back, as the model stated it.
+  final List<Map<String, dynamic>> unresolvedRequirements;
+
+  factory QgV7Result.fromJson(Map<String, dynamic> json) {
+    final execution = json['execution'] as Map<String, dynamic>? ?? const {};
+    return QgV7Result(
+      runId: '${json['run_id'] ?? ''}',
+      objectiveIds: [for (final id in (json['objective_ids'] as List? ?? [])) '$id'],
+      requestedCount: (json['requested_count'] as num?)?.toInt() ?? 0,
+      generatedCount: (json['generated_count'] as num?)?.toInt() ?? 0,
+      shortfall: (json['shortfall'] as num?)?.toInt() ?? 0,
+      modelRequested: '${execution['model_requested'] ?? ''}',
+      modelReturned: execution['model_returned'] as String?,
+      questions: [
+        for (final q in (json['questions'] as List? ?? []))
+          if (q is Map<String, dynamic>) q,
+      ],
+      unresolvedRequirements: [
+        for (final u in (json['unresolved_requirements'] as List? ?? []))
+          if (u is Map<String, dynamic>) u,
+      ],
+    );
+  }
 }
 
 final class QgGenerationApi implements QgGenerationPort {
@@ -253,6 +374,7 @@ final class QgGenerationApi implements QgGenerationPort {
     required String contextId,
     required List<String> proposalIds,
     String responseFormat = 'MULTIPLE_CHOICE',
+    int quantity = 1,
   }) async {
     final response = await WebAuth.requestDetailed(
       '$_base/${Uri.encodeComponent(assessmentId)}/qg-candidates/generate-batch',
@@ -262,6 +384,10 @@ final class QgGenerationApi implements QgGenerationPort {
         'context_id': contextId,
         'proposal_ids': proposalIds,
         'response_format': responseFormat,
+        // The owner's requested count, sent verbatim. The server validates it
+        // (1–20) and refuses anything outside that range rather than clamping a
+        // number the owner chose, so the page must never pre-clamp it either.
+        'quantity': quantity,
       },
     );
     if (response['ok'] != true) {
@@ -372,5 +498,73 @@ final class QgGenerationApi implements QgGenerationPort {
     return ApiResult<QgGenerationResult>.success(
       QgGenerationResult.fromJson(payload),
     );
+  }
+  /// One QG V7 generation: one objective, up to [quantity] new questions, one
+  /// cloud attempt. Replaces the legacy batch call for Stage 4 generation.
+  @override
+  Future<ApiResult<QgV7Result>> generateV7({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+    required List<String> objectiveIds,
+    required int quantity,
+    String? model,
+  }) async {
+    final body = <String, dynamic>{
+      'confirmation_id': confirmationId,
+      'context_id': contextId,
+      'objective_ids': objectiveIds,
+      'quantity': quantity,
+    };
+    if (model != null) body['model'] = model;
+    final response = await WebAuth.requestDetailed(
+      '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/generate',
+      method: 'POST',
+      body: body,
+    );
+    if (response['ok'] != true) {
+      return ApiResult<QgV7Result>.error(
+        AssessmentFailure(
+          status: response['status'] as int?,
+          code: response['code'] as String?,
+          message: response['message'] as String? ??
+              'The generation request could not be completed.',
+        ),
+      );
+    }
+    final payload = response['body'];
+    if (payload is! Map<String, dynamic>) {
+      return ApiResult<QgV7Result>.error(
+        const AssessmentFailure(
+          message: 'The generation response was not readable.',
+        ),
+      );
+    }
+    return ApiResult<QgV7Result>.success(QgV7Result.fromJson(payload));
+  }
+
+  /// Persisted V7 questions for this assessment, newest run first.
+  Future<ApiResult<List<Map<String, dynamic>>>> v7Questions(
+    String assessmentId,
+  ) async {
+    final response = await WebAuth.requestDetailed(
+      '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/questions',
+    );
+    if (response['ok'] != true) {
+      return ApiResult<List<Map<String, dynamic>>>.error(
+        AssessmentFailure(
+          status: response['status'] as int?,
+          code: response['code'] as String?,
+          message: response['message'] as String? ??
+              'The generated questions could not be read.',
+        ),
+      );
+    }
+    final payload = response['body'];
+    final rows = payload is Map<String, dynamic> ? payload['questions'] : null;
+    return ApiResult<List<Map<String, dynamic>>>.success([
+      for (final row in (rows as List? ?? const []))
+        if (row is Map<String, dynamic>) row,
+    ]);
   }
 }

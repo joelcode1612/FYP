@@ -56,7 +56,7 @@ from sitewise.db.m2_session import m2_session_for
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.project1.contracts import no_authority
 from sitewise.project1 import questionnaire_readiness
-from sitewise.project1.qg_candidate_read import list_candidates_in_session
+from sitewise.services import confirmed_question_pool
 from sitewise.services import questionnaire_composition as composition
 
 router = APIRouter(route_class=M2SourceRoute)
@@ -137,27 +137,18 @@ def composed_questionnaire(
             decision=ADMITTED_DECISION,
         )
 
-        # Read candidates in the same session and transaction that just verified
-        # the revision, so a header from one revision cannot be combined with
-        # candidate rows from another.
-        readback = list_candidates_in_session(
-            session, actor_id=user.user_id, assessment_id=assessment_id,
-        )
+        # One confirmed-question projection feeds composition and coverage in
+        # this same transaction. It is the same service Stage 4 uses, so an
+        # approved-but-unselected or OTHER_EVIDENCE candidate cannot appear in
+        # one view while being absent from the other.
+        from sitewise.services import question_coverage
 
-        # CP-INT-01: the authoritative objective resolver, read in this same
-        # transaction. Stage 4's verdict and this document must agree about which
-        # objectives exist and which are covered; deriving either one separately
-        # is how the two views drifted before. ``collect`` is written against a
-        # DBAPI cursor, so the raw cursor is taken from the same connection to
-        # keep the RLS actor binding and the transaction shared.
-        from sitewise.services import objective_resolution, question_coverage
-
-        raw = session.connection().connection.cursor()
-        resolver_records = objective_resolution.collect(
-            raw, assessment_id=assessment_id, actor_id=user.user_id)
-        resolution = objective_resolution.resolve_from_records(resolver_records)
+        pool = confirmed_question_pool.build(
+            session=session, actor_id=user.user_id, assessment_id=assessment_id,
+            revision=expected_revision, confirmation_id=confirmation_id)
+        resolution = pool['resolution']
         objective_coverage = question_coverage.derive(
-            resolution, resolver_records.get('candidates') or ())
+            resolution, pool['questions'], fixed_items=pool['fixed_items'])
 
     values = build_slot_values(
         study_area=declarations['study_area'],
@@ -172,7 +163,7 @@ def composed_questionnaire(
 
     composed = composition.compose(
         populated=populated,
-        candidates=readback['candidates'],
+        candidates=pool['questions'],
         assessment_id=str(assessment_id),
         confirmation_id=str(confirmation_id),
         revision=expected_revision,
@@ -276,3 +267,25 @@ def composed_questionnaire(
         **no_authority(),
     })
     return composed
+
+
+@router.get('/assessments/{assessment_id}/confirmed-question-pool')
+def confirmed_pool(assessment_id: UUID, expected_revision: Annotated[int, Query(ge=0)],
+                   confirmation_id: UUID, user: Owner, response: Response):
+    response.headers['Cache-Control'] = 'no-store'
+    with m2_session_for(user.user_id) as session:
+        a = session.execute(text('SELECT owner_user_id,revision,confirmed_revision FROM public.m2_assessments WHERE id=:a'),
+                            {'a':str(assessment_id)}).mappings().first()
+        if not a or str(a['owner_user_id']) != str(user.user_id):
+            raise _refused('POOL_ASSESSMENT_NOT_FOUND',404)
+        if a['revision'] != expected_revision or a['confirmed_revision'] != expected_revision:
+            raise _refused('POOL_REVISION_STALE')
+        c = session.execute(text('SELECT id FROM public.m2_confirmation_snapshots WHERE id=:c AND assessment_id=:a AND assessment_revision=:r'),
+                            {'a':str(assessment_id),'c':str(confirmation_id),'r':expected_revision}).first()
+        if not c: raise _refused('POOL_CONFIRMATION_STALE')
+        from sitewise.project1.contracts import WorkflowHeld
+        try:
+            return confirmed_question_pool.build(session=session,actor_id=user.user_id,
+                assessment_id=assessment_id,revision=expected_revision,confirmation_id=confirmation_id)
+        except WorkflowHeld as exc:
+            raise _refused(str(exc)) from None
