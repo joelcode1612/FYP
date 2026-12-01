@@ -1,0 +1,474 @@
+{
+  "$defs": {
+    "Applicability": {
+      "additionalProperties": false,
+      "properties": {
+        "question_ref": {
+          "minLength": 1,
+          "title": "Question Ref",
+          "type": "string"
+        },
+        "selected_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Selected Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question_ref",
+        "selected_codes"
+      ],
+      "title": "Applicability",
+      "type": "object"
+    },
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "assessment_id": {
+          "minLength": 1,
+          "title": "Assessment Id",
+          "type": "string"
+        },
+        "confirmation_id": {
+          "minLength": 1,
+          "title": "Confirmation Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "bcb_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Bcb Fingerprint",
+          "type": "string"
+        },
+        "instrument_id": {
+          "minLength": 1,
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "instrument_version": {
+          "minLength": 1,
+          "title": "Instrument Version",
+          "type": "string"
+        },
+        "bank_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Bank Fingerprint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assessment_id",
+        "confirmation_id",
+        "revision",
+        "bcb_fingerprint",
+        "instrument_id",
+        "instrument_version",
+        "bank_fingerprint"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "ExistingQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "minLength": 1,
+          "title": "Stem",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "min_selections": {
+          "minimum": 0,
+          "title": "Min Selections",
+          "type": "integer"
+        },
+        "max_selections": {
+          "minimum": 1,
+          "title": "Max Selections",
+          "type": "integer"
+        },
+        "applicability": {
+          "items": {
+            "$ref": "#/$defs/Applicability"
+          },
+          "title": "Applicability",
+          "type": "array"
+        },
+        "measurement_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Measurement Requirements",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "question_id": {
+          "minLength": 1,
+          "title": "Question Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stem",
+        "options",
+        "min_selections",
+        "max_selections",
+        "applicability",
+        "measurement_requirements",
+        "source_refs",
+        "question_id"
+      ],
+      "title": "ExistingQuestion",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "source_ref": {
+          "minLength": 1,
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_ref",
+        "value"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Objective": {
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "pattern": "^(?:O0[1-6]|AO0[1-7])$",
+          "title": "Objective Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "construct": {
+          "minLength": 1,
+          "title": "Construct",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "relevance": {
+          "enum": [
+            "RELEVANT",
+            "NOT_RELEVANT",
+            "UNCERTAIN"
+          ],
+          "title": "Relevance",
+          "type": "string"
+        },
+        "justification_decision": {
+          "enum": [
+            "PERMANENT",
+            "APPROVED",
+            "REJECTED",
+            "PENDING",
+            "HELD"
+          ],
+          "title": "Justification Decision",
+          "type": "string"
+        },
+        "objective_authorized": {
+          "title": "Objective Authorized",
+          "type": "boolean"
+        },
+        "separately_authorized": {
+          "title": "Separately Authorized",
+          "type": "boolean"
+        },
+        "applicability_revalidated": {
+          "title": "Applicability Revalidated",
+          "type": "boolean"
+        },
+        "measurement_ready": {
+          "title": "Measurement Ready",
+          "type": "boolean"
+        },
+        "exact_offer_required": {
+          "title": "Exact Offer Required",
+          "type": "boolean"
+        },
+        "measurement_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Measurement Requirements",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "bp_findings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Bp Findings",
+          "type": "array"
+        },
+        "decision_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decision Ref"
+        }
+      },
+      "required": [
+        "objective_id",
+        "name",
+        "construct",
+        "version",
+        "relevance",
+        "justification_decision",
+        "objective_authorized",
+        "separately_authorized",
+        "applicability_revalidated",
+        "measurement_ready",
+        "exact_offer_required",
+        "measurement_requirements",
+        "source_refs",
+        "bp_findings",
+        "decision_ref"
+      ],
+      "title": "Objective",
+      "type": "object"
+    },
+    "Offer": {
+      "additionalProperties": false,
+      "properties": {
+        "product": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "portion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "price": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "service": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "charges": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Offer",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "exclusive": {
+          "title": "Exclusive",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "exclusive"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Policy": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_pool_cap": {
+          "minimum": 0,
+          "title": "Candidate Pool Cap",
+          "type": "integer"
+        },
+        "respondent_exposure_cap": {
+          "minimum": 1,
+          "title": "Respondent Exposure Cap",
+          "type": "integer"
+        },
+        "allowed_obligations": {
+          "items": {
+            "enum": [
+              "OPTIONAL",
+              "REQUIRED",
+              "CONDITIONAL_REQUIRED"
+            ],
+            "type": "string"
+          },
+          "title": "Allowed Obligations",
+          "type": "array"
+        },
+        "policy_ref": {
+          "minLength": 1,
+          "title": "Policy Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_pool_cap",
+        "respondent_exposure_cap",
+        "allowed_obligations",
+        "policy_ref"
+      ],
+      "title": "Policy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "qg-v7-draft-02",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "binding": {
+      "$ref": "#/$defs/Binding"
+    },
+    "confirmed_bcb": {
+      "items": {
+        "$ref": "#/$defs/Fact"
+      },
+      "title": "Confirmed Bcb",
+      "type": "array"
+    },
+    "offer": {
+      "$ref": "#/$defs/Offer"
+    },
+    "objectives": {
+      "items": {
+        "$ref": "#/$defs/Objective"
+      },
+      "minItems": 6,
+      "title": "Objectives",
+      "type": "array"
+    },
+    "existing_questions": {
+      "items": {
+        "$ref": "#/$defs/ExistingQuestion"
+      },
+      "minItems": 1,
+      "title": "Existing Questions",
+      "type": "array"
+    },
+    "permitted_source_refs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Permitted Source Refs",
+      "type": "array"
+    },
+    "policy": {
+      "$ref": "#/$defs/Policy"
+    }
+  },
+  "required": [
+    "contract_version",
+    "binding",
+    "confirmed_bcb",
+    "offer",
+    "objectives",
+    "existing_questions",
+    "permitted_source_refs",
+    "policy"
+  ],
+  "title": "Input",
+  "type": "object"
+}

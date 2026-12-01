@@ -1,0 +1,44 @@
+{
+  "provider": "tokenharbor",
+  "model": "deepseek-v4.1-flash-1017",
+  "model_requested": "deepseek-v4.1-flash-1017",
+  "model_current_availability": "UNVERIFIED_NO_PROBE",
+  "max_tokens": 12000,
+  "cost_ceiling_usd": 0.5,
+  "no_retry": true,
+  "no_model_switch": true,
+  "spending_terms": {
+    "cost_ceiling_usd": 0.5,
+    "max_output_tokens": 12000
+  },
+  "cost_control": "ADOPTED_PRE_DISPATCH_REFUSAL_THRESHOLD_NOT_PROVIDER_ENFORCED_MONETARY_CAP",
+  "payload_bytes": 55336,
+  "payload_sha256": "b214e6884fbd77646dce20de9fbf4ecd94ba489a85c7b4cc8d6b6c379c401e37",
+  "input_sha256": "9f4bd924125034fab2781038b18192c3ac3e1b1d1fb063808e81e954195de3c1",
+  "prompt_version": "qg-v7-offline-03-candidate",
+  "prompt_sha256": "5bd08db03becabf450a8d11c4bf68538de4b4e35db0418af9c041e8902386ddb",
+  "binding": {
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+    "revision": "37",
+    "context_id": "57b51c95-85e3-5ca1-9343-98d22c0fc02e",
+    "context_packet_hash": "f558dfd143b45e2accc307de529e286d32f89264a04ffc9dfcc483284b7e86a5"
+  },
+  "baseline_candidates": 13,
+  "authority_conflict_counts": {
+    "registered": 19,
+    "source_recorded_resolved": 4,
+    "not_recorded_resolved": 15
+  },
+  "generation": "HELD_NO_QUESTIONS",
+  "budget_remaining": 53,
+  "provider_configured": true,
+  "evaluation_admission_id": "c303394d-9adb-48cc-9b0e-cc3b4cd9e969",
+  "historical_measurement_identity": {
+    "measurement_id": "P1-MEAS-O1-SIMQG",
+    "measurement_version": "1.0-SIMQG"
+  },
+  "scientific_approval": false,
+  "instrument_id_semantics": "m2_qg_v7_runs.instrument_id records BCB entrepreneur instrument FK only; receipt.customer_candidate_bank pins sealed customer source",
+  "bcb_fingerprint_semantics": "bcb_fingerprint is the verified persisted context_packet_hash, identical to existing V7 adapter convention; not a newly inferred business-source fingerprint"
+}

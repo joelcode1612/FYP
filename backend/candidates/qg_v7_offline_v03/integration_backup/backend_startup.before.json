@@ -1,0 +1,6 @@
+{
+  "ProcessId": 3256,
+  "ParentProcessId": 6964,
+  "ExecutablePath": "C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+  "CommandLine": "\"C:\\Users\\HP\\OneDrive\\Desktop\\sport-marketplace\\FYP\\backend\\.venv\\Scripts\\python.exe\"  -m uvicorn sitewise.main:app --host 127.0.0.1 --port 8093 "
+}

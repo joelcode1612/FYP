@@ -4,7 +4,6 @@ import 'package:shared_logic/shared_logic.dart';
 
 import 'package:fyp/features/authentication/domain/account_purpose.dart';
 import 'package:fyp/features/authentication/domain/signup_password_policy.dart';
-import 'package:fyp/core/config/dev_auth_bypass.dart';
 import 'package:fyp/core/routing/auth_route_guard.dart' show postAuthNavigation;
 import 'package:fyp/core/routing/mobile_role.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
@@ -61,7 +60,7 @@ class _SignupMobilePageState extends ConsumerState<SignupMobilePage> {
     // link straight to /signup still validates any saved session through
     // GET /api/v1/auth/me before this page considers a workspace.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || devAuthBypassEnabled) return;
+      if (!mounted) return;
       await ref.read(authNotifierProvider.notifier).start();
       if (!mounted) return;
       // A listener only fires on *changes*. If a session was restored before

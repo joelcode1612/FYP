@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "legacy V3 projection held",
+    "legacy approval refused",
+    "QG preparation has no invented approvals",
+    "cross-owner read refused"
+  ],
+  "scope": "Actual runtime database principal and real legacy assessment; no positive V3 review or browser persistence claim."
+}

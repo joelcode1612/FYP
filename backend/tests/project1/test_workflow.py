@@ -361,17 +361,52 @@ def test_http_active_role_mfa_and_extra_approval_fields(monkeypatch):
         api.ReviewRequest(expected_revision=2,fielding_authorized=True)
 
 
-def test_configuration_rejects_analytics_and_superuser(monkeypatch):
-    from sitewise.api.v1 import project1_workflow as api
-    from fastapi import HTTPException
-    from pydantic import SecretStr
-    monkeypatch.setattr(api.settings,'project1_workflow_enabled',True)
-    # This test exercises the main-URL fallback, independently of a developer's
-    # configured dedicated M2 connection.
-    monkeypatch.setattr(api.settings, 'm2_database_url', SecretStr(''))
-    for url in ['postgresql://postgres@localhost/Dss','postgresql://service@localhost/Final_Location_Analysis']:
-        monkeypatch.setattr(api.settings,'database_url',url)
-        with pytest.raises(HTTPException): api.configuration_gate(None)
+def test_workflow_gate_refuses_a_privileged_effective_principal():
+    """The guarantee is the *effective* principal, not the login.
+
+    This replaces ``test_configuration_rejects_analytics_and_superuser``, which
+    pinned ``settings.project1_workflow_enabled`` and expected the gate to
+    refuse a privileged *login*. Both premises were deliberately removed: there
+    is no mount switch any more, and refusing the login refused every request
+    on a deployment whose normal login is privileged (see
+    ``database_identity._establish_restricted_principal``). RLS is evaluated
+    against ``current_user``, so the guarantee that actually matters is that the
+    principal the transaction runs as is unprivileged — which is what this
+    exercises, hermetically.
+    """
+    from sitewise.project1 import database_identity as ident
+
+    class _Session:
+        def __init__(self, principal, privileged):
+            self.principal, self.privileged = principal, privileged
+
+        def execute(self, statement):
+            sql = str(statement)
+            if 'SET LOCAL ROLE' in sql:
+                return SimpleNamespace(scalar=lambda: None)
+            if 'rolsuper' in sql:
+                return SimpleNamespace(scalar=lambda: self.privileged)
+            return SimpleNamespace(scalar=lambda: self.principal)
+
+    with pytest.raises(WorkflowHeld, match='SOURCE_PRINCIPAL_REVIEW_REQUIRED'):
+        ident._establish_restricted_principal(_Session(ident.RESTRICTED_PRINCIPAL, True))
+    assert ident._establish_restricted_principal(
+        _Session(ident.RESTRICTED_PRINCIPAL, False)) == ident.RESTRICTED_PRINCIPAL
+
+
+def test_workflow_gate_refuses_a_login_that_cannot_assume_the_restricted_role():
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from sitewise.project1 import database_identity as ident
+
+    class _Session:
+        def execute(self, statement):
+            if 'SET LOCAL ROLE' in str(statement):
+                raise SQLAlchemyError('permission denied')
+            return SimpleNamespace(scalar=lambda: 'postgres')
+
+    with pytest.raises(WorkflowHeld, match='SOURCE_PRINCIPAL_REVIEW_REQUIRED'):
+        ident._establish_restricted_principal(_Session())
 
 
 def test_essential_conflict_or_missing_adopted_measurement_stops_qj():

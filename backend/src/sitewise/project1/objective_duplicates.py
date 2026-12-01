@@ -302,16 +302,18 @@ def _problem_type(rec) -> str:
     return value if isinstance(value, str) else ''
 
 
-def construct_key(rec) -> tuple[tuple[str, ...], str]:
-    """The governed identity of a research *need*, as opposed to its wording.
+def construct_key(rec) -> tuple[str, ...]:
+    """The governed identity of a research *need*: its problem type.
 
-    The key is the pair (cited declarations, problem type). Two objectives that
-    cite different declarations, or that pursue a different kind of problem, are
-    never compared at all -- so sharing an M2 declaration can never, on its own,
-    make an objective a duplicate. That is the brief's explicit requirement and
-    it is enforced structurally here rather than by a similarity score.
+    ADOPTED 2026-11-30 (owner decision, Option B): the cited declarations are
+    **not** part of this identity. Evidence reuse is not duplication — one
+    declaration can support several distinct research directions, and several
+    declarations can support the same one — so a shared citation must never
+    influence a duplicate verdict. Two objectives are compared when they pursue
+    the same *kind* of problem and their wording overlaps; that is the whole
+    rule, and it is text-only.
     """
-    return (_cited_items(rec), _problem_type(rec))
+    return (_problem_type(rec),)
 
 
 def _tokens(text) -> frozenset[str]:
@@ -384,14 +386,14 @@ def find_construct(recommendations, rows, *,
     found = []
     for position, rec in enumerate(recommendations or ()):
         key = construct_key(rec)
-        # No cited declaration means no construct to compare. The exploratory
-        # SUGGESTED shape is exactly that, and it must not be swept up here.
-        if not key[0]:
-            continue
+        # Identity no longer depends on citations, so there is no "no citation,
+        # nothing to compare" case: the problem type is always the identity.
         text = getattr(rec, 'research_objective', None)
         if text is None and isinstance(rec, dict):
             text = rec.get('research_objective')
         tokens = _tokens(text)
+        if not tokens:
+            continue
         for existing_key, existing_tokens, proposal_id, state, existing_text in existing:
             if existing_key != key:
                 continue

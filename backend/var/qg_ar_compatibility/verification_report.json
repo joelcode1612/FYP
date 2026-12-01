@@ -1,0 +1,78 @@
+{
+ "generated_at_utc": "2026-12-01T08:21:12.237048+00:00",
+ "paid_llm_requests": 0,
+ "database_writes": 0,
+ "checks": [
+  {
+   "check": "authorized fixed-customer pool exists",
+   "result": "FAIL",
+   "detail": "none; only candidate/preview Q01-Q13"
+  },
+  {
+   "check": "fixed wording and codebooks preserved in design",
+   "result": "PASS",
+   "detail": "codebook equality only; TransitionDesign carries no wording field"
+  },
+  {
+   "check": "QG V7 consumes authorized fixed-customer questions",
+   "result": "FAIL",
+   "detail": "QG V7 reads m2_item_versions for the AUTHORIZED M2V2 entrepreneur instrument. No authorized fixed-customer bank exists in the target DB, and no Q01-Q13 reference appears in qg_v7.py."
+  },
+  {
+   "check": "objective coverage classification available",
+   "result": "PASS",
+   "detail": "UNCERTAIN overall"
+  },
+  {
+   "check": "generated questions limited to justified coverage",
+   "result": "PASS_AT_VALIDATOR_LEVEL",
+   "detail": "validator requires PARTIAL/ABSENT and measurement_ready"
+  },
+  {
+   "check": "generated question inserted between fixed questions",
+   "result": "PASS",
+   "detail": "Q04 -> TMP_CQ_O01 -> Q05 in eligible_full_path"
+  },
+  {
+   "check": "mandatory applicable questions reachable and resolved",
+   "result": "PASS",
+   "detail": "validate_transition_design reachability + full trace"
+  },
+  {
+   "check": "inapplicable questions skipped",
+   "result": "PASS",
+   "detail": "Q04=ZERO and Q05=PROB_NO profile"
+  },
+  {
+   "check": "skipped question never recorded as an answer",
+   "result": "PASS",
+   "detail": "no RESOLVED entry for skipped nodes"
+  },
+  {
+   "check": "unauthorized early termination prevented",
+   "result": "PASS",
+   "detail": "AR_TERMINATION_UNAUTHORIZED"
+  },
+  {
+   "check": "deterministic replay",
+   "result": "PASS",
+   "detail": "f5f240470102701df799b705b97e47994e60df2617a9e0a393cb35d15e114bb3"
+  },
+  {
+   "check": "coverage labels not used as order priority",
+   "result": "PASS",
+   "detail": "no priority/sort field in TransitionDesign or adapter"
+  },
+  {
+   "check": "adapter activation authority",
+   "result": "PASS_NEGATIVE",
+   "detail": "fielding_authorized=false, ar_activation_authorized=false"
+  }
+ ],
+ "verdict": {
+  "qg_v7_fixed_customer_compatibility": "BLOCKED_BY_OWNER_DECISION",
+  "adaptive_routing_engine_mechanics": "VERIFIED_PASS_INTERNAL_TEST_ONLY",
+  "production_compatibility": "NOT_PROVEN",
+  "reason": "The internal TransitionDesign engine preserves ordering, skip, obligation and determinism mechanics, but there is no authorized fixed-customer questionnaire and no production builder/authority path from QG V7 to AR."
+ }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "command": [
+      "C:\\Users\\HP\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-m",
+      "unittest",
+      "test_reference_engine.py"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "........\n----------------------------------------------------------------------\nRan 8 tests in 2.256s\n\nOK\n"
+  },
+  {
+    "command": [
+      "node",
+      "test_source_parity.cjs"
+    ],
+    "exit_code": 0,
+    "stdout": "{\n  \"status\": \"PASS\",\n  \"cases\": 192,\n  \"source_sha256\": \"06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81\",\n  \"scope\": \"Original HTML versus exact extraction; not Python/API/database integration.\"\n}\n",
+    "stderr": ""
+  }
+]

@@ -4,17 +4,23 @@ import 'dart:math';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
-import 'package:shared_logic/shared_logic.dart' show M2Draft, AppFailure, NetworkFailure, ResponseFormatFailure;
+import 'package:shared_logic/shared_logic.dart'
+    show M2Draft, AppFailure, NetworkFailure, ResponseFormatFailure;
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/m2_presentation_groups.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/m2_sample_guidance.dart';
 // The four stage panels this file used to import (the BDJ objective proposals,
 // the research candidate panel, the Stage 4 question review and the Stage 5
 // questionnaire preview) were mounted only by the standalone branches removed
 // above. The files themselves are untouched: ``research_workflow_panel.dart``
 // keeps its own tests, and the other three are still mounted by the stage pages.
-import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart' show ActionButton;
+import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart'
+    show ActionButton;
+import 'package:sitewise_jaspr_web/shared/presentation/components/map_dom.dart'
+    show scrollDomIntoView;
 
 /// PROJECT1 M2 research workflow surface.
 ///
@@ -59,6 +65,16 @@ class M2WorkflowPanel extends StatefulComponent {
   final String? marketplaceAssessmentId;
   final void Function()? onDeclarationChanged;
 
+  /// Called only after Restored V3 has a current confirmation and a verified
+  /// persisted business context. The host owns navigation, so the panel never
+  /// leaves Stage 3 on a receipt or on a merely PENDING context.
+  final void Function()? onSubmittedToStage3;
+
+  /// Reports the loaded instrument so the host can retire its older
+  /// workspace-level Continue control on Restored V3. The panel remains the
+  /// only Stage 2 submission surface for that instrument.
+  final void Function(bool restoredV3)? onInstrumentResolved;
+
   /// Called when answers were stored but the declaration was **not** confirmed.
   ///
   /// A tick is a write, not a confirmation. Stage 2 completes on the
@@ -76,6 +92,8 @@ class M2WorkflowPanel extends StatefulComponent {
     this.embedded = false,
     this.marketplaceAssessmentId,
     this.onDeclarationChanged,
+    this.onSubmittedToStage3,
+    this.onInstrumentResolved,
     this.onAnswerSaved,
     this.onDeclarationEditing,
   });
@@ -158,12 +176,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   bool _showReview = false;
   int? _reviewedRevision;
 
-
   /// Which instrument item the question card shows. The instrument decides how
   /// many there are; this index is only the position on screen.
   int _itemIndex = 0;
+  final Set<String> _openM2Groups = {'location'};
 
   Map<String, dynamic>? _worksheet;
+
   /// UI-01: finding decisions persisted for the current revision, by finding id.
   /// Only codes the backend accepts are ever stored here.
   Map<String, String> _decisions = {};
@@ -235,7 +254,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         _instruments = await AppLocator.m2.instruments();
         if (!mounted || request != _request) return;
       } else {
-        final id = _selected.isNotEmpty ? _selected : rows.first['id'] as String;
+        final id = _selected.isNotEmpty
+            ? _selected
+            : rows.first['id'] as String;
         await _openInternal(id, request);
         return;
       }
@@ -251,6 +272,41 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       }
     } finally {
       if (mounted && request == _request) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _switchToRestoredV3() async {
+    final draft = _draft;
+    if (draft == null ||
+        component.marketplaceAssessmentId == null ||
+        busy ||
+        _dirtyCount() > 0)
+      return;
+    setState(() => busy = true);
+    try {
+      final response = await WebAuth.requestDetailed(
+        '/api/v1/m2/assessments/${draft.id}/restored-v3-switch',
+        method: 'POST',
+        body: {
+          'marketplace_assessment_id': component.marketplaceAssessmentId,
+          'expected_revision': draft.revision,
+        },
+      );
+      final body = response['body'];
+      if (response['ok'] != true ||
+          body is! Map ||
+          body['m2_assessment_id'] is! String) {
+        throw StateError(
+          'The versioned switch was not confirmed. Your existing questionnaire remains available.',
+        );
+      }
+      await _openInternal(body['m2_assessment_id'] as String, ++_request);
+      component.onDeclarationChanged?.call();
+      _announce('RESTORED_V3_VERSIONED_SWITCH');
+    } catch (e) {
+      if (mounted) setState(() => error = '$e');
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -290,10 +346,14 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       _itemIndex = 0;
       _seedEditors(draft);
     });
-    // The preview describes the saved revision, so it is refreshed whenever a
-    // different revision is loaded. It is not awaited: a slow preview must not
-    // delay the questionnaire, and the card states plainly while it is loading.
-    unawaited(_loadConceptPreview());
+    component.onInstrumentResolved?.call(_isRestoredV3);
+    // The preview is an M2V2-only surface. Restored V3 submits straight to the
+    // deterministic persisted context, so it must not issue a concept-preview
+    // request at all (that route answers 409 for this instrument).
+    if (!_isRestoredV3) unawaited(_loadConceptPreview());
+    // The Restored V3 submit section keeps the consent control visible before
+    // submission, so its exact server-disclosed terms must be read on open.
+    if (_isRestoredV3) unawaited(_loadAiDisclosure());
     // CP-10 DEF-06 state restoration: worksheet and confirmation are server
     // state and must survive a reload. Without this, 'Save research
     // objective' was permanently dead after any reload while the server
@@ -344,7 +404,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         _assessments = rows;
         _draft = draft;
         _selected = draft.id;
-          _seedEditors(draft);
+        _seedEditors(draft);
         notice =
             'Created M2 assessment ${draft.id} at revision ${draft.revision}.';
       });
@@ -369,7 +429,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (draft == null) return const [];
     return [
       for (final raw in draft.items)
-        if ((raw['answer_kind'] as String? ?? '') != 'ACTION') raw,
+        if ((raw['answer_kind'] as String? ?? '') != 'ACTION' &&
+            (!_isRestoredV3 || raw['applicable'] == true))
+          raw,
     ];
   }
 
@@ -517,7 +579,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   }
 
   /// Does a `when` clause hold for the values currently entered?
-  bool _compositeConditionMet(Map<String, dynamic> when, Map<String, dynamic> values) {
+  bool _compositeConditionMet(
+    Map<String, dynamic> when,
+    Map<String, dynamic> values,
+  ) {
     final actual = values['${when['field']}'];
     if (when.containsKey('equals')) return '$actual' == '${when['equals']}';
     if (when.containsKey('in')) {
@@ -539,12 +604,18 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   /// Required either unconditionally, or because a conditional rule fires.
   /// A conditional rule must never make its field universally mandatory.
-  bool _compositeFieldRequired(Map<String, dynamic> item,
-      Map<String, dynamic> field, Map<String, dynamic> values) {
+  bool _compositeFieldRequired(
+    Map<String, dynamic> item,
+    Map<String, dynamic> field,
+    Map<String, dynamic> values,
+  ) {
     if (field['required'] == true) return true;
     final rule = _compositeRule(item, '${field['name']}');
     if (rule == null) return false;
-    return _compositeConditionMet(Map<String, dynamic>.from(rule['when'] as Map), values);
+    return _compositeConditionMet(
+      Map<String, dynamic>.from(rule['when'] as Map),
+      values,
+    );
   }
 
   /// A conditionally-gated field is shown once its rule fires, or when it
@@ -562,12 +633,16 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   }
 
   bool _compositeFilled(String type, Object? value) {
-    if (type == 'MULTI' || type == 'LIST') return value is List && value.isNotEmpty;
+    if (type == 'MULTI' || type == 'LIST')
+      return value is List && value.isNotEmpty;
     return value is String && value.trim().isNotEmpty;
   }
 
   /// The exact reason this composite cannot be saved yet, or null when valid.
-  String? _compositeError(Map<String, dynamic> item, Map<String, dynamic> values) {
+  String? _compositeError(
+    Map<String, dynamic> item,
+    Map<String, dynamic> values,
+  ) {
     for (final field in _compositeFields(item)) {
       final name = '${field['name']}';
       final type = '${field['type']}';
@@ -576,7 +651,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       final fieldLabel = _compositeFieldLabel(field);
       final value = values[name];
       if (!_compositeFilled(type, value)) {
-        if (_compositeFieldRequired(item, field, values)) return '$fieldLabel is required.';
+        if (_compositeFieldRequired(item, field, values))
+          return '$fieldLabel is required.';
         continue;
       }
       if (type == 'AMOUNT_MYR') {
@@ -588,7 +664,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         }
       }
       final maxLength = field['max_length'];
-      if (type == 'TEXT' && maxLength is int && value is String &&
+      if (type == 'TEXT' &&
+          maxLength is int &&
+          value is String &&
           value.length > maxLength) {
         return '$fieldLabel must be $maxLength characters or fewer.';
       }
@@ -599,7 +677,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// Serialise exactly the declared fields, omitting blanks. An absent optional
   /// field stays absent; it is never sent as an empty string.
   Map<String, dynamic> _compositeValue(
-      Map<String, dynamic> item, Map<String, dynamic> values) {
+    Map<String, dynamic> item,
+    Map<String, dynamic> values,
+  ) {
     final out = <String, dynamic>{};
     for (final field in _compositeFields(item)) {
       final name = '${field['name']}';
@@ -631,6 +711,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     setState(() {
       final current = _editorComposite[key] ?? <String, dynamic>{};
       _editorComposite[key] = {...current, name: value};
+      if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6' &&
+          key == 'V3_DETAILS' &&
+          name == 'services') {
+        _editorComposite[key]!.remove('fulfil');
+        _editorComposite[key]!.remove('features');
+        _editorComposite[key]!['exact'] = 'NO';
+      }
       _touched.add(key);
       // Editing a field IS an answer. Without this an item that had been
       // skipped (NOT_PROVIDED) kept that state through every keystroke, so the
@@ -649,13 +736,15 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   String _cardMode(Map<String, dynamic> item) {
     if (_applicable(item)) {
       final kind = item['answer_kind'] as String? ?? '';
-      final hasInput = kind == 'TEXT' || kind == 'COMPOSITE' || _options(item).isNotEmpty;
+      final hasInput =
+          kind == 'TEXT' || kind == 'COMPOSITE' || _options(item).isNotEmpty;
       return hasInput ? 'answerable' : 'no_input';
     }
     final parent = _parentKey(item);
     if (parent == null) return 'inapplicable';
     final answer = _draft?.answers[parent];
-    final parentAnswered = answer != null && answer['answer_state'] == 'ANSWERED';
+    final parentAnswered =
+        answer != null && answer['answer_state'] == 'ANSWERED';
     return parentAnswered ? 'inapplicable' : 'waiting';
   }
 
@@ -696,7 +785,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   List<String> _allowedStates(Map<String, dynamic> item) {
     final raw = item['allowed_states'];
     var states = raw is List
-        ? [for (final s in raw) if (s is String) s]
+        ? [
+            for (final s in raw)
+              if (s is String) s,
+          ]
         : <String>['ANSWERED', 'NOT_PROVIDED'];
     if (states.isEmpty) states = ['ANSWERED', 'NOT_PROVIDED'];
     if (!_applicable(item)) {
@@ -790,7 +882,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         } else if (value is String && value.isNotEmpty) {
           text = value;
           if (allowed.isEmpty || allowed.contains(value)) codes.add(value);
-        } else if (value is Map && (raw['answer_kind'] as String? ?? '') == 'GEO') {
+        } else if (value is Map &&
+            (raw['answer_kind'] as String? ?? '') == 'GEO') {
           // DD-063: a stored GEO answer is the structured catalogue entry, while
           // the editor works in area references. Seed the selection from it so a
           // reload shows the area the entrepreneur already chose.
@@ -833,7 +926,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final codes = _editorCodes[key] ?? const <String>[];
     if (kind == 'TEXT') return (_editorText[key] ?? '').trim();
     if (kind == 'COMPOSITE') {
-      return _compositeValue(item, _editorComposite[key] ?? const <String, dynamic>{});
+      return _compositeValue(
+        item,
+        _editorComposite[key] ?? const <String, dynamic>{},
+      );
     }
     if (kind == 'GEO') {
       if (codes.isEmpty) return null;
@@ -898,13 +994,15 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (_dirtyCount() > 0 || error != null) {
       setState(() {
         _pauseReady = false;
-        error ??= 'Some answers could not be saved. Please retry before leaving.';
+        error ??=
+            'Some answers could not be saved. Please retry before leaving.';
       });
       return;
     }
     setState(() {
       _pauseReady = true;
-      notice = 'Your draft is saved. You can return to it later; this is not '
+      notice =
+          'Your draft is saved. You can return to it later; this is not '
           'confirmation or permanent discard.';
     });
   }
@@ -917,11 +1015,14 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     // Nothing the entrepreneur has not touched can be an unsaved edit.
     if (!_touched.contains(key)) return false;
     final answer = draft.answers[key];
-    final savedState =
-        answer is Map ? (answer['answer_state'] as String? ?? '') : '';
+    final savedState = answer is Map
+        ? (answer['answer_state'] as String? ?? '')
+        : '';
     final state = _editorState[key] ?? savedState;
     if (state != savedState) return true;
-    final saved = answer is Map ? (answer['value_json'] ?? answer['value']) : null;
+    final saved = answer is Map
+        ? (answer['value_json'] ?? answer['value'])
+        : null;
     return !_sameValue(_editorValue(item, state), saved);
   }
 
@@ -947,20 +1048,26 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     return '${a ?? ''}' == '${b ?? ''}';
   }
 
-  Future<void> _saveAnswer(Map<String, dynamic> item, {String? overrideState}) async {
+  Future<void> _saveAnswer(
+    Map<String, dynamic> item, {
+    String? overrideState,
+  }) async {
     final draft = _draft;
     if (draft == null || busy) return;
     if (!_editable(item) && !_stateRecordable(item)) return;
     final key = item['item_key'] as String;
-    final state = overrideState ??
+    final state =
+        overrideState ??
         _editorState[key] ??
         (!_applicable(item) ? 'NOT_APPLICABLE' : 'ANSWERED');
     // A composite is validated here as well as in the button, because the
     // autosave path reaches this method without going through the button.
     if (state == 'ANSWERED' &&
         (item['answer_kind'] as String? ?? '') == 'COMPOSITE') {
-      final problem =
-          _compositeError(item, _editorComposite[key] ?? const <String, dynamic>{});
+      final problem = _compositeError(
+        item,
+        _editorComposite[key] ?? const <String, dynamic>{},
+      );
       if (problem != null) {
         setState(() {
           // The card owns field-level messages, so the key is marked as being
@@ -987,8 +1094,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           if ((other['item_key'] as String? ?? '') != key && _isDirty(other))
             other['item_key'] as String,
       };
-      final updated = await AppLocator.m2.save(draft, key, state, value,
-          marketplaceAssessmentId: component.marketplaceAssessmentId);
+      final updated = await AppLocator.m2.save(
+        draft,
+        key,
+        state,
+        value,
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+      );
       if (!mounted) return;
       setState(() {
         _draft = updated;
@@ -1004,10 +1116,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             : 'Saved $key. ${preserved.length} other unsaved edit(s) were kept. '
                   'Server revision is now ${updated.revision}.';
       });
-      // A stored answer is a new revision, so the concept the questionnaire
-      // produces has changed. Rebuilding it here keeps the preview on the
-      // revision the reader is looking at instead of the one they arrived with.
-      unawaited(_loadConceptPreview());
+      // A stored answer is a new revision, so the M2V2 concept preview (when
+      // present) must follow it. Restored V3 has no concept-preview endpoint.
+      if (!_isRestoredV3) unawaited(_loadConceptPreview());
       if (_dirtyCount() == 0) component.onAnswerSaved?.call();
     } catch (_) {
       if (mounted) {
@@ -1039,7 +1150,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (sheet == null) return const [];
     return [
       for (final f in (sheet['findings'] as List? ?? const []))
-        if (f is Map && f['id'] is String && _decisions[f['id']] != 'KEEP_ORIGINAL')
+        if (f is Map &&
+            f['id'] is String &&
+            _decisions[f['id']] != 'KEEP_ORIGINAL')
           f['id'] as String,
     ];
   }
@@ -1049,9 +1162,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final sheet = _worksheet;
     if (draft == null || sheet == null || busy) return;
     if (_undecidedFindingIds.isNotEmpty) {
-      setState(() => error =
-          'Each current finding needs a recorded KEEP_ORIGINAL decision before '
-          'confirmation. REVIEW_LATER is not confirmation.');
+      setState(
+        () => error =
+            'Each current finding needs a recorded KEEP_ORIGINAL decision before '
+            'confirmation. REVIEW_LATER is not confirmation.',
+      );
       return;
     }
     final findings = [
@@ -1064,8 +1179,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       notice = '';
     });
     try {
-      await AppLocator.m2.review(draft,
-          marketplaceAssessmentId: component.marketplaceAssessmentId);
+      await AppLocator.m2.review(
+        draft,
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+      );
       final result = await AppLocator.m2.confirm(draft, findings);
       if (!mounted) return;
       setState(() {
@@ -1096,18 +1213,24 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   String _confirmationError(Object failure) {
     if (failure is AppFailure) {
       var message = switch (failure.statusCode) {
-        401 => 'Your session has expired. Sign in again, then reload saved declarations.',
-        403 || 404 => 'This assessment is unavailable to your account. Reopen an assessment you own.',
-        409 => 'The saved revision or confirmation state changed. Reload saved declarations before retrying.',
-        422 => 'A declaration does not match the current questionnaire conditions. Review and save it again.',
-        _ => failure is NetworkFailure
-            ? 'The connection failed. The save outcome is unverified; reload saved confirmation before retrying.'
-            : failure is ResponseFormatFailure
+        401 =>
+          'Your session has expired. Sign in again, then reload saved declarations.',
+        403 || 404 =>
+          'This assessment is unavailable to your account. Reopen an assessment you own.',
+        409 =>
+          'The saved revision or confirmation state changed. Reload saved declarations before retrying.',
+        422 =>
+          'A declaration does not match the current questionnaire conditions. Review and save it again.',
+        _ =>
+          failure is NetworkFailure
+              ? 'The connection failed. The save outcome is unverified; reload saved confirmation before retrying.'
+              : failure is ResponseFormatFailure
               ? 'The service response could not be verified. Reload saved confirmation before retrying.'
               : 'The confirmation service is unavailable. Your saved answers are retained; reload before retrying.',
       };
       final code = failure.backendCode;
-      if (code != null && RegExp(r'^[A-Za-z0-9_.:-]{1,100}$').hasMatch(code)) message += ' Reference: $code.';
+      if (code != null && RegExp(r'^[A-Za-z0-9_.:-]{1,100}$').hasMatch(code))
+        message += ' Reference: $code.';
       return message;
     }
     return 'The service response could not be verified. Reload saved confirmation before retrying.';
@@ -1117,14 +1240,27 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (_draft == null || busy || _autoSaveInFlight) return;
     _autoSaveTicket++;
     if (_dirtyCount() > 0) await _saveAllDirty();
-    if (!mounted || _draft == null || _dirtyCount() > 0 || error != null) return;
+    if (!mounted || _draft == null || _dirtyCount() > 0 || error != null)
+      return;
     final draft = _draft!;
-    setState(() { busy = true; error = null; _showReview = false; });
+    setState(() {
+      busy = true;
+      error = null;
+      _showReview = false;
+    });
     try {
-      await AppLocator.m2.review(draft,
-          marketplaceAssessmentId: component.marketplaceAssessmentId);
-      if (!mounted || _draft?.id != draft.id || _draft?.revision != draft.revision) return;
-      setState(() { _reviewedRevision = draft.revision; _showReview = true; });
+      await AppLocator.m2.review(
+        draft,
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+      );
+      if (!mounted ||
+          _draft?.id != draft.id ||
+          _draft?.revision != draft.revision)
+        return;
+      setState(() {
+        _reviewedRevision = draft.revision;
+        _showReview = true;
+      });
       // The permission is offered next to the confirm action, so its terms are
       // fetched with the review rather than on every panel build.
       await _loadAiDisclosure();
@@ -1240,8 +1376,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final draft = _draft;
     if (draft == null || busy || _autoSaveInFlight) return;
     if (_dirtyCount() != 0 || _reviewedRevision != draft.revision) {
-      setState(() => error =
-          'Unsaved changes remain. Save and verify the current M2 revision before confirming.');
+      setState(
+        () => error =
+            'Unsaved changes remain. Save and verify the current M2 revision before confirming.',
+      );
       return;
     }
     // Nothing is unsaved (checked above), so cancelling a pending autosave
@@ -1265,9 +1403,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       // stored this revision. It is therefore adopted immediately, before any
       // follow-up read: a committed confirmation must never be displayed as
       // unverified merely because a later read has not caught up yet.
-      final receipt = await AppLocator.m2.confirm(draft, const <String>[],
-          marketplaceAssessmentId: component.marketplaceAssessmentId,
-          aiProcessing: consent);
+      final receipt = await AppLocator.m2.confirm(
+        draft,
+        const <String>[],
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+        aiProcessing: consent,
+      );
       if (!mounted) return;
       setState(() {
         _confirmation = receipt;
@@ -1276,7 +1417,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         // owner's point of view. Holding `busy` through the reconciliation
         // below would hide the outcome behind "Working…" for up to a second.
         busy = false;
-        notice = 'Business declaration confirmed at revision ${draft.revision}. '
+        notice =
+            'Business declaration confirmed at revision ${draft.revision}. '
             'Confirmation did not run BDJ. Open Stage 3 to continue.';
       });
       component.onDeclarationChanged?.call();
@@ -1309,7 +1451,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         if (alreadyConfirmed) {
           setState(() {
             _showReview = false;
-            notice = 'Revision ${draft.revision} is already confirmed, so '
+            notice =
+                'Revision ${draft.revision} is already confirmed, so '
                 'nothing further was written. Open Stage 3 to continue.';
           });
           component.onDeclarationChanged?.call();
@@ -1367,6 +1510,277 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     return false;
   }
 
+  /// Required answers still outstanding for the Restored V3 questionnaire.
+  ///
+  /// The same schema-driven item list the editor renders is used here, so a
+  /// conditional question that the server ruled inapplicable is not counted
+  /// against the entrepreneur.
+  List<String> _missingRestoredAnswers(M2Draft draft) => [
+    for (final item in _items)
+      if (item['effective_required'] == true &&
+          draft.answers[item['item_key']]?['answer_state'] != 'ANSWERED')
+        '${item['item_key']}',
+  ];
+
+  /// One bounded, server-authoritative Stage 2 submission for Restored V3.
+  ///
+  /// The order is deliberate: save -> review -> current confirmation -> BCB
+  /// verification -> state refresh -> navigation. The confirmation is reused
+  /// when it already exists, so a retry can never write a second snapshot.
+  /// Navigation is the last step and is skipped on every held or failed BCB.
+  Future<void> _submitRestoredV3() async {
+    final startDraft = _draft;
+    if (startDraft == null || !_isRestoredV3 || busy || _autoSaveInFlight) {
+      return;
+    }
+    // Nothing is unsaved once _saveAllDirty returns; cancelling the debounce
+    // also stops a late autosave from moving the revision under the review.
+    _autoSaveTicket++;
+    if (_dirtyCount() > 0) await _saveAllDirty();
+    if (!mounted) return;
+    final draft = _draft;
+    if (draft == null) return;
+    final missing = _missingRestoredAnswers(draft);
+    if (missing.isNotEmpty || error != null) {
+      setState(() {
+        error ??=
+            'Complete and save every required answer before submitting '
+            '(outstanding: ${missing.join(', ')}).';
+      });
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+      notice = 'Verifying answers, confirmation and business context…';
+    });
+    try {
+      // Server-side review validation still runs on every submission. It is a
+      // read/record step against this revision, not a confirmation.
+      await AppLocator.m2.review(
+        draft,
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+      );
+      Map<String, dynamic> confirmation;
+      Map<String, dynamic>? current;
+      try {
+        current = await AppLocator.m2.currentConfirmation(draft.id);
+      } catch (_) {
+        current = null;
+      }
+      if (current != null && current['assessment_revision'] == draft.revision) {
+        confirmation = current;
+      } else {
+        try {
+          confirmation = await AppLocator.m2.confirm(
+            draft,
+            const <String>[],
+            marketplaceAssessmentId: component.marketplaceAssessmentId,
+            aiProcessing: _aiConsentEcho(),
+          );
+        } on AppFailure catch (failure) {
+          // A concurrent or earlier confirmation is not a failed submission.
+          // Settle against the server instead of writing another snapshot.
+          if (failure.backendCode != 'M2_ALREADY_CONFIRMED_OR_CHANGED') {
+            rethrow;
+          }
+          final settled = await _settleConfirmedRevision(draft);
+          final persisted = _confirmation;
+          if (!settled ||
+              persisted == null ||
+              persisted['assessment_revision'] != draft.revision) {
+            rethrow;
+          }
+          confirmation = persisted;
+        }
+      }
+      if (confirmation['assessment_id'] != draft.id ||
+          confirmation['assessment_revision'] != draft.revision) {
+        throw const FormatException(
+          'The confirmation is not bound to this assessment revision.',
+        );
+      }
+      final verified = await _verifyRestoredContext(draft, confirmation);
+      if (!mounted) return;
+      setState(() {
+        _confirmation = confirmation;
+        _contextStatus = verified['status'] as Map<String, dynamic>;
+        _showReview = false;
+        _reviewedRevision = null;
+        busy = false;
+        notice =
+            'Business context ${verified['context_id']} is persisted and '
+            'current. Opening Stage 3.';
+      });
+      component.onDeclarationChanged?.call();
+      _announce('RESTORED_V3_SUBMITTED_BCB_PERSISTED');
+      component.onSubmittedToStage3?.call();
+    } catch (failure) {
+      if (!mounted) return;
+      setState(() => error = _restoredSubmitError(failure));
+    } finally {
+      if (mounted && busy) setState(() => busy = false);
+    }
+  }
+
+  /// Verify that the confirmation has one current, compatible persisted BCB.
+  ///
+  /// The status endpoint supplies revision/currency/compatibility; the context
+  /// read supplies identity, packet hash and authority. A missing context is
+  /// recovered through the existing idempotent build route, which replays an
+  /// existing immutable packet instead of creating a second confirmation.
+  Future<Map<String, dynamic>> _verifyRestoredContext(
+    M2Draft draft,
+    Map<String, dynamic> confirmation,
+  ) async {
+    final confirmationId = confirmation['id'];
+    if (confirmationId is! String ||
+        !_uuidPattern.hasMatch(confirmationId)) {
+      throw const FormatException(
+        'The confirmation carried no verifiable identity.',
+      );
+    }
+    final receipt = confirmation['business_context'];
+    String? expectedId;
+    if (receipt is Map) {
+      if (receipt['status'] == 'PERSISTED') {
+        final id = receipt['context_id'];
+        if (id is! String || !_uuidPattern.hasMatch(id)) {
+          throw const FormatException(
+            'The confirmation named an invalid business context id.',
+          );
+        }
+        if (receipt['builder_version'] != _restoredContextVersion) {
+          throw const FormatException(
+            'The confirmation built a business context with another contract.',
+          );
+        }
+        expectedId = id;
+      } else if (receipt['status'] == 'HELD') {
+        // A held build is still recoverable without re-confirming.
+        expectedId = null;
+      }
+    }
+
+    // `context_compatible` is computed by rebuilding the packet. A backend
+    // process loaded before Restored V3 registration reports the known
+    // contract as CONTRACT_UNREGISTERED even though the build row is PERSISTED
+    // and points at the current immutable packet. That exact reason is accepted
+    // from status; packet readback below is still attempted, and every other
+    // incompatibility refuses navigation.
+    bool current(Map<String, dynamic> status) =>
+        status['status'] == 'PERSISTED' &&
+        status['context_id'] is String &&
+        status['source_is_current'] == true &&
+        status['builder_version'] == _restoredContextVersion;
+
+    Map<String, dynamic>? status;
+    try {
+      status = await AppLocator.m2.contextStatus(
+        draft.id,
+        confirmationId,
+        draft.revision,
+      );
+    } catch (_) {
+      status = null;
+    }
+    if (status == null ||
+        !current(status) ||
+        (expectedId != null && status['context_id'] != expectedId)) {
+      // Same backend service as the confirm route, reached through its
+      // existing idempotent route. It never writes a confirmation snapshot.
+      final built = await AppLocator.m2.buildContext(
+        draft.id,
+        confirmationId,
+        draft.revision,
+      );
+      expectedId = built.id;
+      status = await AppLocator.m2.contextStatus(
+        draft.id,
+        confirmationId,
+        draft.revision,
+      );
+      if (!current(status) || status['context_id'] != expectedId) {
+        throw StateError(
+          'The business context is not current and compatible after recovery.',
+        );
+      }
+    }
+
+    final contextId = status['context_id'] as String;
+    final reason = status['context_incompatible_reason'];
+    if (reason != null && reason != 'CONTRACT_UNREGISTERED') {
+      throw StateError(
+        'The persisted business context is incompatible ($reason).',
+      );
+    }
+    var verification = 'PACKET_VERIFIED';
+    Object? context;
+    try {
+      context = await AppLocator.m2.readContext(
+        draft.id,
+        confirmationId,
+        draft.revision,
+        contextId,
+      );
+      final data = (context as dynamic).data as Map<String, dynamic>;
+      final packet = data['packet'];
+      if (packet is! Map ||
+          packet['schema_version'] != 'sitewise-business-context/1' ||
+          packet['context_version'] != _restoredContextVersion ||
+          data['context_id'] != contextId ||
+          data['assessment_id'] != draft.id ||
+          data['confirmation_id'] != confirmationId ||
+          data['assessment_revision'] != draft.revision) {
+        throw const FormatException(
+          'The persisted business context failed its Restored V3 binding checks.',
+        );
+      }
+    } on AppFailure catch (failure) {
+      // Only the exact stale-process refusal is tolerated, and only when the
+      // status row already names a current Restored V3 packet. Restarting 8090
+      // is the owner's action; until then this is the honest, bounded fallback.
+      if (failure.backendCode != 'BCB_CONTRACT_VERSION_UNSUPPORTED' ||
+          reason != 'CONTRACT_UNREGISTERED') {
+        rethrow;
+      }
+      verification = 'STATUS_VERIFIED_PACKET_READ_HELD_BY_STALE_PROCESS';
+    }
+    return {
+      'context_id': contextId,
+      'status': status,
+      'context': context,
+      'verification': verification,
+    };
+  }
+
+  /// Actionable copy for a held submission, without claiming a write happened.
+  String _restoredSubmitError(Object failure) {
+    if (failure is AppFailure) {
+      if (failure.statusCode == 401) {
+        return 'Your session expired. Sign in again before submitting; no '
+            'navigation was attempted.';
+      }
+      if (failure.statusCode == 409 || failure.statusCode == 422) {
+        final code = failure.backendCode;
+        return 'The submission was held by the server${code == null ? '' : ' ($code)'}. '
+            'Your saved answers are retained; confirm and business context '
+            'were not treated as complete.';
+      }
+      if (failure is NetworkFailure) {
+        return 'The service could not be reached. The submission outcome is '
+            'unverified, so Stage 3 was not opened. Reload before retrying.';
+      }
+      final code = failure.backendCode;
+      return 'The submission could not be verified${code == null ? '' : ' ($code)'}. '
+          'Stage 3 was not opened.';
+    }
+    if (failure is FormatException || failure is StateError) {
+      return '$failure Stage 3 was not opened.';
+    }
+    return 'The submission was held. Stage 3 was not opened.';
+  }
+
   /// UI-01: persist one permitted finding decision through the existing route.
   ///
   /// The backend accepts exactly two codes. `KEEP_ORIGINAL` means the
@@ -1382,8 +1796,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       notice = '';
     });
     try {
-      final result =
-          await AppLocator.m2.decide(draft, findingId, decision, _uuid4());
+      final result = await AppLocator.m2.decide(
+        draft,
+        findingId,
+        decision,
+        _uuid4(),
+      );
       if (!mounted) return;
       final event = result['event'];
       final saved = event is Map && event['decision'] is String
@@ -1399,9 +1817,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => error =
-            'The finding decision was refused. Reload the current revision and '
-            'choose one of the two permitted decisions.');
+        setState(
+          () => error =
+              'The finding decision was refused. Reload the current revision and '
+              'choose one of the two permitted decisions.',
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -1413,7 +1833,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
+    final hex = bytes
+        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+        .join();
     return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
         '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
   }
@@ -1634,7 +2056,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         ]),
         for (final row in _assessments)
           button(
-            classes: 'sr-button${row['id'] == _selected ? ' sr-button--primary' : ''}',
+            classes:
+                'sr-button${row['id'] == _selected ? ' sr-button--primary' : ''}',
             attributes: {'type': 'button'},
             onClick: busy ? null : () => _open(row['id'] as String),
             [
@@ -1705,11 +2128,14 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     // applicable question marked effective_required by the server. Counting
     // inapplicable conditionals as "missing" made a complete draft look
     // unfinished, and counting raw saves flattered an empty one.
-    final requiredItems =
-        items.where((item) => item['effective_required'] == true).toList();
+    final requiredItems = items
+        .where((item) => item['effective_required'] == true)
+        .toList();
     final requiredAnswered = requiredItems
-        .where((item) =>
-            (draft.answers[item['item_key']]?['answer_state']) == 'ANSWERED')
+        .where(
+          (item) =>
+              (draft.answers[item['item_key']]?['answer_state']) == 'ANSWERED',
+        )
         .length;
     final requiredTotal = requiredItems.length;
     return div(classes: 'asw-qlayout m2q', [
@@ -1763,9 +2189,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                   'type': 'button',
                   if (i == index) 'aria-current': 'step',
                 },
-                events: events(
-                  onClick: () => setState(() => _itemIndex = i),
-                ),
+                events: events(onClick: () => setState(() => _itemIndex = i)),
                 [
                   span(classes: 'asw-qnav__label', [
                     Component.text(item['item_key'] as String? ?? '—'),
@@ -1779,9 +2203,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                       _isDirty(item)
                           ? '…'
                           : draft.answers[item['item_key']]?['answer_state'] ==
-                                  'ANSWERED'
-                              ? '✓'
-                              : '',
+                                'ANSWERED'
+                          ? '✓'
+                          : '',
                     ),
                   ]),
                 ],
@@ -1815,7 +2239,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final source = field['values_from'];
     if (source is String) {
       final answer = _draft?.answers[source];
-      final value = answer is Map ? (answer['value_json'] ?? answer['value']) : null;
+      final value = answer is Map
+          ? (answer['value_json'] ?? answer['value'])
+          : null;
       if (value is List) return [for (final v in value) '$v'];
     }
     return const <String>[];
@@ -1831,6 +2257,17 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final tag = instrument['version_tag'];
     return tag is String ? tag : null;
   }
+
+  /// Restored V3 is the only instrument whose Stage 2 submits directly to a
+  /// deterministic persisted business context. M2V2 keeps the older
+  /// review/confirm/concept-preview flow byte-for-byte.
+  bool get _isRestoredV3 =>
+      _instrumentVersion == 'M2V3-RESTORED-06c074e10dc6';
+
+  static const _restoredContextVersion = 'BCB-RESTORED-V3/1';
+  static final RegExp _uuidPattern = RegExp(
+    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  );
 
   /// The option codes currently selected for another item.
   ///
@@ -1854,29 +2291,29 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// carries no `for`, no input and no handler: nothing here can become a
   /// stored answer.
   Component _sampleGuidance(M2SampleGuidance guidance) => aside(
-        classes: 'asw-sample',
-        attributes: {'aria-label': 'Example guidance'},
-        [
-          p(classes: 'asw-sample__label', [
-            Component.text(guidance.heading),
-          ]),
-          for (final line in guidance.lines)
-            p(classes: 'asw-sample__text', [Component.text(line)]),
-          p(classes: 'asw-sample__note', [
-            Component.text(
-              'Synthetic example from a sample café scenario. It is not your '
-              'declaration, not customer evidence, and it is never saved.',
-            ),
-          ]),
-        ],
-      );
+    classes: 'asw-sample',
+    attributes: {'aria-label': 'Example guidance'},
+    [
+      p(classes: 'asw-sample__label', [Component.text(guidance.heading)]),
+      for (final line in guidance.lines)
+        p(classes: 'asw-sample__text', [Component.text(line)]),
+      p(classes: 'asw-sample__note', [
+        Component.text(
+          'Synthetic example from a sample café scenario. It is not your '
+          'declaration, not customer evidence, and it is never saved.',
+        ),
+      ]),
+    ],
+  );
 
   Component _compositeEditor(Map<String, dynamic> item) {
     final key = item['item_key'] as String? ?? '';
     final values = _editorComposite[key] ?? const <String, dynamic>{};
     final state = _editorState[key] ?? 'ANSWERED';
     // Only complain about what the entrepreneur has actually started editing.
-    final problem = _touched.contains(key) ? _compositeError(item, values) : null;
+    final problem = _touched.contains(key)
+        ? _compositeError(item, values)
+        : null;
     return div(classes: 'asw-composite', [
       // Every declared field is rendered. The schema has one conditional idea —
       // `conditional_required` — and it governs requiredness, not existence:
@@ -1885,9 +2322,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       for (final field in _compositeFields(item))
         _compositeField(item, field, values, state),
       if (problem != null)
-        p(classes: 'small', attributes: {'role': 'alert'}, [
-          Component.text(problem),
-        ]),
+        p(
+          classes: 'small',
+          attributes: {'role': 'alert'},
+          [Component.text(problem)],
+        ),
       div(classes: 'row', [
         button(
           classes: 'sr-button sr-button--primary',
@@ -1910,8 +2349,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     ]);
   }
 
-  Component _compositeField(Map<String, dynamic> item, Map<String, dynamic> field,
-      Map<String, dynamic> values, String state) {
+  Component _compositeField(
+    Map<String, dynamic> item,
+    Map<String, dynamic> field,
+    Map<String, dynamic> values,
+    String state,
+  ) {
     final key = item['item_key'] as String? ?? '';
     final name = '${field['name']}';
     final type = '${field['type']}';
@@ -1920,6 +2363,25 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final disabled = !_answerable(item);
     final value = values[name];
     final id = 'm2-$key-$name';
+    if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6' &&
+        key == 'V3_DETAILS') {
+      if (['product', 'portion', 'price', 'fulfil', 'charges'].contains(name) &&
+          values['exact'] != 'YES')
+        return const Component.fragment([]);
+      if (field['ui_checkbox'] == true)
+        return label([
+          input<bool>(
+            type: InputType.checkbox,
+            checked: value == 'YES',
+            disabled: disabled,
+            events: events(
+              onChange: (_) =>
+                  _setComposite(item, name, value == 'YES' ? 'NO' : 'YES'),
+            ),
+          ),
+          Component.text(fieldLabel),
+        ]);
+    }
     // A single-choice field stores one String; a multi-choice field stores a
     // List. Reading only the List form left every composite radio group
     // unselected when the item was reopened, so a saved `CONFIRMED` review or a
@@ -1929,48 +2391,59 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         ? [for (final v in value) '$v']
         : (value == null ? const <String>[] : ['$value']);
 
-    Component choice(String code, bool multi) => label(
-          classes: 'asw-answer${selected.contains(code) ? ' is-on' : ''}',
-          [
-            input<bool>(
-              type: multi ? InputType.checkbox : InputType.radio,
-              name: id,
-              // Each choice needs its own id: one shared id across a radio or
-              // checkbox group is invalid HTML and leaves `for` pointing at
-              // nothing, so a label click would not reliably toggle its input.
-              attributes: {'id': '$id-${code.toLowerCase()}'},
-              checked: selected.contains(code),
-              disabled: disabled,
-              events: events(
-                onChange: (_) {
-                  if (multi) {
-                    final next = [...selected];
-                    if (next.contains(code)) {
-                      next.remove(code);
-                    } else {
-                      next.add(code);
-                    }
-                    _setComposite(item, name, next);
+    Component choice(String code, bool multi) =>
+        label(classes: 'asw-answer${selected.contains(code) ? ' is-on' : ''}', [
+          input<bool>(
+            type: multi ? InputType.checkbox : InputType.radio,
+            name: id,
+            // Each choice needs its own id: one shared id across a radio or
+            // checkbox group is invalid HTML and leaves `for` pointing at
+            // nothing, so a label click would not reliably toggle its input.
+            attributes: {'id': '$id-${code.toLowerCase()}'},
+            checked: selected.contains(code),
+            disabled: disabled,
+            events: events(
+              onChange: (_) {
+                if (multi) {
+                  final next = [...selected];
+                  if (next.contains(code)) {
+                    next.remove(code);
                   } else {
-                    _setComposite(item, name, code);
+                    next.add(code);
                   }
-                },
-              ),
+                  if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6' &&
+                      key == 'V3_DETAILS') {
+                    const exclusive = {'Not decided', 'None planned'};
+                    if (exclusive.contains(code) && next.contains(code)) {
+                      next
+                        ..clear()
+                        ..add(code);
+                    } else if (!exclusive.contains(code)) {
+                      next.removeWhere(exclusive.contains);
+                    }
+                  }
+                  _setComposite(item, name, next);
+                } else {
+                  _setComposite(item, name, code);
+                }
+              },
             ),
-            Component.text(_humanise(code)),
-          ],
-        );
+          ),
+          Component.text(_humanise(code)),
+        ]);
 
     // `for` is only meaningful when the field renders one input carrying that
     // id. A choice group or a list has no single target, and pointing `for` at a
     // non-existent element is worse than having no `for` at all.
     final singleInput = type != 'ENUM' && type != 'MULTI' && type != 'LIST';
     return div(classes: 'asw-composite__field', [
-      label(attributes: {if (singleInput) 'for': id}, [
-        Component.text(required ? '$fieldLabel *' : fieldLabel),
-      ]),
+      label(
+        attributes: {if (singleInput) 'for': id},
+        [Component.text(required ? '$fieldLabel *' : fieldLabel)],
+      ),
       if (type == 'ENUM' || type == 'MULTI')
-        for (final code in _compositeChoices(field)) choice(code, type == 'MULTI')
+        for (final code in _compositeChoices(field))
+          choice(code, type == 'MULTI')
       else if (type == 'LIST')
         _compositeList(item, field, values, state)
       else if (type == 'AMOUNT_MYR')
@@ -1992,7 +2465,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         // so a note the entrepreneur wrote on two lines came back as one — the
         // stored value must be what was typed, not what an <input> can hold.
         textarea(
-          rows: field['max_length'] is int && (field['max_length'] as int) > 200 ? 4 : 1,
+          rows: field['max_length'] is int && (field['max_length'] as int) > 200
+              ? 4
+              : 1,
           classes: 'm1-textarea',
           attributes: {'id': id, 'aria-label': fieldLabel},
           events: events<String>(onInput: (v) => _setComposite(item, name, v)),
@@ -2013,8 +2488,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     ]);
   }
 
-  Component _compositeList(Map<String, dynamic> item, Map<String, dynamic> field,
-      Map<String, dynamic> values, String state) {
+  Component _compositeList(
+    Map<String, dynamic> item,
+    Map<String, dynamic> field,
+    Map<String, dynamic> values,
+    String state,
+  ) {
     final name = '${field['name']}';
     final raw = values[name];
     final rows = raw is List
@@ -2045,7 +2524,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                 attributes: {'aria-label': '${sub['name']} $i'},
                 events: events<String>(
                   onInput: (v) {
-                    final next = [for (final row in rows) {...row}];
+                    final next = [
+                      for (final row in rows) {...row},
+                    ];
                     next[i] = {...next[i], '${sub['name']}': v};
                     _setComposite(item, name, next);
                   },
@@ -2058,8 +2539,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             onClick: disabled
                 ? null
                 : () {
-                    final next = [for (final row in rows) {...row}]
-                      ..removeAt(i);
+                    final next = [
+                      for (final row in rows) {...row},
+                    ]..removeAt(i);
                     _setComposite(item, name, next);
                   },
             [Component.text('Remove')],
@@ -2086,8 +2568,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     M2Draft draft,
     Map<String, dynamic> item,
     int index,
-    int total,
-  ) {
+    int total, {
+    bool showNavigation = true,
+  }) {
     final key = item['item_key'] as String? ?? '';
     final kind = item['answer_kind'] as String? ?? '';
     final options = _options(item);
@@ -2096,173 +2579,181 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final codes = _editorCodes[key] ?? const <String>[];
     final saved = draft.answers.containsKey(key) && !_isDirty(item);
     final mode = _cardMode(item);
-    return div(attributes: {'id': 'm2-item-$key'}, [
-      div(classes: 'asw-qcard__header', [
-        span(classes: 'asw-qcard__code', [Component.text(key)]),
-        span(classes: 'asw-qcard__position', [
-          Component.text('Question ${index + 1} of $total'),
-        ]),
-        if (_isDirty(item))
-          span(classes: 'small asw-muted', [
-            Component.text(component.embedded
-                ? '· saving automatically…'
-                : '· unsaved changes'),
+    return div(
+      attributes: {'id': 'm2-item-$key'},
+      [
+        div(classes: 'asw-qcard__header', [
+          span(classes: 'asw-qcard__code', [Component.text(key)]),
+          span(classes: 'asw-qcard__position', [
+            Component.text('Question ${index + 1} of $total'),
           ]),
-      ]),
-      h2(classes: 'asw-qcard__prompt', [
-        Component.text(item['question_text'] as String? ?? ''),
-      ]),
-      div(classes: 'asw-qcard__meta', [
-        span(classes: 'asw-qcard__required', [
-          Component.text(_cardStatusLabel(item, mode)),
+          if (_isDirty(item))
+            span(classes: 'small asw-muted', [
+              Component.text(
+                component.embedded
+                    ? '· saving automatically…'
+                    : '· unsaved changes',
+              ),
+            ]),
         ]),
-        span(classes: 'small asw-muted', [
-          Component.text(
-            mode == 'answerable'
-                ? (multi
-                      ? 'Select all that apply.'
-                      : 'Choose one answer only.')
-                : '',
-          ),
+        h2(classes: 'asw-qcard__prompt', [
+          Component.text(item['question_text'] as String? ?? ''),
         ]),
-      ]),
-      if (mode == 'waiting')
-        _infoNotice(
-          'Answer ${_parentKey(item) ?? 'the earlier question'} first',
-          'This question depends on ${_parentTitle(item)}. Its options appear '
-              'once that answer is saved.',
-        ),
-      if (mode == 'inapplicable')
-        _infoNotice(
-          'Not applicable',
-          'This question does not apply given your answer to '
-              '${_parentTitle(item)}. You can move on.',
-        ),
-      if (mode == 'no_input')
-        _infoNotice(
-          'No answer set in this instrument version',
-          'Nothing can be selected here. This is a property of the instrument, '
-              'not a problem with your answer.',
-        ),
-      if (mode == 'inapplicable' && saved)
-        _infoNotice(
-          'A previous answer no longer applies',
-          'You answered this before ${_parentTitle(item)} changed. It is not '
-              'used while the question does not apply, and it has not been '
-              'deleted.',
-          action: (
-            'Mark as not applicable',
-            () => _saveAnswer(item, overrideState: 'NOT_APPLICABLE'),
+        div(classes: 'asw-qcard__meta', [
+          span(classes: 'asw-qcard__required', [
+            Component.text(_cardStatusLabel(item, mode)),
+          ]),
+          span(classes: 'small asw-muted', [
+            Component.text(
+              mode == 'answerable'
+                  ? (multi
+                        ? 'Select all that apply.'
+                        : 'Choose one answer only.')
+                  : '',
+            ),
+          ]),
+        ]),
+        if (mode == 'waiting')
+          _infoNotice(
+            'Answer ${_parentKey(item) ?? 'the earlier question'} first',
+            'This question depends on ${_parentTitle(item)}. Its options appear '
+                'once that answer is saved.',
           ),
-        ),
-      if (mode == 'answerable' && !editable)
-        _infoNotice(
-          'No answer set in this instrument version',
-          'Nothing can be selected here.',
-        ),
-      div(classes: 'asw-qcard__answers', [
-        if (mode == 'answerable' && kind == 'COMPOSITE')
-          _compositeEditor(item)
-        else if (mode == 'answerable' && kind == 'TEXT')
-          textarea(
-            rows: 5,
-            classes: 'm1-textarea',
-            attributes: {'aria-label': key},
-            onInput: (value) {
-              setState(() {
-                _editorText[key] = value;
-                _touched.add(key);
-              });
-              _scheduleAutoSave(textInput: true);
-            },
-            [Component.text(_editorText[key] ?? '')],
-          )
-        else if (mode == 'answerable')
-          for (final option in options)
-            label(
-              classes:
-                  'asw-answer${codes.contains(option['code']) ? ' is-on' : ''}',
-              [
-                input<bool>(
-                  type: multi ? InputType.checkbox : InputType.radio,
-                  name: 'm2-$key',
-                  checked: codes.contains(option['code']),
-                  // A skipped single/multi item keeps ANSWERED among its
-                  // allowed states, so the same rule applies here: the
-                  // choice stays open and picking one re-opens the answer.
-                  disabled: !_answerable(item),
-                  events: events(
-                    onChange: (_) {
-                      setState(() {
-                        final code = option['code'] as String;
-                        final current = [...(_editorCodes[key] ?? const <String>[])];
-                        if (multi) {
-                          current.contains(code)
-                              ? current.remove(code)
-                              : current.add(code);
-                        } else {
-                          current
-                            ..clear()
-                            ..add(code);
-                        }
-                        _editorCodes[key] = current;
-                        _touched.add(key);
-                        _editorState[key] = 'ANSWERED';
-                      });
-                      _scheduleAutoSave();
-                    },
+        if (mode == 'inapplicable')
+          _infoNotice(
+            'Not applicable',
+            'This question does not apply given your answer to '
+                '${_parentTitle(item)}. You can move on.',
+          ),
+        if (mode == 'no_input')
+          _infoNotice(
+            'No answer set in this instrument version',
+            'Nothing can be selected here. This is a property of the instrument, '
+                'not a problem with your answer.',
+          ),
+        if (mode == 'inapplicable' && saved)
+          _infoNotice(
+            'A previous answer no longer applies',
+            'You answered this before ${_parentTitle(item)} changed. It is not '
+                'used while the question does not apply, and it has not been '
+                'deleted.',
+            action: (
+              'Mark as not applicable',
+              () => _saveAnswer(item, overrideState: 'NOT_APPLICABLE'),
+            ),
+          ),
+        if (mode == 'answerable' && !editable)
+          _infoNotice(
+            'No answer set in this instrument version',
+            'Nothing can be selected here.',
+          ),
+        div(classes: 'asw-qcard__answers', [
+          if (mode == 'answerable' && kind == 'COMPOSITE')
+            _compositeEditor(item)
+          else if (mode == 'answerable' && kind == 'TEXT')
+            textarea(
+              rows: 5,
+              classes: 'm1-textarea',
+              attributes: {'aria-label': key},
+              onInput: (value) {
+                setState(() {
+                  _editorText[key] = value;
+                  _touched.add(key);
+                });
+                _scheduleAutoSave(textInput: true);
+              },
+              [Component.text(_editorText[key] ?? '')],
+            )
+          else if (mode == 'answerable')
+            for (final option in options)
+              label(
+                classes:
+                    'asw-answer${codes.contains(option['code']) ? ' is-on' : ''}',
+                [
+                  input<bool>(
+                    type: multi ? InputType.checkbox : InputType.radio,
+                    name: 'm2-$key',
+                    checked: codes.contains(option['code']),
+                    // A skipped single/multi item keeps ANSWERED among its
+                    // allowed states, so the same rule applies here: the
+                    // choice stays open and picking one re-opens the answer.
+                    disabled: !_answerable(item),
+                    events: events(
+                      onChange: (_) {
+                        setState(() {
+                          final code = option['code'] as String;
+                          final current = [
+                            ...(_editorCodes[key] ?? const <String>[]),
+                          ];
+                          if (multi) {
+                            current.contains(code)
+                                ? current.remove(code)
+                                : current.add(code);
+                          } else {
+                            current
+                              ..clear()
+                              ..add(code);
+                          }
+                          _editorCodes[key] = current;
+                          _touched.add(key);
+                          _editorState[key] = 'ANSWERED';
+                        });
+                        _scheduleAutoSave();
+                      },
+                    ),
                   ),
+                  span(classes: 'asw-answer__label', [
+                    Component.text('${option['label'] ?? option['code']}'),
+                  ]),
+                ],
+              ),
+        ]),
+        // No "skip for now" affordance: an optional item is either answered or
+        // left unanswered, and leaving it unanswered is already a valid state the
+        // review step reports. An explicit skip button added a second way to say
+        // the same thing, and a NOT_PROVIDED toggle that could be flipped back and
+        // forth made the saved state harder to read than the answer itself.
+        if (showNavigation)
+          div(classes: 'asw-qcard__footer', [
+            div(classes: 'asw-qcard__group', [
+              ActionButton(
+                'Previous',
+                variant: 'secondary',
+                onClick: index == 0
+                    ? null
+                    : () => setState(() => _itemIndex = index - 1),
+              ),
+            ]),
+            div(classes: 'asw-qcard__group', [
+              // One primary action per card: the forward step while there is one,
+              // and the save itself on the last item. Two dark buttons side by side
+              // read as a choice between two equally weighted actions, which is not
+              // what this card offers.
+              if (!component.embedded)
+                ActionButton(
+                  busy ? 'Saving…' : 'Save answer',
+                  variant: index < total - 1 ? 'secondary' : 'primary',
+                  icon: 'save',
+                  onClick: busy ? null : () => _saveAnswer(item),
                 ),
-                span(classes: 'asw-answer__label', [
-                  Component.text('${option['label'] ?? option['code']}'),
-                ]),
-              ],
+              if (index < total - 1)
+                ActionButton(
+                  'Next question',
+                  icon: 'arrow_forward',
+                  onClick: () => setState(() => _itemIndex = index + 1),
+                ),
+            ]),
+          ]),
+        // Kept visible on purpose: this card writes to the real M2 router, and
+        // the endpoint is how a reviewer checks that claim.
+        if (!component.embedded)
+          p(classes: 'small asw-muted m2q__endpoint', [
+            Component.text(
+              'Writes PUT /api/v1/m2/assessments/{id}/answers/$key',
             ),
-      ]),
-      // No "skip for now" affordance: an optional item is either answered or
-      // left unanswered, and leaving it unanswered is already a valid state the
-      // review step reports. An explicit skip button added a second way to say
-      // the same thing, and a NOT_PROVIDED toggle that could be flipped back and
-      // forth made the saved state harder to read than the answer itself.
-      div(classes: 'asw-qcard__footer', [
-        div(classes: 'asw-qcard__group', [
-          ActionButton(
-            'Previous',
-            variant: 'secondary',
-            onClick: index == 0
-                ? null
-                : () => setState(() => _itemIndex = index - 1),
-          ),
-        ]),
-        div(classes: 'asw-qcard__group', [
-          // One primary action per card: the forward step while there is one,
-          // and the save itself on the last item. Two dark buttons side by side
-          // read as a choice between two equally weighted actions, which is not
-          // what this card offers.
-          if (!component.embedded)
-            ActionButton(
-              busy ? 'Saving…' : 'Save answer',
-              variant: index < total - 1 ? 'secondary' : 'primary',
-              icon: 'save',
-              onClick: busy ? null : () => _saveAnswer(item),
-            ),
-          if (index < total - 1)
-            ActionButton(
-              'Next question',
-              icon: 'arrow_forward',
-              onClick: () => setState(() => _itemIndex = index + 1),
-            ),
-        ]),
-      ]),
-      // Kept visible on purpose: this card writes to the real M2 router, and
-      // the endpoint is how a reviewer checks that claim.
-      if (!component.embedded)
-        p(classes: 'small asw-muted m2q__endpoint', [
-          Component.text(
-            'Writes PUT /api/v1/m2/assessments/{id}/answers/$key',
-          ),
-        ]),
-    ]);
+          ]),
+      ],
+    );
   }
 
   Component _infoNotice(
@@ -2504,7 +2995,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     _statusLine(),
     if (_unbound) _unboundNotice(),
     if (!_unbound && _draft == null) _chooser(),
-    if (_draft != null) ...[
+    if (_draft != null && _presentationGroups.isNotEmpty) _groupedDeclaration(),
+    if (_draft != null && _presentationGroups.isEmpty) ...[
       p(classes: 'small asw-muted', [
         Component.text(
           'M2 status: ${_m2StatusLabel()}'
@@ -2513,15 +3005,247 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       ]),
       _saveBar(),
       _editor(),
-      if (_m2StatusLabel() == 'Confirmed' ||
-          _m2StatusLabel().startsWith('Required answers complete'))
+      if (_isRestoredV3) _restoredV3SubmitSection(),
+      if (!_isRestoredV3 &&
+          (_m2StatusLabel() == 'Confirmed' ||
+              _m2StatusLabel().startsWith('Required answers complete')))
         _reviewSection(),
       // Only a confirmed revision can be evaluated: the route refuses anything
       // else with 409 M2_CONFIRMATION_REQUIRED, so mounting the button earlier
       // would offer an action that cannot succeed.
-      if (_m2StatusLabel() == 'Confirmed') _bdj(),
+      if (!_isRestoredV3 && _m2StatusLabel() == 'Confirmed') _bdj(),
     ],
   ]);
+
+  List<M2PresentationGroup> get _presentationGroups => m2PresentationGroups(
+    _instrumentVersion,
+    _items.map((item) => '${item['item_key']}'),
+  );
+
+  /// Reuse the existing schema-driven controls and persistence path. Only the
+  /// presentation changes: ten expandable cards and one right status rail.
+  Component _groupedDeclaration() {
+    final draft = _draft!;
+    final items = _items;
+    final groups = _presentationGroups;
+    final required = items
+        .where((item) => item['effective_required'] == true)
+        .toList();
+    bool saved(Map<String, dynamic> item) =>
+        !_isDirty(item) &&
+        draft.answers[item['item_key']]?['answer_state'] == 'ANSWERED';
+    final answered = required.where(saved).length;
+    final percent = required.isEmpty
+        ? 0
+        : (answered * 100 / required.length).round();
+    final confirmed = _m2StatusLabel() == 'Confirmed' && _dirtyCount() == 0;
+    final ready = required.every(saved) && !busy && !_autoSaveInFlight;
+    return div(classes: 'm2-declaration', [
+      div(classes: 'm2-declaration__main stack stack--md', [
+        div(classes: 'm2-declaration__intro', [
+          h2([Component.text('Tell us about your business')]),
+          if (_instrumentVersion == 'M2V2-20261122-1' &&
+              component.marketplaceAssessmentId != null)
+            div(classes: 'm1-notice', [
+              p([
+                Component.text(
+                  'This is the historical 19-item M2V2 questionnaire. Restored V3 has a 12-question bank: five fixed questions, at most two adaptive follow-ups and conditional D1. Your existing answers and confirmations will remain in history.',
+                ),
+              ]),
+              ActionButton(
+                'Switch to Restored V3',
+                onClick: busy || _dirtyCount() > 0 ? null : _switchToRestoredV3,
+              ),
+            ]),
+          if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6')
+            p(classes: 'm1-notice', [
+              Component.text(
+                'Restored V3 · 12 question definitions · 5 fixed + up to 2 adaptive + conditional D1. Supporting business details and the rental limit are optional context, not extra diagnostic questions.',
+              ),
+            ]),
+          p(classes: 'asw-muted', [
+            Component.text(
+              _isRestoredV3
+                  ? 'Work through each group, then submit once every required '
+                      'answer is saved. Choose an undecided answer where it is '
+                      'offered; you do not need to invent details.'
+                  : 'Work through each group, then review your declaration. '
+                      'Choose an undecided answer where it is offered; you do '
+                      'not need to invent details.',
+            ),
+          ]),
+          p(classes: 'small asw-muted', [
+            Component.text(
+              'Questionnaire ${_instrumentVersion ?? '—'} · saved revision ${draft.revision}',
+            ),
+          ]),
+          div(classes: 'actions-row', [
+            ActionButton(
+              'Expand all groups',
+              variant: 'secondary',
+              onClick: () => setState(() {
+                _openM2Groups.addAll(groups.map((group) => group.id));
+              }),
+            ),
+            ActionButton(
+              'Collapse all groups',
+              variant: 'secondary',
+              onClick: () => setState(_openM2Groups.clear),
+            ),
+          ]),
+        ]),
+        for (final (groupIndex, group) in groups.indexed)
+          section(
+            classes: 'm2-declaration__group',
+            attributes: {'id': 'm2-section-${group.id}'},
+            [
+              button(
+                classes: 'm2-declaration__group-toggle',
+                attributes: {
+                  'type': 'button',
+                  'aria-expanded': '${_openM2Groups.contains(group.id)}',
+                  'aria-controls': 'm2-group-${group.id}',
+                },
+                onClick: () => setState(() {
+                  if (!_openM2Groups.add(group.id))
+                    _openM2Groups.remove(group.id);
+                }),
+                [
+                  span(classes: 'm2-declaration__number', [
+                    Component.text('${groupIndex + 1}'.padLeft(2, '0')),
+                  ]),
+                  span(classes: 'm2-declaration__group-title', [
+                    Component.text(group.title),
+                  ]),
+                  span(classes: 'm2-declaration__group-state', [
+                    Component.text(
+                      '${items.where((item) => group.itemKeys.contains(item['item_key'])).where(saved).length}'
+                      ' / ${group.itemKeys.length} saved',
+                    ),
+                  ]),
+                  span(
+                    attributes: const {'aria-hidden': 'true'},
+                    [
+                      Component.text(
+                        _openM2Groups.contains(group.id) ? '−' : '+',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              div(
+                classes: 'm2-declaration__group-body',
+                attributes: {
+                  'id': 'm2-group-${group.id}',
+                  if (!_openM2Groups.contains(group.id)) 'hidden': '',
+                },
+                [
+                  for (final (index, item) in items.indexed)
+                    if (group.itemKeys.contains(item['item_key']))
+                      div(
+                        classes: 'm2-declaration__item',
+                        key: ValueKey(item['item_key']),
+                        [
+                          _itemEditor(
+                            draft,
+                            item,
+                            index,
+                            items.length,
+                            showNavigation: false,
+                          ),
+                        ],
+                      ),
+                ],
+              ),
+            ],
+          ),
+        if (_isRestoredV3) _restoredV3SubmitSection(),
+        if (!_isRestoredV3 && (ready || confirmed)) _reviewSection(),
+        if (!_isRestoredV3 && confirmed) _bdj(),
+      ]),
+      aside(
+        classes: 'm2-declaration__rail',
+        attributes: const {'aria-label': 'Declaration progress'},
+        [
+          h2([Component.text('Declaration progress')]),
+          p(classes: 'm2-declaration__percent', [Component.text('$percent%')]),
+          div(
+            classes: 'm2-declaration__progress',
+            attributes: {
+              'role': 'progressbar',
+              'aria-valuemin': '0',
+              'aria-valuemax': '100',
+              'aria-valuenow': '$percent',
+              'aria-label': 'Saved required answers',
+            },
+            [
+              div(
+                styles: Styles(width: Unit.percent(percent.toDouble())),
+                const [],
+              ),
+            ],
+          ),
+          p(classes: 'small asw-muted', [
+            Component.text(
+              '$answered of ${required.length} required answers saved',
+            ),
+          ]),
+          p(
+            classes: confirmed ? 'm2-declaration__complete' : 'small asw-muted',
+            [
+              Component.text(
+                confirmed
+                    ? '✓ Business declaration confirmed'
+                    : 'Not confirmed for the current answers',
+              ),
+            ],
+          ),
+          nav(
+            attributes: const {'aria-label': 'Business declaration groups'},
+            [
+              for (final group in groups)
+                a(
+                  href: '#m2-section-${group.id}',
+                  classes: 'm2-declaration__jump',
+                  events: events(
+                    onClick: () {
+                      setState(() => _openM2Groups.add(group.id));
+                      // Wait until the expanded controls have rendered before
+                      // scrolling. The router handles fragment links itself.
+                      Timer.run(() {
+                        if (mounted)
+                          scrollDomIntoView('m2-section-${group.id}');
+                      });
+                    },
+                  ),
+                  [
+                    span([Component.text(group.title)]),
+                    span(classes: 'm2-declaration__complete', [
+                      Component.text(
+                        items
+                                .where(
+                                  (item) =>
+                                      group.itemKeys.contains(item['item_key']),
+                                )
+                                .every(saved)
+                            ? '✓'
+                            : '○',
+                      ),
+                    ]),
+                  ],
+                ),
+            ],
+          ),
+          _saveBar(),
+          p(classes: 'small asw-muted', [
+            Component.text(
+              'Saving a draft does not confirm it. Research readiness is checked separately.',
+            ),
+          ]),
+        ],
+      ),
+    ]);
+  }
 
   /// The deterministic draft concept, shown before the M2-21 confirm control.
   ///
@@ -2535,7 +3259,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final draft = _draft;
     if (draft == null) return div(const []);
     final preview = _conceptPreview;
-    final current = preview != null &&
+    final current =
+        preview != null &&
         preview['assessment_id'] == draft.id &&
         preview['assessment_revision'] == draft.revision;
     final text = preview?['preview_text'];
@@ -2588,9 +3313,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         Component.text(
           'This card creates no confirmation and no business context.'
           '${current ? ' Server-reported: creates_confirmation = '
-                '${preview['creates_confirmation']}, creates_business_context = '
-                '${preview['creates_business_context']}, model_invoked = '
-                '${preview['model_invoked']}.' : ''}',
+                    '${preview['creates_confirmation']}, creates_business_context = '
+                    '${preview['creates_business_context']}, model_invoked = '
+                    '${preview['model_invoked']}.' : ''}',
         ),
       ]),
     ]);
@@ -2625,7 +3350,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         unmapped.isEmpty) {
       return [
         p(classes: 'small asw-muted', [
-          Component.text('No gaps reported: every projection input is accounted for.'),
+          Component.text(
+            'No gaps reported: every projection input is accounted for.',
+          ),
         ]),
       ];
     }
@@ -2637,12 +3364,14 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         ),
       if (skipped.isNotEmpty)
         _previewGapGroup('Deliberately not provided', skipped),
-      if (absent.isNotEmpty)
-        _previewGapGroup('Never answered', absent),
+      if (absent.isNotEmpty) _previewGapGroup('Never answered', absent),
       if (notApplicable.isNotEmpty)
         _previewGapGroup('Not applicable to these answers', notApplicable),
       if (unmapped.isNotEmpty)
-        _previewGapGroup('Answered, but outside the concept projection', unmapped),
+        _previewGapGroup(
+          'Answered, but outside the concept projection',
+          unmapped,
+        ),
     ];
   }
 
@@ -2665,7 +3394,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       h2([Component.text('Business declaration review')]),
       p([Component.text('Saved M2 revision ${draft.revision}')]),
       if (_confirmation != null)
-        p([Component.text('Confirmation ${_confirmation!['id']} · revision ${_confirmation!['assessment_revision']}')]),
+        p([
+          Component.text(
+            'Confirmation ${_confirmation!['id']} · revision ${_confirmation!['assessment_revision']}',
+          ),
+        ]),
       // Persisted business context for the confirmation above, restored when the
       // page opens. Read-only: it reports what already exists and never starts a
       // build. Absent until a context has actually been persisted, so it cannot
@@ -2707,18 +3440,52 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             variant: 'secondary',
             onClick: busy || _autoSaveInFlight ? null : _reviewDeclarations,
           ),
-          if (_showReview)
-            _aiConsentControl(),
+          if (_showReview) _aiConsentControl(),
           if (_showReview)
             ActionButton(
               'Confirm business declaration',
               icon: 'verified',
-              onClick: busy || _autoSaveInFlight || _dirtyCount() > 0 || _reviewedRevision != draft.revision
+              onClick:
+                  busy ||
+                      _autoSaveInFlight ||
+                      _dirtyCount() > 0 ||
+                      _reviewedRevision != draft.revision
                   ? null
                   : _confirmDeclarationBeforeBdj,
             ),
         ],
       ]),
+    ]);
+  }
+
+  /// The single Restored V3 Stage 2 action.
+  ///
+  /// No concept preview, no review summary and no separate confirm button are
+  /// mounted here. The one action performs all of them server-side, then opens
+  /// Stage 3 only after the persisted context has been verified.
+  Component _restoredV3SubmitSection() {
+    final draft = _draft;
+    if (draft == null) return div(const []);
+    return section(classes: 'panel asw-inline', [
+      h2([Component.text('Submit business answers')]),
+      p(classes: 'small asw-muted', [
+        Component.text(
+          'Submitting confirms your saved answers and prepares the business '
+          'context for research objective evaluation.',
+        ),
+      ]),
+      _aiConsentControl(),
+      ActionButton(
+        'Submit & Continue to Stage 3',
+        onClick: busy || _autoSaveInFlight ? null : _submitRestoredV3,
+      ),
+      if (busy)
+        p(classes: 'small asw-muted', [
+          Component.text(
+            'Checking saved answers, current confirmation and persisted '
+            'business context. Do not submit again.',
+          ),
+        ]),
     ]);
   }
 
@@ -2728,13 +3495,21 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (draft == null) return 'Not started';
     final assessment = (draft.data['assessment'] as Map?) ?? const {};
     final confirmed = assessment['confirmed_revision'];
-    if ((confirmed != null && confirmed == draft.revision) || _confirmation?['assessment_revision'] == draft.revision) return 'Confirmed';
+    if ((confirmed != null && confirmed == draft.revision) ||
+        _confirmation?['assessment_revision'] == draft.revision)
+      return 'Confirmed';
     final missing = draft.items
-        .where((item) =>
-            item['effective_required'] == true &&
-            (draft.answers[item['item_key']]?['answer_state']) != 'ANSWERED')
+        .where(
+          (item) =>
+              item['effective_required'] == true &&
+              (draft.answers[item['item_key']]?['answer_state']) != 'ANSWERED',
+        )
         .length;
-    if (missing == 0) return 'Required answers complete — ready for review';
+    if (missing == 0) {
+      return _isRestoredV3
+          ? 'Required answers complete — ready to submit'
+          : 'Required answers complete — ready for review';
+    }
     return 'Draft in progress — $missing required answer(s) outstanding';
   }
 
@@ -2751,10 +3526,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         error != null
             ? 'Autosave needs attention — see the error below.'
             : busy || _autoSaveInFlight
-                ? 'Saving answers…'
-                : _dirtyCount() > 0
-                    ? 'Changes waiting to save…'
-                    : 'Draft up to date',
+            ? 'Saving answers…'
+            : _dirtyCount() > 0
+            ? 'Changes waiting to save…'
+            : 'Draft up to date',
       ),
     ]),
     ActionButton(
@@ -2764,11 +3539,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       onClick: busy || _autoSaveInFlight ? null : _pauseForNow,
     ),
     if (_pauseReady)
-      a(
-        href: '/entrepreneur/assessments',
-        classes: 'sr-button',
-        [Component.text('Return to assessments')],
-      ),
+      a(href: '/entrepreneur/assessments', classes: 'sr-button', [
+        Component.text('Return to assessments'),
+      ]),
   ]);
 
   int _dirtyCount() {
@@ -2826,8 +3599,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       }
       final value = _editorValue(fresh, state);
       try {
-        final updated = await AppLocator.m2.save(_draft!, key, state, value,
-            marketplaceAssessmentId: component.marketplaceAssessmentId);
+        final updated = await AppLocator.m2.save(
+          _draft!,
+          key,
+          state,
+          value,
+          marketplaceAssessmentId: component.marketplaceAssessmentId,
+        );
         if (!mounted) return;
         _draft = updated;
         _confirmation = null;
@@ -2841,7 +3619,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         if (failure is AppFailure) {
           final code = failure.backendCode;
           final guidance = code == 'REVISION_CONFLICT'
-              ? 'Reload the current assessment revision.' : failure.userMessage;
+              ? 'Reload the current assessment revision.'
+              : failure.userMessage;
           failureMessages.add('$guidance${code == null ? '' : ' ($code)'}');
         } else {
           failureMessages.add('The answer could not be verified.');
@@ -2857,21 +3636,22 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           for (final item in _draft!.items)
             if (_isDirty(item)) item['item_key'] as String,
         };
-        _seedEditors(_draft!, preserve: {
-          ...failed,
-          ...skipped,
-          ...changedAfterRequest,
-        });
+        _seedEditors(
+          _draft!,
+          preserve: {...failed, ...skipped, ...changedAfterRequest},
+        );
       }
       busy = false;
       _savedRevision = _draft?.revision;
       if (failed.isEmpty && skipped.isEmpty) {
         notice = 'Assessment draft saved successfully.';
       } else if (failed.isEmpty) {
-        notice = 'Assessment draft saved. ${skipped.length} answer(s) no longer '
+        notice =
+            'Assessment draft saved. ${skipped.length} answer(s) no longer '
             'apply and were left unchanged.';
       } else {
-        error = 'Draft partially saved: $saved stored, ${failed.length} not '
+        error =
+            'Draft partially saved: $saved stored, ${failed.length} not '
             'stored (${failed.join(', ')}). Your edits for those questions are '
             'kept. ${failureMessages.toSet().join(' ')}';
       }
@@ -2880,7 +3660,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     // Only re-read when something was actually stored: a fully failed round
     // leaves the revision untouched, and refetching would replace a readable
     // preview with a spinner for no new information.
-    if (saved > 0) unawaited(_loadConceptPreview());
+    if (saved > 0 && !_isRestoredV3) unawaited(_loadConceptPreview());
   }
 
   /// Abandon unsaved editor state. Stored answers are untouched.
@@ -2905,7 +3685,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// assessment.
   Component _unboundNotice() => div(classes: 'bdj-empty', [
     p(classes: 'bdj-empty__title', [
-      Component.text('This assessment is not linked to an M2 research assessment'),
+      Component.text(
+        'This assessment is not linked to an M2 research assessment',
+      ),
     ]),
     p(classes: 'bdj-empty__body', [
       Component.text(

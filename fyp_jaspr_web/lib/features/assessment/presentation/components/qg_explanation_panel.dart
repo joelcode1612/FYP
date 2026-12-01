@@ -88,6 +88,20 @@ class _QgExplanationPanelState extends State<QgExplanationPanel> {
         _errorMessage = result.failure?.message;
       }
     });
+
+    // Confirm display only once the prose is actually in the tree: the state
+    // above is what puts it there. A successful fetch that the reader never sees
+    // (collapsed, or replaced before paint) is not a display, and the server
+    // cannot tell the difference on its own — that is why this is a separate act.
+    final shown = _explanation;
+    final auditId = shown?.auditId;
+    if (shown != null && shown.isRendered && auditId != null && _expanded) {
+      await component.api.confirmDisplayed(
+        assessmentId: component.assessmentId,
+        candidateId: component.candidateId,
+        auditId: auditId,
+      );
+    }
   }
 
   void _toggle() {

@@ -1,0 +1,25 @@
+{
+  "status": "REGISTERED_OWNER_AUTHORIZED",
+  "database": "project1_pg18_migrated_tests",
+  "port": 5544,
+  "instrument": {
+    "id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+    "code": "M2V3_RESTORED",
+    "version_tag": "M2V3-RESTORED-06c074e10dc6",
+    "schema_digest": "2fc19f3af04c454286b31b36c9b7fae7c86aa2c08ec1b8698e5840030d218c30",
+    "approval_state": "AUTHORIZED"
+  },
+  "diagnostic_question_bank": 12,
+  "optional_supporting_storage_items": 2,
+  "legacy_counts_unchanged": {
+    "m2_assessments": 163,
+    "m2_answer_revisions": 1421,
+    "m2_confirmation_snapshots": 109,
+    "m2_bdj_objective_proposals": 95,
+    "m2_bdj_objective_decisions": 82
+  },
+  "default_instrument_changed": false,
+  "existing_assessment_switched": false,
+  "backup": "C:\\Users\\HP\\Documents\\SiteWise_Design_Deliverables\\database_backups\\20261201T073215Z\\project1_pg18_migrated_tests.dump",
+  "authorization": "Owner approved V3 registration and explicit versioned switch in this chat."
+}

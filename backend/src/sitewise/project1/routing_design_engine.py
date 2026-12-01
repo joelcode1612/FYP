@@ -59,6 +59,9 @@ produce the same states, and no model is consulted.
 """
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass
+import hashlib
+import json
 from typing import Any
 
 from sitewise.project1.routing_design_comparison import _admits, _holds, _normalise
@@ -324,3 +327,307 @@ def completion(projection) -> dict:
         'unanswered_required': outstanding,
         'blocked': blocked,
     }
+
+
+# Internal execution foundation, deliberately absent from publication and HTTP
+# dispatch. These types are not the future LLM/public contract. A trusted adapter
+# must eventually bind persisted approvals, answer events and actor ownership.
+TRANSITION_VERSION = 'ar-transition-test/1'
+
+
+class TransitionRefused(ValueError):
+    """Controlled design/execution failure; never a completion outcome."""
+
+
+@dataclass(frozen=True)
+class AnswerCondition:
+    question_id: str
+    operator: str
+    code: str
+
+
+@dataclass(frozen=True)
+class TransitionQuestion:
+    question_id: str
+    codes: tuple[str, ...]
+    required: bool = True
+    applicability: tuple[AnswerCondition, ...] = ()
+    resolution_codes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class QuestionTransition:
+    source: str
+    destination: str
+    conditions: tuple[AnswerCondition, ...] = ()
+
+
+@dataclass(frozen=True)
+class TransitionTerminal:
+    terminal_id: str
+    kind: str
+    reason: str
+    policy_id: str = ''
+
+
+@dataclass(frozen=True)
+class TransitionDesign:
+    configuration_id: str
+    revision: int
+    start: str
+    questions: tuple[TransitionQuestion, ...]
+    transitions: tuple[QuestionTransition, ...]
+    terminals: tuple[TransitionTerminal, ...]
+    version: str = TRANSITION_VERSION
+
+
+@dataclass(frozen=True)
+class RecordedTransitionAnswer:
+    question_id: str
+    codes: tuple[str, ...]
+    event_id: str
+
+
+@dataclass(frozen=True)
+class AuthorizedTerminalPolicy:
+    policy_id: str
+    kind: str
+    conditions: tuple[AnswerCondition, ...]
+
+
+@dataclass(frozen=True)
+class TransitionTestAuthority:
+    """Trusted test-harness input, never accepted from an HTTP/LLM payload.
+
+    Not an authentication mechanism. There is deliberately no production scope;
+    future integration requires a separately approved server-side authority port.
+    """
+    design_digest: str
+    configuration_id: str
+    revision: int
+    receipt: str
+    policies: tuple[AuthorizedTerminalPolicy, ...] = ()
+    scope: str = 'INTERNAL_TEST_ONLY'
+
+
+def transition_digest(value) -> str:
+    return hashlib.sha256(json.dumps(
+        asdict(value) if hasattr(value, '__dataclass_fields__') else value,
+        sort_keys=True, separators=(',', ':'), ensure_ascii=False,
+    ).encode('utf-8')).hexdigest()
+
+
+def validate_transition_design(design: TransitionDesign) -> None:
+    """Validate the bounded internal representation, without I/O or authority."""
+    def refuse(code):
+        raise TransitionRefused(code)
+
+    if not isinstance(design, TransitionDesign):
+        refuse('AR_DESIGN_MALFORMED')
+    if (design.version != TRANSITION_VERSION or not isinstance(design.configuration_id, str)
+            or not design.configuration_id
+            or type(design.revision) is not int or design.revision < 0):
+        refuse('AR_DESIGN_VERSION_OR_BINDING_INVALID')
+    if (not isinstance(design.questions, tuple) or not design.questions
+            or len(design.questions) > 256 or not isinstance(design.transitions, tuple)
+            or len(design.transitions) > 2048 or not isinstance(design.terminals, tuple)
+            or not design.terminals or len(design.terminals) > 256):
+        refuse('AR_DESIGN_MALFORMED')
+    if (any(not isinstance(q, TransitionQuestion) for q in design.questions)
+            or any(not isinstance(t, TransitionTerminal) for t in design.terminals)
+            or any(not isinstance(e, QuestionTransition) for e in design.transitions)):
+        refuse('AR_DESIGN_MALFORMED')
+    if (any(not isinstance(q.question_id, str) or not q.question_id for q in design.questions)
+            or any(not isinstance(t.terminal_id, str) or not t.terminal_id for t in design.terminals)
+            or not isinstance(design.start, str)):
+        refuse('AR_NODE_INVALID_OR_DUPLICATE')
+    questions = {q.question_id: q for q in design.questions}
+    terminals = {t.terminal_id: t for t in design.terminals}
+    nodes = set(questions) | set(terminals)
+    if (len(nodes) != len(design.questions) + len(design.terminals)
+            or any(not isinstance(n, str) or not n for n in nodes)
+            or design.start not in questions):
+        refuse('AR_NODE_INVALID_OR_DUPLICATE')
+
+    def conditions_valid(conditions):
+        if not isinstance(conditions, tuple) or len(conditions) > 32:
+            refuse('AR_CONDITIONS_MALFORMED')
+        for condition in conditions:
+            if not isinstance(condition, AnswerCondition):
+                refuse('AR_CONDITIONS_MALFORMED')
+            if not isinstance(condition.question_id, str) or condition.question_id not in questions:
+                refuse('AR_UNKNOWN_QUESTION')
+            if not isinstance(condition.operator, str) or condition.operator not in {'EQ', 'CONTAINS'}:
+                refuse('AR_UNSUPPORTED_OPERATOR')
+            if condition.code not in questions[condition.question_id].codes:
+                refuse('AR_INVALID_ANSWER_CODE')
+
+    for q in design.questions:
+        if (not isinstance(q.codes, tuple) or not q.codes or len(q.codes) > 256
+                or any(not isinstance(code, str) or not code for code in q.codes)
+                or len(set(q.codes)) != len(q.codes) or type(q.required) is not bool):
+            refuse('AR_QUESTION_MALFORMED')
+        if (not isinstance(q.resolution_codes, tuple)
+                or any(code not in q.codes for code in q.resolution_codes)
+                or (q.required and not q.resolution_codes)):
+            refuse('AR_MEASUREMENT_RESOLUTION_POLICY_REQUIRED')
+    # Validate every codebook before conditions may dereference another question.
+    # A later malformed node must produce a controlled refusal, not TypeError.
+    for q in design.questions:
+        conditions_valid(q.applicability)
+        if any(c.question_id == q.question_id for c in q.applicability):
+            refuse('AR_SELF_APPLICABILITY')
+    for t in design.terminals:
+        if (not isinstance(t.kind, str)
+                or t.kind not in {'SCREEN_OUT', 'EARLY_COMPLETE', 'NORMAL_COMPLETE'}
+                or not isinstance(t.reason, str) or not t.reason
+                or not isinstance(t.policy_id, str)):
+            refuse('AR_TERMINAL_INVALID')
+    edges = {q: [] for q in questions}
+    for e in design.transitions:
+        if (not isinstance(e.source, str) or not isinstance(e.destination, str)
+                or e.source not in questions or e.destination not in nodes):
+            refuse('AR_UNKNOWN_QUESTION')
+        conditions_valid(e.conditions)
+        edges[e.source].append(e.destination)
+    visiting, visited = set(), set()
+
+    def walk(node):
+        if node in visiting:
+            refuse('AR_CIRCULAR_GRAPH')
+        if node in visited:
+            return
+        visiting.add(node)
+        for destination in edges.get(node, ()):
+            walk(destination)
+        visiting.remove(node)
+        visited.add(node)
+
+    walk(design.start)
+    if visited != nodes:
+        refuse('AR_UNREACHABLE_NODE')
+
+
+def _transition_conditions(conditions, answers):
+    """Conjunction with unresolved dominance: never guess a missing prerequisite."""
+    values = []
+    for condition in conditions:
+        answer = answers.get(condition.question_id)
+        if answer is None:
+            raise TransitionRefused('AR_PREREQUISITE_UNRESOLVED')
+        values.append(answer.codes == (condition.code,) if condition.operator == 'EQ'
+                      else condition.code in answer.codes)
+    return all(values)
+
+
+def execute_test_transitions(design: TransitionDesign, *, authority: TransitionTestAuthority,
+                             configuration_id: str, revision: int,
+                             answers: tuple[RecordedTransitionAnswer, ...] = ()) -> dict:
+    """Replay recorded answers from the start; return one next question or terminal.
+
+    No persistence, provider calls, selector fallback, public endpoint or ordinary
+    release activation. Answers must come from a trusted event adapter in future;
+    test records here prove mechanics, never respondent/measurement authority.
+    """
+    validate_transition_design(design)
+    fingerprint = transition_digest(design)
+    if (not isinstance(authority, TransitionTestAuthority)
+            or authority.scope != 'INTERNAL_TEST_ONLY' or not isinstance(authority.receipt, str)
+            or not authority.receipt.strip()
+            or authority.design_digest != fingerprint):
+        raise TransitionRefused('AR_DESIGN_UNAUTHORIZED')
+    if (configuration_id != design.configuration_id or type(revision) is not int
+            or type(authority.revision) is not int or revision != design.revision
+            or authority.configuration_id != configuration_id or authority.revision != revision):
+        raise TransitionRefused('AR_CONFIGURATION_STALE')
+    questions = {q.question_id: q for q in design.questions}
+    terminals = {t.terminal_id: t for t in design.terminals}
+    if not isinstance(authority.policies, tuple) or any(
+            not isinstance(p, AuthorizedTerminalPolicy) for p in authority.policies):
+        raise TransitionRefused('AR_POLICY_INVALID')
+    for p in authority.policies:
+        if (not isinstance(p.policy_id, str) or not p.policy_id or not isinstance(p.kind, str)
+                or p.kind not in {'SCREEN_OUT', 'EARLY_COMPLETE'}
+                or not isinstance(p.conditions, tuple) or not p.conditions):
+            raise TransitionRefused('AR_POLICY_INVALID')
+        for c in p.conditions:
+            if (not isinstance(c, AnswerCondition) or not isinstance(c.question_id, str)
+                    or c.question_id not in questions or not isinstance(c.operator, str)
+                    or c.operator not in {'EQ', 'CONTAINS'}
+                    or c.code not in questions[c.question_id].codes):
+                raise TransitionRefused('AR_POLICY_INVALID')
+    policies = {p.policy_id: p for p in authority.policies}
+    if len(policies) != len(authority.policies):
+        raise TransitionRefused('AR_POLICY_INVALID')
+    if not isinstance(answers, tuple):
+        raise TransitionRefused('AR_ANSWER_MALFORMED')
+    event_ids, answer_ids = set(), set()
+    for a in answers:
+        if (not isinstance(a, RecordedTransitionAnswer) or not isinstance(a.question_id, str)
+                or a.question_id not in questions):
+            raise TransitionRefused('AR_UNKNOWN_QUESTION')
+        if (a.question_id in answer_ids or not isinstance(a.event_id, str)
+                or not a.event_id or a.event_id in event_ids):
+            raise TransitionRefused('AR_DUPLICATE_ANSWER_OR_PRESENTATION')
+        if (not isinstance(a.codes, tuple) or not a.codes
+                or any(code not in questions[a.question_id].codes for code in a.codes)
+                or len(set(a.codes)) != len(a.codes)):
+            raise TransitionRefused('AR_INVALID_ANSWER_CODE')
+        answer_ids.add(a.question_id)
+        event_ids.add(a.event_id)
+    resolved, visited, trace = {}, set(), []
+    current, index = design.start, 0
+
+    def result(kind, next_question=None, reason=None):
+        evidence = {'version': TRANSITION_VERSION, 'design_digest': fingerprint,
+                    'configuration_id': configuration_id, 'revision': revision,
+                    'authority_receipt': authority.receipt, 'scope': authority.scope,
+                    'answer_digest': transition_digest([asdict(a) for a in answers]),
+                    'status': kind, 'next_question_id': next_question,
+                    'reason': reason, 'trace': trace}
+        return {**evidence, 'execution_digest': transition_digest(evidence)}
+
+    while current in questions:
+        if current in visited:
+            raise TransitionRefused('AR_DUPLICATE_ANSWER_OR_PRESENTATION')
+        visited.add(current)
+        q = questions[current]
+        applicable = _transition_conditions(q.applicability, resolved)
+        if not applicable:
+            trace.append({'question_id': current, 'state': 'SKIP_NOT_APPLICABLE'})
+        else:
+            if index == len(answers):
+                return result('AWAITING_ANSWER', current)
+            a = answers[index]
+            if a.question_id != current:
+                raise TransitionRefused('AR_ANSWER_SEQUENCE_INVALID')
+            resolved[current] = a
+            index += 1
+            trace.append({'question_id': current, 'state': 'RESOLVED', 'event_id': a.event_id})
+        matching = [e for e in design.transitions if e.source == current
+                    and _transition_conditions(e.conditions, resolved)]
+        if len(matching) != 1:
+            raise TransitionRefused('AR_TRANSITION_MISSING' if not matching
+                                    else 'AR_TRANSITION_AMBIGUOUS')
+        edge = matching[0]
+        trace.append({'source': current, 'destination': edge.destination})
+        current = edge.destination
+    if index != len(answers):
+        raise TransitionRefused('AR_ANSWER_SEQUENCE_INVALID')
+    terminal = terminals[current]
+    if terminal.kind in {'SCREEN_OUT', 'EARLY_COMPLETE'}:
+        policy = policies.get(terminal.policy_id)
+        if (policy is None or policy.kind != terminal.kind
+                or not _transition_conditions(policy.conditions, resolved)):
+            raise TransitionRefused('AR_TERMINATION_UNAUTHORIZED')
+    if terminal.kind != 'SCREEN_OUT':
+        # Check the whole instrument, including required nodes bypassed by edges.
+        # Missing prerequisites fail closed, even if that node was never visited.
+        for q in design.questions:
+            if q.required and _transition_conditions(q.applicability, resolved):
+                if (q.question_id not in resolved or any(
+                        code not in q.resolution_codes for code in resolved[q.question_id].codes)):
+                    raise TransitionRefused('AR_MEASUREMENT_OBLIGATIONS_UNRESOLVED')
+    trace.append({'terminal_id': current, 'kind': terminal.kind, 'reason': terminal.reason,
+                  'policy_id': terminal.policy_id})
+    return result(terminal.kind, reason=terminal.reason)

@@ -1,0 +1,66 @@
+// Exact definitions extracted from authoritative Restored V3; no assessment facts.
+const restoredV3PermanentDefinitions = <Map<String, dynamic>>[
+  {
+    "id": "O01",
+    "name": "Concept Interest",
+    "scope": "Permanent",
+    "definition": "Stated likelihood of visiting the proposed concept.",
+    "overlap": "Q05",
+    "ref": ["R1", "R2"],
+    "needs": "Defined concept and location",
+    "boundary": "Not actual visits or demand.",
+  },
+  {
+    "id": "O02",
+    "name": "Product Preference",
+    "scope": "Permanent",
+    "definition":
+        "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+    "overlap": "Q06",
+    "ref": ["R2", "R3"],
+    "needs": "Planned product categories",
+    "boundary": "Not actual purchases.",
+  },
+  {
+    "id": "O03",
+    "name": "Price Acceptability",
+    "scope": "Permanent",
+    "definition":
+        "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+    "overlap": "Q07",
+    "ref": ["R2", "R4"],
+    "needs": "Complete exact offer",
+    "boundary": "Not spending range, price fairness or willingness to pay.",
+  },
+  {
+    "id": "O04",
+    "name": "Service Preference",
+    "scope": "Permanent",
+    "definition": "Preference among specified service fulfillment formats.",
+    "overlap": "Q11",
+    "ref": ["R3", "R5"],
+    "needs": "Planned or feasible formats",
+    "boundary": "Not actual channel use.",
+  },
+  {
+    "id": "O05",
+    "name": "Experience Preference",
+    "scope": "Permanent",
+    "definition": "Importance of proposed customer-facing features.",
+    "overlap": "Q10",
+    "ref": ["R2", "R3"],
+    "needs": "Defined customer-facing features",
+    "boundary": "Not observed satisfaction.",
+  },
+  {
+    "id": "O06",
+    "name": "Segment Interest",
+    "scope": "Permanent",
+    "definition":
+        "Compare concept interest across meaningful respondent segments.",
+    "overlap": "Classifier + Q05 (classifier unverified)",
+    "ref": ["R1", "R2", "R13"],
+    "needs": "Defined concept, location and compatible segment classifier",
+    "boundary": "Classification alone is insufficient.",
+  },
+];

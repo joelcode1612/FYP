@@ -1,0 +1,554 @@
+{
+ "design": {
+  "configuration_id": "QG-AR-CQ-CANDIDATE-FIXTURE",
+  "revision": 1,
+  "start": "Q01",
+  "questions": [
+   {
+    "question_id": "Q01",
+    "codes": [
+     "LIVE",
+     "WORK",
+     "STUDY",
+     "RUN_BUSINESS",
+     "VISIT_PURPOSE",
+     "PASS_THROUGH",
+     "RARELY",
+     "NEVER",
+     "NOT_SURE"
+    ],
+    "required": true,
+    "applicability": [],
+    "resolution_codes": [
+     "LIVE",
+     "WORK",
+     "STUDY",
+     "RUN_BUSINESS",
+     "VISIT_PURPOSE",
+     "PASS_THROUGH"
+    ]
+   },
+   {
+    "question_id": "Q02",
+    "codes": [
+     "NONE",
+     "DAYS_1_3",
+     "DAYS_4_10",
+     "DAYS_11_20",
+     "DAYS_GT_20",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [],
+    "resolution_codes": [
+     "NONE",
+     "DAYS_1_3",
+     "DAYS_4_10",
+     "DAYS_11_20",
+     "DAYS_GT_20"
+    ]
+   },
+   {
+    "question_id": "Q03",
+    "codes": [
+     "HOME",
+     "WORKPLACE",
+     "STUDY_LOCATION",
+     "OTHER_ACTIVITY",
+     "VARIES",
+     "DECLINE",
+     "NOT_SURE"
+    ],
+    "required": true,
+    "applicability": [],
+    "resolution_codes": [
+     "HOME",
+     "WORKPLACE",
+     "STUDY_LOCATION",
+     "OTHER_ACTIVITY",
+     "VARIES"
+    ]
+   },
+   {
+    "question_id": "Q04",
+    "codes": [
+     "ZERO",
+     "ONE",
+     "TWO_THREE",
+     "FOUR_SEVEN",
+     "EIGHT_PLUS",
+     "CANNOT_REMEMBER",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [],
+    "resolution_codes": [
+     "ZERO",
+     "ONE",
+     "TWO_THREE",
+     "FOUR_SEVEN",
+     "EIGHT_PLUS"
+    ]
+   },
+   {
+    "question_id": "Q05",
+    "codes": [
+     "DEF_NO",
+     "PROB_NO",
+     "UNSURE",
+     "PROB_YES",
+     "DEF_YES",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [],
+    "resolution_codes": [
+     "DEF_NO",
+     "PROB_NO",
+     "UNSURE",
+     "PROB_YES",
+     "DEF_YES"
+    ]
+   },
+   {
+    "question_id": "Q06",
+    "codes": [
+     "COFFEE_ESPRESSO",
+     "NON_COFFEE",
+     "BAKED_PASTRY",
+     "LIGHT_MEALS",
+     "DESSERTS",
+     "RETAIL",
+     "UNLISTED_CATEGORY_REPORTED",
+     "NONE",
+     "NOT_SURE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [],
+    "resolution_codes": [
+     "COFFEE_ESPRESSO",
+     "NON_COFFEE",
+     "BAKED_PASTRY",
+     "LIGHT_MEALS",
+     "DESSERTS",
+     "RETAIL",
+     "UNLISTED_CATEGORY_REPORTED",
+     "NONE"
+    ]
+   },
+   {
+    "question_id": "Q07",
+    "codes": [
+     "VERY_UNACCEPTABLE",
+     "SOMEWHAT_UNACCEPTABLE",
+     "NEITHER",
+     "SOMEWHAT_ACCEPTABLE",
+     "VERY_ACCEPTABLE",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [],
+    "resolution_codes": [
+     "VERY_UNACCEPTABLE",
+     "SOMEWHAT_UNACCEPTABLE",
+     "NEITHER",
+     "SOMEWHAT_ACCEPTABLE",
+     "VERY_ACCEPTABLE"
+    ]
+   },
+   {
+    "question_id": "Q08",
+    "codes": [
+     "WORK_BREAK",
+     "STUDY",
+     "SOCIAL",
+     "ON_THE_GO",
+     "UNLISTED_OCCASION_REPORTED",
+     "CANNOT_REMEMBER",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [
+     {
+      "question_id": "Q04",
+      "operator": "CONTAINS",
+      "code": "FOUR_SEVEN"
+     }
+    ],
+    "resolution_codes": [
+     "WORK_BREAK",
+     "STUDY",
+     "SOCIAL",
+     "ON_THE_GO",
+     "UNLISTED_OCCASION_REPORTED"
+    ]
+   },
+   {
+    "question_id": "Q09",
+    "codes": [
+     "WORK_BREAK",
+     "STUDY",
+     "SOCIAL",
+     "ON_THE_GO",
+     "UNLISTED_OCCASION_REPORTED",
+     "NONE",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [
+     {
+      "question_id": "Q04",
+      "operator": "CONTAINS",
+      "code": "FOUR_SEVEN"
+     }
+    ],
+    "resolution_codes": [
+     "WORK_BREAK",
+     "STUDY",
+     "SOCIAL",
+     "ON_THE_GO",
+     "UNLISTED_OCCASION_REPORTED",
+     "NONE"
+    ]
+   },
+   {
+    "question_id": "Q10",
+    "codes": [
+     "NOT_AT_ALL_IMPORTANT",
+     "SLIGHTLY_IMPORTANT",
+     "MODERATELY_IMPORTANT",
+     "VERY_IMPORTANT",
+     "EXTREMELY_IMPORTANT",
+     "NOT_APPLICABLE",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": true,
+    "applicability": [
+     {
+      "question_id": "Q05",
+      "operator": "EQ",
+      "code": "PROB_YES"
+     }
+    ],
+    "resolution_codes": [
+     "NOT_AT_ALL_IMPORTANT",
+     "SLIGHTLY_IMPORTANT",
+     "MODERATELY_IMPORTANT",
+     "VERY_IMPORTANT",
+     "EXTREMELY_IMPORTANT"
+    ]
+   },
+   {
+    "question_id": "Q11",
+    "codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EITHER_EQUALLY",
+     "CANNOT_JUDGE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": false,
+    "applicability": [],
+    "resolution_codes": [
+     "DINE_IN",
+     "TAKEAWAY",
+     "EITHER_EQUALLY"
+    ]
+   },
+   {
+    "question_id": "Q12",
+    "codes": [
+     "WALK",
+     "MOTORCYCLE",
+     "CAR",
+     "PUBLIC_TRANSPORT",
+     "OTHER",
+     "NOT_SURE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": false,
+    "applicability": [],
+    "resolution_codes": [
+     "WALK",
+     "MOTORCYCLE",
+     "CAR",
+     "PUBLIC_TRANSPORT"
+    ]
+   },
+   {
+    "question_id": "Q13",
+    "codes": [
+     "LT_RM8",
+     "RM8_TO_1199",
+     "RM12_TO_1499",
+     "RM15_TO_1799",
+     "GE_RM18",
+     "NOT_SURE",
+     "PREFER_NOT_TO_ANSWER"
+    ],
+    "required": false,
+    "applicability": [],
+    "resolution_codes": [
+     "LT_RM8",
+     "RM8_TO_1199",
+     "RM12_TO_1499",
+     "RM15_TO_1799",
+     "GE_RM18"
+    ]
+   },
+   {
+    "question_id": "TMP_CQ_O01",
+    "codes": [
+     "YES",
+     "NO"
+    ],
+    "required": false,
+    "applicability": [
+     {
+      "question_id": "Q01",
+      "operator": "CONTAINS",
+      "code": "LIVE"
+     }
+    ],
+    "resolution_codes": [
+     "YES",
+     "NO"
+    ]
+   }
+  ],
+  "transitions": [
+   {
+    "source": "Q01",
+    "destination": "END_SCREEN",
+    "conditions": [
+     {
+      "question_id": "Q01",
+      "operator": "CONTAINS",
+      "code": "NEVER"
+     }
+    ]
+   },
+   {
+    "source": "Q01",
+    "destination": "Q02",
+    "conditions": [
+     {
+      "question_id": "Q01",
+      "operator": "CONTAINS",
+      "code": "LIVE"
+     }
+    ]
+   },
+   {
+    "source": "Q02",
+    "destination": "END_EARLY",
+    "conditions": [
+     {
+      "question_id": "Q02",
+      "operator": "EQ",
+      "code": "NONE"
+     }
+    ]
+   },
+   {
+    "source": "Q02",
+    "destination": "Q03",
+    "conditions": [
+     {
+      "question_id": "Q02",
+      "operator": "EQ",
+      "code": "DAYS_1_3"
+     }
+    ]
+   },
+   {
+    "source": "Q02",
+    "destination": "Q03",
+    "conditions": [
+     {
+      "question_id": "Q02",
+      "operator": "EQ",
+      "code": "DAYS_4_10"
+     }
+    ]
+   },
+   {
+    "source": "Q03",
+    "destination": "Q04",
+    "conditions": []
+   },
+   {
+    "source": "Q04",
+    "destination": "TMP_CQ_O01",
+    "conditions": [
+     {
+      "question_id": "Q04",
+      "operator": "EQ",
+      "code": "FOUR_SEVEN"
+     }
+    ]
+   },
+   {
+    "source": "Q04",
+    "destination": "TMP_CQ_O01",
+    "conditions": [
+     {
+      "question_id": "Q04",
+      "operator": "EQ",
+      "code": "EIGHT_PLUS"
+     }
+    ]
+   },
+   {
+    "source": "Q04",
+    "destination": "Q05",
+    "conditions": [
+     {
+      "question_id": "Q04",
+      "operator": "EQ",
+      "code": "ZERO"
+     }
+    ]
+   },
+   {
+    "source": "TMP_CQ_O01",
+    "destination": "Q05",
+    "conditions": []
+   },
+   {
+    "source": "Q05",
+    "destination": "Q06",
+    "conditions": []
+   },
+   {
+    "source": "Q06",
+    "destination": "Q07",
+    "conditions": []
+   },
+   {
+    "source": "Q07",
+    "destination": "Q08",
+    "conditions": []
+   },
+   {
+    "source": "Q08",
+    "destination": "Q09",
+    "conditions": []
+   },
+   {
+    "source": "Q09",
+    "destination": "Q10",
+    "conditions": []
+   },
+   {
+    "source": "Q10",
+    "destination": "Q11",
+    "conditions": []
+   },
+   {
+    "source": "Q11",
+    "destination": "Q12",
+    "conditions": []
+   },
+   {
+    "source": "Q12",
+    "destination": "Q13",
+    "conditions": []
+   },
+   {
+    "source": "Q13",
+    "destination": "END_NORMAL",
+    "conditions": []
+   }
+  ],
+  "terminals": [
+   {
+    "terminal_id": "END_SCREEN",
+    "kind": "SCREEN_OUT",
+    "reason": "Q01_NEVER",
+    "policy_id": "cq-screen-policy"
+   },
+   {
+    "terminal_id": "END_EARLY",
+    "kind": "EARLY_COMPLETE",
+    "reason": "Q02_NONE_POLICY_GATE",
+    "policy_id": "cq-early-policy"
+   },
+   {
+    "terminal_id": "END_NORMAL",
+    "kind": "NORMAL_COMPLETE",
+    "reason": "ALL_APPLICABLE_RESOLVED",
+    "policy_id": ""
+   }
+  ],
+  "version": "ar-transition-test/1"
+ },
+ "design_digest": "ff5af7a4ad7fee0afce40c9c5914838e32cd9965dc1cc97a9b3f2e950010486c",
+ "generated_question": {
+  "stem": "Which specific aspect of the named area would you like investigated further?",
+  "options": [
+   {
+    "code": "YES",
+    "label": "Yes",
+    "exclusive": false
+   },
+   {
+    "code": "NO",
+    "label": "No",
+    "exclusive": false
+   }
+  ],
+  "min_selections": 1,
+  "max_selections": 1,
+  "applicability": [
+   {
+    "question_ref": "Q01",
+    "selected_codes": [
+     "LIVE"
+    ]
+   }
+  ],
+  "measurement_requirements": [
+   "O01_COMPLEMENTARY_EVIDENCE"
+  ],
+  "source_refs": [
+   "candidate:Q01"
+  ],
+  "open_ended": false,
+  "temp_key": "TMP_CQ_O01",
+  "objective_id": "O01",
+  "measurement_purpose": "One complementary item for an unapproved O01 gap",
+  "rationale": "OFFLINE_FIXTURE_ONLY; no provider output and no fielding authority",
+  "obligation": "OPTIONAL",
+  "limitations": [
+   "CANDIDATE_POOL_ONLY",
+   "NO_SCIENTIFIC_APPROVAL",
+   "NO_PAYMENT"
+  ],
+  "response_format": "SINGLE_CHOICE",
+  "measurement_rules": {
+   "construct": "O01_COMPLEMENTARY_EVIDENCE",
+   "population": "Candidates with Q01=LIVE in this offline fixture",
+   "reference_period": null,
+   "denominator_codes": [
+    "YES",
+    "NO"
+   ],
+   "non_substantive_codes": [],
+   "interpretation": "Descriptive fixture only; no research conclusion is authorized."
+  }
+ },
+ "adapter": {
+  "adapter_version": "qg-v7-transition/1",
+  "configuration_id": "QG-AR-CQ-CANDIDATE-FIXTURE",
+  "revision": 1,
+  "compatibility": "VALIDATED_INTERNAL_DESIGN",
+  "fielding_authorized": false,
+  "ar_activation_authorized": false
+ }
+}

@@ -31,7 +31,6 @@ import 'package:shelf/shelf.dart' as shelf;
 
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_stub.dart'
     show kSessionCookie, kTokenCookie;
-import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.dart';
 
 /// MFA screens (/staff/*) are excluded to avoid an enrollment redirect loop.
 final RegExp _workspacePath = RegExp(
@@ -81,11 +80,6 @@ shelf.Middleware createStaffGuard(Uri backend, {http.Client? client}) {
     return (shelf.Request request) async {
       final path = request.requestedUri.path;
       if (!_workspacePath.hasMatch(path)) return inner(request);
-      // Development Demo Mode on a local origin only: skip the token/role
-      // check. The FastAPI backend remains the authorization authority.
-      if (devAuthBypassForHost(request.requestedUri.host)) {
-        return inner(request);
-      }
 
       // Root-relative return target avoids losing the destination in the
       // browser bridge and never allows an external redirect.

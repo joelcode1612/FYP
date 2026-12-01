@@ -1,0 +1,197 @@
+[env] adopted 56 assignments from app_pg18.env
+[env]   ANALYTICS_DATABASE_URL=postgresql+psycopg2://sitewise_e2e:sitewise_e2e_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   CQ_PUBLICATION_DATABASE_URL=postgresql+psycopg2://p1_cq_publisher:cq_publisher_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   DATABASE_URL=postgresql+psycopg2://sitewise_e2e:sitewise_e2e_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   EE01_DATABASE_URL=postgresql+psycopg2://p1_ee01_runtime:ee01_runtime_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   EXPLANATION_STORE_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   M2_DATABASE_URL=postgresql+psycopg2://p1_m2_runtime:m2_runtime_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   PROJECT1_AUDIT_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   PROJECT1_RUNTIME_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+......................F...........F...........F....................FF    [100%]
+================================== FAILURES ===================================
+____________ test_a_refused_output_is_kept_as_diagnostic_evidence _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000014FCF4B82F0>
+
+    def test_a_refused_output_is_kept_as_diagnostic_evidence(monkeypatch):
+        """DD-212: a refusal must leave behind what was refused, not just a code.
+    
+        Before this, ``VALIDATION_REFUSED`` recorded only the rule code. The raw
+        response is not retained on the objective path, so a live refusal
+        (BDJ_OBJECTIVE_SOURCE_NOT_SUPPORTING, MD-03209 attempt 2) could not be
+        investigated afterwards at all.
+        """
+        class BrokenAdapter(OfflineCloudAdapter):
+            def complete(self, messages, output_type):
+                return {"contract_version": 'bdj-objective-proposal/2',
+                        "recommendations": [{
+                            "recommendation_status": "SUGGESTED",
+                            "problem_type": "EXPLORATORY_RESEARCH_NEED",
+                            "problem": "An invented problem.",
+                            "research_objective": "To explore the invented problem.",
+                            "source_refs": [], "reason": "Synthetic.",
+                            "authority": "CANDIDATE_ONLY"}]}
+    
+        world = make_world()
+        recorded = {}
+        client, store, ledger_state, _ = build(
+            world, monkeypatch=monkeypatch, provider_factory=BrokenAdapter)
+        from sitewise.api.v1 import project1_objective_proposals as api
+        original = api._record_objective_disposition
+    
+        def capture(*args, **kwargs):
+            if kwargs.get('disposition') == 'VALIDATION_REFUSED':
+                recorded.update(kwargs)
+            return original(*args, **kwargs)
+    
+        monkeypatch.setattr(api, '_record_objective_disposition', capture)
+    
+        response = client.post(endpoint(world) + "/evaluate", json=query(world))
+    
+        assert response.status_code == 422, response.text
+>       assert recorded['validation_detail'] == 'BDJ_OBJECTIVE_PROBLEM_NOT_ALLOWED'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'validation_detail'
+
+tests\project1\test_objective_proposal_route.py:1227: KeyError
+---------------------------- Captured stderr call -----------------------------
+INFO:httpx2:HTTP Request: POST http://testserver/project1-workflow/assessments/cde95a19-983a-44ad-a95a-10b3a27704f8/objective-proposals/evaluate "HTTP/1.1 422 Unprocessable Content"
+------------------------------ Captured log call ------------------------------
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/project1-workflow/assessments/cde95a19-983a-44ad-a95a-10b3a27704f8/objective-proposals/evaluate "HTTP/1.1 422 Unprocessable Content"
+_____________ test_storage_guard_accepts_the_isolated_pg18_target _____________
+
+    def test_storage_guard_accepts_the_isolated_pg18_target():
+>       api.assert_proposal_storage_target(
+            _guard_engine('project1_pg18_migrated_tests', 5544))
+
+tests\project1\test_objective_proposal_route.py:1494: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+engine = <test_objective_proposal_route._GuardEngine object at 0x0000014FD00F30E0>
+
+    def assert_proposal_storage_target(engine) -> None:
+        """Prove the storage target is approved AND can hold the restricted principal.
+    
+        The adapter binds ``p1_m2_runtime`` on every connection it uses
+        (``bind_restricted_principal``), so the guarantee that matters is the
+        EFFECTIVE principal at statement time — never a superuser or BYPASSRLS
+        role, whether by direct login or by a role switch that cannot happen. This
+        preflight proves exactly that, the same way the adapter will: it switches
+        to ``p1_m2_runtime`` on a real connection, refuses unless the switch
+        succeeded and the effective role holds neither ``rolsuper`` nor
+        ``rolbypassrls``, and verifies the server's own identity against the URL.
+        A bare login check would contradict the consolidated deployment, where the
+        application login legitimately assumes the restricted role per transaction
+        — the same mode every BCB transaction already runs in.
+        """
+        try:
+            url = make_url(str(engine.url))
+            if url.get_backend_name() != 'postgresql' or url.host not in TARGET_HOSTS:
+                raise ValueError
+            # Protected names are refused before the allowlist is consulted, so the
+            # allowlist can never become a way to reach one of them.
+            permitted = proposal_target_policy.approved_principals(
+                url.database, url.port)
+            if permitted is None or PROPOSAL_PRINCIPAL not in permitted:
+                raise ValueError
+            with engine.connect() as connection:
+                database, server_port = connection.execute(text(
+                    'SELECT current_database(), inet_server_port()')).one()
+                # The server's answer must agree with the URL we were handed, and
+                # must itself not be a protected database.
+                if (database, server_port) != (url.database, url.port):
+                    raise ValueError
+                if database in PROTECTED_DATABASES:
+                    raise ValueError
+                # Establish the effective principal exactly as the adapter's
+                # per-connection binding does, and refuse anything privileged.
+                current = connection.execute(text('SELECT current_user')).scalar()
+                if current != PROPOSAL_PRINCIPAL:
+                    try:
+                        connection.execute(
+                            text(f'SET LOCAL ROLE {PROPOSAL_PRINCIPAL}'))
+                    except Exception:
+                        raise ValueError from None
+                    current = connection.execute(text('SELECT current_user')).scalar()
+                if current != PROPOSAL_PRINCIPAL:
+                    raise ValueError
+                privileged = connection.execute(text(
+                    'SELECT rolsuper OR rolbypassrls FROM pg_roles'
+                    ' WHERE rolname = current_user')).scalar()
+                if privileged is not False:
+                    raise ValueError
+        except Exception:
+            # Name the deployment fact that failed — the database the engine
+            # resolved to and the principal the policy requires — without ever
+            # logging the DSN or its credentials.
+            resolved = 'unknown'
+            try:
+                resolved = make_url(str(engine.url)).database
+            except Exception:  # noqa: BLE001 - diagnostics only
+                pass
+            logger.warning(
+                'objective-proposal storage refused database=%s '
+                'required_principal=%s approved_targets=%s',
+                resolved, PROPOSAL_PRINCIPAL, sorted(
+                    f'{database}:{port}' for database, port in APPROVED_TARGETS))
+>           raise _refused(
+                'PROPOSAL_DB_TARGET_REFUSED', 503,
+                'Proposal storage is not on an approved research database, or the '
+                'restricted p1_m2_runtime principal could not be established on '
+                'it. Check the research database configuration and reload.') from None
+E           fastapi.exceptions.HTTPException: 503: {'code': 'PROPOSAL_DB_TARGET_REFUSED', 'message': 'Proposal storage is not on an approved research database, or the restricted p1_m2_runtime principal could not be established on it. Check the research database configuration and reload.'}
+
+src\sitewise\api\v1\project1_objective_proposals.py:661: HTTPException
+---------------------------- Captured stderr call -----------------------------
+WARNING:sitewise.objective_proposals:objective-proposal storage refused database=project1_pg18_migrated_tests required_principal=p1_m2_runtime approved_targets=['Final_Location_Analysis:5432', 'project1_pg18_migrated_tests:5544']
+------------------------------ Captured log call ------------------------------
+WARNING  sitewise.objective_proposals:project1_objective_proposals.py:656 objective-proposal storage refused database=project1_pg18_migrated_tests required_principal=p1_m2_runtime approved_targets=['Final_Location_Analysis:5432', 'project1_pg18_migrated_tests:5544']
+__________ test_adapter_guard_cannot_be_widened_from_the_environment __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000014FCF154440>
+
+    def test_adapter_guard_cannot_be_widened_from_the_environment(monkeypatch):
+        from sitewise.project1 import objective_adapter
+        from sitewise.project1.contracts import WorkflowHeld
+        monkeypatch.setenv('PROJECT1_PROPOSAL_DB_ALLOWLIST', 'Final_Location_Analysis')
+>       with pytest.raises(WorkflowHeld) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE WorkflowHeld
+
+tests\project1\test_objective_proposal_route.py:1620: Failed
+_____ test_a_pass_is_refused_when_every_supported_gap_is_already_covered ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000014FCF4F1400>
+
+    def test_a_pass_is_refused_when_every_supported_gap_is_already_covered(monkeypatch):
+        """MD-03209 revision 25, generalised.
+    
+        Three declarations established a gap and the two approved objectives cited
+        all three. A pass was dispatched anyway, the model had to cite a priced offer
+        as the gap, and validation refused it -- a paid call that could never have
+        succeeded. The refusal now happens before the dispatch, with the evidence.
+        """
+>       from sitewise.project1.objective_proposal import establishing_item_keys
+E       ImportError: cannot import name 'establishing_item_keys' from 'sitewise.project1.objective_proposal' (C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\objective_proposal.py)
+
+tests\project1\test_objective_proposal_route.py:2270: ImportError
+_______________ test_a_rejected_objective_reopens_the_evidence ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000014FCF477AF0>
+
+    def test_a_rejected_objective_reopens_the_evidence(monkeypatch):
+        """A rejection commits no scope, so the declaration it cited is free again.
+    
+        This is what makes the exhaustion refusal self-healing rather than a lock.
+        """
+>       from sitewise.project1.objective_proposal import establishing_item_keys
+E       ImportError: cannot import name 'establishing_item_keys' from 'sitewise.project1.objective_proposal' (C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\src\sitewise\project1\objective_proposal.py)
+
+tests\project1\test_objective_proposal_route.py:2295: ImportError
+=========================== short test summary info ===========================
+FAILED tests/project1/test_objective_proposal_route.py::test_a_refused_output_is_kept_as_diagnostic_evidence
+FAILED tests/project1/test_objective_proposal_route.py::test_storage_guard_accepts_the_isolated_pg18_target
+FAILED tests/project1/test_objective_proposal_route.py::test_adapter_guard_cannot_be_widened_from_the_environment
+FAILED tests/project1/test_objective_proposal_route.py::test_a_pass_is_refused_when_every_supported_gap_is_already_covered
+FAILED tests/project1/test_objective_proposal_route.py::test_a_rejected_objective_reopens_the_evidence
+5 failed, 64 passed in 13.97s

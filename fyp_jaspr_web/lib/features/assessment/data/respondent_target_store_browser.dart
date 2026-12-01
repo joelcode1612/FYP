@@ -9,7 +9,6 @@ library;
 import 'dart:js_interop';
 
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
-import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.dart';
 
 @JS('localStorage')
 external _LocalStorage get _localStorage;
@@ -36,7 +35,6 @@ abstract final class RespondentTargetStore {
     try {
       final userId = WebAuth.profile?['user_id']?.toString().trim() ?? '';
       if (userId.isNotEmpty) return '$_prefix$userId:$id';
-      if (devAuthBypassEnabled) return '${_prefix}local-demo:$id';
       return null;
     } on Object {
       return null;

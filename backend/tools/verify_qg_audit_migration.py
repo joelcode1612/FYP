@@ -123,12 +123,18 @@ def main() -> int:
     parser.add_argument('--dsn-key', default='PROJECT1_AUDIT_DATABASE_URL')
     parser.add_argument('--database', default=None,
                         help='override the database name in the DSN')
+    parser.add_argument('--dsn', default=None,
+                        help='full DSN, overriding --dsn-key and --database. '
+                             'Needed to prove a candidate against a disposable '
+                             'cluster on a different host:port, because '
+                             '--database keeps the env file\'s host.')
     parser.add_argument('--expect-deployed', action='store_true',
                         help='fail if the objects are absent (deployment claim)')
     args = parser.parse_args()
 
-    con = psycopg2.connect(dsn_from_env(args.dsn_key, args.database),
-                           connect_timeout=8)
+    dsn = (args.dsn.replace('postgresql+psycopg2://', 'postgresql://')
+           if args.dsn else dsn_from_env(args.dsn_key, args.database))
+    con = psycopg2.connect(dsn, connect_timeout=8)
     con.autocommit = False
     cur = con.cursor()
     cur.execute('select current_database(), current_user, '
@@ -178,7 +184,14 @@ def main() -> int:
     gates.append(('G03 view state present', bool(found) and found[0] == 'v', VIEW))
 
     # -- G4 a valid deterministic row is accepted -------------------------
-    audit_id = insert(cur, row())
+    # One owner is chosen and reused: the correction adds
+    # `CHECK (actor_user_id = owner_user_id)` and a composite foreign key, so an
+    # event that invents its own actor is refused for the wrong reason — or, as
+    # happened before this was fixed, the row is rejected outright for a missing
+    # `owner_user_id` and every event gate below reports a schema error instead
+    # of the property it was written to test.
+    owner = str(uuid.uuid4())
+    audit_id = insert(cur, row(owner_user_id=owner))
     gates.append(('G04 valid deterministic row accepted', bool(audit_id),
                   str(audit_id)))
 
@@ -196,14 +209,20 @@ def main() -> int:
                   err == 'UniqueViolation', err))
 
     # -- G6 UPDATE is refused ---------------------------------------------
+    # The deferred original raises a plain exception; the correction raises
+    # `restrict_violation`, which is the SQLSTATE that actually means "this
+    # operation is restricted". Both are refusals, so both satisfy the gate —
+    # asserting one exact class would fail a strictly better implementation.
     err = refused(cur, f"UPDATE {AUDIT} SET served = false WHERE audit_id = %s",
                   (str(audit_id),))
-    gates.append(('G06 UPDATE refused', err == 'RaiseException', err))
+    gates.append(('G06 UPDATE refused',
+                  err in ('RaiseException', 'RestrictViolation'), err))
 
     # -- G7 DELETE is refused ---------------------------------------------
     err = refused(cur, f'DELETE FROM {AUDIT} WHERE audit_id = %s',
                   (str(audit_id),))
-    gates.append(('G07 DELETE refused', err == 'RaiseException', err))
+    gates.append(('G07 DELETE refused',
+                  err in ('RaiseException', 'RestrictViolation'), err))
 
     # -- G8 a withheld row must name a refusal ----------------------------
     err = refused(cur, f'INSERT INTO {AUDIT} ({COLUMNS}) VALUES '
@@ -241,11 +260,30 @@ def main() -> int:
 
     # -- G11 events admit only DISPLAYED and OWNER_REVIEWED ---------------
     err = refused(cur,
-                  f"INSERT INTO {EVENTS} (audit_id, event_kind, actor_user_id) "
-                  'VALUES (%s, %s, %s)',
-                  (str(audit_id), 'GENERATED', str(uuid.uuid4())))
+                  f"INSERT INTO {EVENTS} (audit_id, event_kind, actor_user_id, "
+                  'owner_user_id) VALUES (%s, %s, %s, %s)',
+                  (str(audit_id), 'GENERATED', owner, owner))
     gates.append(('G11 GENERATED refused as an event',
                   err == 'CheckViolation', err))
+
+    # -- G11b an event may not name an actor other than the owner ---------
+    err = refused(cur,
+                  f"INSERT INTO {EVENTS} (audit_id, event_kind, actor_user_id, "
+                  'owner_user_id) VALUES (%s, %s, %s, %s)',
+                  (str(audit_id), 'DISPLAYED', str(uuid.uuid4()), owner))
+    gates.append(('G11b actor != owner refused', err == 'CheckViolation', err))
+
+    # -- G11c an event may not claim an owner the audit row does not have --
+    # `actor_user_id` must equal `owner_user_id`, so the same foreign uuid is
+    # passed as both: otherwise the CHECK fires first and the composite foreign
+    # key is never reached, which would make this gate test the wrong constraint.
+    stranger = str(uuid.uuid4())
+    err = refused(cur,
+                  f"INSERT INTO {EVENTS} (audit_id, event_kind, actor_user_id, "
+                  'owner_user_id) VALUES (%s, %s, %s, %s)',
+                  (str(audit_id), 'DISPLAYED', stranger, stranger))
+    gates.append(('G11c foreign owner refused', err == 'ForeignKeyViolation',
+                  err))
 
     # -- G12 the view reports generated-but-unviewed honestly -------------
     cur.execute(f'SELECT view_state FROM {VIEW} WHERE audit_id = %s',
@@ -256,12 +294,45 @@ def main() -> int:
 
     # -- G13 a DISPLAYED event moves the view to VIEWED -------------------
     cur.execute(
-        f'INSERT INTO {EVENTS} (audit_id, event_kind, actor_user_id) '
-        'VALUES (%s, %s, %s)', (str(audit_id), 'DISPLAYED', str(uuid.uuid4())))
+        f'INSERT INTO {EVENTS} (audit_id, event_kind, actor_user_id, '
+        'owner_user_id) VALUES (%s, %s, %s, %s)',
+        (str(audit_id), 'DISPLAYED', owner, owner))
     cur.execute(f'SELECT view_state FROM {VIEW} WHERE audit_id = %s',
                 (str(audit_id),))
     state = cur.fetchone()[0]
     gates.append(('G13 displayed event yields VIEWED', state == 'VIEWED', state))
+
+    # -- G14-G16 the security posture the correction exists to provide ----
+    # These are the properties the *deferred original* does not have. A proof
+    # that passes on the original therefore proves nothing about the artifact
+    # that would actually be installed.
+    cur.execute(
+        "select c.relname, c.relrowsecurity, c.relforcerowsecurity, "
+        "  (select count(*) from pg_policy p where p.polrelid = c.oid) "
+        "from pg_class c join pg_namespace n on n.oid = c.relnamespace "
+        "where n.nspname = 'project1_ai' and c.relkind = 'r' "
+        "  and c.relname in ('qg_explanation_audit', "
+        "                    'qg_explanation_audit_events') order by 1")
+    posture = cur.fetchall()
+    forced = [r for r in posture if r[1] and r[2]]
+    gates.append(('G14 RLS enabled+forced on both tables',
+                  len(forced) == 2,
+                  ';'.join(f'{r[0]}:rls={r[1]},force={r[2]},pol={r[3]}'
+                           for r in posture) or 'absent'))
+    gates.append(('G15 each table has >=2 policies',
+                  len(posture) == 2 and all(r[3] >= 2 for r in posture),
+                  ','.join(f'{r[0]}={r[3]}' for r in posture) or 'absent'))
+
+    cur.execute(
+        "select (select option_value from pg_options_to_table(c.reloptions) "
+        "        where option_name = 'security_invoker') "
+        "from pg_class c join pg_namespace n on n.oid = c.relnamespace "
+        "where n.nspname = 'project1_ai' and c.relkind = 'v' "
+        "  and c.relname = %s", (VIEW.split('.')[1],))
+    invoker = cur.fetchone()
+    gates.append(('G16 view is security_invoker',
+                  bool(invoker) and invoker[0] == 'true',
+                  (invoker[0] if invoker else 'absent')))
 
     con.rollback()  # nothing above survives; the point was the refusal
 

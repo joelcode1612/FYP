@@ -1,0 +1,60 @@
+{
+ "df15adf3-be2c-4751-86aa-78fda663cf93": {
+  "revision": 25,
+  "confirmation": "20e6865c-8606-4f96-a003-83d562dc7ac8",
+  "offer": {
+   "product": "Single-origin filter coffee \u2014 Ethiopia Guji",
+   "portion": "250 ml",
+   "price": "16.00",
+   "service": "Dine-in, Takeaway",
+   "charges": "RM 16.00 per 250 ml cup, inclusive of SST."
+  },
+  "offer_missing": [],
+  "eligible": [
+   "O03"
+  ],
+  "facts": 17,
+  "baseline_questions": 13,
+  "bank_sha256": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+  "prompt": {
+   "key": "QG_V7_DRAFT_02_CANDIDATE",
+   "version": "qg-v7-draft-02",
+   "sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1"
+  },
+  "request_bytes": 32694,
+  "max_tokens": 12000,
+  "cost_ceiling_usd": 0.5,
+  "provider": "tokenharbor",
+  "model": "deepseek-v4.1-flash-1017"
+ },
+ "1ec3e873-265d-4c45-a4ed-1a121bfd66c5": {
+  "revision": 37,
+  "confirmation": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+  "offer": {
+   "product": "Filter coffee, 12 oz",
+   "portion": "12 oz",
+   "price": "9.50",
+   "service": "Takeaway",
+   "charges": null
+  },
+  "offer_missing": [
+   "charges"
+  ],
+  "eligible": [
+   "O01"
+  ],
+  "facts": 16,
+  "baseline_questions": 13,
+  "bank_sha256": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+  "prompt": {
+   "key": "QG_V7_DRAFT_02_CANDIDATE",
+   "version": "qg-v7-draft-02",
+   "sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1"
+  },
+  "request_bytes": 31879,
+  "max_tokens": 12000,
+  "cost_ceiling_usd": 0.5,
+  "provider": "tokenharbor",
+  "model": "deepseek-v4.1-flash-1017"
+ }
+}

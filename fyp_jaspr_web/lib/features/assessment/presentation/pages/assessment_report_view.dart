@@ -15,6 +15,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/q01_synthetic_previe
 import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_composition.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/report_measurement.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/report_next_actions.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/synthetic_preview_gate.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/chart_spec_view.dart';
 import 'package:sitewise_jaspr_web/features/recommendations/data/full_analysis_actions.dart';
@@ -179,6 +180,18 @@ final class AssessmentReportView extends StatelessComponent {
     return association;
   }
 
+  /// What authority this document carries.
+  ///
+  /// Derived only from backend facts — the assessment payload's
+  /// `report_access` block and the composition's own `admission` block. The
+  /// view never decides admission; it reports the decision the server made,
+  /// and treats every ambiguous answer as a draft.
+  ReportAuthority get _authority => ReportAuthority.derive(
+    pageAccessible: record.reportPageAccessible,
+    payloadReleaseAuthorized: record.reportReleaseAuthorized,
+    composition: composition,
+  );
+
   /// Where Back goes. The report is reached from the entry page and from the
   /// step-5 checkpoint, so the caller names the destination rather than the
   /// document assuming one.
@@ -292,10 +305,12 @@ final class AssessmentReportView extends StatelessComponent {
     return div(classes: 'asw-rpt', [
       div(classes: 'asw-rpt__chrome', [
         _toolbar(),
+        _authorityBanner(),
         _jumpBar(),
       ]),
       for (final (id, index, title, purpose) in _sections)
         _section(id, index, title, purpose, _bodyFor(id)),
+      _nextActions(),
       _actions(),
     ]);
   }
@@ -329,6 +344,9 @@ final class AssessmentReportView extends StatelessComponent {
         ]),
       ]),
       div(classes: 'asw-rpt__barleft', [
+        // The authority pill leads: a reader must know whether they are looking
+        // at a draft or a released document before reading a single figure.
+        Pill(_authority.label, tone: _authority.tone),
         span(classes: 'asw-rpt__stamp', [
           Component.text('Report assembled $generated'),
         ]),
@@ -349,6 +367,47 @@ final class AssessmentReportView extends StatelessComponent {
           onClick: printPage,
         ),
       ]),
+    ]);
+  }
+
+  /// The one-paragraph statement of what this document is, and the backend
+  /// facts that decided it.
+  ///
+  /// This is deliberately not a dismissible notice. The report is rebuilt on
+  /// every read, so its authority can change between two visits; a reader who
+  /// dismissed the banner would never learn that the second visit was a
+  /// different document. The technical disclosure is present but collapsed,
+  /// because the governing contract ids are evidence for an auditor, not
+  /// reading matter for an entrepreneur.
+  Component _authorityBanner() {
+    final authority = _authority;
+    final toneClass = switch (authority.tone) {
+      'success' => 'is-released',
+      'danger' => 'is-contradictory',
+      'warning' => 'is-warning',
+      _ => 'is-draft',
+    };
+    return div(classes: 'asw-rpt__authority $toneClass', [
+      div(classes: 'asw-rpt__authorityhead', [
+        span(classes: 'asw-rpt__authoritylabel', [
+          Component.text(authority.label),
+        ]),
+      ]),
+      p(classes: 'asw-rpt__authoritybody', [
+        Component.text(authority.summary),
+      ]),
+      if (authority.technical.isNotEmpty)
+        details(classes: 'asw-rpt__authoritydetail', [
+          summary(classes: 'asw-rpt__authoritysummary', [
+            Component.text('How this status was decided'),
+          ]),
+          dl(classes: 'asw-rpt__authorityfacts', [
+            for (final entry in authority.technical.entries) ...[
+              dt([Component.text(entry.key)]),
+              dd([Component.text(entry.value)]),
+            ],
+          ]),
+        ]),
     ]);
   }
 
@@ -399,6 +458,84 @@ final class AssessmentReportView extends StatelessComponent {
 
   /// The report is a read-only destination; the checkpoint owns stage
   /// completion. The footer only links onward to the next section.
+  /// The report states the next-action mapping reads.
+  ///
+  /// Every field is an observation, not an inference: the business-description
+  /// status the backend returned, the measurement status, whether any evidence
+  /// group carries a measured value, and whether both report authorities
+  /// authorize release. A null description is *not* read as "missing" — the
+  /// payload's own questionnaire section has to say so too, because "the server
+  /// did not send it" and "nothing was recorded" are different facts.
+  NextActionFacts get _nextActionFacts {
+    final description = businessDescription;
+    final confirmed =
+        (description?.isAvailable ?? false) ||
+        report.requirementsVersion > 0 ||
+        (report.questionnaire.available &&
+            report.questionnaire.asMap?['source'] == 'M2_CONFIRMATION');
+    final held = description?.isHeld ?? false;
+    return NextActionFacts(
+      businessConfirmed: confirmed,
+      businessHeld: held,
+      businessMissing: !confirmed && !held && !report.questionnaire.available,
+      propertyAvailable: report.property.available,
+      measurementStatus: _boundAssociation?.status,
+      locationEvidenceAvailable: report.evidenceGroups.any(
+        (group) => AssessmentReportPayload.measuredMetrics(group) > 0,
+      ),
+      explanationPresent: report.explanation.available,
+      reportReleased: _authority.isReleased,
+    );
+  }
+
+  /// "What to do next", derived from [_nextActionFacts].
+  ///
+  /// Placed before the footer rather than after section 09 so a reader reaches
+  /// it having just read the limitations it refers to — the actions explain
+  /// what to do about the gaps above them.
+  Component _nextActions() {
+    final actions = ReportNextActions.derive(_nextActionFacts);
+    if (actions.isEmpty) return const Component.empty();
+    return section(
+      classes: 'asw-rpt__next',
+      attributes: const {'aria-labelledby': 'asw-rpt-next-title'},
+      [
+        h2(
+          classes: 'asw-rpt__nexttitle',
+          attributes: const {'id': 'asw-rpt-next-title'},
+          [Component.text('What to do next')],
+        ),
+        p(classes: 'asw-rpt__nextintro', [
+          Component.text(
+            'These follow from the states above. Each one names the report '
+            'state it comes from, so you can check it rather than take it on '
+            'trust.',
+          ),
+        ]),
+        ol(classes: 'asw-rpt__nextlist', [
+          for (final action in actions)
+            li(classes: 'asw-rpt__nextitem', [
+              div(classes: 'asw-rpt__nexthead', [
+                span(classes: 'asw-rpt__nextstep', [
+                  Component.text(action.title),
+                ]),
+                Pill(
+                  action.isRequired ? 'Required first' : 'Recommended',
+                  tone: action.isRequired ? 'warning' : 'neutral',
+                ),
+              ]),
+              p(classes: 'asw-rpt__nextdetail', [
+                Component.text(action.detail),
+              ]),
+              p(classes: 'asw-rpt__nextbasis', [
+                Component.text('From: ${action.basis}'),
+              ]),
+            ]),
+        ]),
+      ],
+    );
+  }
+
   Component _actions() => div(classes: 'asw-rpt__actions', [
     if (backHref != null)
       ActionLink(backLabel, href: backHref!, variant: 'secondary')
@@ -1143,9 +1280,19 @@ final class AssessmentReportView extends StatelessComponent {
     // Rendered beneath the R03 chart in both branches. A substantive but
     // unadmitted explanation yields an empty list, so nothing appears — the
     // report never publishes an unadmitted finding through explanation text.
+    //
+    // The register, when it could be read, carries one explanation state per
+    // question (`QuestionChartRow.explanationLine`). This section-level card is
+    // then suppressed: it is bound to no chart, so printing it beside thirteen
+    // charts would show one question's narrative above another question's bars.
+    // It survives only as the fallback for a payload whose register failed.
+    final register = questionCharts;
     final panel = explanation;
-    final explanationCards =
-        panel != null && panel.isRenderable ? _explanationSection(panel) : const <Component>[];
+    final explanationCards = register == null &&
+            panel != null &&
+            panel.isRenderable
+        ? _explanationSection(panel)
+        : const <Component>[];
 
     // The only route that can supply these panels is the dev-gated harness.
     // Each card is labelled synthetic and never claims report admission.
@@ -1166,7 +1313,8 @@ final class AssessmentReportView extends StatelessComponent {
     // When it is present the older `chart-previews` block is not also drawn —
     // both describe the same measured slots, and printing two denominators for
     // one question is the confusion this section exists to avoid.
-    final register = questionCharts;
+    // (`register` is read above, because the section-level explanation card is
+    // suppressed when the register is present.)
     final registerPanels =
         register == null ? const <Component>[] : _fixedQuestionRegister(register);
 
@@ -1500,6 +1648,20 @@ final class AssessmentReportView extends StatelessComponent {
               '${charts.selectionPolicy == null ? '' : ' Snapshot selection: ${charts.selectionPolicy}.'}',
             ),
           ]),
+          // The explanation hold, stated once for the section. Without this a
+          // reader meets thirteen identical "withheld" sentences and has to
+          // guess whether they are thirteen failures or one decision.
+          if (!charts.explanationModuleEnabled)
+            p(classes: 'asw-rpt__note', [
+              strong([Component.text('Explanations: ')]),
+              Component.text(
+                'withheld for every question. '
+                '${charts.explanationMessage ?? 'The explanation module is not activated for this assessment.'} '
+                'A withheld explanation is not a measurement that produced '
+                'nothing: it is a governance decision that no candidate may be '
+                'generated for this assessment yet.',
+              ),
+            ]),
           // The switch is the server's, so the honest sentence is about the
           // server rather than about the questions. With it off no row can
           // carry a spec, and saying so prevents "nothing measured" being read
@@ -1617,17 +1779,29 @@ final class AssessmentReportView extends StatelessComponent {
     ]);
   }
 
-  /// Explanation, interpretation and score — the three slots this report cannot
-  /// yet fill, said in fixed sentences.
+  /// Explanation, interpretation and score — the three slots a question row
+  /// carries.
+  ///
+  /// The Explanation slot is no longer a fixed sentence. The server answers one
+  /// state per question (`BOUND`, `HELD_MODULE`, `NO_RESULT`, `STALE`, …) and
+  /// [QuestionChartRow.explanationLine] renders it. Two of those states were
+  /// previously indistinguishable here: a module that is switched off and a
+  /// measurement nobody ever explained both printed "Explanation not yet
+  /// available", which reported a governance decision as a missing result.
+  ///
+  /// Prose is printed only when the narrative and the drawn chart name the same
+  /// EE-01 readback hash; `explanationProse` enforces that, so a narrative can
+  /// never be attached to a chart it was not built from.
+  ///
+  /// Interpretation and score remain fixed sentences: no contract produces them
+  /// yet, and inventing one here would be the report asserting a finding.
   ///
   /// They are printed for every question, drawn or not, because "no explanation
   /// exists" is a fact about the question rather than a consequence of whether a
-  /// chart happened to render. The wording is deliberately identical everywhere:
-  /// a reader scanning thirteen panels should not have to work out whether two
-  /// different sentences mean two different states.
+  /// chart happened to render.
   List<Component> _fixedQuestionCopy(QuestionChartRow row) => [
     div(classes: 'asw-rpt__qcopy', [
-      _copySlot('Explanation', 'Explanation not yet available.'),
+      _copySlot('Explanation', row.explanationLine),
       _copySlot('Interpretation', 'Interpretation not yet available.'),
       _copySlot('Score', 'Score not yet available.'),
     ]),
@@ -2392,18 +2566,6 @@ final class AssessmentReportView extends StatelessComponent {
                 ]),
               ]),
             ]),
-            p(classes: 'asw-rpt__note', [
-              strong([Component.text('Composed by the backend: ')]),
-              Component.text(
-                'each state is decided from the A10 section contract, the '
-                'measurement association and the confirmed business '
-                'description — contract ${composed.contractVersion}. Gate '
-                'identities ${composed.instrument['gate_identities_total']}, '
-                'closed ${composed.instrument['gates_closed']}; decisions '
-                'adopted ${composed.instrument['decisions_adopted']} of '
-                '${composed.instrument['decisions_total']}.',
-              ),
-            ]),
             // The tally is over all nine sections, including this one. It is
             // printed from the server's own count rather than recomputed here,
             // so a client cannot disagree with the document it is showing.
@@ -2411,11 +2573,6 @@ final class AssessmentReportView extends StatelessComponent {
               p(classes: 'asw-rpt__note', [
                 strong([Component.text('Coverage: ')]),
                 Component.text(_countsSentence(composed.counts)),
-              ]),
-            if (composed.revisions.isNotEmpty)
-              p(classes: 'asw-rpt__note', [
-                strong([Component.text('Versions: ')]),
-                Component.text(_revisionsSentence(composed.revisions)),
               ]),
             if (!composed.releaseAuthorized)
               p(classes: 'asw-rpt__note', [
@@ -2430,6 +2587,34 @@ final class AssessmentReportView extends StatelessComponent {
                             'document composes states and sources only. It does '
                             'not publish a measurement.',
                 ),
+              ]),
+            // Contract ids, gate counts and revision markers are evidence for
+            // an auditor, not reading matter for an entrepreneur. They stay in
+            // the document — collapsing them would hide the provenance the
+            // report exists to disclose — but behind a disclosure, so the
+            // readable summary above leads.
+            if (composed.instrument.isNotEmpty || composed.revisions.isNotEmpty)
+              details(classes: 'asw-rpt__techdetail', [
+                summary(classes: 'asw-rpt__techsummary', [
+                  Component.text('Technical provenance'),
+                ]),
+                p(classes: 'asw-rpt__note', [
+                  strong([Component.text('Composed by the backend: ')]),
+                  Component.text(
+                    'each state is decided from the A10 section contract, the '
+                    'measurement association and the confirmed business '
+                    'description — contract ${composed.contractVersion}. Gate '
+                    'identities ${composed.instrument['gate_identities_total']}, '
+                    'closed ${composed.instrument['gates_closed']}; decisions '
+                    'adopted ${composed.instrument['decisions_adopted']} of '
+                    '${composed.instrument['decisions_total']}.',
+                  ),
+                ]),
+                if (composed.revisions.isNotEmpty)
+                  p(classes: 'asw-rpt__note', [
+                    strong([Component.text('Versions: ')]),
+                    Component.text(_revisionsSentence(composed.revisions)),
+                  ]),
               ]),
           ],
         )

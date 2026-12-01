@@ -20339,6 +20339,144 @@ input[type="range"] {
 .asw-rpt__stamp { font-size: 12px; color: var(--muted); }
 .asw-rpt__barright { display: flex; gap: 8px; }
 
+/* Report authority banner.
+
+   The report is rebuilt on every read, so its authority can change between two
+   visits. This band therefore states what the document currently is, in words,
+   above the first section — an entrepreneur must never have to reach section 08
+   to learn that nothing here is an admitted finding. It is not dismissible for
+   the same reason. */
+.asw-rpt__authority {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid #dfe7f2;
+  border-left-width: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.asw-rpt__authority.is-draft { border-left-color: #94a3b8; }
+.asw-rpt__authority.is-warning { border-left-color: #d97706; }
+.asw-rpt__authority.is-contradictory { border-left-color: #dc2626; }
+.asw-rpt__authority.is-released { border-left-color: #15803d; }
+
+.asw-rpt__authorityhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.asw-rpt__authoritylabel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--ink);
+}
+.asw-rpt__authoritybody {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 78ch;
+}
+.asw-rpt__authoritydetail { font-size: 12px; }
+.asw-rpt__authoritysummary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  list-style: revert;
+}
+.asw-rpt__authoritysummary:hover { color: var(--ink); }
+.asw-rpt__authorityfacts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 8px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.asw-rpt__authorityfacts dt { margin: 0; }
+.asw-rpt__authorityfacts dd { margin: 0; word-break: break-all; }
+
+@media (max-width: 640px) {
+  .asw-rpt__authorityfacts { grid-template-columns: 1fr; gap: 0; }
+  .asw-rpt__authorityfacts dd { margin-bottom: 4px; }
+}
+
+/* What to do next.
+
+   Sits after the nine sections and before the footer. It is a numbered list
+   because the order is meaningful: the first item is the one that unblocks the
+   rest. Each item shows the report state it was derived from, so the advice is
+   checkable rather than merely asserted. */
+.asw-rpt__next {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1px solid #dfe7f2;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.asw-rpt__nexttitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.asw-rpt__nextintro {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 78ch;
+}
+.asw-rpt__nextlist {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+.asw-rpt__nextitem { padding-left: 2px; }
+.asw-rpt__nexthead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.asw-rpt__nextstep {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.asw-rpt__nextdetail {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 78ch;
+}
+.asw-rpt__nextbasis {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Technical provenance disclosure inside section 08.
+
+   Contract ids and gate counters stay in the document because the report must
+   be auditable, but they are collapsed so the readable coverage summary leads.
+   A closed <details> still renders its content in the DOM, so an export or a
+   text search still finds the provenance. */
+.asw-rpt__techdetail {
+  margin-top: 6px;
+  border-top: 1px dashed #e2e8f2;
+  padding-top: 8px;
+}
+.asw-rpt__techsummary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+  list-style: revert;
+}
+.asw-rpt__techsummary:hover { color: var(--ink); }
+
 /* Sticky jump bar: the sections all live on this page, so navigation never
    leaves the assessment. */
 .asw-rpt__nav {

@@ -3,6 +3,8 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 
+import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/pages/research_objective_selection_page.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/assessment_journey_stepper.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/customer_questionnaire_step5.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/m2_workflow_panel.dart';
@@ -195,6 +197,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   int _readinessRequest = 0;
   bool _declarationEditing = false;
 
+  /// Restored V3 owns its own single submit action inside the M2 panel. The
+  /// older workspace-level Continue button is hidden for that instrument so
+  /// Stage 2 exposes exactly one primary submission control.
+  bool _m2RestoredV3 = false;
+
   /// Coalescing guard for [_reloadRecord].
   ///
   /// The governed Stage 3/4 panels can save several decisions in a row (one
@@ -220,6 +227,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _m2LinkId = '';
     _m2LinkStatus = 'idle';
     _m2LinkError = null;
+    _m2RestoredV3 = false;
   }
 
   /// Read the readiness payload, optionally retrying after a write.
@@ -1041,7 +1049,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _record = updated;
       _future = Future.value(_Started(updated));
       _notice =
-          'Stage 2 — Business preferences is recorded as complete. '
+          'Stage 2 — ${stageLabels['business_requirements']} is recorded as '
+          'complete. '
           '${updated.completedStages} of ${updated.totalStages} stages done.';
     });
     // The count and the bar come from `updated`; the stepper's enterability
@@ -2014,7 +2023,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           p(classes: 'asw-eprogress__stage', [
             Component.text(
               'Current stage: '
-              '${currentStage?.title ?? record.nextAction.label}',
+              '${currentStage == null ? record.nextAction.label : stageDisplayLabel(currentStage.key, currentStage.title)}',
             ),
           ]),
           // The four-tile "Progress & inputs" strip is gone. Three of its tiles
@@ -2498,7 +2507,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         div(classes: 'asw-guidance__copy', [
           p(classes: 'asw-guidance__kicker', [Component.text('STEP 1 OF 5')]),
           h2(classes: 'asw-guidance__title', [
-            Component.text('Select property'),
+            Component.text(stageHeading('select_property')),
           ]),
           p(classes: 'asw-guidance__desc', [
             Component.text(
@@ -2664,34 +2673,12 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           ..._savedPropertiesStep(record, property),
         if (selected.key == 'business_requirements')
           ..._preferencesStep(record, property),
-        if (selected.key == 'location_evidence') ...[
-          Project1ResearchStagePanel(
-            // One State per (assessment, stage). The panel's records future is
-            // `late ... = _fetch()`, so it is fetched once per State. Switching
-            // checkpoints swaps this widget for the stage-4 mount below at the
-            // same position in the children list; without a key the framework
-            // reuses the stage-3 State, the future is never re-run, and the
-            // stage-4 view shows stage-3 records until a full browser reload.
-            key: ValueKey('p1-stage-3-${record.assessmentId}'),
-            marketplaceAssessmentId: record.assessmentId,
-            propertyId: record.propertyId,
-            stageNumber: 3,
-            // The page's own readiness payload. The panel reads
-            // `stage_3.complete` / `stage_4.complete` from it rather than
-            // computing a verdict, so this page stays the single fetch point.
-            workflowReadiness: _workflowReadiness,
-            // Stage 3 completes when an objective is admitted inside this
-            // panel. The panel announces that on the assessment change bus, so
-            // the count, the stepper and the readiness rail all move together —
-            // no per-mount callback to forget when a new write site is added.
-            onOpenStage: (key) {
-              _openStageWhenEnterable(record, key);
-            },
-          ),
-          // Stage 3 now mounts the governed BdjObjectiveProposalPanel inside
-          // its main column, in the slot formerly used by the BDJ status card
-          // and the no-objective notice. No second copy belongs here.
-        ],
+        if (selected.key == 'location_evidence')
+          // CP-RW-00: Stage 3 renders the research-objective shell, not the
+          // governed BDJ panel. The panel and its sources are retained for
+          // historical assessments and rollback, but they are no longer mounted
+          // here, so opening this checkpoint issues no BDJ request of any kind.
+          ResearchObjectiveSelectionPage(assessmentId: record.assessmentId),
         if (selected.key == 'ai_explanation')
           Project1ResearchStagePanel(
             // Distinct key from the stage-3 mount: the two panels are the same
@@ -2858,7 +2845,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
                   ),
                 ]),
                 ActionButton(
-                  'Continue to business preferences',
+                  'Continue to ${stageLabels['business_requirements']}',
                   icon: 'arrow_forward',
                   onClick: () => _openCheckpoint('business_requirements'),
                 ),
@@ -2921,7 +2908,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   ) => [
     div(classes: 'asw-stepbar', [
       h2(classes: 'asw-stepbar__title', [
-        Component.text('Business preferences'),
+        Component.text(stageHeading('business_requirements')),
       ]),
       span(classes: 'asw-stepbar__pill', [
         Icon('home_work', size: 'sm'),
@@ -3016,9 +3003,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         _m2LinkBody(record),
         if (_readinessError != null)
           p(classes: 'small asw-muted', [Component.text(_readinessError!)]),
-        if ((_workflowReadiness?['stage_3'] as Map?)?['enterable'] == true)
+        if (!_m2RestoredV3 &&
+            (_workflowReadiness?['stage_3'] as Map?)?['enterable'] == true)
           ActionButton(
-            'Continue to Stage 3',
+            'Continue to ${stageLabels['location_evidence']}',
             onClick: () => _continueToBusinessReview(record.assessmentId),
           ),
         if (_readinessError != null && !_declarationEditing)
@@ -3039,6 +3027,13 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           requireExplicitId: true,
           embedded: true,
           marketplaceAssessmentId: record.assessmentId,
+          onSubmittedToStage3: () =>
+              _continueToBusinessReview(record.assessmentId),
+          onInstrumentResolved: (restoredV3) {
+            if (_m2RestoredV3 != restoredV3) {
+              setState(() => _m2RestoredV3 = restoredV3);
+            }
+          },
           onDeclarationChanged: () {
             // Confirming the declaration is what completes stage 2 on the
             // server, so the editing hold must be released synchronously: the
@@ -3230,7 +3225,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     div(classes: 'asw-stage3', [
       _stepHeading(
         kicker: 'Step 3 of 5',
-        title: 'Business review and research goals',
+        title: stageHeading('location_evidence'),
         icon: 'fact_check',
         description:
             'Use your saved M2 declaration and its governed business review '
@@ -3251,7 +3246,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
             onClick: () => _openCheckpoint('business_requirements'),
           ),
           ActionButton(
-            'Continue to question review',
+            'Continue to ${stageLabels['ai_explanation']}',
             onClick: () => _openCheckpoint('ai_explanation'),
           ),
         ]),
@@ -3714,8 +3709,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     }
     setState(() {
       _bdjStatus =
-          'Noted for this session. Continue to Step 4 to review the research '
-          'questions.';
+          'Noted for this session. Continue to '
+          '${stageLabels['ai_explanation']} to review the research questions.';
       _bdjStatusError = false;
     });
   }
@@ -3738,7 +3733,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   ) => [
     _stepHeading(
       kicker: 'Step 4 of 5',
-      title: 'Research question review',
+      title: stageHeading('ai_explanation'),
       icon: 'fact_check',
       description:
           'Review the suggested questions, check how well they match your '
@@ -4473,6 +4468,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// can answer whether the pair is still current. Passing a pre-fetched list
   /// from here is what previously left `rows` permanently empty.
   List<Component> _reportStep(AssessmentRecord record, AssessmentStage stage) {
+    // No heading here: the component renders its own, using the same
+    // `stageHeading('assessment_report')` name. Adding one above it printed
+    // "Step 5 of 5" twice on one screen.
     return [
       CustomerQuestionnaireStep5(
         assessmentId: record.assessmentId,
@@ -5670,32 +5668,39 @@ class _StageLegend extends StatelessComponent {
 
 /// Stage titles and descriptions, keyed by the backend's stage keys so the two
 /// can never drift.
-const Map<String, (String, String)> _stageDescriptions = {
+///
+/// Titles come from `stage_labels.dart` rather than being written out here: the
+/// legend, the stepper and the step headings used to carry three different
+/// names for the same checkpoint ("Business requirements", "Business
+/// preferences", "Business description"), and the legend also described stage 4
+/// as the recommendation explanation after the step had become question
+/// development.
+final Map<String, (String, String)> _stageDescriptions = {
   'select_property': (
-    'Select property',
+    stageLabels['select_property']!,
     'Confirms the listing this assessment is about. The record is bound to '
         'this property and to your account.',
   ),
   'business_requirements': (
-    'Business requirements',
-    'Budget, floor area, property type and concept. These are the values the '
-        'ranking engine reads, so saving here also updates your preferences.',
+    stageLabels['business_requirements']!,
+    'Your business declaration: budget, floor area, property type and concept. '
+        'Saving here also updates your preferences.',
   ),
   'location_evidence': (
-    'Business review and research goals',
-    'Competitor pressure, accessibility, catchment demand and the built '
-        'environment, as measured by the geospatial analysis pipeline.',
+    stageLabels['location_evidence']!,
+    'Your confirmed declaration is reviewed against the location evidence, and '
+        'the research objectives it implies are registered.',
   ),
   'ai_explanation': (
-    'AI recommendation explanation',
-    'Why the property scored what it did, from the recommendation model. '
-        'Needs a trained model artifact on the server.',
+    stageLabels['ai_explanation']!,
+    'A questionnaire question is developed for each registered research '
+        'objective, and you review those questions here.',
   ),
   'assessment_report': (
-    'Publish questionnaire',
-    'Review the composed customer questionnaire and what still blocks it. '
-        'Publication is not available from this page; the consolidated report '
-        'stays available from "View report".',
+    stageLabels['assessment_report']!,
+    'The composed customer questionnaire, what still blocks it, and '
+        'publication. The consolidated report stays available from "View '
+        'report".',
   ),
 };
 

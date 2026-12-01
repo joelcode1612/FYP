@@ -242,6 +242,201 @@ class ComposedSection {
   }
 }
 
+/// What authority this document carries — read from the backend, never decided
+/// here.
+///
+/// The report is rebuilt on every read and is *always* a composition of current
+/// states. That makes it look finished while carrying no scientific authority
+/// at all, which is precisely the misreading this type exists to prevent: an
+/// entrepreneur who sees nine polished sections must be able to tell, without
+/// scrolling to section 08, that no measurement has been admitted.
+///
+/// Two backend facts answer the question and they are not interchangeable:
+///
+///   * `admission.report_release_authorized` — the report-composition
+///     authority on whether the *document* may be released;
+///   * `report_access.release_authorized` — the assessment payload's own copy.
+///
+/// Neither is inferred from a rendered page, a persisted snapshot or a
+/// successful composition. When they disagree the answer is [contradictory] and
+/// the document is treated as a draft, because a release claim that the backend
+/// cannot make consistently is not a release claim.
+enum ReportAuthorityState {
+  /// The report subject was never selected, so there is nothing to compose.
+  unavailable,
+
+  /// Composed from current records. No measurement admitted, so the document
+  /// reports states and sources only.
+  draftWithheld,
+
+  /// Composed from current records with some measurements individually
+  /// admitted. The report as a whole is still not released.
+  draftPartialDisclosure,
+
+  /// Authorized for release by both backend authorities.
+  released,
+
+  /// The composition was not readable, so the admission facts are unknown.
+  /// Treated as a draft: absence of evidence is not permission.
+  unverified,
+
+  /// The two backend authorities disagree. Treated as a draft.
+  contradictory,
+}
+
+/// The authority a report carries, with the backend's own reason attached.
+final class ReportAuthority {
+  const ReportAuthority({
+    required this.state,
+    required this.label,
+    required this.summary,
+    required this.tone,
+    this.reasonCode,
+    this.disclosureScope,
+    this.admittedSlots,
+    this.technical = const <String, String>{},
+  });
+
+  final ReportAuthorityState state;
+
+  /// The short pill: "Draft report", "Released report" …
+  final String label;
+
+  /// One sentence a non-technical reader can act on.
+  final String summary;
+
+  /// `neutral` | `warning` | `success` | `danger`
+  final String tone;
+
+  final String? reasonCode;
+  final String? disclosureScope;
+  final int? admittedSlots;
+
+  /// Governing facts, for the expandable "how this status is decided" block.
+  final Map<String, String> technical;
+
+  bool get isReleased => state == ReportAuthorityState.released;
+
+  /// True when the reader may not treat the document as a scientific finding.
+  bool get isDraft => !isReleased;
+
+  /// Derive the authority from the backend's facts.
+  ///
+  /// [pageAccessible] is `report_access.page_accessible`; [payloadReleaseAuthorized]
+  /// is `report_access.release_authorized`; [composition] carries the
+  /// composition's own `admission` block. A null [composition] means the
+  /// admission contract could not be read at all.
+  static ReportAuthority derive({
+    required bool pageAccessible,
+    required bool payloadReleaseAuthorized,
+    ReportComposition? composition,
+  }) {
+    if (!pageAccessible) {
+      return const ReportAuthority(
+        state: ReportAuthorityState.unavailable,
+        label: 'Report unavailable',
+        summary:
+            'This assessment has no report subject yet, so no report can be '
+            'composed for it.',
+        tone: 'warning',
+        technical: {'page_accessible': 'false'},
+      );
+    }
+
+    if (composition == null) {
+      return const ReportAuthority(
+        state: ReportAuthorityState.unverified,
+        label: 'Draft report · status unverified',
+        summary:
+            'The report was composed, but its admission state could not be '
+            'read. Treat everything here as a draft, not as a released finding.',
+        tone: 'warning',
+        technical: {'composition': 'not readable'},
+      );
+    }
+
+    final admission = composition.admission;
+    final compositionRelease = admission['report_release_authorized'] == true;
+    final scope = admission['disclosure_scope']?.toString();
+    final reasonCode = admission['reason_code']?.toString();
+    final admittedSlots = (admission['admitted_measurement_slots'] as num?)
+        ?.toInt();
+
+    final technical = <String, String>{
+      'report_composition.report_release_authorized': '$compositionRelease',
+      'report_access.release_authorized': '$payloadReleaseAuthorized',
+      if (scope != null && scope.isNotEmpty) 'disclosure_scope': scope,
+      if (reasonCode != null && reasonCode.isNotEmpty) 'reason_code': reasonCode,
+      if (admittedSlots != null)
+        'admitted_measurement_slots': '$admittedSlots',
+      'contract_version': composition.contractVersion,
+    };
+
+    // A release claim both authorities must make. One of them alone is not a
+    // release; disagreement is reported rather than resolved in the reader's
+    // favour.
+    if (compositionRelease != payloadReleaseAuthorized) {
+      return ReportAuthority(
+        state: ReportAuthorityState.contradictory,
+        label: 'Draft report · status contradictory',
+        summary:
+            'The report authorities disagree about whether this document is '
+            'released. It is shown as a draft until that is resolved.',
+        tone: 'danger',
+        reasonCode: reasonCode,
+        disclosureScope: scope,
+        admittedSlots: admittedSlots,
+        technical: technical,
+      );
+    }
+
+    if (compositionRelease) {
+      return ReportAuthority(
+        state: ReportAuthorityState.released,
+        label: 'Released report',
+        summary:
+            'Both report authorities authorize release of this document under '
+            'the research-admission rules.',
+        tone: 'success',
+        reasonCode: reasonCode,
+        disclosureScope: scope,
+        admittedSlots: admittedSlots,
+        technical: technical,
+      );
+    }
+
+    if (composition.countsDisclosed) {
+      return ReportAuthority(
+        state: ReportAuthorityState.draftPartialDisclosure,
+        label: 'Draft report · partial disclosure',
+        summary:
+            '${admittedSlots ?? 0} measurement'
+            '${(admittedSlots ?? 0) == 1 ? '' : 's'} admitted for disclosure. '
+            'The report as a whole is not released, so this is not a published '
+            'finding.',
+        tone: 'neutral',
+        reasonCode: reasonCode,
+        disclosureScope: scope,
+        admittedSlots: admittedSlots,
+        technical: technical,
+      );
+    }
+
+    return ReportAuthority(
+      state: ReportAuthorityState.draftWithheld,
+      label: 'Draft report · evidence withheld',
+      summary:
+          'No measurement is admitted for this assessment, so this document '
+          'reports states and sources only. It does not publish a finding.',
+      tone: 'neutral',
+      reasonCode: reasonCode,
+      disclosureScope: scope,
+      admittedSlots: admittedSlots,
+      technical: technical,
+    );
+  }
+}
+
 /// The whole composed document.
 class ReportComposition {
   const ReportComposition({

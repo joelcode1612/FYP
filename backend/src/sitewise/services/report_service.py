@@ -301,7 +301,7 @@ class ReportService:
             ),
             "requirement_matching": checks,
             "missing_information": _missing_information(
-                requirements, prop, evidence, explanation
+                requirements, prop, evidence, explanation, questionnaire
             ),
             "model_information": {
                 "model": "pu_model",
@@ -481,11 +481,49 @@ def _check(key, label, verdict, detail, data=None) -> dict:
 
 
 def _missing_information(
-    requirements: dict, prop: dict, evidence: dict | None, explanation: dict | None
+    requirements: dict, prop: dict, evidence: dict | None, explanation: dict | None,
+    questionnaire: dict | None = None,
 ) -> list[str]:
+    """What this report cannot claim, in the reader's own vocabulary.
+
+    The business-preference gap is decided by the *same* precedence as
+    :meth:`ReportService._questionnaire_section`, because the two sentences end
+    up in one document and a reader compares them. ``requirements`` is the
+    legacy marketplace form; once stage 2 is satisfied by an M2 confirmation it
+    is NULL **by design** and the answers sit on the confirmed review. Testing
+    only the marketplace form made this list say "Business preferences have not
+    been saved" while section 01 printed nineteen confirmed answers for the same
+    revision -- a contradiction between two sections of one report, not a
+    missing-evidence finding.
+
+    The four states below are kept apart rather than collapsed into "not
+    saved", because they call for different reader actions and only one of them
+    means the entrepreneur has done nothing.
+    """
     gaps: list[str] = []
     if not requirements:
-        gaps.append("Business preferences have not been saved.")
+        context = questionnaire or {}
+        state = context.get("state")
+        if context.get("available"):
+            # Confirmed M2 answers exist. Nothing is missing here, whatever the
+            # legacy form says.
+            pass
+        elif state == "NO_M2_LINK":
+            gaps.append(
+                "Business preferences are not recorded: this assessment is not "
+                "linked to a business review."
+            )
+        elif state == "BUSINESS_REVIEW_UNAVAILABLE":
+            gaps.append(
+                "The business review could not be read, so its answers cannot "
+                "be reported."
+            )
+        elif state == "NO_ANSWERS":
+            gaps.append(
+                "The business review is linked but records no answered items."
+            )
+        else:
+            gaps.append("Business preferences have not been saved.")
     if not prop:
         gaps.append("The property listing is no longer in the catalogue.")
     if not (evidence and evidence.get("available")):

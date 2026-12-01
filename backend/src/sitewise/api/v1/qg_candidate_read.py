@@ -32,9 +32,27 @@ from sitewise.api.v1.m2_route import M2SourceRoute
 from sitewise.dependencies import AuthenticatedUser, M2Session, require_entrepreneur
 from sitewise.project1.contracts import WorkflowHeld
 from sitewise.project1 import qg_candidate_read as readback
+from sitewise.project1 import qg_explanation_audit as explanation_audit
 
 router = APIRouter(route_class=M2SourceRoute)
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
+
+
+@router.get('/assessments/{assessment_id}/qg-candidate03-evaluation')
+def read_candidate03_evaluation(assessment_id: UUID, user: Owner,
+                                session: M2Session, response: Response):
+    """Current-confirmation candidate03 result; read only, no cloud dispatch."""
+    from sitewise.project1.qg_candidate_v03 import read_latest
+    response.headers['Cache-Control'] = 'no-store'
+    try:
+        return read_latest(_engine(session), actor_id=user.user_id,
+                           assessment_id=assessment_id)
+    except WorkflowHeld as exc:
+        if str(exc) == 'QG03_ASSESSMENT_NOT_FOUND':
+            raise HTTPException(status_code=404, detail={'code': str(exc)}) from None
+        raise HTTPException(status_code=409, detail={'code': str(exc)}) from None
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail={'code': 'QG03_READ_UNAVAILABLE'}) from None
 
 NO_STORE = {'Cache-Control': 'no-store'}
 
@@ -67,6 +85,13 @@ _PROPOSAL_PREFIX = 'proposal:'
 #: caller can fix without reloading the record.
 INVALID_CODES = frozenset({
     'QG_CANDIDATE_REVIEW_DECISION_INVALID',
+    # The request model still admits ``REQUEST_REVISION`` for wire
+    # compatibility, but the service retires it: a revision is a new authorised
+    # attempt, not a decision about this candidate. Without this entry the
+    # refusal fell through to the generic 503, which told the caller to retry a
+    # request that can never succeed — the exact framing the objective refusals
+    # below were fixed to avoid.
+    'QG_CANDIDATE_REVIEW_REVISION_RETIRED',
     'QG_CANDIDATE_REVIEW_RATIONALE_TOO_LONG',
     'QG_CANDIDATE_OPTION_NOT_AVAILABLE',
     'QG_OWNER_INTENTION_REQUIRED',
@@ -324,7 +349,7 @@ def review_qg_candidate(
         _refuse_unless_objective_current(
             _engine(session), actor_id=user.user_id,
             assessment_id=assessment_id, candidate_id=candidate_id)
-        return readback.record_review(
+        receipt = readback.record_review(
             _engine(session), actor_id=user.user_id, assessment_id=assessment_id,
             candidate_id=candidate_id, decision=payload.decision,
             rationale=payload.rationale,
@@ -339,6 +364,34 @@ def review_qg_candidate(
                           'storage schema is provisioned.') from None
         raise failure(503, 'QG_CANDIDATE_REVIEW_UNAVAILABLE',
                       'The review could not be recorded.') from None
+
+    # OWNER_REVIEWED is proof that a person judged this explanation, and it is the
+    # only place that fact can come from: an approval is an act, not a side effect
+    # of reading. Recorded after the review has committed, so a refused decision
+    # never leaves an event claiming a review that did not happen. A no-op until
+    # the audit migration is installed, and it can never fail the review.
+    return {**receipt, 'audit': _record_owner_review(
+        user=user, assessment_id=assessment_id, candidate_id=candidate_id,
+        decision=payload.decision)}
+
+
+def _record_owner_review(*, user, assessment_id, candidate_id, decision) -> dict:
+    store = explanation_audit.engine_from_settings()
+    if store is None:
+        return explanation_audit.AuditRecord(
+            False, reason=explanation_audit.TARGET_UNDECLARED).as_dict()
+    audit_id = explanation_audit.latest_audit_id(
+        store, actor_id=user.user_id, candidate_id=candidate_id)
+    if not audit_id:
+        # No explanation has been generated for this candidate, so there is
+        # nothing for the review to attach to. That is a fact, not a failure.
+        return explanation_audit.AuditRecord(
+            False, reason=explanation_audit.NOTHING_TO_RECORD,
+            detail='no explanation audit row for this candidate').as_dict()
+    return explanation_audit.record_event(
+        store, actor_id=user.user_id, audit_id=audit_id,
+        event_kind=explanation_audit.EVENT_OWNER_REVIEWED,
+        detail={'decision': decision, 'assessment_id': str(assessment_id)}).as_dict()
 
 
 @router.put('/assessments/{assessment_id}/qg-candidates/{candidate_id}/expected-answer')

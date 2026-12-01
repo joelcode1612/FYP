@@ -1,0 +1,57 @@
+{
+ "applied_at": "2026-12-01T06:51:17.136214+00:00",
+ "migration": "migrations/deferred/20261201_01_qg_v7_multi_question.sql",
+ "backup": "C:/Users/HP/Documents/SiteWise_Design_Deliverables/database_backups/20261201T065014Z/project1_pg18_migrated_tests.dump",
+ "backup_sha256": "79ad3cb88709a67d08222a7c119ff4d344e4626241fea0742ae0ff036e96c683",
+ "checks": [
+  {
+   "check": "both tables exist",
+   "expected": 2,
+   "actual": 2,
+   "result": "PASS"
+  },
+  {
+   "check": "both guards installed",
+   "expected": 2,
+   "actual": 2,
+   "result": "PASS"
+  },
+  {
+   "check": "owner RLS policies installed",
+   "expected": 2,
+   "actual": 2,
+   "result": "PASS"
+  },
+  {
+   "check": "RLS enabled and forced",
+   "expected": 2,
+   "actual": 2,
+   "result": "PASS"
+  },
+  {
+   "check": "runtime grants present",
+   "expected": 7,
+   "actual": 7,
+   "result": "PASS"
+  },
+  {
+   "check": "legacy index untouched",
+   "expected": 1,
+   "actual": 1,
+   "result": "PASS"
+  },
+  {
+   "check": "legacy candidate rows unchanged",
+   "expected": 19,
+   "actual": 19,
+   "result": "PASS"
+  },
+  {
+   "check": "new tables empty",
+   "expected": 0,
+   "actual": 0,
+   "result": "PASS"
+  }
+ ],
+ "verdict": "APPLIED_AND_VERIFIED"
+}

@@ -18,10 +18,12 @@ library;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
+import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/qg_explanation_panel.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/qg_v7_review_panel.dart';
 
 class StageFourQuestionReview extends StatefulComponent {
   const StageFourQuestionReview({
@@ -1799,6 +1801,7 @@ class _StageFourState extends State<StageFourQuestionReview> {
         classes: 'panel asw-inline',
         [
           div(classes: 'panel__body', [
+            const QgV7ReviewPanel(),
             p(classes: 'body', [
               Component.text(
                 'This confirmation has no research-objective proposals and no '
@@ -1813,12 +1816,13 @@ class _StageFourState extends State<StageFourQuestionReview> {
     return section(
       classes: 'stack stack--md',
       [
+        const QgV7ReviewPanel(),
         if (!component.embedded)
           section(
             classes: 'panel asw-inline',
             [
               div(classes: 'panel__body stack stack--sm', [
-                h2([Component.text('Question review')]),
+                h2([Component.text(stageHeading('ai_explanation'))]),
                 p(classes: 'sr-muted', [
                   Component.text(
                     'Each question below is a candidate for your review. Nothing '

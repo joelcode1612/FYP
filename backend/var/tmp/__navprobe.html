@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>navprobe</title>
+<style>
+  body { font: 12px/1.45 monospace; margin: 0; background: #111; color: #eee; }
+  #out { display: block; margin: 0 0 6px; background: #000; color: #0f0; border: 1px solid #333; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+<textarea id="out" readonly rows="46" style="width:100%;font:11px/1.35 monospace">running...</textarea>
+<iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'show';
+const want = q.get('s') || 'asw-rpt-coverage';
+const assess = q.get('a') || '';
+const IDS = [
+  ['01', 'asw-rpt-overview'],
+  ['02', 'asw-rpt-business'],
+  ['03', 'asw-rpt-findings'],
+  ['04', 'asw-rpt-decisions'],
+  ['05', 'asw-rpt-questionnaire'],
+  ['06', 'asw-rpt-extras'],
+  ['07', 'asw-rpt-evidence'],
+  ['08', 'asw-rpt-coverage'],
+  ['09', 'asw-rpt-sources'],
+];
+const LABELS = {
+  '01': 'Assessment overview', '02': 'Business description',
+  '03': 'Business findings', '04': 'Research and question decisions',
+  '05': 'Customer questionnaire', '06': 'Additional questions',
+  '07': 'Evidence and scoring', '08': 'Report coverage',
+  '09': 'Sources and limitations',
+};
+const f = document.getElementById('f');
+const out = document.getElementById('out');
+const W = Math.min(window.innerWidth - 8, 860);
+const H = 120;
+f.style.width = W + 'px';
+f.style.height = H + 'px';
+const log = (s) => { out.value += '\n' + s; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (assess) {
+  f.src = '/entrepreneur/assessment-report?assessment=' + encodeURIComponent(assess);
+}
+// Time-based, not load-based: a cached iframe can fire `load` before
+// this listener is attached, which silently skips the whole probe.
+setTimeout(run, 9000);
+
+async function run() {
+  try {
+    const d = f.contentDocument, w = f.contentWindow;
+    if (!d) { log('ERR cross-origin'); document.title = 'DONE'; return; }
+    const de = d.documentElement;
+    const btnFor = (label) =>
+      [...d.querySelectorAll('button')].find((b) => (b.textContent || '').includes(label));
+
+    if (mode === 'audit') {
+      log('viewport ' + w.innerWidth + 'x' + w.innerHeight +
+          ' docScrollHeight=' + de.scrollHeight);
+      for (const [label, id] of IDS) {
+        const target = d.getElementById(id);
+        const btn = btnFor(LABELS[label]);
+        if (!btn) { log(label + ' ' + id + ' BUTTON-MISSING'); continue; }
+        btn.click();
+        await sleep(1200);
+        const top = target ? Math.round(target.getBoundingClientRect().top) : null;
+        log(label + ' ' + id + ' exists=' + !!target + ' btn=1 topAfter=' + top +
+            ' scrollY=' + Math.round(w.scrollY));
+      }
+      document.title = 'DONE';
+      return;
+    }
+
+    if (mode === 'sel') {
+      const el = d.querySelector(q.get('s') || '.asw-rpt__next');
+      const txt = el ? (el.innerText || '').replace(/\n{2,}/g, '\n').trim()
+                     : 'SELECTOR NOT FOUND: ' + q.get('s');
+      log('=== ' + q.get('s') + ' (' + txt.length + ' chars) ===');
+      log(txt);
+      document.title = 'DONE';
+      return;
+    }
+
+    if (mode === 'text' || mode === 'alltext') {
+      // Rendered text, read out of the live DOM. Used when the capture
+      // pipeline for a very tall page is wedged: the text is still the
+      // rendered output, not the source.
+      const ids = mode === 'alltext' ? IDS.map((x) => x[1]) : [want];
+      for (const id of ids) {
+        const el = d.getElementById(id);
+        if (!el) { log('=== ' + id + ' MISSING ==='); continue; }
+        const txt = (el.innerText || '')
+          .replace(/\n{2,}/g, '\n')
+          .trim();
+        log('=== ' + id + ' (' + txt.length + ' chars) ===');
+        log(txt);
+      }
+      document.title = 'DONE';
+      return;
+    }
+
+    // show mode: jump to one section and leave it on screen
+    const target = d.getElementById(want);
+    const entry = IDS.find((x) => x[1] === want);
+    const btn = entry ? btnFor(LABELS[entry[0]]) : null;
+    if (btn) btn.click();
+    await sleep(1800);
+    const dy = parseInt(q.get('dy') || '0', 10);
+    if (dy) { w.scrollBy(0, dy); await sleep(900); }
+    const t = target ? target.getBoundingClientRect().top : null;
+    log(want + ' top=' + (t === null ? 'n/a' : Math.round(t)) +
+        ' scrollY=' + Math.round(w.scrollY));
+    document.title = 'DONE';
+  } catch (e) { log('ERR ' + e); document.title = 'DONE'; }
+}
+</script>

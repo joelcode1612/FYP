@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/routing/app_routes.dart';
-import '../../../core/config/dev_auth_bypass.dart';
 import '../../../core/config/cq_development_access.dart';
 import 'package:fyp/features/assessment/presentation/viewmodels/cq_view_model.dart';
 import 'package:fyp/features/assessment/presentation/cq_error_message.dart';
@@ -72,12 +71,7 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
       });
     } on UnauthorizedFailure catch (e) {
       if (mounted) {
-        setState(
-          () => message = devAuthBypassEnabled
-              ? 'You are viewing the app without signing in, so your '
-                    'questionnaires cannot be loaded. Sign in to see them.'
-              : e.userMessage,
-        );
+        setState(() => message = e.userMessage);
       }
     } on AppFailure catch (e) {
       // Never render e.message: it is whatever the API or transport produced.

@@ -1,0 +1,172 @@
+{
+  "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+  "objectives": [
+    {
+      "id": "O01",
+      "name": "Concept Interest",
+      "scope": "Permanent",
+      "definition": "Stated likelihood of visiting the proposed concept.",
+      "overlap": "Q05",
+      "ref": [
+        "R1",
+        "R2"
+      ],
+      "needs": "Defined concept and location",
+      "boundary": "Not actual visits or demand."
+    },
+    {
+      "id": "O02",
+      "name": "Product Preference",
+      "scope": "Permanent",
+      "definition": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+      "overlap": "Q06",
+      "ref": [
+        "R2",
+        "R3"
+      ],
+      "needs": "Planned product categories",
+      "boundary": "Not actual purchases."
+    },
+    {
+      "id": "O03",
+      "name": "Price Acceptability",
+      "scope": "Permanent",
+      "definition": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+      "overlap": "Q07",
+      "ref": [
+        "R2",
+        "R4"
+      ],
+      "needs": "Complete exact offer",
+      "boundary": "Not spending range, price fairness or willingness to pay."
+    },
+    {
+      "id": "O04",
+      "name": "Service Preference",
+      "scope": "Permanent",
+      "definition": "Preference among specified service fulfillment formats.",
+      "overlap": "Q11",
+      "ref": [
+        "R3",
+        "R5"
+      ],
+      "needs": "Planned or feasible formats",
+      "boundary": "Not actual channel use."
+    },
+    {
+      "id": "O05",
+      "name": "Experience Preference",
+      "scope": "Permanent",
+      "definition": "Importance of proposed customer-facing features.",
+      "overlap": "Q10",
+      "ref": [
+        "R2",
+        "R3"
+      ],
+      "needs": "Defined customer-facing features",
+      "boundary": "Not observed satisfaction."
+    },
+    {
+      "id": "O06",
+      "name": "Segment Interest",
+      "scope": "Permanent",
+      "definition": "Compare concept interest across meaningful respondent segments.",
+      "overlap": "Classifier + Q05 (classifier unverified)",
+      "ref": [
+        "R1",
+        "R2",
+        "R13"
+      ],
+      "needs": "Defined concept, location and compatible segment classifier",
+      "boundary": "Classification alone is insufficient."
+    },
+    {
+      "id": "AO01",
+      "name": "Switching Intention",
+      "scope": "Initial candidate",
+      "definition": "Stated intention to choose the proposed outlet over existing alternatives on a defined occasion.",
+      "overlap": "Q04–Q09",
+      "ref": [
+        "R1",
+        "R6"
+      ],
+      "needs": "Defined concept, occasion, existing alternatives screened among respondents",
+      "boundary": "Not competitor strength or market share."
+    },
+    {
+      "id": "AO02",
+      "name": "Journey Purchase Intention",
+      "scope": "Initial candidate",
+      "definition": "Stated intention to make a purchase stop during an existing journey.",
+      "overlap": "Q01–Q03, Q09, Q12",
+      "ref": [
+        "R1",
+        "R7"
+      ],
+      "needs": "Defined location, offer and journey occasion; respondent journey screening",
+      "boundary": "Not observed stops or footfall."
+    },
+    {
+      "id": "AO03",
+      "name": "Accessibility Barriers",
+      "scope": "Initial candidate",
+      "definition": "Perceived location-related obstacles that might discourage visiting.",
+      "overlap": "Q01–Q03, Q10, Q12",
+      "ref": [
+        "R8",
+        "R2"
+      ],
+      "needs": "Defined location and physical visits; neutral barrier options",
+      "boundary": "Not verified physical obstacles or causal effects."
+    },
+    {
+      "id": "AO04",
+      "name": "Ordering Preference",
+      "scope": "Backlog",
+      "definition": "Preference between specified ordering arrangements.",
+      "overlap": "Q11",
+      "ref": [
+        "R9",
+        "R5"
+      ],
+      "needs": "Two or more feasible ordering methods",
+      "boundary": "Not actual orders."
+    },
+    {
+      "id": "AO05",
+      "name": "Prepayment Acceptance",
+      "scope": "Backlog",
+      "definition": "Stated acceptance of specified advance-payment terms.",
+      "overlap": "Q07, Q11",
+      "ref": [
+        "R10"
+      ],
+      "needs": "Specific amount, timing, refund terms",
+      "boundary": "Indirect evidence only; not actual payment."
+    },
+    {
+      "id": "AO06",
+      "name": "Reservation Acceptance",
+      "scope": "Backlog",
+      "definition": "Stated acceptance of specified reservation conditions.",
+      "overlap": "Q10, Q11",
+      "ref": [
+        "R11"
+      ],
+      "needs": "Specific reservation and cancellation terms",
+      "boundary": "Not actual reservations."
+    },
+    {
+      "id": "AO07",
+      "name": "Product Substitution",
+      "scope": "Backlog",
+      "definition": "Stated acceptance of a specified alternative if a preferred product is unavailable.",
+      "overlap": "Q06",
+      "ref": [
+        "R12"
+      ],
+      "needs": "Named primary and alternative products",
+      "boundary": "Not actual substitution."
+    }
+  ]
+}

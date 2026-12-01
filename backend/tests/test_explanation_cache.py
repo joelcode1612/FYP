@@ -55,9 +55,18 @@ REFERENCE_PROPERTY = "MD-00510"
 _CACHE_TABLE = "fyp.ml_explanation_cache"
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture()
 def require_disposable_databases():
-    """Cache tests delete rows and must never target normal databases."""
+    """Cache tests delete rows and must never target normal databases.
+
+    Deliberately **not** autouse. It used to be, which put the guard in front of
+    the two tests in this module that never open a database session at all — a
+    pure cache-identity check and a pure feature-digest check. Those were
+    reported as configuration failures when they were harness failures. The guard
+    now travels with ``live_service`` (which calls ``_cleanup_rows`` on entry and
+    exit) and with the single-flight test, which deletes rows directly; nothing
+    that writes can run without it.
+    """
     import os
     names = (os.environ.get('PROJECT1_TEST_OPERATIONAL_DB'), os.environ.get('PROJECT1_TEST_ANALYTICS_DB'))
     if any(not name or not name.startswith('project1_test_') for name in names):
@@ -146,7 +155,7 @@ def test_feature_digest_tracks_value_changes_and_is_order_independent():
 # -- single-flight scheduling ------------------------------------------------
 
 
-def test_schedule_is_single_flight_and_lease_recoverable():
+def test_schedule_is_single_flight_and_lease_recoverable(require_disposable_databases):
     _cleanup_rows(f"MD-TEST-{uuid.uuid4().hex[:6]}")
     identity = _identity(property_id=f"MD-TEST-{uuid.uuid4().hex[:6]}")
     try:
@@ -188,7 +197,7 @@ def test_schedule_is_single_flight_and_lease_recoverable():
 
 
 @pytest.fixture()
-def live_service():
+def live_service(require_disposable_databases):
     _cleanup_rows()
     _clear_in_memory()
     with Session(analytics_engine) as analytics:

@@ -228,3 +228,10 @@ key.properties
 # branch or PR from reintroducing them. Root-anchored so backend/tools,
 # fyp_jaspr_web/tool and fyp_mobile_app/tool stay visible.
 /tool/
+
+# Proposed AR-CP07.4 exception: only this source regression test.
+!/backend/tests/
+/backend/tests/*
+!/backend/tests/project1/
+/backend/tests/project1/*
+!/backend/tests/project1/test_transition_execution.py

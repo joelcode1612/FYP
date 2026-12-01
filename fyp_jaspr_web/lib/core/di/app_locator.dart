@@ -5,8 +5,6 @@ import 'package:jaspr_riverpod/misc.dart' show Override;
 // its own browser-transport implementation from api_property_repository.dart.
 import 'package:shared_logic/shared_logic.dart' hide ApiPropertyRepository;
 
-import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.dart';
-
 import 'package:sitewise_jaspr_web/features/administration/data/admin_api.dart';
 import 'package:sitewise_jaspr_web/features/listing/data/api_property_repository.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
@@ -250,12 +248,10 @@ abstract final class AppLocator {
 
   /// Whether the current visitor holds a verified session.
   ///
-  /// Development Demo Mode deliberately reports **false**: the fake profile is
-  /// for rendering only (avatar, role label), so every page keeps using its
-  /// local/cookie state. Reporting true here would send unauthenticated writes
-  /// to endpoints that correctly reject them with 401.
-  static bool get isSignedIn =>
-      !devAuthBypassEnabled && WebAuth.profile != null;
+  /// This is the only answer: there is no development profile that renders a
+  /// workspace without one. Pages that write read it to avoid firing requests
+  /// the backend would reject with 401.
+  static bool get isSignedIn => WebAuth.profile != null;
 
   /// Persists one saved-shortlist toggle for a signed-in account.
   ///

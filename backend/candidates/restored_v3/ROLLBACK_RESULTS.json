@@ -1,0 +1,15 @@
+{
+  "status": "ROLLED_BACK",
+  "reason": "Stage 3 UI regression verification failed; owner instructed stop and rollback.",
+  "database": "project1_pg18_migrated_tests",
+  "port": 5544,
+  "removed_empty_table": "public.m2_restored_v3_justification_decisions",
+  "removed_empty_table_rows": 0,
+  "removed_function": "public.m2_restored_v3_decisions_immutable()",
+  "historical_counts_unchanged": {
+    "m2_bdj_objective_proposals": 95,
+    "m2_bdj_objective_decisions": 82
+  },
+  "full_database_restore_performed": false,
+  "explanation": "Only this empty additive table, its policies/constraints/trigger and its own trigger function were removed. Full restore was unnecessary and could overwrite unrelated work."
+}

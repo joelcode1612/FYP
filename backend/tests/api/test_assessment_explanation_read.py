@@ -23,9 +23,19 @@ from sitewise.services.explanation_service import ExplanationService
 from ..conftest import TEST_EMAIL_DOMAIN, make_token, register_user_id
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture()
 def require_disposable_databases():
-    """Never run these committing/cleanup fixtures on configured real databases."""
+    """Never run these committing/cleanup fixtures on configured real databases.
+
+    Deliberately **not** autouse. It used to be, and ``cleanup_rows`` was autouse
+    too, which put the guard in front of every test in the module — including the
+    two that never touch a database (a 401 that returns before any query, and a
+    pure function over contribution dicts). Those two were reported as failures
+    of the *configuration* when they were failures of the *harness*. The guard
+    now travels with the fixtures that actually write: ``identity`` and
+    ``cleanup_rows`` both depend on it, so no test can register a user, insert an
+    explanation or delete a row without it firing first.
+    """
     import os
     names = (os.environ.get('PROJECT1_TEST_OPERATIONAL_DB'), os.environ.get('PROJECT1_TEST_ANALYTICS_DB'))
     engines = (engine, analytics_engine)
@@ -74,16 +84,16 @@ def _identity(client, cleanup_users, catalog_ids, prefix):
 
 
 @pytest.fixture()
-def identity(client, cleanup_users, catalog_ids):
+def identity(client, cleanup_users, catalog_ids, require_disposable_databases, cleanup_rows):
     return _identity(client, cleanup_users, catalog_ids, "expl")
 
 
 @pytest.fixture()
-def other_identity(client, cleanup_users, catalog_ids):
+def other_identity(client, cleanup_users, catalog_ids, require_disposable_databases, cleanup_rows):
     return _identity(client, cleanup_users, catalog_ids, "other")
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture()
 def cleanup_rows(require_disposable_databases, cleanup_users):
     yield
     if not cleanup_users:

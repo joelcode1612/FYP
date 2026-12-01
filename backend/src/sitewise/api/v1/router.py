@@ -188,6 +188,10 @@ from sitewise.api.v1 import m2_business_context
 from sitewise.api.v1 import ai_execution_status_live
 router.include_router(m2.router, prefix="/m2", tags=["m2_upstream"])
 router.include_router(m2_business_context.router, prefix="/m2", tags=["m2_business_context"])
+from sitewise.api.v1 import restored_v3_stage2
+router.include_router(restored_v3_stage2.router, prefix="/m2", tags=["restored_v3_stage2"])
+from sitewise.api.v1 import restored_v3_review
+router.include_router(restored_v3_review.router, prefix="/m2", tags=["restored_v3_review"])
 # The AI execution status card is part of the assessment workflow: it reads the
 # ledger and reports "not started" when no attempt exists. It must not depend on
 # the optional Direct-QG research gate.

@@ -100,8 +100,11 @@ class ConfirmationService:
         if not instrument_is_usable(instrument):
             raise M2ConfirmationConflict('M2_INSTRUMENT_UNAUTHORIZED',
                 'An authorized instrument version is required before confirmation.')
-        items = self.repo.list_items(assessment['instrument_id'])
         answers = self.repo.get_latest_answers(assessment['id'], assessment['revision'])
+        from sitewise.services.m2_service import M2Service
+        projector=M2Service(self.repo)
+        items=projector.resolved_items(assessment,answers)
+        self._restored_v3_snapshot=getattr(projector,'restored_v3_snapshot',None)
         item_map = {item['item_key']: item for item in resolve_m2_items(items, answers)}
         if not items or len(item_map) != len(items):
             raise M2ConfirmationConflict('M2_ITEM_BINDING_INVALID', 'The questionnaire definitions could not be verified.')
@@ -205,10 +208,11 @@ class ConfirmationService:
                     or review['actor_user_id'] != actor_id):
                 raise M2ConfirmationConflict('M2_DECLARATION_REVIEW_BINDING_INVALID', 'The declaration review does not match this owner and revision.')
             snapshot = {
+                **({'restored_v3':self._restored_v3_snapshot} if getattr(self,'_restored_v3_snapshot',None) else {}),
                 "derived_selections": derived_m2_selections(items, answers),
                 "inactive_answer_keys": [q['item_key'] for q in resolve_m2_items(items, answers)
                                          if q.get('applicable') is False and q['item_key'] in answers],
-                **declaration_pins(review, items),
+                **declaration_pins(review, self.repo.list_items(assessment['instrument_id']) if getattr(self,'_restored_v3_snapshot',None) else items),
                 "assessment_id": str(assessment_id),
                 "instrument_id": str(assessment["instrument_id"]),
                 "instrument_version": instrument["version_tag"],

@@ -1,0 +1,210 @@
+{
+  "approval_state": "PROPOSED_NOT_AUTHORIZED",
+  "code": "M2V3_RESTORED",
+  "version_tag": "M2V3-RESTORED-06c074e10dc6",
+  "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+  "registration_executed": false,
+  "ordinary_assessment_activation_authorized": false,
+  "fixed": [
+    {
+      "id": "F1",
+      "title": "Business experience",
+      "q": "Which statement best describes your business experience?",
+      "opts": [
+        "First F&B business",
+        "Previous F&B experience",
+        "Expanding an existing F&B business",
+        "Experience outside F&B"
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Business concept",
+      "q": "What type of F&B business are you planning?",
+      "opts": [
+        "Café",
+        "Restaurant",
+        "Fast food",
+        "Bakery, dessert or beverage shop",
+        "Not decided"
+      ]
+    },
+    {
+      "id": "F3",
+      "title": "Target customers",
+      "q": "Who is your main intended customer group?",
+      "opts": [
+        "Nearby residents",
+        "Office workers",
+        "Students",
+        "Families",
+        "Visitors",
+        "Not sure"
+      ]
+    },
+    {
+      "id": "F4",
+      "title": "Expected spending",
+      "q": "How much do you expect each customer to spend per visit?",
+      "opts": [
+        "Below RM10",
+        "RM10–19.99",
+        "RM20–29.99",
+        "RM30–49.99",
+        "RM50 and above",
+        "Not decided"
+      ]
+    },
+    {
+      "id": "F5",
+      "title": "Preparation",
+      "q": "Which preparations have you completed?",
+      "multi": true,
+      "opts": [
+        "Customer demand research",
+        "Competitor analysis",
+        "Financial planning",
+        "Pricing research",
+        "Site inspection",
+        "None yet"
+      ]
+    }
+  ],
+  "adaptive": [
+    {
+      "id": "A1",
+      "rank": 100,
+      "title": "Rental budget",
+      "q": "Is your stated rental limit flexible?",
+      "opts": [
+        "Strict limit",
+        "Flexible, but not assessed",
+        "Flexible with financial plan",
+        "Not sure"
+      ]
+    },
+    {
+      "id": "A2",
+      "rank": 95,
+      "title": "Concept selection",
+      "q": "What is the main factor holding back your business concept decision?",
+      "opts": [
+        "Customer demand",
+        "Competition",
+        "Investment cost",
+        "Not sure"
+      ]
+    },
+    {
+      "id": "A3",
+      "rank": 85,
+      "title": "Competition",
+      "q": "How do you intend to differentiate your business from nearby F&B outlets?",
+      "opts": [
+        "Price",
+        "Distinct products",
+        "Experience or convenience",
+        "No clear strategy yet"
+      ]
+    },
+    {
+      "id": "A5",
+      "rank": 75,
+      "title": "Access",
+      "q": "How do you expect most customers to reach this property?",
+      "opts": [
+        "Walking",
+        "Public transport",
+        "Private vehicle",
+        "Delivery only",
+        "Not sure"
+      ]
+    },
+    {
+      "id": "A4",
+      "rank": 70,
+      "title": "Demand",
+      "q": "What evidence supports demand among your intended customers at this property?",
+      "opts": [
+        "Direct customer feedback",
+        "Comparable outlet observations",
+        "Personal expectation only",
+        "No evidence yet"
+      ]
+    },
+    {
+      "id": "A6",
+      "rank": 65,
+      "title": "Pricing",
+      "q": "What supports your intended spending range?",
+      "opts": [
+        "Local customer feedback",
+        "Competitor price comparison",
+        "Cost-based estimate",
+        "Not validated"
+      ]
+    }
+  ],
+  "adaptive_wording_variants": {
+    "A3_expanding_existing": "How will you adapt your existing competitive strategy to this location?"
+  },
+  "maximum_eligible_adaptive_questions": 2,
+  "diagnostic": {
+    "id": "D1",
+    "title": "Strategy evidence",
+    "q": "Have local customers confirmed that they value your proposed competitive advantage?",
+    "opts": [
+      "Yes, direct feedback",
+      "Only informal assumptions",
+      "No research yet"
+    ],
+    "why": "A3 strategy declared; supporting evidence not established."
+  },
+  "supporting_details": {
+    "products": [
+      "Coffee and tea",
+      "Other beverages",
+      "Bread and pastries",
+      "Cakes and desserts",
+      "Breakfast and light meals",
+      "Main meals",
+      "Snacks",
+      "Other food or drink",
+      "Not decided"
+    ],
+    "services": [
+      "Dine-in",
+      "Takeaway",
+      "Delivery",
+      "Not decided"
+    ],
+    "features": [
+      "Comfortable seating",
+      "Workspace / Wi-Fi",
+      "Family-friendly facilities",
+      "Quick collection",
+      "Advance ordering",
+      "None planned",
+      "Not decided"
+    ],
+    "source_fields": [
+      "occasion",
+      "exact",
+      "product",
+      "portion",
+      "price",
+      "fulfil",
+      "charges"
+    ],
+    "source_requirement": "Use exact detailHTML, exactReady, toggleDetail and field behaviour; do not reinterpret requiredness."
+  },
+  "option_encoding": "Exact source strings; stable F/A/D IDs. No independently invented option codes.",
+  "legacy_policy": "No M2V2 reclassification, answer copying, confirmation rewriting or historical deletion.",
+  "approval_scope_requested": "Register and activate only for a controlled owner test assessment; ordinary activation held.",
+  "unresolved_engineering": [
+    "Source-exact supporting detail form port",
+    "Authorized property/GEO evidence snapshot adapter",
+    "Production BCB envelope and canonical hash adapter",
+    "Source-exact draft validation/confirmation integration"
+  ]
+}

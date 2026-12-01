@@ -68,7 +68,7 @@ FACT_DESCRIPTIONS = {
     'Q02_VISIBLE': 'the visit-frequency question is shown under this policy',
     'Q04_ANSWER': ('the existing-cafe purchase-frequency answer: how many occasions '
                    'in the past 30 days the respondent bought food or drink from an '
-                   'existing cafe, split into ZERO and SUBSTANTIVE_NONZERO'),
+                   'existing cafe, split into no purchases and at least one purchase'),
     'CONCEPT_READY': 'the confirmed concept card was delivered',
     'MENU_READY': 'the menu was delivered',
     'OCCASION_READY': 'the occasion card was delivered',

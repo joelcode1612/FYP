@@ -1,0 +1,60 @@
+{
+ "basis": "approved fixed-customer measure only; candidate/preview items cannot establish coverage",
+ "overall_classification": "UNCERTAIN",
+ "overall_reason": "No authorized fixed-customer questionnaire is available. Approved-measure coverage is ABSENT for O01-O06, but routing applicability remains unresolved because the source register records 19 conflicts.",
+ "objectives": [
+  {
+   "objective_id": "O1",
+   "name": "Concept Interest",
+   "closest_fixed_question": "Q05",
+   "adequacy_note": "Stated likelihood, not observed demand; source BLOCKED_MEASUREMENT",
+   "covered_by_an_approved_measure": false,
+   "classification": "ABSENT"
+  },
+  {
+   "objective_id": "O2",
+   "name": "Product Preference",
+   "closest_fixed_question": "Q06",
+   "adequacy_note": "Category interest, not pairwise preference; source BLOCKED_MEASUREMENT",
+   "covered_by_an_approved_measure": false,
+   "classification": "ABSENT"
+  },
+  {
+   "objective_id": "O3",
+   "name": "Price Acceptability",
+   "closest_fixed_question": "Q07",
+   "adequacy_note": "Exact approved offer absent; source BLOCKED_MEASUREMENT",
+   "covered_by_an_approved_measure": false,
+   "classification": "ABSENT"
+  },
+  {
+   "objective_id": "O4",
+   "name": "Service Preference",
+   "closest_fixed_question": "Q11",
+   "adequacy_note": "Optional context and owner-blocked; not yet mandatory O4 evidence",
+   "covered_by_an_approved_measure": false,
+   "classification": "ABSENT"
+  },
+  {
+   "objective_id": "O5",
+   "name": "Experience Preference",
+   "closest_fixed_question": "Q10",
+   "adequacy_note": "Feature bank pending; cannot derive valid feature scores",
+   "covered_by_an_approved_measure": false,
+   "classification": "ABSENT"
+  },
+  {
+   "objective_id": "O6",
+   "name": "Segment Interest",
+   "closest_fixed_question": null,
+   "adequacy_note": "No dedicated approved measure; Q01 area affiliation is not a customer-segment classifier",
+   "covered_by_an_approved_measure": false,
+   "classification": "ABSENT"
+  }
+ ],
+ "synthetic_v7_fixture_classification": {
+  "source": "backend/candidates/qg_v7/synthetic.output.json",
+  "status": "NOT_MODEL_EVIDENCE",
+  "coverage": "ABSENT for O01-O06 in a one-question synthetic fixture; cannot be generalized"
+ }
+}

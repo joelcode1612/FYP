@@ -14,6 +14,8 @@ from sitewise.services.business_context_v1 import (
     ContextRefused, canonical_bytes, json_value, source_hash,
 )
 from sitewise.services.ports.business_context_v1_port import ContextReadView
+from sitewise.services.restored_v3_context import CONTEXT_VERSION as RESTORED_CONTEXT_VERSION
+SUPPORTED_CONTRACTS=frozenset(CONTRACTS)|{RESTORED_CONTEXT_VERSION}
 from sitewise.services.ports.business_context_store_port import (
     ContextActor, ContextBindingUnavailable, ContextSelection, ContextStorePort,
     ContextStoreUnavailable,
@@ -92,7 +94,7 @@ class PersistedBusinessContextService:
         # ``None`` means "choose per instrument at build time" (DD-017). An
         # explicit contract still wins, so historical callers and tests that
         # pin 1.0/1.1 keep producing byte-identical packets.
-        if contract is not None and contract not in CONTRACTS:
+        if contract is not None and contract not in SUPPORTED_CONTRACTS:
             raise ContextOperationHeld('BCB_CONTRACT_VERSION_UNSUPPORTED')
         self.store, self.contract = store, contract
         #: Why the last ``_reproduces`` call returned False, or None when it
@@ -117,6 +119,7 @@ class PersistedBusinessContextService:
             return CURRENT_CONTEXT_VERSION
         instrument = unit.m2.get_instrument(UUID(str(assessment['instrument_id'])))
         tag = str((instrument or {}).get('version_tag') or '')
+        if tag=='M2V3-RESTORED-06c074e10dc6':return RESTORED_CONTEXT_VERSION
         return SECTIONS_CONTEXT_VERSION if tag.startswith('M2V2-') else CURRENT_CONTEXT_VERSION
 
     @staticmethod
@@ -137,8 +140,11 @@ class PersistedBusinessContextService:
         is deliberately not applied to ``_reproduction_failure``, which rebuilds
         a recorded packet under its own recorded contract.
         """
-        wants_sections = PersistedBusinessContextService._instrument_contract(
-            unit, selection, actor) in SECTIONS_CONTRACTS
+        expected=PersistedBusinessContextService._instrument_contract(unit,selection,actor)
+        if RESTORED_CONTEXT_VERSION in {expected,contract}:
+            if expected!=contract:raise ContextOperationHeld('BCB_CONTRACT_INSTRUMENT_MISMATCH')
+            return
+        wants_sections = expected in SECTIONS_CONTRACTS
         if wants_sections != (contract in SECTIONS_CONTRACTS):
             raise ContextOperationHeld('BCB_CONTRACT_INSTRUMENT_MISMATCH')
 
@@ -169,6 +175,9 @@ class PersistedBusinessContextService:
 
     @staticmethod
     def _build(unit, selection, actor, contract, *, stored_valid_until=None):
+        if contract==RESTORED_CONTEXT_VERSION:
+            from sitewise.services.restored_v3_context import build
+            return build(unit.m2,selection,actor)
         inputs = unit.resolve_inputs(
             selection, actor, contract=contract, stored_valid_until=stored_valid_until)
         request = inputs.request
@@ -246,7 +255,7 @@ class PersistedBusinessContextService:
                 selected = True
                 if contract is None:
                     contract = self._instrument_contract(unit, selection, actor)
-                if contract not in CONTRACTS:
+                if contract not in SUPPORTED_CONTRACTS:
                     raise ContextOperationHeld('BCB_CONTRACT_VERSION_UNSUPPORTED')
                 if caller_contract is not None:
                     # Only the caller-supplied pin is checked: a service-level
@@ -393,7 +402,7 @@ class PersistedBusinessContextService:
                 # Rebuild against the contract the stored packet was created
                 # under, so historical 1.0 snapshots stay readable after the
                 # 1.1 (GEO-excluded) version bump instead of being re-versioned.
-                if row['builder_version'] not in CONTRACTS:
+                if row['builder_version'] not in SUPPORTED_CONTRACTS:
                     raise ContextOperationHeld('BCB_CONTRACT_VERSION_UNSUPPORTED')
                 try:
                     packet = self._build(
@@ -458,7 +467,7 @@ class PersistedBusinessContextService:
         """
         if context_row is None:
             return 'CONTEXT_ROW_MISSING'
-        if context_row['builder_version'] not in CONTRACTS:
+        if context_row['builder_version'] not in SUPPORTED_CONTRACTS:
             return 'CONTRACT_UNREGISTERED'
         try:
             selection = ContextSelection(

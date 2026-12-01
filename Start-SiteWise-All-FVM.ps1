@@ -92,9 +92,6 @@ if (-not $WebOnly) {
 
     Need $mobileJson 'Place your public SiteWise JSON in fyp_mobile_app/assets/config/sitewise_dev.json.'
     $mobileSettings = Get-Content -LiteralPath $mobileJson -Raw | ConvertFrom-Json
-    if ([string]$mobileSettings.SITEWISE_DEV_AUTH_BYPASS -eq 'true') {
-        throw 'SITEWISE_DEV_AUTH_BYPASS is true. Change it to false in the JSON to require Login / Sign Up.'
-    }
     if ([string]$mobileSettings.API_HOST_MODE -ne 'adb-reverse' -or [string]$mobileSettings.API_BASE_URL -ne 'http://127.0.0.1:8090') {
         throw 'This script expects a USB Android device: use API_HOST_MODE=adb-reverse and API_BASE_URL=http://127.0.0.1:8090, or use -WebOnly.'
     }

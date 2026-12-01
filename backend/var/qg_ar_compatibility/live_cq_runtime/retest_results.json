@@ -1,0 +1,202 @@
+[
+ {
+  "id": "R-01",
+  "clause": "With no answers, exactly one question is admissible and it is Q01.",
+  "expected": [
+   "Q01"
+  ],
+  "actual": [
+   "Q01"
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-02",
+  "clause": "q02_policy UNDECIDED withholds Q02 even for an eligible respondent.",
+  "expected": "NOT_SHOWN",
+  "actual": "NOT_SHOWN",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-03",
+  "clause": "An item absent from authorized_question_ids is NOT_SHOWN with QUESTION_AUTHORITY_UNVERIFIED even though ALWAYS is true.",
+  "expected": [
+   "NOT_SHOWN",
+   "QUESTION_AUTHORITY_UNVERIFIED"
+  ],
+  "actual": [
+   "NOT_SHOWN",
+   "QUESTION_AUTHORITY_UNVERIFIED"
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-04",
+  "clause": "CONCEPT_READY false withholds Q03 and names CONCEPT_READY in the refusal.",
+  "expected": [
+   "NOT_SHOWN",
+   true
+  ],
+  "actual": [
+   "NOT_SHOWN",
+   true
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-05",
+  "clause": "An unregistered predicate resolves to NOT_SHOWN / NO_PREDICATE_IN_CONTRACT.",
+  "expected": [
+   "NOT_SHOWN",
+   "NO_PREDICATE_IN_CONTRACT"
+  ],
+  "actual": [
+   "NOT_SHOWN",
+   "NO_PREDICATE_IN_CONTRACT"
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-06",
+  "clause": "A missing route input is NOT_SHOWN / INPUT_UNDECIDED, never coerced true.",
+  "expected": [
+   "NOT_SHOWN",
+   "INPUT_UNDECIDED:CONCEPT_READY"
+  ],
+  "actual": [
+   "NOT_SHOWN",
+   "INPUT_UNDECIDED:CONCEPT_READY"
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-07",
+  "clause": "Q04 answered ZERO withholds Q08 and names Q04_ANSWER in the refusal.",
+  "expected": [
+   "NOT_SHOWN",
+   true
+  ],
+  "actual": [
+   "NOT_SHOWN",
+   true
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-07b",
+  "clause": "Q04 = ZERO still admits Q09 (its gate does not read Q04).",
+  "expected": "SHOWN",
+  "actual": "SHOWN",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-08",
+  "clause": "An answer recorded against a different context digest returns to PENDING with no event id.",
+  "expected": [
+   "PENDING",
+   null
+  ],
+  "actual": [
+   "PENDING",
+   null
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-08b",
+  "clause": "The stale answer is absent from the effective answer set.",
+  "expected": false,
+  "actual": false,
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-09",
+  "clause": "Q10 expands to a single slot while feature_ids is empty (no governed bank).",
+  "expected": [
+   "Q10"
+  ],
+  "actual": [
+   "Q10"
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-10",
+  "clause": "Two identical calls produce byte-identical decisions.",
+  "expected": "5735cf700249754d126c245f8c9d23751208d4d09c1ab4c28cdad4952c5bf8cd",
+  "actual": "5735cf700249754d126c245f8c9d23751208d4d09c1ab4c28cdad4952c5bf8cd",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-11",
+  "clause": "The clause explainer reproduces the sealed interpreter verdict for every token.",
+  "expected": 0,
+  "actual": 0,
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-12",
+  "clause": "The candidate policy still declares fielding_authorized=false and status PROPOSED_NOT_SCIENTIFICALLY_ACCEPTED_NOT_OWNER_ADOPTED.",
+  "expected": [
+   false,
+   "PROPOSED_NOT_SCIENTIFICALLY_ACCEPTED_NOT_OWNER_ADOPTED"
+  ],
+  "actual": [
+   false,
+   "PROPOSED_NOT_SCIENTIFICALLY_ACCEPTED_NOT_OWNER_ADOPTED"
+  ],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-13",
+  "clause": "The sealed CUST03 bytes still match the pinned sha256.",
+  "expected": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+  "actual": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-14",
+  "clause": "A failed predicate reports CLAUSE_FAILED plus the raw clause dict, not a named fact code (contrast R-06 INPUT_UNDECIDED:<fact>).",
+  "expected": true,
+  "actual": true,
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-15",
+  "clause": "Every scenario halts on the rules, never because the fixture ran out of answers.",
+  "expected": [],
+  "actual": [],
+  "result": "PASS",
+  "note": ""
+ },
+ {
+  "id": "R-16",
+  "clause": "route() rebuilds facts per item: in one call Q01_COMPLETED is false on Q01's decision and true on Q13's. Facts must be read per decision.",
+  "expected": [
+   false,
+   true
+  ],
+  "actual": [
+   false,
+   true
+  ],
+  "result": "PASS",
+  "note": ""
+ }
+]

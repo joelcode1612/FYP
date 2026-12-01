@@ -1,0 +1,473 @@
+{
+  "$defs": {
+    "Applicability": {
+      "additionalProperties": false,
+      "properties": {
+        "question_ref": {
+          "minLength": 1,
+          "title": "Question Ref",
+          "type": "string"
+        },
+        "selected_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Selected Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question_ref",
+        "selected_codes"
+      ],
+      "title": "Applicability",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "title": "Objective Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ADEQUATE",
+            "PARTIAL",
+            "ABSENT",
+            "UNCERTAIN"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "existing_question_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Existing Question Ids",
+          "type": "array"
+        },
+        "covered_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Covered Requirements",
+          "type": "array"
+        },
+        "missing_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Requirements",
+          "type": "array"
+        },
+        "evidence": {
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "objective_id",
+        "status",
+        "existing_question_ids",
+        "covered_requirements",
+        "missing_requirements",
+        "evidence",
+        "source_refs"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "Gap": {
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "title": "Objective Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "MEASUREMENT_GAP",
+            "MISSING_CUSTOMER_EVIDENCE",
+            "MISSING_BUSINESS_STIMULUS"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "requirement": {
+          "minLength": 1,
+          "title": "Requirement",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "objective_id",
+        "kind",
+        "requirement",
+        "source_refs"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "GeneratedQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "stem": {
+          "minLength": 1,
+          "title": "Stem",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "min_selections": {
+          "minimum": 0,
+          "title": "Min Selections",
+          "type": "integer"
+        },
+        "max_selections": {
+          "minimum": 1,
+          "title": "Max Selections",
+          "type": "integer"
+        },
+        "applicability": {
+          "items": {
+            "$ref": "#/$defs/Applicability"
+          },
+          "title": "Applicability",
+          "type": "array"
+        },
+        "measurement_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Measurement Requirements",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "temp_key": {
+          "pattern": "^TMP_[A-Z0-9_]{1,48}$",
+          "title": "Temp Key",
+          "type": "string"
+        },
+        "objective_id": {
+          "title": "Objective Id",
+          "type": "string"
+        },
+        "measurement_purpose": {
+          "minLength": 1,
+          "title": "Measurement Purpose",
+          "type": "string"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "obligation": {
+          "enum": [
+            "OPTIONAL",
+            "REQUIRED",
+            "CONDITIONAL_REQUIRED"
+          ],
+          "title": "Obligation",
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Limitations",
+          "type": "array"
+        },
+        "response_format": {
+          "enum": [
+            "SINGLE_CHOICE",
+            "MULTIPLE_CHOICE",
+            "ORDERED_SCALE"
+          ],
+          "title": "Response Format",
+          "type": "string"
+        },
+        "measurement_rules": {
+          "$ref": "#/$defs/MeasurementRules"
+        }
+      },
+      "required": [
+        "stem",
+        "options",
+        "min_selections",
+        "max_selections",
+        "applicability",
+        "measurement_requirements",
+        "source_refs",
+        "temp_key",
+        "objective_id",
+        "measurement_purpose",
+        "rationale",
+        "obligation",
+        "limitations",
+        "response_format",
+        "measurement_rules"
+      ],
+      "title": "GeneratedQuestion",
+      "type": "object"
+    },
+    "MeasurementRules": {
+      "additionalProperties": false,
+      "properties": {
+        "construct": {
+          "minLength": 1,
+          "title": "Construct",
+          "type": "string"
+        },
+        "population": {
+          "minLength": 1,
+          "title": "Population",
+          "type": "string"
+        },
+        "reference_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reference Period"
+        },
+        "denominator_codes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Denominator Codes",
+          "type": "array"
+        },
+        "non_substantive_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Non Substantive Codes",
+          "type": "array"
+        },
+        "interpretation": {
+          "minLength": 1,
+          "title": "Interpretation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "construct",
+        "population",
+        "reference_period",
+        "denominator_codes",
+        "non_substantive_codes",
+        "interpretation"
+      ],
+      "title": "MeasurementRules",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "exclusive": {
+          "title": "Exclusive",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "label",
+        "exclusive"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "QuestionEvaluation": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "objective_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Objective Ids",
+          "type": "array"
+        },
+        "assessment": {
+          "enum": [
+            "ADEQUATE",
+            "PARTIAL",
+            "ABSENT",
+            "UNCERTAIN"
+          ],
+          "title": "Assessment",
+          "type": "string"
+        },
+        "evidence": {
+          "minLength": 1,
+          "title": "Evidence",
+          "type": "string"
+        },
+        "weaknesses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Weaknesses",
+          "type": "array"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question_id",
+        "objective_ids",
+        "assessment",
+        "evidence",
+        "weaknesses",
+        "source_refs"
+      ],
+      "title": "QuestionEvaluation",
+      "type": "object"
+    },
+    "Unresolved": {
+      "additionalProperties": false,
+      "properties": {
+        "objective_id": {
+          "title": "Objective Id",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "UNCERTAIN",
+            "REFUSED",
+            "SKIPPED",
+            "MISSING_STIMULUS",
+            "HUMAN_REVIEW",
+            "POLICY_HOLD"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "requirement": {
+          "minLength": 1,
+          "title": "Requirement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "objective_id",
+        "reason",
+        "requirement"
+      ],
+      "title": "Unresolved",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "const": "qg-v7-draft-02",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "question_evaluations": {
+      "items": {
+        "$ref": "#/$defs/QuestionEvaluation"
+      },
+      "title": "Question Evaluations",
+      "type": "array"
+    },
+    "objective_coverage": {
+      "items": {
+        "$ref": "#/$defs/Coverage"
+      },
+      "title": "Objective Coverage",
+      "type": "array"
+    },
+    "measurement_gaps": {
+      "items": {
+        "$ref": "#/$defs/Gap"
+      },
+      "title": "Measurement Gaps",
+      "type": "array"
+    },
+    "generated_questions": {
+      "items": {
+        "$ref": "#/$defs/GeneratedQuestion"
+      },
+      "title": "Generated Questions",
+      "type": "array"
+    },
+    "unresolved_requirements": {
+      "items": {
+        "$ref": "#/$defs/Unresolved"
+      },
+      "title": "Unresolved Requirements",
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract_version",
+    "question_evaluations",
+    "objective_coverage",
+    "measurement_gaps",
+    "generated_questions",
+    "unresolved_requirements"
+  ],
+  "title": "Output",
+  "type": "object"
+}

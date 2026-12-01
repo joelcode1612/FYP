@@ -7,6 +7,7 @@ import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/execution_status_poller.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/confirmed_worksheet_status.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/ai_execution_progress.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart'
@@ -18,6 +19,8 @@ import 'package:sitewise_jaspr_web/features/assessment/data/fixed_objectives.dar
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_preview_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_preview_questionnaire.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/qg_explanation_panel.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/qg_candidate03_review_panel.dart';
 
 /// Stage 3 and 4 research presentation for the existing five-stage SiteWise
 /// assessment. No synthetic findings, objective text or generated candidates
@@ -36,6 +39,39 @@ import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.
 /// method proposals, NOT claims that server routes already have these names.
 /// Missing methods must fail closed and be visible in the page, never be
 /// interpreted as a save/approval. No new BDJ role or automatic LLM execution.
+/// Every identity a research objective can legitimately be addressed by.
+///
+/// A candidate names its objective with exactly one of these: the registry code
+/// for a fixed objective (`O1`…`O6`), the derived `proposal:<proposal_id>` for an
+/// additional objective under contract 2.1, or the admission's proposal id once
+/// an admission row exists. The workspace row itself is addressed by its
+/// objective-version uuid. Building the set is an identity lookup — it never
+/// rewrites a candidate's objective, so a question can only appear under the
+/// objective it was actually generated for.
+Set<String> objectiveIdentityAliases(Map<String, dynamic> objective) => <String>{
+  for (final key in const ['objective_id', 'admitted_objective_id'])
+    if (objective[key] case final String value when value.isNotEmpty) value,
+  if (objective['proposal_id'] case final String value when value.isNotEmpty)
+    'proposal:$value',
+};
+
+/// Whether one candidate belongs to the objective those aliases describe.
+///
+/// `candidateProposalId` is the backend's admission join and is null for every
+/// contract-2.1 candidate, so the objective-id comparison is what normally
+/// decides; the proposal comparison covers candidates that do carry it.
+bool candidateBelongsToObjective({
+  required Set<String> aliases,
+  required String candidateObjectiveId,
+  String? candidateProposalId,
+  Object? objectiveProposalId,
+}) {
+  if (aliases.contains(candidateObjectiveId)) return true;
+  return objectiveProposalId is String &&
+      objectiveProposalId.isNotEmpty &&
+      candidateProposalId == objectiveProposalId;
+}
+
 class Project1ResearchStagePanel extends StatefulComponent {
   final String marketplaceAssessmentId;
   final String propertyId;
@@ -259,7 +295,13 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
   Future<void> onAssessmentChanged() async {
     if (!mounted) return;
     final future = _fetch();
-    setState(() => _future = future);
+    // Block body, not `setState(() => _future = future)`: an arrow callback
+    // returns the assigned value, so it handed Jaspr a Future and tripped the
+    // framework's `result is! Future` assertion. The assignment is synchronous
+    // either way; only the return type differed.
+    setState(() {
+      _future = future;
+    });
     Map<String, dynamic> data;
     try {
       data = await future;
@@ -410,6 +452,18 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
       unique[id] = {
         'objective_id': id,
         'objective_version': row['objective_version_id'],
+        // The two identities the candidate feed keys on.
+        //
+        // A question generated for an additional objective is stored under
+        // `proposal:<proposal_id>` — contract 2.1 carries no admission row, so
+        // the backend's `proposal_id` join is null and the derived string is the
+        // candidate's only objective identity. This row, meanwhile, is addressed
+        // by its objective-version uuid. Carrying the admitted objective code and
+        // the proposal id from the row's own provenance is what lets the two
+        // sides meet; without them every additional objective reads as "no
+        // candidates" even though its question exists.
+        'admitted_objective_id': source['objective_id'],
+        'proposal_id': source['proposal_id'],
         'exact_text': row['exact_text'],
         'source_finding_ids': findingId is String ? [findingId] : <String>[],
         'approval_status': row['approval_status'] ?? 'AUTHORITY_UNVERIFIED',
@@ -1833,7 +1887,7 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
   Component _readinessLine() => div(classes: 'p1-s4status', [
     span(classes: 'p1-s4status__dot', []),
     strong(classes: 'p1-s4status__t', [
-      Component.text('Stage 4 is not ready yet'),
+      Component.text('${stageLabels['ai_explanation']} is not ready yet'),
     ]),
     _chip('Blocked', tone: 'amber'),
     span(classes: 'p1-s4status__d', [
@@ -2295,16 +2349,16 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
   /// 2.1, and a projection that reports only one of them must still group the
   /// question under its own objective rather than orphan it.
   List<QgCandidate> _qgFor(Map<String, dynamic> objective) {
-    final objectiveId = objective['objective_id'];
+    final aliases = objectiveIdentityAliases(objective);
     final proposalId = objective['proposal_id'];
     return [
       for (final candidate in _qgSource)
-        if ((objectiveId is String &&
-                objectiveId.isNotEmpty &&
-                candidate.objectiveId == objectiveId) ||
-            (proposalId is String &&
-                proposalId.isNotEmpty &&
-                candidate.proposalId == proposalId))
+        if (candidateBelongsToObjective(
+          aliases: aliases,
+          candidateObjectiveId: candidate.objectiveId,
+          candidateProposalId: candidate.proposalId,
+          objectiveProposalId: proposalId,
+        ))
           candidate,
     ];
   }
@@ -2393,7 +2447,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
       // verdict (`STAGE_4_RULE` (a)–(d)), so the label names that and nothing
       // else: publication readiness is a separate authority question and is
       // reported on Stage 5, never here.
-      _checkRow('Question review requirements satisfied', stageReady),
+      _checkRow(
+        '${stageLabels['ai_explanation']} requirements satisfied',
+        stageReady,
+      ),
       div(classes: 'p1-railready__action', [
         if (canContinue)
           button(
@@ -2403,10 +2460,11 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
                 ? null
                 : () => component.onOpenStage!('assessment_report'),
             [
+              // The control names the destination and nothing else. Whether the
+              // stage is complete, and whether you may open it early, are two
+              // separate facts reported below — not adjectives inside a button.
               Component.text(
-                deferred && !(stageReady && reviewsComplete)
-                    ? 'Continue to Stage 5 · completion not enforced'
-                    : 'Continue to Stage 5',
+                'Continue to ${stageLabels['assessment_report']}',
               ),
             ],
           )
@@ -2414,32 +2472,35 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
           div(classes: 'p1-railready__blocked', [
             Component.text(
               !hasGeneratedQuestions
-                  ? 'Continue to Stage 5 · no generated questions'
+                  ? '${stageLabels['assessment_report']} is not available yet: '
+                        'no questions have been generated.'
                   : stageReady
-                  ? 'Continue to Stage 5 · owner review pending'
-                  : 'Continue to Stage 5 · blocked',
+                  ? '${stageLabels['assessment_report']} is waiting for your '
+                        'review decision on the generated questions.'
+                  : '${stageLabels['assessment_report']} is blocked by a '
+                        'requirement that is not yet met.',
             ),
           ]),
         if (deferred && !(stageReady && reviewsComplete))
           p(classes: 'p1-muted', [
             Component.text(
-              'Stage 3–5 completion enforcement is suspended for controlled '
-              'testing, so this stage can be opened while its completion '
-              'checks are still unmet. Nothing is recorded as complete and the '
-              'checks above still report their real verdicts.',
+              'Completion checks are suspended for controlled testing, so this '
+              'stage can be opened for review. Nothing is recorded as complete, '
+              'and the checks above still report their real verdicts.',
             ),
           ])
         else if (!stageReady)
           p(classes: 'p1-muted', [
             Component.text(
-              'Stage 5 requires saved decisions and server readiness.',
+              '${stageLabels['assessment_report']} requires saved decisions and '
+              'server readiness.',
             ),
           ])
         else if (!reviewsComplete)
           p(classes: 'p1-muted', [
             Component.text(
-              'Stage 5 requires an owner decision on every generated '
-              'question.',
+              '${stageLabels['assessment_report']} requires an owner decision on '
+              'every generated question.',
             ),
           ]),
         p(classes: 'p1-railsum__note', [
@@ -2771,7 +2832,7 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
           onClick: component.onOpenStage == null
               ? null
               : () => component.onOpenStage!('ai_explanation'),
-          [Component.text('View Stage 4: Question review')],
+          [Component.text('View Stage 4: ${stageLabels['ai_explanation']}')],
         ),
       ]),
     ]);
@@ -2954,7 +3015,7 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
           ),
         ]),
       _head(
-        'Stage 4 · Questionnaire construction',
+        stageHeading('ai_explanation'),
         'One page, read top to bottom. The governed core is the fixed set every '
             'assessment receives, populated from your own declarations. Below it '
             'are the questions generated for your approved research objectives. '
@@ -3431,8 +3492,10 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
         p(classes: 'p1-foot__hint', [
           Component.text(
             _stageComplete('stage_4') && candidates.isNotEmpty
-                ? 'Stage 5 is available from the readiness card.'
-                : 'Stage 5 requires saved decisions and server readiness.',
+                ? '${stageLabels['assessment_report']} is available from the '
+                      'readiness card.'
+                : '${stageLabels['assessment_report']} requires saved decisions '
+                      'and server readiness.',
           ),
         ]),
       ]),
@@ -4047,6 +4110,19 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
           ]),
         ]),
       ],
+      // The explanation of this candidate, loaded on demand.
+      //
+      // It used to be mounted only by `stage_four_question_review.dart`, which
+      // no route mounts, so the explanation the API serves to an authenticated
+      // owner had no surface in the running application: the backend recorded
+      // SERVED, and nothing could ever record DISPLAYED because the prose was
+      // never rendered. Mounting it on the live candidate card is what makes
+      // the served explanation observable as a displayed one.
+      if (candidate.candidateId.isNotEmpty)
+        QgExplanationPanel(
+          assessmentId: m2Id,
+          candidateId: candidate.candidateId,
+        ),
       div(classes: 'p1-qbottom', [
         div(classes: 'p1-qactions', [
           button(
@@ -4564,6 +4640,8 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
       final data = snapshot.data!;
       return div(classes: stageClasses, [
         div(classes: 'p1-stage__main', [
+          if (component.stageNumber == 4 && _s(data['m2_assessment_id']).isNotEmpty)
+            QgCandidate03ReviewPanel(assessmentId: _s(data['m2_assessment_id'])),
           component.stageNumber == 3 ? _step3(data) : _step4(data),
         ]),
         if (component.stageNumber != 3)

@@ -154,6 +154,42 @@ def _rows(cur, sql: str, params: tuple = ()) -> list[dict]:
     return [dict(zip(heads, row)) for row in cur.fetchall()]
 
 
+def _begin_optional(cur, name: str) -> bool:
+    """Open a savepoint around an optional read. Returns True when one is open.
+
+    A refused statement does not merely raise: PostgreSQL marks the whole
+    transaction aborted, so *every* later statement on that connection fails with
+    ``InFailedSqlTransaction``. Several reads here are optional by contract -- the
+    attempt ledger, for instance, is reported as ``LEDGER_UNAVAILABLE`` rather
+    than raised -- so a permission error on one of them was silently poisoning
+    every predicate that ran after it. Stage 3 then reported
+    ``STAGE_3_CONTRACT_PREDICATES_UNSATISFIED`` with no blocker, which is
+    indistinguishable from missing evidence and sent the owner looking for work
+    that did not exist.
+
+    A savepoint confines the damage to the statement that failed. Under
+    autocommit there is no transaction to protect and ``SAVEPOINT`` is not
+    meaningful, so nothing is issued and the caller's except-branch behaves
+    exactly as before.
+    """
+    if getattr(getattr(cur, 'connection', None), 'autocommit', False):
+        return False
+    cur.execute('SAVEPOINT ' + name)
+    return True
+
+
+def _end_optional(cur, name: str, opened: bool, *, failed: bool) -> None:
+    """Close a savepoint opened by [_begin_optional], rolling back on failure."""
+    if not opened:
+        return
+    try:
+        cur.execute(
+            ('ROLLBACK TO SAVEPOINT ' if failed else 'RELEASE SAVEPOINT ') + name
+        )
+    except Exception:  # noqa: BLE001 - the connection itself is unusable
+        pass
+
+
 # ---------------------------------------------------------------------------
 # collect - all SQL lives here, and every statement is a SELECT
 # ---------------------------------------------------------------------------
@@ -595,7 +631,13 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
         # LEDGER_UNAVAILABLE rather than raised: T3-04 fails closed either way,
         # and a caller must be able to tell "no evaluation exists" from "I was
         # not allowed to look".
+        #
+        # The savepoint is not decoration: without it a refused read leaves the
+        # transaction aborted and every later predicate fails as if it had no
+        # evidence. See [_begin_optional].
+        opened = False
         try:
+            opened = _begin_optional(ledger, 'bdj_ledger_read')
             records["evaluations"] = _rows(
                 ledger,
                 "select result_id, run_id, attempt_no, assessment_revision, source_fingerprint, "
@@ -632,7 +674,11 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
                     "where coalesce(c.run_id, a.consumed_run_id) = %s",
                     (row["run_id"],),
                 )
+            _end_optional(ledger, 'bdj_ledger_read', opened, failed=False)
         except Exception:  # noqa: BLE001 - a refused ledger read is a blocker
+            # Undo only this block's failure, so the reads that follow still see
+            # a usable transaction.
+            _end_optional(ledger, 'bdj_ledger_read', opened, failed=True)
             records["ledger_readable"] = False
             records["evaluations"] = []
             records["authorizations"] = []

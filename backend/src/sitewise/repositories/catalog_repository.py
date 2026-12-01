@@ -342,6 +342,34 @@ class CatalogRepository:
     def __init__(self, session: Session):
         self.session = session
 
+    def get_restored_v3_peer_evidence(self, state: str) -> list[dict]:
+        """Same-state authorized catalogue cohort; original rules choose type/fallback."""
+        from sitewise.repositories.recommendation_candidate_repository import _first_number
+        rows=self.session.execute(text('''SELECT p.id,p.state,p.property_type,p.source_data
+            FROM fyp.catalogue_properties p WHERE p.state=:state ORDER BY p.id'''),{'state':state}).mappings()
+        return [{'id':r['id'],'state':r['state'],'property_type':r['property_type'],
+            'fnb_competitors_500m':_first_number((r['source_data'] or {},),'fnb_competitors_500m','competitor_count_500m')}
+            for r in rows]
+
+    def get_restored_v3_property_evidence(self,property_id: str) -> dict | None:
+        """Recorded source-workbook evidence, using the recommendation adapter's verified keys.
+
+        The current migrated database stores this in catalogue source_data;
+        the retired property_inference_features table is not manufactured.
+        """
+        from sitewise.repositories.recommendation_candidate_repository import _first_number
+        prop=self.get_property(property_id)
+        if prop is None:return None
+        data=self.session.execute(text('SELECT source_data FROM fyp.catalogue_properties WHERE id=:id'),{'id':property_id}).scalar_one() or {}
+        prop['fnb_competitors_500m']=_first_number((data,),'fnb_competitors_500m','competitor_count_500m')
+        prop['nearest_transit_walk_m']=_first_number((data,),'nearest_transit_walk_m')
+        return {'property':prop,'source':'fyp.catalogue_properties.source_data',
+            'field_mapping':{'fnb_competitors_500m':'source_data.fnb_competitors_500m','nearest_transit_walk_m':'source_data.nearest_transit_walk_m'},
+            'feature_snapshot_at':_json_safe(data.get('feature_snapshot_at')),
+            'inventory_snapshot_at':_json_safe(data.get('inventory_snapshot_at')),
+            'availability':data.get('property_availability_status'),
+            'limitation':'Recorded catalogue evidence; neither current inventory nor independently verified business demand.'}
+
     def get_property(self, property_id: str) -> dict | None:
         row = (
             self.session.execute(

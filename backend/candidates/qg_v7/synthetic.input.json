@@ -1,0 +1,188 @@
+{
+  "contract_version": "qg-v7-draft-02",
+  "binding": {
+    "assessment_id": "synthetic-a",
+    "confirmation_id": "synthetic-c",
+    "revision": 1,
+    "bcb_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "instrument_id": "SYNTHETIC",
+    "instrument_version": "1",
+    "bank_fingerprint": "91cdeaacc77a4358fa88fd20416540dee174173afcd6314d0738aed2d01ec3e6"
+  },
+  "confirmed_bcb": [
+    {
+      "source_ref": "bcb:1",
+      "value": "Synthetic café"
+    }
+  ],
+  "offer": {},
+  "objectives": [
+    {
+      "objective_id": "O01",
+      "name": "Synthetic objective",
+      "construct": "Synthetic interest",
+      "version": "synthetic/1",
+      "relevance": "RELEVANT",
+      "justification_decision": "PERMANENT",
+      "objective_authorized": true,
+      "separately_authorized": false,
+      "applicability_revalidated": true,
+      "measurement_ready": true,
+      "exact_offer_required": false,
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "bp_findings": [],
+      "decision_ref": null
+    },
+    {
+      "objective_id": "O02",
+      "name": "Synthetic objective",
+      "construct": "Synthetic interest",
+      "version": "synthetic/1",
+      "relevance": "RELEVANT",
+      "justification_decision": "PERMANENT",
+      "objective_authorized": true,
+      "separately_authorized": false,
+      "applicability_revalidated": true,
+      "measurement_ready": true,
+      "exact_offer_required": false,
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "bp_findings": [],
+      "decision_ref": null
+    },
+    {
+      "objective_id": "O03",
+      "name": "Synthetic objective",
+      "construct": "Synthetic interest",
+      "version": "synthetic/1",
+      "relevance": "RELEVANT",
+      "justification_decision": "PERMANENT",
+      "objective_authorized": true,
+      "separately_authorized": false,
+      "applicability_revalidated": true,
+      "measurement_ready": true,
+      "exact_offer_required": false,
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "bp_findings": [],
+      "decision_ref": null
+    },
+    {
+      "objective_id": "O04",
+      "name": "Synthetic objective",
+      "construct": "Synthetic interest",
+      "version": "synthetic/1",
+      "relevance": "RELEVANT",
+      "justification_decision": "PERMANENT",
+      "objective_authorized": true,
+      "separately_authorized": false,
+      "applicability_revalidated": true,
+      "measurement_ready": true,
+      "exact_offer_required": false,
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "bp_findings": [],
+      "decision_ref": null
+    },
+    {
+      "objective_id": "O05",
+      "name": "Synthetic objective",
+      "construct": "Synthetic interest",
+      "version": "synthetic/1",
+      "relevance": "RELEVANT",
+      "justification_decision": "PERMANENT",
+      "objective_authorized": true,
+      "separately_authorized": false,
+      "applicability_revalidated": true,
+      "measurement_ready": true,
+      "exact_offer_required": false,
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "bp_findings": [],
+      "decision_ref": null
+    },
+    {
+      "objective_id": "O06",
+      "name": "Synthetic objective",
+      "construct": "Synthetic interest",
+      "version": "synthetic/1",
+      "relevance": "RELEVANT",
+      "justification_decision": "PERMANENT",
+      "objective_authorized": true,
+      "separately_authorized": false,
+      "applicability_revalidated": true,
+      "measurement_ready": true,
+      "exact_offer_required": false,
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "bp_findings": [],
+      "decision_ref": null
+    }
+  ],
+  "existing_questions": [
+    {
+      "question_id": "Q01",
+      "stem": "Synthetic existing concept question?",
+      "options": [
+        {
+          "code": "YES",
+          "label": "Yes",
+          "exclusive": false
+        },
+        {
+          "code": "NO",
+          "label": "No",
+          "exclusive": false
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "applicability": [],
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bank:1"
+      ]
+    }
+  ],
+  "permitted_source_refs": [
+    "bank:1",
+    "bcb:1",
+    "policy:1"
+  ],
+  "policy": {
+    "candidate_pool_cap": 8,
+    "respondent_exposure_cap": 20,
+    "allowed_obligations": [
+      "OPTIONAL",
+      "CONDITIONAL_REQUIRED"
+    ],
+    "policy_ref": "policy:1"
+  }
+}

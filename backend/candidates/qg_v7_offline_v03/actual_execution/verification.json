@@ -1,0 +1,32 @@
+{
+  "readback_equals_model_output": true,
+  "v7_counts_after": {
+    "runs": 2,
+    "questions": 2
+  },
+  "authorization_consumed": true,
+  "prior_local_failure_authorization_unconsumed": true,
+  "attempts_this_run": 1,
+  "attempt_receipt": {
+    "outcome": "returned",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "provider_response_status": 200
+  },
+  "budget_spent": 68,
+  "provider_cost": null,
+  "provider_calls_this_work": 1,
+  "preserved_hashes": {
+    "candidates/qg_v7/QG_V7_DRAFT_02.txt": "d251be1700bb0313ecdbc9f353e7358fa9749bbc12adc49b3e81d886755b995e",
+    "migrations/deferred/20261201_01_qg_v7_multi_question.sql": "961658050dc47d47a53ac4e31ff9e6853ecf2b1a746f76608c169ffe00e7f1d2",
+    "src/sitewise/project1/qg_v7.py": "4a58d5b7f9e2b1c9f89a37b65c69f484515ac93f2d14b3dba2b9169f78ab30a3",
+    "src/sitewise/project1/qg_v7_input.py": "25d5dce95be5f2ce19d64bb792c3b7fbda69a8d818b8a3c9ad54fc4ef8c3f3ac",
+    "src/sitewise/project1/routing_design_engine.py": "4c6d48fc7c1b5bac36b471c2a42a4e4e982dc981939aff50c6e69c0296d27135",
+    "src/sitewise/project1/routing_design_context.py": "dc24fef3e31c21ead89ce3a42e9a4354fed525ed2f3a7afdd4717099e08dd1be"
+  },
+  "readback_comparison_note": "Verified using explicit UTF-8 local receipt decoding; original comparison used platform default decoding and was corrected without any database change.",
+  "browser_verified": true,
+  "health_http_status": 200,
+  "served_bundle_sha256": "26cff3ef8f27305082167381c2affd9a95d52b6d48fc420ea798a3218e2ebec3",
+  "served_bundle_matches_build": true,
+  "backend_listener_pid_after_one_restart": 16620
+}

@@ -294,12 +294,63 @@
       "at": "2026-11-29T20:52:05.245457+00:00",
       "n": 58,
       "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T23:43:22.411228+00:00",
+      "n": 59,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T23:44:12.366189+00:00",
+      "n": 60,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-30T06:24:53.162487+00:00",
+      "n": 61,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-30T10:01:26.789710+00:00",
+      "n": 62,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-30T10:41:33.704262+00:00",
+      "n": 63,
+      "scenario": "CP-SQ-07:S1-thin:A-v8-adopted"
+    },
+    {
+      "at": "2026-11-30T10:42:08.868842+00:00",
+      "n": 64,
+      "scenario": "CP-SQ-07:S1-thin:A-v8-adopted"
+    },
+    {
+      "at": "2026-11-30T10:42:20.577172+00:00",
+      "n": 65,
+      "scenario": "CP-SQ-07:S1-thin:B-v8-specificity"
+    },
+    {
+      "at": "2026-11-30T10:42:27.201258+00:00",
+      "n": 66,
+      "scenario": "CP-SQ-07:S2-rich:A-v8-adopted"
+    },
+    {
+      "at": "2026-11-30T10:42:42.608970+00:00",
+      "n": 67,
+      "scenario": "CP-SQ-07:S2-rich:B-v8-specificity"
+    },
+    {
+      "at": "2026-12-01T09:38:09.975520+00:00",
+      "n": 68,
+      "scenario": "QG03-ACTUAL-ONE-ATTEMPT-20261201"
     }
   ],
   "limit": 120,
   "limit_raised_at": "2026-11-18T02:15:00+08:00",
   "limit_raised_by": "PROJECT1-DIRECT-QG-V3.0-CP-03",
   "requests": {
+    "82cdbf1b1153ec77e6cc5ca78891d9fb49c4d0ed5dd63c08dac88a539769c669": 68,
     "BL-02:bcb308e8f39dc70b65c34f5e07955830269eee35b984ae90b38bb990868dab8f": 51,
     "BL-03:c22015b64361d3784b76e71fce4d40918886468ee640d2bd69086a1e38a0e416": 52,
     "BL-04:490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603": 53,
@@ -309,5 +360,21 @@
     "R4-03:2dac69cc19da0dd8bb624d1b5441404ff023fddce452c8758b190c456a0aefa8": 49,
     "R4-04:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 50
   },
-  "spent": 58
+  "settlements": {
+    "82cdbf1b1153ec77e6cc5ca78891d9fb49c4d0ed5dd63c08dac88a539769c669": {
+      "attempt_no": 1,
+      "detail": "",
+      "outcome": "COMPLETED",
+      "provider_reported_cost": null,
+      "run_id": "cde6ee92-c36c-42af-99c2-d1f7f8c2b36a",
+      "settled_at": "2026-12-01T09:38:43.116875+00:00",
+      "slot": 68,
+      "usage": {
+        "completion_tokens": 5486,
+        "prompt_tokens": 14857,
+        "total_tokens": 20343
+      }
+    }
+  },
+  "spent": 68
 }

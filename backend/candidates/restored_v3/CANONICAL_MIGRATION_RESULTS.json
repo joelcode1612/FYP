@@ -1,0 +1,111 @@
+{
+  "status": "APPLIED_CANONICAL_CP04",
+  "database": "project1_pg18_migrated_tests",
+  "port": 5544,
+  "table": "public.m2_restored_v3_justification_decisions",
+  "constraints": [
+    {
+      "contype": "n",
+      "definition": "NOT NULL objective_catalogue_version"
+    },
+    {
+      "contype": "u",
+      "definition": "UNIQUE (assessment_id, confirmation_id, finding_key)"
+    },
+    {
+      "contype": "f",
+      "definition": "FOREIGN KEY (confirmation_id, assessment_id, assessment_revision, decided_by) REFERENCES m2_confirmation_snapshots(id, assessment_id, assessment_revision, actor_user_id)"
+    },
+    {
+      "contype": "f",
+      "definition": "FOREIGN KEY (context_id, confirmation_id, assessment_id, assessment_revision, decided_by) REFERENCES m2_business_contexts(context_id, confirmation_id, assessment_id, assessment_revision, owner_user_id)"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL justification_sha256"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL assessment_revision"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL context_packet_hash"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL rules_source_sha256"
+    },
+    {
+      "contype": "c",
+      "definition": "CHECK ((assessment_revision >= 0))"
+    },
+    {
+      "contype": "f",
+      "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL assessment_id"
+    },
+    {
+      "contype": "c",
+      "definition": "CHECK (((((finding_key)::text = 'BP03'::text) AND ((objective_id)::text = 'AO01'::text)) OR (((finding_key)::text = 'BP05'::text) AND ((objective_id)::text = 'AO03'::text)) OR (((finding_key)::text = 'BP07'::text) AND ((objective_id)::text = 'AO02'::text))))"
+    },
+    {
+      "contype": "c",
+      "definition": "CHECK (((rules_source_sha256 ~ '^[0-9a-f]{64}$'::text) AND (justification_sha256 ~ '^[0-9a-f]{64}$'::text) AND (context_packet_hash ~ '^[0-9a-f]{64}$'::text)))"
+    },
+    {
+      "contype": "f",
+      "definition": "FOREIGN KEY (confirmation_id) REFERENCES m2_confirmation_snapshots(id)"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL confirmation_id"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL context_id"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decided_at"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decided_by"
+    },
+    {
+      "contype": "c",
+      "definition": "CHECK (((decision)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying])::text[])))"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decision_id"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decision"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL finding_key"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL objective_id"
+    },
+    {
+      "contype": "p",
+      "definition": "PRIMARY KEY (decision_id)"
+    }
+  ],
+  "forced_rls": true,
+  "legacy_counts_unchanged": {
+    "m2_bdj_objective_proposals": 95,
+    "m2_bdj_objective_decisions": 82
+  },
+  "backup": "C:\\Users\\HP\\Documents\\SiteWise_Design_Deliverables\\database_backups\\20261201T073215Z\\project1_pg18_migrated_tests.dump",
+  "positive_decision_persistence": "PENDING_ACTUAL_CONFIRMED_V3_ASSESSMENT"
+}

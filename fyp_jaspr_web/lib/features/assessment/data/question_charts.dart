@@ -141,6 +141,147 @@ class QuestionChartDenominator {
   }
 }
 
+/// Why a fixed question does or does not carry an explanation.
+///
+/// The register prints one line per question. These states are the difference
+/// between "the module is switched off", "nothing was ever generated" and "a
+/// result exists but is stale" — three facts a single "not available" sentence
+/// would collapse into one, and the reader would then read a governance hold as
+/// a measurement that produced nothing.
+enum QuestionExplanationState {
+  /// A current, validated result was read back and bound to this chart.
+  bound('BOUND'),
+
+  /// The explanation module is not activated for this environment.
+  heldModule('HELD_MODULE'),
+
+  /// No frozen measurement exists for this question on this campaign.
+  noMeasurement('NO_MEASUREMENT'),
+
+  /// The measurement exists; no candidate has ever been generated for it.
+  noResult('NO_RESULT'),
+
+  /// A result exists but its source fingerprint or registry no longer matches.
+  stale('STALE'),
+
+  /// A result exists but failed governed validation.
+  invalid('INVALID'),
+
+  /// The narrative and the chart were built from different evidence hashes.
+  bindingMismatch('BINDING_MISMATCH'),
+
+  /// The store or the readback could not be reached.
+  unavailable('UNAVAILABLE'),
+
+  /// A named refusal this build does not recognise; [reasonCode] carries it.
+  refused('REFUSED'),
+
+  unknown('UNKNOWN');
+
+  const QuestionExplanationState(this.wire);
+
+  final String wire;
+
+  /// A state that carries prose the report may print.
+  bool get hasProse => this == QuestionExplanationState.bound;
+
+  static QuestionExplanationState fromWire(String? value) {
+    for (final state in values) {
+      if (state.wire == value) return state;
+    }
+    return QuestionExplanationState.unknown;
+  }
+}
+
+/// The explanation slot for one fixed question, exactly as the server answered.
+///
+/// [contextHash] is the EE-01 readback hash the narrative was built from — the
+/// same value `chart-spec/1` carries as `evidenceContextHash`. The report
+/// asserts the two are equal before printing prose under a chart; without that
+/// check "this narrative describes this chart" would be an assumption.
+class QuestionChartExplanation {
+  const QuestionChartExplanation({
+    required this.state,
+    required this.reasonCode,
+    required this.message,
+    required this.contextHash,
+    required this.resultId,
+    required this.registryVersion,
+    required this.validationStatus,
+    required this.headline,
+    required this.observation,
+    required this.research,
+    required this.planning,
+    required this.limitations,
+    required this.summary,
+    required this.insufficientEvidence,
+    required this.missingEvidenceReferences,
+  });
+
+  final QuestionExplanationState state;
+  final String? reasonCode;
+  final String? message;
+  final String? contextHash;
+  final String? resultId;
+  final String? registryVersion;
+  final String? validationStatus;
+
+  final String? headline;
+  final String? observation;
+  final String? research;
+  final String? planning;
+  final String? limitations;
+  final String? summary;
+  final bool insufficientEvidence;
+  final List<String> missingEvidenceReferences;
+
+  /// Whether this narrative may be printed beneath [chartHash].
+  ///
+  /// Both sides must name the same EE-01 readback. A missing hash on either
+  /// side is a refusal, not a pass: an unbound narrative is exactly what this
+  /// check exists to catch.
+  bool boundToChart(String? chartHash) =>
+      state.hasProse &&
+      contextHash != null &&
+      chartHash != null &&
+      contextHash == chartHash;
+
+  static QuestionChartExplanation? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final candidate = raw['candidate'];
+    String? text(Object? value) {
+      if (value == null) return null;
+      final s = value.toString();
+      return s.isEmpty ? null : s;
+    }
+
+    List<String> strings(Object? value) =>
+        value is List ? value.map((item) => '$item').toList(growable: false) : const [];
+
+    return QuestionChartExplanation(
+      state: QuestionExplanationState.fromWire(raw['state']?.toString()),
+      reasonCode: text(raw['reason_code']),
+      message: text(raw['message']),
+      contextHash: text(raw['context_hash']),
+      resultId: text(raw['result_id']),
+      registryVersion: text(raw['registry_version']),
+      validationStatus: text(raw['validation_status']),
+      headline: candidate is Map ? text(candidate['headline']) : null,
+      observation:
+          candidate is Map ? text(candidate['observation_interpretation']) : null,
+      research: candidate is Map ? text(candidate['research_interpretation']) : null,
+      planning: candidate is Map ? text(candidate['planning_implication']) : null,
+      limitations: candidate is Map ? text(candidate['limitations']) : null,
+      summary: candidate is Map ? text(candidate['summary']) : null,
+      insufficientEvidence:
+          candidate is Map && candidate['insufficient_evidence'] == true,
+      missingEvidenceReferences: candidate is Map
+          ? strings(candidate['missing_evidence_references'])
+          : const [],
+    );
+  }
+}
+
 /// One fixed question and everything the report may say about it.
 class QuestionChartRow {
   const QuestionChartRow({
@@ -161,6 +302,7 @@ class QuestionChartRow {
     required this.denominator,
     required this.spec,
     required this.specRefusalCode,
+    required this.explanation,
   });
 
   final String questionId;
@@ -199,6 +341,11 @@ class QuestionChartRow {
   /// Why a spec that the state said should exist failed to parse.
   final String? specRefusalCode;
 
+  /// The explanation slot for this question, or null when the server did not
+  /// send one (an older payload). Null is rendered as "not reported by the
+  /// server" rather than as "no explanation exists".
+  final QuestionChartExplanation? explanation;
+
   /// Whether this row may be drawn as a chart.
   ///
   /// Three conditions, all of which must hold: the backend said `MEASURED`, a
@@ -211,6 +358,72 @@ class QuestionChartRow {
 
   /// True only when the row was measured but cannot be drawn, for any reason.
   bool get isMeasuredNotDrawn => state.isDrawn && !isDrawable;
+
+  /// The narrative this row may print, or null when there is none to print.
+  ///
+  /// Null covers two different situations — "no result" and "a result that is
+  /// not bound to the chart this row draws" — and [explanationLine] names which
+  /// one applies. Prose is returned only when the binding holds, because a
+  /// narrative printed under a chart it was not built from would attach one
+  /// measurement's interpretation to another's bars.
+  String? get explanationProse {
+    final slot = explanation;
+    if (slot == null) return null;
+    if (!slot.boundToChart(spec?.evidenceContextHash)) return null;
+    final body = <String?>[slot.headline, slot.observation]
+        .whereType<String>()
+        .where((line) => line.trim().isNotEmpty)
+        .join(' ');
+    return body.isEmpty ? null : body;
+  }
+
+  /// The one sentence the report prints in this question's Explanation slot.
+  ///
+  /// Every state gets its own sentence. A single "not available" would report a
+  /// switched-off module, a measurement nobody explained, and a stale result as
+  /// the same fact — and only one of those is a governance decision.
+  String get explanationLine {
+    final slot = explanation;
+    if (slot == null) {
+      return 'The server did not report an explanation state for this question, '
+          'so nothing is asserted about one.';
+    }
+    if (slot.boundToChart(spec?.evidenceContextHash)) {
+      return explanationProse ??
+          'An explanation is bound to this chart but carried no printable text.';
+    }
+    switch (slot.state) {
+      case QuestionExplanationState.bound:
+        return spec == null
+            ? 'An explanation exists for this measurement, but no chart was '
+                  'drawn, so it cannot be bound to a figure and is not printed.'
+            : 'An explanation exists but was built from different evidence than '
+                  'this chart, so it is not printed.';
+      case QuestionExplanationState.heldModule:
+        return 'Explanation withheld. '
+            '${slot.message ?? 'The explanation module is not activated for this assessment.'}';
+      case QuestionExplanationState.noMeasurement:
+        return 'No explanation: this question has no frozen measurement on this '
+            'campaign, so there is nothing to explain.';
+      case QuestionExplanationState.noResult:
+        return 'Measured, but no explanation has been generated for it.';
+      case QuestionExplanationState.stale:
+        return 'Explanation withheld: the stored result no longer matches this '
+            'measurement (${slot.reasonCode ?? 'stale'}).';
+      case QuestionExplanationState.invalid:
+        return 'Explanation withheld: the stored result failed governed validation.';
+      case QuestionExplanationState.bindingMismatch:
+        return 'Explanation withheld: the stored narrative is bound to a different '
+            'measurement than this chart.';
+      case QuestionExplanationState.unavailable:
+        return 'Explanation unavailable: the explanation store could not be read.';
+      case QuestionExplanationState.refused:
+        return 'Explanation withheld (${slot.reasonCode ?? 'refused'}).';
+      case QuestionExplanationState.unknown:
+        return 'Explanation state not recognised by this build, so nothing is '
+            'asserted about it.';
+    }
+  }
 
   /// The one line a reader gets instead of a chart. Business language, not the
   /// wire enum — the code stays available in [reasonCode] for diagnostics.
@@ -293,6 +506,7 @@ class QuestionChartRow {
       denominator: QuestionChartDenominator.tryParse(raw['denominator']),
       spec: spec,
       specRefusalCode: refusal,
+      explanation: QuestionChartExplanation.tryParse(raw['explanation']),
     );
   }
 }
@@ -308,6 +522,8 @@ class QuestionCharts {
     required this.previewEnabled,
     required this.previewReason,
     required this.selectionPolicy,
+    required this.explanationModuleEnabled,
+    required this.explanationMessage,
     required this.questions,
   });
 
@@ -324,6 +540,12 @@ class QuestionCharts {
   final bool previewEnabled;
   final String? previewReason;
   final String? selectionPolicy;
+
+  /// Whether the explanation module is activated for this environment. Stated
+  /// once at the envelope so a section of thirteen withheld rows can say why
+  /// they are withheld instead of repeating one sentence thirteen times.
+  final bool explanationModuleEnabled;
+  final String? explanationMessage;
 
   final List<QuestionChartRow> questions;
 
@@ -369,6 +591,7 @@ class QuestionCharts {
 
     final binding = raw['binding'];
     final preview = raw['preview'];
+    final explanation = raw['explanation'];
 
     return QuestionCharts(
       contractVersion: questionChartsContract,
@@ -380,6 +603,15 @@ class QuestionCharts {
       previewEnabled: preview is Map && preview['enabled'] == true,
       previewReason: preview is Map ? preview['reason_code']?.toString() : null,
       selectionPolicy: raw['selection_policy']?.toString(),
+      // An absent block is read as *enabled* so an older payload never gains a
+      // hold sentence it did not declare; the per-row state is the authority
+      // either way.
+      explanationModuleEnabled:
+          explanation is Map && explanation['module_enabled'] == false
+              ? false
+              : true,
+      explanationMessage:
+          explanation is Map ? explanation['message']?.toString() : null,
       questions: [
         for (final entry in rawQuestions) ?QuestionChartRow.tryParse(entry),
       ],

@@ -178,6 +178,11 @@ def composed_questionnaire(
         revision=expected_revision,
         declarations={
             'slot_values': values,
+            # The raw declarations travel with the composition so an unresolved
+            # slot can say *why* it is empty (undecided / unregistered reference
+            # / absent) instead of blaming a declaration that exists.
+            'study_area': declarations['study_area'],
+            'priced_offer': declarations['priced_offer'],
             'context_available': context is not None,
             'context_id': str(context['context_id']) if context is not None else None,
             'context_packet_hash': context['packet_hash'] if context is not None else None,

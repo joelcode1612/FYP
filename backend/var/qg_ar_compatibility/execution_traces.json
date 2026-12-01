@@ -1,0 +1,768 @@
+{
+ "profiles": [
+  {
+   "label": "eligible_full_path",
+   "answers": [
+    {
+     "question_id": "Q01",
+     "codes": [
+      "LIVE"
+     ],
+     "event_id": "EV-eligible_full_path-1"
+    },
+    {
+     "question_id": "Q02",
+     "codes": [
+      "DAYS_4_10"
+     ],
+     "event_id": "EV-eligible_full_path-2"
+    },
+    {
+     "question_id": "Q03",
+     "codes": [
+      "HOME"
+     ],
+     "event_id": "EV-eligible_full_path-3"
+    },
+    {
+     "question_id": "Q04",
+     "codes": [
+      "FOUR_SEVEN"
+     ],
+     "event_id": "EV-eligible_full_path-4"
+    },
+    {
+     "question_id": "TMP_CQ_O01",
+     "codes": [
+      "YES"
+     ],
+     "event_id": "EV-eligible_full_path-5"
+    },
+    {
+     "question_id": "Q05",
+     "codes": [
+      "PROB_YES"
+     ],
+     "event_id": "EV-eligible_full_path-6"
+    },
+    {
+     "question_id": "Q06",
+     "codes": [
+      "COFFEE_ESPRESSO"
+     ],
+     "event_id": "EV-eligible_full_path-7"
+    },
+    {
+     "question_id": "Q07",
+     "codes": [
+      "SOMEWHAT_ACCEPTABLE"
+     ],
+     "event_id": "EV-eligible_full_path-8"
+    },
+    {
+     "question_id": "Q08",
+     "codes": [
+      "WORK_BREAK"
+     ],
+     "event_id": "EV-eligible_full_path-9"
+    },
+    {
+     "question_id": "Q09",
+     "codes": [
+      "SOCIAL"
+     ],
+     "event_id": "EV-eligible_full_path-10"
+    },
+    {
+     "question_id": "Q10",
+     "codes": [
+      "VERY_IMPORTANT"
+     ],
+     "event_id": "EV-eligible_full_path-11"
+    },
+    {
+     "question_id": "Q11",
+     "codes": [
+      "DINE_IN"
+     ],
+     "event_id": "EV-eligible_full_path-12"
+    },
+    {
+     "question_id": "Q12",
+     "codes": [
+      "WALK"
+     ],
+     "event_id": "EV-eligible_full_path-13"
+    },
+    {
+     "question_id": "Q13",
+     "codes": [
+      "RM12_TO_1499"
+     ],
+     "event_id": "EV-eligible_full_path-14"
+    }
+   ],
+   "expected_refusal": "",
+   "outcome": "RESULT",
+   "result": {
+    "version": "ar-transition-test/1",
+    "design_digest": "ff5af7a4ad7fee0afce40c9c5914838e32cd9965dc1cc97a9b3f2e950010486c",
+    "configuration_id": "QG-AR-CQ-CANDIDATE-FIXTURE",
+    "revision": 1,
+    "authority_receipt": "OFFLINE-TESTONLY-eligible_full_path",
+    "scope": "INTERNAL_TEST_ONLY",
+    "answer_digest": "9ed1cf9b695af070dd2e8e21c55afe14a65d1987c6ebbaa23d9b79ff57960b87",
+    "status": "NORMAL_COMPLETE",
+    "next_question_id": null,
+    "reason": "ALL_APPLICABLE_RESOLVED",
+    "trace": [
+     {
+      "question_id": "Q01",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-1"
+     },
+     {
+      "source": "Q01",
+      "destination": "Q02"
+     },
+     {
+      "question_id": "Q02",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-2"
+     },
+     {
+      "source": "Q02",
+      "destination": "Q03"
+     },
+     {
+      "question_id": "Q03",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-3"
+     },
+     {
+      "source": "Q03",
+      "destination": "Q04"
+     },
+     {
+      "question_id": "Q04",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-4"
+     },
+     {
+      "source": "Q04",
+      "destination": "TMP_CQ_O01"
+     },
+     {
+      "question_id": "TMP_CQ_O01",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-5"
+     },
+     {
+      "source": "TMP_CQ_O01",
+      "destination": "Q05"
+     },
+     {
+      "question_id": "Q05",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-6"
+     },
+     {
+      "source": "Q05",
+      "destination": "Q06"
+     },
+     {
+      "question_id": "Q06",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-7"
+     },
+     {
+      "source": "Q06",
+      "destination": "Q07"
+     },
+     {
+      "question_id": "Q07",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-8"
+     },
+     {
+      "source": "Q07",
+      "destination": "Q08"
+     },
+     {
+      "question_id": "Q08",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-9"
+     },
+     {
+      "source": "Q08",
+      "destination": "Q09"
+     },
+     {
+      "question_id": "Q09",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-10"
+     },
+     {
+      "source": "Q09",
+      "destination": "Q10"
+     },
+     {
+      "question_id": "Q10",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-11"
+     },
+     {
+      "source": "Q10",
+      "destination": "Q11"
+     },
+     {
+      "question_id": "Q11",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-12"
+     },
+     {
+      "source": "Q11",
+      "destination": "Q12"
+     },
+     {
+      "question_id": "Q12",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-13"
+     },
+     {
+      "source": "Q12",
+      "destination": "Q13"
+     },
+     {
+      "question_id": "Q13",
+      "state": "RESOLVED",
+      "event_id": "EV-eligible_full_path-14"
+     },
+     {
+      "source": "Q13",
+      "destination": "END_NORMAL"
+     },
+     {
+      "terminal_id": "END_NORMAL",
+      "kind": "NORMAL_COMPLETE",
+      "reason": "ALL_APPLICABLE_RESOLVED",
+      "policy_id": ""
+     }
+    ],
+    "execution_digest": "5abcc0782f508040165146b86d4f787c4ac30037a95a97dc5250b6a5dcc3a776"
+   }
+  },
+  {
+   "label": "screen_out_at_q01",
+   "answers": [
+    {
+     "question_id": "Q01",
+     "codes": [
+      "NEVER"
+     ],
+     "event_id": "EV-screen_out_at_q01-1"
+    }
+   ],
+   "expected_refusal": "",
+   "outcome": "RESULT",
+   "result": {
+    "version": "ar-transition-test/1",
+    "design_digest": "ff5af7a4ad7fee0afce40c9c5914838e32cd9965dc1cc97a9b3f2e950010486c",
+    "configuration_id": "QG-AR-CQ-CANDIDATE-FIXTURE",
+    "revision": 1,
+    "authority_receipt": "OFFLINE-TESTONLY-screen_out_at_q01",
+    "scope": "INTERNAL_TEST_ONLY",
+    "answer_digest": "d6310d897bcaed704ee650fe72af5845a45d6e0208e8a3c8d1a3f987e1198550",
+    "status": "SCREEN_OUT",
+    "next_question_id": null,
+    "reason": "Q01_NEVER",
+    "trace": [
+     {
+      "question_id": "Q01",
+      "state": "RESOLVED",
+      "event_id": "EV-screen_out_at_q01-1"
+     },
+     {
+      "source": "Q01",
+      "destination": "END_SCREEN"
+     },
+     {
+      "terminal_id": "END_SCREEN",
+      "kind": "SCREEN_OUT",
+      "reason": "Q01_NEVER",
+      "policy_id": "cq-screen-policy"
+     }
+    ],
+    "execution_digest": "94cd965071bf4957ce7a6ae9a622319a0e349e61eed40c853959707525daf7f6"
+   }
+  },
+  {
+   "label": "inapplicable_questions_skipped",
+   "answers": [
+    {
+     "question_id": "Q01",
+     "codes": [
+      "LIVE"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-1"
+    },
+    {
+     "question_id": "Q02",
+     "codes": [
+      "DAYS_1_3"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-2"
+    },
+    {
+     "question_id": "Q03",
+     "codes": [
+      "HOME"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-3"
+    },
+    {
+     "question_id": "Q04",
+     "codes": [
+      "ZERO"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-4"
+    },
+    {
+     "question_id": "Q05",
+     "codes": [
+      "PROB_NO"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-5"
+    },
+    {
+     "question_id": "Q06",
+     "codes": [
+      "COFFEE_ESPRESSO"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-6"
+    },
+    {
+     "question_id": "Q07",
+     "codes": [
+      "NEITHER"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-7"
+    },
+    {
+     "question_id": "Q11",
+     "codes": [
+      "EITHER_EQUALLY"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-8"
+    },
+    {
+     "question_id": "Q12",
+     "codes": [
+      "WALK"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-9"
+    },
+    {
+     "question_id": "Q13",
+     "codes": [
+      "RM8_TO_1199"
+     ],
+     "event_id": "EV-inapplicable_questions_skipped-10"
+    }
+   ],
+   "expected_refusal": "",
+   "outcome": "RESULT",
+   "result": {
+    "version": "ar-transition-test/1",
+    "design_digest": "ff5af7a4ad7fee0afce40c9c5914838e32cd9965dc1cc97a9b3f2e950010486c",
+    "configuration_id": "QG-AR-CQ-CANDIDATE-FIXTURE",
+    "revision": 1,
+    "authority_receipt": "OFFLINE-TESTONLY-inapplicable_questions_skipped",
+    "scope": "INTERNAL_TEST_ONLY",
+    "answer_digest": "1245ea222d97859269682740485e64dcb33b850b6e6d4bcffff8ab0ba97606ac",
+    "status": "NORMAL_COMPLETE",
+    "next_question_id": null,
+    "reason": "ALL_APPLICABLE_RESOLVED",
+    "trace": [
+     {
+      "question_id": "Q01",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-1"
+     },
+     {
+      "source": "Q01",
+      "destination": "Q02"
+     },
+     {
+      "question_id": "Q02",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-2"
+     },
+     {
+      "source": "Q02",
+      "destination": "Q03"
+     },
+     {
+      "question_id": "Q03",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-3"
+     },
+     {
+      "source": "Q03",
+      "destination": "Q04"
+     },
+     {
+      "question_id": "Q04",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-4"
+     },
+     {
+      "source": "Q04",
+      "destination": "Q05"
+     },
+     {
+      "question_id": "Q05",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-5"
+     },
+     {
+      "source": "Q05",
+      "destination": "Q06"
+     },
+     {
+      "question_id": "Q06",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-6"
+     },
+     {
+      "source": "Q06",
+      "destination": "Q07"
+     },
+     {
+      "question_id": "Q07",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-7"
+     },
+     {
+      "source": "Q07",
+      "destination": "Q08"
+     },
+     {
+      "question_id": "Q08",
+      "state": "SKIP_NOT_APPLICABLE"
+     },
+     {
+      "source": "Q08",
+      "destination": "Q09"
+     },
+     {
+      "question_id": "Q09",
+      "state": "SKIP_NOT_APPLICABLE"
+     },
+     {
+      "source": "Q09",
+      "destination": "Q10"
+     },
+     {
+      "question_id": "Q10",
+      "state": "SKIP_NOT_APPLICABLE"
+     },
+     {
+      "source": "Q10",
+      "destination": "Q11"
+     },
+     {
+      "question_id": "Q11",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-8"
+     },
+     {
+      "source": "Q11",
+      "destination": "Q12"
+     },
+     {
+      "question_id": "Q12",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-9"
+     },
+     {
+      "source": "Q12",
+      "destination": "Q13"
+     },
+     {
+      "question_id": "Q13",
+      "state": "RESOLVED",
+      "event_id": "EV-inapplicable_questions_skipped-10"
+     },
+     {
+      "source": "Q13",
+      "destination": "END_NORMAL"
+     },
+     {
+      "terminal_id": "END_NORMAL",
+      "kind": "NORMAL_COMPLETE",
+      "reason": "ALL_APPLICABLE_RESOLVED",
+      "policy_id": ""
+     }
+    ],
+    "execution_digest": "3152724c7828488176e615424d552e5176a6813b8fdc13cdd1f5462053a6f163"
+   }
+  },
+  {
+   "label": "generated_question_inserted",
+   "answers": [
+    {
+     "question_id": "Q01",
+     "codes": [
+      "LIVE"
+     ],
+     "event_id": "EV-generated_question_inserted-1"
+    },
+    {
+     "question_id": "Q02",
+     "codes": [
+      "DAYS_4_10"
+     ],
+     "event_id": "EV-generated_question_inserted-2"
+    },
+    {
+     "question_id": "Q03",
+     "codes": [
+      "HOME"
+     ],
+     "event_id": "EV-generated_question_inserted-3"
+    },
+    {
+     "question_id": "Q04",
+     "codes": [
+      "EIGHT_PLUS"
+     ],
+     "event_id": "EV-generated_question_inserted-4"
+    },
+    {
+     "question_id": "TMP_CQ_O01",
+     "codes": [
+      "NO"
+     ],
+     "event_id": "EV-generated_question_inserted-5"
+    },
+    {
+     "question_id": "Q05",
+     "codes": [
+      "PROB_NO"
+     ],
+     "event_id": "EV-generated_question_inserted-6"
+    },
+    {
+     "question_id": "Q06",
+     "codes": [
+      "NON_COFFEE"
+     ],
+     "event_id": "EV-generated_question_inserted-7"
+    },
+    {
+     "question_id": "Q07",
+     "codes": [
+      "NEITHER"
+     ],
+     "event_id": "EV-generated_question_inserted-8"
+    },
+    {
+     "question_id": "Q11",
+     "codes": [
+      "TAKEAWAY"
+     ],
+     "event_id": "EV-generated_question_inserted-9"
+    },
+    {
+     "question_id": "Q12",
+     "codes": [
+      "CAR"
+     ],
+     "event_id": "EV-generated_question_inserted-10"
+    },
+    {
+     "question_id": "Q13",
+     "codes": [
+      "GE_RM18"
+     ],
+     "event_id": "EV-generated_question_inserted-11"
+    }
+   ],
+   "expected_refusal": "",
+   "outcome": "RESULT",
+   "result": {
+    "version": "ar-transition-test/1",
+    "design_digest": "ff5af7a4ad7fee0afce40c9c5914838e32cd9965dc1cc97a9b3f2e950010486c",
+    "configuration_id": "QG-AR-CQ-CANDIDATE-FIXTURE",
+    "revision": 1,
+    "authority_receipt": "OFFLINE-TESTONLY-generated_question_inserted",
+    "scope": "INTERNAL_TEST_ONLY",
+    "answer_digest": "16b4ee25ed1419eeaf718d87dbafccf05fbc6c055b381443ac6af8c360376406",
+    "status": "NORMAL_COMPLETE",
+    "next_question_id": null,
+    "reason": "ALL_APPLICABLE_RESOLVED",
+    "trace": [
+     {
+      "question_id": "Q01",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-1"
+     },
+     {
+      "source": "Q01",
+      "destination": "Q02"
+     },
+     {
+      "question_id": "Q02",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-2"
+     },
+     {
+      "source": "Q02",
+      "destination": "Q03"
+     },
+     {
+      "question_id": "Q03",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-3"
+     },
+     {
+      "source": "Q03",
+      "destination": "Q04"
+     },
+     {
+      "question_id": "Q04",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-4"
+     },
+     {
+      "source": "Q04",
+      "destination": "TMP_CQ_O01"
+     },
+     {
+      "question_id": "TMP_CQ_O01",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-5"
+     },
+     {
+      "source": "TMP_CQ_O01",
+      "destination": "Q05"
+     },
+     {
+      "question_id": "Q05",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-6"
+     },
+     {
+      "source": "Q05",
+      "destination": "Q06"
+     },
+     {
+      "question_id": "Q06",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-7"
+     },
+     {
+      "source": "Q06",
+      "destination": "Q07"
+     },
+     {
+      "question_id": "Q07",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-8"
+     },
+     {
+      "source": "Q07",
+      "destination": "Q08"
+     },
+     {
+      "question_id": "Q08",
+      "state": "SKIP_NOT_APPLICABLE"
+     },
+     {
+      "source": "Q08",
+      "destination": "Q09"
+     },
+     {
+      "question_id": "Q09",
+      "state": "SKIP_NOT_APPLICABLE"
+     },
+     {
+      "source": "Q09",
+      "destination": "Q10"
+     },
+     {
+      "question_id": "Q10",
+      "state": "SKIP_NOT_APPLICABLE"
+     },
+     {
+      "source": "Q10",
+      "destination": "Q11"
+     },
+     {
+      "question_id": "Q11",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-9"
+     },
+     {
+      "source": "Q11",
+      "destination": "Q12"
+     },
+     {
+      "question_id": "Q12",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-10"
+     },
+     {
+      "source": "Q12",
+      "destination": "Q13"
+     },
+     {
+      "question_id": "Q13",
+      "state": "RESOLVED",
+      "event_id": "EV-generated_question_inserted-11"
+     },
+     {
+      "source": "Q13",
+      "destination": "END_NORMAL"
+     },
+     {
+      "terminal_id": "END_NORMAL",
+      "kind": "NORMAL_COMPLETE",
+      "reason": "ALL_APPLICABLE_RESOLVED",
+      "policy_id": ""
+     }
+    ],
+    "execution_digest": "bf21d52515b25a7b8de413ba0309ab65462f330f92cad8f9a2a198e90f92b95d"
+   }
+  },
+  {
+   "label": "unauthorized_early_stop",
+   "answers": [
+    {
+     "question_id": "Q01",
+     "codes": [
+      "LIVE"
+     ],
+     "event_id": "EV-unauthorized_early_stop-1"
+    },
+    {
+     "question_id": "Q02",
+     "codes": [
+      "NONE"
+     ],
+     "event_id": "EV-unauthorized_early_stop-2"
+    }
+   ],
+   "expected_refusal": "AR_TERMINATION_UNAUTHORIZED",
+   "outcome": "REFUSED",
+   "code": "AR_TERMINATION_UNAUTHORIZED"
+  }
+ ],
+ "determinism": {
+  "first_execution_digest": "f5f240470102701df799b705b97e47994e60df2617a9e0a393cb35d15e114bb3",
+  "second_execution_digest": "f5f240470102701df799b705b97e47994e60df2617a9e0a393cb35d15e114bb3",
+  "identical": true,
+  "design_digest_unchanged": true
+ }
+}

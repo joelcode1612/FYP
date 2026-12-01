@@ -1,0 +1,11 @@
+[env] adopted 56 assignments from app_pg18.env
+[env]   ANALYTICS_DATABASE_URL=postgresql+psycopg2://sitewise_e2e:sitewise_e2e_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   CQ_PUBLICATION_DATABASE_URL=postgresql+psycopg2://p1_cq_publisher:cq_publisher_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   DATABASE_URL=postgresql+psycopg2://sitewise_e2e:sitewise_e2e_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   EE01_DATABASE_URL=postgresql+psycopg2://p1_ee01_runtime:ee01_runtime_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   EXPLANATION_STORE_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   M2_DATABASE_URL=postgresql+psycopg2://p1_m2_runtime:m2_runtime_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   PROJECT1_AUDIT_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+[env]   PROJECT1_RUNTIME_DATABASE_URL=postgresql+psycopg2://p1ai_engine:p1ai_engine_dev_only@127.0.0.1:5544/project1_pg18_migrated_tests
+..........................................................               [100%]
+58 passed in 4.37s

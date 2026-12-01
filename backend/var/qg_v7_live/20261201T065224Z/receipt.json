@@ -1,0 +1,51 @@
+{
+ "provider": "tokenharbor",
+ "model_requested": "deepseek-v4.1-flash-1017",
+ "started_at": "20261201T065224Z",
+ "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+ "authorization_id": "8d10c341-81a8-4233-ab5b-2a8690371622",
+ "preflight": {
+  "provider": "tokenharbor",
+  "model": "deepseek-v4.1-flash-1017",
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "prompt_key": "QG_V7_DRAFT_02_CANDIDATE",
+  "prompt_version": "qg-v7-draft-02",
+  "prompt_sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1",
+  "input_sha256": "d79c9829e0a083e27358bb57a1c2904f799319f548fc2c93ef37dc5bec7893d1",
+  "input_adapter": "QG-V7-INPUT/1",
+  "max_tokens": 12000,
+  "cost_ceiling_usd": 0.5,
+  "eligible_objectives": [
+   "O01"
+  ],
+  "bank_items": 19,
+  "offer_terms_missing": [
+   "charges"
+  ],
+  "provider_configured": true
+ },
+ "outcome": "REFUSED",
+ "refusal": "PROVIDER_INCOMPLETE_RESPONSE",
+ "execution": {
+  "model_requested": "deepseek-v4.1-flash-1017",
+  "model_returned": "deepseek-v4.1-flash-1017",
+  "max_tokens": 12000,
+  "identity_verified": true,
+  "http_status": 200,
+  "usage": {
+   "prompt_tokens": 10206,
+   "completion_tokens": 12000,
+   "total_tokens": 22206
+  },
+  "finish_reason": "length",
+  "provider_reported_cost": null,
+  "cost_currency": null,
+  "schema_validation": "NOT_VALIDATED",
+  "dispatched": true,
+  "dispatch_attempted": true,
+  "response_sha256": "1ca66862a7ad7ef252f45319c756b68e823c0b397f3fb2f86da3feea94c5833c",
+  "failure_detail": "len=994 brace_balance=2 bracket_balance=2 quotes_odd=True ends='p'",
+  "partial_chars": 994,
+  "failure_code": "PROVIDER_INCOMPLETE_RESPONSE"
+ }
+}

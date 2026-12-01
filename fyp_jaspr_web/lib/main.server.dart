@@ -26,7 +26,6 @@ import 'package:sitewise_jaspr_web/core/config/api_config.dart';
 import 'package:sitewise_jaspr_web/core/routing/api_proxy.dart';
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
-import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.dart';
 import 'package:sitewise_jaspr_web/core/routing/ssr_service.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/staff_guard.dart';
 
@@ -75,10 +74,7 @@ class _DocumentShell extends StatelessComponent {
     // screen and keep the destination. The router drops `next` when it sets the
     // header itself (it only forwards the matched path), so it is done here.
     final path = context.url.split('?').first;
-    final demoBypass = devAuthBypassForHost(context.headers['host']);
-    if (!demoBypass &&
-        _workspacePath.hasMatch(path) &&
-        WebAuth.profile == null) {
+    if (_workspacePath.hasMatch(path) && WebAuth.profile == null) {
       redirectTo(context, '/login?next=${Uri.encodeComponent(context.url)}');
     }
 

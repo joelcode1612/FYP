@@ -1,0 +1,334 @@
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\var\tmp\_cso_qg_grants_census.py:18: SyntaxWarning: invalid escape sequence '\_'
+  WHERE r.rolname NOT LIKE 'pg\_%' AND r.rolname <> 'postgres'
+C:\Users\HP\OneDrive\Desktop\sport-marketplace\FYP\backend\var\tmp\_cso_qg_grants_census.py:41: SyntaxWarning: invalid escape sequence '\_'
+  WHERE r.rolname NOT LIKE 'pg\_%' OR g.rolname NOT LIKE 'pg\_%'
+=== CURRENT PRINCIPAL ===
+('postgres', 'project1_pg18_migrated_tests', '18.6')
+
+=== ROLES (all non-system roles) ===
+('anon', False, True, False, False, False, False, False, -1)
+('authenticated', False, True, False, False, False, False, False, -1)
+('p1_cq_publisher', False, False, False, False, True, False, False, -1)
+('p1_cq_syn50_reader', False, True, False, False, True, False, False, -1)
+('p1_cq_syn50_writer', False, True, False, False, True, False, False, -1)
+('p1_ee01_runtime', False, False, False, False, True, False, False, -1)
+('p1_m2_runtime', False, False, False, False, True, False, False, -1)
+('p1_qgb_admin', False, True, False, False, False, False, False, -1)
+('p1_qgb_issuer', False, True, False, False, False, False, False, -1)
+('p1_qgb_runtime', False, True, False, False, False, False, False, -1)
+('p1_schema_reader', False, True, False, False, True, False, False, -1)
+('p1ai_audit', False, True, False, False, False, False, False, -1)
+('p1ai_auditor', False, False, False, False, True, False, False, -1)
+('p1ai_engine', False, False, False, False, True, False, False, -1)
+('p1ai_owner', False, True, False, False, False, False, False, -1)
+('p1ai_runtime', False, True, False, False, False, False, False, -1)
+('p1uc_stage_human', False, False, False, False, True, False, False, -1)
+('p1uc_stage_llm', False, False, False, False, True, False, False, -1)
+('p1uc_stage_qj', False, False, False, False, True, False, False, -1)
+('service_role', False, True, False, False, False, False, False, -1)
+('sitewise_e2e', False, True, False, False, True, False, False, -1)
+
+=== KNOWN RUNTIME ROLES EXACT ATTRS ===
+sitewise_e2e -> ('sitewise_e2e', True, False, False, False, False, None)
+p1_ee01_runtime -> ('p1_ee01_runtime', True, False, False, False, False, None)
+p1_m2_runtime -> ('p1_m2_runtime', True, False, False, False, False, None)
+p1ai_engine -> ('p1ai_engine', True, False, False, False, False, None)
+p1_cq_publisher -> ('p1_cq_publisher', True, False, False, False, False, None)
+p1ai_runtime -> ('p1ai_runtime', False, False, False, False, False, None)
+
+=== ROLE MEMBERSHIPS (pg_auth_members) ===
+('p1ai_engine', 'p1ai_runtime', 'postgres', False, False)
+
+=== QG-RELATED TABLES + RLS ===
+('project1_ai', 'attempts', 'r', True, True, 2)
+('project1_ai', 'bdj_authorization_consumptions', 'r', True, True, 1)
+('project1_ai', 'bdj_objective_dispositions', 'r', True, False, 2)
+('project1_ai', 'bdj_real_data_authorizations', 'r', True, False, 3)
+('project1_ai', 'm2_objective_autogeneration', 'r', True, False, 2)
+('project1_ai', 'qg_dispatch_outcomes', 'r', True, True, 1)
+('project1_ai', 'qg_explanation_audit', 'r', True, True, 3)
+('project1_ai', 'qg_explanation_audit_events', 'r', True, True, 3)
+('project1_ai', 'qg_explanation_view_state', 'v', False, False, 0)
+('project1_ai', 'runs', 'r', True, True, 2)
+('public', 'assessment', 'r', False, False, 0)
+('public', 'assessment_workflow_projection', 'r', True, False, 1)
+('public', 'cq_consent_events', 'r', True, False, 3)
+('public', 'm2_assessment_links', 'r', True, True, 1)
+('public', 'm2_assessments', 'r', True, False, 1)
+('public', 'm2_bdj_objective_admissions', 'r', True, False, 1)
+('public', 'm2_bdj_objective_decisions', 'r', True, False, 1)
+('public', 'm2_bdj_objective_proposals', 'r', True, False, 1)
+('public', 'm2_candidate_owner_reviews', 'r', True, False, 1)
+('public', 'm2_candidate_review_assignments', 'r', True, False, 0)
+('public', 'm2_qg_active_question', 'r', True, False, 1)
+('public', 'm2_qg_active_question_current', 'v', False, False, 0)
+('public', 'm2_qg_authorizations', 'r', True, False, 1)
+('public', 'm2_qg_candidate_reviews', 'r', True, False, 1)
+('public', 'm2_qg_candidates', 'r', True, False, 1)
+('public', 'm2_qg_consent_consumptions', 'r', True, False, 1)
+('public', 'm2_qg_consent_grants', 'r', True, False, 1)
+('public', 'm2_qg_recovery_exceptions', 'r', True, False, 1)
+('public', 'm2_research_objective_sources', 'r', True, False, 2)
+
+=== POLICY DEFINITIONS ON QG TABLES ===
+('project1_ai', 'bdj_objective_dispositions', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('project1_ai', 'bdj_objective_dispositions', 'technical_audit_read', 'PERMISSIVE', ['public'], 'SELECT', 'true', None)
+('project1_ai', 'm2_objective_autogeneration', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('project1_ai', 'm2_objective_autogeneration', 'technical_audit_read', 'PERMISSIVE', ['public'], 'SELECT', 'true', None)
+('project1_ai', 'qg_dispatch_outcomes', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('project1_ai', 'qg_explanation_audit', 'audit_read', 'PERMISSIVE', ['p1ai_audit', 'p1ai_auditor'], 'SELECT', 'true', None)
+('project1_ai', 'qg_explanation_audit', 'owner_admin_read', 'PERMISSIVE', ['p1ai_owner'], 'SELECT', 'true', None)
+('project1_ai', 'qg_explanation_audit', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('project1_ai', 'qg_explanation_audit_events', 'audit_read', 'PERMISSIVE', ['p1ai_audit', 'p1ai_auditor'], 'SELECT', 'true', None)
+('project1_ai', 'qg_explanation_audit_events', 'owner_admin_read', 'PERMISSIVE', ['p1ai_owner'], 'SELECT', 'true', None)
+('project1_ai', 'qg_explanation_audit_events', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'cq_consent_events', 'cq_respondent_insert', 'PERMISSIVE', ['p1_ee01_runtime'], 'INSERT', None, 'cq_session_respondent(session_id)')
+('public', 'cq_consent_events', 'ee01_owner_read', 'PERMISSIVE', ['p1_ee01_runtime'], 'SELECT', '(session_id IN ( SELECT cq_sessions.id\n   FROM cq_sessions))', None)
+('public', 'cq_consent_events', 'synthetic_execution_insert', 'PERMISSIVE', ['p1_ee01_runtime'], 'INSERT', None, 'cq_synthetic_can_execute(session_id)')
+('public', 'm2_bdj_objective_admissions', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(actor_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(actor_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_bdj_objective_decisions', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', '(decided_by = project1_actor())', '(decided_by = project1_actor())')
+('public', 'm2_bdj_objective_proposals', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', '((owner_user_id = project1_actor()) AND (EXISTS ( SELECT 1\n   FROM m2_assessments a\n  WHERE ((a.id = m2_bdj_objective_proposals.assessment_id) AND (a.owner_user_id = project1_actor())))))', '((owner_user_id = project1_actor()) AND (EXISTS ( SELECT 1\n   FROM m2_assessments a\n  WHERE ((a.id = m2_bdj_objective_proposals.assessment_id) AND (a.owner_user_id = project1_actor())))))')
+('public', 'm2_qg_active_question', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_qg_authorizations', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(issued_by = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(issued_by = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_qg_candidate_reviews', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_qg_candidates', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_qg_consent_consumptions', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_qg_consent_grants', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(owner_user_id = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_qg_recovery_exceptions', 'owner_scope', 'PERMISSIVE', ['public'], 'ALL', "(authorized_by = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)", "(authorized_by = (NULLIF(current_setting('project1.actor_id'::text, true), ''::text))::uuid)")
+('public', 'm2_research_objective_sources', 'insert_scope', 'PERMISSIVE', ['public'], 'INSERT', None, '(objective_id IN ( SELECT m2_confirmed_uncertainties.id\n   FROM m2_confirmed_uncertainties))')
+('public', 'm2_research_objective_sources', 'owner_scope', 'PERMISSIVE', ['public'], 'SELECT', '(objective_id IN ( SELECT m2_confirmed_uncertainties.id\n   FROM m2_confirmed_uncertainties))', None)
+
+=== TABLE PRIVILEGES FOR TARGET ROLES ON QG TABLES ===
+-- project1_ai.attempts  rls=True force=True policies=2
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        -
+   p1ai_engine          INSERT,SELECT,UPDATE
+   p1_cq_publisher      -
+   p1ai_runtime         INSERT,SELECT
+-- project1_ai.bdj_authorization_consumptions  rls=True force=True policies=1
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        SELECT
+   p1ai_engine          INSERT,SELECT,UPDATE
+   p1_cq_publisher      -
+   p1ai_runtime         INSERT,SELECT
+-- project1_ai.bdj_objective_dispositions  rls=True force=False policies=2
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        SELECT
+   p1ai_engine          INSERT,SELECT,UPDATE
+   p1_cq_publisher      -
+   p1ai_runtime         INSERT,SELECT
+-- project1_ai.bdj_real_data_authorizations  rls=True force=False policies=3
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        SELECT
+   p1ai_engine          INSERT,SELECT,UPDATE
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- project1_ai.m2_objective_autogeneration  rls=True force=False policies=2
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        -
+   p1ai_engine          INSERT,SELECT,UPDATE
+   p1_cq_publisher      -
+   p1ai_runtime         INSERT,SELECT,UPDATE
+-- project1_ai.qg_dispatch_outcomes  rls=True force=True policies=1
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        -
+   p1ai_engine          INSERT,SELECT,UPDATE
+   p1_cq_publisher      -
+   p1ai_runtime         INSERT,SELECT
+-- project1_ai.qg_explanation_audit  rls=True force=True policies=3
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        -
+   p1ai_engine          INSERT,SELECT
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- project1_ai.qg_explanation_audit_events  rls=True force=True policies=3
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        -
+   p1ai_engine          INSERT,SELECT
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- project1_ai.runs  rls=True force=True policies=2
+   sitewise_e2e         -
+   p1_ee01_runtime      -
+   p1_m2_runtime        -
+   p1ai_engine          INSERT,SELECT,UPDATE
+   p1_cq_publisher      -
+   p1ai_runtime         INSERT,SELECT
+-- public.assessment  rls=False force=False policies=0
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        -
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.assessment_workflow_projection  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.cq_consent_events  rls=True force=False policies=3
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      INSERT,SELECT
+   p1_m2_runtime        -
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_assessment_links  rls=True force=True policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_assessments  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT,UPDATE
+   p1ai_engine          -
+   p1_cq_publisher      SELECT
+   p1ai_runtime         -
+-- public.m2_bdj_objective_admissions  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          -
+   p1_cq_publisher      SELECT
+   p1ai_runtime         -
+-- public.m2_bdj_objective_decisions  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          -
+   p1_cq_publisher      SELECT
+   p1ai_runtime         -
+-- public.m2_bdj_objective_proposals  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT,UPDATE
+   p1ai_engine          -
+   p1_cq_publisher      SELECT
+   p1ai_runtime         -
+-- public.m2_candidate_owner_reviews  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        SELECT
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_candidate_review_assignments  rls=True force=False policies=0
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        SELECT
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_qg_active_question  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      -
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_qg_authorizations  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT,UPDATE
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_qg_candidate_reviews  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT,UPDATE
+   p1ai_engine          -
+   p1_cq_publisher      SELECT
+   p1ai_runtime         -
+-- public.m2_qg_candidates  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          -
+   p1_cq_publisher      SELECT
+   p1ai_runtime         -
+-- public.m2_qg_consent_consumptions  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      -
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          SELECT
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_qg_consent_grants  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      -
+   p1_m2_runtime        INSERT,SELECT,UPDATE
+   p1ai_engine          SELECT
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_qg_recovery_exceptions  rls=True force=False policies=1
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      -
+   p1_m2_runtime        SELECT
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+-- public.m2_research_objective_sources  rls=True force=False policies=2
+   sitewise_e2e         DELETE,INSERT,SELECT,UPDATE
+   p1_ee01_runtime      SELECT
+   p1_m2_runtime        INSERT,SELECT
+   p1ai_engine          -
+   p1_cq_publisher      -
+   p1ai_runtime         -
+
+=== TRIGGERS ON QG TABLES ===
+('project1_ai', 'bdj_objective_dispositions', 'immutable_history', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION project1_ai.deny_mutation()')
+('project1_ai', 'bdj_objective_dispositions', 'immutable_history', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION project1_ai.deny_mutation()')
+('project1_ai', 'qg_dispatch_outcomes', 'immutable_history', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION project1_ai.deny_mutation()')
+('project1_ai', 'qg_dispatch_outcomes', 'immutable_history', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION project1_ai.deny_mutation()')
+('project1_ai', 'qg_explanation_audit', 'qg_explanation_audit_append_only', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION project1_ai.deny_mutation_qg_explanation()')
+('project1_ai', 'qg_explanation_audit', 'qg_explanation_audit_append_only', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION project1_ai.deny_mutation_qg_explanation()')
+('project1_ai', 'qg_explanation_audit_events', 'qg_explanation_event_append_only', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION project1_ai.deny_mutation_qg_explanation()')
+('project1_ai', 'qg_explanation_audit_events', 'qg_explanation_event_append_only', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION project1_ai.deny_mutation_qg_explanation()')
+('public', 'cq_consent_events', 'cp12_barrier', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION cp12.write_barrier()')
+('public', 'cq_consent_events', 'cp12_barrier', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION cp12.write_barrier()')
+('public', 'cq_consent_events', 'cp12_barrier', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION cp12.write_barrier()')
+('public', 'cq_consent_events', 'cq_append_only', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION cq_immutable_record()')
+('public', 'cq_consent_events', 'cq_append_only', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION cq_immutable_record()')
+('public', 'm2_bdj_objective_admissions', 'm2_bdj_admission_append_only', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION m2_bdj_admission_reject_mutation()')
+('public', 'm2_bdj_objective_admissions', 'm2_bdj_admission_append_only', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_bdj_admission_reject_mutation()')
+('public', 'm2_bdj_objective_proposals', 'm2_bdj_proposal_source_binding_trg', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION m2_bdj_proposal_source_binding()')
+('public', 'm2_bdj_objective_proposals', 'm2_bdj_proposal_source_binding_trg', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_bdj_proposal_source_binding()')
+('public', 'm2_qg_active_question', 'm2_qg_active_question_append_only', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_bcb_reject_mutation()')
+('public', 'm2_qg_active_question', 'm2_qg_active_question_append_only', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION m2_bcb_reject_mutation()')
+('public', 'm2_qg_active_question', 'm2_qg_active_question_one_live', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION m2_qg_active_question_one_live()')
+('public', 'm2_qg_authorizations', 'm2_qg_authorization_guard_trg', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION m2_qg_authorization_guard()')
+('public', 'm2_qg_authorizations', 'm2_qg_authorization_guard_trg', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_qg_authorization_guard()')
+('public', 'm2_qg_authorizations', 'm2_qg_authorizations_authority_guard', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION m2_qg_objective_authority_guard()')
+('public', 'm2_qg_candidate_reviews', 'm2_qg_review_requires_intention_trg', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION m2_qg_review_requires_intention()')
+('public', 'm2_qg_candidate_reviews', 'm2_qg_review_requires_intention_trg', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_qg_review_requires_intention()')
+('public', 'm2_qg_candidates', 'm2_qg_candidates_append_only', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_phase3b_reject_mutation()')
+('public', 'm2_qg_candidates', 'm2_qg_candidates_append_only', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION m2_phase3b_reject_mutation()')
+('public', 'm2_qg_candidates', 'm2_qg_candidates_authority_guard', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION m2_qg_objective_authority_guard()')
+('public', 'm2_qg_consent_consumptions', 'm2_qg_consent_consumption_guard_trg', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_qg_consent_consumption_guard()')
+('public', 'm2_qg_consent_consumptions', 'm2_qg_consent_consumption_guard_trg', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION m2_qg_consent_consumption_guard()')
+('public', 'm2_qg_consent_consumptions', 'm2_qg_consent_consumption_guard_trg', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION m2_qg_consent_consumption_guard()')
+('public', 'm2_qg_consent_grants', 'm2_qg_consent_guard_trg', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_qg_consent_guard()')
+('public', 'm2_qg_consent_grants', 'm2_qg_consent_guard_trg', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION m2_qg_consent_guard()')
+('public', 'm2_qg_consent_grants', 'm2_qg_consent_guard_trg', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION m2_qg_consent_guard()')
+('public', 'm2_research_objective_sources', 'cp12_barrier', 'BEFORE', 'INSERT', 'EXECUTE FUNCTION cp12.write_barrier()')
+('public', 'm2_research_objective_sources', 'cp12_barrier', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION cp12.write_barrier()')
+('public', 'm2_research_objective_sources', 'cp12_barrier', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION cp12.write_barrier()')
+('public', 'm2_research_objective_sources', 'm2_objective_source_append_only', 'BEFORE', 'UPDATE', 'EXECUTE FUNCTION m2_bcb_reject_mutation()')
+('public', 'm2_research_objective_sources', 'm2_objective_source_append_only', 'BEFORE', 'DELETE', 'EXECUTE FUNCTION m2_bcb_reject_mutation()')
+('public', 'm2_research_objective_sources', 'refresh_workflow', 'AFTER', 'UPDATE', 'EXECUTE FUNCTION m2_workflow_change()')
+('public', 'm2_research_objective_sources', 'refresh_workflow', 'AFTER', 'DELETE', 'EXECUTE FUNCTION m2_workflow_change()')
+('public', 'm2_research_objective_sources', 'refresh_workflow', 'AFTER', 'INSERT', 'EXECUTE FUNCTION m2_workflow_change()')

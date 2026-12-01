@@ -68,7 +68,7 @@ from __future__ import annotations
 
 from typing import Iterable, Mapping
 
-CONTRACT_VERSION = 'sitewise-question-coverage/1'
+CONTRACT_VERSION = 'sitewise-question-coverage/2'
 
 #: Per-objective verdicts. Closed vocabulary.
 COVERED = 'COVERED'
@@ -107,7 +107,8 @@ def _identity(candidate: Mapping) -> str | None:
     return str(value) if value is not None else None
 
 
-def derive(resolution: Mapping, candidates: Iterable[Mapping]) -> dict:
+def derive(resolution: Mapping, candidates: Iterable[Mapping],
+           fixed_items: Iterable[Mapping] = ()) -> dict:
     """Coverage for every objective the resolver reported. Pure.
 
     ``resolution`` is a ``sitewise-objective-resolution/1`` payload; the
@@ -117,6 +118,14 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping]) -> dict:
     (``qg_candidate_read.project_candidate``) shape -- ``_review_decision``
     accepts both so a caller cannot silently produce zero coverage by passing the
     other one.
+
+    ``fixed_items`` are catalogue measurement items, each already mapped to an
+    objective. ADOPTED PREDICATE (owner decision 2026-11-30, contract /2): an
+    objective is covered when **either** an approved, validated question binds
+    it, **or** an approved catalogue item is mapped to it. Both are legitimate
+    instruments; neither is a demand that the other be generated. An item that
+    is unapproved, measurement-blocked, or unmapped never counts and is never
+    silently dropped -- the blocker names what is missing.
     """
     approved: dict[str, list[str]] = {}
     unvalidated: dict[str, list[str]] = {}
@@ -132,6 +141,21 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping]) -> dict:
         else:
             unvalidated.setdefault(identity, []).append(cid)
 
+    # Catalogue items that may legitimately stand as measurement evidence.
+    fixed_approved: dict[str, list[str]] = {}
+    fixed_ineligible: dict[str, list[str]] = {}
+    for item in fixed_items or ():
+        identity = item.get('objective_id')
+        if identity is None:
+            continue
+        item_id = str(item.get('item_id') or item.get('question_id') or '')
+        if (item.get('approved') is True
+                and not item.get('measurement_blocked')
+                and item.get('measurement_status') in (None, 'MEASURABLE')):
+            fixed_approved.setdefault(str(identity), []).append(item_id)
+        else:
+            fixed_ineligible.setdefault(str(identity), []).append(item_id)
+
     rows: list[dict] = []
     blockers: list[dict] = []
     counts = {
@@ -144,6 +168,9 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping]) -> dict:
         'unresolved': 0,
         'approved_questions': 0,
         'approved_unvalidated': 0,
+        # Objectives covered by an approved, mapped catalogue item rather than by
+        # a generated question (contract /2).
+        'covered_by_item': 0,
     }
 
     for objective in (resolution or {}).get('objectives') or ():
@@ -154,10 +181,15 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping]) -> dict:
         pending = unvalidated.get(key) or [] if key is not None else []
 
         if requirement == _QUESTIONNAIRE:
-            state = COVERED if covered_by else UNCOVERED
+            items = (fixed_approved.get(key) or []) if key is not None else []
+            ineligible = (fixed_ineligible.get(key) or []) if key is not None else []
+            is_covered = bool(covered_by or items)
+            state = COVERED if is_covered else UNCOVERED
             counts['applicable'] += 1
-            if covered_by:
+            if is_covered:
                 counts['covered'] += 1
+                if items and not covered_by:
+                    counts['covered_by_item'] += 1
             else:
                 counts['uncovered'] += 1
                 blockers.append({
@@ -165,10 +197,17 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping]) -> dict:
                     'objective_id': key,
                     'topic_code': objective.get('topic_code'),
                     'kind': objective.get('kind'),
+                    # Two legitimate instruments, one gap. Neither exists for
+                    # this objective today, so the gap is named as an
+                    # approval/mapping decision rather than as a demand to
+                    # generate a question.
                     'detail': (
-                        'no approved, validated question binds this objective; '
-                        'the questionnaire is the instrument for it'),
+                        'no approved, validated question binds this objective, '
+                        'and no approved catalogue item is mapped to it; '
+                        'closing this needs either an approved question or an '
+                        'approved, mapped catalogue item'),
                     'approved_unvalidated': pending,
+                    'ineligible_fixed_items': ineligible,
                 })
         elif requirement == _OTHER:
             state = OTHER_EVIDENCE
@@ -197,13 +236,18 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping]) -> dict:
         rows.append({
             'objective_id': key,
             'kind': objective.get('kind'),
+            'scope': objective.get('scope') or 'PERMANENT',
+            'in_scope': objective.get('in_scope', True),
             'topic_code': objective.get('topic_code'),
             'disposition': objective.get('disposition'),
             'evidence_requirement': requirement,
+            'measurement_applicability': requirement,
             'applicable': requirement == _QUESTIONNAIRE,
             'measurement_ready': bool(objective.get('measurement_ready')),
             'status': state,
             'covered_by': covered_by,
+            'covered_by_items': (fixed_approved.get(key) or [])
+            if key is not None else [],
             'approved_unvalidated': pending,
         })
 

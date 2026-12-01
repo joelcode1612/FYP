@@ -12,9 +12,9 @@
 /// 3. **Runtime origin.** The page must be served from a local development
 ///    origin. A flag-carrying artefact deployed to a real hostname is inert.
 ///
-/// The gate is deliberately stricter than [devAuthBypassEnabled], whose opt-in
-/// flag defaults to `true`. A synthetic chart is a visual claim about a
-/// measurement, so it must be off unless somebody asked for it in the build.
+/// The gate is deliberately strict: its opt-in flag defaults to `false`, so a
+/// synthetic chart — which is a visual claim about a measurement — is off
+/// unless somebody asked for it in the build.
 ///
 /// What the gate does NOT do
 /// -------------------------
@@ -24,7 +24,7 @@
 /// Those are separate decisions and this file has no opinion on the second.
 library;
 
-import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.dart'
+import 'package:sitewise_jaspr_web/core/network/local_origin.dart'
     show isLocalDevHost;
 
 /// Opt-in switch, read at compile time from a `--dart-define`.

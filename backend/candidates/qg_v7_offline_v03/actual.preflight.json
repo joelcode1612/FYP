@@ -1,0 +1,303 @@
+{
+  "target": {
+    "database": "project1_pg18_migrated_tests",
+    "port": 5544
+  },
+  "binding": {
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+    "revision": "37",
+    "context_id": "57b51c95-85e3-5ca1-9343-98d22c0fc02e",
+    "context_packet_hash": "f558dfd143b45e2accc307de529e286d32f89264a04ffc9dfcc483284b7e86a5"
+  },
+  "input_sha256": "08ae75ebb66abf2646277e74811488ac7072d03cfcace2c5a267274ff5fd6e25",
+  "baseline_count": 13,
+  "authority_conflict_counts": {
+    "registered": 19,
+    "source_recorded_resolved": 4,
+    "not_recorded_resolved": 15
+  },
+  "offer_missing": [
+    "charges"
+  ],
+  "eligible_objectives_existing_adapter": [
+    "O01"
+  ],
+  "decisions_count": 14,
+  "counts_before": {
+    "runs": 1,
+    "questions": 2
+  },
+  "constraints": [
+    {
+      "conname": "m2_qg_v7_runs_assessment_id_fkey",
+      "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+    },
+    {
+      "conname": "m2_qg_v7_runs_assessment_id_not_null",
+      "definition": "NOT NULL assessment_id"
+    },
+    {
+      "conname": "m2_qg_v7_runs_assessment_revision_check",
+      "definition": "CHECK ((assessment_revision >= 0))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_assessment_revision_not_null",
+      "definition": "NOT NULL assessment_revision"
+    },
+    {
+      "conname": "m2_qg_v7_runs_authorization_once",
+      "definition": "UNIQUE (qg_authorization_id)"
+    },
+    {
+      "conname": "m2_qg_v7_runs_bank_fingerprint_check",
+      "definition": "CHECK ((bank_fingerprint ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_bank_fingerprint_not_null",
+      "definition": "NOT NULL bank_fingerprint"
+    },
+    {
+      "conname": "m2_qg_v7_runs_bcb_fingerprint_check",
+      "definition": "CHECK ((bcb_fingerprint ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_bcb_fingerprint_not_null",
+      "definition": "NOT NULL bcb_fingerprint"
+    },
+    {
+      "conname": "m2_qg_v7_runs_confirmation_id_fkey",
+      "definition": "FOREIGN KEY (confirmation_id) REFERENCES m2_confirmation_snapshots(id)"
+    },
+    {
+      "conname": "m2_qg_v7_runs_confirmation_id_not_null",
+      "definition": "NOT NULL confirmation_id"
+    },
+    {
+      "conname": "m2_qg_v7_runs_context_id_not_null",
+      "definition": "NOT NULL context_id"
+    },
+    {
+      "conname": "m2_qg_v7_runs_context_packet_hash_check",
+      "definition": "CHECK ((context_packet_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_context_packet_hash_not_null",
+      "definition": "NOT NULL context_packet_hash"
+    },
+    {
+      "conname": "m2_qg_v7_runs_contract_version_not_null",
+      "definition": "NOT NULL contract_version"
+    },
+    {
+      "conname": "m2_qg_v7_runs_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "conname": "m2_qg_v7_runs_execution_mode_check",
+      "definition": "CHECK ((execution_mode = ANY (ARRAY['LIVE'::text, 'SIMULATED'::text, 'DETERMINISTIC'::text])))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_execution_mode_not_null",
+      "definition": "NOT NULL execution_mode"
+    },
+    {
+      "conname": "m2_qg_v7_runs_input_adapter_version_not_null",
+      "definition": "NOT NULL input_adapter_version"
+    },
+    {
+      "conname": "m2_qg_v7_runs_input_sha256_check",
+      "definition": "CHECK ((input_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_input_sha256_not_null",
+      "definition": "NOT NULL input_sha256"
+    },
+    {
+      "conname": "m2_qg_v7_runs_instrument_id_fkey",
+      "definition": "FOREIGN KEY (instrument_id) REFERENCES m2_instrument_versions(id)"
+    },
+    {
+      "conname": "m2_qg_v7_runs_instrument_id_not_null",
+      "definition": "NOT NULL instrument_id"
+    },
+    {
+      "conname": "m2_qg_v7_runs_instrument_version_not_null",
+      "definition": "NOT NULL instrument_version"
+    },
+    {
+      "conname": "m2_qg_v7_runs_model_provider_not_null",
+      "definition": "NOT NULL model_provider"
+    },
+    {
+      "conname": "m2_qg_v7_runs_model_requested_not_null",
+      "definition": "NOT NULL model_requested"
+    },
+    {
+      "conname": "m2_qg_v7_runs_output_sha256_check",
+      "definition": "CHECK ((output_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_output_sha256_not_null",
+      "definition": "NOT NULL output_sha256"
+    },
+    {
+      "conname": "m2_qg_v7_runs_owner_user_id_not_null",
+      "definition": "NOT NULL owner_user_id"
+    },
+    {
+      "conname": "m2_qg_v7_runs_pkey",
+      "definition": "PRIMARY KEY (run_id)"
+    },
+    {
+      "conname": "m2_qg_v7_runs_prompt_sha256_check",
+      "definition": "CHECK ((prompt_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_runs_prompt_sha256_not_null",
+      "definition": "NOT NULL prompt_sha256"
+    },
+    {
+      "conname": "m2_qg_v7_runs_prompt_version_not_null",
+      "definition": "NOT NULL prompt_version"
+    },
+    {
+      "conname": "m2_qg_v7_runs_qg_authorization_id_fkey",
+      "definition": "FOREIGN KEY (qg_authorization_id) REFERENCES m2_qg_authorizations(authorization_id)"
+    },
+    {
+      "conname": "m2_qg_v7_runs_qg_authorization_id_not_null",
+      "definition": "NOT NULL qg_authorization_id"
+    },
+    {
+      "conname": "m2_qg_v7_runs_receipt_json_not_null",
+      "definition": "NOT NULL receipt_json"
+    },
+    {
+      "conname": "m2_qg_v7_runs_run_id_not_null",
+      "definition": "NOT NULL run_id"
+    },
+    {
+      "conname": "m2_qg_v7_questions_assessment_id_fkey",
+      "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+    },
+    {
+      "conname": "m2_qg_v7_questions_assessment_id_not_null",
+      "definition": "NOT NULL assessment_id"
+    },
+    {
+      "conname": "m2_qg_v7_questions_assessment_revision_check",
+      "definition": "CHECK ((assessment_revision >= 0))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_assessment_revision_not_null",
+      "definition": "NOT NULL assessment_revision"
+    },
+    {
+      "conname": "m2_qg_v7_questions_body_once",
+      "definition": "UNIQUE (assessment_id, confirmation_id, assessment_revision, question_sha256)"
+    },
+    {
+      "conname": "m2_qg_v7_questions_confirmation_id_fkey",
+      "definition": "FOREIGN KEY (confirmation_id) REFERENCES m2_confirmation_snapshots(id)"
+    },
+    {
+      "conname": "m2_qg_v7_questions_confirmation_id_not_null",
+      "definition": "NOT NULL confirmation_id"
+    },
+    {
+      "conname": "m2_qg_v7_questions_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "conname": "m2_qg_v7_questions_decision_complete",
+      "definition": "CHECK ((((state = 'UNDER_REVIEW'::text) AND (decided_by IS NULL) AND (decided_at IS NULL)) OR ((state <> 'UNDER_REVIEW'::text) AND (decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_objective_id_check",
+      "definition": "CHECK ((objective_id ~ '^(O0[1-6]|AO0[1-7])$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_objective_id_not_null",
+      "definition": "NOT NULL objective_id"
+    },
+    {
+      "conname": "m2_qg_v7_questions_owner_user_id_not_null",
+      "definition": "NOT NULL owner_user_id"
+    },
+    {
+      "conname": "m2_qg_v7_questions_pkey",
+      "definition": "PRIMARY KEY (question_row_id)"
+    },
+    {
+      "conname": "m2_qg_v7_questions_question_json_not_null",
+      "definition": "NOT NULL question_json"
+    },
+    {
+      "conname": "m2_qg_v7_questions_question_row_id_not_null",
+      "definition": "NOT NULL question_row_id"
+    },
+    {
+      "conname": "m2_qg_v7_questions_question_sha256_check",
+      "definition": "CHECK ((question_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_question_sha256_not_null",
+      "definition": "NOT NULL question_sha256"
+    },
+    {
+      "conname": "m2_qg_v7_questions_run_id_fkey",
+      "definition": "FOREIGN KEY (run_id) REFERENCES m2_qg_v7_runs(run_id)"
+    },
+    {
+      "conname": "m2_qg_v7_questions_run_id_not_null",
+      "definition": "NOT NULL run_id"
+    },
+    {
+      "conname": "m2_qg_v7_questions_run_key",
+      "definition": "UNIQUE (run_id, temp_key)"
+    },
+    {
+      "conname": "m2_qg_v7_questions_state_check",
+      "definition": "CHECK ((state = ANY (ARRAY['UNDER_REVIEW'::text, 'APPROVED'::text, 'REJECTED'::text])))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_state_not_null",
+      "definition": "NOT NULL state"
+    },
+    {
+      "conname": "m2_qg_v7_questions_temp_key_check",
+      "definition": "CHECK ((temp_key ~ '^TMP_[A-Z0-9_]{1,48}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_temp_key_not_null",
+      "definition": "NOT NULL temp_key"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "m2_qg_v7_questions",
+      "indexdef": "CREATE UNIQUE INDEX m2_qg_v7_questions_pkey ON public.m2_qg_v7_questions USING btree (question_row_id)"
+    },
+    {
+      "tablename": "m2_qg_v7_questions",
+      "indexdef": "CREATE UNIQUE INDEX m2_qg_v7_questions_run_key ON public.m2_qg_v7_questions USING btree (run_id, temp_key)"
+    },
+    {
+      "tablename": "m2_qg_v7_questions",
+      "indexdef": "CREATE UNIQUE INDEX m2_qg_v7_questions_body_once ON public.m2_qg_v7_questions USING btree (assessment_id, confirmation_id, assessment_revision, question_sha256)"
+    },
+    {
+      "tablename": "m2_qg_v7_questions",
+      "indexdef": "CREATE INDEX m2_qg_v7_questions_objective_idx ON public.m2_qg_v7_questions USING btree (assessment_id, objective_id, created_at)"
+    },
+    {
+      "tablename": "m2_qg_v7_runs",
+      "indexdef": "CREATE UNIQUE INDEX m2_qg_v7_runs_pkey ON public.m2_qg_v7_runs USING btree (run_id)"
+    },
+    {
+      "tablename": "m2_qg_v7_runs",
+      "indexdef": "CREATE UNIQUE INDEX m2_qg_v7_runs_authorization_once ON public.m2_qg_v7_runs USING btree (qg_authorization_id)"
+    }
+  ]
+}

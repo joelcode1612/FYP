@@ -1,0 +1,429 @@
+{
+  "profile_prompt_key": "DEFAULT_NOT_PROCESS_VERIFIED",
+  "database": {
+    "name": "project1_pg18_migrated_tests",
+    "port": 5544,
+    "version": "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit"
+  },
+  "tables": [
+    "cq_answer_revisions",
+    "cq_bank_versions",
+    "cq_campaigns",
+    "cq_collection_state",
+    "cq_consent_events",
+    "cq_effective_answers",
+    "cq_lifecycle_events",
+    "cq_manifest_releases",
+    "cq_participants",
+    "cq_presentations",
+    "cq_question_assignments",
+    "cq_rejected_answer_events",
+    "cq_render_events",
+    "cq_routing_decisions",
+    "cq_schema_migrations",
+    "cq_session_controls",
+    "cq_sessions",
+    "cq_stimulus_deliveries",
+    "cq_submission_receipts",
+    "cq_synthetic_cases",
+    "cq_synthetic_execution_events",
+    "cq_synthetic_execution_grants",
+    "cq_synthetic_import_records",
+    "cq_synthetic_import_retirements",
+    "cq_synthetic_import_runs",
+    "cq_synthetic_preview_grants",
+    "m2_answer_revisions",
+    "m2_assessment_links",
+    "m2_assessments",
+    "m2_bdj_evaluations",
+    "m2_bdj_findings",
+    "m2_bdj_objective_admissions",
+    "m2_bdj_objective_decisions",
+    "m2_bdj_objective_proposals",
+    "m2_business_context_builds",
+    "m2_business_contexts",
+    "m2_candidate_owner_reviews",
+    "m2_candidate_review_assignments",
+    "m2_clarification_events",
+    "m2_confirmation_snapshots",
+    "m2_confirmed_uncertainties",
+    "m2_desired_options",
+    "m2_instrument_versions",
+    "m2_item_versions",
+    "m2_measurement_decisions",
+    "m2_measurement_specs",
+    "m2_qg_active_question",
+    "m2_qg_active_question_current",
+    "m2_qg_authorizations",
+    "m2_qg_candidate_reviews",
+    "m2_qg_candidates",
+    "m2_qg_consent_consumptions",
+    "m2_qg_consent_grants",
+    "m2_qg_recovery_exceptions",
+    "m2_research_clarifications",
+    "m2_research_objective_sources",
+    "m2_research_revisions",
+    "m2_review_events",
+    "m2_review_question_versions",
+    "m2_workflow_campaigns",
+    "m2_workflow_summary"
+  ],
+  "columns": [
+    {
+      "table_name": "cq_bank_versions",
+      "column_name": "version",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_bank_versions",
+      "column_name": "content_hash",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_bank_versions",
+      "column_name": "questions_json",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "cq_bank_versions",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "cq_manifest_releases",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "cq_manifest_releases",
+      "column_name": "manifest_hash",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_manifest_releases",
+      "column_name": "policy_hash",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_manifest_releases",
+      "column_name": "manifest_json",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "cq_manifest_releases",
+      "column_name": "policy_json",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "cq_manifest_releases",
+      "column_name": "source_class",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_manifest_releases",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "cq_question_assignments",
+      "column_name": "release_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "cq_question_assignments",
+      "column_name": "slot_id",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_question_assignments",
+      "column_name": "question_id",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_question_assignments",
+      "column_name": "question_version",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_question_assignments",
+      "column_name": "bank_version",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_question_assignments",
+      "column_name": "content_hash",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "cq_question_assignments",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "decision_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "proposal_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "decision",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "decided_by",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "decided_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "source_fingerprint",
+      "data_type": "character"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "confirmation_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "context_packet_hash",
+      "data_type": "character"
+    },
+    {
+      "table_name": "m2_bdj_objective_decisions",
+      "column_name": "note",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_instrument_versions",
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_instrument_versions",
+      "column_name": "code",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_instrument_versions",
+      "column_name": "version_tag",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_instrument_versions",
+      "column_name": "approval_state",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_instrument_versions",
+      "column_name": "schema_digest",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_instrument_versions",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "candidate_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "assessment_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "confirmation_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "assessment_revision",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "source_fingerprint",
+      "data_type": "character"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "context_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "context_packet_hash",
+      "data_type": "character"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "objective_id",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "objective_admission_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "measurement_id",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "measurement_version",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "qg_authorization_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "run_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "attempt_no",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "prompt_version",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "prompt_sha256",
+      "data_type": "character"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "request_sha256",
+      "data_type": "character"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "output_sha256",
+      "data_type": "character"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "execution_mode",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "model_provider",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "model_requested",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "model_returned",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "response_format",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "candidate_state",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "structural_status",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "semantic_status",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "provenance_status",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "contract_version",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "adapter_version",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "candidate_json",
+      "data_type": "jsonb"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "owner_user_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "objective_decision_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "objective_kind",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "m2_qg_candidates",
+      "column_name": "measurement_basis",
+      "data_type": "character varying"
+    }
+  ],
+  "candidate_indexes": [
+    "CREATE UNIQUE INDEX m2_qg_candidates_pkey ON public.m2_qg_candidates USING btree (candidate_id)",
+    "CREATE INDEX ix_qg_candidates_assessment ON public.m2_qg_candidates USING btree (assessment_id, objective_id, created_at)",
+    "CREATE INDEX ix_qg_candidates_authorization ON public.m2_qg_candidates USING btree (qg_authorization_id)",
+    "CREATE UNIQUE INDEX m2_qg_candidates_one_unresolved_additional ON public.m2_qg_candidates USING btree (assessment_id, objective_id, confirmation_id, assessment_revision) WHERE (((objective_id)::text ~~ 'proposal:%'::text) AND ((candidate_state)::text = ANY ((ARRAY['GENERATED'::character varying, 'STRUCTURALLY_VALID'::character varying, 'VALIDATED'::character varying, 'UNDER_REVIEW'::character varying])::text[])))"
+  ],
+  "banks": [],
+  "m2_instruments": [
+    {
+      "code": "M2V2",
+      "version_tag": "M2V2-20261122-1",
+      "approval_state": "AUTHORIZED",
+      "schema_digest": "62a3effd7583aa8cd5e10cd36e601b7fa72a78c97b3b7632d14ccf7bb6604861"
+    }
+  ],
+  "releases": []
+}

@@ -5,6 +5,5 @@
   "API_BASE_URL": "http://127.0.0.1:8090",
   "WEB_BASE_URL": "http://127.0.0.1:8090",
   "GOOGLE_WEB_CLIENT_ID": "",
-  "GOOGLE_IOS_CLIENT_ID": "",
-  "SITEWISE_DEV_AUTH_BYPASS": "false"
+  "GOOGLE_IOS_CLIENT_ID": ""
 }

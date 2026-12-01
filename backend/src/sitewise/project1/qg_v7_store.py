@@ -1,0 +1,182 @@
+"""QG V7 persistence: write one run, persist N questions, decide once.
+
+The store is additive and append-only. It never touches ``m2_qg_candidates``,
+so historical candidates, their partial unique index and their authority CHECK
+keep their exact meaning.
+
+Identity is deterministic: a question row's id is derived from the binding plus
+the temporary key plus the question digest, so re-running the same attempt
+inserts nothing new and two workers racing on one question cannot both commit.
+"""
+from __future__ import annotations
+
+import json
+import uuid
+
+from sqlalchemy import text
+
+from sitewise.project1.contracts import WorkflowHeld, digest
+from sitewise.project1.qg_v7 import Input, Output
+
+RUN_NAMESPACE = uuid.UUID('6f1c5b2e-0d3a-5a4e-9c77-2b8f4d6e1a04')
+QUESTION_NAMESPACE = uuid.UUID('6f1c5b2e-0d3a-5a4e-9c77-2b8f4d6e1a05')
+
+DECISIONS = ('APPROVED', 'REJECTED')
+
+
+def _bind(conn, actor_id) -> None:
+    from sitewise.repositories.m2_context_bindings import bind_restricted_principal
+    from sitewise.services.business_context_v1 import ContextRefused
+    try:
+        bind_restricted_principal(conn, actor_id)
+    except ContextRefused as exc:
+        raise WorkflowHeld(exc.code) from None
+
+
+def run_id_for(source: Input, *, input_sha256: str) -> uuid.UUID:
+    binding = source.binding
+    return uuid.uuid5(RUN_NAMESPACE, '|'.join([
+        binding.assessment_id, binding.confirmation_id, str(binding.revision),
+        binding.bcb_fingerprint, binding.bank_fingerprint, input_sha256]))
+
+
+def question_id_for(source: Input, question) -> uuid.UUID:
+    binding = source.binding
+    return uuid.uuid5(QUESTION_NAMESPACE, '|'.join([
+        binding.assessment_id, binding.confirmation_id, str(binding.revision),
+        question.objective_id, question.temp_key,
+        digest(question.model_dump(mode='json'))]))
+
+
+def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
+            authorization_id, execution: dict) -> dict:
+    """Write the run and every generated question in one transaction.
+
+    ``execution`` states how the output was produced. It is copied, never
+    inferred: a deterministic check and a live provider run must be
+    distinguishable from the row alone.
+    """
+    input_sha = digest(source.model_dump(mode='json', by_alias=True))
+    output_sha = digest(output.model_dump(mode='json'))
+    run_id = run_id_for(source, input_sha256=input_sha)
+    binding = source.binding
+    created: list[str] = []
+    existing: list[str] = []
+
+    with engine.begin() as conn:
+        _bind(conn, actor_id)
+        inserted = conn.execute(text("""
+            INSERT INTO public.m2_qg_v7_runs (
+                run_id, assessment_id, owner_user_id, confirmation_id,
+                assessment_revision, context_id, context_packet_hash,
+                bcb_fingerprint, instrument_id, instrument_version,
+                bank_fingerprint, input_sha256, output_sha256, prompt_version,
+                prompt_sha256, qg_authorization_id, execution_mode,
+                model_provider, model_requested, model_returned,
+                contract_version, input_adapter_version, receipt_json)
+            VALUES (
+                :run, :assessment, :owner, :confirmation, :revision, :context,
+                :packet_hash, :bcb, :instrument, :instrument_version, :bank,
+                :input_sha, :output_sha, :prompt_version, :prompt_sha,
+                :authorization, :mode, :provider, :model_requested,
+                :model_returned, :contract, :adapter, CAST(:receipt AS jsonb))
+            ON CONFLICT (run_id) DO NOTHING
+        """), {
+            'run': str(run_id), 'assessment': binding.assessment_id,
+            'owner': str(actor_id), 'confirmation': binding.confirmation_id,
+            'revision': binding.revision, 'context': receipt['context_id'],
+            'packet_hash': receipt['context_packet_hash'], 'bcb': binding.bcb_fingerprint,
+            'instrument': binding.instrument_id,
+            'instrument_version': binding.instrument_version,
+            'bank': binding.bank_fingerprint, 'input_sha': input_sha,
+            'output_sha': output_sha, 'prompt_version': receipt['prompt_version'],
+            'prompt_sha': receipt['prompt_sha256'],
+            'authorization': str(authorization_id),
+            'mode': execution['execution_mode'],
+            'provider': execution['model_provider'],
+            'model_requested': execution['model_requested'],
+            'model_returned': execution.get('model_returned'),
+            'contract': 'qg-v7-draft-02', 'adapter': receipt['input_adapter'],
+            'receipt': json.dumps(receipt, ensure_ascii=False),
+        }).rowcount
+
+        for question in output.generated_questions:
+            body = question.model_dump(mode='json')
+            row_id = question_id_for(source, question)
+            wrote = conn.execute(text("""
+                INSERT INTO public.m2_qg_v7_questions (
+                    question_row_id, run_id, assessment_id, owner_user_id,
+                    confirmation_id, assessment_revision, objective_id, temp_key,
+                    question_sha256, question_json)
+                VALUES (:row, :run, :assessment, :owner, :confirmation, :revision,
+                        :objective, :temp_key, :sha, CAST(:body AS jsonb))
+                ON CONFLICT (question_row_id) DO NOTHING
+            """), {
+                'row': str(row_id), 'run': str(run_id),
+                'assessment': binding.assessment_id, 'owner': str(actor_id),
+                'confirmation': binding.confirmation_id, 'revision': binding.revision,
+                'objective': question.objective_id, 'temp_key': question.temp_key,
+                'sha': digest(body), 'body': json.dumps(body, ensure_ascii=False),
+            }).rowcount
+            (created if wrote else existing).append(str(row_id))
+
+    return {'run_id': str(run_id), 'run_created': inserted == 1,
+            'questions_created': created, 'questions_already_existed': existing,
+            'input_sha256': input_sha, 'output_sha256': output_sha}
+
+
+def read(engine, *, actor_id, assessment_id) -> dict:
+    with engine.connect() as conn:
+        _bind(conn, actor_id)
+        runs = conn.execute(text("""
+            SELECT run_id, confirmation_id, assessment_revision, execution_mode,
+                   model_provider, model_requested, model_returned, prompt_version,
+                   prompt_sha256, input_sha256, output_sha256, created_at
+              FROM public.m2_qg_v7_runs
+             WHERE assessment_id = :a
+             ORDER BY created_at DESC
+        """), {'a': str(assessment_id)}).mappings().all()
+        questions = conn.execute(text("""
+            SELECT question_row_id, run_id, objective_id, temp_key, state,
+                   question_sha256, question_json, decided_by, decided_at,
+                   decision_note, created_at
+              FROM public.m2_qg_v7_questions
+             WHERE assessment_id = :a
+             ORDER BY created_at, temp_key
+        """), {'a': str(assessment_id)}).mappings().all()
+    return {'runs': [dict(r) for r in runs],
+            'questions': [{**dict(q),
+                           'question_json': (json.loads(q['question_json'])
+                                             if isinstance(q['question_json'], str)
+                                             else q['question_json'])}
+                          for q in questions]}
+
+
+def decide(engine, *, actor_id, question_row_id, decision: str,
+           note: str | None = None) -> dict:
+    """One irreversible decision per question. A second attempt is refused."""
+    if decision not in DECISIONS:
+        raise WorkflowHeld('QG_V7_DECISION_NOT_SUPPORTED')
+    with engine.begin() as conn:
+        _bind(conn, actor_id)
+        row = conn.execute(text("""
+            UPDATE public.m2_qg_v7_questions
+               SET state = :decision, decided_by = :actor,
+                   decided_at = now(), decision_note = :note
+             WHERE question_row_id = :row AND state = 'UNDER_REVIEW'
+            RETURNING question_row_id, state, objective_id, temp_key
+        """), {'decision': decision, 'actor': str(actor_id),
+               'note': note, 'row': str(question_row_id)}).mappings().one_or_none()
+        if row is None:
+            # Distinguish "no such row" from "already decided": the second is a
+            # governance refusal, the first is a caller error.
+            current = conn.execute(text("""
+                SELECT state FROM public.m2_qg_v7_questions WHERE question_row_id = :row
+            """), {'row': str(question_row_id)}).scalar()
+            if current is None:
+                raise WorkflowHeld('QG_V7_QUESTION_NOT_FOUND')
+            raise WorkflowHeld('QG_V7_QUESTION_ALREADY_DECIDED')
+    return dict(row)
+
+
+__all__ = ['DECISIONS', 'decide', 'persist', 'question_id_for', 'read', 'run_id_for']

@@ -155,11 +155,13 @@ STAGE_3_RULE = (
 STAGE_4_RULE = (
     "Stage 4 completes when all four hold for the current confirmation: (a) "
     "Stage 3 is COMPLETE by its own contract verdict; (b) at least one research "
-    "objective is verified; (c) every *applicable* research objective is covered "
-    "by at least one approved, validated current question -- verified per "
-    "objective by sitewise-question-coverage/1, not by an aggregate count, and "
-    "with OTHER_EVIDENCE and OUT_OF_SCOPE objectives reported as legitimately "
-    "non-applicable rather than as gaps; and (d) the composed questionnaire "
+    "objective is verified; (c) every in-scope research objective is covered by "
+    "at least one approved, validated current question **or** by an approved "
+    "catalogue measurement item mapped to it -- verified per objective by "
+    "sitewise-question-coverage/2, not by an aggregate count; the six fixed "
+    "objectives are permanent scope whatever the M2V2-09 declaration selects, "
+    "and an additional objective is never merged into the fixed objective it "
+    "links to; and (d) the composed questionnaire "
     "validates (composition_status = VALID), so the document does not contain a "
     "duplicate stem, a colliding option code or an item claiming authority. "
     "Generation alone is not completion, and the fixed core is never the "
@@ -167,7 +169,11 @@ STAGE_4_RULE = (
     "at every stage -- completion is not authorisation. "
     "ADOPTED and APPLIED 2026-11-24; (c) AMENDED 2026-11-29 (CP-INT-04) from "
     "'approved >= verified' to per-objective coverage, and (d) ENFORCED "
-    "2026-11-29 (CP-INT-03) after having been written but unapplied."
+    "2026-11-29 (CP-INT-03) after having been written but unapplied; (c) "
+    "RE-ADOPTED 2026-11-30 by owner decision: permanent six-objective scope, the "
+    "catalogue-item path, and coverage contract /2 (see "
+    "deliverables/STAGE34_STAGE5_INTEGRATION_RECOVERY/"
+    "18_COVERAGE_PREDICATE_ADOPTED_20261130.md)."
 )
 
 #: Composition verdict codes used by the stage-4 rule.
@@ -426,6 +432,12 @@ def evaluate(evidence: dict) -> dict:
         # amount of review or generation closes this: the authority record is
         # incomplete. Reported before the review-pending branch, because
         # "review your questions" would be the wrong instruction.
+        add("ai_explanation", 4, BLOCKED, _first_coverage_blocker(coverage))
+    elif coverage.get("blockers"):
+        # Objectives that are in scope and questionnaire-measurable but not yet
+        # covered. Reported as the coverage blocker itself: it names either an
+        # approved question or an approved catalogue item as the way to close
+        # the gap, so this is not a demand to generate more questions.
         add("ai_explanation", 4, BLOCKED, _first_coverage_blocker(coverage))
     elif candidates["current"] > 0:
         # Questions exist but coverage is still incomplete, so the owner's next
@@ -947,8 +959,13 @@ def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:
             records = objective_resolution.collect(
                 raw, assessment_id=m2_id, actor_id=actor_id)
             resolution = objective_resolution.resolve_from_records(records)
+            # ``fixed_items`` is empty because the governed catalogue defines no
+            # objective mapping and approves none of Q01-Q13: there is no item
+            # that could legitimately stand as evidence yet. The path exists in
+            # the adopted predicate, so a mapped+approved item starts counting
+            # the moment one is authorised -- no code change here.
             evidence["coverage"] = question_coverage.derive(
-                resolution, records.get("candidates") or ())
+                resolution, records.get("candidates") or (), fixed_items=())
             savepoint.commit()
         except Exception:  # noqa: BLE001 - an unreadable resolver is a stated hold
             savepoint.rollback()
@@ -1119,6 +1136,11 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
         revision=revision,
         declarations={
             "slot_values": values,
+            # Same raw declarations the composed document receives, so the
+            # stage predicate and the document explain an unresolved slot the
+            # same way instead of drifting apart.
+            "study_area": declarations["study_area"],
+            "priced_offer": declarations["priced_offer"],
             "context_available": context is not None,
             "context_id": str(context["context_id"]) if context is not None else None,
             "context_packet_hash": context["packet_hash"] if context is not None else None,

@@ -1,0 +1,289 @@
+{
+  "contract_version": "qg-v7-offline-03-candidate",
+  "status": "PERSISTED_HELD_EVALUATION",
+  "run_id": "eeab8c35-d619-511e-8b81-8853a2ae8dbc",
+  "assessment_revision": 37,
+  "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+  "created_at": "2026-12-01 17:38:43.127727+08:00",
+  "output": {
+    "input_sha256": "9f4bd924125034fab2781038b18192c3ac3e1b1d1fb063808e81e954195de3c1",
+    "contract_version": "qg-v7-offline-03-candidate",
+    "objective_coverage": [
+      {
+        "reason": "Concept-interest measurement rests on Q05, but the concept stimulus is unapproved and Q01 eligibility unresolved; no approved coverage (CX-04, CX-01).",
+        "approved": "ABSENT",
+        "potential": "UNCERTAIN",
+        "source_refs": [
+          "sealed:Q05",
+          "CX-04",
+          "CX-01",
+          "bcb:concept"
+        ],
+        "objective_id": "O01"
+      },
+      {
+        "reason": "Q06 is the product-interest item, but the menu codebook is unapproved and the unlisted category is only a presence flag (CX-05).",
+        "approved": "ABSENT",
+        "potential": "UNCERTAIN",
+        "source_refs": [
+          "sealed:Q06",
+          "CX-05"
+        ],
+        "objective_id": "O02"
+      },
+      {
+        "reason": "Q07 lacks explicit applicable charges and an approved exact-offer stimulus; dine-in vs takeaway-first contradiction also unsettles fulfilment (CX-06, bcb:concept).",
+        "approved": "ABSENT",
+        "potential": "UNCERTAIN",
+        "source_refs": [
+          "sealed:Q07",
+          "CX-06",
+          "bcb:concept"
+        ],
+        "objective_id": "O03"
+      },
+      {
+        "reason": "Q11 format preference is BLOCKED_OWNER with no report section; service-format contradiction leaves allowed modes unsettled (CX-12, bcb:concept).",
+        "approved": "ABSENT",
+        "potential": "UNCERTAIN",
+        "source_refs": [
+          "sealed:Q11",
+          "CX-12",
+          "bcb:concept"
+        ],
+        "objective_id": "O04"
+      },
+      {
+        "reason": "Q10 feature importance lacks an approved feature bank and per-feature denominator; the concept stimulus is unapproved (CX-10, CX-11, CX-04).",
+        "approved": "ABSENT",
+        "potential": "UNCERTAIN",
+        "source_refs": [
+          "sealed:Q10",
+          "CX-10",
+          "CX-11",
+          "CX-04"
+        ],
+        "objective_id": "O05"
+      },
+      {
+        "reason": "Requires compatible classifier plus linked interest; Q01 eligibility is unresolved and Q05 concept interest is blocked by an absent approved stimulus (CX-01, CX-04).",
+        "approved": "ABSENT",
+        "potential": "UNCERTAIN",
+        "source_refs": [
+          "sealed:Q01",
+          "sealed:Q05",
+          "CX-01",
+          "CX-04"
+        ],
+        "objective_id": "O06"
+      }
+    ],
+    "fielding_authorized": false,
+    "generated_questions": [],
+    "question_evaluations": [
+      {
+        "reason": "Q01 eligibility/screen-out is not adopted (CX-01); without an operative disposition, any Q01_ELIGIBLE gate is unresolved.",
+        "decision": "HOLD",
+        "question_id": "Q01",
+        "source_refs": [
+          "sealed:Q01",
+          "CX-01"
+        ]
+      },
+      {
+        "reason": "Q02 show gate is PROPOSED_PENDING_SD_C_SD_I and not adopted, so presentation rules cannot be fixed (CX-02).",
+        "decision": "HOLD",
+        "question_id": "Q02",
+        "source_refs": [
+          "sealed:Q02",
+          "CX-02"
+        ]
+      },
+      {
+        "reason": "Stem depends on a described café and named area; no approved concept stimulus or named area is established, leaving G03/G05 prerequisites unmet (CX-04).",
+        "decision": "HOLD",
+        "question_id": "Q03",
+        "source_refs": [
+          "sealed:Q03",
+          "CX-04",
+          "bcb:concept"
+        ]
+      },
+      {
+        "reason": "30-day recall is a non-equivalent rewrite of a pre-registered 7-day item; measurement approval and interchangeability are not recorded (CX-03).",
+        "decision": "HOLD",
+        "question_id": "Q04",
+        "source_refs": [
+          "sealed:Q04",
+          "CX-03"
+        ]
+      },
+      {
+        "reason": "Concept-intent measurement is blocked because the [concept_card_version] stimulus is not approved and Q01 eligibility remains unresolved (CX-04, CX-01).",
+        "decision": "HOLD",
+        "question_id": "Q05",
+        "source_refs": [
+          "sealed:Q05",
+          "CX-04",
+          "CX-01"
+        ]
+      },
+      {
+        "reason": "Menu codebook is not approved; UNLISTED_CATEGORY_REPORTED is a presence flag, not an interest category (CX-05).",
+        "decision": "HOLD",
+        "question_id": "Q06",
+        "source_refs": [
+          "sealed:Q06",
+          "CX-05"
+        ]
+      },
+      {
+        "reason": "Exact-offer stimulus is absent, charges are null, and service format is contradictory (dine-in vs takeaway-first); Q07 is WITHHELD and not substitutable by Q13 (CX-06).",
+        "decision": "HOLD",
+        "question_id": "Q07",
+        "source_refs": [
+          "sealed:Q07",
+          "CX-06",
+          "bcb:concept"
+        ]
+      },
+      {
+        "reason": "Applicability depends on Q01_ELIGIBLE and Q04 substantive non-zero; the Q01 half lacks an adopted definition (CX-07, CX-01).",
+        "decision": "HOLD",
+        "question_id": "Q08",
+        "source_refs": [
+          "sealed:Q08",
+          "CX-07",
+          "CX-01"
+        ]
+      },
+      {
+        "reason": "ROUTING-01 leaves show-gate class unsettled (conditional R07 vs independent-of-Q04 prose), so applicability is undetermined (CX-08).",
+        "decision": "HOLD",
+        "question_id": "Q09",
+        "source_refs": [
+          "sealed:Q09",
+          "CX-08"
+        ]
+      },
+      {
+        "reason": "No approved feature bank exists; per-feature V is unsupported by EE-01, and the concept stimulus is unapproved (CX-10, CX-11, CX-04).",
+        "decision": "HOLD",
+        "question_id": "Q10",
+        "source_refs": [
+          "sealed:Q10",
+          "CX-10",
+          "CX-11",
+          "CX-04"
+        ]
+      },
+      {
+        "reason": "Q11 is BLOCKED_OWNER with no report section, and the dine-in/takeaway-first contradiction leaves allowed service modes unsettled (CX-12).",
+        "decision": "HOLD",
+        "question_id": "Q11",
+        "source_refs": [
+          "sealed:Q11",
+          "CX-12",
+          "bcb:concept"
+        ]
+      },
+      {
+        "reason": "No dedicated no-usual-trip code exists; OTHER is not a travel-mode category and cannot report absence of a usual trip (CX-13).",
+        "decision": "HOLD",
+        "question_id": "Q12",
+        "source_refs": [
+          "sealed:Q12",
+          "CX-13"
+        ]
+      },
+      {
+        "reason": "Q13 is BLOCKED_OWNER, has no report section and is not a Q07 substitute; ordinal scale is also undeclared (CX-14, CX-18).",
+        "decision": "HOLD",
+        "question_id": "Q13",
+        "source_refs": [
+          "sealed:Q13",
+          "CX-14",
+          "CX-18"
+        ]
+      }
+    ],
+    "scientific_acceptance": false,
+    "unresolved_requirements": [
+      {
+        "requirement": "Concept interest needs an approved, versioned concept stimulus and an operative Q01 eligibility definition; both are currently absent or unsettled (CX-04, CX-01).",
+        "source_refs": [
+          "sealed:Q05",
+          "CX-04",
+          "CX-01"
+        ],
+        "objective_id": "O01"
+      },
+      {
+        "requirement": "Product preference needs an approved menu codebook that distinguishes substantive categories from the unlisted presence flag; currently absent (CX-05).",
+        "source_refs": [
+          "sealed:Q06",
+          "CX-05"
+        ],
+        "objective_id": "O02"
+      },
+      {
+        "requirement": "Exact-offer price acceptability needs explicit charges (including zero if applicable), consistent fulfilment/service format, and an approved exact-offer stimulus; charges are null and the dine-in/takeaway-first conflict remains (CX-06).",
+        "source_refs": [
+          "sealed:Q07",
+          "CX-06",
+          "bcb:concept"
+        ],
+        "objective_id": "O03"
+      },
+      {
+        "requirement": "Service preference needs an owner-authorized report section and a settled allowed service-mode definition; currently BLOCKED_OWNER and concept format is contradictory (CX-12).",
+        "source_refs": [
+          "sealed:Q11",
+          "CX-12",
+          "bcb:concept"
+        ],
+        "objective_id": "O04"
+      },
+      {
+        "requirement": "Experience feature importance needs an approved feature bank and a per-feature EE-01 measurement rule; both currently absent or unsupported (CX-10, CX-11).",
+        "source_refs": [
+          "sealed:Q10",
+          "CX-10",
+          "CX-11"
+        ],
+        "objective_id": "O05"
+      },
+      {
+        "requirement": "Segment interest needs a compatible respondent classifier linked to interest for the same concept/location/respondent; Q01 classifier and Q05 interest prerequisites are unresolved (CX-01, CX-04).",
+        "source_refs": [
+          "sealed:Q01",
+          "sealed:Q05",
+          "CX-01",
+          "CX-04"
+        ],
+        "objective_id": "O06"
+      }
+    ],
+    "unresolved_conflict_refs": [
+      "CX-01",
+      "CX-02",
+      "CX-03",
+      "CX-04",
+      "CX-05",
+      "CX-06",
+      "CX-07",
+      "CX-08",
+      "CX-09",
+      "CX-10",
+      "CX-11",
+      "CX-12",
+      "CX-13",
+      "CX-14",
+      "CX-18"
+    ]
+  },
+  "model_provider": "tokenharbor",
+  "model_requested": "deepseek-v4.1-flash-1017",
+  "fielding_authorized": false,
+  "scientific_acceptance": false
+}

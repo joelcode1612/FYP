@@ -144,6 +144,14 @@ final class QgExplanation {
   /// deterministic or the reverse.
   final String origin;
 
+  /// The audit row this read produced, when the deployment records one.
+  ///
+  /// Null on a deployment whose audit tables are not installed, which is the
+  /// current state: the secured migration is a review candidate. The panel uses
+  /// this to confirm display, and does nothing when it is null — a missing audit
+  /// trail must not stop an explanation from being shown.
+  final String? auditId;
+
   const QgExplanation({
     required this.contractVersion,
     required this.candidateId,
@@ -168,6 +176,7 @@ final class QgExplanation {
     required this.corrections,
     required this.limitations,
     required this.origin,
+    this.auditId,
   });
 
   bool get isRendered => state == 'RENDERED';
@@ -219,6 +228,9 @@ final class QgExplanation {
       corrections: _strings(explanation['corrections']),
       limitations: _strings(explanation['limitations']),
       origin: (explanation['origin'] ?? '') as String,
+      auditId: json['audit'] is Map<String, dynamic>
+          ? (json['audit'] as Map<String, dynamic>)['audit_id'] as String?
+          : null,
     );
   }
 }
@@ -234,6 +246,21 @@ abstract interface class QgExplanationPort {
   Future<ApiResult<QgExplanation>> fetch({
     required String assessmentId,
     required String candidateId,
+  });
+
+  /// Tell the server the explanation was actually presented.
+  ///
+  /// This is the only evidence of display the system accepts. It is deliberately
+  /// not inferred from [fetch] succeeding: a response that arrived and then
+  /// failed to render is not a displayed explanation, and a server that treated
+  /// delivery as display could not tell the two apart ever again.
+  ///
+  /// A deployment without the audit tables answers `recorded: false` and this
+  /// returns normally. Display must never depend on the audit trail existing.
+  Future<void> confirmDisplayed({
+    required String assessmentId,
+    required String candidateId,
+    required String auditId,
   });
 }
 
@@ -283,5 +310,22 @@ final class QgExplanationApi implements QgExplanationPort {
       );
     }
     return ApiResult<QgExplanation>.success(QgExplanation.fromJson(payload));
+  }
+
+  @override
+  Future<void> confirmDisplayed({
+    required String assessmentId,
+    required String candidateId,
+    required String auditId,
+  }) async {
+    // Fire-and-forget on purpose: the explanation is already on screen, and a
+    // failed audit confirmation must not blank it or raise an error the reader
+    // cannot act on. The server records the absence; the UI does not pretend.
+    await WebAuth.requestDetailed(
+      '$_base/${Uri.encodeComponent(assessmentId)}'
+      '/qg-candidates/${Uri.encodeComponent(candidateId)}/explanation/displayed',
+      method: 'POST',
+      body: {'audit_id': auditId},
+    );
   }
 }

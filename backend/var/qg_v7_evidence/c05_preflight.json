@@ -1,0 +1,24 @@
+{
+ "preflight": {
+  "provider": "tokenharbor",
+  "model": "deepseek-v4.1-flash-1017",
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "prompt_key": "QG_V7_DRAFT_02_CANDIDATE",
+  "prompt_version": "qg-v7-draft-02",
+  "prompt_sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1",
+  "input_sha256": "d79c9829e0a083e27358bb57a1c2904f799319f548fc2c93ef37dc5bec7893d1",
+  "input_adapter": "QG-V7-INPUT/1",
+  "max_tokens": 12000,
+  "cost_ceiling_usd": 0.5,
+  "eligible_objectives": [
+   "O01"
+  ],
+  "bank_items": 19,
+  "offer_terms_missing": [
+   "charges"
+  ],
+  "provider_configured": true
+ }
+}
+
+PREFLIGHT ONLY — no provider call, no database write.

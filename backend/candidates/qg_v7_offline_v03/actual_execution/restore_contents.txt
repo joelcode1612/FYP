@@ -1,0 +1,1712 @@
+;
+; Archive created at 2026-12-01 17:35:15
+;     dbname: project1_pg18_migrated_tests
+;     TOC Entries: 1701
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 18.6
+;     Dumped by pg_dump version: 18.6
+;
+;
+; Selected TOC Entries:
+;
+18; 2615 24603 SCHEMA - cp12 postgres
+7780; 0 0 ACL - SCHEMA cp12 postgres
+14; 2615 27484 SCHEMA - demand_gen postgres
+7781; 0 0 ACL - SCHEMA demand_gen postgres
+10; 2615 27485 SCHEMA - fyp postgres
+7782; 0 0 COMMENT - SCHEMA fyp postgres
+7783; 0 0 ACL - SCHEMA fyp postgres
+15; 2615 27964 SCHEMA - fyp_features postgres
+7784; 0 0 ACL - SCHEMA fyp_features postgres
+60; 2615 232342 SCHEMA - project1 postgres
+7785; 0 0 ACL - SCHEMA project1 postgres
+61; 2615 24604 SCHEMA - project1_ai postgres
+7786; 0 0 ACL - SCHEMA project1_ai postgres
+7787; 0 0 ACL - SCHEMA public pg_database_owner
+13; 2615 27926 SCHEMA - sitewise_analytics postgres
+7788; 0 0 ACL - SCHEMA sitewise_analytics postgres
+11; 2615 27486 SCHEMA - sitewise_app postgres
+7789; 0 0 ACL - SCHEMA sitewise_app postgres
+3; 3079 27356 EXTENSION - hstore 
+7790; 0 0 COMMENT - EXTENSION hstore 
+2; 3079 24605 EXTENSION - pgcrypto 
+7791; 0 0 COMMENT - EXTENSION pgcrypto 
+487; 1255 24643 FUNCTION cp12 actor() postgres
+7792; 0 0 ACL cp12 FUNCTION actor() postgres
+565; 1255 24644 FUNCTION cp12 complete(uuid, uuid, text) postgres
+7793; 0 0 ACL cp12 FUNCTION complete(k uuid, a uuid, market_proof text) postgres
+467; 1255 98304 FUNCTION cp12 gate_key() postgres
+7794; 0 0 ACL cp12 FUNCTION gate_key() postgres
+518; 1255 24645 FUNCTION cp12 inspect(uuid) postgres
+7795; 0 0 ACL cp12 FUNCTION inspect(a uuid) postgres
+584; 1255 27898 FUNCTION cp12 market_barrier() postgres
+7796; 0 0 ACL cp12 FUNCTION market_barrier() postgres
+492; 1255 24646 FUNCTION cp12 proof(text, uuid, uuid, uuid) postgres
+7797; 0 0 ACL cp12 FUNCTION proof(stage text, k uuid, a uuid, actor uuid) postgres
+499; 1255 24647 FUNCTION cp12 remove_draft(uuid, uuid, text) postgres
+7798; 0 0 ACL cp12 FUNCTION remove_draft(k uuid, a uuid, market_proof text) postgres
+599; 1255 24648 FUNCTION cp12 reserve(uuid, uuid, text) postgres
+7799; 0 0 ACL cp12 FUNCTION reserve(k uuid, a uuid, market_proof text) postgres
+531; 1255 24649 FUNCTION cp12 write_barrier() postgres
+7800; 0 0 ACL cp12 FUNCTION write_barrier() postgres
+590; 1255 232494 FUNCTION project1 rd_immutable_record() postgres
+519; 1255 28076 FUNCTION project1_ai bdj_consumption_owner_guard() postgres
+7801; 0 0 COMMENT project1_ai FUNCTION bdj_consumption_owner_guard() postgres
+7802; 0 0 ACL project1_ai FUNCTION bdj_consumption_owner_guard() postgres
+510; 1255 24650 FUNCTION project1_ai bdj_real_auth_guard() postgres
+7803; 0 0 ACL project1_ai FUNCTION bdj_real_auth_guard() postgres
+600; 1255 24651 FUNCTION project1_ai deny_mutation() postgres
+7804; 0 0 ACL project1_ai FUNCTION deny_mutation() postgres
+591; 1255 303769 FUNCTION project1_ai deny_mutation_qg_explanation() postgres
+7805; 0 0 ACL public FUNCTION armor(bytea) postgres
+7806; 0 0 ACL public FUNCTION armor(bytea, text[], text[]) postgres
+455; 1255 73807 FUNCTION public cq_actor_is_participant(uuid) postgres
+7807; 0 0 ACL public FUNCTION cq_actor_is_participant(cid uuid) postgres
+468; 1255 65547 FUNCTION public cq_assessment_owned_by_actor(uuid) postgres
+7808; 0 0 ACL public FUNCTION cq_assessment_owned_by_actor(aid uuid) postgres
+502; 1255 65548 FUNCTION public cq_campaign_owned_by_actor(uuid) postgres
+7809; 0 0 ACL public FUNCTION cq_campaign_owned_by_actor(cid uuid) postgres
+495; 1255 106499 FUNCTION public cq_collection_closed(uuid) postgres
+7810; 0 0 ACL public FUNCTION cq_collection_closed(p_campaign_id uuid) postgres
+529; 1255 24652 FUNCTION public cq_immutable_record() postgres
+7811; 0 0 ACL public FUNCTION cq_immutable_record() postgres
+453; 1255 24653 FUNCTION public cq_is_synthetic_campaign(uuid) postgres
+7812; 0 0 ACL public FUNCTION cq_is_synthetic_campaign(cid uuid) postgres
+506; 1255 65549 FUNCTION public cq_participant_campaign_release(uuid) postgres
+7813; 0 0 ACL public FUNCTION cq_participant_campaign_release(cid uuid) postgres
+498; 1255 73864 FUNCTION public cq_publication_manifest_owned(jsonb) postgres
+7814; 0 0 ACL public FUNCTION cq_publication_manifest_owned(m jsonb) postgres
+560; 1255 73865 FUNCTION public cq_publication_release_owned(uuid) postgres
+7815; 0 0 ACL public FUNCTION cq_publication_release_owned(r uuid) postgres
+509; 1255 73808 FUNCTION public cq_session_respondent(uuid) postgres
+7816; 0 0 ACL public FUNCTION cq_session_respondent(sid uuid) postgres
+559; 1255 24654 FUNCTION public cq_session_update_guard() postgres
+7817; 0 0 ACL public FUNCTION cq_session_update_guard() postgres
+588; 1255 24655 FUNCTION public cq_source_bank_immutable_record() postgres
+7818; 0 0 ACL public FUNCTION cq_source_bank_immutable_record() postgres
+514; 1255 24656 FUNCTION public cq_synthetic_can_execute(uuid) postgres
+7819; 0 0 ACL public FUNCTION cq_synthetic_can_execute(sid uuid) postgres
+563; 1255 24657 FUNCTION public cq_synthetic_can_read(text, uuid) postgres
+7820; 0 0 ACL public FUNCTION cq_synthetic_can_read(target_table text, target_id uuid) postgres
+489; 1255 24658 FUNCTION public cq_synthetic_profile_guard() postgres
+7821; 0 0 ACL public FUNCTION cq_synthetic_profile_guard() postgres
+7822; 0 0 ACL public FUNCTION crypt(text, text) postgres
+7823; 0 0 ACL public FUNCTION dearmor(text) postgres
+7824; 0 0 ACL public FUNCTION decrypt(bytea, bytea, text) postgres
+7825; 0 0 ACL public FUNCTION decrypt_iv(bytea, bytea, bytea, text) postgres
+7826; 0 0 ACL public FUNCTION digest(bytea, text) postgres
+7827; 0 0 ACL public FUNCTION digest(text, text) postgres
+516; 1255 24659 FUNCTION public ee01_source_binding_guard() postgres
+7828; 0 0 ACL public FUNCTION ee01_source_binding_guard() postgres
+7829; 0 0 ACL public FUNCTION encrypt(bytea, bytea, text) postgres
+7830; 0 0 ACL public FUNCTION encrypt_iv(bytea, bytea, bytea, text) postgres
+7831; 0 0 ACL public FUNCTION fips_mode() postgres
+7832; 0 0 ACL public FUNCTION gen_random_bytes(integer) postgres
+7833; 0 0 ACL public FUNCTION gen_random_uuid() postgres
+7834; 0 0 ACL public FUNCTION gen_salt(text) postgres
+7835; 0 0 ACL public FUNCTION gen_salt(text, integer) postgres
+7836; 0 0 ACL public FUNCTION hmac(bytea, bytea, text) postgres
+7837; 0 0 ACL public FUNCTION hmac(text, text, text) postgres
+474; 1255 24660 FUNCTION public m2_bcb_freeze_definition() postgres
+7838; 0 0 ACL public FUNCTION m2_bcb_freeze_definition() postgres
+505; 1255 24661 FUNCTION public m2_bcb_initialize_status() postgres
+7839; 0 0 ACL public FUNCTION m2_bcb_initialize_status() postgres
+533; 1255 24662 FUNCTION public m2_bcb_reject_mutation() postgres
+7840; 0 0 ACL public FUNCTION m2_bcb_reject_mutation() postgres
+520; 1255 27137 FUNCTION public m2_bdj_admission_reject_mutation() postgres
+7841; 0 0 ACL public FUNCTION m2_bdj_admission_reject_mutation() postgres
+581; 1255 196718 FUNCTION public m2_bdj_proposal_source_binding() postgres
+485; 1255 27290 FUNCTION public m2_phase3b_reject_mutation() postgres
+7842; 0 0 ACL public FUNCTION m2_phase3b_reject_mutation() postgres
+577; 1255 147598 FUNCTION public m2_qg_active_question_one_live() postgres
+522; 1255 27294 FUNCTION public m2_qg_authorization_guard() postgres
+7843; 0 0 ACL public FUNCTION m2_qg_authorization_guard() postgres
+501; 1255 59592 FUNCTION public m2_qg_consent_consumption_guard() postgres
+597; 1255 59590 FUNCTION public m2_qg_consent_guard() postgres
+545; 1255 122884 FUNCTION public m2_qg_distinct_count(text[]) postgres
+540; 1255 52608 FUNCTION public m2_qg_objective_authority_guard() postgres
+486; 1255 122887 FUNCTION public m2_qg_review_requires_intention() postgres
+479; 1255 304621 FUNCTION public m2_qg_v7_questions_guard() postgres
+445; 1255 304623 FUNCTION public m2_qg_v7_runs_append_only() postgres
+544; 1255 311802 FUNCTION public m2_restored_v3_decisions_immutable() postgres
+539; 1255 24663 FUNCTION public m2_workflow_change() postgres
+7844; 0 0 ACL public FUNCTION m2_workflow_change() postgres
+481; 1255 24664 FUNCTION public m2_workflow_cq_change() postgres
+7845; 0 0 ACL public FUNCTION m2_workflow_cq_change() postgres
+7846; 0 0 ACL public FUNCTION pgp_armor_headers(text, OUT key text, OUT value text) postgres
+7847; 0 0 ACL public FUNCTION pgp_key_id(bytea) postgres
+7848; 0 0 ACL public FUNCTION pgp_pub_decrypt(bytea, bytea) postgres
+7849; 0 0 ACL public FUNCTION pgp_pub_decrypt(bytea, bytea, text) postgres
+7850; 0 0 ACL public FUNCTION pgp_pub_decrypt(bytea, bytea, text, text) postgres
+7851; 0 0 ACL public FUNCTION pgp_pub_decrypt_bytea(bytea, bytea) postgres
+7852; 0 0 ACL public FUNCTION pgp_pub_decrypt_bytea(bytea, bytea, text) postgres
+7853; 0 0 ACL public FUNCTION pgp_pub_decrypt_bytea(bytea, bytea, text, text) postgres
+7854; 0 0 ACL public FUNCTION pgp_pub_encrypt(text, bytea) postgres
+7855; 0 0 ACL public FUNCTION pgp_pub_encrypt(text, bytea, text) postgres
+7856; 0 0 ACL public FUNCTION pgp_pub_encrypt_bytea(bytea, bytea) postgres
+7857; 0 0 ACL public FUNCTION pgp_pub_encrypt_bytea(bytea, bytea, text) postgres
+7858; 0 0 ACL public FUNCTION pgp_sym_decrypt(bytea, text) postgres
+7859; 0 0 ACL public FUNCTION pgp_sym_decrypt(bytea, text, text) postgres
+7860; 0 0 ACL public FUNCTION pgp_sym_decrypt_bytea(bytea, text) postgres
+7861; 0 0 ACL public FUNCTION pgp_sym_decrypt_bytea(bytea, text, text) postgres
+7862; 0 0 ACL public FUNCTION pgp_sym_encrypt(text, text) postgres
+7863; 0 0 ACL public FUNCTION pgp_sym_encrypt(text, text, text) postgres
+7864; 0 0 ACL public FUNCTION pgp_sym_encrypt_bytea(bytea, text) postgres
+7865; 0 0 ACL public FUNCTION pgp_sym_encrypt_bytea(bytea, text, text) postgres
+471; 1255 27080 FUNCTION public project1_actor() postgres
+7866; 0 0 ACL public FUNCTION project1_actor() postgres
+517; 1255 24665 FUNCTION public refresh_m2_workflow(uuid) postgres
+7867; 0 0 ACL public FUNCTION refresh_m2_workflow(aid uuid) postgres
+275; 1259 24666 TABLE cp12 guarded_relations postgres
+7868; 0 0 ACL cp12 TABLE guarded_relations postgres
+276; 1259 24670 TABLE cp12 handoff_key postgres
+7869; 0 0 ACL cp12 TABLE handoff_key postgres
+277; 1259 24680 TABLE cp12 operations postgres
+7870; 0 0 ACL cp12 TABLE operations postgres
+278; 1259 24693 TABLE cp12 original_definition postgres
+7871; 0 0 ACL cp12 TABLE original_definition postgres
+279; 1259 24699 TABLE cp12 policy postgres
+7872; 0 0 ACL cp12 TABLE policy postgres
+280; 1259 24711 TABLE cp12 target_reviews postgres
+7873; 0 0 ACL cp12 TABLE target_reviews postgres
+372; 1259 27487 TABLE demand_gen dedup_audit postgres
+7874; 0 0 ACL demand_gen TABLE dedup_audit postgres
+373; 1259 27492 TABLE demand_gen features postgres
+7875; 0 0 ACL demand_gen TABLE features postgres
+374; 1259 27498 TABLE demand_gen pois_master postgres
+7876; 0 0 ACL demand_gen TABLE pois_master postgres
+375; 1259 27503 TABLE demand_gen pois_raw postgres
+7877; 0 0 ACL demand_gen TABLE pois_raw postgres
+376; 1259 27509 TABLE demand_gen states postgres
+7878; 0 0 ACL demand_gen TABLE states postgres
+377; 1259 27514 TABLE demand_gen subject_poi_pairs postgres
+7879; 0 0 ACL demand_gen TABLE subject_poi_pairs postgres
+378; 1259 27519 TABLE demand_gen subjects postgres
+7880; 0 0 ACL demand_gen TABLE subjects postgres
+379; 1259 27525 TABLE fyp activity_log postgres
+7881; 0 0 ACL fyp TABLE activity_log postgres
+380; 1259 27534 SEQUENCE fyp activity_log_id_seq postgres
+7882; 0 0 SEQUENCE OWNED BY fyp activity_log_id_seq postgres
+7883; 0 0 ACL fyp SEQUENCE activity_log_id_seq postgres
+381; 1259 27535 TABLE fyp ai_explanations postgres
+7884; 0 0 ACL fyp TABLE ai_explanations postgres
+382; 1259 27544 SEQUENCE fyp ai_explanations_id_seq postgres
+7885; 0 0 SEQUENCE OWNED BY fyp ai_explanations_id_seq postgres
+7886; 0 0 ACL fyp SEQUENCE ai_explanations_id_seq postgres
+383; 1259 27545 TABLE sitewise_app properties postgres
+7887; 0 0 ACL sitewise_app TABLE properties postgres
+384; 1259 27575 VIEW fyp catalogue_properties postgres
+7888; 0 0 ACL fyp TABLE catalogue_properties postgres
+385; 1259 27579 TABLE fyp entrepreneur_preferences postgres
+7889; 0 0 ACL fyp TABLE entrepreneur_preferences postgres
+386; 1259 27588 SEQUENCE fyp entrepreneur_preferences_id_seq postgres
+7890; 0 0 SEQUENCE OWNED BY fyp entrepreneur_preferences_id_seq postgres
+7891; 0 0 ACL fyp SEQUENCE entrepreneur_preferences_id_seq postgres
+387; 1259 27589 TABLE fyp favourite_properties postgres
+7892; 0 0 ACL fyp TABLE favourite_properties postgres
+388; 1259 27597 SEQUENCE fyp favourite_properties_id_seq postgres
+7893; 0 0 SEQUENCE OWNED BY fyp favourite_properties_id_seq postgres
+7894; 0 0 ACL fyp SEQUENCE favourite_properties_id_seq postgres
+389; 1259 27598 TABLE fyp ml_models postgres
+7895; 0 0 ACL fyp TABLE ml_models postgres
+390; 1259 27607 SEQUENCE fyp ml_models_id_seq postgres
+7896; 0 0 SEQUENCE OWNED BY fyp ml_models_id_seq postgres
+7897; 0 0 ACL fyp SEQUENCE ml_models_id_seq postgres
+391; 1259 27608 TABLE fyp property_enrichment_category postgres
+7898; 0 0 ACL fyp TABLE property_enrichment_category postgres
+392; 1259 27625 TABLE fyp property_feature_freshness postgres
+7899; 0 0 ACL fyp TABLE property_feature_freshness postgres
+393; 1259 27638 TABLE fyp property_features postgres
+7900; 0 0 ACL fyp TABLE property_features postgres
+394; 1259 27647 SEQUENCE fyp property_features_id_seq postgres
+7901; 0 0 SEQUENCE OWNED BY fyp property_features_id_seq postgres
+7902; 0 0 ACL fyp SEQUENCE property_features_id_seq postgres
+395; 1259 27648 TABLE fyp property_geospatial_features postgres
+7903; 0 0 ACL fyp TABLE property_geospatial_features postgres
+396; 1259 27657 SEQUENCE fyp property_geospatial_features_id_seq postgres
+7904; 0 0 SEQUENCE OWNED BY fyp property_geospatial_features_id_seq postgres
+7905; 0 0 ACL fyp SEQUENCE property_geospatial_features_id_seq postgres
+397; 1259 27658 TABLE fyp property_listing_sources postgres
+7906; 0 0 ACL fyp TABLE property_listing_sources postgres
+398; 1259 27668 SEQUENCE fyp property_listing_sources_id_seq postgres
+7907; 0 0 ACL fyp SEQUENCE property_listing_sources_id_seq postgres
+399; 1259 27669 TABLE fyp property_listing_verification postgres
+7908; 0 0 ACL fyp TABLE property_listing_verification postgres
+400; 1259 27677 TABLE fyp property_photos postgres
+7909; 0 0 ACL fyp TABLE property_photos postgres
+401; 1259 27689 SEQUENCE fyp property_photos_id_seq postgres
+7910; 0 0 SEQUENCE OWNED BY fyp property_photos_id_seq postgres
+7911; 0 0 ACL fyp SEQUENCE property_photos_id_seq postgres
+402; 1259 27690 TABLE fyp property_subject_links postgres
+7912; 0 0 ACL fyp TABLE property_subject_links postgres
+403; 1259 27701 TABLE fyp recommendation_results postgres
+7913; 0 0 ACL fyp TABLE recommendation_results postgres
+404; 1259 27714 SEQUENCE fyp recommendation_results_id_seq postgres
+7914; 0 0 SEQUENCE OWNED BY fyp recommendation_results_id_seq postgres
+7915; 0 0 ACL fyp SEQUENCE recommendation_results_id_seq postgres
+405; 1259 27715 TABLE fyp rental_properties postgres
+7916; 0 0 ACL fyp TABLE rental_properties postgres
+406; 1259 27742 SEQUENCE fyp rental_properties_id_seq postgres
+7917; 0 0 SEQUENCE OWNED BY fyp rental_properties_id_seq postgres
+7918; 0 0 ACL fyp SEQUENCE rental_properties_id_seq postgres
+407; 1259 27743 TABLE fyp users postgres
+7919; 0 0 ACL fyp TABLE users postgres
+408; 1259 27761 SEQUENCE fyp users_id_seq postgres
+7920; 0 0 SEQUENCE OWNED BY fyp users_id_seq postgres
+7921; 0 0 ACL fyp SEQUENCE users_id_seq postgres
+409; 1259 27762 TABLE fyp virtual_tours postgres
+7922; 0 0 ACL fyp TABLE virtual_tours postgres
+410; 1259 27781 SEQUENCE fyp virtual_tours_id_seq postgres
+7923; 0 0 SEQUENCE OWNED BY fyp virtual_tours_id_seq postgres
+7924; 0 0 ACL fyp SEQUENCE virtual_tours_id_seq postgres
+414; 1259 27965 TABLE fyp_features property_population_spatial postgres
+7925; 0 0 ACL fyp_features TABLE property_population_spatial postgres
+431; 1259 232343 TABLE project1 rd_schema_migrations postgres
+7926; 0 0 ACL project1 TABLE rd_schema_migrations postgres
+432; 1259 232355 TABLE project1 routing_design_candidates postgres
+7927; 0 0 COMMENT project1 TABLE routing_design_candidates postgres
+7928; 0 0 COMMENT project1 COLUMN routing_design_candidates.rule_fingerprint postgres
+7929; 0 0 COMMENT project1 COLUMN routing_design_candidates.semantic_state postgres
+7930; 0 0 COMMENT project1 COLUMN routing_design_candidates.status postgres
+7931; 0 0 COMMENT project1 CONSTRAINT rd_candidates_adoption_requires_evidence_chk ON routing_design_candidates postgres
+7932; 0 0 COMMENT project1 CONSTRAINT rd_candidates_fixed_core_adoptable_chk ON routing_design_candidates postgres
+7933; 0 0 ACL project1 TABLE routing_design_candidates postgres
+434; 1259 232469 TABLE project1 routing_design_events postgres
+7934; 0 0 COMMENT project1 TABLE routing_design_events postgres
+7935; 0 0 ACL project1 TABLE routing_design_events postgres
+433; 1259 232418 TABLE project1 routing_design_rules postgres
+7936; 0 0 COMMENT project1 TABLE routing_design_rules postgres
+7937; 0 0 COMMENT project1 CONSTRAINT rd_rules_fixed_core_exclusion_chk ON routing_design_rules postgres
+7938; 0 0 ACL project1 TABLE routing_design_rules postgres
+281; 1259 24722 TABLE project1_ai attempt_receipts postgres
+7939; 0 0 ACL project1_ai TABLE attempt_receipts postgres
+282; 1259 24735 TABLE project1_ai attempts postgres
+7940; 0 0 ACL project1_ai TABLE attempts postgres
+418; 1259 28050 TABLE project1_ai bdj_authorization_consumptions postgres
+7941; 0 0 COMMENT project1_ai TABLE bdj_authorization_consumptions postgres
+7942; 0 0 ACL project1_ai TABLE bdj_authorization_consumptions postgres
+435; 1259 287870 TABLE project1_ai bdj_objective_dispositions postgres
+7943; 0 0 ACL project1_ai TABLE bdj_objective_dispositions postgres
+283; 1259 24753 TABLE project1_ai bdj_raw_responses postgres
+7944; 0 0 COMMENT project1_ai TABLE bdj_raw_responses postgres
+7945; 0 0 ACL project1_ai TABLE bdj_raw_responses postgres
+284; 1259 24774 TABLE project1_ai bdj_real_data_authorizations postgres
+7946; 0 0 COMMENT project1_ai TABLE bdj_real_data_authorizations postgres
+7947; 0 0 ACL project1_ai TABLE bdj_real_data_authorizations postgres
+285; 1259 24797 TABLE project1_ai bdj_result_findings postgres
+7948; 0 0 COMMENT project1_ai TABLE bdj_result_findings postgres
+7949; 0 0 COMMENT project1_ai COLUMN bdj_result_findings.authority postgres
+7950; 0 0 ACL project1_ai TABLE bdj_result_findings postgres
+286; 1259 24807 TABLE project1_ai bdj_result_sources postgres
+7951; 0 0 ACL project1_ai TABLE bdj_result_sources postgres
+287; 1259 24823 TABLE project1_ai bdj_result_validations postgres
+7952; 0 0 COMMENT project1_ai COLUMN bdj_result_validations.detail postgres
+7953; 0 0 ACL project1_ai TABLE bdj_result_validations postgres
+288; 1259 24838 TABLE project1_ai bdj_results postgres
+7954; 0 0 COMMENT project1_ai TABLE bdj_results postgres
+7955; 0 0 COMMENT project1_ai COLUMN bdj_results.execution_outcome postgres
+7956; 0 0 COMMENT project1_ai COLUMN bdj_results.result_payload postgres
+7957; 0 0 COMMENT project1_ai COLUMN bdj_results.review_outcome postgres
+7958; 0 0 COMMENT project1_ai COLUMN bdj_results.validation_status postgres
+7959; 0 0 COMMENT project1_ai COLUMN bdj_results.finding_authority postgres
+7960; 0 0 COMMENT project1_ai COLUMN bdj_results.finding_count postgres
+7961; 0 0 COMMENT project1_ai COLUMN bdj_results.review_reason postgres
+7962; 0 0 COMMENT project1_ai COLUMN bdj_results.execution_mode postgres
+7963; 0 0 COMMENT project1_ai COLUMN bdj_results.provider_dispatched postgres
+7964; 0 0 COMMENT project1_ai COLUMN bdj_results.provider_response_status postgres
+7965; 0 0 ACL project1_ai TABLE bdj_results postgres
+430; 1259 232313 TABLE project1_ai bdj_validation_diagnostics postgres
+7966; 0 0 ACL project1_ai TABLE bdj_validation_diagnostics postgres
+425; 1259 165019 TABLE project1_ai explanation_result_validations p1ai_owner
+7967; 0 0 COMMENT project1_ai TABLE explanation_result_validations p1ai_owner
+7968; 0 0 COMMENT project1_ai CONSTRAINT explanation_result_validations_rule_id_check ON explanation_result_validations p1ai_owner
+7969; 0 0 ACL project1_ai TABLE explanation_result_validations p1ai_owner
+426; 1259 165031 TABLE project1_ai explanation_results p1ai_owner
+7970; 0 0 COMMENT project1_ai TABLE explanation_results p1ai_owner
+7971; 0 0 COMMENT project1_ai COLUMN explanation_results.execution_kind p1ai_owner
+7972; 0 0 COMMENT project1_ai COLUMN explanation_results.outcome p1ai_owner
+7973; 0 0 COMMENT project1_ai COLUMN explanation_results.stale_reason p1ai_owner
+7974; 0 0 ACL project1_ai TABLE explanation_results p1ai_owner
+289; 1259 24881 TABLE project1_ai finding_provenance postgres
+7975; 0 0 COMMENT project1_ai TABLE finding_provenance postgres
+7976; 0 0 COMMENT project1_ai COLUMN finding_provenance.authority postgres
+7977; 0 0 ACL project1_ai TABLE finding_provenance postgres
+428; 1259 188476 TABLE project1_ai m2_objective_autogeneration postgres
+7978; 0 0 COMMENT project1_ai TABLE m2_objective_autogeneration postgres
+7979; 0 0 COMMENT project1_ai COLUMN m2_objective_autogeneration.outcome postgres
+7980; 0 0 ACL project1_ai TABLE m2_objective_autogeneration postgres
+429; 1259 216401 TABLE project1_ai qg_dispatch_outcomes p1ai_owner
+7981; 0 0 COMMENT project1_ai TABLE qg_dispatch_outcomes p1ai_owner
+7982; 0 0 COMMENT project1_ai COLUMN qg_dispatch_outcomes.refusal_code p1ai_owner
+7983; 0 0 ACL project1_ai TABLE qg_dispatch_outcomes p1ai_owner
+436; 1259 303770 TABLE project1_ai qg_explanation_audit postgres
+7984; 0 0 COMMENT project1_ai TABLE qg_explanation_audit postgres
+7985; 0 0 ACL project1_ai TABLE qg_explanation_audit postgres
+437; 1259 303813 TABLE project1_ai qg_explanation_audit_events postgres
+7986; 0 0 COMMENT project1_ai TABLE qg_explanation_audit_events postgres
+7987; 0 0 COMMENT project1_ai COLUMN qg_explanation_audit_events.owner_user_id postgres
+7988; 0 0 ACL project1_ai TABLE qg_explanation_audit_events postgres
+438; 1259 303865 VIEW project1_ai qg_explanation_view_state postgres
+7989; 0 0 ACL project1_ai TABLE qg_explanation_view_state postgres
+290; 1259 24904 TABLE project1_ai runs postgres
+7990; 0 0 ACL project1_ai TABLE runs postgres
+7991; 0 0 ACL project1_ai COLUMN runs.id postgres
+291; 1259 24922 TABLE project1_ai schema_versions postgres
+7992; 0 0 ACL project1_ai TABLE schema_versions postgres
+427; 1259 165099 TABLE project1_ai synthetic_trial_authority postgres
+7993; 0 0 ACL project1_ai TABLE synthetic_trial_authority postgres
+292; 1259 24931 TABLE public address postgres
+7994; 0 0 ACL public TABLE address postgres
+293; 1259 24937 TABLE public ai_explanation postgres
+7995; 0 0 ACL public TABLE ai_explanation postgres
+294; 1259 24945 TABLE public assessment postgres
+7996; 0 0 ACL public TABLE assessment postgres
+295; 1259 24956 TABLE public assessment_workflow_projection postgres
+7997; 0 0 ACL public TABLE assessment_workflow_projection postgres
+439; 1259 303871 TABLE public catalogue_properties postgres
+7998; 0 0 ACL public TABLE catalogue_properties postgres
+296; 1259 24976 TABLE public cq_answer_revisions postgres
+7999; 0 0 ACL public TABLE cq_answer_revisions postgres
+297; 1259 24994 TABLE public cq_bank_versions postgres
+8000; 0 0 ACL public TABLE cq_bank_versions postgres
+298; 1259 25005 TABLE public cq_campaigns postgres
+8001; 0 0 ACL public TABLE cq_campaigns postgres
+421; 1259 98511 TABLE public cq_collection_state postgres
+8002; 0 0 COMMENT public TABLE cq_collection_state postgres
+8003; 0 0 COMMENT public COLUMN cq_collection_state.respondent_target postgres
+8004; 0 0 COMMENT public COLUMN cq_collection_state.end_reason postgres
+8005; 0 0 COMMENT public COLUMN cq_collection_state.evidence_cutoff postgres
+8006; 0 0 COMMENT public COLUMN cq_collection_state.completion_policy postgres
+8007; 0 0 COMMENT public COLUMN cq_collection_state.in_progress_disposition postgres
+8008; 0 0 COMMENT public COLUMN cq_collection_state.target_at_closure postgres
+8009; 0 0 COMMENT public COLUMN cq_collection_state.reached_at_closure postgres
+8010; 0 0 ACL public TABLE cq_collection_state postgres
+299; 1259 25014 TABLE public cq_consent_events postgres
+8011; 0 0 ACL public TABLE cq_consent_events postgres
+300; 1259 25026 TABLE public cq_effective_answers postgres
+8012; 0 0 ACL public TABLE cq_effective_answers postgres
+301; 1259 25038 TABLE public cq_lifecycle_events postgres
+8013; 0 0 ACL public TABLE cq_lifecycle_events postgres
+302; 1259 25050 TABLE public cq_manifest_releases postgres
+8014; 0 0 ACL public TABLE cq_manifest_releases postgres
+303; 1259 25065 TABLE public cq_participants postgres
+8015; 0 0 ACL public TABLE cq_participants postgres
+304; 1259 25072 TABLE public cq_presentations postgres
+8016; 0 0 ACL public TABLE cq_presentations postgres
+305; 1259 25083 TABLE public cq_question_assignments postgres
+8017; 0 0 COMMENT public COLUMN cq_question_assignments.question_id postgres
+8018; 0 0 ACL public TABLE cq_question_assignments postgres
+306; 1259 25095 TABLE public cq_rejected_answer_events postgres
+8019; 0 0 ACL public TABLE cq_rejected_answer_events postgres
+307; 1259 25110 TABLE public cq_render_events postgres
+8020; 0 0 ACL public TABLE cq_render_events postgres
+308; 1259 25120 TABLE public cq_routing_decisions postgres
+8021; 0 0 ACL public TABLE cq_routing_decisions postgres
+309; 1259 25132 TABLE public cq_schema_migrations postgres
+8022; 0 0 ACL public TABLE cq_schema_migrations postgres
+310; 1259 25142 TABLE public cq_session_controls postgres
+8023; 0 0 ACL public TABLE cq_session_controls postgres
+311; 1259 25158 TABLE public cq_sessions postgres
+8024; 0 0 ACL public TABLE cq_sessions postgres
+8025; 0 0 ACL public COLUMN cq_sessions.revision postgres
+8026; 0 0 ACL public COLUMN cq_sessions.state postgres
+8027; 0 0 ACL public COLUMN cq_sessions.consented postgres
+8028; 0 0 ACL public COLUMN cq_sessions.consent_version postgres
+312; 1259 25176 TABLE public cq_stimulus_deliveries postgres
+8029; 0 0 ACL public TABLE cq_stimulus_deliveries postgres
+313; 1259 25186 TABLE public cq_submission_receipts postgres
+8030; 0 0 ACL public TABLE cq_submission_receipts postgres
+314; 1259 25201 TABLE public cq_synthetic_cases postgres
+8031; 0 0 ACL public TABLE cq_synthetic_cases postgres
+315; 1259 25221 TABLE public cq_synthetic_execution_events postgres
+8032; 0 0 ACL public TABLE cq_synthetic_execution_events postgres
+316; 1259 25245 TABLE public cq_synthetic_execution_grants postgres
+8033; 0 0 ACL public TABLE cq_synthetic_execution_grants postgres
+317; 1259 25255 TABLE public cq_synthetic_import_records postgres
+8034; 0 0 ACL public TABLE cq_synthetic_import_records postgres
+318; 1259 25280 TABLE public cq_synthetic_import_retirements postgres
+8035; 0 0 ACL public TABLE cq_synthetic_import_retirements postgres
+319; 1259 25290 TABLE public cq_synthetic_import_runs postgres
+8036; 0 0 ACL public TABLE cq_synthetic_import_runs postgres
+320; 1259 25316 TABLE public cq_synthetic_preview_grants postgres
+8037; 0 0 ACL public TABLE cq_synthetic_preview_grants postgres
+415; 1259 27994 TABLE public district_age_population postgres
+8038; 0 0 COMMENT public TABLE district_age_population postgres
+8039; 0 0 ACL public TABLE district_age_population postgres
+321; 1259 25331 TABLE public district_demographic postgres
+8040; 0 0 ACL public TABLE district_demographic postgres
+416; 1259 28003 TABLE public district_population postgres
+8041; 0 0 COMMENT public TABLE district_population postgres
+8042; 0 0 COMMENT public COLUMN district_population.population_persons postgres
+8043; 0 0 ACL public TABLE district_population postgres
+322; 1259 25338 TABLE public ee01_category_cells postgres
+8044; 0 0 ACL public TABLE ee01_category_cells postgres
+323; 1259 25352 TABLE public ee01_measurement_snapshots postgres
+8045; 0 0 ACL public TABLE ee01_measurement_snapshots postgres
+324; 1259 25381 TABLE public ee01_report_readbacks postgres
+8046; 0 0 ACL public TABLE ee01_report_readbacks postgres
+325; 1259 25394 TABLE public ee01_source_units postgres
+8047; 0 0 ACL public TABLE ee01_source_units postgres
+326; 1259 25403 TABLE public entrepreneur_preferences postgres
+8048; 0 0 ACL public TABLE entrepreneur_preferences postgres
+327; 1259 25412 TABLE public favorite_property postgres
+8049; 0 0 COMMENT public COLUMN favorite_property.property_id postgres
+8050; 0 0 ACL public TABLE favorite_property postgres
+417; 1259 28011 TABLE public hh_income_district postgres
+8051; 0 0 COMMENT public TABLE hh_income_district postgres
+8052; 0 0 COMMENT public COLUMN hh_income_district.expenditure_mean postgres
+8053; 0 0 COMMENT public COLUMN hh_income_district.gini postgres
+8054; 0 0 COMMENT public COLUMN hh_income_district.poverty postgres
+8055; 0 0 ACL public TABLE hh_income_district postgres
+328; 1259 25419 TABLE public m2_answer_revisions postgres
+8056; 0 0 ACL public TABLE m2_answer_revisions postgres
+329; 1259 25432 TABLE public m2_assessment_links postgres
+8057; 0 0 ACL public TABLE m2_assessment_links postgres
+8058; 0 0 ACL public COLUMN m2_assessment_links.link_id postgres
+330; 1259 25447 TABLE public m2_assessments postgres
+8059; 0 0 ACL public TABLE m2_assessments postgres
+331; 1259 25457 TABLE public m2_bdj_evaluations postgres
+8060; 0 0 ACL public TABLE m2_bdj_evaluations postgres
+332; 1259 25467 TABLE public m2_bdj_findings postgres
+8061; 0 0 ACL public TABLE m2_bdj_findings postgres
+366; 1259 27105 TABLE public m2_bdj_objective_admissions postgres
+8062; 0 0 COMMENT public TABLE m2_bdj_objective_admissions postgres
+8063; 0 0 COMMENT public COLUMN m2_bdj_objective_admissions.proposal_hash postgres
+8064; 0 0 COMMENT public COLUMN m2_bdj_objective_admissions.objective_id postgres
+8065; 0 0 COMMENT public COLUMN m2_bdj_objective_admissions.policy_version postgres
+8066; 0 0 COMMENT public COLUMN m2_bdj_objective_admissions.policy_classification postgres
+8067; 0 0 COMMENT public COLUMN m2_bdj_objective_admissions.policy_disposition postgres
+8068; 0 0 COMMENT public COLUMN m2_bdj_objective_admissions.policy_resolution postgres
+8069; 0 0 ACL public TABLE m2_bdj_objective_admissions postgres
+365; 1259 27053 TABLE public m2_bdj_objective_decisions postgres
+8070; 0 0 ACL public TABLE m2_bdj_objective_decisions postgres
+364; 1259 27013 TABLE public m2_bdj_objective_proposals postgres
+8071; 0 0 ACL public TABLE m2_bdj_objective_proposals postgres
+333; 1259 25486 TABLE public m2_business_context_builds postgres
+8072; 0 0 ACL public TABLE m2_business_context_builds postgres
+334; 1259 25504 TABLE public m2_business_contexts postgres
+8073; 0 0 ACL public TABLE m2_business_contexts postgres
+335; 1259 25534 TABLE public m2_candidate_owner_reviews postgres
+8074; 0 0 ACL public TABLE m2_candidate_owner_reviews postgres
+336; 1259 25547 TABLE public m2_candidate_review_assignments postgres
+8075; 0 0 ACL public TABLE m2_candidate_review_assignments postgres
+337; 1259 25556 TABLE public m2_clarification_events postgres
+8076; 0 0 ACL public TABLE m2_clarification_events postgres
+338; 1259 25572 TABLE public m2_confirmation_snapshots postgres
+8077; 0 0 ACL public TABLE m2_confirmation_snapshots postgres
+339; 1259 25587 TABLE public m2_confirmed_uncertainties postgres
+8078; 0 0 ACL public TABLE m2_confirmed_uncertainties postgres
+340; 1259 25599 TABLE public m2_desired_options postgres
+8079; 0 0 ACL public TABLE m2_desired_options postgres
+341; 1259 25607 TABLE public m2_instrument_versions postgres
+8080; 0 0 ACL public TABLE m2_instrument_versions postgres
+342; 1259 25617 TABLE public m2_item_versions postgres
+8081; 0 0 ACL public TABLE m2_item_versions postgres
+368; 1259 27167 TABLE public m2_measurement_decisions postgres
+8082; 0 0 COMMENT public TABLE m2_measurement_decisions postgres
+8083; 0 0 ACL public TABLE m2_measurement_decisions postgres
+367; 1259 27140 TABLE public m2_measurement_specs postgres
+8084; 0 0 COMMENT public TABLE m2_measurement_specs postgres
+8085; 0 0 ACL public TABLE m2_measurement_specs postgres
+423; 1259 147555 TABLE public m2_qg_active_question postgres
+8086; 0 0 ACL public TABLE m2_qg_active_question postgres
+424; 1259 147601 VIEW public m2_qg_active_question_current postgres
+8087; 0 0 ACL public TABLE m2_qg_active_question_current postgres
+369; 1259 27197 TABLE public m2_qg_authorizations postgres
+8088; 0 0 COMMENT public TABLE m2_qg_authorizations postgres
+8089; 0 0 COMMENT public COLUMN m2_qg_authorizations.purpose postgres
+8090; 0 0 COMMENT public COLUMN m2_qg_authorizations.scope postgres
+8091; 0 0 COMMENT public COLUMN m2_qg_authorizations.consent_digest postgres
+8092; 0 0 COMMENT public COLUMN m2_qg_authorizations.objective_decision_id postgres
+8093; 0 0 ACL public TABLE m2_qg_authorizations postgres
+371; 1259 27303 TABLE public m2_qg_candidate_reviews postgres
+8094; 0 0 COMMENT public COLUMN m2_qg_candidate_reviews.expected_option_codes postgres
+8095; 0 0 ACL public TABLE m2_qg_candidate_reviews postgres
+370; 1259 27234 TABLE public m2_qg_candidates postgres
+8096; 0 0 COMMENT public TABLE m2_qg_candidates postgres
+8097; 0 0 COMMENT public COLUMN m2_qg_candidates.objective_decision_id postgres
+8098; 0 0 COMMENT public COLUMN m2_qg_candidates.objective_kind postgres
+8099; 0 0 COMMENT public COLUMN m2_qg_candidates.measurement_basis postgres
+8100; 0 0 ACL public TABLE m2_qg_candidates postgres
+420; 1259 59567 TABLE public m2_qg_consent_consumptions postgres
+8101; 0 0 COMMENT public TABLE m2_qg_consent_consumptions postgres
+8102; 0 0 ACL public TABLE m2_qg_consent_consumptions postgres
+419; 1259 59502 TABLE public m2_qg_consent_grants postgres
+8103; 0 0 COMMENT public TABLE m2_qg_consent_grants postgres
+8104; 0 0 COMMENT public COLUMN m2_qg_consent_grants.bcb_digest postgres
+8105; 0 0 COMMENT public COLUMN m2_qg_consent_grants.objective_id postgres
+8106; 0 0 COMMENT public COLUMN m2_qg_consent_grants.max_attempts postgres
+8107; 0 0 ACL public TABLE m2_qg_consent_grants postgres
+422; 1259 131072 TABLE public m2_qg_recovery_exceptions postgres
+8108; 0 0 COMMENT public TABLE m2_qg_recovery_exceptions postgres
+8109; 0 0 ACL public TABLE m2_qg_recovery_exceptions postgres
+441; 1259 304574 TABLE public m2_qg_v7_questions postgres
+8110; 0 0 ACL public TABLE m2_qg_v7_questions postgres
+440; 1259 304513 TABLE public m2_qg_v7_runs postgres
+8111; 0 0 ACL public TABLE m2_qg_v7_runs postgres
+343; 1259 25632 TABLE public m2_research_clarifications postgres
+8112; 0 0 ACL public TABLE m2_research_clarifications postgres
+344; 1259 25641 TABLE public m2_research_objective_sources postgres
+8113; 0 0 ACL public TABLE m2_research_objective_sources postgres
+345; 1259 25649 TABLE public m2_research_revisions postgres
+8114; 0 0 ACL public TABLE m2_research_revisions postgres
+442; 1259 311754 TABLE public m2_restored_v3_justification_decisions postgres
+8115; 0 0 ACL public TABLE m2_restored_v3_justification_decisions postgres
+346; 1259 25658 TABLE public m2_review_events postgres
+8116; 0 0 ACL public TABLE m2_review_events postgres
+347; 1259 25668 TABLE public m2_review_question_versions postgres
+8117; 0 0 ACL public TABLE m2_review_question_versions postgres
+348; 1259 25678 VIEW public m2_workflow_campaigns postgres
+8118; 0 0 ACL public TABLE m2_workflow_campaigns postgres
+349; 1259 25683 VIEW public m2_workflow_summary postgres
+8119; 0 0 ACL public TABLE m2_workflow_summary postgres
+350; 1259 25688 TABLE public nearby_competitor postgres
+8120; 0 0 ACL public TABLE nearby_competitor postgres
+351; 1259 25697 TABLE public property postgres
+8121; 0 0 ACL public TABLE property postgres
+352; 1259 25703 TABLE public property_feature postgres
+8122; 0 0 ACL public TABLE property_feature postgres
+353; 1259 25712 TABLE public property_foot_traffic postgres
+8123; 0 0 ACL public TABLE property_foot_traffic postgres
+354; 1259 25718 TABLE public property_geospatial_feature postgres
+8124; 0 0 ACL public TABLE property_geospatial_feature postgres
+355; 1259 25728 TABLE public property_photo postgres
+8125; 0 0 ACL public TABLE property_photo postgres
+356; 1259 25738 SEQUENCE public property_property_id_seq postgres
+8126; 0 0 SEQUENCE OWNED BY public property_property_id_seq postgres
+8127; 0 0 ACL public SEQUENCE property_property_id_seq postgres
+357; 1259 25739 TABLE public property_verification postgres
+8128; 0 0 ACL public TABLE property_verification postgres
+358; 1259 25755 TABLE public recommendation_result postgres
+8129; 0 0 ACL public TABLE recommendation_result postgres
+359; 1259 25763 TABLE public user_tokens postgres
+8130; 0 0 ACL public TABLE user_tokens postgres
+360; 1259 25776 TABLE public users postgres
+8131; 0 0 ACL public TABLE users postgres
+361; 1259 25788 TABLE public verification_audit postgres
+8132; 0 0 ACL public TABLE verification_audit postgres
+362; 1259 25797 TABLE public verification_document postgres
+8133; 0 0 ACL public TABLE verification_document postgres
+363; 1259 25816 TABLE public virtual_tour postgres
+8134; 0 0 ACL public TABLE virtual_tour postgres
+412; 1259 27927 TABLE sitewise_analytics subject_features postgres
+8135; 0 0 ACL sitewise_analytics TABLE subject_features postgres
+413; 1259 27940 TABLE sitewise_analytics transit_stop_reconciliation postgres
+8136; 0 0 ACL sitewise_analytics TABLE transit_stop_reconciliation postgres
+411; 1259 27782 TABLE sitewise_app profiles postgres
+8137; 0 0 ACL sitewise_app TABLE profiles postgres
+5821; 2604 27795 DEFAULT fyp activity_log id postgres
+5823; 2604 27796 DEFAULT fyp ai_explanations id postgres
+5828; 2604 27797 DEFAULT fyp entrepreneur_preferences id postgres
+5830; 2604 27798 DEFAULT fyp favourite_properties id postgres
+5832; 2604 27799 DEFAULT fyp ml_models id postgres
+5840; 2604 27800 DEFAULT fyp property_features id postgres
+5842; 2604 27801 DEFAULT fyp property_geospatial_features id postgres
+5846; 2604 27802 DEFAULT fyp property_photos id postgres
+5851; 2604 27803 DEFAULT fyp recommendation_results id postgres
+5853; 2604 27804 DEFAULT fyp rental_properties id postgres
+5863; 2604 27805 DEFAULT fyp users id postgres
+5868; 2604 27806 DEFAULT fyp virtual_tours id postgres
+5805; 2604 25827 DEFAULT public property property_id postgres
+7611; 0 24666 TABLE DATA cp12 guarded_relations postgres
+7612; 0 24670 TABLE DATA cp12 handoff_key postgres
+7613; 0 24680 TABLE DATA cp12 operations postgres
+7614; 0 24693 TABLE DATA cp12 original_definition postgres
+7615; 0 24699 TABLE DATA cp12 policy postgres
+7616; 0 24711 TABLE DATA cp12 target_reviews postgres
+7706; 0 27487 TABLE DATA demand_gen dedup_audit postgres
+7707; 0 27492 TABLE DATA demand_gen features postgres
+7708; 0 27498 TABLE DATA demand_gen pois_master postgres
+7709; 0 27503 TABLE DATA demand_gen pois_raw postgres
+7710; 0 27509 TABLE DATA demand_gen states postgres
+7711; 0 27514 TABLE DATA demand_gen subject_poi_pairs postgres
+7712; 0 27519 TABLE DATA demand_gen subjects postgres
+7713; 0 27525 TABLE DATA fyp activity_log postgres
+7715; 0 27535 TABLE DATA fyp ai_explanations postgres
+7718; 0 27579 TABLE DATA fyp entrepreneur_preferences postgres
+7720; 0 27589 TABLE DATA fyp favourite_properties postgres
+7722; 0 27598 TABLE DATA fyp ml_models postgres
+7724; 0 27608 TABLE DATA fyp property_enrichment_category postgres
+7725; 0 27625 TABLE DATA fyp property_feature_freshness postgres
+7726; 0 27638 TABLE DATA fyp property_features postgres
+7728; 0 27648 TABLE DATA fyp property_geospatial_features postgres
+7730; 0 27658 TABLE DATA fyp property_listing_sources postgres
+7732; 0 27669 TABLE DATA fyp property_listing_verification postgres
+7733; 0 27677 TABLE DATA fyp property_photos postgres
+7735; 0 27690 TABLE DATA fyp property_subject_links postgres
+7736; 0 27701 TABLE DATA fyp recommendation_results postgres
+7738; 0 27715 TABLE DATA fyp rental_properties postgres
+7740; 0 27743 TABLE DATA fyp users postgres
+7742; 0 27762 TABLE DATA fyp virtual_tours postgres
+7747; 0 27965 TABLE DATA fyp_features property_population_spatial postgres
+7763; 0 232343 TABLE DATA project1 rd_schema_migrations postgres
+7764; 0 232355 TABLE DATA project1 routing_design_candidates postgres
+7766; 0 232469 TABLE DATA project1 routing_design_events postgres
+7765; 0 232418 TABLE DATA project1 routing_design_rules postgres
+7617; 0 24722 TABLE DATA project1_ai attempt_receipts postgres
+7618; 0 24735 TABLE DATA project1_ai attempts postgres
+7751; 0 28050 TABLE DATA project1_ai bdj_authorization_consumptions postgres
+7767; 0 287870 TABLE DATA project1_ai bdj_objective_dispositions postgres
+7619; 0 24753 TABLE DATA project1_ai bdj_raw_responses postgres
+7620; 0 24774 TABLE DATA project1_ai bdj_real_data_authorizations postgres
+7621; 0 24797 TABLE DATA project1_ai bdj_result_findings postgres
+7622; 0 24807 TABLE DATA project1_ai bdj_result_sources postgres
+7623; 0 24823 TABLE DATA project1_ai bdj_result_validations postgres
+7624; 0 24838 TABLE DATA project1_ai bdj_results postgres
+7762; 0 232313 TABLE DATA project1_ai bdj_validation_diagnostics postgres
+7757; 0 165019 TABLE DATA project1_ai explanation_result_validations p1ai_owner
+7758; 0 165031 TABLE DATA project1_ai explanation_results p1ai_owner
+7625; 0 24881 TABLE DATA project1_ai finding_provenance postgres
+7760; 0 188476 TABLE DATA project1_ai m2_objective_autogeneration postgres
+7761; 0 216401 TABLE DATA project1_ai qg_dispatch_outcomes p1ai_owner
+7768; 0 303770 TABLE DATA project1_ai qg_explanation_audit postgres
+7769; 0 303813 TABLE DATA project1_ai qg_explanation_audit_events postgres
+7626; 0 24904 TABLE DATA project1_ai runs postgres
+7627; 0 24922 TABLE DATA project1_ai schema_versions postgres
+7759; 0 165099 TABLE DATA project1_ai synthetic_trial_authority postgres
+7628; 0 24931 TABLE DATA public address postgres
+7629; 0 24937 TABLE DATA public ai_explanation postgres
+7630; 0 24945 TABLE DATA public assessment postgres
+7631; 0 24956 TABLE DATA public assessment_workflow_projection postgres
+7770; 0 303871 TABLE DATA public catalogue_properties postgres
+7632; 0 24976 TABLE DATA public cq_answer_revisions postgres
+7633; 0 24994 TABLE DATA public cq_bank_versions postgres
+7634; 0 25005 TABLE DATA public cq_campaigns postgres
+7754; 0 98511 TABLE DATA public cq_collection_state postgres
+7635; 0 25014 TABLE DATA public cq_consent_events postgres
+7636; 0 25026 TABLE DATA public cq_effective_answers postgres
+7637; 0 25038 TABLE DATA public cq_lifecycle_events postgres
+7638; 0 25050 TABLE DATA public cq_manifest_releases postgres
+7639; 0 25065 TABLE DATA public cq_participants postgres
+7640; 0 25072 TABLE DATA public cq_presentations postgres
+7641; 0 25083 TABLE DATA public cq_question_assignments postgres
+7642; 0 25095 TABLE DATA public cq_rejected_answer_events postgres
+7643; 0 25110 TABLE DATA public cq_render_events postgres
+7644; 0 25120 TABLE DATA public cq_routing_decisions postgres
+7645; 0 25132 TABLE DATA public cq_schema_migrations postgres
+7646; 0 25142 TABLE DATA public cq_session_controls postgres
+7647; 0 25158 TABLE DATA public cq_sessions postgres
+7648; 0 25176 TABLE DATA public cq_stimulus_deliveries postgres
+7649; 0 25186 TABLE DATA public cq_submission_receipts postgres
+7650; 0 25201 TABLE DATA public cq_synthetic_cases postgres
+7651; 0 25221 TABLE DATA public cq_synthetic_execution_events postgres
+7652; 0 25245 TABLE DATA public cq_synthetic_execution_grants postgres
+7653; 0 25255 TABLE DATA public cq_synthetic_import_records postgres
+7654; 0 25280 TABLE DATA public cq_synthetic_import_retirements postgres
+7655; 0 25290 TABLE DATA public cq_synthetic_import_runs postgres
+7656; 0 25316 TABLE DATA public cq_synthetic_preview_grants postgres
+7748; 0 27994 TABLE DATA public district_age_population postgres
+7657; 0 25331 TABLE DATA public district_demographic postgres
+7749; 0 28003 TABLE DATA public district_population postgres
+7658; 0 25338 TABLE DATA public ee01_category_cells postgres
+7659; 0 25352 TABLE DATA public ee01_measurement_snapshots postgres
+7660; 0 25381 TABLE DATA public ee01_report_readbacks postgres
+7661; 0 25394 TABLE DATA public ee01_source_units postgres
+7662; 0 25403 TABLE DATA public entrepreneur_preferences postgres
+7663; 0 25412 TABLE DATA public favorite_property postgres
+7750; 0 28011 TABLE DATA public hh_income_district postgres
+7664; 0 25419 TABLE DATA public m2_answer_revisions postgres
+7665; 0 25432 TABLE DATA public m2_assessment_links postgres
+7666; 0 25447 TABLE DATA public m2_assessments postgres
+7667; 0 25457 TABLE DATA public m2_bdj_evaluations postgres
+7668; 0 25467 TABLE DATA public m2_bdj_findings postgres
+7700; 0 27105 TABLE DATA public m2_bdj_objective_admissions postgres
+7699; 0 27053 TABLE DATA public m2_bdj_objective_decisions postgres
+7698; 0 27013 TABLE DATA public m2_bdj_objective_proposals postgres
+7669; 0 25486 TABLE DATA public m2_business_context_builds postgres
+7670; 0 25504 TABLE DATA public m2_business_contexts postgres
+7671; 0 25534 TABLE DATA public m2_candidate_owner_reviews postgres
+7672; 0 25547 TABLE DATA public m2_candidate_review_assignments postgres
+7673; 0 25556 TABLE DATA public m2_clarification_events postgres
+7674; 0 25572 TABLE DATA public m2_confirmation_snapshots postgres
+7675; 0 25587 TABLE DATA public m2_confirmed_uncertainties postgres
+7676; 0 25599 TABLE DATA public m2_desired_options postgres
+7677; 0 25607 TABLE DATA public m2_instrument_versions postgres
+7678; 0 25617 TABLE DATA public m2_item_versions postgres
+7702; 0 27167 TABLE DATA public m2_measurement_decisions postgres
+7701; 0 27140 TABLE DATA public m2_measurement_specs postgres
+7756; 0 147555 TABLE DATA public m2_qg_active_question postgres
+7703; 0 27197 TABLE DATA public m2_qg_authorizations postgres
+7705; 0 27303 TABLE DATA public m2_qg_candidate_reviews postgres
+7704; 0 27234 TABLE DATA public m2_qg_candidates postgres
+7753; 0 59567 TABLE DATA public m2_qg_consent_consumptions postgres
+7752; 0 59502 TABLE DATA public m2_qg_consent_grants postgres
+7755; 0 131072 TABLE DATA public m2_qg_recovery_exceptions postgres
+7772; 0 304574 TABLE DATA public m2_qg_v7_questions postgres
+7771; 0 304513 TABLE DATA public m2_qg_v7_runs postgres
+7679; 0 25632 TABLE DATA public m2_research_clarifications postgres
+7680; 0 25641 TABLE DATA public m2_research_objective_sources postgres
+7681; 0 25649 TABLE DATA public m2_research_revisions postgres
+7773; 0 311754 TABLE DATA public m2_restored_v3_justification_decisions postgres
+7682; 0 25658 TABLE DATA public m2_review_events postgres
+7683; 0 25668 TABLE DATA public m2_review_question_versions postgres
+7684; 0 25688 TABLE DATA public nearby_competitor postgres
+7685; 0 25697 TABLE DATA public property postgres
+7686; 0 25703 TABLE DATA public property_feature postgres
+7687; 0 25712 TABLE DATA public property_foot_traffic postgres
+7688; 0 25718 TABLE DATA public property_geospatial_feature postgres
+7689; 0 25728 TABLE DATA public property_photo postgres
+7691; 0 25739 TABLE DATA public property_verification postgres
+7692; 0 25755 TABLE DATA public recommendation_result postgres
+7693; 0 25763 TABLE DATA public user_tokens postgres
+7694; 0 25776 TABLE DATA public users postgres
+7695; 0 25788 TABLE DATA public verification_audit postgres
+7696; 0 25797 TABLE DATA public verification_document postgres
+7697; 0 25816 TABLE DATA public virtual_tour postgres
+7745; 0 27927 TABLE DATA sitewise_analytics subject_features postgres
+7746; 0 27940 TABLE DATA sitewise_analytics transit_stop_reconciliation postgres
+7744; 0 27782 TABLE DATA sitewise_app profiles postgres
+7717; 0 27545 TABLE DATA sitewise_app properties postgres
+8138; 0 0 SEQUENCE SET fyp activity_log_id_seq postgres
+8139; 0 0 SEQUENCE SET fyp ai_explanations_id_seq postgres
+8140; 0 0 SEQUENCE SET fyp entrepreneur_preferences_id_seq postgres
+8141; 0 0 SEQUENCE SET fyp favourite_properties_id_seq postgres
+8142; 0 0 SEQUENCE SET fyp ml_models_id_seq postgres
+8143; 0 0 SEQUENCE SET fyp property_features_id_seq postgres
+8144; 0 0 SEQUENCE SET fyp property_geospatial_features_id_seq postgres
+8145; 0 0 SEQUENCE SET fyp property_listing_sources_id_seq postgres
+8146; 0 0 SEQUENCE SET fyp property_photos_id_seq postgres
+8147; 0 0 SEQUENCE SET fyp recommendation_results_id_seq postgres
+8148; 0 0 SEQUENCE SET fyp rental_properties_id_seq postgres
+8149; 0 0 SEQUENCE SET fyp users_id_seq postgres
+8150; 0 0 SEQUENCE SET fyp virtual_tours_id_seq postgres
+8151; 0 0 SEQUENCE SET public property_property_id_seq postgres
+6312; 2606 25829 CONSTRAINT cp12 guarded_relations guarded_relations_pkey postgres
+6314; 2606 25831 CONSTRAINT cp12 handoff_key handoff_key_pkey postgres
+6316; 2606 25833 CONSTRAINT cp12 operations operations_assessment_id_key postgres
+6318; 2606 25835 CONSTRAINT cp12 operations operations_m2_id_key postgres
+6320; 2606 25837 CONSTRAINT cp12 operations operations_pkey postgres
+6322; 2606 25839 CONSTRAINT cp12 policy policy_pkey postgres
+6324; 2606 25841 CONSTRAINT cp12 target_reviews target_reviews_pkey postgres
+6667; 2606 27808 CONSTRAINT demand_gen features features_pkey postgres
+6671; 2606 27810 CONSTRAINT demand_gen pois_raw pois_raw_pkey postgres
+6675; 2606 27812 CONSTRAINT demand_gen subjects subjects_pkey postgres
+6677; 2606 27814 CONSTRAINT fyp activity_log activity_log_pkey postgres
+6681; 2606 27816 CONSTRAINT fyp ai_explanations ai_explanations_pkey postgres
+6687; 2606 27818 CONSTRAINT fyp entrepreneur_preferences entrepreneur_preferences_pkey postgres
+6689; 2606 27820 CONSTRAINT fyp entrepreneur_preferences entrepreneur_preferences_user_id_key postgres
+6691; 2606 27822 CONSTRAINT fyp favourite_properties favourite_properties_pkey postgres
+6693; 2606 27824 CONSTRAINT fyp favourite_properties favourite_properties_user_id_property_id_key postgres
+6695; 2606 27826 CONSTRAINT fyp ml_models ml_models_pkey postgres
+6697; 2606 27828 CONSTRAINT fyp ml_models ml_models_version_key postgres
+6702; 2606 27830 CONSTRAINT fyp property_enrichment_category property_enrichment_category_pkey postgres
+6704; 2606 27832 CONSTRAINT fyp property_feature_freshness property_feature_freshness_pkey postgres
+6706; 2606 27834 CONSTRAINT fyp property_features property_features_pkey postgres
+6708; 2606 27836 CONSTRAINT fyp property_features property_features_property_id_key postgres
+6711; 2606 27838 CONSTRAINT fyp property_geospatial_features property_geospatial_features_pkey postgres
+6713; 2606 27840 CONSTRAINT fyp property_geospatial_features property_geospatial_features_property_id_key postgres
+6716; 2606 27842 CONSTRAINT fyp property_listing_sources property_listing_sources_pkey postgres
+6719; 2606 27844 CONSTRAINT fyp property_listing_verification property_listing_verification_pkey postgres
+6722; 2606 27846 CONSTRAINT fyp property_photos property_photos_pkey postgres
+6724; 2606 27848 CONSTRAINT fyp property_subject_links property_subject_links_pkey postgres
+6726; 2606 27850 CONSTRAINT fyp property_subject_links property_subject_links_sitewise_property_id_key postgres
+6728; 2606 27852 CONSTRAINT fyp property_subject_links property_subject_links_subject_id_key postgres
+6733; 2606 27854 CONSTRAINT fyp recommendation_results recommendation_results_pkey postgres
+6742; 2606 27856 CONSTRAINT fyp rental_properties rental_properties_listing_id_key postgres
+6745; 2606 27858 CONSTRAINT fyp rental_properties rental_properties_pkey postgres
+6747; 2606 27860 CONSTRAINT fyp users users_email_key postgres
+6749; 2606 27862 CONSTRAINT fyp users users_pkey postgres
+6753; 2606 27864 CONSTRAINT fyp virtual_tours virtual_tours_pkey postgres
+6763; 2606 27973 CONSTRAINT fyp_features property_population_spatial property_population_spatial_pkey postgres
+6815; 2606 232417 CONSTRAINT project1 routing_design_candidates rd_candidates_call_candidate_uniq postgres
+6812; 2606 232354 CONSTRAINT project1 rd_schema_migrations rd_schema_migrations_pkey postgres
+6819; 2606 232415 CONSTRAINT project1 routing_design_candidates routing_design_candidates_pkey postgres
+6825; 2606 232487 CONSTRAINT project1 routing_design_events routing_design_events_pkey postgres
+6822; 2606 232457 CONSTRAINT project1 routing_design_rules routing_design_rules_pkey postgres
+6326; 2606 25843 CONSTRAINT project1_ai attempt_receipts attempt_receipts_pkey postgres
+6328; 2606 25845 CONSTRAINT project1_ai attempts attempts_pkey postgres
+6331; 2606 25847 CONSTRAINT project1_ai attempts attempts_run_id_owner_user_id_attempt_no_key postgres
+6333; 2606 27332 CONSTRAINT project1_ai attempts attempts_run_stage_slot_key postgres
+6771; 2606 28065 CONSTRAINT project1_ai bdj_authorization_consumptions bdj_authorization_consumptions_pkey postgres
+6827; 2606 287891 CONSTRAINT project1_ai bdj_objective_dispositions bdj_objective_dispositions_pkey postgres
+6335; 2606 25851 CONSTRAINT project1_ai bdj_raw_responses bdj_raw_responses_pkey postgres
+6337; 2606 25853 CONSTRAINT project1_ai bdj_real_data_authorizations bdj_real_data_authorizations_pkey postgres
+6341; 2606 25855 CONSTRAINT project1_ai bdj_result_findings bdj_result_findings_pkey postgres
+6343; 2606 25857 CONSTRAINT project1_ai bdj_result_sources bdj_result_sources_pkey postgres
+6345; 2606 25859 CONSTRAINT project1_ai bdj_result_validations bdj_result_validations_pkey postgres
+6348; 2606 25861 CONSTRAINT project1_ai bdj_results bdj_results_one_per_attempt postgres
+6351; 2606 25863 CONSTRAINT project1_ai bdj_results bdj_results_pkey postgres
+6809; 2606 232333 CONSTRAINT project1_ai bdj_validation_diagnostics bdj_validation_diagnostics_pkey postgres
+6795; 2606 165108 CONSTRAINT project1_ai explanation_result_validations explanation_result_validations_pkey p1ai_owner
+6799; 2606 165110 CONSTRAINT project1_ai explanation_results explanation_results_pkey p1ai_owner
+6353; 2606 25865 CONSTRAINT project1_ai finding_provenance finding_provenance_pkey postgres
+6803; 2606 188491 CONSTRAINT project1_ai m2_objective_autogeneration m2_objective_autogeneration_pkey postgres
+6805; 2606 216419 CONSTRAINT project1_ai qg_dispatch_outcomes qg_dispatch_outcomes_pkey p1ai_owner
+6807; 2606 216421 CONSTRAINT project1_ai qg_dispatch_outcomes qg_dispatch_outcomes_run_id_attempt_no_key p1ai_owner
+6829; 2606 303847 CONSTRAINT project1_ai qg_explanation_audit qg_explanation_audit_audit_owner_key postgres
+6837; 2606 303829 CONSTRAINT project1_ai qg_explanation_audit_events qg_explanation_audit_events_pkey postgres
+6832; 2606 303810 CONSTRAINT project1_ai qg_explanation_audit qg_explanation_audit_idempotent postgres
+6835; 2606 303808 CONSTRAINT project1_ai qg_explanation_audit qg_explanation_audit_pkey postgres
+6840; 2606 303831 CONSTRAINT project1_ai qg_explanation_audit_events qg_explanation_event_idempotent postgres
+6355; 2606 196683 CONSTRAINT project1_ai runs runs_id_assessment_id_key postgres
+6357; 2606 196685 CONSTRAINT project1_ai runs runs_id_assessment_revision_key postgres
+6359; 2606 25867 CONSTRAINT project1_ai runs runs_id_owner_user_id_key postgres
+6361; 2606 25869 CONSTRAINT project1_ai runs runs_owner_user_id_work_identity_key postgres
+6363; 2606 25871 CONSTRAINT project1_ai runs runs_pkey postgres
+6365; 2606 25873 CONSTRAINT project1_ai schema_versions schema_versions_pkey postgres
+6801; 2606 165112 CONSTRAINT project1_ai synthetic_trial_authority synthetic_trial_authority_pkey postgres
+6367; 2606 25875 CONSTRAINT public address address_pkey postgres
+6369; 2606 25877 CONSTRAINT public ai_explanation ai_explanation_pkey postgres
+6371; 2606 25879 CONSTRAINT public assessment assessment_pkey postgres
+6378; 2606 25881 CONSTRAINT public assessment_workflow_projection assessment_workflow_projectio_assessment_id_projection_sequ_key postgres
+6380; 2606 25883 CONSTRAINT public assessment_workflow_projection assessment_workflow_projection_pkey postgres
+6843; 2606 303878 CONSTRAINT public catalogue_properties catalogue_properties_pkey postgres
+6382; 2606 25885 CONSTRAINT public cq_answer_revisions cq_answer_revisions_id_session_id_slot_id_key postgres
+6384; 2606 25887 CONSTRAINT public cq_answer_revisions cq_answer_revisions_pkey postgres
+6386; 2606 25889 CONSTRAINT public cq_answer_revisions cq_answer_revisions_session_id_request_id_key postgres
+6388; 2606 25891 CONSTRAINT public cq_answer_revisions cq_answer_revisions_session_id_revision_key postgres
+6391; 2606 25893 CONSTRAINT public cq_bank_versions cq_bank_versions_pkey postgres
+6393; 2606 25897 CONSTRAINT public cq_campaigns cq_campaigns_id_release_id_key postgres
+6395; 2606 25899 CONSTRAINT public cq_campaigns cq_campaigns_pkey postgres
+6397; 2606 277409 CONSTRAINT public cq_campaigns cq_campaigns_release_id_key postgres
+8152; 0 0 COMMENT public CONSTRAINT cq_campaigns_release_id_key ON cq_campaigns postgres
+6784; 2606 98528 CONSTRAINT public cq_collection_state cq_collection_state_pkey postgres
+6399; 2606 25901 CONSTRAINT public cq_consent_events cq_consent_events_pkey postgres
+6401; 2606 25903 CONSTRAINT public cq_consent_events cq_consent_events_session_id_request_id_key postgres
+6403; 2606 25905 CONSTRAINT public cq_consent_events cq_consent_events_session_id_revision_key postgres
+6405; 2606 25907 CONSTRAINT public cq_effective_answers cq_effective_answers_pkey postgres
+6407; 2606 25909 CONSTRAINT public cq_lifecycle_events cq_lifecycle_events_pkey postgres
+6409; 2606 25911 CONSTRAINT public cq_lifecycle_events cq_lifecycle_events_session_id_request_id_key postgres
+6411; 2606 25913 CONSTRAINT public cq_lifecycle_events cq_lifecycle_events_session_id_revision_key postgres
+6414; 2606 25915 CONSTRAINT public cq_manifest_releases cq_manifest_releases_manifest_hash_key postgres
+6416; 2606 25917 CONSTRAINT public cq_manifest_releases cq_manifest_releases_pkey postgres
+6418; 2606 25919 CONSTRAINT public cq_participants cq_participants_pkey postgres
+6421; 2606 25921 CONSTRAINT public cq_presentations cq_presentations_id_session_id_slot_id_key postgres
+6423; 2606 25923 CONSTRAINT public cq_presentations cq_presentations_pkey postgres
+6425; 2606 25925 CONSTRAINT public cq_presentations cq_presentations_session_id_revision_slot_id_context_digest_key postgres
+6427; 2606 25927 CONSTRAINT public cq_question_assignments cq_question_assignments_pkey postgres
+6429; 2606 25929 CONSTRAINT public cq_rejected_answer_events cq_rejected_answer_events_pkey postgres
+6431; 2606 25931 CONSTRAINT public cq_rejected_answer_events cq_rejected_answer_events_session_id_request_id_key postgres
+6434; 2606 25933 CONSTRAINT public cq_render_events cq_render_events_display_id_key postgres
+6436; 2606 25935 CONSTRAINT public cq_render_events cq_render_events_pkey postgres
+6439; 2606 25937 CONSTRAINT public cq_routing_decisions cq_routing_decisions_id_session_id_revision_key postgres
+6441; 2606 25939 CONSTRAINT public cq_routing_decisions cq_routing_decisions_pkey postgres
+6443; 2606 25941 CONSTRAINT public cq_routing_decisions cq_routing_decisions_session_id_revision_key postgres
+6445; 2606 25943 CONSTRAINT public cq_schema_migrations cq_schema_migrations_pkey postgres
+6447; 2606 25945 CONSTRAINT public cq_session_controls cq_session_controls_pkey postgres
+6449; 2606 25947 CONSTRAINT public cq_sessions cq_sessions_campaign_id_respondent_user_id_key postgres
+6451; 2606 25949 CONSTRAINT public cq_sessions cq_sessions_pkey postgres
+6453; 2606 25951 CONSTRAINT public cq_stimulus_deliveries cq_stimulus_deliveries_pkey postgres
+6455; 2606 25953 CONSTRAINT public cq_stimulus_deliveries cq_stimulus_deliveries_session_id_kind_key postgres
+6457; 2606 25955 CONSTRAINT public cq_submission_receipts cq_submission_receipts_pkey postgres
+6459; 2606 25957 CONSTRAINT public cq_submission_receipts cq_submission_receipts_session_id_key postgres
+6461; 2606 25959 CONSTRAINT public cq_synthetic_cases cq_synthetic_cases_pkey postgres
+6463; 2606 25961 CONSTRAINT public cq_synthetic_cases cq_synthetic_cases_run_id_case_key_key postgres
+6465; 2606 25963 CONSTRAINT public cq_synthetic_execution_events cq_synthetic_execution_events_pkey postgres
+6468; 2606 25965 CONSTRAINT public cq_synthetic_execution_grants cq_synthetic_execution_grants_pkey postgres
+6470; 2606 25967 CONSTRAINT public cq_synthetic_import_records cq_synthetic_import_records_pkey postgres
+6472; 2606 25969 CONSTRAINT public cq_synthetic_import_records cq_synthetic_import_records_run_id_table_name_source_key_ha_key postgres
+6475; 2606 25971 CONSTRAINT public cq_synthetic_import_retirements cq_synthetic_import_retirements_pkey postgres
+6477; 2606 25973 CONSTRAINT public cq_synthetic_import_runs cq_synthetic_import_runs_pkey postgres
+6479; 2606 25975 CONSTRAINT public cq_synthetic_preview_grants cq_synthetic_preview_grants_pkey postgres
+6765; 2606 28020 CONSTRAINT public district_age_population district_age_population_nk postgres
+6481; 2606 25977 CONSTRAINT public district_demographic district_demographic_pkey postgres
+6767; 2606 28022 CONSTRAINT public district_population district_population_nk postgres
+6483; 2606 25979 CONSTRAINT public ee01_category_cells ee01_category_cells_pkey postgres
+6485; 2606 25981 CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_fingerprint_key postgres
+6487; 2606 25983 CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_id_owner_user_id_key postgres
+6489; 2606 25985 CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_pkey postgres
+6492; 2606 25987 CONSTRAINT public ee01_report_readbacks ee01_report_readbacks_pkey postgres
+6494; 2606 25989 CONSTRAINT public ee01_report_readbacks ee01_report_readbacks_snapshot_id_context_hash_key postgres
+6496; 2606 25991 CONSTRAINT public ee01_source_units ee01_source_units_pkey postgres
+6498; 2606 25993 CONSTRAINT public entrepreneur_preferences entrepreneur_preferences_pkey postgres
+6500; 2606 25995 CONSTRAINT public favorite_property favorite_property_pkey postgres
+6769; 2606 28024 CONSTRAINT public hh_income_district hh_income_district_nk postgres
+6504; 2606 25997 CONSTRAINT public m2_answer_revisions m2_answer_revisions_pkey postgres
+6509; 2606 25999 CONSTRAINT public m2_assessment_links m2_assessment_links_pkey postgres
+6514; 2606 26001 CONSTRAINT public m2_assessments m2_assessments_pkey postgres
+6519; 2606 26003 CONSTRAINT public m2_bdj_evaluations m2_bdj_evaluations_pkey postgres
+6524; 2606 26005 CONSTRAINT public m2_bdj_findings m2_bdj_findings_pkey postgres
+6642; 2606 27125 CONSTRAINT public m2_bdj_objective_admissions m2_bdj_objective_admissions_pkey postgres
+6634; 2606 27069 CONSTRAINT public m2_bdj_objective_decisions m2_bdj_objective_decisions_pkey postgres
+6628; 2606 27050 CONSTRAINT public m2_bdj_objective_proposals m2_bdj_objective_proposals_pkey postgres
+6530; 2606 26007 CONSTRAINT public m2_business_context_builds m2_business_context_builds_pkey postgres
+6533; 2606 26009 CONSTRAINT public m2_business_contexts m2_business_contexts_packet_hash_key postgres
+6535; 2606 26011 CONSTRAINT public m2_business_contexts m2_business_contexts_pkey postgres
+6539; 2606 26013 CONSTRAINT public m2_candidate_owner_reviews m2_candidate_owner_reviews_pkey postgres
+6541; 2606 26015 CONSTRAINT public m2_candidate_review_assignments m2_candidate_review_assignments_pkey postgres
+6543; 2606 26017 CONSTRAINT public m2_clarification_events m2_clarification_events_pkey postgres
+6550; 2606 26019 CONSTRAINT public m2_confirmation_snapshots m2_confirmation_snapshots_pkey postgres
+6557; 2606 26021 CONSTRAINT public m2_confirmed_uncertainties m2_confirmed_uncertainties_pkey postgres
+6559; 2606 26023 CONSTRAINT public m2_desired_options m2_desired_options_pkey postgres
+6561; 2606 26025 CONSTRAINT public m2_instrument_versions m2_instrument_versions_pkey postgres
+6565; 2606 26027 CONSTRAINT public m2_item_versions m2_item_versions_pkey postgres
+6652; 2606 27189 CONSTRAINT public m2_measurement_decisions m2_measurement_decisions_pkey postgres
+6792; 2606 147583 CONSTRAINT public m2_qg_active_question m2_qg_active_question_pkey postgres
+6655; 2606 27225 CONSTRAINT public m2_qg_authorizations m2_qg_authorizations_pkey postgres
+6664; 2606 27320 CONSTRAINT public m2_qg_candidate_reviews m2_qg_candidate_reviews_pkey postgres
+6662; 2606 27277 CONSTRAINT public m2_qg_candidates m2_qg_candidates_pkey postgres
+6780; 2606 59579 CONSTRAINT public m2_qg_consent_consumptions m2_qg_consent_consumptions_authorization_key postgres
+6782; 2606 59577 CONSTRAINT public m2_qg_consent_consumptions m2_qg_consent_consumptions_pkey postgres
+6774; 2606 59549 CONSTRAINT public m2_qg_consent_grants m2_qg_consent_grants_owner_pair_key postgres
+6776; 2606 59547 CONSTRAINT public m2_qg_consent_grants m2_qg_consent_grants_pkey postgres
+6778; 2606 59551 CONSTRAINT public m2_qg_consent_grants m2_qg_consent_grants_request_key postgres
+6787; 2606 131096 CONSTRAINT public m2_qg_recovery_exceptions m2_qg_recovery_exceptions_pkey postgres
+6849; 2606 304604 CONSTRAINT public m2_qg_v7_questions m2_qg_v7_questions_body_once postgres
+6852; 2606 304600 CONSTRAINT public m2_qg_v7_questions m2_qg_v7_questions_pkey postgres
+6854; 2606 304602 CONSTRAINT public m2_qg_v7_questions m2_qg_v7_questions_run_key postgres
+6845; 2606 304553 CONSTRAINT public m2_qg_v7_runs m2_qg_v7_runs_authorization_once postgres
+6847; 2606 304551 CONSTRAINT public m2_qg_v7_runs m2_qg_v7_runs_pkey postgres
+6569; 2606 26029 CONSTRAINT public m2_research_clarifications m2_research_clarifications_pkey postgres
+6571; 2606 26031 CONSTRAINT public m2_research_objective_sources m2_research_objective_sources_pkey postgres
+6573; 2606 26033 CONSTRAINT public m2_research_revisions m2_research_revisions_child_id_key postgres
+6575; 2606 26035 CONSTRAINT public m2_research_revisions m2_research_revisions_pkey postgres
+6856; 2606 311779 CONSTRAINT public m2_restored_v3_justification_decisions m2_restored_v3_justification__assessment_id_confirmation_id_key postgres
+6858; 2606 311777 CONSTRAINT public m2_restored_v3_justification_decisions m2_restored_v3_justification_decisions_pkey postgres
+6578; 2606 26037 CONSTRAINT public m2_review_events m2_review_events_pkey postgres
+6582; 2606 26039 CONSTRAINT public m2_review_question_versions m2_review_question_versions_pkey postgres
+6584; 2606 26041 CONSTRAINT public m2_review_question_versions m2_review_question_versions_supersedes_key postgres
+6586; 2606 26043 CONSTRAINT public nearby_competitor nearby_competitor_pkey postgres
+6649; 2606 27166 CONSTRAINT public m2_measurement_specs pk_measurement_spec postgres
+6590; 2606 26045 CONSTRAINT public property_feature property_feature_pkey postgres
+6592; 2606 26047 CONSTRAINT public property_foot_traffic property_foot_traffic_pkey postgres
+6594; 2606 26049 CONSTRAINT public property_geospatial_feature property_geospatial_feature_pkey postgres
+6596; 2606 26051 CONSTRAINT public property_photo property_photo_pkey postgres
+6588; 2606 26053 CONSTRAINT public property property_pkey postgres
+6600; 2606 26055 CONSTRAINT public property_verification property_verification_pkey postgres
+6604; 2606 26057 CONSTRAINT public recommendation_result recommendation_result_pkey postgres
+6644; 2606 27127 CONSTRAINT public m2_bdj_objective_admissions uq_admission_once postgres
+6646; 2606 27129 CONSTRAINT public m2_bdj_objective_admissions uq_admission_request postgres
+6376; 2606 26059 CONSTRAINT public assessment uq_assessment_user_property postgres
+6537; 2606 26061 CONSTRAINT public m2_business_contexts uq_bcb_full_source postgres
+6636; 2606 52589 CONSTRAINT public m2_bdj_objective_decisions uq_bdj_decision_confirmation postgres
+6630; 2606 27104 CONSTRAINT public m2_bdj_objective_proposals uq_bdj_proposal_admission_identity postgres
+6638; 2606 27071 CONSTRAINT public m2_bdj_objective_decisions uq_bdj_proposal_decision postgres
+6506; 2606 26063 CONSTRAINT public m2_answer_revisions uq_m2_answer_revision postgres
+6516; 2606 26065 CONSTRAINT public m2_assessments uq_m2_assessment_owner postgres
+6521; 2606 26067 CONSTRAINT public m2_bdj_evaluations uq_m2_bdj_evaluation postgres
+6526; 2606 26069 CONSTRAINT public m2_bdj_findings uq_m2_bdj_rule_revision postgres
+6545; 2606 26071 CONSTRAINT public m2_clarification_events uq_m2_clarification_request postgres
+6547; 2606 26073 CONSTRAINT public m2_clarification_events uq_m2_clarification_sequence postgres
+6552; 2606 26075 CONSTRAINT public m2_confirmation_snapshots uq_m2_confirmation_revision postgres
+6554; 2606 26077 CONSTRAINT public m2_confirmation_snapshots uq_m2_confirmation_source postgres
+6528; 2606 26079 CONSTRAINT public m2_bdj_findings uq_m2_finding_source postgres
+6563; 2606 26081 CONSTRAINT public m2_instrument_versions uq_m2_instrument_code_version postgres
+6567; 2606 26083 CONSTRAINT public m2_item_versions uq_m2_item_instrument_key postgres
+6580; 2606 26085 CONSTRAINT public m2_review_events uq_m2_review_revision postgres
+6602; 2606 26087 CONSTRAINT public property_verification uq_property_verification_property postgres
+6657; 2606 27227 CONSTRAINT public m2_qg_authorizations uq_qg_auth_request postgres
+6606; 2606 26089 CONSTRAINT public user_tokens user_tokens_pkey postgres
+6608; 2606 26091 CONSTRAINT public user_tokens user_tokens_token_hash_key postgres
+6610; 2606 26093 CONSTRAINT public users users_pkey postgres
+6615; 2606 26095 CONSTRAINT public verification_audit verification_audit_pkey postgres
+6619; 2606 26097 CONSTRAINT public verification_document verification_document_pkey postgres
+6621; 2606 26099 CONSTRAINT public verification_document verification_document_storage_key_key postgres
+6623; 2606 26101 CONSTRAINT public virtual_tour virtual_tour_pkey postgres
+6759; 2606 27950 CONSTRAINT sitewise_analytics subject_features subject_features_pkey postgres
+6761; 2606 27952 CONSTRAINT sitewise_analytics transit_stop_reconciliation transit_stop_reconciliation_pkey postgres
+6755; 2606 27866 CONSTRAINT sitewise_app profiles profiles_pkey postgres
+6684; 2606 27868 CONSTRAINT sitewise_app properties properties_pkey postgres
+6668; 1259 27869 INDEX demand_gen pois_master_poi_category_idx postgres
+6669; 1259 27870 INDEX demand_gen pois_raw_cat_idx postgres
+6672; 1259 27871 INDEX demand_gen subject_poi_pairs_poi_category_idx postgres
+6673; 1259 27872 INDEX demand_gen subject_poi_pairs_subject_id_idx postgres
+6682; 1259 27873 INDEX fyp idx_expl_rec postgres
+6678; 1259 27874 INDEX fyp idx_log_action postgres
+6679; 1259 27875 INDEX fyp idx_log_user postgres
+6698; 1259 27876 INDEX fyp idx_pec_category_status postgres
+6699; 1259 27877 INDEX fyp idx_pec_property postgres
+6700; 1259 27878 INDEX fyp idx_pec_status postgres
+6709; 1259 27879 INDEX fyp idx_pgf_property postgres
+6720; 1259 27880 INDEX fyp idx_photos_property postgres
+6729; 1259 27881 INDEX fyp idx_rec_batch postgres
+6730; 1259 27882 INDEX fyp idx_rec_prop postgres
+6731; 1259 27883 INDEX fyp idx_rec_user postgres
+6734; 1259 27884 INDEX fyp idx_rp_city postgres
+6735; 1259 27885 INDEX fyp idx_rp_listing postgres
+6736; 1259 27886 INDEX fyp idx_rp_owner postgres
+6737; 1259 27887 INDEX fyp idx_rp_price postgres
+6738; 1259 27888 INDEX fyp idx_rp_state postgres
+6739; 1259 27889 INDEX fyp idx_rp_status postgres
+6750; 1259 27890 INDEX fyp idx_tours_property postgres
+6751; 1259 27891 INDEX fyp idx_tours_status postgres
+6740; 1259 27892 INDEX fyp ix_rental_properties_postcode postgres
+6714; 1259 27893 INDEX fyp ix_sw_listing_sources_property_id postgres
+6743; 1259 27894 INDEX fyp rental_properties_owner_user_idx postgres
+6717; 1259 27895 INDEX fyp uq_sw_listing_source_external_id postgres
+6813; 1259 232498 INDEX project1 rd_candidates_assessment_idx postgres
+6816; 1259 232497 INDEX project1 rd_candidates_call_idx postgres
+6817; 1259 232496 INDEX project1 rd_candidates_status_idx postgres
+6823; 1259 232493 INDEX project1 rd_events_candidate_idx postgres
+6820; 1259 232468 INDEX project1 rd_rules_one_active_per_question postgres
+6329; 1259 196686 INDEX project1_ai attempts_run_attempt_stage_key postgres
+6346; 1259 26102 INDEX project1_ai bdj_results_assessment_idx postgres
+6349; 1259 26103 INDEX project1_ai bdj_results_owner_recent_idx postgres
+6796; 1259 165113 INDEX project1_ai explanation_results_current_idx p1ai_owner
+6797; 1259 165114 INDEX project1_ai explanation_results_owner_idx p1ai_owner
+6772; 1259 28071 INDEX project1_ai ix_bdj_auth_consumption_run postgres
+6338; 1259 26104 INDEX project1_ai ix_bdj_real_auth_lookup postgres
+6810; 1259 232339 INDEX project1_ai ix_bdj_validation_diagnostics_result postgres
+6830; 1259 303811 INDEX project1_ai qg_explanation_audit_candidate_idx postgres
+6833; 1259 303812 INDEX project1_ai qg_explanation_audit_owner_idx postgres
+6838; 1259 303837 INDEX project1_ai qg_explanation_event_audit_idx postgres
+6841; 1259 303854 INDEX project1_ai qg_explanation_event_owner_idx postgres
+6339; 1259 26105 INDEX project1_ai uq_bdj_real_auth_live postgres
+6372; 1259 26106 INDEX public ix_assessment_property_id postgres
+6373; 1259 26107 INDEX public ix_assessment_updated_at postgres
+6374; 1259 26108 INDEX public ix_assessment_user_id postgres
+6531; 1259 26109 INDEX public ix_bcb_owner_assessment postgres
+6639; 1259 27136 INDEX public ix_bdj_admissions_actor postgres
+6640; 1259 27135 INDEX public ix_bdj_admissions_confirmation postgres
+6631; 1259 27078 INDEX public ix_bdj_decisions_actor postgres
+6632; 1259 27077 INDEX public ix_bdj_decisions_proposal postgres
+6624; 1259 27052 INDEX public ix_bdj_proposals_evaluation postgres
+6625; 1259 27051 INDEX public ix_bdj_proposals_owner_assessment postgres
+6389; 1259 26110 INDEX public ix_cq_answer_history postgres
+6412; 1259 26111 INDEX public ix_cq_lifecycle_cutoff postgres
+6419; 1259 26112 INDEX public ix_cq_participant postgres
+6432; 1259 26113 INDEX public ix_cq_rejected_cutoff postgres
+6437; 1259 26114 INDEX public ix_cq_render_cutoff postgres
+6466; 1259 26115 INDEX public ix_cq_synthetic_execution_session postgres
+6473; 1259 26116 INDEX public ix_cq_synthetic_run_records postgres
+6490; 1259 26117 INDEX public ix_ee01_scope postgres
+6502; 1259 26118 INDEX public ix_m2_answer_revisions_assessment_id postgres
+6512; 1259 26119 INDEX public ix_m2_assessments_owner_user_id postgres
+6548; 1259 26120 INDEX public ix_m2_confirmation_assessment_revision postgres
+6517; 1259 26121 INDEX public ix_m2_evaluations_assessment_revision postgres
+6522; 1259 26122 INDEX public ix_m2_findings_assessment_revision postgres
+6507; 1259 26123 INDEX public ix_m2_link_user postgres
+6576; 1259 26124 INDEX public ix_m2_review_events_assessment_revision postgres
+6555; 1259 26125 INDEX public ix_m2_uncertainties_confirmation_id postgres
+6650; 1259 27196 INDEX public ix_measurement_decisions_measure postgres
+6647; 1259 27195 INDEX public ix_measurement_specs_objective postgres
+6597; 1259 26126 INDEX public ix_property_verification_property_id postgres
+6598; 1259 26127 INDEX public ix_property_verification_submitted_by postgres
+6653; 1259 27233 INDEX public ix_qg_auth_binding postgres
+6658; 1259 27288 INDEX public ix_qg_candidates_assessment postgres
+6659; 1259 27289 INDEX public ix_qg_candidates_authorization postgres
+6785; 1259 131103 INDEX public ix_qg_recovery_exception_scope postgres
+6611; 1259 26128 INDEX public ix_verification_audit_created_at postgres
+6612; 1259 26129 INDEX public ix_verification_audit_property_id postgres
+6613; 1259 26130 INDEX public ix_verification_audit_verification_id postgres
+6616; 1259 26131 INDEX public ix_verification_document_property_id postgres
+6617; 1259 26132 INDEX public ix_verification_document_verification_id postgres
+6626; 1259 196720 INDEX public m2_bdj_objective_proposals_attempt_idx postgres
+6789; 1259 147597 INDEX public m2_qg_active_question_candidate_idx postgres
+6790; 1259 147596 INDEX public m2_qg_active_question_live_idx postgres
+6793; 1259 147594 INDEX public m2_qg_active_question_supersedes_key postgres
+6665; 1259 27326 INDEX public m2_qg_candidate_reviews_reviewer_idx postgres
+6660; 1259 188450 INDEX public m2_qg_candidates_one_unresolved_additional postgres
+8153; 0 0 COMMENT public INDEX m2_qg_candidates_one_unresolved_additional postgres
+6850; 1259 304620 INDEX public m2_qg_v7_questions_objective_idx postgres
+6501; 1259 73851 INDEX public uq_favorite_property_user_property postgres
+6510; 1259 26133 INDEX public uq_m2_link_m2_active postgres
+6511; 1259 26134 INDEX public uq_m2_link_marketplace_active postgres
+6788; 1259 131102 INDEX public uq_qg_recovery_exception_active postgres
+6756; 1259 27953 INDEX sitewise_analytics ix_sw_subject_features_competition postgres
+6757; 1259 27954 INDEX sitewise_analytics ix_sw_subject_features_kind postgres
+6685; 1259 27896 INDEX sitewise_app sitewise_property_state postgres
+7185; 2620 27899 TRIGGER demand_gen dedup_audit cp12_barrier postgres
+7186; 2620 27900 TRIGGER demand_gen features cp12_barrier postgres
+7187; 2620 27901 TRIGGER demand_gen pois_master cp12_barrier postgres
+7188; 2620 27902 TRIGGER demand_gen pois_raw cp12_barrier postgres
+7189; 2620 27903 TRIGGER demand_gen states cp12_barrier postgres
+7190; 2620 27904 TRIGGER demand_gen subject_poi_pairs cp12_barrier postgres
+7191; 2620 27905 TRIGGER demand_gen subjects cp12_barrier postgres
+7194; 2620 27974 TRIGGER fyp_features property_population_spatial cp12_barrier postgres
+7207; 2620 232518 TRIGGER project1 routing_design_events rd_events_append_only postgres
+7198; 2620 28072 TRIGGER project1_ai bdj_authorization_consumptions bdj_auth_consumption_append_only postgres
+7199; 2620 28077 TRIGGER project1_ai bdj_authorization_consumptions bdj_consumption_owner_guard postgres
+7030; 2620 26135 TRIGGER project1_ai bdj_real_data_authorizations bdj_real_auth_binding_immutable postgres
+7024; 2620 26136 TRIGGER project1_ai attempt_receipts cp12_barrier postgres
+7026; 2620 26137 TRIGGER project1_ai attempts cp12_barrier postgres
+7028; 2620 26138 TRIGGER project1_ai bdj_raw_responses cp12_barrier postgres
+7031; 2620 26139 TRIGGER project1_ai bdj_result_findings cp12_barrier postgres
+7033; 2620 26140 TRIGGER project1_ai bdj_result_sources cp12_barrier postgres
+7035; 2620 26141 TRIGGER project1_ai bdj_result_validations cp12_barrier postgres
+7037; 2620 26142 TRIGGER project1_ai bdj_results cp12_barrier postgres
+7039; 2620 26143 TRIGGER project1_ai finding_provenance cp12_barrier postgres
+7041; 2620 26144 TRIGGER project1_ai runs cp12_barrier postgres
+7043; 2620 26145 TRIGGER project1_ai schema_versions cp12_barrier postgres
+7025; 2620 26146 TRIGGER project1_ai attempt_receipts immutable_history postgres
+7027; 2620 26147 TRIGGER project1_ai attempts immutable_history postgres
+7208; 2620 287897 TRIGGER project1_ai bdj_objective_dispositions immutable_history postgres
+7029; 2620 26148 TRIGGER project1_ai bdj_raw_responses immutable_history postgres
+7032; 2620 26149 TRIGGER project1_ai bdj_result_findings immutable_history postgres
+7034; 2620 26150 TRIGGER project1_ai bdj_result_sources immutable_history postgres
+7036; 2620 26151 TRIGGER project1_ai bdj_result_validations immutable_history postgres
+7038; 2620 26152 TRIGGER project1_ai bdj_results immutable_history postgres
+7204; 2620 165115 TRIGGER project1_ai explanation_result_validations immutable_history p1ai_owner
+7205; 2620 165116 TRIGGER project1_ai explanation_results immutable_history p1ai_owner
+7040; 2620 26153 TRIGGER project1_ai finding_provenance immutable_history postgres
+7206; 2620 216428 TRIGGER project1_ai qg_dispatch_outcomes immutable_history p1ai_owner
+7042; 2620 26154 TRIGGER project1_ai runs immutable_history postgres
+7209; 2620 303861 TRIGGER project1_ai qg_explanation_audit qg_explanation_audit_append_only postgres
+7210; 2620 303863 TRIGGER project1_ai qg_explanation_audit qg_explanation_audit_no_truncate postgres
+7211; 2620 303862 TRIGGER project1_ai qg_explanation_audit_events qg_explanation_event_append_only postgres
+7212; 2620 303864 TRIGGER project1_ai qg_explanation_audit_events qg_explanation_event_no_truncate postgres
+7044; 2620 26155 TRIGGER public address cp12_barrier postgres
+7045; 2620 26156 TRIGGER public ai_explanation cp12_barrier postgres
+7046; 2620 26157 TRIGGER public assessment cp12_barrier postgres
+7047; 2620 26158 TRIGGER public assessment_workflow_projection cp12_barrier postgres
+7049; 2620 26159 TRIGGER public cq_answer_revisions cp12_barrier postgres
+7051; 2620 26160 TRIGGER public cq_bank_versions cp12_barrier postgres
+7053; 2620 26161 TRIGGER public cq_campaigns cp12_barrier postgres
+7056; 2620 26162 TRIGGER public cq_consent_events cp12_barrier postgres
+7058; 2620 26163 TRIGGER public cq_effective_answers cp12_barrier postgres
+7059; 2620 26164 TRIGGER public cq_lifecycle_events cp12_barrier postgres
+7061; 2620 26165 TRIGGER public cq_manifest_releases cp12_barrier postgres
+7063; 2620 26166 TRIGGER public cq_participants cp12_barrier postgres
+7065; 2620 26167 TRIGGER public cq_presentations cp12_barrier postgres
+7067; 2620 26168 TRIGGER public cq_question_assignments cp12_barrier postgres
+7069; 2620 26169 TRIGGER public cq_rejected_answer_events cp12_barrier postgres
+7071; 2620 26170 TRIGGER public cq_render_events cp12_barrier postgres
+7073; 2620 26171 TRIGGER public cq_routing_decisions cp12_barrier postgres
+7075; 2620 26172 TRIGGER public cq_schema_migrations cp12_barrier postgres
+7076; 2620 26173 TRIGGER public cq_session_controls cp12_barrier postgres
+7078; 2620 26174 TRIGGER public cq_sessions cp12_barrier postgres
+7081; 2620 26175 TRIGGER public cq_stimulus_deliveries cp12_barrier postgres
+7083; 2620 26176 TRIGGER public cq_submission_receipts cp12_barrier postgres
+7086; 2620 26177 TRIGGER public cq_synthetic_cases cp12_barrier postgres
+7088; 2620 26178 TRIGGER public cq_synthetic_execution_events cp12_barrier postgres
+7090; 2620 26179 TRIGGER public cq_synthetic_execution_grants cp12_barrier postgres
+7092; 2620 26180 TRIGGER public cq_synthetic_import_records cp12_barrier postgres
+7094; 2620 26181 TRIGGER public cq_synthetic_import_retirements cp12_barrier postgres
+7096; 2620 26182 TRIGGER public cq_synthetic_import_runs cp12_barrier postgres
+7098; 2620 26183 TRIGGER public cq_synthetic_preview_grants cp12_barrier postgres
+7195; 2620 28025 TRIGGER public district_age_population cp12_barrier postgres
+7100; 2620 26184 TRIGGER public district_demographic cp12_barrier postgres
+7196; 2620 28026 TRIGGER public district_population cp12_barrier postgres
+7101; 2620 26185 TRIGGER public ee01_category_cells cp12_barrier postgres
+7103; 2620 26186 TRIGGER public ee01_measurement_snapshots cp12_barrier postgres
+7105; 2620 26187 TRIGGER public ee01_report_readbacks cp12_barrier postgres
+7107; 2620 26188 TRIGGER public ee01_source_units cp12_barrier postgres
+7110; 2620 26189 TRIGGER public entrepreneur_preferences cp12_barrier postgres
+7111; 2620 26190 TRIGGER public favorite_property cp12_barrier postgres
+7197; 2620 28027 TRIGGER public hh_income_district cp12_barrier postgres
+7112; 2620 26191 TRIGGER public m2_answer_revisions cp12_barrier postgres
+7114; 2620 26192 TRIGGER public m2_assessment_links cp12_barrier postgres
+7115; 2620 26193 TRIGGER public m2_assessments cp12_barrier postgres
+7117; 2620 26194 TRIGGER public m2_bdj_evaluations cp12_barrier postgres
+7120; 2620 26195 TRIGGER public m2_bdj_findings cp12_barrier postgres
+7123; 2620 26196 TRIGGER public m2_business_context_builds cp12_barrier postgres
+7125; 2620 26197 TRIGGER public m2_business_contexts cp12_barrier postgres
+7128; 2620 26198 TRIGGER public m2_candidate_owner_reviews cp12_barrier postgres
+7131; 2620 26199 TRIGGER public m2_candidate_review_assignments cp12_barrier postgres
+7132; 2620 26200 TRIGGER public m2_clarification_events cp12_barrier postgres
+7135; 2620 26201 TRIGGER public m2_confirmation_snapshots cp12_barrier postgres
+7139; 2620 26202 TRIGGER public m2_confirmed_uncertainties cp12_barrier postgres
+7141; 2620 26203 TRIGGER public m2_desired_options cp12_barrier postgres
+7143; 2620 26204 TRIGGER public m2_instrument_versions cp12_barrier postgres
+7145; 2620 26205 TRIGGER public m2_item_versions cp12_barrier postgres
+7147; 2620 26206 TRIGGER public m2_research_clarifications cp12_barrier postgres
+7150; 2620 26207 TRIGGER public m2_research_objective_sources cp12_barrier postgres
+7153; 2620 26208 TRIGGER public m2_research_revisions cp12_barrier postgres
+7156; 2620 26209 TRIGGER public m2_review_events cp12_barrier postgres
+7159; 2620 26210 TRIGGER public m2_review_question_versions cp12_barrier postgres
+7162; 2620 26211 TRIGGER public nearby_competitor cp12_barrier postgres
+7163; 2620 26212 TRIGGER public property cp12_barrier postgres
+7164; 2620 26213 TRIGGER public property_feature cp12_barrier postgres
+7165; 2620 26214 TRIGGER public property_foot_traffic cp12_barrier postgres
+7166; 2620 26215 TRIGGER public property_geospatial_feature cp12_barrier postgres
+7167; 2620 26216 TRIGGER public property_photo cp12_barrier postgres
+7168; 2620 26217 TRIGGER public property_verification cp12_barrier postgres
+7169; 2620 26218 TRIGGER public recommendation_result cp12_barrier postgres
+7170; 2620 26219 TRIGGER public user_tokens cp12_barrier postgres
+7171; 2620 26220 TRIGGER public users cp12_barrier postgres
+7173; 2620 26221 TRIGGER public verification_audit cp12_barrier postgres
+7174; 2620 26222 TRIGGER public verification_document cp12_barrier postgres
+7175; 2620 26223 TRIGGER public virtual_tour cp12_barrier postgres
+7050; 2620 26224 TRIGGER public cq_answer_revisions cq_append_only postgres
+7054; 2620 26225 TRIGGER public cq_campaigns cq_append_only postgres
+7057; 2620 26226 TRIGGER public cq_consent_events cq_append_only postgres
+7060; 2620 26227 TRIGGER public cq_lifecycle_events cq_append_only postgres
+7062; 2620 26228 TRIGGER public cq_manifest_releases cq_append_only postgres
+7064; 2620 26229 TRIGGER public cq_participants cq_append_only postgres
+7066; 2620 26230 TRIGGER public cq_presentations cq_append_only postgres
+7068; 2620 26231 TRIGGER public cq_question_assignments cq_append_only postgres
+7070; 2620 26232 TRIGGER public cq_rejected_answer_events cq_append_only postgres
+7072; 2620 26233 TRIGGER public cq_render_events cq_append_only postgres
+7074; 2620 26234 TRIGGER public cq_routing_decisions cq_append_only postgres
+7077; 2620 26235 TRIGGER public cq_session_controls cq_append_only postgres
+7082; 2620 26236 TRIGGER public cq_stimulus_deliveries cq_append_only postgres
+7084; 2620 26237 TRIGGER public cq_submission_receipts cq_append_only postgres
+7087; 2620 26238 TRIGGER public cq_synthetic_cases cq_append_only postgres
+7089; 2620 26239 TRIGGER public cq_synthetic_execution_events cq_append_only postgres
+7091; 2620 26240 TRIGGER public cq_synthetic_execution_grants cq_append_only postgres
+7093; 2620 26241 TRIGGER public cq_synthetic_import_records cq_append_only postgres
+7095; 2620 26242 TRIGGER public cq_synthetic_import_retirements cq_append_only postgres
+7097; 2620 26243 TRIGGER public cq_synthetic_import_runs cq_append_only postgres
+7099; 2620 26244 TRIGGER public cq_synthetic_preview_grants cq_append_only postgres
+7102; 2620 26245 TRIGGER public ee01_category_cells cq_append_only postgres
+7104; 2620 26246 TRIGGER public ee01_measurement_snapshots cq_append_only postgres
+7106; 2620 26247 TRIGGER public ee01_report_readbacks cq_append_only postgres
+7108; 2620 26248 TRIGGER public ee01_source_units cq_append_only postgres
+7079; 2620 26249 TRIGGER public cq_sessions cq_session_guard postgres
+7052; 2620 26250 TRIGGER public cq_bank_versions cq_source_bank_append_only postgres
+7172; 2620 26251 TRIGGER public users cq_synthetic_login_guard postgres
+7109; 2620 26252 TRIGGER public ee01_source_units ee01_source_binding postgres
+7215; 2620 311803 TRIGGER public m2_restored_v3_justification_decisions immutable_decisions postgres
+7048; 2620 26253 TRIGGER public assessment_workflow_projection immutable_projection postgres
+7113; 2620 26254 TRIGGER public m2_answer_revisions m2_bcb_append_only postgres
+7118; 2620 26255 TRIGGER public m2_bdj_evaluations m2_bcb_append_only postgres
+7121; 2620 26256 TRIGGER public m2_bdj_findings m2_bcb_append_only postgres
+7126; 2620 26257 TRIGGER public m2_business_contexts m2_bcb_append_only postgres
+7133; 2620 26258 TRIGGER public m2_clarification_events m2_bcb_append_only postgres
+7136; 2620 26259 TRIGGER public m2_confirmation_snapshots m2_bcb_append_only postgres
+7140; 2620 26260 TRIGGER public m2_confirmed_uncertainties m2_bcb_append_only postgres
+7157; 2620 26261 TRIGGER public m2_review_events m2_bcb_append_only postgres
+7137; 2620 26262 TRIGGER public m2_confirmation_snapshots m2_bcb_confirmation_status postgres
+7144; 2620 26263 TRIGGER public m2_instrument_versions m2_bcb_instrument_version postgres
+7146; 2620 26264 TRIGGER public m2_item_versions m2_bcb_item_version postgres
+7177; 2620 27138 TRIGGER public m2_bdj_objective_admissions m2_bdj_admission_append_only postgres
+7176; 2620 196719 TRIGGER public m2_bdj_objective_proposals m2_bdj_proposal_source_binding_trg postgres
+7148; 2620 26265 TRIGGER public m2_research_clarifications m2_clarification_append_only postgres
+7179; 2620 27292 TRIGGER public m2_measurement_decisions m2_measurement_decisions_append_only postgres
+7178; 2620 27291 TRIGGER public m2_measurement_specs m2_measurement_specs_append_only postgres
+7151; 2620 26266 TRIGGER public m2_research_objective_sources m2_objective_source_append_only postgres
+7129; 2620 26267 TRIGGER public m2_candidate_owner_reviews m2_owner_review_append_only postgres
+7202; 2620 147600 TRIGGER public m2_qg_active_question m2_qg_active_question_append_only postgres
+7203; 2620 147599 TRIGGER public m2_qg_active_question m2_qg_active_question_one_live postgres
+7180; 2620 27295 TRIGGER public m2_qg_authorizations m2_qg_authorization_guard_trg postgres
+7181; 2620 52610 TRIGGER public m2_qg_authorizations m2_qg_authorizations_authority_guard postgres
+7182; 2620 27293 TRIGGER public m2_qg_candidates m2_qg_candidates_append_only postgres
+7183; 2620 52609 TRIGGER public m2_qg_candidates m2_qg_candidates_authority_guard postgres
+7201; 2620 59593 TRIGGER public m2_qg_consent_consumptions m2_qg_consent_consumption_guard_trg postgres
+7200; 2620 59591 TRIGGER public m2_qg_consent_grants m2_qg_consent_guard_trg postgres
+7184; 2620 122888 TRIGGER public m2_qg_candidate_reviews m2_qg_review_requires_intention_trg postgres
+7214; 2620 304622 TRIGGER public m2_qg_v7_questions m2_qg_v7_questions_guard postgres
+7213; 2620 304624 TRIGGER public m2_qg_v7_runs m2_qg_v7_runs_append_only postgres
+7160; 2620 26268 TRIGGER public m2_review_question_versions m2_question_version_append_only postgres
+7154; 2620 26269 TRIGGER public m2_research_revisions m2_revision_append_only postgres
+7055; 2620 26270 TRIGGER public cq_campaigns refresh_cq_workflow postgres
+7080; 2620 26272 TRIGGER public cq_sessions refresh_cq_workflow postgres
+7085; 2620 26274 TRIGGER public cq_submission_receipts refresh_cq_workflow postgres
+7116; 2620 26276 TRIGGER public m2_assessments refresh_workflow postgres
+7119; 2620 26278 TRIGGER public m2_bdj_evaluations refresh_workflow postgres
+7122; 2620 26280 TRIGGER public m2_bdj_findings refresh_workflow postgres
+7124; 2620 26282 TRIGGER public m2_business_context_builds refresh_workflow postgres
+7127; 2620 26284 TRIGGER public m2_business_contexts refresh_workflow postgres
+7130; 2620 26286 TRIGGER public m2_candidate_owner_reviews refresh_workflow postgres
+7134; 2620 26288 TRIGGER public m2_clarification_events refresh_workflow postgres
+7138; 2620 26290 TRIGGER public m2_confirmation_snapshots refresh_workflow postgres
+7142; 2620 26292 TRIGGER public m2_desired_options refresh_workflow postgres
+7149; 2620 26294 TRIGGER public m2_research_clarifications refresh_workflow postgres
+7152; 2620 26296 TRIGGER public m2_research_objective_sources refresh_workflow postgres
+7155; 2620 26298 TRIGGER public m2_research_revisions refresh_workflow postgres
+7158; 2620 26300 TRIGGER public m2_review_events refresh_workflow postgres
+7161; 2620 26302 TRIGGER public m2_review_question_versions refresh_workflow postgres
+7192; 2620 27955 TRIGGER sitewise_analytics subject_features cp12_barrier postgres
+7193; 2620 27956 TRIGGER sitewise_analytics transit_stop_reconciliation cp12_barrier postgres
+7010; 2606 232488 FK CONSTRAINT project1 routing_design_events routing_design_events_candidate_id_fkey postgres
+7008; 2606 232458 FK CONSTRAINT project1 routing_design_rules routing_design_rules_candidate_id_fkey postgres
+7009; 2606 232463 FK CONSTRAINT project1 routing_design_rules routing_design_rules_superseded_by_fkey postgres
+6859; 2606 26304 FK CONSTRAINT project1_ai attempt_receipts attempt_receipts_run_id_owner_user_id_attempt_no_fkey postgres
+6860; 2606 26309 FK CONSTRAINT project1_ai attempts attempts_run_id_owner_user_id_fkey postgres
+6994; 2606 28066 FK CONSTRAINT project1_ai bdj_authorization_consumptions bdj_authorization_consumptions_authorization_id_fkey postgres
+7011; 2606 287892 FK CONSTRAINT project1_ai bdj_objective_dispositions bdj_objective_dispositions_attempt_fkey postgres
+6861; 2606 26314 FK CONSTRAINT project1_ai bdj_raw_responses bdj_raw_responses_result_id_fkey postgres
+6862; 2606 26319 FK CONSTRAINT project1_ai bdj_result_findings bdj_result_findings_finding_id_fkey postgres
+6863; 2606 26324 FK CONSTRAINT project1_ai bdj_result_findings bdj_result_findings_result_id_fkey postgres
+6864; 2606 26329 FK CONSTRAINT project1_ai bdj_result_sources bdj_result_sources_result_id_fkey postgres
+6865; 2606 26334 FK CONSTRAINT project1_ai bdj_result_validations bdj_result_validations_result_id_fkey postgres
+6866; 2606 26339 FK CONSTRAINT project1_ai bdj_results bdj_results_assessment_id_fkey postgres
+6867; 2606 26344 FK CONSTRAINT project1_ai bdj_results bdj_results_attempt_fk postgres
+7007; 2606 232334 FK CONSTRAINT project1_ai bdj_validation_diagnostics bdj_validation_diagnostics_result_id_fkey postgres
+7004; 2606 165117 FK CONSTRAINT project1_ai explanation_result_validations explanation_result_validations_result_id_fkey p1ai_owner
+7005; 2606 165162 FK CONSTRAINT project1_ai explanation_results explanation_results_attempt_fk p1ai_owner
+6868; 2606 26349 FK CONSTRAINT project1_ai finding_provenance finding_provenance_assessment_id_fkey postgres
+6869; 2606 26354 FK CONSTRAINT project1_ai finding_provenance finding_provenance_finding_id_fkey postgres
+6870; 2606 26359 FK CONSTRAINT project1_ai finding_provenance finding_provenance_run_id_owner_user_id_attempt_no_fkey postgres
+7006; 2606 216422 FK CONSTRAINT project1_ai qg_dispatch_outcomes qg_dispatch_outcomes_run_id_fkey p1ai_owner
+7012; 2606 303848 FK CONSTRAINT project1_ai qg_explanation_audit_events qg_explanation_event_parent postgres
+6871; 2606 26364 FK CONSTRAINT project1_ai runs runs_assessment_id_fkey postgres
+6872; 2606 26369 FK CONSTRAINT public ai_explanation ai_explanation_property_id_fkey postgres
+6873; 2606 26374 FK CONSTRAINT public ai_explanation ai_explanation_user_id_fkey postgres
+6874; 2606 26379 FK CONSTRAINT public assessment assessment_user_id_fkey postgres
+6875; 2606 26384 FK CONSTRAINT public assessment_workflow_projection assessment_workflow_projection_assessment_id_owner_user_id_fkey postgres
+6876; 2606 26389 FK CONSTRAINT public cq_answer_revisions cq_answer_revisions_display_id_session_id_slot_id_fkey postgres
+6877; 2606 26394 FK CONSTRAINT public cq_answer_revisions cq_answer_revisions_session_id_fkey postgres
+6878; 2606 26399 FK CONSTRAINT public cq_campaigns cq_campaigns_assessment_id_fkey postgres
+6879; 2606 26404 FK CONSTRAINT public cq_campaigns cq_campaigns_owner_user_id_fkey postgres
+6880; 2606 26409 FK CONSTRAINT public cq_campaigns cq_campaigns_release_id_fkey postgres
+7000; 2606 98529 FK CONSTRAINT public cq_collection_state cq_collection_state_campaign_id_fkey postgres
+6881; 2606 26414 FK CONSTRAINT public cq_consent_events cq_consent_events_session_id_fkey postgres
+6882; 2606 26419 FK CONSTRAINT public cq_effective_answers cq_effective_answers_answer_event_id_session_id_slot_id_fkey postgres
+6883; 2606 26424 FK CONSTRAINT public cq_effective_answers cq_effective_answers_session_id_fkey postgres
+6884; 2606 26429 FK CONSTRAINT public cq_lifecycle_events cq_lifecycle_events_session_id_fkey postgres
+6885; 2606 26434 FK CONSTRAINT public cq_participants cq_participants_campaign_id_fkey postgres
+6886; 2606 26439 FK CONSTRAINT public cq_participants cq_participants_respondent_user_id_fkey postgres
+6887; 2606 26444 FK CONSTRAINT public cq_presentations cq_presentations_decision_id_session_id_revision_fkey postgres
+6888; 2606 26449 FK CONSTRAINT public cq_presentations cq_presentations_session_id_fkey postgres
+6889; 2606 26454 FK CONSTRAINT public cq_question_assignments cq_question_assignments_bank_version_fkey postgres
+6890; 2606 26459 FK CONSTRAINT public cq_question_assignments cq_question_assignments_release_id_fkey postgres
+6891; 2606 26464 FK CONSTRAINT public cq_rejected_answer_events cq_rejected_answer_events_display_id_session_id_slot_id_fkey postgres
+6892; 2606 26469 FK CONSTRAINT public cq_rejected_answer_events cq_rejected_answer_events_session_id_fkey postgres
+6893; 2606 26474 FK CONSTRAINT public cq_render_events cq_render_events_display_id_session_id_slot_id_fkey postgres
+6894; 2606 26479 FK CONSTRAINT public cq_render_events cq_render_events_session_id_fkey postgres
+6895; 2606 26484 FK CONSTRAINT public cq_routing_decisions cq_routing_decisions_session_id_fkey postgres
+6896; 2606 26489 FK CONSTRAINT public cq_session_controls cq_session_controls_session_id_fkey postgres
+6897; 2606 26494 FK CONSTRAINT public cq_sessions cq_sessions_campaign_id_release_id_fkey postgres
+6898; 2606 26499 FK CONSTRAINT public cq_sessions cq_sessions_campaign_id_respondent_user_id_fkey postgres
+6899; 2606 26504 FK CONSTRAINT public cq_stimulus_deliveries cq_stimulus_deliveries_session_id_fkey postgres
+6900; 2606 26509 FK CONSTRAINT public cq_submission_receipts cq_submission_receipts_session_id_fkey postgres
+6901; 2606 26514 FK CONSTRAINT public cq_synthetic_cases cq_synthetic_cases_run_id_fkey postgres
+6902; 2606 26519 FK CONSTRAINT public cq_synthetic_cases cq_synthetic_cases_session_id_fkey postgres
+6903; 2606 26524 FK CONSTRAINT public cq_synthetic_execution_events cq_synthetic_execution_events_run_id_fkey postgres
+6904; 2606 26529 FK CONSTRAINT public cq_synthetic_execution_events cq_synthetic_execution_events_session_id_fkey postgres
+6905; 2606 26534 FK CONSTRAINT public cq_synthetic_execution_grants cq_synthetic_execution_grants_run_id_developer_user_id_fkey postgres
+6906; 2606 26539 FK CONSTRAINT public cq_synthetic_import_records cq_synthetic_import_records_run_id_fkey postgres
+6907; 2606 26544 FK CONSTRAINT public cq_synthetic_import_retirements cq_synthetic_import_retirements_run_id_fkey postgres
+6908; 2606 26549 FK CONSTRAINT public cq_synthetic_import_runs cq_synthetic_import_runs_owner_user_id_fkey postgres
+6909; 2606 26554 FK CONSTRAINT public cq_synthetic_preview_grants cq_synthetic_preview_grants_run_id_fkey postgres
+6910; 2606 26559 FK CONSTRAINT public ee01_category_cells ee01_category_cells_snapshot_id_fkey postgres
+6911; 2606 26564 FK CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_assessment_id_fkey postgres
+6912; 2606 26569 FK CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_campaign_id_fkey postgres
+6913; 2606 26574 FK CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_owner_user_id_fkey postgres
+6914; 2606 26579 FK CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_release_id_fkey postgres
+6915; 2606 26584 FK CONSTRAINT public ee01_measurement_snapshots ee01_measurement_snapshots_release_id_slot_id_fkey postgres
+6916; 2606 26589 FK CONSTRAINT public ee01_report_readbacks ee01_report_readbacks_snapshot_id_fkey postgres
+6917; 2606 26594 FK CONSTRAINT public ee01_source_units ee01_source_units_answer_id_fkey postgres
+6918; 2606 26599 FK CONSTRAINT public ee01_source_units ee01_source_units_rejected_id_fkey postgres
+6919; 2606 26604 FK CONSTRAINT public ee01_source_units ee01_source_units_render_id_fkey postgres
+6920; 2606 26609 FK CONSTRAINT public ee01_source_units ee01_source_units_session_id_fkey postgres
+6921; 2606 26614 FK CONSTRAINT public ee01_source_units ee01_source_units_snapshot_id_fkey postgres
+6922; 2606 26619 FK CONSTRAINT public entrepreneur_preferences entrepreneur_preferences_user_id_fkey postgres
+6923; 2606 26629 FK CONSTRAINT public favorite_property favorite_property_user_id_fkey postgres
+6985; 2606 27130 FK CONSTRAINT public m2_bdj_objective_admissions fk_admission_proposal_identity postgres
+6937; 2606 26634 FK CONSTRAINT public m2_business_contexts fk_bcb_confirmation_source postgres
+6943; 2606 26639 FK CONSTRAINT public m2_confirmation_snapshots fk_m2_confirmation_actor postgres
+6944; 2606 26644 FK CONSTRAINT public m2_confirmation_snapshots fk_m2_confirmation_owner postgres
+6926; 2606 26649 FK CONSTRAINT public m2_assessment_links fk_m2_link_assessment_user postgres
+6927; 2606 26654 FK CONSTRAINT public m2_assessment_links fk_m2_link_created_by postgres
+6928; 2606 26659 FK CONSTRAINT public m2_assessment_links fk_m2_link_revoked_by postgres
+6929; 2606 26664 FK CONSTRAINT public m2_assessment_links fk_m2_link_user postgres
+6930; 2606 26669 FK CONSTRAINT public m2_assessments fk_m2_owner_user postgres
+6954; 2606 26674 FK CONSTRAINT public m2_review_events fk_m2_review_actor postgres
+6955; 2606 26679 FK CONSTRAINT public m2_review_events fk_m2_review_owner postgres
+6946; 2606 26684 FK CONSTRAINT public m2_confirmed_uncertainties fk_m2_uncertainty_actor postgres
+6986; 2606 27190 FK CONSTRAINT public m2_measurement_decisions fk_measurement_decision_spec postgres
+6924; 2606 26689 FK CONSTRAINT public m2_answer_revisions m2_answer_revisions_assessment_id_fkey postgres
+6925; 2606 26694 FK CONSTRAINT public m2_answer_revisions m2_answer_revisions_item_version_id_fkey postgres
+6931; 2606 26699 FK CONSTRAINT public m2_assessments m2_assessments_instrument_id_fkey postgres
+6932; 2606 26704 FK CONSTRAINT public m2_bdj_evaluations m2_bdj_evaluations_assessment_id_fkey postgres
+6933; 2606 26709 FK CONSTRAINT public m2_bdj_findings m2_bdj_findings_assessment_id_fkey postgres
+6984; 2606 27072 FK CONSTRAINT public m2_bdj_objective_decisions m2_bdj_objective_decisions_proposal_id_fkey postgres
+6980; 2606 196707 FK CONSTRAINT public m2_bdj_objective_proposals m2_bdj_objective_proposals_assessment_fkey postgres
+6981; 2606 196697 FK CONSTRAINT public m2_bdj_objective_proposals m2_bdj_objective_proposals_attempt_fkey postgres
+6982; 2606 196702 FK CONSTRAINT public m2_bdj_objective_proposals m2_bdj_objective_proposals_owner_fkey postgres
+6983; 2606 196712 FK CONSTRAINT public m2_bdj_objective_proposals m2_bdj_objective_proposals_revision_fkey postgres
+6934; 2606 26714 FK CONSTRAINT public m2_business_context_builds m2_business_context_builds_confirmation_id_assessment_id_a_fkey postgres
+6935; 2606 26719 FK CONSTRAINT public m2_business_context_builds m2_business_context_builds_context_id_confirmation_id_asse_fkey postgres
+6936; 2606 26724 FK CONSTRAINT public m2_business_context_builds m2_business_context_builds_context_id_fkey postgres
+6938; 2606 26729 FK CONSTRAINT public m2_candidate_owner_reviews m2_candidate_owner_reviews_candidate_id_reviewer_id_fkey postgres
+6939; 2606 26734 FK CONSTRAINT public m2_candidate_review_assignments m2_candidate_review_assignments_candidate_id_fkey postgres
+6940; 2606 26739 FK CONSTRAINT public m2_clarification_events m2_clarification_events_assessment_id_actor_user_id_fkey postgres
+6941; 2606 26744 FK CONSTRAINT public m2_clarification_events m2_clarification_events_assessment_id_fkey postgres
+6942; 2606 26749 FK CONSTRAINT public m2_clarification_events m2_clarification_events_finding_id_assessment_id_assessmen_fkey postgres
+6945; 2606 26754 FK CONSTRAINT public m2_confirmation_snapshots m2_confirmation_snapshots_assessment_id_fkey postgres
+6947; 2606 26759 FK CONSTRAINT public m2_confirmed_uncertainties m2_confirmed_uncertainties_confirmation_id_fkey postgres
+6948; 2606 26764 FK CONSTRAINT public m2_desired_options m2_desired_options_question_version_fkey postgres
+6949; 2606 26769 FK CONSTRAINT public m2_item_versions m2_item_versions_instrument_id_fkey postgres
+7002; 2606 147584 FK CONSTRAINT public m2_qg_active_question m2_qg_active_question_candidate_id_fkey postgres
+7003; 2606 147589 FK CONSTRAINT public m2_qg_active_question m2_qg_active_question_supersedes_fkey postgres
+6987; 2606 27228 FK CONSTRAINT public m2_qg_authorizations m2_qg_authorizations_objective_admission_id_fkey postgres
+6988; 2606 52595 FK CONSTRAINT public m2_qg_authorizations m2_qg_authorizations_objective_decision_fkey postgres
+6992; 2606 27321 FK CONSTRAINT public m2_qg_candidate_reviews m2_qg_candidate_reviews_candidate_id_fkey postgres
+6989; 2606 27278 FK CONSTRAINT public m2_qg_candidates m2_qg_candidates_objective_admission_id_fkey postgres
+6990; 2606 52590 FK CONSTRAINT public m2_qg_candidates m2_qg_candidates_objective_decision_fkey postgres
+6991; 2606 27283 FK CONSTRAINT public m2_qg_candidates m2_qg_candidates_qg_authorization_id_fkey postgres
+6998; 2606 59585 FK CONSTRAINT public m2_qg_consent_consumptions m2_qg_consent_consumptions_authorization_fkey postgres
+6999; 2606 59580 FK CONSTRAINT public m2_qg_consent_consumptions m2_qg_consent_consumptions_grant_fkey postgres
+6995; 2606 59552 FK CONSTRAINT public m2_qg_consent_grants m2_qg_consent_grants_assessment_fkey postgres
+6996; 2606 59557 FK CONSTRAINT public m2_qg_consent_grants m2_qg_consent_grants_confirmation_fkey postgres
+6997; 2606 59562 FK CONSTRAINT public m2_qg_consent_grants m2_qg_consent_grants_decision_fkey postgres
+7001; 2606 131097 FK CONSTRAINT public m2_qg_recovery_exceptions m2_qg_recovery_exceptions_prior_authorization_id_fkey postgres
+7017; 2606 304610 FK CONSTRAINT public m2_qg_v7_questions m2_qg_v7_questions_assessment_id_fkey postgres
+7018; 2606 304615 FK CONSTRAINT public m2_qg_v7_questions m2_qg_v7_questions_confirmation_id_fkey postgres
+7019; 2606 304605 FK CONSTRAINT public m2_qg_v7_questions m2_qg_v7_questions_run_id_fkey postgres
+7013; 2606 304554 FK CONSTRAINT public m2_qg_v7_runs m2_qg_v7_runs_assessment_id_fkey postgres
+7014; 2606 304559 FK CONSTRAINT public m2_qg_v7_runs m2_qg_v7_runs_confirmation_id_fkey postgres
+7015; 2606 304564 FK CONSTRAINT public m2_qg_v7_runs m2_qg_v7_runs_instrument_id_fkey postgres
+7016; 2606 304569 FK CONSTRAINT public m2_qg_v7_runs m2_qg_v7_runs_qg_authorization_id_fkey postgres
+6950; 2606 26774 FK CONSTRAINT public m2_research_clarifications m2_research_clarifications_objective_id_fkey postgres
+6951; 2606 26779 FK CONSTRAINT public m2_research_objective_sources m2_research_objective_sources_objective_id_fkey postgres
+6952; 2606 26784 FK CONSTRAINT public m2_research_revisions m2_research_revisions_child_id_fkey postgres
+6953; 2606 26789 FK CONSTRAINT public m2_research_revisions m2_research_revisions_parent_id_fkey postgres
+7020; 2606 311795 FK CONSTRAINT public m2_restored_v3_justification_decisions m2_restored_v3_justification__confirmation_id_assessment_i_fkey postgres
+7021; 2606 311790 FK CONSTRAINT public m2_restored_v3_justification_decisions m2_restored_v3_justification__context_id_confirmation_id_a_fkey postgres
+7022; 2606 311780 FK CONSTRAINT public m2_restored_v3_justification_decisions m2_restored_v3_justification_decisions_assessment_id_fkey postgres
+7023; 2606 311785 FK CONSTRAINT public m2_restored_v3_justification_decisions m2_restored_v3_justification_decisions_confirmation_id_fkey postgres
+6956; 2606 26794 FK CONSTRAINT public m2_review_events m2_review_events_assessment_id_fkey postgres
+6957; 2606 26799 FK CONSTRAINT public m2_review_question_versions m2_review_question_versions_objective_id_fkey postgres
+6958; 2606 26804 FK CONSTRAINT public m2_review_question_versions m2_review_question_versions_supersedes_fkey postgres
+6959; 2606 26809 FK CONSTRAINT public nearby_competitor nearby_competitor_property_id_fkey postgres
+6960; 2606 26814 FK CONSTRAINT public property property_address_id_fkey postgres
+6961; 2606 26819 FK CONSTRAINT public property property_district_id_fkey postgres
+6963; 2606 26824 FK CONSTRAINT public property_feature property_feature_property_id_fkey postgres
+6964; 2606 26829 FK CONSTRAINT public property_foot_traffic property_foot_traffic_property_id_fkey postgres
+6965; 2606 26834 FK CONSTRAINT public property_geospatial_feature property_geospatial_feature_property_id_fkey postgres
+6966; 2606 26839 FK CONSTRAINT public property_photo property_photo_property_id_fkey postgres
+6962; 2606 26844 FK CONSTRAINT public property property_user_id_fkey postgres
+6967; 2606 26849 FK CONSTRAINT public property_verification property_verification_property_id_fkey postgres
+6968; 2606 26854 FK CONSTRAINT public property_verification property_verification_reviewed_by_fkey postgres
+6969; 2606 26859 FK CONSTRAINT public property_verification property_verification_submitted_by_fkey postgres
+6970; 2606 26864 FK CONSTRAINT public recommendation_result recommendation_result_property_id_fkey postgres
+6971; 2606 26869 FK CONSTRAINT public recommendation_result recommendation_result_user_id_fkey postgres
+6972; 2606 26874 FK CONSTRAINT public user_tokens user_tokens_user_id_fkey postgres
+6973; 2606 26879 FK CONSTRAINT public verification_audit verification_audit_admin_user_id_fkey postgres
+6974; 2606 26884 FK CONSTRAINT public verification_audit verification_audit_property_id_fkey postgres
+6975; 2606 26889 FK CONSTRAINT public verification_audit verification_audit_verification_id_fkey postgres
+6976; 2606 26894 FK CONSTRAINT public verification_document verification_document_property_id_fkey postgres
+6977; 2606 26899 FK CONSTRAINT public verification_document verification_document_uploaded_by_fkey postgres
+6978; 2606 26904 FK CONSTRAINT public verification_document verification_document_verification_id_fkey postgres
+6979; 2606 26909 FK CONSTRAINT public virtual_tour virtual_tour_property_id_fkey postgres
+6993; 2606 27957 FK CONSTRAINT sitewise_analytics subject_features subject_features_subject_id_fkey postgres
+7368; 0 24680 ROW SECURITY cp12 operations postgres
+7456; 3256 26914 POLICY cp12 operations owner_scope postgres
+7590; 3256 232519 POLICY project1 routing_design_candidates rd_candidates_app postgres
+7592; 3256 232521 POLICY project1 routing_design_events rd_events_app postgres
+7591; 3256 232520 POLICY project1 routing_design_rules rd_rules_app postgres
+7447; 0 232355 ROW SECURITY project1 routing_design_candidates postgres
+7449; 0 232469 ROW SECURITY project1 routing_design_events postgres
+7448; 0 232418 ROW SECURITY project1 routing_design_rules postgres
+7369; 0 24722 ROW SECURITY project1_ai attempt_receipts postgres
+7370; 0 24735 ROW SECURITY project1_ai attempts postgres
+7604; 3256 303857 POLICY project1_ai qg_explanation_audit audit_read postgres
+7605; 3256 303858 POLICY project1_ai qg_explanation_audit_events audit_read postgres
+7436; 0 28050 ROW SECURITY project1_ai bdj_authorization_consumptions postgres
+7450; 0 287870 ROW SECURITY project1_ai bdj_objective_dispositions postgres
+7371; 0 24753 ROW SECURITY project1_ai bdj_raw_responses postgres
+7372; 0 24774 ROW SECURITY project1_ai bdj_real_data_authorizations postgres
+7373; 0 24797 ROW SECURITY project1_ai bdj_result_findings postgres
+7374; 0 24807 ROW SECURITY project1_ai bdj_result_sources postgres
+7375; 0 24823 ROW SECURITY project1_ai bdj_result_validations postgres
+7376; 0 24838 ROW SECURITY project1_ai bdj_results postgres
+7446; 0 232313 ROW SECURITY project1_ai bdj_validation_diagnostics postgres
+7558; 3256 28041 POLICY project1_ai bdj_real_data_authorizations engine_all postgres
+7442; 0 165019 ROW SECURITY project1_ai explanation_result_validations p1ai_owner
+7443; 0 165031 ROW SECURITY project1_ai explanation_results p1ai_owner
+7377; 0 24881 ROW SECURITY project1_ai finding_provenance postgres
+7444; 0 188476 ROW SECURITY project1_ai m2_objective_autogeneration postgres
+7606; 3256 303859 POLICY project1_ai qg_explanation_audit owner_admin_read postgres
+7607; 3256 303860 POLICY project1_ai qg_explanation_audit_events owner_admin_read postgres
+7457; 3256 26915 POLICY project1_ai attempt_receipts owner_scope postgres
+7458; 3256 26916 POLICY project1_ai attempts owner_scope postgres
+7560; 3256 28073 POLICY project1_ai bdj_authorization_consumptions owner_scope postgres
+7600; 3256 287898 POLICY project1_ai bdj_objective_dispositions owner_scope postgres
+7459; 3256 26917 POLICY project1_ai bdj_raw_responses owner_scope postgres
+7557; 3256 28040 POLICY project1_ai bdj_real_data_authorizations owner_scope postgres
+7460; 3256 26918 POLICY project1_ai bdj_result_findings owner_scope postgres
+7462; 3256 26919 POLICY project1_ai bdj_result_sources owner_scope postgres
+7463; 3256 26920 POLICY project1_ai bdj_result_validations owner_scope postgres
+7464; 3256 26921 POLICY project1_ai bdj_results owner_scope postgres
+7585; 3256 232340 POLICY project1_ai bdj_validation_diagnostics owner_scope postgres
+7595; 3256 165169 POLICY project1_ai explanation_result_validations owner_scope p1ai_owner
+7593; 3256 165167 POLICY project1_ai explanation_results owner_scope p1ai_owner
+7465; 3256 26922 POLICY project1_ai finding_provenance owner_scope postgres
+7597; 3256 188492 POLICY project1_ai m2_objective_autogeneration owner_scope postgres
+7599; 3256 216427 POLICY project1_ai qg_dispatch_outcomes owner_scope p1ai_owner
+7602; 3256 303855 POLICY project1_ai qg_explanation_audit owner_scope postgres
+7603; 3256 303856 POLICY project1_ai qg_explanation_audit_events owner_scope postgres
+7467; 3256 26923 POLICY project1_ai runs owner_scope postgres
+7445; 0 216401 ROW SECURITY project1_ai qg_dispatch_outcomes p1ai_owner
+7451; 0 303770 ROW SECURITY project1_ai qg_explanation_audit postgres
+7452; 0 303813 ROW SECURITY project1_ai qg_explanation_audit_events postgres
+7378; 0 24904 ROW SECURITY project1_ai runs postgres
+7468; 3256 26924 POLICY project1_ai attempt_receipts technical_audit_read postgres
+7469; 3256 26925 POLICY project1_ai attempts technical_audit_read postgres
+7601; 3256 287899 POLICY project1_ai bdj_objective_dispositions technical_audit_read postgres
+7470; 3256 26926 POLICY project1_ai bdj_raw_responses technical_audit_read postgres
+7559; 3256 28042 POLICY project1_ai bdj_real_data_authorizations technical_audit_read postgres
+7471; 3256 26927 POLICY project1_ai bdj_result_findings technical_audit_read postgres
+7472; 3256 26928 POLICY project1_ai bdj_result_sources technical_audit_read postgres
+7473; 3256 26929 POLICY project1_ai bdj_result_validations technical_audit_read postgres
+7474; 3256 26930 POLICY project1_ai bdj_results technical_audit_read postgres
+7589; 3256 232341 POLICY project1_ai bdj_validation_diagnostics technical_audit_read postgres
+7596; 3256 165170 POLICY project1_ai explanation_result_validations technical_audit_read p1ai_owner
+7594; 3256 165168 POLICY project1_ai explanation_results technical_audit_read p1ai_owner
+7475; 3256 26931 POLICY project1_ai finding_provenance technical_audit_read postgres
+7598; 3256 188493 POLICY project1_ai m2_objective_autogeneration technical_audit_read postgres
+7476; 3256 26932 POLICY project1_ai runs technical_audit_read postgres
+7379; 0 24956 ROW SECURITY public assessment_workflow_projection postgres
+7380; 0 24976 ROW SECURITY public cq_answer_revisions postgres
+7381; 0 24994 ROW SECURITY public cq_bank_versions postgres
+7382; 0 25005 ROW SECURITY public cq_campaigns postgres
+7439; 0 98511 ROW SECURITY public cq_collection_state postgres
+7583; 3256 98535 POLICY public cq_collection_state cq_collection_state_owner_insert postgres
+7582; 3256 98534 POLICY public cq_collection_state cq_collection_state_owner_read postgres
+7584; 3256 98536 POLICY public cq_collection_state cq_collection_state_owner_update postgres
+7586; 3256 98538 POLICY public cq_collection_state cq_collection_state_publisher_read postgres
+7383; 0 25014 ROW SECURITY public cq_consent_events postgres
+7384; 0 25026 ROW SECURITY public cq_effective_answers postgres
+7385; 0 25038 ROW SECURITY public cq_lifecycle_events postgres
+7386; 0 25050 ROW SECURITY public cq_manifest_releases postgres
+7565; 3256 65550 POLICY public cq_campaigns cq_owner_insert postgres
+7566; 3256 65551 POLICY public cq_participants cq_owner_invite_insert postgres
+7570; 3256 73809 POLICY public cq_campaigns cq_participant_read postgres
+7387; 0 25065 ROW SECURITY public cq_participants postgres
+7388; 0 25072 ROW SECURITY public cq_presentations postgres
+7578; 3256 73871 POLICY public cq_question_assignments cq_publisher_assignment_insert postgres
+7577; 3256 73870 POLICY public cq_question_assignments cq_publisher_assignment_read postgres
+7576; 3256 73869 POLICY public cq_bank_versions cq_publisher_bank_insert postgres
+7575; 3256 73868 POLICY public cq_bank_versions cq_publisher_bank_read postgres
+7580; 3256 73873 POLICY public cq_campaigns cq_publisher_campaign_insert postgres
+7579; 3256 73872 POLICY public cq_campaigns cq_publisher_campaign_read postgres
+7519; 3256 73867 POLICY public cq_manifest_releases cq_publisher_release_insert postgres
+7518; 3256 73866 POLICY public cq_manifest_releases cq_publisher_release_read postgres
+7389; 0 25083 ROW SECURITY public cq_question_assignments postgres
+7390; 0 25095 ROW SECURITY public cq_rejected_answer_events postgres
+7391; 0 25110 ROW SECURITY public cq_render_events postgres
+7567; 3256 73817 POLICY public cq_answer_revisions cq_respondent_insert postgres
+7573; 3256 73812 POLICY public cq_consent_events cq_respondent_insert postgres
+7562; 3256 73815 POLICY public cq_effective_answers cq_respondent_insert postgres
+7461; 3256 73819 POLICY public cq_lifecycle_events cq_respondent_insert postgres
+7563; 3256 73816 POLICY public cq_presentations cq_respondent_insert postgres
+7496; 3256 73821 POLICY public cq_rejected_answer_events cq_respondent_insert postgres
+7495; 3256 73820 POLICY public cq_render_events cq_respondent_insert postgres
+7539; 3256 73814 POLICY public cq_routing_decisions cq_respondent_insert postgres
+7497; 3256 73822 POLICY public cq_session_controls cq_respondent_insert postgres
+7569; 3256 65552 POLICY public cq_sessions cq_respondent_insert postgres
+7574; 3256 73813 POLICY public cq_stimulus_deliveries cq_respondent_insert postgres
+7568; 3256 73818 POLICY public cq_submission_receipts cq_respondent_insert postgres
+7572; 3256 73811 POLICY public cq_effective_answers cq_respondent_update postgres
+7571; 3256 73810 POLICY public cq_sessions cq_respondent_update postgres
+7392; 0 25120 ROW SECURITY public cq_routing_decisions postgres
+7393; 0 25142 ROW SECURITY public cq_session_controls postgres
+7394; 0 25158 ROW SECURITY public cq_sessions postgres
+7395; 0 25176 ROW SECURITY public cq_stimulus_deliveries postgres
+7396; 0 25186 ROW SECURITY public cq_submission_receipts postgres
+7397; 0 25201 ROW SECURITY public cq_synthetic_cases postgres
+7398; 0 25221 ROW SECURITY public cq_synthetic_execution_events postgres
+7399; 0 25245 ROW SECURITY public cq_synthetic_execution_grants postgres
+7400; 0 25255 ROW SECURITY public cq_synthetic_import_records postgres
+7401; 0 25280 ROW SECURITY public cq_synthetic_import_retirements postgres
+7402; 0 25290 ROW SECURITY public cq_synthetic_import_runs postgres
+7403; 0 25316 ROW SECURITY public cq_synthetic_preview_grants postgres
+7477; 3256 26933 POLICY public ee01_category_cells ee01_actor postgres
+7478; 3256 26935 POLICY public ee01_measurement_snapshots ee01_actor postgres
+7479; 3256 26937 POLICY public ee01_report_readbacks ee01_actor postgres
+7480; 3256 26939 POLICY public ee01_source_units ee01_actor postgres
+7404; 0 25338 ROW SECURITY public ee01_category_cells postgres
+7405; 0 25352 ROW SECURITY public ee01_measurement_snapshots postgres
+7481; 3256 26941 POLICY public cq_answer_revisions ee01_owner_read postgres
+7482; 3256 26942 POLICY public cq_bank_versions ee01_owner_read postgres
+7483; 3256 26943 POLICY public cq_campaigns ee01_owner_read postgres
+7484; 3256 26944 POLICY public cq_consent_events ee01_owner_read postgres
+7485; 3256 26945 POLICY public cq_lifecycle_events ee01_owner_read postgres
+7486; 3256 26946 POLICY public cq_manifest_releases ee01_owner_read postgres
+7487; 3256 26947 POLICY public cq_presentations ee01_owner_read postgres
+7488; 3256 26948 POLICY public cq_question_assignments ee01_owner_read postgres
+7489; 3256 26949 POLICY public cq_rejected_answer_events ee01_owner_read postgres
+7490; 3256 26950 POLICY public cq_render_events ee01_owner_read postgres
+7492; 3256 26951 POLICY public cq_session_controls ee01_owner_read postgres
+7501; 3256 26952 POLICY public cq_sessions ee01_owner_read postgres
+7493; 3256 26953 POLICY public cq_stimulus_deliveries ee01_owner_read postgres
+7406; 0 25381 ROW SECURITY public ee01_report_readbacks postgres
+7407; 0 25394 ROW SECURITY public ee01_source_units postgres
+7555; 3256 28035 POLICY public m2_research_clarifications insert_scope postgres
+7554; 3256 28034 POLICY public m2_research_objective_sources insert_scope postgres
+7556; 3256 28036 POLICY public m2_research_revisions insert_scope postgres
+7408; 0 25419 ROW SECURITY public m2_answer_revisions postgres
+7409; 0 25432 ROW SECURITY public m2_assessment_links postgres
+7410; 0 25447 ROW SECURITY public m2_assessments postgres
+7411; 0 25457 ROW SECURITY public m2_bdj_evaluations postgres
+7412; 0 25467 ROW SECURITY public m2_bdj_findings postgres
+7430; 0 27105 ROW SECURITY public m2_bdj_objective_admissions postgres
+7429; 0 27053 ROW SECURITY public m2_bdj_objective_decisions postgres
+7428; 0 27013 ROW SECURITY public m2_bdj_objective_proposals postgres
+7413; 0 25486 ROW SECURITY public m2_business_context_builds postgres
+7414; 0 25504 ROW SECURITY public m2_business_contexts postgres
+7415; 0 25534 ROW SECURITY public m2_candidate_owner_reviews postgres
+7416; 0 25547 ROW SECURITY public m2_candidate_review_assignments postgres
+7417; 0 25556 ROW SECURITY public m2_clarification_events postgres
+7418; 0 25572 ROW SECURITY public m2_confirmation_snapshots postgres
+7419; 0 25587 ROW SECURITY public m2_confirmed_uncertainties postgres
+7420; 0 25599 ROW SECURITY public m2_desired_options postgres
+7421; 0 25607 ROW SECURITY public m2_instrument_versions postgres
+7422; 0 25617 ROW SECURITY public m2_item_versions postgres
+7432; 0 27167 ROW SECURITY public m2_measurement_decisions postgres
+7431; 0 27140 ROW SECURITY public m2_measurement_specs postgres
+7441; 0 147555 ROW SECURITY public m2_qg_active_question postgres
+7433; 0 27197 ROW SECURITY public m2_qg_authorizations postgres
+7435; 0 27303 ROW SECURITY public m2_qg_candidate_reviews postgres
+7434; 0 27234 ROW SECURITY public m2_qg_candidates postgres
+7438; 0 59567 ROW SECURITY public m2_qg_consent_consumptions postgres
+7437; 0 59502 ROW SECURITY public m2_qg_consent_grants postgres
+7440; 0 131072 ROW SECURITY public m2_qg_recovery_exceptions postgres
+7454; 0 304574 ROW SECURITY public m2_qg_v7_questions postgres
+7453; 0 304513 ROW SECURITY public m2_qg_v7_runs postgres
+7423; 0 25632 ROW SECURITY public m2_research_clarifications postgres
+7424; 0 25641 ROW SECURITY public m2_research_objective_sources postgres
+7425; 0 25649 ROW SECURITY public m2_research_revisions postgres
+7455; 0 311754 ROW SECURITY public m2_restored_v3_justification_decisions postgres
+7426; 0 25658 ROW SECURITY public m2_review_events postgres
+7427; 0 25668 ROW SECURITY public m2_review_question_versions postgres
+7610; 3256 311800 POLICY public m2_restored_v3_justification_decisions owned_decisions postgres
+7609; 3256 304627 POLICY public m2_qg_v7_questions owned_questions postgres
+7608; 3256 304625 POLICY public m2_qg_v7_runs owned_runs postgres
+7494; 3256 26954 POLICY public assessment_workflow_projection owner_scope postgres
+7536; 3256 27082 POLICY public m2_answer_revisions owner_scope postgres
+7498; 3256 26957 POLICY public m2_assessment_links owner_scope postgres
+7535; 3256 27081 POLICY public m2_assessments owner_scope postgres
+7537; 3256 27084 POLICY public m2_bdj_evaluations owner_scope postgres
+7538; 3256 27086 POLICY public m2_bdj_findings owner_scope postgres
+7548; 3256 27139 POLICY public m2_bdj_objective_admissions owner_scope postgres
+7547; 3256 27102 POLICY public m2_bdj_objective_decisions owner_scope postgres
+7546; 3256 27100 POLICY public m2_bdj_objective_proposals owner_scope postgres
+7543; 3256 27094 POLICY public m2_business_context_builds owner_scope postgres
+7542; 3256 27092 POLICY public m2_business_contexts owner_scope postgres
+7499; 3256 26965 POLICY public m2_candidate_owner_reviews owner_scope postgres
+7500; 3256 26966 POLICY public m2_clarification_events owner_scope postgres
+7541; 3256 27090 POLICY public m2_confirmation_snapshots owner_scope postgres
+7544; 3256 27096 POLICY public m2_confirmed_uncertainties owner_scope postgres
+7491; 3256 26972 POLICY public m2_desired_options owner_scope postgres
+7550; 3256 27297 POLICY public m2_measurement_decisions owner_scope postgres
+7549; 3256 27296 POLICY public m2_measurement_specs owner_scope postgres
+7588; 3256 147606 POLICY public m2_qg_active_question owner_scope postgres
+7551; 3256 27298 POLICY public m2_qg_authorizations owner_scope postgres
+7553; 3256 27327 POLICY public m2_qg_candidate_reviews owner_scope postgres
+7552; 3256 27299 POLICY public m2_qg_candidates owner_scope postgres
+7564; 3256 59595 POLICY public m2_qg_consent_consumptions owner_scope postgres
+7561; 3256 59594 POLICY public m2_qg_consent_grants owner_scope postgres
+7587; 3256 131104 POLICY public m2_qg_recovery_exceptions owner_scope postgres
+7502; 3256 26973 POLICY public m2_research_clarifications owner_scope postgres
+7503; 3256 26974 POLICY public m2_research_objective_sources owner_scope postgres
+7504; 3256 26975 POLICY public m2_research_revisions owner_scope postgres
+7540; 3256 27088 POLICY public m2_review_events owner_scope postgres
+7505; 3256 26978 POLICY public m2_review_question_versions owner_scope postgres
+7545; 3256 27098 POLICY public m2_instrument_versions reference_read postgres
+7532; 3256 27099 POLICY public m2_item_versions reference_read postgres
+7506; 3256 26981 POLICY public cq_campaigns synthetic_campaign_grant postgres
+7466; 3256 26982 POLICY public cq_synthetic_preview_grants synthetic_developer_self postgres
+7507; 3256 26983 POLICY public cq_synthetic_execution_events synthetic_execution_append postgres
+7508; 3256 26984 POLICY public cq_answer_revisions synthetic_execution_insert postgres
+7509; 3256 26985 POLICY public cq_consent_events synthetic_execution_insert postgres
+7510; 3256 26986 POLICY public cq_effective_answers synthetic_execution_insert postgres
+7511; 3256 26987 POLICY public cq_lifecycle_events synthetic_execution_insert postgres
+7512; 3256 26988 POLICY public cq_presentations synthetic_execution_insert postgres
+7513; 3256 26989 POLICY public cq_rejected_answer_events synthetic_execution_insert postgres
+7514; 3256 26990 POLICY public cq_render_events synthetic_execution_insert postgres
+7515; 3256 26991 POLICY public cq_routing_decisions synthetic_execution_insert postgres
+7516; 3256 26992 POLICY public cq_stimulus_deliveries synthetic_execution_insert postgres
+7517; 3256 26993 POLICY public cq_submission_receipts synthetic_execution_insert postgres
+7581; 3256 26994 POLICY public cq_participants synthetic_execution_read postgres
+7520; 3256 26995 POLICY public cq_routing_decisions synthetic_execution_read postgres
+7521; 3256 26996 POLICY public cq_synthetic_cases synthetic_execution_read postgres
+7522; 3256 26997 POLICY public cq_synthetic_execution_events synthetic_execution_read postgres
+7523; 3256 26998 POLICY public cq_synthetic_execution_grants synthetic_execution_read postgres
+7524; 3256 26999 POLICY public cq_effective_answers synthetic_execution_update postgres
+7525; 3256 27000 POLICY public cq_sessions synthetic_execution_update postgres
+7527; 3256 27001 POLICY public ee01_measurement_snapshots synthetic_generated_snapshot_read postgres
+7528; 3256 27002 POLICY public cq_synthetic_import_runs synthetic_granted_run postgres
+7529; 3256 27003 POLICY public cq_synthetic_import_records synthetic_owner postgres
+7530; 3256 27004 POLICY public cq_synthetic_import_retirements synthetic_owner postgres
+7531; 3256 27005 POLICY public cq_synthetic_import_runs synthetic_owner postgres
+7526; 3256 27006 POLICY public cq_effective_answers synthetic_owner_inspection postgres
+7533; 3256 27007 POLICY public cq_submission_receipts synthetic_owner_inspection postgres
+7534; 3256 27008 POLICY public ee01_measurement_snapshots synthetic_snapshot_grant postgres
+2921; 826 28029 DEFAULT ACL cp12 DEFAULT PRIVILEGES FOR FUNCTIONS postgres
+2920; 826 28028 DEFAULT ACL cp12 DEFAULT PRIVILEGES FOR TABLES postgres
+2918; 826 27924 DEFAULT ACL demand_gen DEFAULT PRIVILEGES FOR TABLES postgres
+2915; 826 27922 DEFAULT ACL fyp DEFAULT PRIVILEGES FOR TABLES postgres
+2919; 826 27984 DEFAULT ACL fyp_features DEFAULT PRIVILEGES FOR TABLES postgres
+2914; 826 27341 DEFAULT ACL project1_ai DEFAULT PRIVILEGES FOR TABLES postgres
+2913; 826 27340 DEFAULT ACL public DEFAULT PRIVILEGES FOR SEQUENCES postgres
+2912; 826 27339 DEFAULT ACL public DEFAULT PRIVILEGES FOR TABLES postgres
+2917; 826 27983 DEFAULT ACL sitewise_analytics DEFAULT PRIVILEGES FOR TABLES postgres
+2916; 826 27923 DEFAULT ACL sitewise_app DEFAULT PRIVILEGES FOR TABLES postgres

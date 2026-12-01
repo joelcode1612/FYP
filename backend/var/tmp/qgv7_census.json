@@ -1,0 +1,766 @@
+{
+ "server": [
+  "PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "project1_pg18_migrated_tests",
+  "postgres",
+  5544
+ ],
+ "assessments": [
+  [
+   "b8653a53-7a49-4593-8839-5792a327056d",
+   "7ba2e0c4-686d-4f1c-b34a-7c203ebe7040",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 18:55:01.555432+08"
+  ],
+  [
+   "015d4b7d-7d84-4192-84c1-e609c65a1346",
+   "3e544abc-7b58-45f0-8b31-7fe4a5c0a08f",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 18:55:00.801775+08"
+  ],
+  [
+   "c6a7a1b0-e23f-452f-bce9-7c93fb696620",
+   "b9f3fdd6-dd2c-4c0b-8b42-9df74bf7110b",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 17:21:53.082031+08"
+  ],
+  [
+   "89fab27f-78d7-4160-85a2-9ac81c7d5adb",
+   "825bf887-bc69-4a92-9fa3-2b9308fb0f90",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 17:17:52.278881+08"
+  ],
+  [
+   "d4dda767-692c-4ce1-8c83-4832874409df",
+   "50b6b9d7-ad01-4e61-bb74-56547f7a1fe7",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 17:11:45.678377+08"
+  ],
+  [
+   "e07f3eff-d307-45c3-b789-fa92564a4227",
+   "c80ac9ff-0624-4a32-9cad-77448cd6b0f8",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 16:42:41.48571+08"
+  ],
+  [
+   "941d029e-a8d4-44e1-a648-6aab7a740587",
+   "63985a15-c7fc-419a-a0ac-254ddab0cef3",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 16:42:40.714061+08"
+  ],
+  [
+   "757f275e-187e-45d4-9a4a-976d68420468",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   24,
+   24,
+   "2026-11-30 08:45:18.313705+08"
+  ],
+  [
+   "428df6ab-d82a-4948-b3c5-10c42086f91c",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   20,
+   20,
+   "2026-11-30 08:27:26.700337+08"
+  ],
+  [
+   "e84659ca-b3f5-407b-afcf-1fa04af813d5",
+   "23f628c6-b9ba-4c13-80dd-94c6e8d304f0",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 06:33:07.576147+08"
+  ],
+  [
+   "dab1105a-9fde-48f8-9971-6af3730914fb",
+   "cff7f110-4a09-4292-ab37-46fbe3212de3",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 05:09:36.814243+08"
+  ],
+  [
+   "54b035bd-1f72-4eb7-bb47-9b240c00ee8e",
+   "2879b52e-f21b-4315-ad3b-5f4d4dc12f19",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 03:15:57.718369+08"
+  ],
+  [
+   "7c4ffe8c-cd5c-45e8-9890-6d9e884b2811",
+   "f9f9718d-6301-4577-8335-b1e0ed05b770",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 03:15:57.259619+08"
+  ],
+  [
+   "a51759d0-e0ff-4bc5-8dcd-d1a1a07eedb3",
+   "156c3a9e-85c8-475f-94a2-08940daaeb25",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 03:15:33.785273+08"
+  ],
+  [
+   "948b2526-2195-4fe7-adc7-e71c5f806e08",
+   "725c8f61-ea5b-4630-b8ea-af41e7b885c5",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 03:15:33.32933+08"
+  ],
+  [
+   "8488450a-e7af-478c-890c-aea72f423d07",
+   "364fb5fd-425c-416e-a06a-716ce8acc986",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 03:09:25.419278+08"
+  ],
+  [
+   "2667932f-2081-46fb-9a72-b57266d8bef4",
+   "36abf0ce-ecd6-43e5-b9d9-3023ffe20fd4",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 03:09:24.651642+08"
+  ],
+  [
+   "a94f2727-b4c5-4e34-b70d-5aecfb0e5493",
+   "ee29e0b8-cec4-4388-bbdf-f1b3f57212cb",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 03:06:00.189398+08"
+  ],
+  [
+   "7959ae96-6128-456c-9a4b-c58f4e0911eb",
+   "18c860b6-ca59-4207-b095-2c250a454f94",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 02:45:46.40801+08"
+  ],
+  [
+   "45d3f670-a0b4-4329-9c99-82a28d66ec06",
+   "59c9a661-e72b-4cba-bde3-7f39651138dd",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 02:45:45.76506+08"
+  ],
+  [
+   "09cecf37-adad-45a9-9079-65eac062481d",
+   "7accce50-c42d-4013-9b67-694615df784e",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 02:42:38.493528+08"
+  ],
+  [
+   "7bdd7def-e5a8-44da-b078-53bcac854f42",
+   "5dc846be-dc55-4602-a754-8ea5ba899921",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   1,
+   null,
+   "2026-11-30 02:42:37.950543+08"
+  ],
+  [
+   "f8e1f915-2e21-4080-8add-0abdaad4830b",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:11:01.037434+08"
+  ],
+  [
+   "2309efd6-3311-48ed-b9b4-14ae98144932",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:10:41.628774+08"
+  ],
+  [
+   "3b178431-bd2f-4ea8-9a38-aea03ab49db1",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:10:06.030899+08"
+  ],
+  [
+   "a5f84bf4-ce7c-4fa4-a8a9-6a15cca76447",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:08:51.529209+08"
+  ],
+  [
+   "1ce34bd0-542b-4d1f-aa45-e8f13fa1cbf4",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:08:31.718038+08"
+  ],
+  [
+   "48735f4c-0307-4418-98f5-5032f89e5fa0",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:08:06.016793+08"
+  ],
+  [
+   "f3d48064-e2b5-439f-aa68-85b70843be12",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:05:45.480131+08"
+  ],
+  [
+   "43dc1090-1b43-4b09-a0e4-d8b037fdcfd1",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:05:21.654665+08"
+  ],
+  [
+   "0f3c99b4-8938-4acf-a6fb-16e36a93cd87",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 01:04:30.355183+08"
+  ],
+  [
+   "5d009c54-92b1-43d7-a1a8-014eca6d5ad4",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:51:22.402424+08"
+  ],
+  [
+   "bb06616a-0155-4293-bde0-fab4a54c0506",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:51:12.067599+08"
+  ],
+  [
+   "7d4fbe01-7fa5-4cb2-8a36-46e5eb799f3e",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:51:03.475138+08"
+  ],
+  [
+   "c4216d45-cfc7-44c8-9d8d-db8cc7e5cb48",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:48:34.003656+08"
+  ],
+  [
+   "a89b49e1-78e1-42dd-9428-426687a1cbc6",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:46:42.562888+08"
+  ],
+  [
+   "03b80542-3637-4420-b698-7f986e60da8c",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:44:48.093336+08"
+  ],
+  [
+   "27f655e1-b57d-4ea2-a9a6-5493176bc0c2",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:44:40.07725+08"
+  ],
+  [
+   "f5eb66b9-fb38-4bdf-928e-d85c94edc2c9",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:44:30.750493+08"
+  ],
+  [
+   "4556f537-a592-4fe4-9f04-b4c8075da0a4",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   19,
+   19,
+   "2026-11-30 00:43:13.09624+08"
+  ]
+ ],
+ "instrument_versions": [
+  [
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   "M2V2",
+   "M2V2-20261122-1",
+   "AUTHORIZED",
+   "62a3effd7583aa8cd5e10cd36e601b7fa72a78c97b3b7632d14ccf7bb6604861"
+  ]
+ ],
+ "item_counts": [
+  [
+   "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+   "ACTIVE",
+   19
+  ]
+ ],
+ "business_contexts": [
+  [
+   "cca5b456-f47b-5f08-b43f-091c78ae01ad",
+   "428df6ab-d82a-4948-b3c5-10c42086f91c",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "9db55cc6-dcd5-4e68-a0ab-04c2c943c278",
+   20,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.2",
+   "EXPLANATION",
+   "PERSISTED",
+   "e31a5bfdfdf213031324e714187859f7d14ca9044ebacb29ed9ad5fcb18bcf50",
+   "279684577bbcecb68190649bc716d09696d5051475bf1991c79c530bc90672e1",
+   "2026-11-30 14:17:31.1943+08"
+  ],
+  [
+   "d8403e28-682e-5314-8b2d-f266d28b85cf",
+   "757f275e-187e-45d4-9a4a-976d68420468",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "d560d63f-f5f6-456d-888a-9a73153748f7",
+   20,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.2",
+   "EXPLANATION",
+   "PERSISTED",
+   "5ed38d0581e445aebd4646769e2ac4b70ab0dcbea0610d1531bacbeb4e818d5d",
+   "3f72005119e6368feaedf7aeb19e36a4fc6499abce20536f57cdc955e4307951",
+   "2026-11-30 08:47:04.856609+08"
+  ],
+  [
+   "8871247b-e536-50e3-bce4-a19abc2c278d",
+   "757f275e-187e-45d4-9a4a-976d68420468",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "f0a1107a-ad6e-43c4-8d4b-45f9d677b2ee",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.2",
+   "EXPLANATION",
+   "PERSISTED",
+   "444a2b40674c0c2715c8a1268acb73bd01ed19f4f0294af64cf2f117c83ba4b5",
+   "ac59b319165cc0c1a3a17a37aeb78589c2082a40e4200313defbbac81cd7a3c5",
+   "2026-11-30 08:45:19.429947+08"
+  ],
+  [
+   "972c8b18-0786-5cd3-99ea-d3c57d42e4dd",
+   "428df6ab-d82a-4948-b3c5-10c42086f91c",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "35a658ff-68b6-4675-8cb7-b9e631dc3504",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.2",
+   "EXPLANATION",
+   "PERSISTED",
+   "68396d7f6d60e45b0e545c27b55308bd94948591fe64ac568e40d46e4f4dd736",
+   "61922153009207ab45bda576b3d1a6e97180ba4df66ff2ac422bfaf51751737e",
+   "2026-11-30 08:44:38.809852+08"
+  ],
+  [
+   "44b492f8-9bd4-56d6-8188-869b5a6c6d15",
+   "dc6d02ee-8f23-4636-80dc-a24d931e7c26",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "5812dfff-f3b5-44ab-87c0-28f553ff8142",
+   27,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.1",
+   "EXPLANATION",
+   "PERSISTED",
+   "9e07ce8f7e6c8495b12cd4ce0a156e81d7bc580fa874d73de4d2175b70639bf6",
+   "dbc0a0ecacbbbd423a22008334da55b758f8f7af8b04bdce345e4fc01d28153d",
+   "2026-11-30 04:38:33.702179+08"
+  ],
+  [
+   "b38eecc6-1d5a-539a-8103-cbcb6b33a042",
+   "dc6d02ee-8f23-4636-80dc-a24d931e7c26",
+   "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+   "4630285f-4724-4339-83b8-42ddada87712",
+   24,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.1",
+   "EXPLANATION",
+   "PERSISTED",
+   "592e5ed1a1cf18931d7d74448220649230a128ac4ca8af0f3238af991a4512df",
+   "13d6dca8d178e6cba584d49957593334d4c36e510b792855bba1edb41c18067c",
+   "2026-11-30 01:55:36.892277+08"
+  ],
+  [
+   "d88e18c9-c98c-523c-811d-493c227027c0",
+   "f8e1f915-2e21-4080-8add-0abdaad4830b",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "1d5ef35d-6bf0-4a2b-b15a-7a4f1326cb79",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "c6749e9d3dc5dcf53c19cbcbfa42ddda2a1a87ad18cff5b047011dd5858808dc",
+   "8f610cc708617276bae0120c16f3ce96c1cc056acb9e1150956f064f8c127734",
+   "2026-11-30 01:11:02.31545+08"
+  ],
+  [
+   "3ac0b02a-3877-5f03-9662-c830d54e0f7f",
+   "2309efd6-3311-48ed-b9b4-14ae98144932",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "2d96c77f-b147-46c7-8408-7653ba41e1b8",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "a0fbc7e70a328df193b73891dd952644dce0d03cd38fb351767006805fa83200",
+   "5d629e8e644090e955c1868632b783ea0037477f916080792667a0539a85a6bb",
+   "2026-11-30 01:10:44.780709+08"
+  ],
+  [
+   "9f537dda-096e-5aa7-84a0-4b98ec2668c5",
+   "3b178431-bd2f-4ea8-9a38-aea03ab49db1",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "bffaecb2-7d52-48f8-a907-9272d6a1aba0",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "e9b234d5fbf3910eee3ccb09a415f371bef0635ca7e500e2944ebe6ad207f80a",
+   "779aef3aa7267b8795923c001bff25aa84e89d31499136d5cbb16c87ceadf441",
+   "2026-11-30 01:10:09.118376+08"
+  ],
+  [
+   "a2262d2e-3927-5d96-8589-8f139203ed1d",
+   "a5f84bf4-ce7c-4fa4-a8a9-6a15cca76447",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "3d80b840-5a15-4e3c-80c9-b4174f09db37",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "3751792a3d0d0a8c282e7ceb87d4e4172a069aa70c6f51d6f2b42097fa431227",
+   "f9dca43b1b80b63e726f722a567fe4eb37a2f5e2a7ad03e2b738e2627cf5547c",
+   "2026-11-30 01:08:52.687866+08"
+  ],
+  [
+   "0051bd10-8460-535c-8b4c-fdb6b7cc0dd0",
+   "1ce34bd0-542b-4d1f-aa45-e8f13fa1cbf4",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "30d6385d-660b-45f5-812d-720f29bc9102",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "c3e940c62c839eda0336648f7aa2db8fd2d23ea4d6e2bc0edd46c612ae4f69e1",
+   "f50752b21a3a052d4172d36b499bbec224f47f754e84e1c670c94fd55deed050",
+   "2026-11-30 01:08:34.309102+08"
+  ],
+  [
+   "59d67f77-f9d4-5674-b6cc-b81338ac96b9",
+   "48735f4c-0307-4418-98f5-5032f89e5fa0",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "b272aa0c-1399-45fe-ae37-558e36002640",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "b7eb4b250b85c90cbcf0377cd945c40769d80713235d38728508afe0e1a15780",
+   "8e0f168ad068da0ec7f30e530a3f5af790bf86bab843da2a952e8595324dcb26",
+   "2026-11-30 01:08:09.206834+08"
+  ],
+  [
+   "d9443deb-4deb-57f7-9165-45977d2a4a17",
+   "f3d48064-e2b5-439f-aa68-85b70843be12",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "8347330d-f5bc-49a9-a8d2-dc139e80c1d4",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "f403f64d47ed87fd78a40353a86725a4cb71106f7bec9fd0e03d6d9a4831229d",
+   "c86de64e170c295f512040b764a8095311a03f99592a54d3bb22b9b6a61fc367",
+   "2026-11-30 01:05:46.659148+08"
+  ],
+  [
+   "d9f9bfaa-2ec0-5cb2-9991-1838605dcf42",
+   "43dc1090-1b43-4b09-a0e4-d8b037fdcfd1",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "959a97e3-091d-4f4d-a386-ca819dc040b4",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "77d616317fbbbeb8e776d775e2180347d9196ccffeb94bba2a0dc5d1c2d5c514",
+   "2855cf47adf1f68952fbe691e41a1bc8e146be71457fa0165987dedd756d290e",
+   "2026-11-30 01:05:25.696344+08"
+  ],
+  [
+   "0f0f4ce8-9225-55c8-9a64-c011853235d7",
+   "0f3c99b4-8938-4acf-a6fb-16e36a93cd87",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "4b420617-a0d3-47b6-ac04-0717f9b1a0f3",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "a9f14fd48577c3718eba8c478720f7f5bb7e1a0670698eb836e17f316ab344e3",
+   "9a60add4a0b281d37a214c93e1cdf370633da77346c994782564db6c1a2f4eab",
+   "2026-11-30 01:04:34.881346+08"
+  ],
+  [
+   "967382e7-428c-5ac6-b687-a9ac29104d70",
+   "5d009c54-92b1-43d7-a1a8-014eca6d5ad4",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "f790f196-66f1-429d-83bd-b67dd76d9bdb",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "7892f2d6de6f3865b7520f09b795553777ffeb22ec69db4f4a2ce579648c04d2",
+   "654cc9ebf49d7b43b09ed4fbbda11c45e83edb3c1bdb9607f0f473f69213bf70",
+   "2026-11-30 00:51:24.779744+08"
+  ],
+  [
+   "9e60bad5-821c-50b2-a9c3-b74f73499857",
+   "bb06616a-0155-4293-bde0-fab4a54c0506",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "d8cba6d1-9cb9-4d56-b10c-f581f7f2d07c",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "4947d4be73f30402f653a9f167892dc2b1a250c17df313fc984394d019d9eef2",
+   "332d8c76ef5a671ba563b7bd60b95c559886aa41af805ef9773d6a93775c6889",
+   "2026-11-30 00:51:14.02915+08"
+  ],
+  [
+   "1e4faf33-87ca-5f3a-9c13-0880d716445d",
+   "7d4fbe01-7fa5-4cb2-8a36-46e5eb799f3e",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "686f88fe-ea77-483b-b612-231b6373b54f",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "d53a105dd6a6ae58ff8640afd23de8d9cae063ce7e5ea6cd1ccad094e62eac0b",
+   "79af8951de23c5a5f3053aea553168189ea4dddbc7adea750f7c09d711943b7f",
+   "2026-11-30 00:51:05.824018+08"
+  ],
+  [
+   "5b95884a-3427-5189-98f7-2239072de28b",
+   "c4216d45-cfc7-44c8-9d8d-db8cc7e5cb48",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "11e09703-bf9d-44dd-a6f2-791e60024b94",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "187d109215d55f9d275e2fa779f0d42a29f97df3890394f1b4a8b86faffc506a",
+   "90c4ee63af8c80af2c2bb31926553e0652f585d56aebc9cba3935f9ce427cdda",
+   "2026-11-30 00:48:37.596755+08"
+  ],
+  [
+   "6b8cad03-103e-53b0-8860-8e3c63f0a7af",
+   "a89b49e1-78e1-42dd-9428-426687a1cbc6",
+   "fb33e0e7-00d0-4744-b871-474e4d3d8750",
+   "2665f45d-5042-459e-9702-e86d693a1956",
+   19,
+   "business-context-package/1.2",
+   "BCB-V1-1.2.0",
+   "EXPLANATION",
+   "PERSISTED",
+   "a213472f050da5fa27f974374d1c1f736bf5740adbdc49e53dfd569d4857727a",
+   "40c0091be33cfa9fa07f348d9c30d16735fc5e458fd98af4ce9e76f393ce297b",
+   "2026-11-30 00:46:44.594828+08"
+  ]
+ ],
+ "count_m2_bdj_objective_proposals": 95,
+ "count_m2_bdj_objective_decisions": 82,
+ "count_m2_qg_candidates": 19,
+ "count_m2_qg_authorizations": 108,
+ "count_m2_qg_consent_grants": 47,
+ "count_m2_qg_active_question_current": 4,
+ "count_m2_restored_v3_justification_decisions": "ERR: relation \"public.m2_restored_v3_justification_decisions\" does not exist",
+ "count_m2_confirmation_snapshots": 108,
+ "count_m2_business_contexts": 100,
+ "count_m2_item_versions": 19,
+ "qg_indexes": [
+  [
+   "ix_qg_auth_binding",
+   "CREATE INDEX ix_qg_auth_binding ON public.m2_qg_authorizations USING btree (assessment_id, objective_id, measurement_id, measurement_version, source_fingerprint, prompt_version)"
+  ],
+  [
+   "ix_qg_candidates_assessment",
+   "CREATE INDEX ix_qg_candidates_assessment ON public.m2_qg_candidates USING btree (assessment_id, objective_id, created_at)"
+  ],
+  [
+   "ix_qg_candidates_authorization",
+   "CREATE INDEX ix_qg_candidates_authorization ON public.m2_qg_candidates USING btree (qg_authorization_id)"
+  ],
+  [
+   "ix_qg_recovery_exception_scope",
+   "CREATE INDEX ix_qg_recovery_exception_scope ON public.m2_qg_recovery_exceptions USING btree (assessment_id, objective_id, objective_decision_id)"
+  ],
+  [
+   "m2_qg_active_question_candidate_idx",
+   "CREATE INDEX m2_qg_active_question_candidate_idx ON public.m2_qg_active_question USING btree (candidate_id)"
+  ],
+  [
+   "m2_qg_active_question_live_idx",
+   "CREATE INDEX m2_qg_active_question_live_idx ON public.m2_qg_active_question USING btree (assessment_id, objective_id)"
+  ],
+  [
+   "m2_qg_active_question_pkey",
+   "CREATE UNIQUE INDEX m2_qg_active_question_pkey ON public.m2_qg_active_question USING btree (selection_id)"
+  ],
+  [
+   "m2_qg_active_question_supersedes_key",
+   "CREATE UNIQUE INDEX m2_qg_active_question_supersedes_key ON public.m2_qg_active_question USING btree (supersedes)"
+  ],
+  [
+   "m2_qg_authorizations_pkey",
+   "CREATE UNIQUE INDEX m2_qg_authorizations_pkey ON public.m2_qg_authorizations USING btree (authorization_id)"
+  ],
+  [
+   "m2_qg_candidate_reviews_pkey",
+   "CREATE UNIQUE INDEX m2_qg_candidate_reviews_pkey ON public.m2_qg_candidate_reviews USING btree (candidate_id, reviewer_id)"
+  ],
+  [
+   "m2_qg_candidate_reviews_reviewer_idx",
+   "CREATE INDEX m2_qg_candidate_reviews_reviewer_idx ON public.m2_qg_candidate_reviews USING btree (reviewer_id)"
+  ],
+  [
+   "m2_qg_candidates_one_unresolved_additional",
+   "CREATE UNIQUE INDEX m2_qg_candidates_one_unresolved_additional ON public.m2_qg_candidates USING btree (assessment_id, objective_id, confirmation_id, assessment_revision) WHERE (((objective_id)::text ~~ 'proposal:%'::text) AND ((candidate_state)::text = ANY ((ARRAY['GENERATED'::character varying, 'STRUCTURALLY_VALID'::character varying, 'VALIDATED'::character varying, 'UNDER_REVIEW'::character varying])::text[])))"
+  ],
+  [
+   "m2_qg_candidates_pkey",
+   "CREATE UNIQUE INDEX m2_qg_candidates_pkey ON public.m2_qg_candidates USING btree (candidate_id)"
+  ],
+  [
+   "m2_qg_consent_consumptions_authorization_key",
+   "CREATE UNIQUE INDEX m2_qg_consent_consumptions_authorization_key ON public.m2_qg_consent_consumptions USING btree (authorization_id)"
+  ],
+  [
+   "m2_qg_consent_consumptions_pkey",
+   "CREATE UNIQUE INDEX m2_qg_consent_consumptions_pkey ON public.m2_qg_consent_consumptions USING btree (consent_id)"
+  ],
+  [
+   "m2_qg_consent_grants_owner_pair_key",
+   "CREATE UNIQUE INDEX m2_qg_consent_grants_owner_pair_key ON public.m2_qg_consent_grants USING btree (consent_id, owner_user_id)"
+  ],
+  [
+   "m2_qg_consent_grants_pkey",
+   "CREATE UNIQUE INDEX m2_qg_consent_grants_pkey ON public.m2_qg_consent_grants USING btree (consent_id)"
+  ],
+  [
+   "m2_qg_consent_grants_request_key",
+   "CREATE UNIQUE INDEX m2_qg_consent_grants_request_key ON public.m2_qg_consent_grants USING btree (assessment_id, request_id)"
+  ],
+  [
+   "m2_qg_recovery_exceptions_pkey",
+   "CREATE UNIQUE INDEX m2_qg_recovery_exceptions_pkey ON public.m2_qg_recovery_exceptions USING btree (exception_id)"
+  ],
+  [
+   "uq_qg_auth_request",
+   "CREATE UNIQUE INDEX uq_qg_auth_request ON public.m2_qg_authorizations USING btree (assessment_id, request_id)"
+  ],
+  [
+   "uq_qg_recovery_exception_active",
+   "CREATE UNIQUE INDEX uq_qg_recovery_exception_active ON public.m2_qg_recovery_exceptions USING btree (prior_authorization_id) WHERE (revoked_at IS NULL)"
+  ]
+ ],
+ "proposal_states": [
+  [
+   "APPROVED",
+   "MOST_SUGGESTED",
+   76
+  ],
+  [
+   "CANDIDATE",
+   "MOST_SUGGESTED",
+   9
+  ],
+  [
+   "APPROVED",
+   "SUGGESTED",
+   4
+  ],
+  [
+   "CANDIDATE",
+   "SUGGESTED",
+   3
+  ],
+  [
+   "REJECTED",
+   "MOST_SUGGESTED",
+   2
+  ],
+  [
+   "REJECTED",
+   "SUGGESTED",
+   1
+  ]
+ ],
+ "decisions": [
+  [
+   "REJECTED",
+   3
+  ],
+  [
+   "APPROVED",
+   79
+  ]
+ ]
+}

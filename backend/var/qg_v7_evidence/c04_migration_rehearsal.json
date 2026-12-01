@@ -1,0 +1,51 @@
+{
+ "steps": [
+  "DDL executed inside transaction",
+  "run row inserted"
+ ],
+ "checks": [
+  {
+   "check": "multiple unresolved questions persist for one objective",
+   "result": "PASS",
+   "detail": "3 rows for O01"
+  },
+  {
+   "check": "duplicate (run_id, temp_key) refused",
+   "result": "PASS",
+   "detail": "refused: duplicate key value violates unique constraint \"m2_qg_v7_questions_run_key\""
+  },
+  {
+   "check": "duplicate question body refused (different temp_key)",
+   "result": "PASS",
+   "detail": "refused: duplicate key value violates unique constraint \"m2_qg_v7_questions_body_once\""
+  },
+  {
+   "check": "single decision transition accepted",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "second decision refused",
+   "result": "PASS",
+   "detail": "refused: QG_V7_QUESTION_ALREADY_DECIDED"
+  },
+  {
+   "check": "question body rewrite refused",
+   "result": "PASS",
+   "detail": "refused: QG_V7_QUESTION_IMMUTABLE"
+  },
+  {
+   "check": "delete refused",
+   "result": "PASS",
+   "detail": "refused: QG_V7_QUESTION_APPEND_ONLY"
+  },
+  {
+   "check": "owner RLS policies present",
+   "result": "PASS",
+   "detail": "2 policies"
+  }
+ ],
+ "after_rollback_tables": 0,
+ "verdict": "REHEARSED_AND_ROLLED_BACK",
+ "migration_applied": false
+}

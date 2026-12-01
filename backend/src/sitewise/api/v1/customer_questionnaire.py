@@ -643,6 +643,116 @@ def _chart_previews(service, actor, assessment_id, campaign_id) -> dict:
 
 QUESTION_CHARTS_VERSION = 'question-charts/1'
 
+#: The module's own sentence, reused rather than paraphrased so the register and
+#: ``GET /cq/explanations/availability`` cannot describe the hold two ways.
+EXPLANATION_MODULE_MESSAGE = (
+    'Explanation candidates require an admitted measurement, a disclosure '
+    'adapter and a reviewed attempt ledger row.')
+
+#: Refusal codes the readback service raises, mapped to the register's states.
+#: A code that is not listed stays ``REFUSED`` with the code intact — the
+#: register never guesses what an unknown refusal meant.
+_EXPLANATION_REFUSAL_STATES = {
+    'EXPLANATION_RESULT_NOT_FOUND': 'NO_RESULT',
+    'EXPLANATION_RESULT_INVALID': 'INVALID',
+    'EXPLANATION_RESULT_AUTHORITY_INVALID': 'INVALID',
+    'EXPLANATION_RESULT_BINDING_INVALID': 'BINDING_MISMATCH',
+    'EXPLANATION_SOURCE_BINDING_INVALID': 'BINDING_MISMATCH',
+    'EXPLANATION_SNAPSHOT_BINDING_INVALID': 'BINDING_MISMATCH',
+    'EXPLANATION_CONTEXT_HASH_MISMATCH': 'BINDING_MISMATCH',
+}
+
+
+def _explanation_state(reason_code: str | None, *, state: str,
+                       context_hash: str | None = None,
+                       result: dict | None = None,
+                       message: str | None = None) -> dict:
+    """One row's explanation slot, in a shape the report can print verbatim.
+
+    ``context_hash`` is the EE-01 readback hash the narrative was built from —
+    the same value ``chart-spec/1`` carries as ``evidence_context_hash``. The
+    client asserts the two are equal before it prints prose under a chart, so
+    "this narrative is about this chart" is checked rather than assumed.
+    """
+    return {
+        'state': state,
+        'reason_code': reason_code,
+        'message': message,
+        'context_hash': context_hash,
+        'result_id': (result or {}).get('result_id'),
+        'registry_version': (result or {}).get('registry_version'),
+        'validation_status': (result or {}).get('validation_status'),
+        'candidate': (result or {}).get('candidate'),
+    }
+
+
+def _row_explanation(user, service, preview_service, *, m2_id, campaign_id,
+                     entry, question_id: str, drawable_hash: str | None) -> dict:
+    """The stored explanation for one fixed question, or the reason there is none.
+
+    Three things this deliberately does *not* do:
+
+    * it never generates a candidate — the module switch is the first check, so
+      a held module produces a withholding with the module's own reason instead
+      of prose;
+    * it never repairs a stale or unbound result — each refusal is reported as
+      its own state, because "stale" and "never generated" are different facts
+      about the evidence;
+    * it never reads through a different EE-01 service than the one that built
+      the row's spec. The context hash is only comparable when both sides read
+      the same snapshot through the same principal, so a preview-authorized
+      spec is paired with a preview-authorized readback.
+    """
+    if not settings.ee01_explanation_enabled:
+        return _explanation_state('EXPLANATION_MODULE_HOLD', state='HELD_MODULE',
+                                  message=EXPLANATION_MODULE_MESSAGE)
+    if entry is None or not m2_id or not campaign_id:
+        return _explanation_state('NO_FROZEN_SNAPSHOT', state='NO_MEASUREMENT',
+                                  message='No frozen measurement exists for this '
+                                          'question, so nothing can be explained.')
+    slot = entry.get('slot_id')
+    snapshot_id = entry.get('snapshot_id')
+    if not slot or not snapshot_id:
+        return _explanation_state('NO_FROZEN_SNAPSHOT', state='NO_MEASUREMENT')
+
+    from sitewise.api.v1.ee01_explanation import _explanation_store
+    from sitewise.services.explanation_read_service import ExplanationReadService
+
+    try:
+        store = _explanation_store(user)
+    except HTTPException as exc:
+        code = (exc.detail or {}).get('code') if isinstance(exc.detail, dict) else None
+        return _explanation_state(code or 'EXPLANATION_STORE_TARGET_UNVERIFIED',
+                                  state='UNAVAILABLE')
+
+    reader = ExplanationReadService(preview_service or service, store)
+    try:
+        result = reader.read(
+            user.user_id, UUID(str(m2_id)), UUID(str(campaign_id)),
+            UUID(str(snapshot_id)), question_id,
+            expected_context_hash=entry.get('context_hash'))
+    except CqRefused as exc:
+        # ``EXPLANATION_RESULT_STALE:<reason>`` carries its reason as a suffix;
+        # the state stays STALE and the full code is preserved for diagnostics.
+        state = ('STALE' if exc.code.startswith('EXPLANATION_RESULT_STALE')
+                 else _EXPLANATION_REFUSAL_STATES.get(exc.code, 'REFUSED'))
+        return _explanation_state(exc.code, state=state)
+    except Exception as exc:  # noqa: BLE001 - a named state, not a 500
+        logger.warning('question chart %s explanation unreadable: %s',
+                       question_id, type(exc).__name__)
+        return _explanation_state(type(exc).__name__, state='UNAVAILABLE')
+
+    context_hash = result.get('context_id')
+    if drawable_hash and context_hash != drawable_hash:
+        # The narrative and the drawn chart name different evidence. Printing it
+        # under this chart would attach one measurement's prose to another's
+        # bars, so the row reports the divergence instead of the prose.
+        return _explanation_state('CHART_EXPLANATION_HASH_MISMATCH',
+                                  state='BINDING_MISMATCH',
+                                  context_hash=context_hash)
+    return _explanation_state(None, state='BOUND', context_hash=context_hash,
+                              result=result)
+
 
 def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
     """Every fixed question with its measurement state — always thirteen rows.
@@ -773,6 +883,9 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
             'denominator': None,
             'spec': None,
             'admission': {'status': 'HELD', 'real_reportable': False},
+            # Filled below, once the row's spec (and therefore the evidence hash
+            # the narrative must match) is known.
+            'explanation': None,
         }
 
         if frozen is not None:
@@ -883,6 +996,17 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                     'q': snapshot.get('q'), 's': snapshot.get('s'),
                     'a': snapshot.get('a'), 'v': snapshot.get('v'),
                 }
+
+        # The narrative slot, read through the same service that produced the
+        # spec above so the two name the same evidence hash. A row with no spec
+        # still gets a state: "no explanation" and "no chart" are separate
+        # facts, and the report prints both.
+        row['explanation'] = _row_explanation(
+            user, service, preview_service,
+            m2_id=m2_id, campaign_id=campaign_id, entry=frozen,
+            question_id=question_id,
+            drawable_hash=(row['spec'] or {}).get('evidence_context_hash')
+            if row['spec'] else None)
         questions.append(row)
 
     return {
@@ -896,5 +1020,15 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                     else 'SYNTHETIC_PREVIEW_DISABLED'},
         'selection_policy': SELECTION_POLICY,
         'admission': {'status': 'HELD', 'real_reportable': False},
+        # Stated once at the envelope as well as per row: a section that shows
+        # thirteen "held" rows without saying why reads as thirteen separate
+        # defects rather than one governance decision.
+        'explanation': {
+            'module_enabled': bool(settings.ee01_explanation_enabled),
+            'reason_code': (None if settings.ee01_explanation_enabled
+                            else 'EXPLANATION_MODULE_HOLD'),
+            'message': (None if settings.ee01_explanation_enabled
+                        else EXPLANATION_MODULE_MESSAGE),
+        },
         'questions': questions,
     }

@@ -39,7 +39,14 @@ import os
 # dispatch must say so explicitly by exporting
 # ``PROJECT1_TEST_ALLOW_LIVE_PROVIDER=1``.
 if os.environ.get('PROJECT1_TEST_ALLOW_LIVE_PROVIDER') != '1':
-    os.environ['TOKENHARBOR_ENABLED'] = 'false'
+    # ``TOKENHARBOR_ENABLED`` was removed and is now refused at startup by
+    # ``config.REMOVED_SETTINGS``, so the harness cannot disarm the provider with
+    # it any more. The provider is armed by the presence of the credential
+    # (``tokenharbor_available()``), so withdrawing the key is the equivalent —
+    # and still harness-only: a test that needs a live dispatch sets
+    # ``PROJECT1_TEST_ALLOW_LIVE_PROVIDER=1``.
+    os.environ.pop('TOKENHARBOR_ENABLED', None)
+    os.environ.pop('TOKENHARBOR_API_KEY', None)
 
 import uuid
 import warnings
@@ -133,6 +140,33 @@ def fake_jwks(monkeypatch):
     import sitewise.dependencies as deps
 
     monkeypatch.setattr(deps, "_verifier", None)
+    yield
+
+
+@pytest.fixture(autouse=True)
+def hermetic_bdj_policy(monkeypatch):
+    """Do not inherit the deployment's BDJ evaluation policy.
+
+    ``app_pg18.env`` sets ``PROJECT1_BDJ_POLICY=APPROACH_B`` because every one
+    of the served deployment's 154 assessments is ``M2V2-20261122-1``. A unit
+    test that builds a synthetic or M2V1 packet must not inherit that choice:
+    ``bdj_policy.active()`` would return Approach B and ``require_adopted``
+    would then refuse the packet with
+    ``BDJ_EVALUATION_POLICY_NOT_ADOPTED_FOR_INSTRUMENT``. Twelve
+    historical-mechanism tests failed that way for a reason that had nothing to
+    do with the code they exercise.
+
+    This pins the historical default, not the product: the served profile still
+    resolves Approach B from its own environment, and a test that exercises
+    Approach B sets the setting itself (``test_bdj_approach_b.py`` does), which
+    applies after this fixture and therefore still wins. Set
+    ``PROJECT1_TEST_ALLOW_DEPLOYMENT_BDJ_POLICY=1`` to run against the real
+    profile's choice instead.
+    """
+    if os.environ.get('PROJECT1_TEST_ALLOW_DEPLOYMENT_BDJ_POLICY') == '1':
+        return
+    monkeypatch.setattr('sitewise.core.config.settings.project1_bdj_policy',
+                        'RULES_V1', raising=False)
     yield
 
 

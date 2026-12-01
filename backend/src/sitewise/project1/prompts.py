@@ -960,6 +960,12 @@ QG_FIXED_OPTION_ARMS.update({
 #: Only registered QG keys are accepted. A typo must not dispatch an
 #: unregistered or unrelated prompt, and a silent fallback to V4 would hide the
 #: misconfiguration.
+# V7 is a registered candidate only. Deliberately absent from selectable keys:
+# its multi-question contract cannot use the historical one-candidate DB index.
+from sitewise.project1.qg_prompt_v7 import ROLE as _QG_V7_ROLE, INSTRUCTION as _QG_V7_INSTRUCTION
+PROMPTS['QG_V7_DRAFT_02_CANDIDATE'] = Prompt(
+    'qg-v7-draft-02', _QG_V7_ROLE, _QG_V7_INSTRUCTION)
+
 QG_PRODUCTION_PROMPT_KEY_DEFAULT = 'QG_FIXED_OPTION_V6_2_2'
 
 #: Keys an operator may select through the environment override. Deliberately a

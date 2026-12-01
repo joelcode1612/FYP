@@ -243,6 +243,11 @@ final class M2BusinessContext {
     final hash = sha256
         .convert(utf8.encode(canonicalBusinessContextJson(body)))
         .toString();
+    // Restored V3 has its own deterministic packet schema. It carries the same
+    // identity/confirmation/authority envelope, so it belongs on this verified
+    // read path rather than on a second client parser that could drift.
+    final schema = packet['schema_version'];
+    final restored = schema == 'sitewise-business-context/1';
     if (d['contract_version'] != 'persisted-business-context/1' ||
         d['assessment_id'] != assessmentId ||
         d['confirmation_id'] != confirmationId ||
@@ -250,22 +255,32 @@ final class M2BusinessContext {
         d['lifecycle_status'] != 'PERSISTED' ||
         !ApiM2Repository._uuid.hasMatch(d['context_id'] as String? ?? '') ||
         d['replayed'] is! bool ||
-        DateTime.tryParse(d['created_at'] as String? ?? '') == null ||
+        (d['created_at'] != null &&
+            (d['created_at'] is! String ||
+                DateTime.tryParse(d['created_at'] as String) == null)) ||
         d['qj_execution_authorized'] != false ||
         d['qg_execution_authorized'] != false ||
         // The server emits 1.2 for M2 V2 sections packets (BCB-V1-1.2.x).
         // Rejecting it here made a current, PERSISTED packet unreadable on
         // Stage 4, which in turn marked every generated-question count as
         // "Not verified" while the Direct-QG read had succeeded. 1.0 carries
-        // geography; 1.1 and 1.2 deliberately exclude it.
+        // geography; 1.1 and 1.2 deliberately exclude it. Restored V3 carries
+        // its frozen deterministic projection instead.
         ![
           'business-context-package/1.0',
           'business-context-package/1.1',
           'business-context-package/1.2',
-        ].contains(packet['schema_version']) ||
-        ((packet['schema_version'] == 'business-context-package/1.1' ||
-                packet['schema_version'] == 'business-context-package/1.2') &&
+          'sitewise-business-context/1',
+        ].contains(schema) ||
+        (!restored &&
+            (schema == 'business-context-package/1.1' ||
+                schema == 'business-context-package/1.2') &&
             packet['geography'] != null) ||
+        (restored &&
+            (packet['context_version'] != 'BCB-RESTORED-V3/1' ||
+                packet['restored_v3_source_sha256'] is! String ||
+                packet['restored_v3_inputs'] is! Map ||
+                packet['restored_v3'] is! Map)) ||
         packet['identity']['assessment_id'] != assessmentId ||
         packet['confirmation']['id'] != confirmationId ||
         packet['confirmation']['revision'] != revision ||
@@ -733,11 +748,21 @@ final class ApiM2Repository {
           'Research objective source binding mismatch.',
         );
       }
+      // An owner confirmation reaches this workspace by one of two routes: the
+      // entrepreneur confirming the objective directly, or the owner confirming
+      // it through a BDJ admission, where the same decision is recorded against
+      // the admission and the provenance names `BDJ_ADMISSION`. Both name the
+      // owner as the deciding party and both carry the objective version, so the
+      // origin is checked against the set of routes that can legitimately
+      // produce CONFIRMED_BY_OWNER rather than against the direct route alone.
+      // Requiring ENTREPRENEUR made every BDJ-admitted objective unreadable:
+      // the workspace read threw, and Stage 4 could not render at all.
       if (record['approval_status'] == 'CONFIRMED_BY_OWNER' &&
           (record['objective_version_id'] != record['id'] ||
               record['owner_decision'] != 'CONFIRMED' ||
               source['objective_version'] != record['id'] ||
-              source['origin'] != 'ENTREPRENEUR')) {
+              !const {'ENTREPRENEUR', 'BDJ_ADMISSION'}
+                  .contains(source['origin']))) {
         throw const FormatException('Research objective decision is invalid.');
       }
       parsed.add(Map<String, dynamic>.unmodifiable(record));
@@ -1039,7 +1064,12 @@ final class ApiM2Repository {
         d['source_is_current'] is! bool ||
         !['PENDING', 'HELD', 'FAILED', 'PERSISTED'].contains(d['status']) ||
         d['attempt_count'] is! int ||
-        d['attempt_count'] < 0) {
+        d['attempt_count'] < 0 ||
+        (d['builder_version'] != null && d['builder_version'] is! String) ||
+        (d.containsKey('context_compatible') &&
+            d['context_compatible'] is! bool) ||
+        (d['context_incompatible_reason'] != null &&
+            d['context_incompatible_reason'] is! String)) {
       throw const FormatException('Business context status source mismatch.');
     }
     return d;

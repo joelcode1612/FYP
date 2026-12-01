@@ -9,7 +9,6 @@ import 'dart:js_interop';
 import 'package:shared_logic/shared_logic.dart';
 
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
-import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.dart';
 
 @JS('localStorage')
 external _LocalStorage get _localStorage;
@@ -29,7 +28,6 @@ abstract final class RecommendationFilterStore {
     try {
       final userId = WebAuth.profile?['user_id']?.toString().trim() ?? '';
       if (userId.isNotEmpty) return '$_prefix$userId';
-      if (devAuthBypassEnabled) return '${_prefix}local-demo';
       return null;
     } on Object {
       return null;

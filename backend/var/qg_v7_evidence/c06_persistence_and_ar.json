@@ -1,0 +1,102 @@
+{
+ "evidence_kind": "DETERMINISTIC_STORAGE_CHECK_NOT_MODEL_OUTPUT",
+ "run": {
+  "run_id": "55732417-3e35-5ee1-a9ee-a828051b5b62",
+  "run_created": false,
+  "questions_created": [],
+  "questions_already_existed": [
+   "7f1116a8-69f0-58cf-9e02-45d0c2e6ef6b",
+   "dc131f96-c063-5722-a864-a64fea2e5bb0"
+  ],
+  "input_sha256": "d79c9829e0a083e27358bb57a1c2904f799319f548fc2c93ef37dc5bec7893d1",
+  "output_sha256": "afe3cf7a3b90005ca59a5bffb6f561fd04ddca18c8b4a514ca76e6a544451c17"
+ },
+ "run_row": {
+  "run_id": "55732417-3e35-5ee1-a9ee-a828051b5b62",
+  "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+  "assessment_revision": 37,
+  "execution_mode": "DETERMINISTIC",
+  "model_provider": "deterministic-fixture",
+  "model_requested": "deterministic-fixture",
+  "model_returned": null,
+  "prompt_version": "qg-v7-draft-02",
+  "prompt_sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1",
+  "input_sha256": "d79c9829e0a083e27358bb57a1c2904f799319f548fc2c93ef37dc5bec7893d1",
+  "output_sha256": "afe3cf7a3b90005ca59a5bffb6f561fd04ddca18c8b4a514ca76e6a544451c17",
+  "created_at": "2026-12-01 15:25:02.107955+08:00"
+ },
+ "questions_for_objective": [
+  {
+   "row": "7f1116a8-69f0-58cf-9e02-45d0c2e6ef6b",
+   "objective": "O01",
+   "temp_key": "TMP_O01_A",
+   "state": "APPROVED",
+   "sha256": "bbe9a66101838090fdb6905f94be97bad735c80b1947a0462dc7c7e872b372c6"
+  },
+  {
+   "row": "dc131f96-c063-5722-a864-a64fea2e5bb0",
+   "objective": "O01",
+   "temp_key": "TMP_O01_B",
+   "state": "REJECTED",
+   "sha256": "47dc3c18a53797ec2f25dd142568f7cea4e50b5bc2f78b1e7b73352e7f87007d"
+  }
+ ],
+ "checks": [
+  {
+   "check": "two questions persisted for one objective",
+   "result": "PASS",
+   "detail": "2 rows, objective ['O01']"
+  },
+  {
+   "check": "decisions are APPROVED + REJECTED",
+   "result": "PASS",
+   "detail": [
+    "APPROVED",
+    "REJECTED"
+   ]
+  },
+  {
+   "check": "second decision refused",
+   "result": "PASS",
+   "detail": "QG_V7_QUESTION_ALREADY_DECIDED"
+  },
+  {
+   "check": "states read back",
+   "result": "PASS",
+   "detail": {
+    "7f1116a8-69f0-58cf-9e02-45d0c2e6ef6b": "APPROVED",
+    "dc131f96-c063-5722-a864-a64fea2e5bb0": "REJECTED"
+   }
+  },
+  {
+   "check": "approved pool validated against TransitionDesign",
+   "result": "PASS",
+   "detail": "VALIDATED_INTERNAL_DESIGN"
+  }
+ ],
+ "decisions": [
+  {
+   "question_row_id": "7f1116a8-69f0-58cf-9e02-45d0c2e6ef6b",
+   "state": "APPROVED",
+   "objective_id": "O01",
+   "temp_key": "TMP_O01_A",
+   "note": "already decided in an earlier run"
+  },
+  {
+   "question_row_id": "dc131f96-c063-5722-a864-a64fea2e5bb0",
+   "state": "REJECTED",
+   "objective_id": "O01",
+   "temp_key": "TMP_O01_B",
+   "note": "already decided in an earlier run"
+  }
+ ],
+ "ar_adapter": {
+  "adapter_version": "qg-v7-transition/1",
+  "configuration_id": "QG-V7-C06",
+  "revision": 1,
+  "compatibility": "VALIDATED_INTERNAL_DESIGN",
+  "fielding_authorized": false,
+  "ar_activation_authorized": false
+ },
+ "verdict": "PASS"
+}

@@ -15,6 +15,20 @@ class M2Service:
     def __init__(self, repository: M2RepositoryPort):
         self.repo = repository
 
+    def resolved_items(self,assessment,answers):
+        items=self.repo.list_items(assessment['instrument_id'])
+        instrument=self.repo.get_instrument(assessment['instrument_id'])
+        if instrument and instrument.get('code')=='M2V3_RESTORED':
+            from sitewise.services.restored_v3_evidence import read_evidence
+            from sitewise.modules.decision_engine.domain.restored_v3_stage2 import project_registered,VERSION
+            if instrument['version_tag']!=VERSION or not instrument_is_usable(instrument):
+                raise ConflictError('An authorized Restored V3 instrument version is required.')
+            evidence=read_evidence(self.repo.session,assessment)
+            resolved,projection=project_registered(items,answers,evidence)
+            self.restored_v3_snapshot={'evidence':evidence,'routing':projection,'source_sha256':projection['source_sha256']}
+            return resolved
+        return resolve_m2_items(items,answers)
+
     def list_instruments(self,limit=50,offset=0):
         return {'contract_version':'m2-instrument-list/1','items':self.repo.list_authorized_instruments(limit,offset),
             'limit':limit,'offset':offset}
@@ -92,6 +106,8 @@ class M2Service:
 
     def create_assessment(self, instrument_id: UUID, actor_id: UUID) -> dict:
         instrument = self.repo.get_instrument(instrument_id)
+        if instrument and instrument.get('code')=='M2V3_RESTORED':
+            raise ConflictError('Use the explicit versioned switch from an owned assessment to create Restored V3.')
         if not instrument_is_usable(instrument):
             raise ConflictError("No authorized M2 instrument version is available.")
         try:
@@ -108,7 +124,8 @@ class M2Service:
             raise NotFoundError("Assessment not found.")
         items = self.repo.list_items(assessment["instrument_id"])
         answers = self.repo.get_latest_answers(assessment_id, assessment["revision"])
-        return {"assessment": assessment, "instrument":self.repo.get_instrument(assessment['instrument_id']), "items": resolve_m2_items(items, answers), "answers": answers,
+        resolved=self.resolved_items(assessment,answers)
+        return {"assessment": assessment, "instrument":self.repo.get_instrument(assessment['instrument_id']), "items": resolved, "answers": answers,
                 "derived_selections": derived_m2_selections(items, answers),
                 "current_review_completed": self.repo.get_review(assessment_id, assessment["revision"]) is not None,
                 "current_confirmation_valid": assessment["confirmed_revision"] == assessment["revision"]}
@@ -213,12 +230,25 @@ class M2Service:
             if item is None:
                 raise NotFoundError("Item not found for this instrument version.")
             current_answers = self.repo.get_latest_answers(assessment_id, expected_revision)
-            item = next(q for q in resolve_m2_items(
-                self.repo.list_items(assessment['instrument_id']), current_answers) if q['item_key'] == item_key)
+            item = next(q for q in self.resolved_items(assessment,current_answers) if q['item_key'] == item_key)
             validate_m2_answer(item, state, value)
+            if instrument.get('code')=='M2V3_RESTORED' and item_key=='V3_DETAILS' and state=='ANSWERED':
+                for field in ['products','services','features']:
+                    choices=value.get(field,[])
+                    if len(choices)>1 and set(choices)&{'Not decided','None planned'}:
+                        raise ConflictError('Not decided and None planned must be selected on their own.')
             if not self.repo.bump_revision(assessment_id, expected_revision):
                 raise ConflictError("Assessment revision is stale; reload before saving.")
             answer = self.repo.save_answer(assessment_id, item["id"], expected_revision + 1, state, value)
+            if instrument.get('code')=='M2V3_RESTORED':
+                previous=(current_answers.get('V3_DETAILS') or {}).get('value_json') or {}
+                choice_changed=item_key=='V3_DETAILS' and any(previous.get(k)!=(value or {}).get(k) for k in ['products','services','features'])
+                clear={f'A{i}' for i in range(1,7)}|{'D1'} if item_key.startswith('F') or choice_changed or item_key=='V3_SETUP' else {'D1'} if item_key=='A3' else set()
+                if item_key=='F2' and (current_answers.get('F2') or {}).get('value_json')!=value:clear.add('V3_DETAILS')
+                for key in clear:
+                    old=current_answers.get(key)
+                    if old and old.get('answer_state')=='ANSWERED':
+                        self.repo.save_answer(assessment_id,old['item_version_id'],expected_revision+1,'NOT_PROVIDED',None)
             self.repo.commit()
             return {"assessment_revision": expected_revision + 1, "answer": answer,
                     "current_review_required": True,

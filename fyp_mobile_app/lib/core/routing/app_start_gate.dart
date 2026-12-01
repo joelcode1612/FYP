@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:fyp/core/di/app_bootstrap.dart';
 import 'package:fyp/core/utils/startup_trace.dart';
-import 'package:fyp/core/config/dev_auth_bypass.dart';
 
 import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/core/routing/auth_route_guard.dart' show postAuthNavigation;
@@ -73,15 +72,8 @@ class _AppStartGateState extends ConsumerState<AppStartGate> {
   void initState() {
     super.initState();
 
-    // Development Demo Mode signs nobody in: drafts stay device-scoped and
-    // are restored immediately.
-    if (devAuthBypassEnabled) {
-      ServiceLocator.restoreDrafts();
-      return;
-    }
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || devAuthBypassEnabled || _bootStarted) return;
+      if (!mounted || _bootStarted) return;
       _bootStarted = true;
       StartupTrace.mark('gate_bootstrap_wait_start');
       // The UI is already on screen. Wait for the single Supabase bootstrap
@@ -138,12 +130,6 @@ class _AppStartGateState extends ConsumerState<AppStartGate> {
 
   @override
   Widget build(BuildContext context) {
-    // Development-only: enter the Entrepreneur workspace directly.
-    if (devAuthBypassEnabled) {
-      _go('/entrepreneur', enterRole: AppRole.entrepreneur);
-      return _splash();
-    }
-
     final state = ref.watch(authNotifierProvider);
     // Compare selections belong to ONE identity. When the signed-in account
     // changes (sign-out, account switch, expiry), the in-memory shortlist is

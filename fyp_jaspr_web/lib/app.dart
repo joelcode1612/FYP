@@ -5,7 +5,6 @@ import 'package:shared_logic/shared_logic.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
-import 'package:sitewise_jaspr_web/features/authentication/data/dev_auth_bypass.dart';
 import 'package:sitewise_jaspr_web/core/routing/landing_routes.dart';
 import 'package:sitewise_jaspr_web/core/routing/ssr_service.dart';
 import 'package:sitewise_jaspr_web/features/authentication/application/workspaces.dart';
@@ -171,10 +170,6 @@ class SitewiseApp extends StatelessComponent {
             r'^/(entrepreneur|owner|admin|agent)(/|$)',
           ).firstMatch(path);
           if (rolePath == null) return null;
-          // Development Demo Mode: render any workspace without a login.
-          // FastAPI still authorizes every protected API call, so this grants
-          // presentation only — no backend permission is changed.
-          if (devAuthBypassEnabled) return null;
           // Anonymous request for a workspace: go to the sign-in screen and keep
           // the destination. FastAPI stays the authorization authority — every
           // protected API call is independently verified against the bearer

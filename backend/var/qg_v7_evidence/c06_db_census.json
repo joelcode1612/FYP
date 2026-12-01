@@ -1,0 +1,22 @@
+{
+ "runs": 1,
+ "questions_by_state": [
+  [
+   "O01",
+   "APPROVED",
+   1
+  ],
+  [
+   "O01",
+   "REJECTED",
+   1
+  ]
+ ],
+ "legacy_candidates": 19,
+ "authorizations": 110,
+ "proposals": 95,
+ "decisions": 82,
+ "rls_other_owner_questions": 0,
+ "rls_other_owner_runs": 0,
+ "rls_owner_questions": 2
+}

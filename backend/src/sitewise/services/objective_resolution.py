@@ -106,20 +106,26 @@ def _fixed_rows(answers: dict) -> list[dict]:
     for topic_code, objective_id in TOPIC_TO_OBJECTIVE.items():
         objective = by_id[objective_id]
         selected = readable and (topic_code in codes) and not declined
+        # The declaration records a research *intention*. It does not decide
+        # whether a permanent fixed objective is in scope: OD-03's derivation
+        # (``NOT_SELECTED -> OUT_OF_SCOPE``) is an unadopted proposal
+        # (``TOPIC_MAPPING_STATUS = 'PROPOSED_NOT_ADOPTED'``), and no owner
+        # decision authorises M2V2-09 to retire one of the six. Selection is
+        # therefore reported as ``disposition`` only.
         if not readable:
             disposition = 'UNRESOLVED'
-            requirement = UNRESOLVED
         elif declined:
             disposition = 'DECLINED'
-            requirement = OUT_OF_SCOPE
         elif selected:
             disposition = 'SELECTED'
-            # The six are the instrument's own topic codes, so a questionnaire is
-            # the instrument that measures them by construction.
-            requirement = QUESTIONNAIRE
         else:
             disposition = 'NOT_SELECTED'
-            requirement = OUT_OF_SCOPE
+        # All six are the instrument's own topic codes, so the questionnaire is
+        # the instrument that measures them by construction. That is measurement
+        # *applicability*, not a demand that a new question be generated: whether
+        # an objective is already covered is decided by
+        # ``question_coverage.derive`` from items that exist.
+        requirement = QUESTIONNAIRE
         rows.append({
             'objective_id': objective_id,
             'kind': 'FIXED',
@@ -129,6 +135,10 @@ def _fixed_rows(answers: dict) -> list[dict]:
             'registry_version': REGISTRY_VERSION,
             'mandatory': objective.mandatory,
             'disposition': disposition,
+            # Permanent scope, independent of the declaration.
+            'in_scope': True,
+            'scope': 'PERMANENT',
+            'selection': disposition,
             'applicable': requirement == QUESTIONNAIRE,
             'evidence_requirement': requirement,
             'qg_identity': objective_id,
@@ -192,10 +202,19 @@ def _additional_rows(proposals: Iterable[dict], decisions: dict,
             'registry_version': None,
             'mandatory': False,
             'disposition': 'ADMITTED',
+            'in_scope': True,
+            'scope': 'ADDITIONAL',
+            # An additional objective has its own identity. Reporting the bare
+            # fixed id here made an admitted objective collide with the
+            # permanent one it links to: two rows named ``O3`` with different
+            # evidence requirements, and coverage keyed on the shared name could
+            # not tell them apart. The fixed binding is carried separately, so a
+            # disposition on the additional objective can never overwrite the
+            # fixed objective's own requirement.
+            'fixed_objective_id': objective_id,
             'applicable': requirement == QUESTIONNAIRE,
             'evidence_requirement': requirement,
-            'qg_identity': (objective_id if objective_id
-                            else f'proposal:{pid}'),
+            'qg_identity': f'proposal:{pid}',
             'report_section': None,
             'mapping_blocker': None,
             'admission_id': str(record.get('admission_id') or '') or None,

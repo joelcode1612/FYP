@@ -25,7 +25,6 @@ const DEVICE_KEYS = [
   'API_HOST_MODE',
   'API_BASE_URL',
   'WEB_BASE_URL',
-  'SITEWISE_DEV_AUTH_BYPASS',
 ];
 const KEY_ORDER = [...AUTH_KEYS, ...DEVICE_KEYS];
 
@@ -121,7 +120,6 @@ function main() {
     ? existing.API_BASE_URL : (deviceDefaults.API_BASE_URL || 'http://127.0.0.1:8090');
   next.WEB_BASE_URL = filled(existing.WEB_BASE_URL)
     ? existing.WEB_BASE_URL : (deviceDefaults.WEB_BASE_URL || 'http://127.0.0.1:8090');
-  next.SITEWISE_DEV_AUTH_BYPASS = existing.SITEWISE_DEV_AUTH_BYPASS ?? false;
 
   for (const key of ['API_BASE_URL', 'WEB_BASE_URL']) {
     let parsed;

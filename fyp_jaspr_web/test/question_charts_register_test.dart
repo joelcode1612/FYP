@@ -1,0 +1,388 @@
+import 'package:jaspr_test/jaspr_test.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/assessment_report.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/chart_spec.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/question_charts.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/pages/assessment_report_view.dart';
+
+import 'fixtures/chart_spec_fixtures.dart';
+
+/// The fixed-question register: what the client may draw, what it must say
+/// instead, and what it must refuse.
+///
+/// The backend decides every state. These tests therefore do not re-derive a
+/// funnel or a percentage. They assert the four things the client owns:
+///
+/// * a row is drawable only when the state is `MEASURED` **and** the attached
+///   spec discloses counts — a `NOT_SHOWN` row that happens to carry a spec is
+///   described, never charted, because an empty axis reads as a measured zero;
+/// * a register describing another assessment is refused outright rather than
+///   relabelled;
+/// * every panel prints the Explanation slot from the server's own state, and
+///   prints the two fixed sentences for the slots no contract fills yet;
+/// * the register supersedes the older per-slot preview block, so one question
+///   is never given two denominators.
+
+const _assessmentId = '7807c154-c945-442e-8c18-b59af65e0be4';
+
+/// The explanation block the backend sends while the module is held: one
+/// stated reason, no result, no evidence hash.
+const _heldModuleExplanation = <String, dynamic>{
+  'state': 'HELD_MODULE',
+  'reason_code': 'EXPLANATION_MODULE_HOLD',
+  'message': 'Explanation candidates require an admitted measurement, a '
+      'disclosure adapter and a reviewed attempt ledger row.',
+  'context_hash': null,
+  'result_id': null,
+  'registry_version': null,
+  'validation_status': null,
+  'candidate': null,
+};
+
+Map<String, dynamic> _row({
+  required String questionId,
+  String state = 'NOT_MEASURED',
+  String? reasonCode = 'NO_FROZEN_SNAPSHOT',
+  Map<String, dynamic>? spec,
+  Map<String, dynamic>? denominator,
+  Map<String, dynamic>? snapshot,
+  String title = 'A frozen question stem.',
+  String objective = 'Describe something the instrument declares.',
+  bool chartSupported = true,
+  String? gate = 'NOT_AUTHORIZED',
+  Map<String, dynamic>? explanation = _heldModuleExplanation,
+}) => {
+  'question_id': questionId,
+  'title': title,
+  'construct_id': 'G01_AREA_AFFILIATION',
+  'response_kind': 'multi_select_with_exclusive_terminals',
+  'report_sections': <String>['R02', 'R08'],
+  'instrument_gate': gate,
+  'chart_supported': chartSupported,
+  'research_objective': objective,
+  'permitted_claim': 'May describe the stated distribution.',
+  'prohibited_inference': 'May not be read as demand.',
+  'coverage_limitation': 'The geographic predicate is not approved.',
+  'state': state,
+  'reason_code': reasonCode,
+  'snapshot': snapshot,
+  'denominator': denominator,
+  'spec': spec,
+  'admission': {'status': 'HELD', 'real_reportable': false},
+  'explanation': explanation,
+};
+
+Map<String, dynamic> _envelope(
+  List<Map<String, dynamic>> questions, {
+  String assessmentId = _assessmentId,
+  String contract = 'question-charts/1',
+  bool previewEnabled = true,
+  String bindingStatus = 'READ',
+}) => {
+  'contract_version': contract,
+  'assessment_id': assessmentId,
+  'campaign_id': 'de3121ff-8e96-46dc-9330-1cc438b143a5',
+  'binding': {'status': bindingStatus, 'reason_code': null},
+  'preview': {
+    'enabled': previewEnabled,
+    'reason_code': previewEnabled ? null : 'SYNTHETIC_PREVIEW_DISABLED',
+  },
+  'selection_policy': 'LATEST_CUTOFF_PER_SLOT_THEN_SNAPSHOT_ID/1',
+  'admission': {'status': 'HELD', 'real_reportable': false},
+  'explanation': {
+    'module_enabled': false,
+    'reason_code': 'EXPLANATION_MODULE_HOLD',
+    'message': 'Explanation candidates require an admitted measurement, a '
+        'disclosure adapter and a reviewed attempt ledger row.',
+  },
+  'questions': questions,
+};
+
+/// Thirteen rows: one drawn, one `NOT_SHOWN` carrying a spec, one missing its
+/// approved stimulus, and ten that were never measured.
+List<Map<String, dynamic>> _thirteen() => [
+  _row(
+    questionId: 'Q01',
+    state: 'MEASURED',
+    reasonCode: null,
+    spec: syntheticPreviewChartPayload(),
+    denominator: {'q': 142, 's': 142, 'a': 142, 'v': 142},
+    snapshot: {
+      'snapshot_id': '669c440c-0000-0000-0000-000000000000',
+      'cutoff': '2026-11-25T18:00:00+00:00',
+      'question_version': 'CUST03-1',
+      'admission_state': 'HELD',
+      'candidates': 1,
+      'selection': 'LATEST_CUTOFF_PER_SLOT_THEN_SNAPSHOT_ID/1',
+    },
+  ),
+  _row(
+    questionId: 'Q02',
+    state: 'NOT_SHOWN',
+    reasonCode: 'NOT_SHOWN',
+    spec: notShownChartPayload(),
+    denominator: {'q': 142, 's': 0, 'a': 0, 'v': 0},
+  ),
+  _row(
+    questionId: 'Q05',
+    state: 'UNAVAILABLE_MISSING_APPROVED_STIMULUS',
+    reasonCode: 'MISSING_APPROVED_STIMULUS',
+    spec: missingStimulusChartPayload(),
+    denominator: {'q': 142, 's': 135, 'a': 135, 'v': 135},
+  ),
+  for (var i = 3; i <= 13; i++)
+    if (i != 5) _row(questionId: 'Q${i.toString().padLeft(2, '0')}'),
+];
+
+AssessmentRecord _record() => AssessmentRecord.fromJson({
+  'assessment_id': _assessmentId,
+  'property_id': 'prop-0001',
+  'status': 'in_progress',
+  'current_stage': 4,
+  'current_stage_key': 'question_review',
+  'completed_stages': 3,
+  'total_stages': 5,
+  'progress_percent': 60,
+  'report_available': false,
+});
+
+AssessmentReportPayload _payload() => const AssessmentReportPayload(
+  assessmentId: _assessmentId,
+  propertyId: 'prop-0001',
+  status: 'in_progress',
+  generatedAt: null,
+  requirementsVersion: 1,
+  questionnaire: ReportSection.empty,
+  property: ReportSection.empty,
+  listingMedia: ReportSection.empty,
+  geospatialFeatures: ReportSection.empty,
+  evidenceCategories: ReportSection.empty,
+  researchAssociation: ReportSection.empty,
+  explanation: ReportSection.empty,
+  requirementMatching: RequirementMatching(),
+  missingInformation: [],
+  modelInformation: {},
+  exportPdf: false,
+  exportReason: null,
+);
+
+AssessmentReportView _view(QuestionCharts? charts) => AssessmentReportView(
+  report: _payload(),
+  record: _record(),
+  register: const [],
+  decisions: const {},
+  scope: const [],
+  objective: 'Decide whether the area supports the concept.',
+  extraQuestions: const [],
+  questionCharts: charts,
+  onBack: () {},
+);
+
+QuestionCharts _parse(List<Map<String, dynamic>> rows) {
+  final charts = QuestionCharts.tryParse(
+    _envelope(rows),
+    assessmentId: _assessmentId,
+  );
+  if (charts == null) throw StateError('the fixture should parse');
+  return charts;
+}
+
+void main() {
+  group('question-charts parsing', () {
+    test('reads thirteen rows and their declared objective', () {
+      final charts = _parse(_thirteen());
+
+      expect(charts.questions.length, 13);
+      expect(charts.questions.first.questionId, 'Q01');
+      expect(
+        charts.questions.first.researchObjective,
+        'Describe something the instrument declares.',
+      );
+      expect(charts.campaignId, 'de3121ff-8e96-46dc-9330-1cc438b143a5');
+      expect(charts.previewEnabled, isTrue);
+    });
+
+    test('refuses a register that describes another assessment', () {
+      // Section 05 attributes a cohort and a hold to the assessment above it, so
+      // another record's register is refused rather than relabelled.
+      expect(
+        QuestionCharts.tryParse(_envelope(_thirteen()),
+            assessmentId: 'some-other-assessment'),
+        isNull,
+      );
+    });
+
+    test('refuses an unknown contract version', () {
+      expect(
+        QuestionCharts.tryParse(
+          _envelope(_thirteen(), contract: 'question-charts/2'),
+          assessmentId: _assessmentId,
+        ),
+        isNull,
+      );
+    });
+
+    test('drops a row with no question id instead of inventing one', () {
+      final charts = _parse([
+        _row(questionId: 'Q01'),
+        {'state': 'MEASURED', 'title': 'no id'},
+      ]);
+
+      expect(charts.questions.length, 1);
+      expect(charts.questions.single.questionId, 'Q01');
+    });
+
+    test('an unknown state becomes unknown rather than being guessed at', () {
+      final charts = _parse([_row(questionId: 'Q01', state: 'SOMETHING_NEW')]);
+
+      expect(charts.questions.single.state, QuestionChartState.unknown);
+      expect(
+        charts.questions.single.stateLine,
+        contains('State not recognised'),
+      );
+    });
+  });
+
+  group('question-charts drawability', () {
+    test('a MEASURED row with a count-disclosing spec is drawable', () {
+      final charts = _parse([
+        _row(
+          questionId: 'Q01',
+          state: 'MEASURED',
+          reasonCode: null,
+          spec: syntheticPreviewChartPayload(),
+        ),
+      ]);
+
+      final row = charts.questions.single;
+      expect(row.spec!.renderState, ChartRenderState.syntheticPreviewOnly);
+      expect(row.isDrawable, isTrue);
+      // Still a demonstration: the admission block is untouched.
+      expect(row.spec!.isReportAdmissible, isFalse);
+      expect(charts.drawable.length, 1);
+    });
+
+    test('a NOT_SHOWN row carrying a spec is described, never charted', () {
+      // The backend converts a routing skip into a spec so the refusal can be
+      // inspected; that spec must not become a chart with an empty axis.
+      final charts = _parse([
+        _row(
+          questionId: 'Q02',
+          state: 'NOT_SHOWN',
+          reasonCode: 'NOT_SHOWN',
+          spec: notShownChartPayload(),
+        ),
+      ]);
+
+      final row = charts.questions.single;
+      expect(row.spec, isNotNull);
+      expect(row.isDrawable, isFalse);
+      expect(row.stateLine, contains('Not shown'));
+      expect(row.stateLine, contains('not a zero'));
+      expect(charts.drawable, isEmpty);
+    });
+
+    test('a missing-stimulus row carrying a spec is described, never charted', () {
+      final charts = _parse([
+        _row(
+          questionId: 'Q05',
+          state: 'UNAVAILABLE_MISSING_APPROVED_STIMULUS',
+          reasonCode: 'MISSING_APPROVED_STIMULUS',
+          spec: missingStimulusChartPayload(),
+        ),
+      ]);
+
+      final row = charts.questions.single;
+      expect(row.isDrawable, isFalse);
+      expect(row.stateLine, contains('approved stimulus'));
+      expect(charts.heldCount, 1);
+    });
+
+    test('a MEASURED row whose spec will not parse is not drawable', () {
+      final broken = syntheticPreviewChartPayload()
+        ..['schema_version'] = 'chart-spec/9';
+      final charts = _parse([
+        _row(
+          questionId: 'Q01',
+          state: 'MEASURED',
+          reasonCode: null,
+          spec: broken,
+        ),
+      ]);
+
+      final row = charts.questions.single;
+      expect(row.spec, isNull);
+      expect(row.specRefusalCode, 'E_SCHEMA_VERSION_UNSUPPORTED');
+      expect(row.isDrawable, isFalse);
+      expect(row.isMeasuredNotDrawn, isTrue);
+      expect(row.stateLine, contains('could not be converted'));
+    });
+  });
+
+  group('fixed question register in the report', () {
+    testComponents('renders one panel per fixed question with the fixed sentences',
+        (tester) {
+      tester.pumpComponent(_view(_parse(_thirteen())));
+
+      expect(
+        find.text('Fixed question register — Q01 to Q13'),
+        findsOneComponent,
+      );
+      // The panel label names what the block is, not just that one figure is a
+      // demonstration.
+      expect(
+        find.textContaining('Demo Mode — Sample Questionnaire Data'),
+        findsComponents,
+      );
+      // Every panel carries the Explanation state the server sent, and the two
+      // slots no contract fills yet stay fixed sentences.
+      expect(find.textContaining('Explanation withheld.'), findsComponents);
+      expect(find.text('Interpretation not yet available.'), findsComponents);
+      expect(find.text('Score not yet available.'), findsComponents);
+      // The coverage line counts the register rather than asserting a total.
+      expect(find.textContaining('of 13 questions carry'), findsOneComponent);
+    });
+
+    testComponents('draws the measured question and describes the withheld ones',
+        (tester) {
+      tester.pumpComponent(_view(_parse(_thirteen())));
+
+      // Q01 is MEASURED with a synthetic spec, so the shared chart renderer is
+      // used — the same bars, table and limitations as every other figure.
+      expect(find.text('Share of V'), findsOneComponent);
+      // Q02 and Q05 carry specs and are still not charted.
+      expect(find.textContaining('Not shown: the routing rules'), findsOneComponent);
+      expect(
+        find.textContaining('approved stimulus that does not exist'),
+        findsComponents,
+      );
+    });
+
+    testComponents('an unreadable register keeps the section in its held state',
+        (tester) {
+      // `null` is what the caller passes when the read failed, so the section
+      // must not print a register it never received.
+      tester.pumpComponent(_view(null));
+
+      expect(find.text('Fixed question register — Q01 to Q13'), findsNothing);
+      expect(find.textContaining('Explanation withheld.'), findsNothing);
+      expect(
+        find.text('R03 · Concept intent distribution — held'),
+        findsOneComponent,
+      );
+    });
+
+    testComponents('says so when the server switch is off', (tester) {
+      final charts = QuestionCharts.tryParse(
+        _envelope(_thirteen(), previewEnabled: false),
+        assessmentId: _assessmentId,
+      )!;
+      tester.pumpComponent(_view(charts));
+
+      expect(
+        find.textContaining('not running the development preview switch'),
+        findsOneComponent,
+      );
+    });
+  });
+}

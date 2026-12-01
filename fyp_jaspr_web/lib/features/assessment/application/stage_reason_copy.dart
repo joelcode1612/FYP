@@ -31,6 +31,8 @@
 ///   lie that sends the reader round the same loop again.
 library;
 
+import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
+
 /// Who the blocker is waiting on.
 enum StageReasonOwner {
   /// The entrepreneur's own next action can clear it.
@@ -104,7 +106,7 @@ String _humanise(String token) {
 /// [stageReasonCopy]), so adding a reason on the server can never blank a
 /// section of the page — but it *will* read like a machine code, which is why
 /// the completeness test enumerates both vocabularies.
-const Map<String, StageReasonCopy> _known = {
+final Map<String, StageReasonCopy> _known = {
   // -- stage 1 --------------------------------------------------------------
   'PROPERTY_NOT_SELECTED': StageReasonCopy(
     'No property is attached to this assessment yet.',
@@ -149,7 +151,7 @@ const Map<String, StageReasonCopy> _known = {
     StageReasonOwner.system,
   ),
   'STAGE_2_INCOMPLETE': StageReasonCopy(
-    'Complete the business preferences stage first.',
+    'Complete the ${stageLabels['business_requirements']} stage first.',
     StageReasonOwner.you,
   ),
   'STAGE_3_CONTRACT_PREDICATES_UNSATISFIED': StageReasonCopy(
@@ -183,8 +185,8 @@ const Map<String, StageReasonCopy> _known = {
 
   // T3-02 M2 confirmation
   'NO_CURRENT_CONFIRMATION': StageReasonCopy(
-    'Your business preferences have not been confirmed, so the research stage '
-        'has no agreed starting point.',
+    'Your ${stageLabels['business_requirements']} has not been confirmed, so '
+        'the research stage has no agreed starting point.',
     StageReasonOwner.you,
   ),
   'CONFIRMATION_STALE': StageReasonCopy(
@@ -301,8 +303,8 @@ const Map<String, StageReasonCopy> _known = {
     // which the owner cannot satisfy by acting on this page. Whatever the
     // upstream cause is, it is stated on that stage with its own attribution, so
     // this entry must not guess at it.
-    'The business review and research goals stage is not complete yet, so there '
-        'is nothing here to review. That stage reports its own reason.',
+    'The ${stageLabels['location_evidence']} stage is not complete yet, so '
+        'there is nothing here to review. That stage reports its own reason.',
     StageReasonOwner.system,
   ),
   'QUESTIONNAIRE_COMPOSITION_INVALID': StageReasonCopy(
@@ -332,8 +334,8 @@ const Map<String, StageReasonCopy> _known = {
     // own reason already names whether the owner or a governance hold is
     // responsible. The old copy instructed the reader to "complete the question
     // review stage first", which reads as an action available here.
-    'The question review stage is not complete yet, so this report cannot be '
-        'assembled. That stage reports its own reason.',
+    'The ${stageLabels['ai_explanation']} stage is not complete yet, so this '
+        'report cannot be assembled. That stage reports its own reason.',
     StageReasonOwner.system,
   ),
   'QUESTIONNAIRE_PREVIEW_CONTRACT_UNADOPTED': StageReasonCopy(

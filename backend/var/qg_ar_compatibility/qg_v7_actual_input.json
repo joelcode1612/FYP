@@ -1,0 +1,715 @@
+{
+ "status": "NO_AUTHORIZED_FIXED_CUSTOMER_BANK",
+ "actual_input_artefact": "var\\tmp\\qg_v7_input_1ec3.json",
+ "actual_input_sha256": "67a8176f82525dbbc69d6a7eafba62eb9071144402df01fa2ebfaac57caba0c9",
+ "actual_bank": {
+  "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+  "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+  "revision": 37,
+  "bcb_fingerprint": "f558dfd143b45e2accc307de529e286d32f89264a04ffc9dfcc483284b7e86a5",
+  "instrument_id": "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+  "instrument_version": "M2V2-20261122-1",
+  "bank_fingerprint": "f4f38ed2bf938efe158d166c15c9fffb6c7090f46a9f5eebf6e937066078a7be"
+ },
+ "question_count": 19,
+ "questions": [
+  {
+   "stem": "Which area are you currently considering for your proposed café?",
+   "options": [
+    {
+     "code": "JOHOR",
+     "label": "Johor",
+     "exclusive": false
+    },
+    {
+     "code": "PENANG",
+     "label": "Penang",
+     "exclusive": false
+    },
+    {
+     "code": "SELANGOR",
+     "label": "Selangor",
+     "exclusive": false
+    },
+    {
+     "code": "KUALA_LUMPUR",
+     "label": "Kuala Lumpur",
+     "exclusive": false
+    },
+    {
+     "code": "UNDECIDED",
+     "label": "I have not decided on an area",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 5,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-01"
+   ],
+   "source_refs": [
+    "bank:M2V2-01"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-01"
+  },
+  {
+   "stem": "How do you currently plan to serve customers?",
+   "options": [
+    {
+     "code": "DINE_IN",
+     "label": "Primarily dine-in",
+     "exclusive": false
+    },
+    {
+     "code": "TAKEAWAY",
+     "label": "Primarily takeaway",
+     "exclusive": false
+    },
+    {
+     "code": "DELIVERY",
+     "label": "Primarily delivery",
+     "exclusive": false
+    },
+    {
+     "code": "HYBRID",
+     "label": "A combination of service formats",
+     "exclusive": false
+    },
+    {
+     "code": "UNDECIDED",
+     "label": "Not decided yet",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 5,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-02"
+   ],
+   "source_refs": [
+    "bank:M2V2-02"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-02"
+  },
+  {
+   "stem": "Which product categories do you currently intend to offer?",
+   "options": [
+    {
+     "code": "COFFEE",
+     "label": "Coffee and espresso beverages",
+     "exclusive": false
+    },
+    {
+     "code": "NON_COFFEE",
+     "label": "Non-coffee beverages",
+     "exclusive": false
+    },
+    {
+     "code": "BAKED_GOODS",
+     "label": "Pastries and baked goods",
+     "exclusive": false
+    },
+    {
+     "code": "LIGHT_MEALS",
+     "label": "Light meals",
+     "exclusive": false
+    },
+    {
+     "code": "DESSERTS",
+     "label": "Desserts",
+     "exclusive": false
+    },
+    {
+     "code": "OTHER_UNLISTED",
+     "label": "My intended category is not listed",
+     "exclusive": false
+    },
+    {
+     "code": "UNDECIDED",
+     "label": "I have not decided on the products",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 7,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-03"
+   ],
+   "source_refs": [
+    "bank:M2V2-03"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-03"
+  },
+  {
+   "stem": "Which groups of customers do you currently intend to serve?",
+   "options": [
+    {
+     "code": "STUDENTS",
+     "label": "Students",
+     "exclusive": false
+    },
+    {
+     "code": "OFFICE_WORKERS",
+     "label": "Office workers",
+     "exclusive": false
+    },
+    {
+     "code": "RESIDENTS",
+     "label": "Local residents",
+     "exclusive": false
+    },
+    {
+     "code": "VISITORS",
+     "label": "Shoppers and visitors",
+     "exclusive": false
+    },
+    {
+     "code": "REMOTE_WORKERS",
+     "label": "Remote workers",
+     "exclusive": false
+    },
+    {
+     "code": "OTHER_UNLISTED",
+     "label": "My intended customer group is not listed",
+     "exclusive": false
+    },
+    {
+     "code": "UNDECIDED",
+     "label": "I have not decided on my target customers",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 7,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-04"
+   ],
+   "source_refs": [
+    "bank:M2V2-04"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-04"
+  },
+  {
+   "stem": "Among the customer groups you selected, which one is your primary intended group?",
+   "options": [
+    {
+     "code": "STUDENTS",
+     "label": "Students",
+     "exclusive": false
+    },
+    {
+     "code": "OFFICE_WORKERS",
+     "label": "Office workers",
+     "exclusive": false
+    },
+    {
+     "code": "RESIDENTS",
+     "label": "Local residents",
+     "exclusive": false
+    },
+    {
+     "code": "VISITORS",
+     "label": "Shoppers and visitors",
+     "exclusive": false
+    },
+    {
+     "code": "REMOTE_WORKERS",
+     "label": "Remote workers",
+     "exclusive": false
+    },
+    {
+     "code": "OTHER_UNLISTED",
+     "label": "My intended customer group is not listed",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 6,
+   "applicability": [
+    {
+     "question_ref": "M2V2-04",
+     "selected_codes": [
+      "STUDENTS",
+      "OFFICE_WORKERS",
+      "RESIDENTS",
+      "VISITORS",
+      "REMOTE_WORKERS",
+      "OTHER_UNLISTED"
+     ]
+    }
+   ],
+   "measurement_requirements": [
+    "ITEM:M2V2-05"
+   ],
+   "source_refs": [
+    "bank:M2V2-05"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-05"
+  },
+  {
+   "stem": "Which aspect do you currently plan to emphasize most in your café concept?",
+   "options": [
+    {
+     "code": "AFFORDABILITY",
+     "label": "Affordable pricing",
+     "exclusive": false
+    },
+    {
+     "code": "QUALITY",
+     "label": "Product quality or specialty",
+     "exclusive": false
+    },
+    {
+     "code": "CONVENIENCE",
+     "label": "Convenience",
+     "exclusive": false
+    },
+    {
+     "code": "AMBIENCE",
+     "label": "Ambience",
+     "exclusive": false
+    },
+    {
+     "code": "DISTINCTIVE_CONCEPT",
+     "label": "Distinctive products or theme",
+     "exclusive": false
+    },
+    {
+     "code": "OTHER_UNLISTED",
+     "label": "Another aspect not listed",
+     "exclusive": false
+    },
+    {
+     "code": "UNDECIDED",
+     "label": "Not decided yet",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 7,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-06"
+   ],
+   "source_refs": [
+    "bank:M2V2-06"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-06"
+  },
+  {
+   "stem": "Which customer occasion do you mainly intend your café concept to support?",
+   "options": [
+    {
+     "code": "QUICK_PURCHASE",
+     "label": "Quick purchase",
+     "exclusive": false
+    },
+    {
+     "code": "STUDY_WORK",
+     "label": "Studying or working",
+     "exclusive": false
+    },
+    {
+     "code": "SOCIAL",
+     "label": "Social meetings",
+     "exclusive": false
+    },
+    {
+     "code": "MEAL_SNACK",
+     "label": "A meal or snack break",
+     "exclusive": false
+    },
+    {
+     "code": "LEISURE",
+     "label": "Relaxation or leisure",
+     "exclusive": false
+    },
+    {
+     "code": "OTHER_UNLISTED",
+     "label": "Another occasion not listed",
+     "exclusive": false
+    },
+    {
+     "code": "UNDECIDED",
+     "label": "Not decided yet",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 7,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-07"
+   ],
+   "source_refs": [
+    "bank:M2V2-07"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-07"
+  },
+  {
+   "stem": "Which sources of information have you used to form your current expectations about potential customers?",
+   "options": [
+    {
+     "code": "NONE",
+     "label": "I have no customer information yet",
+     "exclusive": false
+    },
+    {
+     "code": "PERSONAL_OBSERVATION",
+     "label": "My own observations",
+     "exclusive": false
+    },
+    {
+     "code": "INFORMAL_FEEDBACK",
+     "label": "Informal opinions from friends or family",
+     "exclusive": false
+    },
+    {
+     "code": "CUSTOMER_INTERVIEWS",
+     "label": "Previous customer interviews",
+     "exclusive": false
+    },
+    {
+     "code": "CUSTOMER_SURVEY",
+     "label": "A previous customer survey",
+     "exclusive": false
+    },
+    {
+     "code": "PUBLISHED_RESEARCH",
+     "label": "Published customer research",
+     "exclusive": false
+    },
+    {
+     "code": "UNKNOWN",
+     "label": "I am not sure",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 7,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-08"
+   ],
+   "source_refs": [
+    "bank:M2V2-08"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-08"
+  },
+  {
+   "stem": "Which aspects of your proposed café would you like to investigate with potential customers?",
+   "options": [
+    {
+     "code": "CONCEPT_INTEREST",
+     "label": "Interest in my overall café concept",
+     "exclusive": false
+    },
+    {
+     "code": "PRODUCT_PREFERENCE",
+     "label": "Preferences between my planned products",
+     "exclusive": false
+    },
+    {
+     "code": "PRICE_ACCEPTABILITY",
+     "label": "Acceptability of a specific product price",
+     "exclusive": false
+    },
+    {
+     "code": "SERVICE_PREFERENCE",
+     "label": "Preferences for service formats",
+     "exclusive": false
+    },
+    {
+     "code": "EXPERIENCE_PREFERENCE",
+     "label": "Preferences for café features or experiences",
+     "exclusive": false
+    },
+    {
+     "code": "SEGMENT_INTEREST",
+     "label": "Interest among my intended customer group",
+     "exclusive": false
+    },
+    {
+     "code": "NONE",
+     "label": "I do not want to investigate these topics at present",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 7,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-09"
+   ],
+   "source_refs": [
+    "bank:M2V2-09"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-09"
+  },
+  {
+   "stem": "Which selected topic is most important for you to investigate first?",
+   "options": [
+    {
+     "code": "CONCEPT_INTEREST",
+     "label": "Interest in my overall café concept",
+     "exclusive": false
+    },
+    {
+     "code": "PRODUCT_PREFERENCE",
+     "label": "Preferences between my planned products",
+     "exclusive": false
+    },
+    {
+     "code": "PRICE_ACCEPTABILITY",
+     "label": "Acceptability of a specific product price",
+     "exclusive": false
+    },
+    {
+     "code": "SERVICE_PREFERENCE",
+     "label": "Preferences for service formats",
+     "exclusive": false
+    },
+    {
+     "code": "EXPERIENCE_PREFERENCE",
+     "label": "Preferences for café features or experiences",
+     "exclusive": false
+    },
+    {
+     "code": "SEGMENT_INTEREST",
+     "label": "Interest among my intended customer group",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 6,
+   "applicability": [
+    {
+     "question_ref": "M2V2-09",
+     "selected_codes": [
+      "CONCEPT_INTEREST",
+      "PRODUCT_PREFERENCE",
+      "PRICE_ACCEPTABILITY",
+      "SERVICE_PREFERENCE",
+      "EXPERIENCE_PREFERENCE",
+      "SEGMENT_INTEREST"
+     ]
+    }
+   ],
+   "measurement_requirements": [
+    "ITEM:M2V2-10"
+   ],
+   "source_refs": [
+    "bank:M2V2-10"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-10"
+  },
+  {
+   "stem": "Which statement best describes your current position regarding this research topic?",
+   "options": [
+    {
+     "code": "UNDECIDED",
+     "label": "I have not decided between the available options",
+     "exclusive": false
+    },
+    {
+     "code": "VALIDATE_CHOICE",
+     "label": "I have a preferred choice but want customer feedback",
+     "exclusive": false
+    },
+    {
+     "code": "EXPLORE",
+     "label": "I want to understand customer responses before making a decision",
+     "exclusive": false
+    },
+    {
+     "code": "UNSURE",
+     "label": "I am not sure what I need to establish yet",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 4,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-11"
+   ],
+   "source_refs": [
+    "bank:M2V2-11"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-11"
+  },
+  {
+   "stem": "Review the generated café concept card. Confirm it, or tell us what needs correcting.",
+   "options": [],
+   "min_selections": 0,
+   "max_selections": 1,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-12"
+   ],
+   "source_refs": [
+    "bank:M2V2-12"
+   ],
+   "open_ended": true,
+   "question_id": "M2V2-12"
+  },
+  {
+   "stem": "List the specific products you plan to sell, within the categories you selected.",
+   "options": [],
+   "min_selections": 0,
+   "max_selections": 1,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-13"
+   ],
+   "source_refs": [
+    "bank:M2V2-13"
+   ],
+   "open_ended": true,
+   "question_id": "M2V2-13"
+  },
+  {
+   "stem": "Do you have one exact priced offer you want tested? Give the product, size, and price.",
+   "options": [],
+   "min_selections": 0,
+   "max_selections": 1,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-14"
+   ],
+   "source_refs": [
+    "bank:M2V2-14"
+   ],
+   "open_ended": true,
+   "question_id": "M2V2-14"
+  },
+  {
+   "stem": "Which service formats will your café actually offer?",
+   "options": [
+    {
+     "code": "DINE_IN",
+     "label": "Dine-in",
+     "exclusive": false
+    },
+    {
+     "code": "TAKEAWAY",
+     "label": "Takeaway",
+     "exclusive": false
+    },
+    {
+     "code": "DELIVERY",
+     "label": "Delivery",
+     "exclusive": false
+    },
+    {
+     "code": "NOT_DECIDED",
+     "label": "I have not decided which formats to offer",
+     "exclusive": false
+    }
+   ],
+   "min_selections": 1,
+   "max_selections": 4,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-15"
+   ],
+   "source_refs": [
+    "bank:M2V2-15"
+   ],
+   "open_ended": false,
+   "question_id": "M2V2-15"
+  },
+  {
+   "stem": "Which experience features will your café provide? Select all that apply.",
+   "options": [],
+   "min_selections": 0,
+   "max_selections": 1,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-16"
+   ],
+   "source_refs": [
+    "bank:M2V2-16"
+   ],
+   "open_ended": true,
+   "question_id": "M2V2-16"
+  },
+  {
+   "stem": "In your own words, how would you define each customer group you selected?",
+   "options": [],
+   "min_selections": 0,
+   "max_selections": 1,
+   "applicability": [
+    {
+     "question_ref": "M2V2-04",
+     "selected_codes": [
+      "STUDENTS",
+      "OFFICE_WORKERS",
+      "RESIDENTS",
+      "VISITORS",
+      "REMOTE_WORKERS"
+     ]
+    }
+   ],
+   "measurement_requirements": [
+    "ITEM:M2V2-17"
+   ],
+   "source_refs": [
+    "bank:M2V2-17"
+   ],
+   "open_ended": true,
+   "question_id": "M2V2-17"
+  },
+  {
+   "stem": "Do you have a specific hypothesis about a customer need, job or problem your café would address?",
+   "options": [],
+   "min_selections": 0,
+   "max_selections": 1,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-18"
+   ],
+   "source_refs": [
+    "bank:M2V2-18"
+   ],
+   "open_ended": true,
+   "question_id": "M2V2-18"
+  },
+  {
+   "stem": "What stage is your café business at right now?",
+   "options": [],
+   "min_selections": 0,
+   "max_selections": 1,
+   "applicability": [],
+   "measurement_requirements": [
+    "ITEM:M2V2-19"
+   ],
+   "source_refs": [
+    "bank:M2V2-19"
+   ],
+   "open_ended": true,
+   "question_id": "M2V2-19"
+  }
+ ],
+ "validator_enforces_every_supplied_question_evaluated": true,
+ "validator_enforces_generation_only_for_partial_or_absent": true,
+ "validator_enforces_measurement_ready": true,
+ "validator_enforces_uncertain_hold": true,
+ "evaluates_fixed_customer_questions": false,
+ "reason": "QG V7 reads m2_item_versions for the AUTHORIZED M2V2 entrepreneur instrument. No authorized fixed-customer bank exists in the target DB, and no Q01-Q13 reference appears in qg_v7.py."
+}

@@ -1,0 +1,89 @@
+{
+  "source": "C:\\Users\\HP\\Downloads\\SiteWise_Adaptive_Assessment_V3_Restored.html",
+  "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+  "functions": {
+    "percentile": {
+      "line": 39,
+      "sha256": "3b2a1390f705f11467087e3ff368b06c0e9667ed1bc8cd86b0dff4f302322f58"
+    },
+    "rules": {
+      "line": 40,
+      "sha256": "2e218ef0a573e7881d9b5fbf8fde4116186f5dc32066deb01dca7a703502a119"
+    },
+    "diag": {
+      "line": 42,
+      "sha256": "ea2355cb66f69ced1cfcc76c2ca68c6bacc00d41c11236656daa9d7d8ed54a69"
+    },
+    "buildBCB": {
+      "line": 53,
+      "sha256": "d4859a097c8dcd274aa5e143e4179628f6003eb28aeaad95520a6940e15cdfca"
+    },
+    "findings": {
+      "line": 55,
+      "sha256": "da6e1c0cc86b8077dfb72ee4b18ecbbdb4e88c52d939756bb07744df451aaec3"
+    },
+    "evidenceText": {
+      "line": 73,
+      "sha256": "681935e4900d814b27fb7e4ab814443b5b8c764f1853fc7a63bd61fb26e3ad22"
+    },
+    "coverageExplanation": {
+      "line": 94,
+      "sha256": "8811a0af7c6be5e101ee5a85183faf1af9884243ead25e3abd9d3669ee50342a"
+    },
+    "evaluate": {
+      "line": 63,
+      "sha256": "7844dc4a5f470f17a53e460cbe873f2a9675890aeed8b3fb80af8ec9b0c8563b"
+    },
+    "findingsCards": {
+      "line": 98,
+      "sha256": "c666337f716ca722cf8a0363c9d8d9e5ae3fb113383100c7d23f8d206a306251"
+    },
+    "diagnosisHTML": {
+      "line": 107,
+      "sha256": "2ba8275012313d2888ab56506c9b05a9fbd9be266ca8e234f0a2b50c85a13947"
+    },
+    "catalogueHTML": {
+      "line": 108,
+      "sha256": "9d41247d631acf0cacad6e6add68ee62938b4c9835f59fa49a13487e090e4014"
+    },
+    "items": {
+      "line": 110,
+      "sha256": "860e5259a8bc4b5c45c8d745f717e6438fbea135724b8061d93ebbeb56699fe6"
+    },
+    "deliveryOnly": {
+      "line": 41,
+      "sha256": "69bb0b0020eee442b4343a712f02b24dec5059f5124e2ac8a4eea1a31f88ba45"
+    },
+    "exactReady": {
+      "line": 44,
+      "sha256": "4e5afd59b677d7f6b6255aad0f24fcf64494d3770ae24259c18f83aaddda39f2"
+    },
+    "refsLinks": {
+      "line": 66,
+      "sha256": "1b9b66ae2ecea692fa06d0ab44db57817445ea5e21c22dc514845c4b85ad7b56"
+    },
+    "auditHTML": {
+      "line": 72,
+      "sha256": "5d4d961992f55e0d501e6f1cb2dfc365eac4f091ebfd699951eccabbb02883f7"
+    },
+    "fixed": {
+      "line": 6,
+      "sha256": "94b22c6565ea0a81ab425144fa720b37d199e6f92aab2062da79f2033c005e06"
+    },
+    "refs": {
+      "line": 7,
+      "sha256": "b055a7a2f34bef38845825da471ae31f4aba013b0ebeb3040cd72eca9fe7078f"
+    },
+    "catalog": {
+      "line": 22,
+      "sha256": "79702f87d15ebc1c7aa2b8f0ba8ce370e6a03727ff3bc3cd0cd713265839709b"
+    },
+    "cats": {
+      "line": 37,
+      "sha256": "fde893548d2e1ac00913e92d238bf8009ca8c326e509d6c0e616f43108b9fc02"
+    }
+  },
+  "embedded_property_dataset_included": false,
+  "activation": "NOT_ACTIVE",
+  "coverage_simulation_enabled": false
+}

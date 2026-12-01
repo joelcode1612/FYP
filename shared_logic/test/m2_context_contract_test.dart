@@ -116,6 +116,50 @@ void main() {
     expect(result.data['packet']['confirmed_uncertainty'], isNull);
   });
 
+  test('Restored V3 BCB envelope is readable by the same verified parser',
+      () async {
+    // Stage 2 submits straight to a persisted Restored V3 context. Rejecting
+    // this schema here made the post-submit readback fail even though the
+    // packet was PERSISTED, current and hash-bound.
+    const aid = '00000000-0000-4000-8000-000000000001';
+    const cid = '00000000-0000-4000-8000-000000000002';
+    const context = '00000000-0000-4000-8000-000000000004';
+    final packet = <String, dynamic>{
+      'schema_version': 'sitewise-business-context/1',
+      'context_version': 'BCB-RESTORED-V3/1',
+      'identity': {'assessment_id': aid},
+      'confirmation': {'id': cid, 'revision': 7, 'status': 'CURRENT_CONFIRMED'},
+      'permissions': {
+        'report_admission': false,
+        'report_release': false,
+        'qj_execution': false,
+        'qg_execution': false,
+      },
+      'restored_v3_source_sha256': 'a' * 64,
+      'restored_v3_inputs': {'revision': 7},
+      'restored_v3': {'schema': 'sitewise-restored-v3-projection/1'},
+    };
+    packet['packet_hash'] = sha256
+        .convert(utf8.encode(canonicalBusinessContextJson(packet)))
+        .toString();
+    final result = await ApiM2Repository(RecordingClient({
+      'contract_version': 'persisted-business-context/1',
+      'assessment_id': aid,
+      'confirmation_id': cid,
+      'assessment_revision': 7,
+      'lifecycle_status': 'PERSISTED',
+      'context_id': context,
+      // A recorded creation time is not guaranteed; absence must stay readable.
+      'created_at': null,
+      'replayed': true,
+      'qj_execution_authorized': false,
+      'qg_execution_authorized': false,
+      'packet': packet,
+    })).readContext(aid, cid, 7, context);
+    expect(result.id, context);
+    expect(result.data['packet']['context_version'], 'BCB-RESTORED-V3/1');
+  });
+
   test('generic M2 actions cannot override the saved source revision', () {
     const aid = '00000000-0000-4000-8000-000000000001';
     const iid = '00000000-0000-4000-8000-000000000002';

@@ -1,0 +1,358 @@
+{
+  "attempts": [
+    {
+      "at": "2026-11-17T12:40:48.066727+00:00",
+      "n": 1,
+      "scenario": "consistent:BDJ"
+    },
+    {
+      "at": "2026-11-17T13:21:04.147422+00:00",
+      "n": 2,
+      "scenario": "02_contradictory_service_format:BDJ"
+    },
+    {
+      "at": "2026-11-17T13:24:36.206821+00:00",
+      "n": 3,
+      "scenario": "02_contradictory_service_format:BDJ:primary"
+    },
+    {
+      "at": "2026-11-17T13:27:44.126073+00:00",
+      "n": 4,
+      "scenario": "qj:single"
+    },
+    {
+      "at": "2026-11-17T14:10:34.463742+00:00",
+      "label_corrected": {
+        "at": "2026-11-17T14:15:00+00:00",
+        "from": "qj:single",
+        "reason": "run_live passed a hard-coded 'qj:single' label to reserve_budget instead of the scenario argument. The dispatch really was scenario qj:price-rm13 (see ledger run qj-live-20261117T141034Z and runs/qj-live-qj-price-rm13-20261117T141034Z/capture.json). The runner is fixed; n, at and spent are unchanged."
+      },
+      "n": 5,
+      "scenario": "qj:price-rm13"
+    },
+    {
+      "at": "2026-11-17T19:37:09.491137+00:00",
+      "n": 6,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:42:00.275854+00:00",
+      "n": 7,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:44:41.232452+00:00",
+      "n": 8,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:45:47.203469+00:00",
+      "n": 9,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:47:06.452920+00:00",
+      "n": 10,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:50:21.400564+00:00",
+      "n": 11,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:52:57.953770+00:00",
+      "n": 12,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:54:33.360651+00:00",
+      "n": 13,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:55:26.384200+00:00",
+      "n": 14,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-17T19:56:53.631569+00:00",
+      "n": 15,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-23T08:23:43.596917+00:00",
+      "n": 16,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-23T10:13:43.314298+00:00",
+      "n": 17,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-23T12:34:11.990865+00:00",
+      "n": 18,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-24T13:16:28.603121+00:00",
+      "n": 19,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-24T14:45:55.102324+00:00",
+      "n": 20,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-24T14:48:07.499395+00:00",
+      "n": 21,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-24T14:57:49.044017+00:00",
+      "n": 22,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-25T04:52:52.132261+00:00",
+      "n": 23,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-25T04:58:16.561030+00:00",
+      "n": 24,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T15:46:38.910383+00:00",
+      "n": 25,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T15:46:57.648445+00:00",
+      "n": 26,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T15:47:34.114234+00:00",
+      "n": 27,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T18:34:05.603448+00:00",
+      "n": 28,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T18:34:41.068757+00:00",
+      "n": 29,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T19:13:58.082626+00:00",
+      "n": 30,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T21:45:16.068696+00:00",
+      "n": 31,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T21:48:08.236817+00:00",
+      "n": 32,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T22:30:34.170686+00:00",
+      "n": 33,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T22:32:46.857794+00:00",
+      "n": 34,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T22:47:16.368675+00:00",
+      "n": 35,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T23:09:53.021159+00:00",
+      "n": 36,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T23:10:13.768550+00:00",
+      "n": 37,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-28T23:12:06.699591+00:00",
+      "n": 38,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T00:46:08.578223+00:00",
+      "n": 39,
+      "scenario": "RD-BL-01"
+    },
+    {
+      "at": "2026-11-29T00:46:08.729769+00:00",
+      "n": 40,
+      "scenario": "RD-BL-02"
+    },
+    {
+      "at": "2026-11-29T00:46:08.777779+00:00",
+      "n": 41,
+      "scenario": "RD-BL-03"
+    },
+    {
+      "at": "2026-11-29T00:46:08.879547+00:00",
+      "n": 42,
+      "scenario": "RD-BL-04"
+    },
+    {
+      "at": "2026-11-29T00:50:59.636658+00:00",
+      "n": 43,
+      "scenario": "RD-BL-01"
+    },
+    {
+      "at": "2026-11-29T00:50:59.769471+00:00",
+      "n": 44,
+      "scenario": "RD-BL-02"
+    },
+    {
+      "at": "2026-11-29T00:50:59.834735+00:00",
+      "n": 45,
+      "scenario": "RD-BL-03"
+    },
+    {
+      "at": "2026-11-29T00:50:59.896284+00:00",
+      "n": 46,
+      "scenario": "RD-BL-04"
+    },
+    {
+      "at": "2026-11-29T03:47:00.346284+00:00",
+      "n": 47,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T04:08:18.841281+00:00",
+      "n": 48,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T04:10:26.770100+00:00",
+      "n": 49,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T04:11:49.275644+00:00",
+      "n": 50,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T13:16:47.541519+00:00",
+      "n": 51,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T13:17:48.736656+00:00",
+      "n": 52,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T13:18:41.914450+00:00",
+      "n": 53,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T15:25:07.559780+00:00",
+      "n": 54,
+      "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-11-29T20:47:38.263149+00:00",
+      "n": 55,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T20:50:11.501372+00:00",
+      "n": 56,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T20:50:52.529036+00:00",
+      "n": 57,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T20:52:05.245457+00:00",
+      "n": 58,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T23:43:22.411228+00:00",
+      "n": 59,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-29T23:44:12.366189+00:00",
+      "n": 60,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-30T06:24:53.162487+00:00",
+      "n": 61,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-30T10:01:26.789710+00:00",
+      "n": 62,
+      "scenario": "CP-08 synthetic QG research evaluation"
+    },
+    {
+      "at": "2026-11-30T10:41:33.704262+00:00",
+      "n": 63,
+      "scenario": "CP-SQ-07:S1-thin:A-v8-adopted"
+    },
+    {
+      "at": "2026-11-30T10:42:08.868842+00:00",
+      "n": 64,
+      "scenario": "CP-SQ-07:S1-thin:A-v8-adopted"
+    },
+    {
+      "at": "2026-11-30T10:42:20.577172+00:00",
+      "n": 65,
+      "scenario": "CP-SQ-07:S1-thin:B-v8-specificity"
+    },
+    {
+      "at": "2026-11-30T10:42:27.201258+00:00",
+      "n": 66,
+      "scenario": "CP-SQ-07:S2-rich:A-v8-adopted"
+    },
+    {
+      "at": "2026-11-30T10:42:42.608970+00:00",
+      "n": 67,
+      "scenario": "CP-SQ-07:S2-rich:B-v8-specificity"
+    }
+  ],
+  "limit": 120,
+  "limit_raised_at": "2026-11-18T02:15:00+08:00",
+  "limit_raised_by": "PROJECT1-DIRECT-QG-V3.0-CP-03",
+  "requests": {
+    "BL-02:bcb308e8f39dc70b65c34f5e07955830269eee35b984ae90b38bb990868dab8f": 51,
+    "BL-03:c22015b64361d3784b76e71fce4d40918886468ee640d2bd69086a1e38a0e416": 52,
+    "BL-04:490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603": 53,
+    "CL-05:047db9804dfad5ef68de23378a614e39348b69997a5c964bb8e8f63f197c20ff": 54,
+    "R4-01:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 47,
+    "R4-02:490b206436bda21a63439a096ce279db4594e797b836dd809af5ee332e658603": 48,
+    "R4-03:2dac69cc19da0dd8bb624d1b5441404ff023fddce452c8758b190c456a0aefa8": 49,
+    "R4-04:e7ec0efdf40ad23fa38e2989131d4fb7e4ed5157c90bc283dacd3df37fd57c42": 50
+  },
+  "spent": 67
+}

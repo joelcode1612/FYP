@@ -1,0 +1,74 @@
+=== SEARCH_PATH PER ROLE (SET ROLE from superuser, read-only) ===
+sitewise_e2e -> ('sitewise_e2e', '"$user", public')
+p1_ee01_runtime -> ('p1_ee01_runtime', '"$user", public')
+p1_m2_runtime -> ('p1_m2_runtime', '"$user", public')
+p1ai_engine -> ('p1ai_engine', '"$user", public')
+p1_cq_publisher -> ('p1_cq_publisher', '"$user", public')
+p1ai_runtime -> ('p1ai_runtime', '"$user", public')
+
+=== SCHEMA PRIVILEGES ===
+('cp12', True, False, True, False, False, False, True, False, False, False, False, False)
+('project1', True, False, False, False, False, False, False, False, False, False, False, False)
+('project1_ai', True, False, True, False, True, False, True, False, False, False, False, False)
+('public', True, False, True, False, True, False, True, False, True, False, True, False)
+
+=== GRANULAR TABLE PRIVILEGES (key tables) ===
+-- public.m2_qg_candidates
+   sitewise_e2e         SIUD
+   p1_ee01_runtime      S---
+   p1_m2_runtime        SI--
+   p1_cq_publisher      S---
+-- public.m2_qg_authorizations
+   sitewise_e2e         SIUD
+   p1_ee01_runtime      S---
+   p1_m2_runtime        SIU-
+-- public.m2_qg_consent_grants
+   sitewise_e2e         SIUD
+   p1_m2_runtime        SIU-
+   p1ai_engine          S---
+-- public.m2_qg_consent_consumptions
+   sitewise_e2e         SIUD
+   p1_m2_runtime        SI--
+   p1ai_engine          S---
+-- public.m2_bdj_objective_proposals
+   sitewise_e2e         SIUD
+   p1_ee01_runtime      S---
+   p1_m2_runtime        SIU-
+   p1_cq_publisher      S---
+-- public.m2_bdj_objective_decisions
+   sitewise_e2e         SIUD
+   p1_ee01_runtime      S---
+   p1_m2_runtime        SI--
+   p1_cq_publisher      S---
+-- public.m2_assessments
+   sitewise_e2e         SIUD
+   p1_ee01_runtime      S---
+   p1_m2_runtime        SIU-
+   p1_cq_publisher      S---
+-- project1_ai.runs
+   p1ai_engine          SIU-
+   p1ai_runtime         SI--
+-- project1_ai.attempts
+   p1ai_engine          SIU-
+   p1ai_runtime         SI--
+-- project1_ai.qg_dispatch_outcomes
+   p1ai_engine          SIU-
+   p1ai_runtime         SI--
+-- project1_ai.qg_explanation_audit
+   p1ai_engine          SI--
+-- project1_ai.qg_explanation_audit_events
+   p1ai_engine          SI--
+
+=== TRUE COUNTS AS SUPERUSER (postgres, bypassrls) ===
+public.m2_qg_candidates                            19
+public.m2_qg_authorizations                        108
+public.m2_qg_consent_grants                        47
+public.m2_qg_consent_consumptions                  37
+public.m2_bdj_objective_proposals                  95
+public.m2_bdj_objective_decisions                  82
+public.m2_assessments                              163
+project1_ai.runs                                   207
+project1_ai.attempts                               272
+project1_ai.qg_dispatch_outcomes                   1
+project1_ai.qg_explanation_audit                   4
+project1_ai.qg_explanation_audit_events            1

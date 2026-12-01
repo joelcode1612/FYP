@@ -1,0 +1,189 @@
+{
+  "contract_version": "qg-v7-draft-02",
+  "question_evaluations": [
+    {
+      "question_id": "Q01",
+      "objective_ids": [
+        "O01"
+      ],
+      "assessment": "PARTIAL",
+      "evidence": "Synthetic existing question misses one purpose.",
+      "weaknesses": [],
+      "source_refs": [
+        "bank:1"
+      ]
+    }
+  ],
+  "objective_coverage": [
+    {
+      "objective_id": "O01",
+      "status": "ABSENT",
+      "existing_question_ids": [],
+      "covered_requirements": [],
+      "missing_requirements": [
+        "interest"
+      ],
+      "evidence": "Synthetic expectation only.",
+      "source_refs": [
+        "bank:1"
+      ]
+    },
+    {
+      "objective_id": "O02",
+      "status": "ABSENT",
+      "existing_question_ids": [],
+      "covered_requirements": [],
+      "missing_requirements": [
+        "interest"
+      ],
+      "evidence": "Synthetic expectation only.",
+      "source_refs": [
+        "bank:1"
+      ]
+    },
+    {
+      "objective_id": "O03",
+      "status": "ABSENT",
+      "existing_question_ids": [],
+      "covered_requirements": [],
+      "missing_requirements": [
+        "interest"
+      ],
+      "evidence": "Synthetic expectation only.",
+      "source_refs": [
+        "bank:1"
+      ]
+    },
+    {
+      "objective_id": "O04",
+      "status": "ABSENT",
+      "existing_question_ids": [],
+      "covered_requirements": [],
+      "missing_requirements": [
+        "interest"
+      ],
+      "evidence": "Synthetic expectation only.",
+      "source_refs": [
+        "bank:1"
+      ]
+    },
+    {
+      "objective_id": "O05",
+      "status": "ABSENT",
+      "existing_question_ids": [],
+      "covered_requirements": [],
+      "missing_requirements": [
+        "interest"
+      ],
+      "evidence": "Synthetic expectation only.",
+      "source_refs": [
+        "bank:1"
+      ]
+    },
+    {
+      "objective_id": "O06",
+      "status": "ABSENT",
+      "existing_question_ids": [],
+      "covered_requirements": [],
+      "missing_requirements": [
+        "interest"
+      ],
+      "evidence": "Synthetic expectation only.",
+      "source_refs": [
+        "bank:1"
+      ]
+    }
+  ],
+  "measurement_gaps": [],
+  "generated_questions": [
+    {
+      "temp_key": "TMP_A",
+      "objective_id": "O01",
+      "stem": "Synthetic complementary preference?",
+      "measurement_purpose": "Preference",
+      "rationale": "Missing synthetic measurement.",
+      "obligation": "OPTIONAL",
+      "limitations": [
+        "Synthetic, not validated."
+      ],
+      "options": [
+        {
+          "code": "YES",
+          "label": "Yes",
+          "exclusive": false
+        },
+        {
+          "code": "NO",
+          "label": "No",
+          "exclusive": false
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "applicability": [],
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "response_format": "SINGLE_CHOICE",
+      "measurement_rules": {
+        "construct": "Synthetic preference",
+        "population": "Synthetic adults",
+        "reference_period": null,
+        "denominator_codes": [
+          "YES",
+          "NO"
+        ],
+        "non_substantive_codes": [],
+        "interpretation": "Describes stated preference only."
+      }
+    },
+    {
+      "temp_key": "TMP_B",
+      "objective_id": "O01",
+      "stem": "Synthetic service preference?",
+      "measurement_purpose": "Service preference",
+      "rationale": "Missing synthetic measurement.",
+      "obligation": "OPTIONAL",
+      "limitations": [
+        "Synthetic, not validated."
+      ],
+      "options": [
+        {
+          "code": "YES",
+          "label": "Yes",
+          "exclusive": false
+        },
+        {
+          "code": "NO",
+          "label": "No",
+          "exclusive": false
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "applicability": [],
+      "measurement_requirements": [
+        "interest"
+      ],
+      "source_refs": [
+        "bcb:1"
+      ],
+      "response_format": "SINGLE_CHOICE",
+      "measurement_rules": {
+        "construct": "Synthetic preference",
+        "population": "Synthetic adults",
+        "reference_period": null,
+        "denominator_codes": [
+          "YES",
+          "NO"
+        ],
+        "non_substantive_codes": [],
+        "interpretation": "Describes stated preference only."
+      }
+    }
+  ],
+  "unresolved_requirements": []
+}

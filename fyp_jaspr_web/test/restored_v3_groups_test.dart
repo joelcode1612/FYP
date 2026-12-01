@@ -1,0 +1,137 @@
+import 'package:jaspr_test/jaspr_test.dart';
+import 'package:shared_logic/shared_logic.dart';
+import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/m2_presentation_groups.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/m2_workflow_panel.dart';
+
+import 'm2_autosave_verification_test.dart' as fixture;
+
+class RestoredV3Client extends fixture.SaveClient {
+  bool leaveOneUnanswered = false;
+
+  @override
+  Future<Map<String, dynamic>> post(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    calls.add('POST $path');
+    return {};
+  }
+
+  @override
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, String>? query,
+  }) async {
+    if (path.endsWith('/ai-processing-disclosure')) {
+      return {
+        'contract_version': 'test-disclosure/1',
+        'provider': 'local-test',
+        'purpose': 'component qualification',
+        'endpoint': 'https://example.invalid/model',
+        'model': 'no-model-called',
+        'data_shared': const [],
+        'max_attempts': 0,
+        'note': '',
+      };
+    }
+    final body = await super.get(path, query: query);
+    if (path.endsWith('/${fixture.mid}')) {
+      (body['instrument'] as Map)['version_tag'] =
+          'M2V3-RESTORED-06c074e10dc6';
+      final source = Map<String, dynamic>.from(
+        (body['items'] as List).single as Map,
+      );
+      body['items'] = [
+        for (final key in const ['F1', 'F2', 'F3', 'F4', 'F5'])
+          {
+            ...source,
+            'item_key': key,
+            'question_text': 'Synthetic fixed question $key',
+          },
+      ];
+      body['answers'] = <String, dynamic>{
+        for (final key in const ['F1', 'F2', 'F3', 'F4', 'F5'])
+          key: () {
+            final answer = Map<String, dynamic>.from(
+              (body['answers'] as Map)['TEST-01'] as Map,
+            );
+            if (leaveOneUnanswered && key == 'F5') {
+              answer['answer_state'] = 'NOT_PROVIDED';
+            }
+            return answer;
+          }(),
+      };
+    }
+    return body;
+  }
+}
+
+void main() {
+  test('V3 navigation uses exact returned fixed/adaptive/diagnostic keys', () {
+    final groups = m2PresentationGroups('M2V3-RESTORED-06c074e10dc6',
+      ['F1','F2','F3','F4','F5','A3','A5','D1']);
+    expect(groups.expand((g)=>g.itemKeys),
+      ['F1','F2','F3','F4','F5','A3','A5','D1']);
+    expect(groups.any((g)=>g.itemKeys.contains('M2V2-01')),isFalse);
+  });
+
+  late ApiM2Repository original;
+  late RestoredV3Client client;
+  setUp(() {
+    original = AppLocator.m2;
+    client = RestoredV3Client();
+    AppLocator.m2 = ApiM2Repository(client);
+  });
+  tearDown(() {
+    AppLocator.m2 = original;
+    if (!client.receipt.isCompleted) client.receipt.complete();
+  });
+
+  testComponents('Restored V3 mounts one submit action and no concept-preview controls', (tester) async {
+    tester.pumpComponent(const M2WorkflowPanel(
+      assessmentId: fixture.mid,
+      requireExplicitId: true,
+      embedded: true,
+      marketplaceAssessmentId: fixture.iid,
+    ));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Submit & Continue to Stage 3'), findsOneComponent);
+    expect(find.text('Review business declaration'), findsNothing);
+    expect(find.text('Confirm business declaration'), findsNothing);
+    expect(find.text('Draft concept preview'), findsNothing);
+    expect(find.text('Refresh preview'), findsNothing);
+    expect(find.text('Business declaration review'), findsNothing);
+    expect(find.textContaining('Saved M2 revision'), findsNothing);
+    expect(find.textContaining('Business context '), findsNothing);
+    expect(find.textContaining('is persisted and current'), findsNothing);
+    expect(find.textContaining('This business declaration is confirmed'), findsNothing);
+    expect(find.text('Business description and candidate BDJ'), findsNothing);
+    expect(find.text('No evaluation has been read for this revision'), findsNothing);
+    expect(find.text('Declaration progress'), findsOneComponent);
+    expect(client.calls.where((call) => call.contains('concept-preview')), isEmpty);
+  });
+
+  testComponents('an incomplete Restored V3 answer blocks submission', (tester) async {
+    client.leaveOneUnanswered = true;
+    var navigated = false;
+    tester.pumpComponent(M2WorkflowPanel(
+      assessmentId: fixture.mid,
+      requireExplicitId: true,
+      embedded: true,
+      marketplaceAssessmentId: fixture.iid,
+      onSubmittedToStage3: () => navigated = true,
+    ));
+    await tester.pump();
+    await tester.pump();
+    await tester.click(find.ancestor(
+      of: find.text('Submit & Continue to Stage 3'),
+      matching: find.tag('button'),
+    ));
+    await tester.pump();
+    expect(client.calls.where((call) => call.startsWith('POST ')), isEmpty);
+    expect(navigated, isFalse);
+    expect(find.textContaining('Complete and save every required answer'), findsOneComponent);
+  });
+}

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
-import 'package:fyp/core/config/dev_auth_bypass.dart';
 import 'package:fyp/features/authentication/presentation/widgets/auth_blocking_views.dart';
 import 'package:fyp/core/routing/mobile_role.dart';
 
@@ -142,9 +141,6 @@ class _AuthGuardState extends ConsumerState<AuthGuard> {
   @override
   void initState() {
     super.initState();
-    // Development Demo Mode has no session to restore. Skipping the notifier
-    // here also avoids starting the Supabase bootstrap that no screen needs.
-    if (devAuthBypassEnabled) return;
     // A protected route can be entered without ever passing through the
     // startup gate (deep link, state restore). Kick the single restore here;
     // `start()` ignores repeat calls, so this cannot race the gate. Deferred
@@ -198,36 +194,6 @@ class _AuthGuardState extends ConsumerState<AuthGuard> {
 
   @override
   Widget build(BuildContext context) {
-    // Development Demo Mode (debug builds only, opt-in via
-    // --dart-define SITEWISE_DEV_AUTH_BYPASS=true): render every route without
-    // a session. Without this, AppStartGate's direct jump into the workspace
-    // would be bounced straight back to Sign In by this guard.
-    if (devAuthBypassEnabled) {
-      return SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const Material(
-              color: Color(0xFFF1F3F5),
-              child: SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 2, horizontal: 8),
-                  child: Text(
-                    'Development access',
-                    key: Key('development-access-label'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 10, color: Color(0xFF495057)),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(child: widget.builder(context)),
-          ],
-        ),
-      );
-    }
-
     // The whole session state is watched, so an expiry mid-session re-checks
     // authority here instead of leaving a guarded screen mounted.
     final state = ref.watch(authNotifierProvider);

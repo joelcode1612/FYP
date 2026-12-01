@@ -16,13 +16,6 @@ bool canViewAssessmentStage(String key, Map<String, dynamic>? readiness) =>
       _ => false,
     };
 
-/// Readiness keys for the three gated stages, by the stage key the record uses.
-const Map<String, String> _readinessKeys = {
-  'location_evidence': 'stage_3',
-  'ai_explanation': 'stage_4',
-  'assessment_report': 'stage_5',
-};
-
 /// Five-stage assessment timeline, based on the SiteWise location-assessment
 /// reference image. It does not compute or change assessment progress:
 /// every stage, status and percentage comes from the backend's persisted
@@ -57,6 +50,7 @@ class AssessmentJourneyStepper extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final progress = record.progressPercent.clamp(0, 100);
+    final reviewNote = _reviewNote();
     return section(
       classes: 'sw-assessment-journey',
       attributes: const {'aria-label': 'Location assessment stages'},
@@ -96,6 +90,13 @@ class AssessmentJourneyStepper extends StatelessComponent {
             for (final stage in record.stages) _stage(stage),
           ]),
         ]),
+        // Accessibility stated on its own line, never inside a step button:
+        // "you may open this" is a different fact from "this is complete", and
+        // a control that carries both ends up naming neither.
+        if (reviewNote != null)
+          p(classes: 'sw-assessment-journey__sub', [
+            Component.text(reviewNote),
+          ]),
         // The bar and the percentage are part of the same tracker as the
         // count. They read the server's `progress_percent`, exactly as the
         // dashboard does; neither surface derives its own percentage from the
@@ -132,16 +133,29 @@ class AssessmentJourneyStepper extends StatelessComponent {
     );
   }
 
-  /// Whether the server suspended completion enforcement for [stageKey].
+  /// A one-line explanation when the stage on screen may be opened for review
+  /// even though it is not complete.
   ///
-  /// Read from the payload, never assumed: `assessment_workflow_readiness`
-  /// stamps `enforcement: DEFERRED | ENFORCED` from the interim-testing policy,
-  /// which is inert unless the deployment opts in.
-  bool _enforcementDeferred(String stageKey) {
-    final key = _readinessKeys[stageKey];
-    if (key == null) return false;
-    final stage = workflowReadiness?[key];
-    return stage is Map && stage['enforcement'] == 'DEFERRED';
+  /// Returns null when there is nothing to explain: the stage is complete, or
+  /// the server does not mark it enterable at all. The sentence names the stage
+  /// and states only what is true of it — it says nothing about which
+  /// requirements are unmet, because the stage's own panel reports the blocker
+  /// from the backend's verdict.
+  String? _reviewNote() {
+    final key = selectedStageKey ?? record.currentStageKey;
+    AssessmentStage? selected;
+    for (final stage in record.stages) {
+      if (stage.key == key) {
+        selected = stage;
+        break;
+      }
+    }
+    if (selected == null || selected.isComplete) return null;
+    final enterable = !governedWorkflow ||
+        canViewAssessmentStage(selected.key, workflowReadiness);
+    if (!enterable) return null;
+    return '${displayLabel(selected.key, selected.title)} can be opened for '
+        'review. It is not complete yet.';
   }
 
   Component _stage(AssessmentStage stage) {
@@ -159,18 +173,15 @@ class AssessmentJourneyStepper extends StatelessComponent {
         canViewAssessmentStage(stage.key, workflowReadiness);
     // CP-TEMP-02: "completion verdict is BLOCKED" and "the reader cannot open
     // this stage" are two different facts, and this widget used to collapse
-    // them. Any BLOCKED stage rendered as `unavailable` — the step was styled
-    // amber, its label read "Blocked", and its aria-label told a screen reader
-    // the same — while the same element was a live button that opened the
-    // stage on one click. So the control announced itself as closed and then
-    // worked, which reads as a broken Next button.
+    // them. Any BLOCKED stage rendered as `unavailable` — styled amber, labelled
+    // "Blocked" — while the same element was a live button that opened the stage
+    // on one click, so the control announced itself as closed and then worked.
     //
-    // The verdict stays exactly as truthful as before: the tick still requires
-    // `stage.isComplete`, and a stage the server does not mark enterable is
-    // still `unavailable`. What changes is that a stage the server *does* mark
-    // enterable is no longer described as blocked — it says what is actually
-    // true, that it can be opened while its completion checks are unmet.
-    final enforcementDeferred = _enforcementDeferred(stage.key);
+    // The two facts are now reported separately and in their own places: the
+    // status word states completion from the backend's own state, and
+    // [_reviewNote] states, in a line of its own, that a stage may be opened
+    // for review while its completion checks are unmet. Neither is folded into
+    // the button label, which names the destination and nothing else.
     final blocked =
         stage.state == 'BLOCKED' || stage.state == 'NOT_AVAILABLE';
     final state = governedWorkflow
@@ -195,15 +206,17 @@ class AssessmentJourneyStepper extends StatelessComponent {
         : isSelected
         ? 'current'
         : 'upcoming';
+    // Status words come from the backend's own stage state, one per value:
+    // COMPLETE -> Completed, NOT_AVAILABLE -> Blocked, IN_PROGRESS -> In
+    // progress, anything not reached -> Not started. The previous form printed
+    // "Open for review — completion not enforced" into the button label, which
+    // mixed three different facts (you may open it / it is not complete / the
+    // rule is suspended) into one phrase that named none of them precisely.
     final statusLabel = switch (state) {
       'complete' => 'Completed',
       'unavailable' => 'Blocked',
-      'current' => enforcementDeferred && blocked
-          ? 'Open for review — completion not enforced'
-          : 'Current stage',
-      _ => enforcementDeferred && blocked
-          ? 'Open for review — completion not enforced'
-          : 'Not started',
+      'current' => blocked ? 'Blocked' : 'In progress',
+      _ => 'Not started',
     };
 
     final contents = <Component>[
@@ -247,16 +260,13 @@ class AssessmentJourneyStepper extends StatelessComponent {
     );
   }
 
-  /// Client-side step labels. The backend keys are the contract; the label for
-  /// `location_evidence` follows the step-3 redesign (business review and
-  /// research goals), the label for `ai_explanation` follows the step-4
-  /// redesign (research question review), and the label for
-  /// `assessment_report` follows the step-5 redesign (publish questionnaire),
-  /// so the stepper, the breadcrumb and the step heading agree.
+  /// Client-side step labels. The backend keys are the contract; the names
+  /// here are the owner's (2026-11-30) and describe what each checkpoint is
+  /// about, so the stepper, the breadcrumb, the step heading and every
+  /// "complete X first" sentence agree.
   ///
-  /// The map itself lives in `application/stage_labels.dart`, because the
-  /// blocker sentences ("Complete the business review and research goals stage
-  /// first") have to name the same step the same way.
+  /// The maps themselves live in `application/stage_labels.dart`, because the
+  /// blocker sentences have to name the same step the same way.
   static String displayLabel(String key, String serverLabel) =>
       stageDisplayLabel(key, serverLabel);
 }

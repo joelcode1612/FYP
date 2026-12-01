@@ -24,6 +24,8 @@ def _source_item_of(item_key: str, items: list[dict]):
 
 def resolve_m2_items(items: list[dict], answers: dict[str, dict]) -> list[dict]:
     """Project registered option labels/conditions without changing saved answers."""
+    if items and all(q.get('restored_v3_resolved') is True for q in items):
+        return [dict(q) for q in items]
     result = []
     def value(key):
         a = answers.get(key, {})

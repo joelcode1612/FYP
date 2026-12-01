@@ -6,6 +6,7 @@ import 'package:jaspr/jaspr.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_collection_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_questionnaire.dart';
@@ -523,7 +524,7 @@ class _CustomerQuestionnaireStep5State
       span(classes: 'cqr-head__icon', [Icon('assignment', size: 'lg')]),
       div([
         div(classes: 'cqr-head__eyebrow', [Component.text('Step 5 of 5')]),
-        h2([Component.text('Customer Questionnaire')]),
+        h2([Component.text(stageHeading('assessment_report'))]),
         p(classes: 'cqr-head__sub', [Component.text(_headerLine(_document))]),
       ]),
     ]),

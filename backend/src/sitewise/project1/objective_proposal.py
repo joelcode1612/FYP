@@ -114,6 +114,24 @@ DEFAULT_SUPPORTING_LITERALS = frozenset({'UNDECIDED', 'UNSURE', 'UNKNOWN'})
 #: something a validator may quietly decide. Recorded as DD-099.
 DECLARED_TOPIC_ITEMS = frozenset({'M2V2-09'})
 
+#: Definite business decisions that establish a *customer-response* gap for their
+#: own construct. Adopted 2026-11-30 by owner decision (Option B).
+#:
+#: The distinction the rule encodes: a decided price is certainty about the
+#: entrepreneur's own decision, and says nothing about whether customers accept
+#: it. That customer response is a legitimate, unverified gap — but only for the
+#: construct the decision belongs to. A priced offer therefore establishes a
+#: *price-acceptance* gap and nothing else, so the objective text must resolve to
+#: that construct (``issue_resolution.resolve_candidate``) before the citation
+#: counts. Without the construct check, one definite declaration would establish
+#: any gap at all, which is the inflation this rule exists to prevent.
+DEFINITE_DECISION_SOURCES: dict[tuple[str, str], dict] = {
+    ('M2V2-14', 'PRICED'): {
+        'objective_id': 'O3',
+        'construct': 'PRICE_ACCEPTABILITY',
+    },
+}
+
 CLAIM_PHRASES = (
     'guarantee', 'guaranteed', 'will definitely', 'proves demand', 'proven demand',
     'market demand', 'profitable', 'profitability', 'willingness to pay',
@@ -249,7 +267,25 @@ def _string_leaves(value):
             yield from _string_leaves(inner)
 
 
-def _establishes_uncertainty(item_key: str, value) -> bool:
+def _objective_targets(objective_text: str, objective_id: str) -> bool:
+    """Does this objective resolve to the given fixed construct?
+
+    Uses the same text resolver the admission policy uses, so the validator and
+    the admission cannot disagree about what an objective is about. A resolver
+    that cannot run is a refusal, never a pass: an unproven construct match must
+    not let a definite declaration establish a gap.
+    """
+    text = (objective_text or '').strip()
+    if not text:
+        return False
+    try:
+        from sitewise.project1.issue_resolution import resolve_candidate
+        return resolve_candidate(text).get('covered_by') == objective_id
+    except Exception:  # noqa: BLE001 - an unresolvable construct is not a match
+        return False
+
+
+def _establishes_uncertainty(item_key: str, value, objective_text: str = '') -> bool:
     """Does this confirmed declaration state an unresolved uncertainty?
 
     Both shapes DD-064 defines, and nothing else:
@@ -261,10 +297,16 @@ def _establishes_uncertainty(item_key: str, value) -> bool:
     identified but untested hypothesis, or a declared research topic. The
     declaration is definite; the thing it states is not yet resolved.
 
-    A definite operational choice (DINE_IN, TAKEAWAY, PRICED, a chosen product)
-    is establishing under neither shape. It may still be *cited* — the prompt
-    allows it as the subject of the uncertainty — but it cannot be the sole
-    reason a gap exists.
+    *third* — ADOPTED 2026-11-30: a definite business decision establishes the
+    **customer-response** gap for its own construct, because the decision is
+    certain and the customer response to it is not (``M2V2-14 = PRICED`` →
+    price acceptance, O3). This is construct-scoped: the objective must resolve
+    to that construct, or the citation establishes nothing.
+
+    A definite operational choice (DINE_IN, TAKEAWAY, a chosen product) outside
+    that table is establishing under none of the shapes. It may still be *cited*
+    — the prompt allows it as the subject of the uncertainty — but it cannot be
+    the sole reason a gap exists.
     """
     leaves = list(_string_leaves(value))
     allowed = SUPPORTING_LITERALS.get(item_key, DEFAULT_SUPPORTING_LITERALS)
@@ -272,6 +314,10 @@ def _establishes_uncertainty(item_key: str, value) -> bool:
         return True
     if item_key in DECLARED_TOPIC_ITEMS:
         return any(leaf.strip() for leaf in leaves)
+    for leaf in leaves:
+        spec = DEFINITE_DECISION_SOURCES.get((item_key, leaf))
+        if spec and _objective_targets(objective_text, spec['objective_id']):
+            return True
     return False
 
 
@@ -347,7 +393,8 @@ def validate_objective_proposal(raw, packet: dict, *,
                         source.get('answer_revision_id') != ref.answer_revision_id or
                         source.get('item_version_id') != ref.item_version_id):
                     raise WorkflowHeld('BDJ_OBJECTIVE_SOURCE_INVALID')
-                if _establishes_uncertainty(ref.item_key, source.get('value')):
+                if _establishes_uncertainty(ref.item_key, source.get('value'),
+                                            rec.research_objective):
                     establishing = True
             if not establishing:
                 raise WorkflowHeld('BDJ_OBJECTIVE_SOURCE_NOT_SUPPORTING')

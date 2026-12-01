@@ -1,0 +1,105 @@
+{
+  "status": "APPLIED_AND_DATABASE_CHECKED",
+  "database": "project1_pg18_migrated_tests",
+  "port": 5544,
+  "table": "public.m2_restored_v3_justification_decisions",
+  "backup": "C:\\Users\\HP\\Documents\\SiteWise_Design_Deliverables\\database_backups\\20261201T053240Z\\project1_pg18_migrated_tests.dump",
+  "checks": [
+    "Primary, owner-confirmation composite foreign key and unique decision constraints PASS",
+    "duplicate/refused PASS",
+    "stale revision/refused PASS",
+    "cross-owner/refused PASS",
+    "Cross-owner read hidden by runtime RLS PASS"
+  ],
+  "constraints": [
+    {
+      "contype": "u",
+      "definition": "UNIQUE (assessment_id, confirmation_id, finding_key)"
+    },
+    {
+      "contype": "f",
+      "definition": "FOREIGN KEY (confirmation_id, assessment_id, assessment_revision, decided_by) REFERENCES m2_confirmation_snapshots(id, assessment_id, assessment_revision, actor_user_id)"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL justification_sha256"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL assessment_revision"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL context_packet_hash"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL rules_source_sha256"
+    },
+    {
+      "contype": "c",
+      "definition": "CHECK ((assessment_revision >= 0))"
+    },
+    {
+      "contype": "f",
+      "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL assessment_id"
+    },
+    {
+      "contype": "c",
+      "definition": "CHECK (((rules_source_sha256 ~ '^[0-9a-f]{64}$'::text) AND (justification_sha256 ~ '^[0-9a-f]{64}$'::text) AND (context_packet_hash ~ '^[0-9a-f]{64}$'::text)))"
+    },
+    {
+      "contype": "f",
+      "definition": "FOREIGN KEY (confirmation_id) REFERENCES m2_confirmation_snapshots(id)"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL confirmation_id"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decided_at"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decided_by"
+    },
+    {
+      "contype": "c",
+      "definition": "CHECK (((decision)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying])::text[])))"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decision_id"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL decision"
+    },
+    {
+      "contype": "n",
+      "definition": "NOT NULL finding_key"
+    },
+    {
+      "contype": "p",
+      "definition": "PRIMARY KEY (decision_id)"
+    }
+  ],
+  "policies": [
+    {
+      "policyname": "owned_decisions",
+      "qual": "(EXISTS ( SELECT 1\n   FROM m2_assessments a\n  WHERE ((a.id = m2_restored_v3_justification_decisions.assessment_id) AND (a.owner_user_id = project1_actor()))))",
+      "with_check": "((decided_by = project1_actor()) AND (EXISTS ( SELECT 1\n   FROM (m2_assessments a\n     JOIN m2_confirmation_snapshots c ON ((c.assessment_id = a.id)))\n  WHERE ((a.id = m2_restored_v3_justification_decisions.assessment_id) AND (c.id = m2_restored_v3_justification_decisions.confirmation_id) AND (c.assessment_revision = m2_restored_v3_justification_decisions.assessment_revision) AND (a.revision = m2_restored_v3_justification_decisions.assessment_revision) AND (a.confirmed_revision = m2_restored_v3_justification_decisions.assessment_revision) AND (a.owner_user_id = m2_restored_v3_justification_decisions.decided_by)))))"
+    }
+  ],
+  "historical_counts_unchanged": {
+    "m2_bdj_objective_proposals": 95,
+    "m2_bdj_objective_decisions": 82
+  },
+  "persisted_test_rows": 0,
+  "application_integration": "NOT_YET_VERIFIED"
+}

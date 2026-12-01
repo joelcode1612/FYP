@@ -1,0 +1,507 @@
+{
+  "catalogue": {
+    "path": "C:\\Users\\HP\\OneDrive\\Desktop\\sport-marketplace\\FYP\\backend\\var\\llm_campaign\\runs\\r01-live-20261117T132434Z\\models_catalogue_mimo-v2.6-flash_free.json",
+    "sha256": "c2d3cdda0c53553386ffb97ec833195289ed0c50f0769c9c05bdf4afe93c1684"
+  },
+  "captured_models": [
+    {
+      "blurb": null,
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "mimo-v2.5",
+      "label": "MiMo V2.5",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.0028,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.14,
+        "output_usd_per_1m": 0.28
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "mid",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "mimo-v2.5-pro",
+      "label": "MiMo V2.5 Pro",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.0036,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.435,
+        "output_usd_per_1m": 0.87
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "high",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": null,
+      "covered_by_plans": [
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4-pro",
+      "label": "DeepSeek V4 Pro",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.132,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 1.32,
+        "off_peak": {
+          "cache_read_usd_per_1m": 0.066,
+          "input_usd_per_1m": 0.66,
+          "output_usd_per_1m": 1.98,
+          "window": "14:00–00:00 UTC"
+        },
+        "output_usd_per_1m": 3.96
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "high",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 1000000,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4-flash",
+      "label": "DeepSeek V4 Flash",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.044,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.44,
+        "off_peak": {
+          "cache_read_usd_per_1m": 0.022,
+          "input_usd_per_1m": 0.22,
+          "output_usd_per_1m": 0.66,
+          "window": "14:00–00:00 UTC"
+        },
+        "output_usd_per_1m": 1.32
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "mimo-v2.6-pro",
+      "label": "MiMo V2.6 Pro",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.0036,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.435,
+        "output_usd_per_1m": 0.87
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "high",
+      "tool_call": true
+    },
+    {
+      "blurb": "DeepSeek's 4.1 Flash. Native multimodal, 1M context.",
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4.1-flash",
+      "label": "DeepSeek V4.1 Flash",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.0015,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.3,
+        "off_peak": {
+          "cache_read_usd_per_1m": 0.00075,
+          "input_usd_per_1m": 0.15,
+          "output_usd_per_1m": 0.6,
+          "window": "14:00–00:00 UTC"
+        },
+        "output_usd_per_1m": 1.2
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 128000,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v3.2",
+      "label": "DeepSeek V3.2",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.028,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.62,
+        "output_usd_per_1m": 1.85
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "mid",
+      "tool_call": true
+    },
+    {
+      "blurb": "DeepSeek's R1 reasoning model.",
+      "context_length": 128000,
+      "covered_by_plans": [
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-r1-0528",
+      "label": "DeepSeek R1",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.405,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 1.35,
+        "output_usd_per_1m": 5.4
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "mid",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "mimo-v2.6-flash",
+      "label": "MiMo V2.6 Flash",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.0028,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.14,
+        "output_usd_per_1m": 0.28
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4.1-flash-1017",
+      "label": "DeepSeek V4.1 Flash 1017",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.003,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.15,
+        "off_peak": {
+          "cache_read_usd_per_1m": 0.0015,
+          "input_usd_per_1m": 0.075,
+          "output_usd_per_1m": 0.3,
+          "window": "14:00–00:00 UTC"
+        },
+        "output_usd_per_1m": 0.6
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Agent Pass",
+        "Office Pass",
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4.1-flash-1017-fast",
+      "label": "DeepSeek V4.1 Flash 1017 Fast",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.014,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 0.6,
+        "output_usd_per_1m": 2.4
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": null,
+      "context_length": 1048576,
+      "covered_by_plans": [
+        "Frontier Pass"
+      ],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4.1-flash-1017-ultrafast",
+      "label": "DeepSeek V4.1 Flash 1017 Ultrafast",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0.048,
+        "cache_write_usd_per_1m": null,
+        "input_usd_per_1m": 2.4,
+        "output_usd_per_1m": 9.6
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": "Free-tier only — uses your rolling 7-day allowance, then returns a rate-limit error. Never billed. Drop the ':free' suffix to use the paid route.",
+      "context_length": 1048576,
+      "covered_by_plans": [],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "mimo-v2.5:free",
+      "label": "MiMo V2.5 (Free)",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0,
+        "cache_write_usd_per_1m": 0,
+        "input_usd_per_1m": 0,
+        "output_usd_per_1m": 0
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "mid",
+      "tool_call": true
+    },
+    {
+      "blurb": "Free-tier only — uses your rolling 7-day allowance, then returns a rate-limit error. Never billed. Drop the ':free' suffix to use the paid route.",
+      "context_length": 1000000,
+      "covered_by_plans": [],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4-flash:free",
+      "label": "DeepSeek V4 Flash (Free)",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0,
+        "cache_write_usd_per_1m": 0,
+        "input_usd_per_1m": 0,
+        "output_usd_per_1m": 0
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": "Free-tier only — uses your rolling 7-day allowance, then returns a rate-limit error. Never billed. Drop the ':free' suffix to use the paid route.",
+      "context_length": 1048576,
+      "covered_by_plans": [],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "deepseek-v4.1-flash:free",
+      "label": "DeepSeek V4.1 Flash (Free)",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0,
+        "cache_write_usd_per_1m": 0,
+        "input_usd_per_1m": 0,
+        "output_usd_per_1m": 0
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    },
+    {
+      "blurb": "Free-tier only — uses your rolling 7-day allowance, then returns a rate-limit error. Never billed. Drop the ':free' suffix to use the paid route.",
+      "context_length": 1048576,
+      "covered_by_plans": [],
+      "created": 1700000000,
+      "function_call": true,
+      "id": "mimo-v2.6-flash:free",
+      "label": "MiMo V2.6 Flash (Free)",
+      "object": "model",
+      "owned_by": "tokenharbor",
+      "pricing": {
+        "cache_read_usd_per_1m": 0,
+        "cache_write_usd_per_1m": 0,
+        "input_usd_per_1m": 0,
+        "output_usd_per_1m": 0
+      },
+      "reasoning": {
+        "can_disable": null,
+        "default_effort": null,
+        "efforts": null
+      },
+      "supports_prompt_cache": true,
+      "tier": "low",
+      "tool_call": true
+    }
+  ],
+  "historical_receipt": {
+    "path": "C:\\Users\\HP\\OneDrive\\Desktop\\sport-marketplace\\FYP\\backend\\var\\qg_v7_live\\20261201T065224Z\\receipt.json",
+    "sha256": "5924b31d453c7f491d097664531d62b23ab33f7ca6b5dcad4edf652c43079672"
+  },
+  "prior_execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 12000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 10206,
+      "completion_tokens": 12000,
+      "total_tokens": 22206
+    },
+    "finish_reason": "length",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "NOT_VALIDATED",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "1ca66862a7ad7ef252f45319c756b68e823c0b397f3fb2f86da3feea94c5833c",
+    "failure_detail": "len=994 brace_balance=2 bracket_balance=2 quotes_odd=True ends='p'",
+    "partial_chars": 994,
+    "failure_code": "PROVIDER_INCOMPLETE_RESPONSE"
+  },
+  "selected_model": "deepseek-v4.1-flash-1017",
+  "provider": "tokenharbor",
+  "availability": "CAPTURED_CATALOGUE_ONLY_CURRENT_AVAILABILITY_UNVERIFIED",
+  "selection_reason": "USER_EXPLICIT selected exact DeepSeek ID for the one actual execution. Previous truncation remains unresolved; no success recommendation inferred. MiMo catalogue availability remains historical evidence only.",
+  "diagnosis": "Provider reported finish_reason=length and completion_tokens=12000 but partial_chars=994. No reasoning-token detail in saved metadata; token allocation/cause unknown. Increasing ceiling alone is not justified.",
+  "recommend_deepseek_repeat": false
+}

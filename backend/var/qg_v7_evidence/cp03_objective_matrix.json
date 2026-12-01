@@ -1,0 +1,381 @@
+{
+ "assessments": [
+  {
+   "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+   "binding": {
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+    "revision": 37,
+    "bcb_fingerprint": "f558dfd143b45e2accc307de529e286d32f89264a04ffc9dfcc483284b7e86a5",
+    "instrument_id": "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+    "instrument_version": "M2V2-20261122-1",
+    "bank_fingerprint": "c70d47a6ba5b78eb940badff50e6718b1672ce07e7412bd8d1108245708a488a"
+   },
+   "bank": {
+    "version": "P3-01C-VNEXT-0.6.1-CUST-REC",
+    "items": 13,
+    "sha256": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+    "source": "CUST03_CORRECTED_QUESTIONNAIRE_AND_ROUTING_CONTRACT.json",
+    "labels": "CODE_AS_LABEL_SOURCE_DECLARES_CODES_ONLY"
+   },
+   "offer_terms_present": [
+    "product",
+    "portion",
+    "price",
+    "service"
+   ],
+   "offer_terms_missing": [
+    "charges"
+   ],
+   "facts": 9,
+   "existing_questions": 13,
+   "objectives": [
+    {
+     "objective_id": "O01",
+     "name": "Concept Interest",
+     "construct": "Stated interest in the confirmed business concept",
+     "authorized": true,
+     "revalidated": true,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_interest_in_confirmed_concept"
+     ],
+     "decision_ref": "admission:c303394d-9adb-48cc-9b0e-cc3b4cd9e969",
+     "eligible": true
+    },
+    {
+     "objective_id": "O02",
+     "name": "Product Preference",
+     "construct": "Stated preference among the specified products",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_among_specified_products"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O03",
+     "name": "Price Acceptability",
+     "construct": "Stated acceptability of an exact specified priced offer",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": false,
+     "exact_offer_required": true,
+     "requirements": [
+      "stated_acceptability_of_exact_priced_offer",
+      "exact_offer_terms_complete"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O04",
+     "name": "Service Preference",
+     "construct": "Stated preference among the allowed service modes",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_among_allowed_service_modes"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O05",
+     "name": "Experience Preference",
+     "construct": "Stated preference for experience features",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_for_experience_features"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O06",
+     "name": "Segment Interest",
+     "construct": "Interest reported by a verified respondent segment",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "interest_reported_by_verified_segment"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    }
+   ],
+   "eligible": [
+    "O01"
+   ],
+   "prompt": {
+    "key": "QG_V7_DRAFT_02_CANDIDATE",
+    "version": "qg-v7-draft-02",
+    "sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1"
+   },
+   "input_chars": 17868
+  },
+  {
+   "assessment_id": "43ae0db5-8b2a-4693-9d31-684c86c18611",
+   "binding": {
+    "assessment_id": "43ae0db5-8b2a-4693-9d31-684c86c18611",
+    "confirmation_id": "be8ce182-a21a-47df-905c-5198f92997e5",
+    "revision": 38,
+    "bcb_fingerprint": "10679032b46286de60d55307749265b0448a97d55bea0931628db8ded65fb55c",
+    "instrument_id": "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+    "instrument_version": "M2V2-20261122-1",
+    "bank_fingerprint": "c70d47a6ba5b78eb940badff50e6718b1672ce07e7412bd8d1108245708a488a"
+   },
+   "bank": {
+    "version": "P3-01C-VNEXT-0.6.1-CUST-REC",
+    "items": 13,
+    "sha256": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+    "source": "CUST03_CORRECTED_QUESTIONNAIRE_AND_ROUTING_CONTRACT.json",
+    "labels": "CODE_AS_LABEL_SOURCE_DECLARES_CODES_ONLY"
+   },
+   "offer_terms_present": [
+    "product",
+    "service"
+   ],
+   "offer_terms_missing": [
+    "portion",
+    "price",
+    "charges"
+   ],
+   "facts": 5,
+   "existing_questions": 13,
+   "objectives": [
+    {
+     "objective_id": "O01",
+     "name": "Concept Interest",
+     "construct": "Stated interest in the confirmed business concept",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_interest_in_confirmed_concept"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O02",
+     "name": "Product Preference",
+     "construct": "Stated preference among the specified products",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_among_specified_products"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O03",
+     "name": "Price Acceptability",
+     "construct": "Stated acceptability of an exact specified priced offer",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": false,
+     "exact_offer_required": true,
+     "requirements": [
+      "stated_acceptability_of_exact_priced_offer",
+      "exact_offer_terms_complete"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O04",
+     "name": "Service Preference",
+     "construct": "Stated preference among the allowed service modes",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_among_allowed_service_modes"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O05",
+     "name": "Experience Preference",
+     "construct": "Stated preference for experience features",
+     "authorized": true,
+     "revalidated": true,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_for_experience_features"
+     ],
+     "decision_ref": "admission:23e59f43-b3c6-473e-b63c-da291779974e",
+     "eligible": true
+    },
+    {
+     "objective_id": "O06",
+     "name": "Segment Interest",
+     "construct": "Interest reported by a verified respondent segment",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "interest_reported_by_verified_segment"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    }
+   ],
+   "eligible": [
+    "O05"
+   ],
+   "prompt": {
+    "key": "QG_V7_DRAFT_02_CANDIDATE",
+    "version": "qg-v7-draft-02",
+    "sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1"
+   },
+   "input_chars": 17109
+  },
+  {
+   "assessment_id": "df15adf3-be2c-4751-86aa-78fda663cf93",
+   "binding": {
+    "assessment_id": "df15adf3-be2c-4751-86aa-78fda663cf93",
+    "confirmation_id": "20e6865c-8606-4f96-a003-83d562dc7ac8",
+    "revision": 25,
+    "bcb_fingerprint": "093836fe1bdbec495946f7ea1ef0e4c46ac0cac18bb00036c5164c4fefe2e53b",
+    "instrument_id": "42ee86eb-3b5a-5f2c-be4d-be88e5f6f2f6",
+    "instrument_version": "M2V2-20261122-1",
+    "bank_fingerprint": "c70d47a6ba5b78eb940badff50e6718b1672ce07e7412bd8d1108245708a488a"
+   },
+   "bank": {
+    "version": "P3-01C-VNEXT-0.6.1-CUST-REC",
+    "items": 13,
+    "sha256": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+    "source": "CUST03_CORRECTED_QUESTIONNAIRE_AND_ROUTING_CONTRACT.json",
+    "labels": "CODE_AS_LABEL_SOURCE_DECLARES_CODES_ONLY"
+   },
+   "offer_terms_present": [
+    "product",
+    "portion",
+    "price",
+    "service",
+    "charges"
+   ],
+   "offer_terms_missing": [],
+   "facts": 10,
+   "existing_questions": 13,
+   "objectives": [
+    {
+     "objective_id": "O01",
+     "name": "Concept Interest",
+     "construct": "Stated interest in the confirmed business concept",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_interest_in_confirmed_concept"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O02",
+     "name": "Product Preference",
+     "construct": "Stated preference among the specified products",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_among_specified_products"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O03",
+     "name": "Price Acceptability",
+     "construct": "Stated acceptability of an exact specified priced offer",
+     "authorized": true,
+     "revalidated": true,
+     "measurement_ready": true,
+     "exact_offer_required": true,
+     "requirements": [
+      "stated_acceptability_of_exact_priced_offer",
+      "exact_offer_terms_complete"
+     ],
+     "decision_ref": "admission:9df1038f-c8a4-4e5d-a403-fd9b9298fb71",
+     "eligible": true
+    },
+    {
+     "objective_id": "O04",
+     "name": "Service Preference",
+     "construct": "Stated preference among the allowed service modes",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_among_allowed_service_modes"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O05",
+     "name": "Experience Preference",
+     "construct": "Stated preference for experience features",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "stated_preference_for_experience_features"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    },
+    {
+     "objective_id": "O06",
+     "name": "Segment Interest",
+     "construct": "Interest reported by a verified respondent segment",
+     "authorized": false,
+     "revalidated": false,
+     "measurement_ready": true,
+     "exact_offer_required": false,
+     "requirements": [
+      "interest_reported_by_verified_segment"
+     ],
+     "decision_ref": null,
+     "eligible": false
+    }
+   ],
+   "eligible": [
+    "O03"
+   ],
+   "prompt": {
+    "key": "QG_V7_DRAFT_02_CANDIDATE",
+    "version": "qg-v7-draft-02",
+    "sha256": "b881f2228e1d35ec73bf8fb390a05ed009836100d27b8323fdcb1c009840adc1"
+   },
+   "input_chars": 18577
+  }
+ ]
+}

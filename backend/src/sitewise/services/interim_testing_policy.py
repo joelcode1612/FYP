@@ -103,7 +103,7 @@ DEFERRED_REQUIREMENTS: tuple[DeferredRequirement, ...] = (
     ),
     DeferredRequirement(
         identifier='CP-TEMP-01/CVG',
-        contract='sitewise-question-coverage/1',
+        contract='sitewise-question-coverage/2',
         status=DEFERRED,
         reason='Coverage is used only as a stage-completion restriction here; '
                'its readback stays available as evidence.',

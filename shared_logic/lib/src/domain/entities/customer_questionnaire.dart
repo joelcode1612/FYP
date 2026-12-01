@@ -78,7 +78,7 @@ class CqSession {
     if (cqDigest(m) != d['manifest_hash'])
       throw const FormatException('Questionnaire manifest integrity failed.');
     if (m['contract_version'] != 'cq-manifest/1' ||
-        m['lane'] != 'BASELINE' ||
+        !['BASELINE', 'ENTREPRENEUR_SPECIFIC'].contains(m['lane']) ||
         !['C0', 'C1'].contains(m['mode']) ||
         [
           'version',
@@ -99,10 +99,19 @@ class CqSession {
         _uuid.hasMatch(questions.last['version'] as String? ?? '') &&
         questions.last['required_for_answer'] == false &&
         questions.last['stimulus_text'] is String;
-    if (policy != null && !extended || questions.length != 13 && !extended)
+    // The governed fixed core is exactly 13. A release may also carry Section B
+    // additional questions appended after it (`cq_release_builder` puts them
+    // last so every dependency index still points backwards), and an isolated
+    // test release may carry one Q14. Everything after position 13 must
+    // therefore be validated as one of those two shapes -- never accepted
+    // merely because the list is longer.
+    if (policy != null && !extended ||
+        questions.length < 13 ||
+        (extended && questions.length != 14))
       throw const FormatException('Incomplete CQ instrument.');
     final slots = <String>{};
-    for (var i = 0; i < questions.length; i++) {
+    final fixedCount = extended ? questions.length : 13;
+    for (var i = 0; i < fixedCount; i++) {
       final q = questions[i], id = 'Q${(i + 1).toString().padLeft(2, '0')}';
       if (q['id'] != id ||
           q['version'] is! String ||
@@ -137,6 +146,57 @@ class CqSession {
         slots.add(id);
       } else {
         slots.addAll(features.map((f) => '$id:$f'));
+      }
+    }
+    // Section B: additional questions approved by the owner and released with
+    // an adopted routing gate. Each one must prove its own identity, its own
+    // codebook, and that the runtime is authorized to route it -- an extra
+    // question is not admitted by position alone.
+    if (!extended) {
+      for (var i = 13; i < questions.length; i++) {
+        final q = questions[i];
+        final id = q['id'];
+        final wording = (q['wording'] as Map)[d['locale']];
+        final gate = q['gate_token'];
+        final deps = q['dependencies'];
+        final features = q['feature_ids'];
+        if (q['section'] != 'B_ADDITIONAL' ||
+            id is! String ||
+            !_uuid.hasMatch(id) ||
+            slots.contains(id) ||
+            q['version'] is! String ||
+            (q['version'] as String).isEmpty ||
+            q['required_for_answer'] is! bool ||
+            q['required_for_presentation'] is! bool ||
+            wording is! String ||
+            wording.isEmpty) {
+          throw const FormatException('Invalid additional question.');
+        }
+        final codes = (q['codes'] as List).cast<String>();
+        final labels = ((q['labels'] as Map)[d['locale']] as Map);
+        if (codes.isEmpty ||
+            codes.toSet().length != codes.length ||
+            labels.length != codes.length ||
+            codes.any((c) => labels[c] is! String)) {
+          throw const FormatException('Invalid additional CQ codebook.');
+        }
+        // The gate token is what makes the routing decision server-authorized:
+        // without it the question would be shown unconditionally, which is the
+        // behaviour the adopted rule exists to replace. The declared dependency
+        // is pinned to the governed screen, and an additional question may not
+        // claim a governed feature bank it cannot have.
+        if (deps is! List ||
+            deps.length != 1 ||
+            deps.first != 'Q01' ||
+            gate is! String ||
+            gate.isEmpty ||
+            features is! List ||
+            features.isNotEmpty) {
+          throw const FormatException(
+            'Additional question routing is not authorized.',
+          );
+        }
+        slots.add(id);
       }
     }
     final rows = (d['routing'] as List).cast<Map<String, dynamic>>();

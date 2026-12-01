@@ -15,8 +15,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
-from sitewise.dependencies import AuthenticatedUser, require_entrepreneur, get_m2_service, get_bdj_service, get_confirmation_service
+from sitewise.dependencies import AuthenticatedUser, require_entrepreneur, get_m2_service, get_bdj_service, get_confirmation_service, get_persisted_business_context_service
+from sitewise.domain import rbac
 from sitewise.modules.decision_engine.domain.m2_rules import M2ValidationError
+from sitewise.modules.decision_engine.domain.restored_v3_stage2 import VERSION as RESTORED_V3_VERSION
+from sitewise.services.persisted_business_context_service import ContextOperationHeld, PersistedBusinessContextService
+from sitewise.services.ports.business_context_store_port import ContextActor, ContextSelection
 from sitewise.services.m2_service import M2Service
 from sitewise.services.bdj_service import BDJService
 from sitewise.services.confirmation_service import ConfirmationService
@@ -297,9 +301,40 @@ def record_review(assessment_id: UUID, payload: BoundRevisionRequest, user: Owne
                                  marketplace_assessment_id=payload.marketplace_assessment_id)
 
 
+def _attach_restored_v3_bcb(result: dict, user: AuthenticatedUser,
+                            bcb: PersistedBusinessContextService) -> dict:
+    """Build the Restored V3 BCB immediately after its Stage 2 confirmation.
+
+    The confirmation itself is already committed when this route calls it. A
+    BCB refusal is therefore reported on the receipt instead of turning a
+    committed confirmation into a false failure: Stage 3 must still be able to
+    show the explicit held state if the deterministic context cannot be built.
+    Other instruments keep the existing explicit BCB build flow.
+    """
+    snapshot = result.get('snapshot_json') or {}
+    if snapshot.get('instrument_version') != RESTORED_V3_VERSION:
+        return result
+    selection = ContextSelection(
+        UUID(str(result['assessment_id'])), UUID(str(result['id'])),
+        int(result['assessment_revision']), None)
+    try:
+        built = bcb.construct_and_save(
+            selection, ContextActor(user.user_id, rbac.canonical_role(user.role)), None)
+    except ContextOperationHeld as exc:
+        return {**result, 'business_context': {'status': 'HELD', 'code': exc.code}}
+    return {**result, 'business_context': {
+        'status': 'PERSISTED',
+        'context_id': str(built['context_id']),
+        'builder_version': (built.get('packet') or {}).get('context_version'),
+        'replayed': built['replayed'],
+    }}
+
+
 @router.post("/assessments/{assessment_id}/confirm")
 def confirm_context(assessment_id: UUID, payload: ConfirmRequest, user: Owner,
-                    service: Confirmation):
+                    service: Confirmation,
+                    bcb: Annotated[PersistedBusinessContextService,
+                                   Depends(get_persisted_business_context_service)]):
     from sitewise.project1.ai_processing_consent import build_consent
     from sitewise.project1.ai_processing_consent import build_qg_consent
     from sitewise.project1.provider import ENDPOINT, MODEL
@@ -317,11 +352,12 @@ def confirm_context(assessment_id: UUID, payload: ConfirmRequest, user: Owner,
             'code': getattr(exc, 'args', ['AI_PROCESSING_DISCLOSURE_MISMATCH'])[0],
             'message': 'The AI-processing permission did not match the terms disclosed '
                        'by this release. Reload the disclosure and decide again.'}) from exc
-    return service.confirm(assessment_id, user.user_id,
+    result = service.confirm(assessment_id, user.user_id,
         expected_revision=payload.expected_revision,
         acknowledged_issue_ids=payload.acknowledged_issue_ids,
         marketplace_assessment_id=payload.marketplace_assessment_id,
         ai_processing=consent, ai_processing_qg=consent_qg)
+    return _attach_restored_v3_bcb(result, user, bcb)
 
 
 @router.get("/ai-processing-disclosure")

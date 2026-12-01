@@ -60,7 +60,6 @@ NON_SECRET_KEYS = {
     # A JWKS endpoint is a PUBLIC key set by definition. Committing the URL
     # leaks nothing; the private key never leaves the identity provider.
     'SUPABASE_JWKS_URL',
-    'SITEWISE_DEV_AUTH_BYPASS',
     'SITEWISE_API_BASE_URL',
 }
 

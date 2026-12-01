@@ -3,6 +3,7 @@ import 'package:jaspr_router/jaspr_router.dart';
 import 'package:shared_logic/shared_logic.dart';
 
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
 import 'package:sitewise_jaspr_web/features/recommendations/application/full_analysis_format.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
@@ -170,7 +171,13 @@ AssessmentListItem _selectorItem(AssessmentRecord record) {
     createdAtLabel: _dayLabel(created),
     // These rows come from `/assessments/me`, so the reader is the owner.
     createdByLabel: 'Your account',
-    currentStageLabel: stage?.title ?? record.currentStageKey,
+    // The server sends the stage *key* and its own title; the reader-facing
+    // name comes from `stage_labels.dart`, so the dashboard card cannot print
+    // "Location evidence" while the workspace stepper says "Research
+    // Objectives" for the same step.
+    currentStageLabel: stage == null
+        ? stageDisplayLabel(record.currentStageKey, record.currentStageKey)
+        : stageDisplayLabel(stage.key, stage.title),
     completedStages: record.completedStages,
     totalStages: record.totalStages,
     progressPercent: record.progressPercent,

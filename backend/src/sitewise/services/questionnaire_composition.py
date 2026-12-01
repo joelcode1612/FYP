@@ -649,6 +649,61 @@ def count_authorised_objectives(session, *, assessment_id, confirmation_id,
     return int(row['n']) if row else 0
 
 
+_UNDECIDED_AREA = frozenset({'UNDECIDED', 'NOT_DECIDED', 'UNKNOWN', 'NONE'})
+
+
+def _unresolved_detail(item_id: str, slot: Mapping,
+                       declarations: Mapping | None) -> str:
+    """Why this slot is empty, named after the thing that is actually missing.
+
+    The previous sentence said every unresolved required slot was waiting for an
+    M2 declaration. That is false in three distinct records, and the falsehood
+    matters because each one sends an operator somewhere else:
+
+    * the area is *declared as undecided* -- the answer exists and is the
+      problem, so looking for a missing answer finds nothing wrong;
+    * the area is declared but its geographical reference is not in the current
+      catalogue -- the answer exists, the catalogue binding is what needs work;
+    * the slot's source is the business context, not a declaration -- no
+      declaration would ever fill it.
+
+    A slot whose source is unknown still gets a neutral sentence rather than a
+    guess, because naming the wrong cause is worse than naming none.
+    """
+    source = str(slot.get('source') or '')
+    declared = declarations or {}
+
+    if source.startswith('M2V2-01'):
+        area = declared.get('study_area')
+        if area is None:
+            return f'{item_id} cannot be fielded until {source} is declared.'
+        if isinstance(area, str) and area.strip().upper() in _UNDECIDED_AREA:
+            return (f'{item_id} cannot be fielded: {source} is declared as '
+                    'undecided, so there is no study area to name.')
+        return (f'{item_id} cannot be fielded: {source} is declared, but its '
+                'geographical reference is not in the current catalogue.')
+
+    if source.startswith('M2V2-14'):
+        offer = declared.get('priced_offer')
+        if offer is None:
+            return f'{item_id} cannot be fielded until {source} is declared.'
+        decision = str((offer or {}).get('decision') or '').strip().upper()
+        if decision and decision != 'PRICED':
+            return (f'{item_id} cannot be fielded: {source} is declared as '
+                    f'{decision}, so there is no exact offer to show.')
+        return (f'{item_id} cannot be fielded: {source} is declared, but it '
+                'carries no exact MYR amount.')
+
+    if source.startswith('BCB.'):
+        if not declared.get('context_available'):
+            return (f'{item_id} cannot be fielded: no confirmed business context '
+                    f'is bound to this revision, so {source} is absent.')
+        return (f'{item_id} cannot be fielded: the bound business context does '
+                f'not carry {source}.')
+
+    return f'{item_id} cannot be fielded until {source} is resolved.'
+
+
 def compose(*, populated: PopulatedCatalogue,
             candidates: Iterable[Mapping],
             assessment_id: str,
@@ -712,10 +767,8 @@ def compose(*, populated: PopulatedCatalogue,
                 'source': slot.get('source'),
                 'required': True,
                 'blocking': True,
-                'detail': (
-                    f'{item["item_id"]} cannot be fielded until '
-                    f'{slot.get("source")} is declared.'
-                ),
+                'detail': _unresolved_detail(
+                    item['item_id'], slot, declarations),
             })
 
     if not additional_items:

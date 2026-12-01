@@ -349,14 +349,14 @@ REFERENCE_RULES: tuple[ReferenceRule, ...] = (    ReferenceRule(
         conditions=(('Q04_ANSWER', 'EQ', ('SUBSTANTIVE_NONZERO',)),),
         logical_operator='ALL',
         rationale=('The stem asks about "the cafe purchases you reported in the past '
-                   '30 days", so the referent is the respondent\'s own Q04 answer. '
-                   'Q04 records how many occasions in the past 30 days the respondent '
-                   'bought food or drink from an existing cafe, so a respondent who '
-                   'reported ZERO has no purchase occasion to place in a time band. '
-                   'The two items share the recall period and the channel, which is '
-                   'what makes the dependency legitimate rather than convenient. '
-                   'Q04_ANSWER is one of the ten facts the runtime computes, so this '
-                   'is also the one dependency in the register that the interpreter '
+                   '30 days", so the referent is the respondent\'s own purchase-frequency '
+                   'answer. That answer records how many occasions in the past 30 days the '
+                   'respondent bought food or drink from an existing cafe, so a respondent '
+                   'who reported no purchases has no purchase occasion to place in a time '
+                   'band. The two items share the recall period and the channel, which is '
+                   'what makes the dependency legitimate rather than convenient. The '
+                   'purchase-frequency answer is one of the ten facts the runtime computes, '
+                   'so this is also the one dependency in the register that the interpreter '
                    'can execute on a respondent-derived fact.'),
         prohibited=(
             "Q04_ANSWER NE 'ZERO' — admits REFUSED, CANNOT_REMEMBER and NOT_ANSWERED, "

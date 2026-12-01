@@ -184,26 +184,15 @@ if (-not $WebOnly) {
         ConvertFrom-Json
 
     if (
-        [string]$mobileSettings.SITEWISE_DEV_AUTH_BYPASS -eq 'true'
-    ) {
-        throw @"
-SITEWISE_DEV_AUTH_BYPASS is true.
-
-Set it to false so that Login / Sign Up
-authentication remains required.
-"@
-    }
-
-    if (
         [string]$mobileSettings.API_HOST_MODE -ne 'adb-reverse' -or
-        [string]$mobileSettings.API_BASE_URL -ne 'http://127.0.0.1:8090'
+        [string]$mobileSettings.API_BASE_URL -ne 'http://127.0.0.1:8093'
     ) {
         throw @"
 Mobile API configuration mismatch.
 
 Expected:
   API_HOST_MODE = adb-reverse
-  API_BASE_URL  = http://127.0.0.1:8090
+  API_BASE_URL  = http://127.0.0.1:8093
 
 Correct the configuration or use -WebOnly.
 "@
@@ -396,7 +385,7 @@ Write-Host 'Jaspr web build completed.' `
 # 13. START FASTAPI SERVER
 # ============================================================
 
-Step 'Start unified FastAPI server on 127.0.0.1:8090'
+Step 'Start unified FastAPI server on 127.0.0.1:8093'
 
 $mode = if ($WebOnly) {
     ''
@@ -428,7 +417,7 @@ for ($i = 0; $i -lt 40; $i++) {
     try {
 
         $resp = Invoke-WebRequest `
-            -Uri 'http://127.0.0.1:8090/health' `
+            -Uri 'http://127.0.0.1:8093/health' `
             -UseBasicParsing `
             -TimeoutSec 2 `
             -ErrorAction Stop
@@ -456,7 +445,7 @@ Possible causes:
   - Backend startup exception
   - PostgreSQL connection failure
   - Missing backend environment settings
-  - Port 8090 already occupied
+  - Port 8093 already occupied
 "@
 }
 
@@ -465,10 +454,10 @@ Write-Host `
     -ForegroundColor Green
 
 Write-Host `
-    'Web ready: http://localhost:8090' `
+    'Web ready: http://localhost:8093' `
     -ForegroundColor Green
 
-Start-Process 'http://localhost:8090' |
+Start-Process 'http://localhost:8093' |
     Out-Null
 
 # ============================================================
@@ -494,13 +483,13 @@ if ($WebOnly) {
 Step 'Configure ADB reverse for the selected Android device'
 
 Write-Host "Device: $DeviceId"
-Write-Host 'Mapping device tcp:8090 to host tcp:8090'
+Write-Host 'Mapping device tcp:8093 to host tcp:8093'
 
 # Establish the reverse mapping explicitly.
 # Do not assume run-sitewise.cmd has already created it.
 
 $reverseOutput = @(
-    & $adbExe -s $DeviceId reverse tcp:8090 tcp:8090 2>&1
+    & $adbExe -s $DeviceId reverse tcp:8093 tcp:8093 2>&1
 )
 
 if ($LASTEXITCODE -ne 0) {
@@ -529,10 +518,10 @@ $reverseList = $reverseListOutput -join "`n"
 
 Write-Host $reverseList
 
-if ($reverseList -notmatch 'tcp:8090\s+tcp:8090') {
+if ($reverseList -notmatch 'tcp:8093\s+tcp:8093') {
     throw @"
 ADB reverse command completed, but the required
-tcp:8090 -> tcp:8090 rule was not confirmed.
+tcp:8093 -> tcp:8093 rule was not confirmed.
 
 Device: $DeviceId
 
