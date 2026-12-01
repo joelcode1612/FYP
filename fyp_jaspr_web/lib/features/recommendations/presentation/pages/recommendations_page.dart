@@ -60,6 +60,9 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
   String _propertyType = '';
   String _sizeKey = '';
   bool _moreOpen = false;
+  // SITEWISE_RECOMMENDATION_GRID_V4: inspection of a ranked result is a
+  // local presentation choice. It never changes filters or ranking.
+  late String? _openGridInsightId = component.initialPropertyId;
 
   /// Draft advanced selections keyed by the backend field. A key holds a
   /// `"min|max"` range, a value id, or an empty string for "Any".
@@ -517,13 +520,12 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
       subtitle: _hasSearched
           ? _subtitle(state)
           : 'Choose your preferences to find a suitable commercial property.',
-      child: div(classes: _hasSearched ? 'rec2 rec-v3' : 'rec2 rec2--presearch rec-v3', [
+      child: div(classes: _hasSearched ? 'rec2 rec-v3 rec-grid-v4' : 'rec2 rec2--presearch rec-v3 rec-grid-v4', [
         div(classes: 'rec2__main', [
           if (_saveError case final error?)
             div(attributes: {'role': 'alert'}, [_errorBanner(error)]),
-          // V3: preferences occupy the narrow left column; results fill the
-          // remaining width. All state, callbacks and debounce behaviour are
-          // unchanged — only the presentation arrangement moved.
+          // V4: full-width preferences above a responsive photo-card grid.
+          // Search state, callbacks, ranking and pagination remain unchanged.
           div(classes: 'rec-v3-columns', [
             div(classes: 'rec-v3-filtercol', [
               _filters(state),
@@ -539,7 +541,7 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
                 const EmptyState(
                   title: 'Choose your property filters',
                   body: 'Select a location, rental range or other preference '
-                      'in the panel. Matching properties appear automatically.',
+                      'in the filters above. Matching properties appear automatically.',
                 )
               else if (state.recommendationLoading)
                 const _Loading()
@@ -552,7 +554,8 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
                       item,
                       saved,
                       compared,
-                      item.id == state.selectedRankedId,
+                      selected?.id == item.id &&
+                          _openGridInsightId == item.property.id,
                     ),
                 ]),
                 if (state.recommendationHasMore)
@@ -574,13 +577,6 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
               Component.text(_provenance(state)),
             ]),
         ]),
-        if (_hasSearched)
-          div(classes: 'rec2__side', [
-            if (selected == null)
-              const _PanelPlaceholder()
-            else
-              _insightPanel(selected, saved, compared),
-          ]),
       ]),
     );
   }
@@ -868,7 +864,7 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
             },
           ),
           // Row 3 — ordering and text search.
-          _sortField(_sortOptions(state)),
+          if (!_hasSearched) _sortField(_sortOptions(state)),
           div(classes: 'field rec2__field--wide rec2__field--search', [
             span(classes: 'field__label', [Component.text('Search')]),
             input(
@@ -1641,7 +1637,7 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
   /// The labels are sentences ("Best requirement match"), so the control is
   /// given two grid tracks — one 160px track truncates every option.
   Component _sortField(Map<String, String> options) =>
-      label(classes: 'field rec2__field--wide', [
+      label(classes: 'field rec2__field--wide rec4-sort-field', [
         span(classes: 'field__label', [Component.text('Sort by')]),
         select(
           attributes: {'aria-label': 'Sort by', 'id': 'rec2-sort'},
@@ -1682,11 +1678,14 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
           Component.text(
             total == null
                 ? 'Ranked properties'
-                : '$total ${total == 1 ? 'property' : 'properties'}',
+                : '$total matching ${total == 1 ? 'property' : 'properties'}',
           ),
         ]),
         if (refreshing)
           span(classes: 'rec2__refreshing', [Component.text('Updating…')]),
+        div(classes: 'rec4-result-sort', [
+          _sortField(_sortOptions(state)),
+        ]),
       ]),
     ]);
   }
@@ -1754,7 +1753,19 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
     final prop = item.property;
     final match = item.match;
     final isSaved = saved.contains(prop.id);
-    final isCompared = compared.contains(prop.id);
+    // Preserve the existing score precedence. These are location indices,
+    // not probabilities of F&B success or a new calculated preference score.
+    final locationScore = item.puAvailable == true && item.puScore != null
+        ? item.puScore
+        : item.suitabilityAvailable
+            ? item.catalogSuitabilityScore
+            : null;
+    final detailUrl =
+        '/entrepreneur/property-detail?id=${Uri.encodeComponent(prop.id)}$_filterQuery';
+    final location = [prop.address, prop.city, prop.state]
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .join(', ');
     return article(classes: selected ? 'rec2-card is-selected' : 'rec2-card', [
       div(classes: 'rec2-card__media', [
         if ((prop.imageUrl ?? '').isNotEmpty)
@@ -1764,77 +1775,66 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
             Icon('image_not_supported', size: 'sm'),
             span([Component.text('No photo')]),
           ]),
+        span(classes: 'rec4-location-score', [
+          Component.text(locationScore == null
+              ? 'Location score unavailable'
+              : 'Location score ${locationScore.toStringAsFixed(0)}/100'),
+        ]),
         span(classes: 'rec2-card__rank', [Component.text('#${match.rank}')]),
       ]),
       div(classes: 'rec2-card__body', [
-        div(classes: 'rec2-card__title-row', [
-          h3(classes: 'rec2-card__title', [
-            AppLink(
-              to: '/entrepreneur/property-detail?id=${Uri.encodeComponent(prop.id)}$_filterQuery',
-              children: [Component.text(prop.title)],
-            ),
-          ]),
-          span(classes: 'v3-rent', [
-            Component.text('RM ${prop.rentalRm.toStringAsFixed(0)}'),
-            small([Component.text('/ mo')]),
-          ]),
+        h3(classes: 'rec2-card__title', [
+          AppLink(to: detailUrl, children: [Component.text(prop.title)]),
         ]),
-        p(classes: 'rec2-card__meta', [
-          Component.text(
-            [
-              if (prop.city.isNotEmpty) prop.city,
-              if (prop.state.isNotEmpty) prop.state,
-              if (prop.propertyType.isNotEmpty) prop.propertyType,
-            ].join(' · '),
-          ),
+        p(classes: 'rec2-card__meta rec4-address', [
+          Icon('place', size: 'sm'),
+          span([Component.text(location.isEmpty ? 'Location not recorded' : location)]),
         ]),
-        p(classes: 'rec2-card__meta', [
+        div(classes: 'rec2-card__facts', [
+          div(classes: 'rec2-fact rec4-rental', [
+            span(classes: 'rec2-fact__label', [Component.text('Monthly rental')]),
+            span(classes: 'v3-rent', [
+              Component.text('RM ${prop.rentalRm.toStringAsFixed(0)}'),
+              small([Component.text('/ mo')]),
+            ]),
+          ]),
+          _fact('Floor area', '${prop.sizeSqft.toStringAsFixed(0)} sq ft'),
+          _fact('Property type', prop.propertyType.isEmpty ? 'Not recorded' : prop.propertyType),
+          _fact('Floor level', '${item.characteristics['floor_level'] ?? 'Not recorded'}'),
+        ]),
+        p(classes: 'rec2-card__meta rec4-management', [
           Component.text('Management: ${item.management.display}'),
         ]),
-        // V3: one grouped measurement row — floor area, location score and
-        // requirement status. Rent is displayed once, at the title row.
-        div(classes: 'rec2-card__facts', [
-          _fact('Floor area', '${prop.sizeSqft.toStringAsFixed(0)} sq ft'),
-          if (item.puAvailable == true && item.puScore != null)
-            _fact('Location score', item.puScore!.toStringAsFixed(0))
-          else if (item.suitabilityAvailable)
-            _fact(
-              'Location score',
-              item.catalogSuitabilityScore!.toStringAsFixed(0),
-            )
-          else
-            _fact('Location score', 'Not available'),
+        div(classes: 'rec4-match', [
           _requirementStatus(match),
+          if (match.fitSummary != null && match.fitSummary!.trim().isNotEmpty)
+            p(classes: 'rec4-fit-summary', [Component.text(match.fitSummary!)]),
+          if (match.matched.isNotEmpty || match.unmatched.isNotEmpty)
+            div(classes: 'rec2-card__reasons', [
+              for (final reason in match.matched.take(3))
+                span(classes: 'rec2-chip is-met', [
+                  Icon('check', size: 'sm'), Component.text(reason.label),
+                ]),
+              for (final reason in match.unmatched.take(2))
+                span(classes: 'rec2-chip is-unmet', [
+                  Icon('close', size: 'sm'), Component.text(reason.label),
+                ]),
+            ]),
         ]),
-        if (match.matched.isNotEmpty || match.unmatched.isNotEmpty)
-          div(classes: 'rec2-card__reasons', [
-            for (final reason in match.matched.take(3))
-              span(classes: 'rec2-chip is-met', [
-                Icon('check', size: 'sm'),
-                Component.text(reason.label),
-              ]),
-            for (final reason in match.unmatched.take(2))
-              span(classes: 'rec2-chip is-unmet', [
-                Icon('close', size: 'sm'),
-                Component.text(reason.label),
-              ]),
-          ]),
         div(classes: 'rec2-card__actions', [
-          ActionButton(
-            'View insight',
-            variant: selected ? 'primary' : 'secondary',
-            icon: 'insights',
-            onClick: () => _notifier.selectRanked(prop.id),
-          ),
-          ActionLink(
-            'Details',
-            href: '/entrepreneur/property-detail?id=${Uri.encodeComponent(prop.id)}$_filterQuery',
-            variant: 'secondary',
-          ),
-          ActionLink(
-            'Assess',
-            href: '/entrepreneur/assessment?id=${Uri.encodeComponent(prop.id)}',
-            variant: 'secondary',
+          ActionLink('View details', href: detailUrl, variant: 'primary'),
+          button(
+            classes: 'rec4-insight-toggle',
+            attributes: {
+              'type': 'button',
+              'aria-expanded': '$selected',
+              'aria-controls': 'rec4-insight-${prop.id}',
+            },
+            events: events(onClick: () {
+              setState(() => _openGridInsightId = selected ? null : prop.id);
+              if (!selected) _notifier.selectRanked(prop.id);
+            }),
+            [Icon('insights', size: 'sm'), Component.text(selected ? 'Hide insight' : 'View insight')],
           ),
           ActionButton(
             isSaved ? 'Saved' : 'Save',
@@ -1842,33 +1842,16 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
             icon: isSaved ? 'bookmark' : 'bookmark_border',
             onClick: () => _toggleSaved(prop.id),
           ),
-          ActionButton(
-            isCompared
-                ? 'In compare ✓'
-                : (compared.length >= AppState.maxCompare
-                    ? 'Compare full'
-                    : 'Compare'),
-            variant: 'secondary',
-            icon: 'compare_arrows',
-            // Selected → tap removes THIS property only (the compare bar's
-            // 'View comparison' link opens Compare). Full and not selected →
-            // disabled; the compare bar explains the limit.
-            onClick: isCompared
-                ? () => context
-                    .read(appNotifierProvider.notifier)
-                    .toggleCompared(prop.id)
-                : (compared.length < AppState.maxCompare
-                    ? () => context
-                        .read(appNotifierProvider.notifier)
-                        .addCompared(prop.id)
-                    : null),
-          ),
         ]),
+        if (selected)
+          div(classes: 'rec4-insight', attributes: {'id': 'rec4-insight-${prop.id}'}, [
+            _insightPanel(item, saved, compared),
+          ]),
       ]),
     ]);
   }
 
-  /// Compact requirement status for the right-hand column of a ranked card.
+  /// Compact requirement status for a ranked property card.
   ///
   /// Every count comes from the backend match payload. This component only
   /// formats it — it never recomputes the match or influences ranking.
@@ -2085,21 +2068,6 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
         span([Component.text(label)]),
         strong([Component.text(value.isEmpty ? 'Not recorded' : value)]),
       ]);
-}
-
-class _PanelPlaceholder extends StatelessComponent {
-  const _PanelPlaceholder();
-
-  @override
-  Component build(BuildContext context) => div(classes: 'rec2-panel', [
-    span(classes: 'overline', [Component.text('Location intelligence')]),
-    p(classes: 'small', [
-      Component.text(
-        'Select a property to see its requirement matches, listing facts and '
-        'research evidence.',
-      ),
-    ]),
-  ]);
 }
 
 class _Loading extends StatelessComponent {

@@ -1,3 +1,4 @@
+// SITEWISE_OWNER_PROPERTIES_COMPACT_V2
 import 'package:flutter/material.dart';
 
 import 'package:fyp/core/theme/sitewise_m3.dart';
@@ -102,12 +103,15 @@ class OwnerWorkflow {
     required this.action,
     required this.canEdit,
     required this.lockReason,
+    this.statusLabel,
   });
 
   final OwnerLifecycle lifecycle;
   final OwnerAction action;
   final bool canEdit;
   final String? lockReason;
+  final String? statusLabel;
+  String get displayLabel => statusLabel ?? lifecycle.label;
 
   /// Public Extra content and public Location Intelligence are legal only for
   /// an approved AND actually published listing.
@@ -116,7 +120,7 @@ class OwnerWorkflow {
   /// The one contextual action beside the permanent Manage Property action.
   OwnerAction get contextualAction => action;
 
-  factory OwnerWorkflow.of(ProviderListing listing) {
+  factory OwnerWorkflow.of(ProviderListing listing, {bool ownerView = true}) {
     final canEdit = listing.canEdit;
     final stage = listing.stage;
 
@@ -131,6 +135,80 @@ class OwnerWorkflow {
         canEdit: false,
         lockReason: null,
       );
+    }
+
+    OwnerWorkflow? reviewDecision() {
+      if (listing.hasCorrections) {
+        return OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.corrections,
+          action: OwnerAction.viewFeedback,
+          canEdit: canEdit,
+          lockReason: canEdit ? null : _genericLockReason(listing),
+        );
+      }
+      if (stage == ProviderStage.rejected) {
+        return OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.rejected,
+          action: OwnerAction.viewReason,
+          canEdit: canEdit,
+          lockReason: canEdit ? null : _genericLockReason(listing),
+        );
+      }
+      if (listing.isActive) {
+        return const OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.published,
+          action: OwnerAction.viewListing,
+          canEdit: false,
+          lockReason: 'Approved listing · Read-only',
+        );
+      }
+      if (stage == ProviderStage.approved) {
+        return const OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.approvedUnpublished,
+          action: OwnerAction.none,
+          canEdit: false,
+          lockReason: 'Approved listing · Read-only',
+        );
+      }
+      return null;
+    }
+
+    if (ownerView) {
+      if (listing.isActive) {
+        return const OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.published,
+          action: OwnerAction.viewListing,
+          canEdit: false,
+          lockReason: 'Approved listing · Read-only',
+        );
+      }
+      if (stage == ProviderStage.approved) {
+        return const OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.approvedUnpublished,
+          action: OwnerAction.none,
+          canEdit: false,
+          lockReason: 'Approved listing · Read-only',
+        );
+      }
+      if (stage == ProviderStage.rejected &&
+          listing.correctionAction == 'listing_rejected') {
+        return OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.rejected,
+          action: OwnerAction.viewReason,
+          canEdit: canEdit,
+          lockReason: canEdit ? null : _genericLockReason(listing),
+        );
+      }
+      final decision = reviewDecision();
+      if (decision != null) return decision;
+      if (listing.isSubmittedForReview) {
+        return OwnerWorkflow._(
+          lifecycle: OwnerLifecycle.pendingReview,
+          action: OwnerAction.viewProgress,
+          canEdit: false,
+          lockReason: 'Pending Administrator review · Read-only',
+        );
+      }
     }
 
     // Assignment workflow first: a requested or declined assignment outranks
@@ -152,11 +230,17 @@ class OwnerWorkflow {
       );
     }
     if (listing.isInspectionActive) {
+      // Acceptance alone is not evidence that physical inspection has started.
+      final started = (listing.inspectionUpdatedAt ?? '').trim().isNotEmpty ||
+          (listing.inspectionChecksCompleted ?? 0) > 0 ||
+          listing.panoramaConfirmed == true;
       return OwnerWorkflow._(
         lifecycle: OwnerLifecycle.inspecting,
         action: OwnerAction.viewProgress,
         canEdit: false,
-        lockReason: 'Inspection in progress · Editing locked',
+        statusLabel: !ownerView || started ? 'Inspection in progress' : 'Agent accepted',
+        lockReason: !ownerView || started ? 'Inspection in progress · Editing locked'
+            : 'Agent accepted · Editing locked',
       );
     }
     if (listing.isSubmittedForReview) {
@@ -167,36 +251,24 @@ class OwnerWorkflow {
         lockReason: 'Pending Administrator review · Read-only',
       );
     }
-    if (listing.hasCorrections) {
-      return OwnerWorkflow._(
-        lifecycle: OwnerLifecycle.corrections,
-        action: OwnerAction.viewFeedback,
-        canEdit: canEdit,
-        lockReason: canEdit ? null : _genericLockReason(listing),
-      );
-    }
-    if (stage == ProviderStage.rejected) {
-      return OwnerWorkflow._(
-        lifecycle: OwnerLifecycle.rejected,
-        action: OwnerAction.viewReason,
-        canEdit: canEdit,
-        lockReason: canEdit ? null : _genericLockReason(listing),
-      );
-    }
-    if (listing.isActive) {
+    final decision = reviewDecision();
+    if (decision != null) return decision;
+
+    if (ownerView && listing.agentInspectionActive) {
       return const OwnerWorkflow._(
-        lifecycle: OwnerLifecycle.published,
-        action: OwnerAction.viewListing,
-        canEdit: false,
-        lockReason: 'Approved listing · Read-only',
-      );
-    }
-    if (stage == ProviderStage.approved) {
-      return const OwnerWorkflow._(
-        lifecycle: OwnerLifecycle.approvedUnpublished,
+        lifecycle: OwnerLifecycle.unknown,
         action: OwnerAction.none,
         canEdit: false,
-        lockReason: 'Approved listing · Read-only',
+        statusLabel: 'Agent request active · status unavailable',
+        lockReason: 'Agent request active · Editing locked',
+      );
+    }
+    if (ownerView && stage == ProviderStage.unknown) {
+      return const OwnerWorkflow._(
+        lifecycle: OwnerLifecycle.unknown,
+        action: OwnerAction.none,
+        canEdit: false,
+        lockReason: null,
       );
     }
 

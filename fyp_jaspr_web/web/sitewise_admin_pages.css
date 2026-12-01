@@ -645,8 +645,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1 1 250px;
-  min-width: 190px;
+  flex: 1 1 380px;
+  min-width: 240px;
   height: 34px;
   padding: 0 4px 0 9px;
   border: 1px solid var(--border-strong);
@@ -660,10 +660,11 @@
   font-size: 17px;
 }
 
-.app-shell.app-shell--admin .admin-listings-v2 .alx-search input {
+.app-shell.app-shell--admin .admin-listings-v2 .alx-toolbar .alx-search input {
   flex: 1;
   min-width: 0;
   height: 100%;
+  min-height: 0;
   padding: 0;
   border: 0;
   outline: 0;
@@ -671,6 +672,7 @@
   color: var(--text);
   font: inherit;
   font-size: 12.5px;
+  text-overflow: ellipsis;
 }
 
 .app-shell.app-shell--admin .admin-listings-v2 .alx-search input::placeholder {
@@ -684,7 +686,7 @@
   font-size: 12px;
 }
 
-.app-shell.app-shell--admin .admin-listings-v2 .alx-select {
+.app-shell.app-shell--admin .admin-listings-v2 .alx-toolbar select.alx-select {
   height: 34px;
   min-height: 34px;
   max-width: 172px;
@@ -1033,7 +1035,7 @@
     flex: 1 1 100%;
   }
 
-  .app-shell.app-shell--admin .admin-listings-v2 .alx-select {
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-toolbar select.alx-select {
     flex: 1 1 150px;
     max-width: none;
   }

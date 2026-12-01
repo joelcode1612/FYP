@@ -132,7 +132,9 @@ class _ProviderListingsMobilePageState
   /// The one contextual action beside Manage Property. Every destination is
   /// property-specific and re-checks authorization from the server.
   void _openWorkflowAction(ProviderListing listing) {
-    final action = OwnerWorkflow.of(listing).action;
+    final action = OwnerWorkflow.of(listing,
+      ownerView: ref.read(authNotifierProvider).user?.role != AppRole.agent,
+    ).action;
     switch (action) {
       case OwnerAction.edit:
         _openEditor(listing);
@@ -268,6 +270,19 @@ class _PageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!isAgent) {
+      return _OwnerPropertiesBody(
+        scope: scope,
+        query: query,
+        onSearchChanged: onSearchChanged,
+        onRetry: onRetry,
+        onOpenDetail: onOpenDetail,
+        onOpenEditor: onOpenEditor,
+        onWorkflowAction: onWorkflowAction,
+        onAddProperty: onAddProperty,
+        searchController: searchController,
+      );
+    }
     final visible = providerVisibleListings(scope, filter, query);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -319,6 +334,329 @@ class _PageBody extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+
+// SITEWISE_OWNER_PROPERTIES_COMPACT_V2
+// Owner-only filters: group the same presentation lifecycle shown on cards.
+// These are UI groups, never new backend verification/assignment statuses.
+enum _OwnerPropertyFilter {
+  all, draft, inspection, review, published, corrections, declined,
+  rejected, approved, unknown;
+
+  String get label => switch (this) {
+    all => 'All',
+    draft => 'Draft',
+    inspection => 'Inspection',
+    review => 'In review',
+    published => 'Published',
+    corrections => 'Corrections',
+    declined => 'Declined',
+    rejected => 'Rejected',
+    approved => 'Approved',
+    unknown => 'Unknown',
+  };
+
+  bool matches(OwnerLifecycle state) => switch (this) {
+    all => true,
+    draft => state == OwnerLifecycle.draft ||
+        state == OwnerLifecycle.readyToRequest,
+    inspection => state == OwnerLifecycle.awaitingAgent ||
+        state == OwnerLifecycle.inspecting,
+    review => state == OwnerLifecycle.pendingReview,
+    published => state == OwnerLifecycle.published,
+    corrections => state == OwnerLifecycle.corrections,
+    declined => state == OwnerLifecycle.declined,
+    rejected => state == OwnerLifecycle.rejected,
+    approved => state == OwnerLifecycle.approvedUnpublished,
+    unknown => state == OwnerLifecycle.unknown,
+  };
+}
+
+class _OwnerPropertiesBody extends StatefulWidget {
+  const _OwnerPropertiesBody({
+    required this.scope,
+    required this.query,
+    required this.onSearchChanged,
+    required this.onRetry,
+    required this.onOpenDetail,
+    required this.onOpenEditor,
+    required this.onWorkflowAction,
+    required this.onAddProperty,
+    required this.searchController,
+  });
+
+  final ProviderWorkspace scope;
+  final String query;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback onRetry;
+  final ValueChanged<ProviderListing> onOpenDetail;
+  final ValueChanged<ProviderListing> onOpenEditor;
+  final ValueChanged<ProviderListing> onWorkflowAction;
+  final VoidCallback onAddProperty;
+  final TextEditingController searchController;
+
+  @override
+  State<_OwnerPropertiesBody> createState() => _OwnerPropertiesBodyState();
+}
+
+class _OwnerPropertiesBodyState extends State<_OwnerPropertiesBody> {
+  _OwnerPropertyFilter _filter = _OwnerPropertyFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
+    final searched = <(ProviderListing, OwnerWorkflow)>[
+      for (final listing in widget.scope.listings)
+        if (ProviderListingsFilter.all.matchesQuery(listing, widget.query))
+          (listing, OwnerWorkflow.of(listing)),
+    ];
+    int count(_OwnerPropertyFilter filter) =>
+        searched.where((row) => filter.matches(row.$2.lifecycle)).length;
+    final visible = searched
+        .where((row) => _filter.matches(row.$2.lifecycle))
+        .toList(growable: false);
+    // Core chips remain visible at zero; optional chips stay when selected.
+    final chips = _OwnerPropertyFilter.values.where((filter) =>
+        filter.index <= _OwnerPropertyFilter.published.index ||
+        filter == _filter || count(filter) > 0).toList(growable: false);
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(0, 0, 0, providerDockClearance),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(providerGutter, 12, providerGutter, 10),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text('My Properties', style: TextStyle(
+                  fontFamily: kFontFamily, fontSize: 22,
+                  fontWeight: FontWeight.w800, color: SitewiseM3.ink,
+                )),
+              ),
+              const SizedBox(width: 8),
+              _AddPropertyButton(onTap: widget.onAddProperty),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: providerGutter),
+          child: _StatCards(scope: widget.scope),
+        ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: providerGutter),
+          child: _SearchField(
+            controller: widget.searchController,
+            onChanged: widget.onSearchChanged,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Semantics(
+          label: 'Property lifecycle filters',
+          child: SizedBox(
+            height: 48,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: providerGutter),
+              itemCount: chips.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final filter = chips[index];
+                return _FilterPill(
+                  label: '${filter.label} (${count(filter)})',
+                  selected: filter == _filter,
+                  onTap: () => setState(() => _filter = filter),
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        if (visible.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: providerGutter),
+            child: ProviderMessage(
+              icon: Icons.search_off_rounded,
+              title: widget.query.trim().isNotEmpty
+                  ? 'No properties match your search'
+                  : _filter == _OwnerPropertyFilter.all
+                      ? 'No listings yet'
+                      : 'No ${_filter.label.toLowerCase()} listings',
+              body: 'Try another filter or search term, or refresh your listings.',
+              onRetry: widget.onRetry,
+              retryLabel: 'Refresh',
+            ),
+          )
+        else
+          for (final row in visible)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(providerGutter, 6, providerGutter, 6),
+              child: ProviderListingCard(
+                key: ValueKey(row.$1.id),
+                listing: row.$1,
+                isAgentSession: false,
+                onOpen: () => widget.onOpenDetail(row.$1),
+                onEdit: () => widget.onOpenEditor(row.$1),
+                onWorkflowAction: () => widget.onWorkflowAction(row.$1),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _OwnerPropertyCard extends StatelessWidget {
+  const _OwnerPropertyCard({required this.listing, required this.workflow,
+    required this.onOpen, required this.onAction});
+
+  final ProviderListing listing;
+  final OwnerWorkflow workflow;
+  final VoidCallback onOpen;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = workflow.lifecycle;
+    final name = (listing.agentName ?? '').trim();
+    final managedName = listing.management?.isAgent == true
+        ? (listing.management?.name ?? '').trim() : '';
+    final agent = name.isNotEmpty ? name : managedName;
+    final action = workflow.action;
+    final hasAction = action != OwnerAction.none;
+    final locked = workflow.lockReason != null;
+    final actionLabel = action == OwnerAction.edit ? 'Edit Property' : action.label;
+    const meta = TextStyle(fontFamily: kFontFamily, fontSize: 14,
+        height: 1.35, color: SitewiseM3.muted);
+    final buttonText = TextStyle(fontFamily: kFontFamily, fontSize: 15,
+        fontWeight: FontWeight.w700, height: 1.2);
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    final view = OutlinedButton(
+      onPressed: onOpen,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        foregroundColor: SitewiseColors.action,
+        side: const BorderSide(color: SitewiseColors.action),
+        textStyle: buttonText, shape: shape,
+      ),
+      child: const Text('View Property', textAlign: TextAlign.center),
+    );
+    final next = FilledButton(
+      onPressed: hasAction ? onAction : null,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        backgroundColor: SitewiseColors.action, foregroundColor: Colors.white,
+        textStyle: buttonText, shape: shape,
+      ),
+      child: Text(actionLabel, textAlign: TextAlign.center),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: SitewiseM3.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: SitewiseM3.line),
+        boxShadow: [BoxShadow(color: SitewiseM3.ink.withValues(alpha: 0.035),
+          blurRadius: 10, offset: const Offset(0, 3))],
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: '${listing.displayTitle}, ${workflow.displayLabel}, ${listing.rentDisplay}',
+            button: true,
+            child: InkWell(
+              onTap: onOpen,
+              borderRadius: BorderRadius.circular(10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Thumbnail(imageUrl: listing.imageUrl),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(listing.displayTitle, style: const TextStyle(
+                        fontFamily: kFontFamily, fontSize: 18, height: 1.2,
+                        fontWeight: FontWeight.w800, color: SitewiseM3.ink)),
+                      const SizedBox(height: 4),
+                      Text(listing.address.isEmpty ? 'Address not set' : listing.address,
+                        maxLines: 2, overflow: TextOverflow.ellipsis, style: meta),
+                      const SizedBox(height: 5),
+                      Text(listing.rentDisplay, style: const TextStyle(
+                        fontFamily: kFontFamily, fontSize: 16,
+                        fontWeight: FontWeight.w800, color: SitewiseColors.action)),
+                      const SizedBox(height: 2),
+                      Text([if ((listing.propertyType ?? '').trim().isNotEmpty)
+                        listing.propertyType!.trim(), if (listing.sizeSqft != null)
+                        listing.sizeDisplay].join(' · '), style: meta),
+                    ],
+                  )),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: state.wash,
+              borderRadius: BorderRadius.circular(10)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.fact_check_outlined, color: state.color, size: 20),
+                  const SizedBox(width: 7),
+                  Expanded(child: Text(workflow.displayLabel, style: TextStyle(
+                    fontFamily: kFontFamily, fontSize: 16, height: 1.25,
+                    fontWeight: FontWeight.w800, color: state.color))),
+                ]),
+                if (agent.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text('${state == OwnerLifecycle.declined ? 'Previous Agent' : 'Assigned Agent'}: $agent', style: meta),
+                ],
+                if (listing.nextActionDisplay != null) ...[
+                  const SizedBox(height: 5),
+                  Text('Next: ${listing.nextActionDisplay}', style: meta),
+                ],
+                const SizedBox(height: 8),
+                Wrap(spacing: 14, runSpacing: 5, crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (state != OwnerLifecycle.published)
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.public_outlined, size: 15, color: SitewiseM3.muted),
+                      const SizedBox(width: 5),
+                      Text(listing.isActive ? 'Published' : 'Not published', style: meta),
+                    ]),
+                    if (locked)
+                      Tooltip(message: workflow.lockReason!, child: Row(
+                        mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.lock_outline, size: 15, color: SitewiseM3.muted),
+                          const SizedBox(width: 5),
+                          const Text('Editing locked', style: meta),
+                        ],
+                      )),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          LayoutBuilder(builder: (context, constraints) {
+            if (!hasAction) return view;
+            if (constraints.maxWidth >= 264 &&
+                MediaQuery.textScalerOf(context).scale(15) <= 18) {
+              return Row(children: [Expanded(child: view), const SizedBox(width: 8),
+                Expanded(child: next)]);
+            }
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [view, const SizedBox(height: 8), next]);
+          }),
+        ],
+      ),
     );
   }
 }
@@ -501,7 +839,7 @@ class _StatCards extends StatelessWidget {
           child: _StatCard(
             icon: Icons.check_circle_rounded,
             value: scope.publishedCount,
-            label: 'Published Listings',
+            label: scope.isAgent ? 'Published Listings' : 'Published',
             iconBackground: const Color(0xFFDCF3E4),
             iconColor: const Color(0xFF16A34A),
             cardBackground: const Color(0xFFEAF7EF),
@@ -828,7 +1166,13 @@ class ProviderListingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // One classification for the whole app: the record's real lifecycle, not
     // the role, decides what an Owner may do.
-    final workflow = OwnerWorkflow.of(listing);
+    final workflow = OwnerWorkflow.of(listing, ownerView: !isAgentSession);
+    if (!isAgentSession) {
+      return _OwnerPropertyCard(
+        listing: listing, workflow: workflow,
+        onOpen: onOpen, onAction: onWorkflowAction,
+      );
+    }
     return Semantics(
       label: '${listing.displayTitle}, $_statusText, ${listing.rentDisplay}',
       button: true,

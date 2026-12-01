@@ -1,3 +1,4 @@
+// SITEWISE_OWNER_PROPERTIES_COMPACT_V2
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -348,7 +349,7 @@ class _ProviderPropertyDetailMobilePageState
     return Scaffold(
       backgroundColor: providerCanvas,
       appBar: ProviderPageAppBar(
-        title: widget.inspectionFirst ? 'Inspect Property' : 'Manage Property',
+        title: widget.inspectionFirst ? 'Inspect Property' : 'Property Details',
       ),
       body: RefreshIndicator(
         color: SitewiseColors.action,
@@ -381,7 +382,7 @@ class _ProviderPropertyDetailMobilePageState
             _syncEligibility(listing);
             return providerContent(
               children: [
-                _propertyHero(listing),
+                _propertyHero(listing, workflow: data.agent == null ? workflow : null),
                 _photoGallery(data),
                 if (data.agent != null)
                   Padding(
@@ -782,7 +783,7 @@ class _ProviderPropertyDetailMobilePageState
               ? 'No Agent request recorded'
               : switch (listing.assignmentStatus) {
                   'requested' => 'Requested · awaiting Agent response',
-                  'accepted' => 'Accepted · inspection active',
+                  'accepted' => workflow.lifecycle == OwnerLifecycle.inspecting ? workflow.displayLabel : 'Accepted',
                   'needs_correction' => 'Agent requested a correction',
                   'submitted' => 'Submitted for Administrator review',
                   'declined' => 'Declined',
@@ -844,7 +845,7 @@ class _ProviderPropertyDetailMobilePageState
             'Status',
             listing.isActive ? 'Published' : 'Not published',
           ),
-          _factRow('Lifecycle', workflow.lifecycle.label),
+          _factRow('Lifecycle', workflow.displayLabel),
         ]),
       ),
     );
@@ -881,7 +882,7 @@ class _ProviderPropertyDetailMobilePageState
         '${parsed.day.toString().padLeft(2, '0')}';
   }
 
-  Widget _propertyHero(ProviderListing listing) => Container(
+  Widget _propertyHero(ProviderListing listing, {OwnerWorkflow? workflow}) => Container(
     width: double.infinity,
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
@@ -919,7 +920,17 @@ class _ProviderPropertyDetailMobilePageState
               ),
             ),
             const SizedBox(width: 10),
-            ProviderStatusPill(stage: listing.stage),
+            if (workflow == null)
+              ProviderStatusPill(stage: listing.stage)
+            else
+              Flexible(child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(color: workflow.lifecycle.wash,
+                  borderRadius: BorderRadius.circular(10)),
+                child: Text(workflow.displayLabel, style: TextStyle(
+                  fontFamily: kFontFamily, fontSize: 14,
+                  fontWeight: FontWeight.w700, color: workflow.lifecycle.color)),
+              )),
           ],
         ),
         const SizedBox(height: 10),

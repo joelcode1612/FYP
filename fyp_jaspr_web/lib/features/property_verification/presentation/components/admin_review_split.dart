@@ -83,9 +83,11 @@ class _ReviewSplitState extends State<ReviewSplit> {
     unawaited(_notifier.setReviewFilters(next));
   }
 
-  void _applyQuery() {
+  void _applyQuery({String? propertyType}) {
     final q = _query.trim();
-    final type = _propertyType.trim();
+    // Read the value passed by the change handler so the filter applies even
+    // when the rebuild carrying the new state has not run yet.
+    final type = (propertyType ?? _propertyType).trim();
     unawaited(
       _notifier.setReviewFilters(
         _notifier.reviewFilters.copyWith(
@@ -329,18 +331,26 @@ class _ReviewSplitState extends State<ReviewSplit> {
         id: 'alx-property-type',
         classes: 'alx-select',
         attributes: {'aria-label': 'Filter by property type'},
-        events: events<String>(
-          onChange: (value) {
+        events: events<List<String>>(
+          onInput: (values) {
+            final value = values.isEmpty ? '' : values.first;
             setState(() => _propertyType = value);
-            _applyQuery();
+            _applyQuery(propertyType: value);
           },
         ),
         [
-          option(value: '', [const Component.text('All property types')]),
-          option(value: 'Shop lot', [const Component.text('Shop lot')]),
-          option(value: 'Retail space', [
-            const Component.text('Retail space'),
-          ]),
+          for (final entry in const {
+            '': 'All property types',
+            'Shop lot': 'Shop lot',
+            'Retail space': 'Retail space',
+          }.entries)
+            option(
+              value: entry.key,
+              attributes: _propertyType == entry.key
+                  ? const {'selected': ''}
+                  : null,
+              [Component.text(entry.value)],
+            ),
         ],
       ),
       _dropdown('Filter by property lifecycle', filters.lifecycle ?? '', const {

@@ -1,3 +1,4 @@
+// SITEWISE_OWNER_PROPERTIES_COMPACT_V2
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
@@ -239,7 +240,7 @@ class _OwnerPropertyWorkflowMobilePageState
           areaLabel: listing.sizeDisplay,
           locationLabel: listing.address.isEmpty ? null : listing.address,
           trailing: InspectionStatusPill(
-            label: workflow.lifecycle.label,
+            label: workflow.displayLabel,
             tone: switch (workflow.lifecycle) {
               OwnerLifecycle.published => InspectionTone.success,
               OwnerLifecycle.declined ||
