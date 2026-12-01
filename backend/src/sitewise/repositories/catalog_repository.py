@@ -27,7 +27,8 @@ from typing import Any
 from sqlalchemy import text
 from sqlmodel import Session
 
-# Exact column order consumed by lib/data/api_property_repository.dart.
+# Stable catalogue column order consumed by shared_logic mappers.
+# Verification/publication are appended below from the canonical listing row.
 PROPERTY_COLUMNS = (
     "id",
     "title",
@@ -46,7 +47,17 @@ PROPERTY_COLUMNS = (
     "dataset_validation",
 )
 
-_PROPERTY_SELECT = ", ".join(f"p.{c}" for c in PROPERTY_COLUMNS)
+# The research view owns catalogue metadata; verification and publication are
+# operational properties of its canonical rental_properties row. Keep both
+# dimensions in the response without treating dataset_validation as approval.
+PROPERTY_SELECT = ", ".join(f"p.{c}" for c in PROPERTY_COLUMNS) + (
+    ", rp.verification_status AS verification_status, "
+    "rp.is_published AS is_published"
+)
+PROPERTY_FROM = (
+    "FROM fyp.catalogue_properties p "
+    "LEFT JOIN fyp.rental_properties rp ON rp.id = p.rental_property_id"
+)
 
 # Curated allow-list of the ~140 jsonb keys. Only fields with a documented
 # meaning in the analysis pipeline are surfaced; the rest stay server-side.
@@ -345,7 +356,7 @@ class CatalogRepository:
     def get_property(self, property_id: str) -> dict | None:
         row = (
             self.session.execute(
-                text(f"SELECT {_PROPERTY_SELECT} FROM fyp.catalogue_properties p WHERE p.id = :pid"),
+                text(f"SELECT {PROPERTY_SELECT} {PROPERTY_FROM} WHERE p.id = :pid"),
                 {"pid": property_id},
             )
             .mappings()
@@ -360,7 +371,7 @@ class CatalogRepository:
         rows = (
             self.session.execute(
                 text(
-                    f"SELECT {_PROPERTY_SELECT} FROM fyp.catalogue_properties p "
+                    f"SELECT {PROPERTY_SELECT} {PROPERTY_FROM} "
                     "WHERE p.id = ANY(:ids)"
                 ),
                 {"ids": list(dict.fromkeys(property_ids))},

@@ -41,7 +41,8 @@ from sitewise.panorama.quality.registration_verification import (
 )
 from sitewise.panorama.quality.seam_quality_verification import verify_panorama_seams
 from sitewise.panorama.quality.thresholds import PanoramaQualityThresholds
-from sitewise.services import capture_storage
+from sitewise.services import capture_storage  # noqa: F401 - re-exported for callers
+from sitewise.services import frame_image_store
 
 logger = logging.getLogger("sitewise.panorama.quality")
 
@@ -160,7 +161,19 @@ def run_session_registration_audit(session_id: Any) -> None:
         work_dir = Path(tempfile.mkdtemp(prefix="sitewise-quality-"))
         audit_frames: list[RegistrationFrame] = []
         for frame in frames:
-            data = capture_storage.download(frame.storage_path)
+            # §8: PostgreSQL-first retrieval — the same verified-BYTEA path
+            # the panorama worker uses, in its own short per-frame session —
+            # instead of an unconditional Supabase round-trip per frame. The
+            # Supabase fallback still applies when no verified local copy
+            # exists, and its restore is committed by this frame's session.
+            with Session(engine) as frame_db:
+                data = frame_image_store.fetch_verified_frame_bytes(
+                    frame_db,
+                    frame=frame,
+                    storage_path=frame.storage_path,
+                    expected_checksum=frame.checksum_sha256,
+                ).data
+                frame_db.commit()
             path = work_dir / f"frame_{frame.target_index:02d}.jpg"
             path.write_bytes(data)
             audit_frames.append(

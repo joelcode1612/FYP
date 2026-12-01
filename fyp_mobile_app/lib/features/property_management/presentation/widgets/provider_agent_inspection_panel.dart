@@ -11,6 +11,7 @@ import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/features/capture_360/presentation/pages/ar_capture_mobile_page.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
+import 'package:fyp/features/property_management/presentation/widgets/inspection_request_ui.dart';
 import 'package:fyp/features/property_management/presentation/widgets/provider_panorama_tour_section.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_confirm_dialog.dart';
@@ -424,36 +425,39 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     }
   }
 
+  /// Approved design: accepting is always an explicit, confirmed action.
+  /// The confirmation only gates the call; the backend remains authoritative.
+  Future<void> accept() async {
+    final decision = await InspectionConfirmSheet.show(
+      context,
+      title: 'Accept this request?',
+      message:
+          'You will be responsible for reviewing the evidence and completing '
+          'the property inspection. Owner editing becomes restricted according '
+          'to the existing workflow.',
+      confirmLabel: 'Accept request',
+    );
+    if (decision == null || !decision.confirmed || !mounted) return;
+    await command('accept');
+  }
+
   Future<void> decline() async {
-    final controller = TextEditingController();
-    try {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Decline assignment'),
-          content: TextField(
-            controller: controller,
-            maxLines: 2,
-            decoration: const InputDecoration(labelText: 'Reason'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Decline'),
-            ),
-          ],
-        ),
-      );
-      if (ok == true && controller.text.trim().length >= 2) {
-        await command('decline', {'reason': controller.text.trim()});
-      }
-    } finally {
-      controller.dispose();
-    }
+    final decision = await InspectionConfirmSheet.show(
+      context,
+      title: 'Decline inspection request?',
+      message:
+          'The Owner will see the declined status. A short reason is required '
+          'by the existing workflow.',
+      confirmLabel: 'Decline request',
+      tone: InspectionTone.danger,
+      noteLabel: 'Response note',
+      noteHint: 'Enter a short reason',
+      noteRequired: true,
+    );
+    if (decision == null || !decision.confirmed || !mounted) return;
+    final note = decision.note?.trim() ?? '';
+    if (note.length < 2) return;
+    await command('decline', {'reason': note});
   }
 
   Widget optionalInput(
@@ -750,6 +754,20 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             child: Text('Verify property information and complete the inspection.'),
           ),
           _InspectionOverview(listing: listing, detail: detail, status: status),
+          if (status.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                providerGutter,
+                0,
+                providerGutter,
+                12,
+              ),
+              child: InspectionTimeline(
+                status: status,
+                published: listing.isPublished,
+                compact: true,
+              ),
+            ),
           _InspectionWorkflow(
             detailsDone: missingPropertyDetails.isEmpty,
             checklistDone: allConfirmed,
@@ -1040,7 +1058,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
               if (status == 'requested') ...[
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  onPressed: busy ? null : () => command('accept'),
+                  onPressed: busy ? null : accept,
                   icon: const Icon(Icons.check),
                   label: const Text('Accept request'),
                 ),

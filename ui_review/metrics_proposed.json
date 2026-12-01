@@ -1,0 +1,596 @@
+{
+  "dashboard": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1080,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 900,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 768,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 720,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 650,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 889,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 1042,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 1491,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "recommendations": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1162,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 1162,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 1162,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 1227,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 1227,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 1281,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 1418,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 2689,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "listing": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1080,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 950,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 950,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 950,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 950,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 1271,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 1401,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 2480,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "property": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1582,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 1598,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 1598,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 1679,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 1679,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 2499,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 2653,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 3200,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "assessments": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1080,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 900,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 781,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 781,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 781,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 1088,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 1217,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 1871,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "history": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1080,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 900,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 784,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 816,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 816,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 1253,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 1318,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 1784,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "admin": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1080,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 955,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 955,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 955,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 955,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 1381,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 2067,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 2494,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "admin-listings": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1080,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 900,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 805,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 805,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 805,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 851,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 1161,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 1800,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  },
+  "login": {
+    "1920x1080": {
+      "vw": 1920,
+      "vh": 1080,
+      "docH": 1080,
+      "docW": 1920,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1440x900": {
+      "vw": 1440,
+      "vh": 900,
+      "docH": 900,
+      "docW": 1440,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1366x768": {
+      "vw": 1366,
+      "vh": 768,
+      "docH": 768,
+      "docW": 1366,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1280x720": {
+      "vw": 1280,
+      "vh": 720,
+      "docH": 720,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1280x650": {
+      "vw": 1280,
+      "vh": 650,
+      "docH": 650,
+      "docW": 1280,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "1024x768": {
+      "vw": 1024,
+      "vh": 768,
+      "docH": 973,
+      "docW": 1024,
+      "overflowX": false,
+      "scrolls": true
+    },
+    "768x1024": {
+      "vw": 768,
+      "vh": 1024,
+      "docH": 1024,
+      "docW": 768,
+      "overflowX": false,
+      "scrolls": false
+    },
+    "390x844": {
+      "vw": 390,
+      "vh": 844,
+      "docH": 1007,
+      "docW": 390,
+      "overflowX": false,
+      "scrolls": true
+    }
+  }
+}

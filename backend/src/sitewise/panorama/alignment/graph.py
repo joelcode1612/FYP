@@ -123,10 +123,22 @@ class ImageGraph:
     def verified_degree(self, target_id: int) -> int:
         return sum(1 for e in self._adjacent.get(target_id, []) if e.is_strong)
 
-    def components(self) -> list[set[int]]:
-        """Connected components over **strong** edges only."""
+    def components(self, *, include_weak: bool = False) -> list[set[int]]:
+        """Connected components over **strong** edges only.
+
+        With ``include_weak`` the traversal also crosses weak edges: that is
+        the component the JOINT SOLVER actually constrains (it consumes weak
+        evidence with Huber weighting), as opposed to the *verified*
+        component this method reports by default. The two are deliberately
+        different numbers: geometry may be solved across weak evidence while
+        the session is still honestly reported as not fully verified.
+        """
         adjacency: dict[int, set[int]] = {tid: set() for tid in self.frames}
-        for edge in self.strong_edges():
+        if include_weak:
+            edges = [e for e in self.edges if e.state in (STATE_STRONG, STATE_WEAK)]
+        else:
+            edges = self.strong_edges()
+        for edge in edges:
             if edge.a in adjacency and edge.b in adjacency:
                 adjacency[edge.a].add(edge.b)
                 adjacency[edge.b].add(edge.a)

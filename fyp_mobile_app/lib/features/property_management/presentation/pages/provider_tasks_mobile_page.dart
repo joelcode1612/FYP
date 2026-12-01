@@ -35,15 +35,13 @@ class ProviderTasksMobilePage extends ConsumerStatefulWidget {
       _ProviderTasksMobilePageState();
 }
 
-/// The four filters §4 of the workspace asks for. `all` shows every section at
-/// once; the rest narrow to one.
+/// The four approved filter segments. `all` shows every section at once; the
+/// rest narrow to one real assignment state — no new status values.
 enum _TaskFilter {
   all('All'),
-  requested('Requested'),
-  inProgress('In Progress'),
-  awaitingReview('In Review'),
-  corrections('Corrections Required'),
-  approved('Completed');
+  pending('Pending'),
+  assigned('Assigned'),
+  declined('Declined');
 
   const _TaskFilter(this.label);
   final String label;
@@ -139,11 +137,12 @@ class _TasksBody extends StatelessWidget {
     final listing = task.listing;
     return switch (filter) {
       _TaskFilter.all => true,
-      _TaskFilter.requested => listing.assignmentStatus == 'requested',
-      _TaskFilter.inProgress => listing.isInspectionActive,
-      _TaskFilter.awaitingReview => task.kind == ProviderAgentTaskKind.awaitingReview,
-      _TaskFilter.corrections => listing.assignmentStatus == 'needs_correction' || listing.stage == ProviderStage.rejected,
-      _TaskFilter.approved => task.kind == ProviderAgentTaskKind.completed,
+      _TaskFilter.pending => listing.isRequestPending,
+      _TaskFilter.assigned =>
+        listing.isInspectionActive ||
+            listing.isSubmittedForReview ||
+            listing.stage == ProviderStage.approved,
+      _TaskFilter.declined => listing.isDeclined,
     };
   }).toList();
 
@@ -246,10 +245,10 @@ class _TasksBody extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: providerGutter),
             child: ProviderMessage(
               icon: Icons.filter_alt_off_outlined,
-              title: 'Nothing in this view',
+              title: 'No requests in this filter',
               body:
-                  'No assigned property is currently in this state. Choose All '
-                  'to see every task, submission and approved property.',
+                  'No assigned request is currently in this state. Choose All '
+                  'to see every request, submission and approved property.',
             ),
           )
         else
@@ -269,10 +268,10 @@ class _PageHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Inspection Tasks', style: SitewiseM3Type.h1),
+          Text('Inspection requests', style: SitewiseM3Type.h1),
           const SizedBox(height: 6),
           const Text(
-            'Manage assigned inspection and verification tasks.',
+            'Review requests from Owners and track your assigned properties.',
             style: TextStyle(
               fontFamily: kFontFamily,
               fontSize: 13,
@@ -417,11 +416,18 @@ class _FilterStrip extends StatelessWidget {
 
   int _count(_TaskFilter filter) => switch (filter) {
     _TaskFilter.all => data.listings.length,
-    _TaskFilter.requested => data.listings.where((l) => l.assignmentStatus == 'requested').length,
-    _TaskFilter.inProgress => data.listings.where((l) => l.isInspectionActive).length,
-    _TaskFilter.awaitingReview => data.agentTasks.where((t) => t.kind == ProviderAgentTaskKind.awaitingReview).length,
-    _TaskFilter.corrections => data.listings.where((l) => l.assignmentStatus == 'needs_correction' || l.stage == ProviderStage.rejected).length,
-    _TaskFilter.approved => data.approvedCount,
+    _TaskFilter.pending =>
+      data.listings.where((l) => l.isRequestPending).length,
+    _TaskFilter.assigned => data.listings
+        .where(
+          (l) =>
+              l.isInspectionActive ||
+              l.isSubmittedForReview ||
+              l.stage == ProviderStage.approved,
+        )
+        .length,
+    _TaskFilter.declined =>
+      data.listings.where((l) => l.isDeclined).length,
   };
 
   @override

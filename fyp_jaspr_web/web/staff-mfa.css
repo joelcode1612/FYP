@@ -29,7 +29,7 @@
 .smfa-benefit h3 { margin:0 0 4px; font-size:14px; color:#fff; font-weight:800; }
 .smfa-benefit p { margin:0; font-size:12px; line-height:1.5; color:#c4d1e2; }
 .smfa-panel { display:flex; justify-content:center; min-width:0; }
-.smfa-card { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; width:100%; max-width:610px; min-height:495px; padding:44px clamp(26px,4vw,58px) 34px; border:1px solid #374961; border-radius:20px; background:linear-gradient(140deg,rgba(14,26,47,.97),rgba(7,17,34,.97)); box-shadow:0 24px 60px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.05); text-align:center; }
+.smfa-card { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; width:100%; max-width:610px; min-height:min(495px,calc(100dvh - 148px)); padding:44px clamp(26px,4vw,58px) 34px; border:1px solid #374961; border-radius:20px; background:linear-gradient(140deg,rgba(14,26,47,.97),rgba(7,17,34,.97)); box-shadow:0 24px 60px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.05); text-align:center; }
 .smfa-status-icon { display:grid; place-items:center; width:78px; height:78px; border-radius:50%; border:5px solid rgba(23,137,250,.12); background:radial-gradient(circle,#1789fa,#0369d5); box-shadow:0 0 28px rgba(23,137,250,.32); color:#fff; margin:0 auto 24px; }
 .smfa-status-icon .ms { font-size:36px; }
 .smfa-status-icon.green { border-color:rgba(34,197,94,.15); background:#093b2b; color:#55e5a5; box-shadow:0 0 24px rgba(34,197,94,.19); }
@@ -69,6 +69,7 @@
 .smfa-secret { color:#e8f0fa; font-size:12px; line-height:1.5; letter-spacing:1px; overflow-wrap:anywhere; }
 .smfa-support { color:#98aabd; font-size:12px; line-height:1.6; margin:6px 0 15px; }
 @media(max-width:1050px){ .smfa-nav { display:none; } .smfa-session-chip { margin-left:auto; } .smfa-grid { gap:24px; grid-template-columns: minmax(0,1fr) minmax(360px,1fr); padding:35px 25px; } .smfa-hero h1 { font-size:32px; } }
-@media(max-width:800px){ .smfa-grid { grid-template-columns:1fr; max-width:580px; padding:36px 18px; } .smfa-hero { display:none; } .smfa-header-inner { padding:10px 17px; } .smfa-card { min-height:480px; } }
+@media(max-width:800px){ .smfa-grid { grid-template-columns:1fr; max-width:580px; padding:36px 18px; } .smfa-hero { display:none; } .smfa-header-inner { padding:10px 17px; } .smfa-card { min-height:0; } }
 @media(max-width:430px){ .smfa-session-chip { font-size:0; padding:9px; } .smfa-session-chip .ms { font-size:20px; } .smfa-card { padding:32px 18px 25px; } .smfa-code-row { gap:6px; } .smfa-code-box { font-size:20px; border-radius:8px; } }
+@media(max-height:700px){ .smfa-grid { padding-block:24px; } .smfa-card { padding-block:28px 24px; } }
 @media(prefers-reduced-motion:reduce) { .smfa-loader { animation:none; border-top-color:#7bbcff; } }

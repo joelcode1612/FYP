@@ -36,22 +36,45 @@ from pathlib import Path
 from sitewise.db.session import Session, engine
 from sitewise.panorama import plan_compatibility
 from sitewise.panorama.alignment import (
+    DEFAULT_THRESHOLDS,
     FrameAlignmentInput,
     align_session,
+    cache_metrics_snapshot,
+    frame_geometry_digest,
+    match_config_digest,
     session_summary,
 )
+from sitewise.panorama.alignment.session import QUALITY_VERIFIED
 from sitewise.panorama.quality.registration_verification import RegistrationFrame
 from sitewise.panorama.stitcher import StitchOutcome, stitch_equirectangular
 from sitewise.panorama.sphere_math import Quat, UNIT_X, UNIT_Y
+from sitewise.services import capture_alignment_service
 from sitewise.services import capture_session_service as svc
 from sitewise.services import capture_storage, frame_cloud_sync, frame_image_store
+from sitewise.services import job_wake
 from sitewise.services import panorama_quality_service
 
 logger = logging.getLogger("sitewise.panorama_worker")
 
 POLL_SECONDS = 5.0
 CLAIM_STALE_SECONDS = 900
-STITCH_WIDTH = 2048
+#: §7: the cloud-sync sweep runs on its own thread and its own cadence —
+#: pending uplink transfers are not stitch-blocking, so they no longer ride
+#: the job loop's tick. Upload confirmations wake the sweep immediately; a
+#: missed wake just means the next sweep happens on this interval.
+CLOUD_SYNC_SWEEP_SECONDS = 15.0
+#: Genuine 4096 × 2048 reconstruction. The stitcher's own resolve step keeps
+#: this honest: it falls back to 2048 only when the accumulator budget cannot
+#: hold a 4K canvas, and the report records which width was actually used.
+STITCH_WIDTH = 4096
+#: A joint solve may only override recorded poses for frames it actually
+#: constrains. Below this share of the manifest inside the LARGEST verified
+#: component the registration is treated as partial: frames in verified
+#: components take the solved rotation, every other frame keeps its measured
+#: pose, and the stitcher's constrained local refinement still runs. A graph
+#: with a few strong edges is not evidence that the whole sphere is
+#: geometrically consistent.
+MIN_ALIGNMENT_COMPONENT_RATIO = 0.8
 WORK_ROOT = Path(__file__).resolve().parents[3] / "var" / "panorama_jobs"
 
 
@@ -404,8 +427,88 @@ def _alignment_inputs(records: list[dict]) -> list[FrameAlignmentInput]:
     return inputs
 
 
+def _load_pair_evidence(
+    session_row, confirmed: list, inputs: list[FrameAlignmentInput]
+) -> dict[tuple[int, int], object]:
+    """§5: validated capture-time verdicts for this session (or ``{}``).
+
+    Every guard the loader applies — content checksums, per-frame geometry
+    digests (which include the recorded rotation), the match-config digest and
+    the plan digest — is computed from the same records this job is about to
+    match, so a row only replays when the code, bytes, geometry and plan are
+    all identical to what produced it. Failures degrade to "no evidence",
+    never to a failed job.
+    """
+    try:
+        frame_checksums = {
+            frame.target_index: frame.checksum_sha256
+            for frame in confirmed
+            if frame.checksum_sha256
+        }
+        plan_geometry = getattr(session_row, "plan_geometry", None) or []
+        with Session(engine) as db:
+            evidence = capture_alignment_service.load_match_evidence(
+                db,
+                session_id=session_row.id,
+                frame_checksums=frame_checksums,
+                frame_geometry={
+                    item.target_id: frame_geometry_digest(item) for item in inputs
+                },
+                match_config_sha256=match_config_digest(DEFAULT_THRESHOLDS),
+                plan_geometry_sha256=capture_alignment_service.plan_geometry_digest(
+                    plan_geometry
+                ),
+            )
+        if evidence:
+            logger.info(
+                "Job %s: replaying %d capture-time pair verdicts", session_row.id, len(evidence)
+            )
+        return evidence
+    except Exception:  # noqa: BLE001 - evidence reuse must never fail a job
+        logger.exception("Pair evidence unavailable; matching every pair from scratch")
+        return {}
+
+
+def _persist_alignment_verdicts(
+    session_row, alignment, confirmed: list, inputs: list[FrameAlignmentInput]
+) -> None:
+    """§5: write this run's pair verdicts back with full evidence.
+
+    Persisted immediately after alignment (before any stitching), so even a
+    later stage failure leaves the evidence on disk for the retry. Reused
+    verdicts are re-stamped with the same digests they were validated against,
+    which is a no-op on the row and keeps `updated_at` honest.
+    """
+    if alignment is None or not alignment.verdicts:
+        return
+    try:
+        checksums = {
+            frame.target_index: frame.checksum_sha256
+            for frame in confirmed
+            if frame.checksum_sha256
+        }
+        geometry = {
+            item.target_id: frame_geometry_digest(item) for item in inputs
+        }
+        rows = capture_alignment_service.evidence_rows(
+            alignment.verdicts,
+            checksums=checksums,
+            geometry=geometry,
+            match_config_sha256=match_config_digest(DEFAULT_THRESHOLDS),
+            plan_geometry_sha256=capture_alignment_service.plan_geometry_digest(
+                getattr(session_row, "plan_geometry", None) or []
+            ),
+        )
+        with Session(engine) as db:
+            capture_alignment_service.record_matches(
+                db, session_id=session_row.id, matches=rows
+            )
+    except Exception:  # noqa: BLE001 - persistence must never fail a job
+        logger.exception("Pair evidence persistence failed; matching stays correct")
+
+
 def _apply_global_alignment(
-    records: list[dict], alignment
+    records: list[dict], alignment, trusted: set[int] | None = None
 ) -> list[dict]:
     """Replace recorded orientations with the jointly solved ones.
 
@@ -413,11 +516,21 @@ def _apply_global_alignment(
     global solution reaches the projection. Each replaced record is labelled
     ``global_alignment`` so the stored report can show that the pose was solved
     rather than merely measured.
+
+    [trusted] restricts the replacement to frames the solve actually
+    constrains (the largest verified strong component). A frame outside it
+    keeps its measured pose — and its label — because a rotation the solver
+    could not verify is not an improvement over the device's own
+    measurement. Passing ``None`` applies every solved rotation.
     """
     refined: list[dict] = []
     for record in records:
         updated = dict(record)
-        solved = alignment.rotations.get(int(record.get("targetId") or 0))
+        target_id = int(record.get("targetId") or 0)
+        if trusted is not None and target_id not in trusted:
+            refined.append(updated)
+            continue
+        solved = alignment.rotations.get(target_id)
         if solved is not None:
             updated["cameraOrientation"] = [solved.x, solved.y, solved.z, solved.w]
             updated["poseSource"] = "global_alignment"
@@ -555,19 +668,81 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
         alignment = None
         alignment_report: dict[str, object] = {}
         alignment_started = time.monotonic()
+        #: Frames inside the largest verified strong component. Only these
+        #: may take the jointly solved rotation; everyone else keeps the
+        #: measured pose (see MIN_ALIGNMENT_COMPONENT_RATIO).
+        trusted_targets: set[int] = set()
+        component_ratio = 0.0
+        verified_registration = False
         try:
             _report_progress(job_id, "Matching neighbouring photographs…")
+            alignment_inputs = _alignment_inputs(records)
+            # §5: replay capture-time verdicts where the evidence trail
+            # validates, and compute only what the photographer did not
+            # already verify (or what changed since). Determinism is
+            # preserved inside align_session: the verdict list keeps
+            # candidate order, so the graph is identical to a full recompute.
+            evidence = _load_pair_evidence(session_row, confirmed, alignment_inputs)
+            cache_before = cache_metrics_snapshot()
             alignment = align_session(
-                _alignment_inputs(records),
+                alignment_inputs,
                 on_stage=lambda message: _report_progress(job_id, message),
+                precomputed_verdicts=evidence,
             )
+            cache_after = cache_metrics_snapshot()
             alignment_report = alignment.as_dict()
-            if alignment.graph.strong_edges():
-                records = _apply_global_alignment(records, alignment.global_alignment)
+            # §13: how much extraction work the descriptor cache actually
+            # saved this run — measured counter deltas, not estimates.
+            alignment_report["descriptorCache"] = {
+                key: cache_after.get(key, 0) - cache_before.get(key, 0)
+                for key in ("hits", "misses", "extractions", "coalesced")
+            }
+            # §5: persist the run's verdicts with full evidence so the NEXT
+            # job (a retry, or a supplementary-target re-stitch) replays them.
+            _persist_alignment_verdicts(
+                session_row, alignment, confirmed, alignment_inputs
+            )
+            components = alignment.graph.components()
+            largest = len(components[0]) if components else 0
+            component_ratio = largest / max(1, len(records))
+            # The component the JOINT SOLVER actually constrains also crosses
+            # weak evidence (Huber-weighted, lower confidence). Those frames
+            # may take the solved rotation even while the session is honestly
+            # reported as not fully verified — that is the difference between
+            # "geometry is solved" and "every edge is verified".
+            solver_components = alignment.graph.components(include_weak=True)
+            solver_largest = len(solver_components[0]) if solver_components else 0
+            solver_ratio = solver_largest / max(1, len(records))
+            trusted_targets = (
+                set(solver_components[0]) if solver_components else set()
+            )
+            # Component-aware validation, not merely "some strong edges
+            # exist": the joint solve is only trusted to REPLACE recorded
+            # poses for the whole manifest when it verified AND the largest
+            # connected component covers it.
+            verified_registration = (
+                alignment.quality_state == QUALITY_VERIFIED
+                and component_ratio >= MIN_ALIGNMENT_COMPONENT_RATIO
+            )
+            alignment_report["components"] = {
+                "count": len(components),
+                "largest": largest,
+                "ratio": round(component_ratio, 3),
+                "solverLargest": solver_largest,
+                "solverRatio": round(solver_ratio, 3),
+                "trustedTargets": sorted(trusted_targets),
+                "verifiedRegistration": verified_registration,
+            }
+            if trusted_targets:
+                records = _apply_global_alignment(
+                    records, alignment.global_alignment, trusted_targets
+                )
                 _report_progress(
                     job_id,
                     f"Verifying cross-ring connections: "
-                    f"{len(alignment.graph.strong_edges())} verified…",
+                    f"{len(alignment.graph.strong_edges())} verified, "
+                    f"{solver_largest}/{len(records)} photographs in the solved "
+                    f"component…",
                 )
         except Exception:  # noqa: BLE001 - alignment is evidence, not a gate
             logger.exception(
@@ -580,12 +755,16 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
             r["poseSource"] in ("measured_camera_orientation", "global_alignment")
             for r in records
         )
-        globally_aligned = alignment is not None and bool(alignment.graph.strong_edges())
+        globally_aligned = verified_registration
         selected_out_dir = out_dir
         stored_attempt = (
             "global_alignment"
             if globally_aligned
-            else ("measured_pose" if has_measured_poses else "capture_plan_legacy")
+            else (
+                "partial_alignment"
+                if trusted_targets
+                else ("measured_pose" if has_measured_poses else "capture_plan_legacy")
+            )
         )
         stitch_started = time.monotonic()
         try:
@@ -711,6 +890,7 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
             stored_report["alignmentSummary"] = session_summary(alignment) if alignment else None
         _report_progress(job_id, "Verifying capture quality…")
         quality_started = time.monotonic()
+        panorama_quality: dict[str, object] | None = None
         try:
             audit_frames = [
                 RegistrationFrame(
@@ -738,6 +918,47 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
                 "Capture-quality verification failed for job %s", job_id
             )
         mark("quality", quality_started)
+
+        # ---- Quality gate (§18) -------------------------------------------
+        # Successful image generation is NOT successful reconstruction. A
+        # candidate is only promotable when the registration verified, the
+        # verified component covers the manifest, and the panorama audit found
+        # no warning or error. Everything here is measured; nothing is
+        # loosened to let a defective panorama pass.
+        gate_reasons: list[str] = []
+        alignment_state = (
+            alignment.quality_state if alignment is not None else "unavailable"
+        )
+        if alignment_state != QUALITY_VERIFIED:
+            gate_reasons.append(f"registration quality is '{alignment_state}'")
+        if component_ratio < MIN_ALIGNMENT_COMPONENT_RATIO:
+            gate_reasons.append(
+                "largest verified component covers "
+                f"{component_ratio:.0%} of the manifest"
+            )
+        panorama_block = (panorama_quality or {}).get("panorama") or {}
+        if isinstance(panorama_block, dict):
+            errors = int(panorama_block.get("error_count") or 0)
+            warnings = int(panorama_block.get("warning_count") or 0)
+            if errors:
+                gate_reasons.append(f"{errors} panorama quality error(s)")
+            elif warnings:
+                gate_reasons.append(f"{warnings} panorama quality warning(s)")
+        quality_gate: dict[str, object] = {
+            "passed": not gate_reasons,
+            "reasons": gate_reasons,
+            "registrationQuality": alignment_state,
+            "componentRatio": round(component_ratio, 3),
+            "stitchingMethod": stored_attempt,
+            "stitchWidth": int(outcome.report["panorama"]["width"]),
+        }
+        stored_report["qualityGate"] = quality_gate
+        if gate_reasons:
+            logger.warning(
+                "Panorama job %s candidate failed the quality gate: %s",
+                job_id,
+                "; ".join(gate_reasons),
+            )
 
         _report_progress(job_id, "Uploading panorama to storage…")
         upload_started = time.monotonic()
@@ -786,6 +1007,14 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
                     job_id,
                 )
                 return
+            # Promotion policy: an APPROVED, PUBLISHED or ACTIVE panorama was
+            # already refused at claim time, so the row that can reach this
+            # point is a draft — replacing a draft with a better candidate is
+            # the desired behaviour, and the gate verdict is recorded in the
+            # coverage report so acceptance and administration see exactly
+            # what is not yet verified. What the gate must never do is let a
+            # defective candidate pass as verified: `qualityGate.passed`
+            # stays false and the report says why.
             panorama = svc.create_panorama(
                 db,
                 session_id=session_id,
@@ -801,6 +1030,15 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
                 output_storage_path=storage_path,
                 panorama_id=panorama.panorama_id,
             )
+            if not quality_gate["passed"]:
+                logger.warning(
+                    "Panorama job %s replaced a DRAFT panorama %s with a "
+                    "candidate that did not pass the quality gate (%s). It is "
+                    "recorded as unverified and requires explicit acceptance.",
+                    job_id,
+                    panorama.panorama_id,
+                    "; ".join(quality_gate["reasons"]),
+                )
         logger.info(
             "Panorama job %s completed in %.1fs (%s)", job_id, time.monotonic() - started, storage_path
         )
@@ -828,10 +1066,20 @@ def run_once(worker_id: str | None = None) -> bool:
 
 
 class PanoramaWorker:
-    """Daemon loop: claim → stitch → store, one job at a time."""
+    """Daemon loop: claim → stitch → store, one job at a time.
+
+    §7: cloud synchronization runs in its own thread on its own cadence, so a
+    pending Supabase transfer no longer adds its full duration to every job's
+    queue-to-start latency, and a long stitch no longer delays transfers.
+    Both loops keep the durable semantics — jobs live in PostgreSQL claimed
+    with ``FOR UPDATE SKIP LOCKED``, sweep state lives in ``capture_frames`` —
+    the wake events only remove the poll wait. A missed or spurious wake
+    degrades gracefully to the poll interval.
+    """
 
     def __init__(self) -> None:
         self._thread: threading.Thread | None = None
+        self._sync_thread: threading.Thread | None = None
         self._start_lock = threading.Lock()
 
     def start(self) -> None:
@@ -841,30 +1089,38 @@ class PanoramaWorker:
             self._thread = threading.Thread(
                 target=self._run, name="panorama-worker", daemon=True
             )
+            self._sync_thread = threading.Thread(
+                target=self._run_cloud_sync, name="frame-cloud-sync", daemon=True
+            )
             self._thread.start()
+            self._sync_thread.start()
 
     def _run(self) -> None:
         while True:
-            try:
-                # Durable Supabase synchronization, decoupled from the
-                # upload request path: every tick drains a small bounded
-                # batch of confirmed frames whose cloud copy is pending or
-                # failed. State lives in ``capture_frames``, so a backend
-                # restart resumes the sweep with no queue of its own; the
-                # transfer is idempotent and checksum-verified (see
-                # frame_cloud_sync). During a stitch this sweep naturally
-                # yields — generation is never blocked by cloud I/O, and
-                # cloud I/O never monopolises the worker either.
-                frame_cloud_sync.drain_pending_cloud_sync()
-            except Exception:  # noqa: BLE001 - the loop outlives any error
-                logger.exception("Frame cloud-sync sweep failed")
             try:
                 ran = run_once()
             except Exception:  # noqa: BLE001 - the loop outlives any error
                 logger.exception("Panorama worker tick failed")
                 ran = False
-            if not ran:
-                time.sleep(POLL_SECONDS)
+            if ran:
+                # Drain the queue back-to-back instead of paying a poll
+                # interval between queued jobs.
+                continue
+            job_wake.wait_for_jobs(POLL_SECONDS)
+
+    def _run_cloud_sync(self) -> None:
+        while True:
+            try:
+                # Durable Supabase synchronization, decoupled from the upload
+                # request path and from stitching: every sweep drains a small
+                # bounded batch of confirmed frames whose cloud copy is
+                # pending or failed. The transfer is idempotent and
+                # checksum-verified (see frame_cloud_sync); a backend restart
+                # resumes the sweep with no queue of its own.
+                frame_cloud_sync.drain_pending_cloud_sync()
+            except Exception:  # noqa: BLE001 - the loop outlives any error
+                logger.exception("Frame cloud-sync sweep failed")
+            job_wake.wait_for_cloud_sync(CLOUD_SYNC_SWEEP_SECONDS)
 
 
 _worker = PanoramaWorker()
@@ -878,5 +1134,6 @@ def startup() -> str:
     _worker.start()
     return (
         "durable stitching worker polling every %.0fs "
-        "(frame cloud-sync sweep runs each tick)" % POLL_SECONDS
+        "(cloud-sync sweep every %.0fs on its own thread)"
+        % (POLL_SECONDS, CLOUD_SYNC_SWEEP_SECONDS)
     )

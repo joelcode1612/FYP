@@ -31,7 +31,7 @@
 /* --- Three-column questionnaire (mockup) --------------------------------- */
 .asw-m2-layout { display:grid; grid-template-columns:minmax(195px,230px) minmax(0,1fr) minmax(215px,270px); align-items:start; gap:16px; }
 .asw-m2-nav, .asw-m2-aside { min-width:0; }
-.asw-m2-nav { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:14px 12px; max-height:760px; overflow-y:auto; box-shadow:0 2px 10px rgba(20,38,71,.035); }
+.asw-m2-nav { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:14px 12px; max-height:min(760px,calc(100dvh - 140px)); overflow-y:auto; box-shadow:0 2px 10px rgba(20,38,71,.035); }
 .asw-m2-nav__heading { display:flex; flex-direction:column; gap:4px; padding:4px 8px 12px; border-bottom:1px solid #edf1f7; }
 .asw-m2-nav__heading strong { font-size:.95rem; color:#152e5b; line-height:1.25; }
 .asw-m2-nav__section { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 9px; border:0; border-bottom:1px solid #edf1f7; border-radius:10px; background:transparent; color:#43536c; cursor:pointer; }

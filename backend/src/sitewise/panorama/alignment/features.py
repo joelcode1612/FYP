@@ -32,6 +32,16 @@ path-keyed entry could never be shared between jobs — and a checksum-keyed
 entry is shared between the incremental ``/match`` path and the worker for
 the same bytes. The cache lives under ``backend/var/alignment_cache`` —
 derived data only, never a source of truth, safe to delete at any time.
+
+Extraction is single-flight per cache key: with parallel pair matching
+(§9) several worker threads can reach for the same frame's features at the
+same instant, and all but the first wait on an event and then read the
+winner's stored result instead of duplicating the decode + detect work.
+The cache directory is bounded — the oldest entries are evicted past
+``SITEWISE_ALIGNMENT_CACHE_MAX_ENTRIES`` (default 512, 0 disables) — and
+hit/miss/extraction counters are exposed through
+:func:`cache_metrics_snapshot` so a job report can show how much work the
+cache actually saved (§13).
 """
 
 from __future__ import annotations
@@ -98,7 +108,45 @@ _CACHE_ROOT = (
     Path(__file__).resolve().parents[4] / "var" / "alignment_cache"
 )
 _CACHE_ENABLED = os.environ.get("SITEWISE_ALIGNMENT_CACHE", "1") != "0"
+#: Bound on the number of stored descriptor sets. One npz is roughly
+#: 0.5–3 MB, so the default keeps the directory well under a gigabyte while
+#: comfortably holding a whole 44-frame session (88 entries with SIFT) plus
+#: the neighbouring sessions' working sets.
+CACHE_MAX_ENTRIES_DEFAULT = 512
 _lock = threading.Lock()
+
+#: Single-flight state: cache key → event set when that key's extraction
+#: finishes. Waiting threads read the stored result instead of duplicating it.
+_in_flight: dict[str, threading.Event] = {}
+_in_flight_guard = threading.Lock()
+
+#: §13 counters — process-lifetime, snapshot-diffed per job report.
+_metrics_guard = threading.Lock()
+_metrics: dict[str, int] = {
+    "hits": 0,
+    "misses": 0,
+    "extractions": 0,
+    "coalesced": 0,
+    "evicted": 0,
+}
+
+
+def _bump(name: str, amount: int = 1) -> None:
+    with _metrics_guard:
+        _metrics[name] = _metrics.get(name, 0) + amount
+
+
+def cache_metrics_snapshot() -> dict[str, int]:
+    """Descriptor-cache counters since process start (§13).
+
+    ``hits`` — cache reads served; ``misses`` — reads that required
+    extraction; ``extractions`` — decodes+detects actually run by this
+    process; ``coalesced`` — extractions avoided by single-flight (a waiter
+    that got its result from another thread's store); ``evicted`` — entries
+    removed by the bounded-cache policy.
+    """
+    with _metrics_guard:
+        return dict(_metrics)
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,6 +282,74 @@ def _store_cache(key: str, features: FeatureSet) -> None:
         logger.debug("Descriptor cache write failed for %s", target, exc_info=True)
 
 
+def _cache_max_entries() -> int:
+    raw = os.environ.get("SITEWISE_ALIGNMENT_CACHE_MAX_ENTRIES", "").strip()
+    if not raw:
+        return CACHE_MAX_ENTRIES_DEFAULT
+    try:
+        return int(raw)
+    except ValueError:
+        return CACHE_MAX_ENTRIES_DEFAULT
+
+
+def _evict_if_needed() -> int:
+    """Keep the cache directory bounded: oldest-mtime entries first.
+
+    Called from the store path under the module lock. The cap counts stored
+    entries; ``SITEWISE_ALIGNMENT_CACHE_MAX_ENTRIES=0`` disables eviction.
+    """
+    cap = _cache_max_entries()
+    if cap <= 0:
+        return 0
+    try:
+        entries = [entry for entry in _CACHE_ROOT.rglob("*.npz") if entry.is_file()]
+    except OSError:
+        return 0
+    excess = len(entries) - cap
+    if excess <= 0:
+        return 0
+    try:
+        entries.sort(key=lambda entry: entry.stat().st_mtime_ns)
+    except OSError:
+        return 0
+    removed = 0
+    for victim in entries[:excess]:
+        try:
+            victim.unlink()
+            removed += 1
+        except OSError:
+            continue
+    if removed:
+        logger.debug(
+            "Descriptor cache evicted %d oldest entries (cap %d)", removed, cap
+        )
+    _bump("evicted", removed)
+    return removed
+
+
+def _begin_extraction(key: str) -> tuple[threading.Event, bool]:
+    """Claim the exclusive right to extract [key].
+
+    Returns ``(event, is_owner)``: the owner runs the extraction and must set
+    the event when done; every other claimant waits on the same event and then
+    reads the owner's stored result.
+    """
+    with _in_flight_guard:
+        existing = _in_flight.get(key)
+        if existing is not None:
+            return existing, False
+        event = threading.Event()
+        _in_flight[key] = event
+        return event, True
+
+
+def _end_extraction(key: str) -> None:
+    with _in_flight_guard:
+        event = _in_flight.pop(key, None)
+    if event is not None:
+        event.set()
+
+
 def clear_feature_cache() -> int:
     """Delete every cached descriptor set. Returns the number removed."""
     removed = 0
@@ -362,34 +478,58 @@ def extract_features(
     with _lock:
         cached = _load_cache(key)
     if cached is not None:
+        _bump("hits")
         return cached
+    _bump("misses")
 
-    decoded = _decode(file_path)
-    if decoded is None:
-        return None
-    grey, scale, (source_w, source_h) = decoded
-    height, width = grey.shape[:2]
+    while True:
+        event, is_owner = _begin_extraction(key)
+        if is_owner:
+            break
+        # Single-flight (§4): another thread is extracting this exact key —
+        # wait for it and read its stored result instead of duplicating the
+        # decode + detect work.
+        event.wait()
+        with _lock:
+            cached = _load_cache(key)
+        if cached is not None:
+            _bump("coalesced")
+            return cached
+        # The owner produced nothing cacheable (undecodable file); loop to
+        # extract ourselves, preserving the "None means undecodable" contract.
 
-    if kind == DESCRIPTOR_ORB:
-        points, descriptors = _detect_orb(grey)
-    else:
-        points, descriptors = _detect_sift(grey)
+    try:
+        decoded = _decode(file_path)
+        if decoded is None:
+            return None
+        grey, scale, (source_w, source_h) = decoded
+        height, width = grey.shape[:2]
 
-    if points.shape[0] == 0:
-        features = _empty(kind, width, height, scale, source_w, source_h)
-    else:
-        features = FeatureSet(
-            points=points,
-            descriptors=descriptors,
-            width=width,
-            height=height,
-            scale=scale,
-            source_width=source_w,
-            source_height=source_h,
-            kind=kind,
-        )
+        if kind == DESCRIPTOR_ORB:
+            points, descriptors = _detect_orb(grey)
+        else:
+            points, descriptors = _detect_sift(grey)
+
+        if points.shape[0] == 0:
+            features = _empty(kind, width, height, scale, source_w, source_h)
+        else:
+            features = FeatureSet(
+                points=points,
+                descriptors=descriptors,
+                width=width,
+                height=height,
+                scale=scale,
+                source_width=source_w,
+                source_height=source_h,
+                kind=kind,
+            )
+    finally:
+        _end_extraction(key)
+
     with _lock:
         _store_cache(key, features)
+        _evict_if_needed()
+    _bump("extractions")
     return features
 
 
@@ -438,6 +578,7 @@ def descriptor_distance_floor() -> float:
 
 
 __all__ = [
+    "CACHE_MAX_ENTRIES_DEFAULT",
     "DESCRIPTOR_ORB",
     "DESCRIPTOR_SIFT",
     "FEATURE_CACHE_VERSION",
@@ -447,6 +588,7 @@ __all__ = [
     "ORB_FEATURES",
     "ORB_MAX_FEATURES",
     "SIFT_CONTRAST_THRESHOLD",
+    "cache_metrics_snapshot",
     "clear_feature_cache",
     "descriptor_distance_floor",
     "extract_features",

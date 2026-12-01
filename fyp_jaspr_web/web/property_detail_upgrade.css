@@ -109,6 +109,15 @@
   color: #475569;
   max-width: 90ch;
 }
+/* Verification lifecycle beside the title. Sits between the heading and the
+   address, matching the documented top-row order (back · title · verification
+   · address). No new visual language: it reuses the shared status badge. */
+.sw-pd__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
 .sw-pd__hero {
   grid-template-columns: minmax(0, 1.55fr) minmax(340px, .95fr);
   gap: 22px;

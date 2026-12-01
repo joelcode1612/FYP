@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sitewise Entrepreneur V3 — reference vs actual</title>
+  <style>
+    body { margin: 0; background: #eef1f6; color: #172b43; font: 14px/1.5 'Archivo', Inter, system-ui, sans-serif; }
+    header { padding: 18px 24px; background: #fff; border-bottom: 1px solid #dce3ed; }
+    h1 { margin: 0; font-size: 20px; color: #142a48; }
+    p { margin: 4px 0 0; color: #56677e; }
+    section { padding: 20px 24px; }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #142a48; }
+    .pair { display: grid; grid-template-columns: repeat(2, 1366px); gap: 16px; overflow-x: auto; padding-bottom: 12px; }
+    figure { margin: 0; background: #fff; border: 1px solid #dce3ed; border-radius: 10px; padding: 12px; }
+    figcaption { font-weight: 700; margin-bottom: 8px; color: #17335b; }
+    img { display: block; width: 1366px; height: 768px; object-fit: top left; border: 1px solid #dce3ed; background: #fff; }
+    .small img { height: 650px; }
+    .small .pair { grid-template-columns: repeat(2, 1280px); }
+    .small .pair img { width: 1280px; }
+    ul { padding-left: 20px; color: #56677e; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Entrepreneur V3 — approved reference vs running Jaspr application</h1>
+    <p>Each pair uses the identical CSS viewport. 100% zoom, deviceScaleFactor 1. Actual screenshots were captured from the built application with the localhost-only development auth bypass.</p>
+  </header>
+
+  <section>
+    <h2>Dashboard — 1366 × 768</h2>
+    <div class="pair">
+      <figure><figcaption>Approved V3 reference</figcaption><img src="reference_dashboard_1366x768.png" alt="Reference dashboard" /></figure>
+      <figure><figcaption>Actual application</figcaption><img src="dashboard_1366x768.png" alt="Actual dashboard" /></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Recommendations — 1366 × 768</h2>
+    <div class="pair">
+      <figure><figcaption>Approved V3 reference</figcaption><img src="reference_recommendations_1366x768.png" alt="Reference recommendations" /></figure>
+      <figure><figcaption>Actual application</figcaption><img src="recommendations_1366x768.png" alt="Actual recommendations" /></figure>
+    </div>
+  </section>
+
+  <section class="small">
+    <h2>Dashboard — 1280 × 650</h2>
+    <div class="pair">
+      <figure><figcaption>Approved V3 reference</figcaption><img src="reference_dashboard_1280x650.png" alt="Reference dashboard small" /></figure>
+      <figure><figcaption>Actual application</figcaption><img src="dashboard_1280x650.png" alt="Actual dashboard small" /></figure>
+    </div>
+  </section>
+
+  <section class="small">
+    <h2>Recommendations — 1280 × 650</h2>
+    <div class="pair">
+      <figure><figcaption>Approved V3 reference</figcaption><img src="reference_recommendations_1280x650.png" alt="Reference recommendations small" /></figure>
+      <figure><figcaption>Actual application</figcaption><img src="recommendations_1280x650.png" alt="Actual recommendations small" /></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Interpretation</h2>
+    <ul>
+      <li>Layout, gutters (20px), KPI arrangement, 67/33 two-panel split, Quick Actions rows and colour tokens match the approved reference.</li>
+      <li>The actual screenshots include a localhost-only development banner and honest empty/error states because the backend API is not running; the reference uses sample data and has no banner. These are content differences, not styling differences.</li>
+      <li>Recommendation cards cannot be compared pixel-for-pixel without live results; the approved card structure (rank on photo, title left, rent right, grouped measurement row, chips, actions) is implemented in the component tree and CSS.</li>
+    </ul>
+  </section>
+</body>
+</html>

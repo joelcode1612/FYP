@@ -30,7 +30,7 @@
   min-width: 0;
   max-width: var(--content-band);
   margin-inline: auto;
-  padding: var(--page-gutter);
+  padding: 16px var(--page-gutter);
 }
 
 .app-shell.app-shell--admin .app-pill {
@@ -254,6 +254,7 @@
 .admin-dashboard .ad-viz-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: var(--admin-gap);
 }
 .admin-dashboard .ad-viz-grid > * { min-width: 0; }
@@ -324,6 +325,9 @@
 .admin-dashboard details > summary { cursor: pointer; padding-block: 6px; }
 @media (max-width: 760px) {
   .admin-dashboard .ad-viz-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1051px) {
+  .admin-dashboard .ad-viz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .app-shell.app-shell--admin .app-main .ag-details-dialog .ops-info > * { min-width: 0; overflow-wrap: anywhere; }
 .app-shell.app-shell--admin .app-main .ops-info__label { font-size: var(--admin-small); }

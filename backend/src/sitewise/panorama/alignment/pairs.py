@@ -28,7 +28,6 @@ from dataclasses import dataclass, field
 from ..sphere_math import Quat
 from .camera import (
     RING_ADJACENCY,
-    RING_MIDDLE,
     PinholeCamera,
     angular_gap_deg,
     frame_pitch_yaw,
@@ -192,7 +191,45 @@ def candidate_pairs(
 
     ordered = sorted(scored.values(), key=lambda p: -p.priority)
 
-    # Pass 1 — every frame gets one partner in each adjacent ring it has.
+    # Pass 1 — every ring's own horizontal chain, for EVERY ring, before any
+    # slot goes to cross-ring partners. A ring that never attempts its
+    # consecutive pairs cannot close; the previous planner guaranteed this
+    # only for the middle ring, which is why upper and lower rings fragmented
+    # into isolated two-frame components on the 44-photograph dataset
+    # (property 11990: 38 components, largest 2) even though the recorded
+    # orientations showed clean 30° ring spacing. The chain pair is built
+    # directly when the scored pool rejected it for thin predicted overlap —
+    # ring adjacency is structural, not a scoring preference.
+    for ring in sorted({f.ring for f in frames}):
+        members = [f for f in frames if f.ring == ring]
+        if len(members) < 3:
+            continue
+        ordered_ring = sorted(members, key=lambda f: f.yaw_deg % 360.0)
+        for index, frame in enumerate(ordered_ring):
+            neighbour = ordered_ring[(index + 1) % len(ordered_ring)]
+            key = (
+                min(frame.target_id, neighbour.target_id),
+                max(frame.target_id, neighbour.target_id),
+            )
+            if key in chosen:
+                continue
+            pair = scored.get(key)
+            if pair is None:
+                gap = angular_gap_deg(frame.rotation, neighbour.rotation)
+                pair = CandidatePair(
+                    first=key[0],
+                    second=key[1],
+                    gap_deg=gap,
+                    expected_overlap=expected_overlap_fraction(
+                        frame, neighbour, gap
+                    ),
+                    cross_ring=False,
+                    rings=(ring, ring),
+                    priority=0.0,
+                )
+            take(pair)
+
+    # Pass 2 — every frame gets one partner in each adjacent ring it has.
     for target_id in sorted(by_id):
         frame = by_id[target_id]
         for ring in RING_ADJACENCY.get(frame.ring, ()):
@@ -217,23 +254,6 @@ def candidate_pairs(
             for option in options:
                 if take(option):
                     break
-
-    # Pass 2 — the middle ring's horizontal loop, which is what makes the
-    # 0°/360° seam close rather than merely touch.
-    middle = [f for f in frames if f.ring == RING_MIDDLE]
-    if len(middle) >= 3:
-        ordered_middle = sorted(middle, key=lambda f: f.yaw_deg % 360.0)
-        for index, frame in enumerate(ordered_middle):
-            if degree[frame.target_id] >= neighbours_per_frame:
-                continue
-            neighbour = ordered_middle[(index + 1) % len(ordered_middle)]
-            key = (
-                min(frame.target_id, neighbour.target_id),
-                max(frame.target_id, neighbour.target_id),
-            )
-            if key in chosen or key not in scored:
-                continue
-            take(scored[key])
 
     # Pass 3 — fill remaining slots with the best-overlapping leftovers.
     for pair in ordered:
