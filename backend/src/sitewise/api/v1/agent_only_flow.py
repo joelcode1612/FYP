@@ -284,6 +284,15 @@ def _agent_missing_detail_view(session: Session, property_id: int, agent) -> dic
     if listing is None:
         raise HTTPException(status_code=404, detail='Property not found.')
     fields = {key: listing.get(key) for key in AgentMissingDetails.model_fields}
+    from sitewise.services.agent_inspection_policy import owner_evidence_edit_block
+    # The read model must not advertise an edit the write path now refuses.
+    # An Owner-created listing stays read-only until the Owner's readable
+    # ownership proof has been submitted; an Agent-created listing (no owner)
+    # keeps its existing rules.
+    owner_block = (
+        owner_evidence_edit_block(session, property_id)
+        if listing.get('owner_user_id') is not None else None
+    )
     return {'data': {
         'property_id': property_id,
         'fields': fields,
@@ -292,7 +301,9 @@ def _agent_missing_detail_view(session: Session, property_id: int, agent) -> dic
         'editable': row['workflow_status'] in ('accepted', 'needs_correction')
                     and not row['is_published']
                     and row['verification_status'] in (
-                        'draft', 'rejected', 'information_requested'),
+                        'draft', 'rejected', 'information_requested')
+                    and owner_block is None,
+        'read_only_reason': owner_block,
     }}
 
 

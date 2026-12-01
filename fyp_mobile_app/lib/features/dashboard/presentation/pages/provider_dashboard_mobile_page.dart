@@ -6,7 +6,6 @@ import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/shared/presentation/components/m3_kit.dart';
-import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 import 'package:fyp/shared/presentation/components/sitewise_network_image.dart';
 import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
 import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
@@ -120,7 +119,7 @@ class _ProviderDashboardMobilePageState
               _OwnerPortfolioOverview(data: data),
             const SizedBox(height: 16),
             _QuickActionRow(data: data, onOpen: _open),
-            SizedBox(height: data.isAgent ? 18 : 10),
+            const SizedBox(height: 10),
             M3SectionRow(
               title: data.isAgent
                   ? 'Assigned properties (${data.listingCount})'
@@ -146,17 +145,14 @@ class _ProviderDashboardMobilePageState
               for (final listing in data.recentListings)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: data.isAgent
-                      ? _PropertyCard(
-                          listing: listing,
-                          isAgent: true,
-                          manageLabel: 'Open',
-                          onOpen: () => _open('/provider/property-detail', arguments: listing.id),
-                        )
-                      : _OwnerRecentPropertyRow(
-                          listing: listing,
-                          onOpen: () => _open('/provider/property-detail', arguments: listing.id),
-                        ),
+                  child: _RecentPropertyRow(
+                    listing: listing,
+                    isAgent: data.isAgent,
+                    onOpen: () => _open(
+                      '/provider/property-detail',
+                      arguments: listing.id,
+                    ),
+                  ),
                 ),
             if (!data.isAgent) ...[
               const M3SectionRow(title: 'Tasks to do'),
@@ -688,18 +684,38 @@ class _OwnerPortfolioOverview extends StatelessWidget {
   }
 }
 
-class _OwnerRecentPropertyRow extends StatelessWidget {
-  const _OwnerRecentPropertyRow({required this.listing, required this.onOpen});
+// SITEWISE_SHARED_COMPACT_RECENT_PROPERTY_V1
+// Both dashboards use the same row layout, but each retains its own workflow.
+class _RecentPropertyRow extends StatelessWidget {
+  const _RecentPropertyRow({
+    required this.listing,
+    required this.isAgent,
+    required this.onOpen,
+  });
+
   final ProviderListing listing;
+  final bool isAgent;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final workflow = OwnerWorkflow.of(listing);
-    final state = workflow.lifecycle;
+    final String statusLabel;
+    final Color statusColor;
+    final Color statusWash;
+    if (isAgent) {
+      final workflow = AgentWorkflow.of(listing);
+      statusLabel = workflow.displayLabel;
+      statusColor = agentLifecycleColor(workflow.lifecycle);
+      statusWash = agentLifecycleWash(workflow.lifecycle);
+    } else {
+      final workflow = OwnerWorkflow.of(listing);
+      statusLabel = workflow.displayLabel;
+      statusColor = workflow.lifecycle.color;
+      statusWash = workflow.lifecycle.wash;
+    }
     return Semantics(
       button: true,
-      label: 'View property ${listing.displayTitle}, ${workflow.displayLabel}, ${listing.rentDisplay}',
+      label: 'View property ${listing.displayTitle}, $statusLabel, ${listing.rentDisplay}',
       child: M3Card(
         onTap: onOpen,
         padding: const EdgeInsets.all(12),
@@ -726,152 +742,13 @@ class _OwnerRecentPropertyRow extends StatelessWidget {
               fontSize: 15, fontWeight: FontWeight.w700, color: SitewiseColors.action)),
             const SizedBox(height: 6),
             Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(color: state.wash, borderRadius: BorderRadius.circular(7)),
-              child: Text(workflow.displayLabel, style: TextStyle(fontFamily: kFontFamily,
-                fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: state.color))),
+              decoration: BoxDecoration(color: statusWash, borderRadius: BorderRadius.circular(7)),
+              child: Text(statusLabel, style: TextStyle(fontFamily: kFontFamily,
+                fontSize: 13, height: 1.25, fontWeight: FontWeight.w700, color: statusColor))),
           ])),
           const SizedBox(width: 5),
           const Icon(Icons.chevron_right_rounded, color: SitewiseM3.muted, size: 22),
         ]),
-      ),
-    );
-  }
-}
-
-class _PropertyCard extends StatelessWidget {
-  const _PropertyCard({
-    required this.listing,
-    required this.manageLabel,
-    required this.onOpen,
-    this.isAgent = false,
-  });
-
-  final ProviderListing listing;
-  final String manageLabel;
-  final VoidCallback onOpen;
-
-  /// An Agent row is classified by the assignment lifecycle. The raw
-  /// verification stage is the OWNER's dimension: showing it here is how an
-  /// accepted assignment used to read "Draft" on Home while the same property
-  /// read "Inspection in progress" on Assigned Properties.
-  final bool isAgent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '$manageLabel ${listing.displayTitle}',
-      child: M3Card(
-        onTap: onOpen,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SitewiseNetworkImage(
-                    url: listing.imageUrl,
-                    width: 84,
-                    height: 66,
-                    fit: BoxFit.cover,
-                    semanticLabel: 'Photo of ${listing.displayTitle}',
-                    fallback: Container(
-                      width: 84,
-                      height: 66,
-                      color: providerWash,
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.image_outlined,
-                        size: 24,
-                        color: SitewiseColors.muted,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        listing.displayTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: kFontFamily,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: SitewiseM3.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on_outlined,
-                            size: 14,
-                            color: SitewiseM3.muted,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              listing.address.isEmpty
-                                  ? 'Address not set'
-                                  : listing.address,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: kFontFamily,
-                                fontSize: 12,
-                                color: SitewiseM3.muted,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        listing.rentDisplay,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: kFontFamily,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: SitewiseColors.action,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: isAgent
-                  ? AgentLifecycleBadge(
-                      workflow: AgentWorkflow.of(listing),
-                      compact: true,
-                    )
-                  : ProviderStatusPill(stage: listing.stage, compact: true),
-            ),
-            const SizedBox(height: 12),
-            ProviderCardActions(
-              actions: [
-                ProviderCardAction(
-                  label: manageLabel,
-                  icon: Icons.arrow_forward_rounded,
-                  onPressed: onOpen,
-                  emphasis: ProviderCardActionEmphasis.primary,
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

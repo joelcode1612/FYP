@@ -328,7 +328,7 @@ class _ProviderPropertyDetailMobilePageState
           final error = snapshot.error;
           return Scaffold(
             appBar: const ProviderPageAppBar(
-              title: 'Inspect Property',
+              title: 'Property Verification',
               eyebrow: 'MANAGED LISTING',
             ),
             body: snapshot.connectionState != ConnectionState.done
@@ -349,7 +349,7 @@ class _ProviderPropertyDetailMobilePageState
     return Scaffold(
       backgroundColor: providerCanvas,
       appBar: ProviderPageAppBar(
-        title: widget.inspectionFirst ? 'Inspect Property' : 'Property Details',
+        title: widget.inspectionFirst ? 'Property Verification' : 'Property Details',
       ),
       body: RefreshIndicator(
         color: SitewiseColors.action,

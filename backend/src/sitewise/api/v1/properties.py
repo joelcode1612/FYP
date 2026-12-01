@@ -755,6 +755,19 @@ def _require_listing_edit_permission(
             raise ForbiddenError(
                 "Only the currently assigned Agent may edit during an accepted inspection."
             )
+        # An accepted assignment is not evidence. On an OWNER-created listing the
+        # Agent may not rewrite the Owner's facts while the ownership proof the
+        # inspection depends on has not been submitted -- the same owner-owned
+        # blocker the workflow's next action and the submission gate report.
+        # Agent-created listings (no owner_user_id) keep their existing rules:
+        # there is no Owner to produce the document.
+        if listing.get("owner_user_id") is not None:
+            from sitewise.services.agent_inspection_policy import (
+                owner_evidence_edit_block,
+            )
+            block = owner_evidence_edit_block(session, property_id)
+            if block:
+                raise HTTPException(status_code=409, detail=block)
     elif (
         assignment is not None
         and assignment["workflow_status"] in ("requested", "accepted", "needs_correction")

@@ -3072,6 +3072,13 @@ class _Project1ResearchStageState extends State<Project1ResearchStagePanel>
                         'observations or established demand.',
                       ),
                     ]),
+                    p(classes: 'p1-s4note', [
+                      Component.text(
+                        'An approved research justification is not, by itself, '
+                        'authorization to generate questions. Generation follows '
+                        'the objective record and the backend readiness rules.',
+                      ),
+                    ]),
                   ]),
                 ]),
                 // One list, grouped by objective. The objective's wording, its

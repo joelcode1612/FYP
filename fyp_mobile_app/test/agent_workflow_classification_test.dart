@@ -20,6 +20,7 @@ ProviderListing listing({
   bool? panoramaConfirmed,
   String? correctionNote,
   String? correctionAction,
+  String? ownerUserId = '11111111-1111-1111-1111-111111111111',
 }) => ProviderListing(
   id: 7,
   title: 'Jalan Ampang Corner Lot',
@@ -38,6 +39,7 @@ ProviderListing listing({
   panoramaConfirmed: panoramaConfirmed,
   correctionNote: correctionNote,
   correctionAction: correctionAction,
+  ownerUserId: ownerUserId,
 );
 
 void main() {
@@ -174,7 +176,7 @@ void main() {
       expect(workflow.action, AgentAction.reviewInspection);
     });
 
-    test('an owner-owned blocker is reported as awaiting the Owner', () {
+    test('an owner-owned blocker on an Owner-created listing is read-only', () {
       final workflow = AgentWorkflow.of(
         listing(
           assignmentStatus: 'accepted',
@@ -183,7 +185,23 @@ void main() {
         ),
       );
       expect(workflow.lifecycle, AgentLifecycle.awaitingOwnerProof);
+      expect(workflow.lifecycle.awaitingOwnerEvidence, isTrue);
       expect(workflow.lifecycle.awaitingAnotherRole, isTrue);
+      // No contextual action: the card already shows the status and reason.
+      expect(workflow.action, AgentAction.none);
+      expect(workflow.lifecycle.allowsInspectionEditing, isFalse);
+    });
+
+    test('an Agent-created listing keeps its previous status action', () {
+      final workflow = AgentWorkflow.of(
+        listing(
+          assignmentStatus: 'accepted',
+          nextAction: 'await_owner_proof',
+          nextActionOwner: 'owner',
+          ownerUserId: null,
+        ),
+      );
+      expect(workflow.lifecycle, AgentLifecycle.awaitingOwnerProof);
       expect(workflow.action, AgentAction.viewStatus);
     });
 

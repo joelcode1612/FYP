@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
+import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_evidence_score.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_factor_row.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_location_measurements.dart';
@@ -126,6 +127,9 @@ class _EntrepreneurPropertyDetailMobilePageState
   void dispose() {
     _analysisTimer?.cancel();
     _analysisTimer = null;
+    if (widget.agentView) {
+      ServiceLocator.listingsRevision.removeListener(_reloadAgentWorkflow);
+    }
     super.dispose();
   }
 
@@ -144,7 +148,19 @@ class _EntrepreneurPropertyDetailMobilePageState
     // footer action applies, and whether the Extra (public analysis) tab is
     // legal yet. It is read from the SAME authorized assignment endpoint the
     // Agent workspace uses, never guessed from the catalogue record.
-    if (widget.agentView) _loadAgentWorkflow();
+    if (widget.agentView) {
+      _loadAgentWorkflow();
+      // Any accepted workflow mutation (accept, save, ownership review, proof
+      // sent by the Owner and read back on this device) bumps the shared
+      // revision. Re-read the Agent workflow so the banner and the footer's
+      // visibility follow the new lifecycle without reopening the screen.
+      ServiceLocator.listingsRevision.addListener(_reloadAgentWorkflow);
+    }
+  }
+
+  void _reloadAgentWorkflow() {
+    if (!mounted || !widget.agentView) return;
+    _loadAgentWorkflow();
   }
 
   ProviderListing? _agentListing;
@@ -322,8 +338,10 @@ class _EntrepreneurPropertyDetailMobilePageState
     // call from build.
     _syncAnalysisPolling(model.analysis);
     return Scaffold(
-      backgroundColor: SitewiseColors.surface,
-      appBar: AppBar(
+      backgroundColor: widget.agentView
+          ? const Color(0xFFF7F9FC)
+          : SitewiseColors.surface,
+      appBar: widget.agentView ? _modernAgentHeader() : AppBar(
         backgroundColor: SitewiseColors.surface,
         foregroundColor: SitewiseColors.ink,
         surfaceTintColor: Colors.transparent,
@@ -417,19 +435,21 @@ class _EntrepreneurPropertyDetailMobilePageState
                       _reload();
                     },
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      padding: widget.agentView
+                          ? const EdgeInsets.fromLTRB(20, 12, 20, 28)
+                          : const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
                         _heroWithPanorama(p, record.photos, saved),
-                        const SizedBox(height: 16),
+                        SizedBox(height: widget.agentView ? 24 : 16),
                         _identity(p),
-                        const SizedBox(height: 18),
-                        _keyFacts(p),
-                        const SizedBox(height: 16),
                         if (widget.agentView) ...[
+                          const SizedBox(height: 24),
                           _agentWorkflowBanner(),
-                          const SizedBox(height: 16),
                         ],
+                        SizedBox(height: widget.agentView ? 24 : 18),
+                        _keyFacts(p),
+                        SizedBox(height: widget.agentView ? 24 : 16),
                         // The Extra tab carries public Location Intelligence.
                         // Before approval AND publication an Agent sees Basic
                         // information only — the control is not rendered at all,
@@ -471,9 +491,9 @@ class _EntrepreneurPropertyDetailMobilePageState
                     ),
                   ),
                 ),
-                if (widget.agentView)
-                  _agentFooter(p)
-                else if (!widget.ownerPreview)
+                if (widget.agentView) ...[
+                  if (_agentFooterVisible) _agentFooter(p),
+                ] else if (!widget.ownerPreview)
                   _referenceFooter(p, saved),
               ],
             );
@@ -483,11 +503,84 @@ class _EntrepreneurPropertyDetailMobilePageState
     );
   }
 
+  // SITEWISE_AGENT_DETAIL_MODERN_V1
+  static const _agentNav = Color(0xFF111318);
+  static const _agentBlue = Color(0xFF1D4ED8);
+  static const _agentLine = Color(0xFFF1F5F9);
+
+  PreferredSizeWidget _modernAgentHeader() => PreferredSize(
+    preferredSize: const Size.fromHeight(76),
+    child: SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Material(
+              color: _agentNav,
+              borderRadius: BorderRadius.circular(9999),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: Row(
+                  children: [
+                    const BackButton(color: Colors.white),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        'Property Details',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: kFontFamily, fontSize: 18,
+                          fontWeight: FontWeight.w700, color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(right: 12),
+                      child: Icon(Icons.home_work_outlined,
+                        color: Color(0xFFCBD5E1), size: 21),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  BoxDecoration _modernAgentCard() => BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(24),
+    border: Border.all(color: _agentLine),
+    boxShadow: const [
+      BoxShadow(color: Color(0x061E293B), blurRadius: 24,
+        offset: Offset(0, 6)),
+    ],
+  );
+
+  bool get _agentFooterVisible {
+    final workflow = _agentWorkflow;
+    if (workflow == null) return false;
+    // Do not navigate back to this same details route via a status button.
+    // Preserve distinct inspection evidence / feedback actions.
+    return workflow.route == '/provider/inspection' &&
+        (!workflow.lifecycle.awaitingAnotherRole ||
+            workflow.lifecycle == AgentLifecycle.pendingReview) &&
+        workflow.lifecycle != AgentLifecycle.declined &&
+        !workflow.lifecycle.isApproved &&
+        workflow.action != AgentAction.none;
+  }
+
   Widget _referenceTabs() => Container(
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
-      border: Border.all(color: SitewiseColors.border),
-      borderRadius: BorderRadius.circular(26),
+      color: widget.agentView ? _agentNav : null,
+      border: Border.all(color: widget.agentView ? _agentNav : SitewiseColors.border),
+      borderRadius: BorderRadius.circular(widget.agentView ? 9999 : 26),
     ),
     child: Row(
       children: [
@@ -498,7 +591,7 @@ class _EntrepreneurPropertyDetailMobilePageState
               selected: _referenceDetailTab == index,
               child: Material(
                 color: _referenceDetailTab == index
-                    ? SitewiseColors.action
+                    ? (widget.agentView ? const Color(0xFF334155) : SitewiseColors.action)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(24),
                 child: InkWell(
@@ -514,7 +607,7 @@ class _EntrepreneurPropertyDetailMobilePageState
                           fontWeight: FontWeight.w700,
                           color: _referenceDetailTab == index
                               ? Colors.white
-                              : SitewiseColors.ink,
+                              : (widget.agentView ? const Color(0xFFCBD5E1) : SitewiseColors.ink),
                         ),
                       ),
                     ),
@@ -528,8 +621,8 @@ class _EntrepreneurPropertyDetailMobilePageState
   );
 
   Widget _referenceBasic(CommercialProperty p) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
+    padding: EdgeInsets.all(widget.agentView ? 24 : 16),
+    decoration: widget.agentView ? _modernAgentCard() : BoxDecoration(
       border: Border.all(color: SitewiseColors.border),
       borderRadius: BorderRadius.circular(16),
       color: SitewiseColors.surface,
@@ -697,12 +790,8 @@ class _EntrepreneurPropertyDetailMobilePageState
     if (workflow == null) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: SitewiseColors.surface,
-          border: Border.all(color: SitewiseColors.border),
-          borderRadius: BorderRadius.circular(16),
-        ),
+        padding: const EdgeInsets.all(24),
+        decoration: _modernAgentCard(),
         child: const Text(
           'Workflow status unavailable for this property.',
           style: TextStyle(fontSize: 13, color: SitewiseColors.muted),
@@ -711,23 +800,28 @@ class _EntrepreneurPropertyDetailMobilePageState
     }
     final listing = _agentListing!;
     final reason = (listing.correctionNote ?? listing.rejectionReason ?? '').trim();
+    // One concise read-only indicator for the state that blocks editing. The
+    // lifecycle label and explanation above are the status; this is not a
+    // second status badge.
+    final readOnly = workflow.lifecycle.awaitingOwnerEvidence &&
+        listing.isOwnerCreated;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: agentLifecycleWash(workflow.lifecycle),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SitewiseColors.border),
-      ),
+      padding: const EdgeInsets.all(24),
+      decoration: _modernAgentCard(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                agentLifecycleIcon(workflow.lifecycle),
-                size: 20,
-                color: agentLifecycleColor(workflow.lifecycle),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: agentLifecycleWash(workflow.lifecycle),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(agentLifecycleIcon(workflow.lifecycle),
+                  size: 20, color: agentLifecycleColor(workflow.lifecycle)),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -751,6 +845,38 @@ class _EntrepreneurPropertyDetailMobilePageState
               color: SitewiseColors.muted,
             ),
           ),
+          if (readOnly) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: SitewiseColors.surface,
+                  borderRadius: BorderRadius.circular(SitewiseM3.radiusPill),
+                  border: Border.all(color: SitewiseColors.border),
+                ),
+                child: const Text(
+                  'Read-only · awaiting Owner evidence',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: SitewiseColors.muted,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (workflow.lifecycle == AgentLifecycle.awaitingOwnerProof ||
+              workflow.lifecycle == AgentLifecycle.awaitingOwnerCorrection) ...[
+            const SizedBox(height: 12),
+            const Row(children: [
+              Icon(Icons.lock_outline, size: 16, color: SitewiseColors.muted),
+              SizedBox(width: 8),
+              Expanded(child: Text('Read-only property details',
+                style: TextStyle(fontSize: 14, color: SitewiseColors.ink))),
+            ]),
+          ],
           if (reason.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
@@ -776,6 +902,15 @@ class _EntrepreneurPropertyDetailMobilePageState
   /// records get no active inspection action at all.
   Widget _agentFooter(CommercialProperty p) {
     final workflow = _agentWorkflow;
+    // Owner evidence is outstanding on an Owner-created property: remove the
+    // ENTIRE bottom action container. Not a disabled button, not a spacer — the
+    // read-only property information above already says why. The Agent can
+    // still leave normally through the app bar.
+    if (workflow != null &&
+        workflow.lifecycle.awaitingOwnerEvidence &&
+        (_agentListing?.isOwnerCreated ?? false)) {
+      return const SizedBox.shrink();
+    }
     final action = workflow?.action ?? AgentAction.none;
     final blocked = workflow == null ||
         action == AgentAction.none ||
@@ -785,19 +920,18 @@ class _EntrepreneurPropertyDetailMobilePageState
         ? 'Workflow status unavailable'
         : action == AgentAction.viewListing
         ? 'Approved · read-only details'
+        : action == AgentAction.viewProgress
+        ? 'View Inspection'
         : action.label;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      decoration: const BoxDecoration(
-        color: SitewiseColors.surface,
-        border: Border(top: BorderSide(color: SitewiseColors.border)),
-      ),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
       child: SizedBox(
         width: double.infinity,
         child: FilledButton.icon(
           style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 52),
-            backgroundColor: SitewiseColors.action,
+            minimumSize: const Size(0, 56),
+            backgroundColor: _agentBlue,
+            elevation: 1,
             foregroundColor: Colors.white,
             shape: const StadiumBorder(),
           ),
@@ -838,8 +972,8 @@ class _EntrepreneurPropertyDetailMobilePageState
   ) => MobilePropertyGallery(
     property: p,
     urls: photos,
-    borderRadius: BorderRadius.circular(18),
-    aspectRatio: 1.95,
+    borderRadius: BorderRadius.circular(widget.agentView ? 28 : 18),
+    aspectRatio: widget.agentView ? 1.40 : 1.95,
     detailControls: true,
     tourAction: panoramaUrl == null
         ? null
@@ -916,9 +1050,9 @@ class _EntrepreneurPropertyDetailMobilePageState
     children: [
       Text(
         p.title,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: kFontFamily,
-          fontSize: 24,
+          fontSize: widget.agentView ? 28 : 24,
           fontWeight: FontWeight.w800,
           color: SitewiseColors.ink,
           height: 1.18,
@@ -969,6 +1103,7 @@ class _EntrepreneurPropertyDetailMobilePageState
                 ),
             ],
           );
+          if (widget.agentView && !_showExtraTab) return price;
           final score = _referenceScore(p);
           if (constraints.maxWidth < 340 ||
               MediaQuery.textScalerOf(context).scale(14) > 18) {
@@ -1062,9 +1197,33 @@ class _EntrepreneurPropertyDetailMobilePageState
     );
   }
 
+  Widget _modernAgentFacts(CommercialProperty p) => LayoutBuilder(
+    builder: (context, constraints) {
+      final twoColumns = constraints.maxWidth >= 220 &&
+          MediaQuery.textScalerOf(context).scale(15) <= 19;
+      final width = twoColumns ? (constraints.maxWidth - 20) / 2 : constraints.maxWidth;
+      final facts = <Widget>[
+        _Fact(label: 'Floor area', value: p.sizeSqft > 0
+            ? '${_referenceNumber(p.sizeSqft)} sq ft' : 'Not listed'),
+        _Fact(label: 'Unit type', value: p.propertyType),
+        _Fact(label: 'F&B approval', value: _fnbApproval(p)),
+        _Fact(label: 'Rental efficiency', value: p.rentalRm > 0 && p.sizeSqft > 0
+            ? 'RM${p.rentalPerSqft.toStringAsFixed(2)} / sq ft' : 'Not computable'),
+        FutureBuilder<PropertyInsightsModel?>(
+          future: _insightsFuture,
+          builder: (context, snap) =>
+              _Fact(label: '360° view', value: _tourState(p, snap)),
+        ),
+      ];
+      return Wrap(spacing: 20, runSpacing: 24, children: [
+        for (final fact in facts) SizedBox(width: width, child: fact),
+      ]);
+    },
+  );
+
   Widget _keyFacts(CommercialProperty p) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
+    padding: EdgeInsets.all(widget.agentView ? 24 : 16),
+    decoration: widget.agentView ? _modernAgentCard() : BoxDecoration(
       color: SitewiseColors.surface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: SitewiseColors.border),
@@ -1092,6 +1251,10 @@ class _EntrepreneurPropertyDetailMobilePageState
             ),
           ],
         ),
+        if (widget.agentView) ...[
+          const SizedBox(height: 20),
+          _modernAgentFacts(p),
+        ] else ...[
         const SizedBox(height: 14),
         Row(
           children: [
@@ -1160,6 +1323,7 @@ class _EntrepreneurPropertyDetailMobilePageState
             ),
           ],
         ),
+        ],
         if (p.requirements.isNotEmpty) ...[
           const Divider(height: 26),
           const Text(

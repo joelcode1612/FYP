@@ -124,6 +124,12 @@ enum AgentLifecycle {
       this == awaitingOwnerCorrection ||
       this == awaitingEnrichment ||
       this == pendingReview;
+
+  /// Waiting on the Owner's ownership evidence — the state in which the Agent
+  /// may not modify the property. The card already states the status and the
+  /// reason, so these two states offer no contextual action at all.
+  bool get awaitingOwnerEvidence =>
+      this == awaitingOwnerProof || this == awaitingOwnerCorrection;
 }
 
 /// The Agent's contextual action. Every value resolves to an existing
@@ -313,11 +319,20 @@ class AgentWorkflow {
       final started = _hasInspectionEvidence(listing);
       switch (listing.nextAction) {
         case 'await_owner_proof':
+          // No contextual action: the card and the details banner already say
+          // why the Agent is waiting, and repeating it as a button that only
+          // re-opens the same screen is noise. Editing is refused by the
+          // backend in this state, so no edit action is offered either.
           return AgentWorkflow._(
             lifecycle: listing.ownershipCorrectionRequested != null
                 ? AgentLifecycle.awaitingOwnerCorrection
                 : AgentLifecycle.awaitingOwnerProof,
-            action: AgentAction.viewStatus,
+            // The Owner-evidence editing restriction applies to Owner-created
+            // listings only. A property the Agent created directly has no Owner
+            // to supply the document, so it keeps its previous status action.
+            action: listing.isOwnerCreated
+                ? AgentAction.none
+                : AgentAction.viewStatus,
           );
         case 'wait_enrichment':
           return const AgentWorkflow._(

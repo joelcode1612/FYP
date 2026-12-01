@@ -511,8 +511,19 @@ class _AgentPropertyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final action = workflow.action;
-    final hasAction = action != AgentAction.none && action != AgentAction.viewProperty;
     final lifecycle = workflow.lifecycle;
+    // SITEWISE_AGENT_WAITING_EVIDENCE_UI_V1
+    // Passive status is already shown on the card. Keep only View Property.
+    // This is presentation-only; AgentWorkflow and its routes stay unchanged.
+    final passive = lifecycle.awaitingAnotherRole ||
+        lifecycle == AgentLifecycle.declined ||
+        lifecycle == AgentLifecycle.approvedUnpublished;
+    final hasAction = !passive &&
+        action != AgentAction.none &&
+        action != AgentAction.viewProperty &&
+        action != AgentAction.viewStatus &&
+        action != AgentAction.viewProcessingStatus &&
+        action != AgentAction.viewProgress;
     final next = listing.nextActionDisplay;
     const meta = TextStyle(
       fontFamily: kFontFamily,

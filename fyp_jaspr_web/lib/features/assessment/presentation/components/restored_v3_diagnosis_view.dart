@@ -142,7 +142,15 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
               line('Objective', f['obj']),
               line('Method', f['method']),
               line('Related objective', f['map']),
-              line('Research justification', f['coverage_explanation']),
+              // An unevaluated coverage check is not a finding that the
+              // objective is missing. Say so plainly instead of showing an
+              // empty justification row that reads like a definitive answer.
+              line(
+                'Research justification',
+                '${f['coverage_explanation'] ?? ''}'.trim().isEmpty
+                    ? 'Coverage not evaluated'
+                    : f['coverage_explanation'],
+              ),
               line('Measurement readiness', definition?['status']),
               line(
                 'Decision',

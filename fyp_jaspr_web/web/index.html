@@ -31,9 +31,15 @@
   <link rel="stylesheet" href="/assessment-workflow.css" />
   <link rel="stylesheet" href="/research_workflow_panel.css" />
   <link rel="stylesheet" href="/project1_research_stages.css" />
+  <!-- Stage 3 research objectives: .s3e-* cards, permanent objective grid and
+       sticky rail. The rendered component uses these classes but the sheet was
+       never registered, so the stage fell back to unstyled text. -->
+  <link rel="stylesheet" href="/sitewise_stage3_objectives.css" />
   <!-- M2 Stage 2 workspace layout. Kept as its own file so the assessment
        journey stepper, progress panel and AppLayout topbar are untouched. -->
   <link rel="stylesheet" href="/m2_workspace_layout.css" />
+  <!-- Guided Stage 2 questionnaire. All rules are scoped under .guided-m2. -->
+  <link rel="stylesheet" href="/sitewise_assessment_guided.css" />
   <!-- Stage 3 review portal + Stage 4 questionnaire preview. Scoped under
        .sw-review-portal / .sw-questionnaire-preview so shared class names
        (card, pill, btn, q-row) are not redefined globally. -->
@@ -105,6 +111,12 @@
   <!-- Approved Entrepreneur V3 reproduction. Scoped to .sw-dash (dashboard)
        and .rec-v3 (recommendations) only; loaded last so it wins the cascade. -->
   <link rel="stylesheet" href="/sitewise_entrepreneur_v3.css?v=2" />
+  <!-- All-stages compact assessment pass. Loaded last so its assessment-scoped
+       typography, width and spacing rules win the cascade. It targets
+       .asw-page / .p1-stage / .cq5 only and cannot reach other pages. -->
+  <link rel="stylesheet" href="/sitewise_assessment_compact_responsive_v2.css" />
+  <!-- SITEWISE_CONTENT_SIZE_FIX_V1: responsive content sizing only -->
+  <link rel="stylesheet" href="/sitewise_content_size_fix.css?v=1" />
 </head>
 
 <body>

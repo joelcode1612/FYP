@@ -99,7 +99,7 @@
      | `--line`            | `--border`   |
      | `--line-strong`     | `--border-strong` |
      ---------------------------------------------------------------------- */
-  --ink: #0b0f19;
+  --ink: #0f172a;
   --action: #1d4ed8;
   --accent: #3b82f6;
   --background: #e8eef6;
@@ -1544,8 +1544,8 @@ a.card:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: var(--radius-pill);
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
@@ -1591,7 +1591,7 @@ a.card:hover {
   font-size: 13px;
   font-weight: 800;
   line-height: 1;
-  color: #46536b;
+  color: #64748b;
   white-space: nowrap;
   transition:
     background 0.16s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1600,22 +1600,22 @@ a.card:hover {
 }
 
 .app-pill__link:hover {
-  background: rgba(15, 23, 42, 0.05);
-  color: var(--ink);
+  background: #f8fafc;
+  color: #0f172a;
 }
 
-/* The active destination is a solid ink pill with a white label — the source's
-   `.pillnav-link.is-active`. The previous rule tinted the text blue instead,
-   which is a different hierarchy. */
+/* The active destination is a light-blue pill with a blue label. A dark pill
+   on a white floating header read as a second brand, so the shared nav now
+   follows the SiteWise design system token set. */
 .app-pill__link--active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: #e8f0ff;
+  border-color: #e8f0ff;
+  color: #1d4ed8;
 }
 
 .app-pill__link--active:hover {
-  background: var(--ink);
-  color: #fff;
+  background: #e8f0ff;
+  color: #1d4ed8;
 }
 
 .app-pill__right {
@@ -6362,7 +6362,7 @@ details.advanced .grid-3 {
    keeps reading the same token names and therefore stays legible on white.
    The dark page canvas below the pill is unchanged. */
 .app-shell .app-pill {
-  --ink: #0b0f19;
+  --ink: #0f172a;
   --text: #1e293b;
   --muted: #64748b;
   --overline: #94a3b8;
@@ -6372,7 +6372,7 @@ details.advanced .grid-3 {
   --alt-surface: #f8fafc;
   --paper: #f4f7fb;
   --neutral-wash: #f1f5f9;
-  --border: #e7e8ea;
+  --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --action: #1d4ed8;
   --accent: #3b82f6;
@@ -6390,8 +6390,8 @@ details.advanced .grid-3 {
   --contrast-on-surface: #ffffff;
 
   color-scheme: light;
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+  border-color: #e2e8f0;
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
     0 10px 28px rgba(15, 23, 42, 0.1);
@@ -6400,19 +6400,19 @@ details.advanced .grid-3 {
 
 .app-shell .app-pill__link {
   min-height: 44px;
-  color: #46536b;
+  color: #64748b;
 }
 
 .app-shell .app-pill__link:hover {
-  background: rgba(15, 23, 42, 0.05);
-  color: var(--ink);
+  background: #f8fafc;
+  color: #0f172a;
 }
 
 .app-shell .app-pill__link--active,
 .app-shell .app-pill__link--active:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: #e8f0ff;
+  border-color: #e8f0ff;
+  color: #1d4ed8;
 }
 
 /* Keyboard focus must stay visible against a white surface. */

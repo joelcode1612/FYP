@@ -133,6 +133,16 @@ class ProviderListing {
   final String? ownershipProofStatus;
   final String? ownershipCorrectionRequested;
 
+  /// The Owner account the property belongs to, from
+  /// `fyp.rental_properties.owner_user_id` (joined by the assignment endpoint).
+  ///
+  /// This — not the signed-in role — is what says whether a property was
+  /// created by an Owner or directly by an Agent: an Owner-created listing has
+  /// an owner account that must supply the ownership proof, an Agent-created
+  /// listing has none, so the Owner-evidence editing restriction cannot apply
+  /// to it.
+  final String? ownerUserId;
+
   const ProviderListing({
     required this.id,
     required this.title,
@@ -172,6 +182,7 @@ class ProviderListing {
     this.rejectionReason,
     this.ownershipProofStatus,
     this.ownershipCorrectionRequested,
+    this.ownerUserId,
   });
 
   ProviderStage get stage => ProviderStage.fromWire(status);
@@ -251,6 +262,12 @@ class ProviderListing {
               stage != ProviderStage.rejected));
 
   bool get isDeclined => assignmentStatus == 'declined';
+
+  /// True when an Owner account owns this property, so the ownership proof the
+  /// inspection depends on has an Owner to produce it. False for a listing an
+  /// Agent created directly: there is no owner, and the Owner-evidence editing
+  /// restriction must not be applied to it.
+  bool get isOwnerCreated => (ownerUserId ?? '').trim().isNotEmpty;
 
   /// True when the assignment is still waiting for the agent to accept.
   bool get isRequestPending => assignmentStatus == 'requested';
@@ -407,6 +424,7 @@ class ProviderListing {
       submissionBlockers: row.submissionBlockers,
       nextAction: row.nextAction,
       nextActionOwner: row.nextActionOwner,
+      ownerUserId: _text(raw['owner_user_id']),
     );
   }
 

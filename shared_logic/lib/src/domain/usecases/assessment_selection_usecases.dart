@@ -94,7 +94,7 @@ class AssessmentSelectableProperties {
 /// Reads the signed-in account's Saved Properties and resolves each one
 /// against the catalogue, for the assessment Stage 1 selector.
 ///
-/// The saved list is the account's own (`public.favourite_property` through the
+/// The saved list is the account's own (`fyp.favorite_property` through the
 /// authenticated `/api/v1/saved-properties/me`), so another account's items
 /// can never appear. Unresolved catalogue refs are excluded from the
 /// selectable records but preserved for an explanatory warning.

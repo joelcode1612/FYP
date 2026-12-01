@@ -3164,6 +3164,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           requireExplicitId: true,
           embedded: true,
           marketplaceAssessmentId: record.assessmentId,
+          propertyId: record.propertyId,
           onSubmittedToStage3: () =>
               _continueToBusinessReview(record.assessmentId),
           onInstrumentResolved: (restoredV3) {

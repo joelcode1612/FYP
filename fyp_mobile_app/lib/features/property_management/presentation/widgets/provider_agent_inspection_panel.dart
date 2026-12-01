@@ -89,8 +89,38 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   final accessNotes = TextEditingController();
   bool get propertyLocked =>
       widget.readOnly || (widget.listing?.lockedForEditing ?? false);
+
+  /// Whether the Owner-created property's ownership evidence is in a state that
+  /// permits the Agent to touch its details.
+  ///
+  /// Mirrors `owner_evidence_edit_block` in the backend: a readable ACTIVE
+  /// document must have been submitted for verification, and no correction may
+  /// be outstanding. `readiness` is the server's own verdict — the file is
+  /// opened before `ownership_proof_uploaded` is set, so a document row whose
+  /// file is missing does not pass. Unknown evidence never grants editing.
+  ///
+  /// An Agent-created listing has no owner account to supply the document, so
+  /// it keeps its existing authorization and inspection rules.
+  bool get ownerEvidenceAllowsEditing {
+    final listing = widget.listing;
+    if (listing == null) return false;
+    if (!listing.isOwnerCreated) return true;
+    final data = readiness;
+    if (data == null) return false;
+    final evidence = data['ownership_evidence'];
+    final correction = evidence is Map ? evidence['correction_requested'] : null;
+    final submission = data['ownership_submission_status']?.toString() ?? '';
+    return data['ownership_proof_uploaded'] == true &&
+        (submission == 'pending' ||
+            submission == 'under_review' ||
+            submission == 'verified') &&
+        (correction == null || '$correction'.trim().isEmpty);
+  }
+
   bool get editable =>
-      !propertyLocked && (status == 'accepted' || status == 'needs_correction');
+      !propertyLocked &&
+      (status == 'accepted' || status == 'needs_correction') &&
+      ownerEvidenceAllowsEditing;
   int get confirmed => checks.values.where((value) => value).length;
   bool get allConfirmed => confirmed == checks.length;
   bool get canUseCapture =>
@@ -761,18 +791,22 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     final detail = widget.inspectionDetail;
     final listing = widget.listing;
     if (detail == null || listing == null) return checklist(context);
+    // SITEWISE_AGENT_INSPECTION_TITLE_V1
+    // Use the live assignment status when loaded, otherwise the authorized row.
+    // A read-only or submitted property is not an active inspection screen.
+    final effectiveStatus = status.isNotEmpty ? status : listing.assignmentStatus;
+    // One name for the workflow screen; the current lifecycle is already
+    // stated by the status card below. The on-site checklist keeps its own
+    // "Physical Inspection" section title.
+    const pageTitle = 'Property Verification';
     return Scaffold(
       backgroundColor: providerCanvas,
-      appBar: const ProviderPageAppBar(
-        title: 'Inspect Property',
+      appBar: ProviderPageAppBar(
+        title: pageTitle,
         eyebrow: 'MANAGED LISTING',
       ),
       body: providerContent(
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(providerGutter, 0, providerGutter, 10),
-            child: Text('Verify property information and complete the inspection.'),
-          ),
           KeyedSubtree(
             key: _overviewKey,
             child: _InspectionOverview(listing: listing, detail: detail, status: status),
@@ -914,7 +948,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton.icon(
-            onPressed: busy || loading ? null : editProperty,
+            onPressed: busy || loading || !editable ? null : editProperty,
             icon: const Icon(Icons.edit_outlined, size: 18),
             label: const Text('Edit property'),
           ),
@@ -1319,7 +1353,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   }
 
   Widget checklist(BuildContext context) => ProviderCard(
-    title: standalone ? 'Inspection checklist' : 'Property verification',
+    title: standalone ? 'Physical Inspection' : 'Property verification',
     child: loading
         ? const Center(child: CircularProgressIndicator())
         : Column(

@@ -265,7 +265,9 @@ ProviderAgentTask? _agentTaskFor(ProviderListing listing) {
             'inspecting.',
         icon: Icons.mark_email_unread_outlined,
         route: workflow.route,
-        actionLabel: workflow.action.label,
+        actionLabel: workflow.action == AgentAction.none
+            ? null
+            : workflow.action.label,
         responsibility: 'agent',
       );
     case AgentLifecycle.declined:
@@ -279,7 +281,9 @@ ProviderAgentTask? _agentTaskFor(ProviderListing listing) {
             : 'Declined: $reason',
         icon: Icons.cancel_outlined,
         route: workflow.route,
-        actionLabel: workflow.action.label,
+        actionLabel: workflow.action == AgentAction.none
+            ? null
+            : workflow.action.label,
         responsibility: 'none',
       );
     case AgentLifecycle.rejected:
@@ -293,7 +297,9 @@ ProviderAgentTask? _agentTaskFor(ProviderListing listing) {
             : 'Rejected by an administrator: $reason',
         icon: Icons.report_problem_outlined,
         route: workflow.route,
-        actionLabel: workflow.action.label,
+        actionLabel: workflow.action == AgentAction.none
+            ? null
+            : workflow.action.label,
         responsibility: 'none',
       );
     case AgentLifecycle.corrections:
@@ -320,7 +326,9 @@ ProviderAgentTask? _agentTaskFor(ProviderListing listing) {
             'until a decision is recorded.',
         icon: Icons.hourglass_top_rounded,
         route: workflow.route,
-        actionLabel: workflow.action.label,
+        actionLabel: workflow.action == AgentAction.none
+            ? null
+            : workflow.action.label,
         noteAt: listing.submissionTimestamp,
         responsibility: 'admin',
       );
@@ -337,7 +345,9 @@ ProviderAgentTask? _agentTaskFor(ProviderListing listing) {
             : 'Approved by an administrator; not published yet.',
         icon: Icons.task_alt_outlined,
         route: workflow.route,
-        actionLabel: workflow.action.label,
+        actionLabel: workflow.action == AgentAction.none
+            ? null
+            : workflow.action.label,
         responsibility: listing.isPublished ? 'none' : 'admin',
       );
     case AgentLifecycle.accepted:
@@ -354,7 +364,9 @@ ProviderAgentTask? _agentTaskFor(ProviderListing listing) {
         instruction: _nextStepInstruction(listing, workflow),
         icon: _lifecycleTaskIcon(workflow.lifecycle),
         route: workflow.route,
-        actionLabel: workflow.action.label,
+        actionLabel: workflow.action == AgentAction.none
+            ? null
+            : workflow.action.label,
         responsibility: listing.nextActionOwner ?? 'agent',
       );
     case AgentLifecycle.unknown:
