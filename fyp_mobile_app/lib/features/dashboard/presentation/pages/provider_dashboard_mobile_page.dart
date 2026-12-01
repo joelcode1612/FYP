@@ -11,7 +11,6 @@ import 'package:fyp/shared/presentation/components/sitewise_network_image.dart';
 import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
 import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
-import 'package:fyp/features/property_management/presentation/widgets/provider_process_overview.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
 
 /// Owner / Agent dashboard, rebuilt to the Agent / Property Owner reference
@@ -116,10 +115,6 @@ class _ProviderDashboardMobilePageState
             const SizedBox(height: 16),
             _QuickActionRow(data: data, onOpen: _open),
             const SizedBox(height: 18),
-            if (!data.isAgent) ...[
-              ProviderProcessOverview(isAgent: data.isAgent, onOpen: _open),
-              const SizedBox(height: 8),
-            ],
             M3SectionRow(
               title: data.isAgent
                   ? 'Assigned properties (${data.listingCount})'

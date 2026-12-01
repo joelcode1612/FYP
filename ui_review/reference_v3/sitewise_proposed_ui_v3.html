@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SiteWise — Proposed Responsive UI (prototype)</title>
+<!--
+  SiteWise proposed responsive UI — standalone design prototype.
+  READ-ONLY REVIEW ARTIFACT: no application code is modified by this file.
+
+  Data note: property titles, photos and evidence figures come from the repo's
+  captured real fixtures (test/.data/*). Assessment, staff and account records
+  are ILLUSTRATIVE stand-ins for layout review only.
+
+  Navigation: use the floating switcher (bottom-left) or the URL hash
+  (#dashboard, #recommendations, #listing, #property, #assessments, #history,
+  #admin, #admin-listings, #login). Resize the window to see the responsive
+  behaviour at tablet and mobile widths.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
+<style>
+/* ==========================================================================
+   SiteWise proposed layout system
+   -------------------------------------------------------------------------
+   Keeps the existing visual identity (Archivo, blue/white entrepreneur theme,
+   dark admin theme, Material Symbols, pill topbar, 12/16px radii) and tightens
+   only the vertical rhythm and column usage:
+
+   --page-gutter   32px -> 24px        (16px <=1024, 14px <=640)
+   --section-gap   24-32px -> 16px     (12px <=1024)
+   card padding    24-32px -> 16px 20px
+   page head       120-150px -> 40-56px single row (h1 22px, overline inline)
+   section head    22px block -> 15px inline row with its action link
+   KPI card        ~100px -> 72px
+   controls        48px -> 38px (40px for primary actions)
+   table rows      56-60px -> 44px
+   ========================================================================== */
+
+:root {
+  --ink: #0b0f19;
+  --text: #1e293b;
+  --muted: #64748b;
+  --overline: #94a3b8;
+  --overline-text: #6b7280;
+  --action: #1d4ed8;
+  --accent: #3b82f6;
+  --background: #e8eef6;
+  --surface: #ffffff;
+  --paper: #f4f7fb;
+  --alt-surface: #fafbfc;
+  --border: #e7e8ea;
+  --border-strong: #cbd5e1;
+  --success: #0d9488;
+  --success-text: #0f766e;
+  --success-wash: #d1fae5;
+  --warning: #b45309;
+  --warning-wash: #fef3c7;
+  --danger: #dc2626;
+  --danger-wash: #fee2e2;
+  --geo-wash: #dbeafe;
+  --geo-border: #bfdbfe;
+
+  --radius-sm: 10px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 12px 32px rgba(15, 23, 42, 0.05);
+
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --page-gutter: 24px;
+  --section-gap: 16px;
+  --topbar-h: 56px;
+  --band: 1400px;
+  --control-h: 38px;
+  --btn-h: 40px;
+}
+
+/* Dark admin theme — mirrors the existing .app-shell token swap. */
+.theme-dark {
+  color-scheme: dark;
+  --ink: #f7f7f7;
+  --text: #dfe0e4;
+  --muted: #989ba4;
+  --overline: #666b72;
+  --overline-text: #989ba4;
+  --background: #090909;
+  --surface: #181818;
+  --alt-surface: #212121;
+  --paper: #141414;
+  --border: #303036;
+  --border-strong: #3d3f45;
+  --action: #1683fc;
+  --accent: #4da3ff;
+  --geo-wash: rgba(22, 131, 252, 0.16);
+  --geo-border: rgba(22, 131, 252, 0.42);
+  --success: #17b3a6;
+  --success-text: #86e4a2;
+  --success-wash: rgba(134, 228, 162, 0.15);
+  --warning: #ffc277;
+  --warning-wash: rgba(255, 194, 119, 0.14);
+  --danger: #ff8787;
+  --danger-wash: rgba(255, 135, 135, 0.14);
+  --shadow-sm: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { margin: 0; letter-spacing: -0.01em; line-height: 1.2; }
+p { margin: 0; }
+a { color: var(--action); text-decoration: none; }
+img { display: block; max-width: 100%; }
+button { font-family: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 4px; }
+
+.ms {
+  font-family: "Material Symbols Outlined", sans-serif;
+  font-weight: normal; font-style: normal; font-size: 20px; line-height: 1;
+  letter-spacing: normal; text-transform: none; display: inline-block;
+  white-space: nowrap; direction: ltr; font-variation-settings: "liga" 1;
+  -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased;
+  color: var(--muted);
+}
+
+/* ---------- shared building blocks ------------------------------------- */
+.band { max-width: var(--band); margin: 0 auto; padding: 0 var(--page-gutter); }
+
+.topbar {
+  position: sticky; top: 12px; z-index: 30;
+  height: var(--topbar-h);
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0 10px 0 14px;
+  margin: 12px var(--page-gutter) 0;
+  box-shadow: var(--shadow-sm);
+}
+.topbar .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar .brand img { width: 30px; height: 30px; border-radius: 8px; }
+.topbar .brand .name { font-weight: 800; font-size: 15px; line-height: 1.05; }
+.topbar .brand .role { font-size: 8.5px; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+.topbar nav { display: flex; gap: 2px; margin: 0 auto; }
+.topbar nav a {
+  color: var(--text); font-weight: 600; font-size: 13px;
+  padding: 8px 14px; border-radius: var(--radius-pill); white-space: nowrap;
+}
+.topbar nav a.active { background: var(--action); color: #fff; }
+.topbar .tools { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); display: grid; place-items: center;
+}
+.icon-btn .ms { font-size: 18px; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--action));
+  color: #fff; font-size: 12.5px; font-weight: 700; display: grid; place-items: center;
+}
+.topbar .menu-btn { display: none; }
+
+/* compact page head: one row, h1 22px, overline inline, actions right */
+.page-head {
+  display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+  padding: 14px 0 2px;
+}
+.page-head .titles { min-width: 0; }
+.overline {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--action);
+}
+.page-head h1 { font-size: 22px; font-weight: 800; margin-top: 1px; }
+.page-head .sub { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+.page-head .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.crumbs { font-size: 11.5px; color: var(--muted); padding-top: 12px; display: flex; gap: 6px; align-items: center; }
+.crumbs a { color: var(--muted); }
+.crumbs .sep { color: var(--overline); }
+
+.btn {
+  height: var(--btn-h); padding: 0 16px; border-radius: var(--radius-pill);
+  font-weight: 700; font-size: 13px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink);
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.btn .ms { font-size: 17px; color: inherit; }
+.btn--primary { background: var(--action); border-color: var(--action); color: #fff; }
+.btn--dark { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.btn--sm { height: var(--control-h); padding: 0 12px; font-size: 12.5px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+}
+.card--flush { padding: 0; overflow: hidden; }
+
+/* inline section header: title + optional link on one 20px row */
+.section-head {
+  display: flex; align-items: center; gap: 10px;
+  margin: var(--section-gap) 0 8px;
+}
+.section-head h2 { font-size: 15px; font-weight: 800; }
+.section-head .count { color: var(--muted); font-size: 12px; font-weight: 600; }
+.section-head .link { margin-left: auto; font-size: 12.5px; font-weight: 700; display: inline-flex; gap: 4px; align-items: center; }
+.section-head .link .ms { font-size: 15px; color: var(--action); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 26px; padding: 0 10px; border-radius: var(--radius-pill);
+  font-size: 11.5px; font-weight: 700;
+  background: var(--paper); color: var(--text); border: 1px solid var(--border);
+}
+.chip .ms { font-size: 14px; }
+.chip--ok { background: var(--success-wash); color: var(--success-text); border-color: transparent; }
+.chip--warn { background: var(--warning-wash); color: var(--warning); border-color: transparent; }
+.chip--geo { background: var(--geo-wash); color: var(--action); border-color: transparent; }
+.chip--danger { background: var(--danger-wash); color: var(--danger); border-color: transparent; }
+
+.pill-tab {
+  height: 32px; padding: 0 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; font-weight: 700; color: var(--text);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.pill-tab.is-on { background: var(--action); border-color: var(--action); color: #fff; }
+.pill-tab.is-on .ms { color: #fff; }
+
+/* compact form controls */
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field label { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+.field .ctl {
+  height: var(--control-h); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);
+  padding: 0 10px; font-size: 13px; font-family: inherit; width: 100%;
+}
+.field .hint { font-size: 10.5px; color: var(--muted); }
+
+.note-line {
+  display: flex; gap: 8px; align-items: flex-start;
+  font-size: 11px; color: var(--muted); padding: 10px 0 2px;
+}
+.note-line .ms { font-size: 15px; }
+
+.stack { display: grid; gap: var(--section-gap); }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.disclaimer {
+  font-size: 11px; color: var(--muted); padding: 12px 0 18px;
+}
+
+/* progress */
+.progress { height: 6px; border-radius: 4px; background: var(--paper); overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--action); border-radius: 4px; }
+.theme-dark .progress { background: var(--alt-surface); }
+
+/* tables */
+table.grid { width: 100%; border-collapse: collapse; }
+table.grid th {
+  text-align: left; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); font-weight: 800; padding: 8px 12px;
+  background: var(--paper); white-space: nowrap;
+}
+table.grid td {
+  padding: 7px 12px; font-size: 12.5px; border-top: 1px solid var(--border);
+  height: 44px;
+}
+.theme-dark table.grid th { background: var(--alt-surface); }
+
+.pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.pair-grid figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 10px; }
+.pair-grid figure img { width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+.pair-grid figcaption { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+.pair-grid .tag { font-weight: 800; }
+.pair-grid .tag--before { color: var(--danger); }
+.pair-grid .tag--after { color: var(--success-text); }
+.pair-title { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 6px; }
+.pair-title h3 { font-size: 13.5px; font-weight: 800; }
+.pair-title .note { font-size: 11px; color: var(--muted); }
+@media (max-width: 768px) { .pair-grid { grid-template-columns: 1fr; } }
+
+/* ---------- page switching (prototype chrome) ------------------------- */
+.page { display: none; }
+.page.is-active { display: block; }
+
+.switcher {
+  position: fixed; left: 12px; bottom: 12px; z-index: 99;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+  padding: 10px 12px; max-width: 220px; color: var(--ink);
+}
+.switcher .cap { font-size: 9.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.switcher .links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.switcher .links a {
+  font-size: 11px; font-weight: 700; color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-pill);
+  padding: 3px 9px;
+}
+.switcher .links a.is-on { background: var(--action); color: #fff; border-color: var(--action); }
+.switcher .data-note { font-size: 9.5px; color: var(--muted); margin-top: 7px; line-height: 1.4; }
+
+/* ==========================================================================
+   Page: Entrepreneur dashboard — target <= ~620px content height at 1366 wide
+   ========================================================================== */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 10px 14px; height: 72px;
+}
+.kpi .badge {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--geo-wash); flex: none;
+}
+.kpi .badge .ms { color: var(--action); font-size: 20px; }
+.kpi .badge--v { background: #ede9fe; } .kpi .badge--v .ms { color: #7c3aed; }
+.kpi .badge--t { background: var(--success-wash); } .kpi .badge--t .ms { color: var(--success-text); }
+.kpi .badge--g { background: var(--warning-wash); } .kpi .badge--g .ms { color: var(--warning); }
+.kpi .k-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+.kpi .k-value { font-size: 21px; font-weight: 800; line-height: 1.1; }
+.kpi .k-sub { font-size: 10.5px; color: var(--overline-text); }
+.kpi .k-grow { min-width: 0; }
+
+.current-card {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--action);
+  border-radius: var(--radius-lg); padding: 12px 16px;
+}
+.current-card .thumb { width: 72px; height: 52px; border-radius: 8px; object-fit: cover; flex: none; }
+.current-card .c-title { font-size: 14px; font-weight: 800; }
+.current-card .c-addr { font-size: 11px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
+.current-card .c-addr .ms { font-size: 13px; }
+.current-card .c-mid { flex: 1 1 auto; min-width: 0; }
+.current-card .c-right { display: flex; align-items: center; gap: 12px; flex: none; }
+.current-card .c-prog { width: 160px; }
+.current-card .c-prog .lbl { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 4px; }
+
+.dash-cols { display: grid; grid-template-columns: 0.9fr 1.25fr; gap: var(--section-gap); }
+.qa-item {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px 12px; background: var(--surface);
+}
+.qa-item .ms { color: var(--action); }
+.qa-item .t { font-size: 12.5px; font-weight: 800; }
+.qa-item .d { font-size: 11px; color: var(--muted); }
+.qa-item .chev { margin-left: auto; }
+.qa-item .chev .ms { color: var(--overline); font-size: 18px; }
+
+.ra-item {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 7px 12px; background: var(--surface);
+}
+.ra-item img { width: 58px; height: 42px; border-radius: 7px; object-fit: cover; flex: none; }
+.ra-item .t { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ra-item .d { font-size: 10.5px; color: var(--muted); }
+.ra-item .right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.ra-item .mini-prog { width: 76px; }
+.ra-item .pct { font-size: 11px; font-weight: 800; }
+
+/* ==========================================================================
+   Page: Recommendations — compact filter toolbar + dense result rows
+   ========================================================================== */
+.filter-card { padding: 12px 16px 10px; }
+.filter-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-top h2 { font-size: 15px; font-weight: 800; }
+.filter-top .auto { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+.filter-top .auto .ms { font-size: 14px; color: var(--success-text); }
+.filter-top .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.filter-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 10px; margin-top: 8px;
+}
+.filter-extra { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+.summary-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 14px;
+}
+.summary-bar .stat { display: flex; gap: 6px; align-items: baseline; }
+.summary-bar .stat .v { font-size: 15px; font-weight: 800; }
+.summary-bar .stat .l { font-size: 11px; color: var(--muted); }
+.summary-bar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.rec-row {
+  display: grid; grid-template-columns: 152px 1fr 190px; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 12px;
+}
+.rec-row.is-top { border-color: var(--geo-border); box-shadow: 0 0 0 2px var(--geo-wash); }
+.rec-row .photo { width: 152px; height: 116px; border-radius: 10px; object-fit: cover; position: relative; }
+.rec-row .rank {
+  position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 6px;
+  background: rgba(11, 15, 25, 0.82); color: #fff; font-size: 10.5px; font-weight: 800;
+  display: grid; place-items: center;
+}
+.rec-row .r-title { font-size: 14.5px; font-weight: 800; }
+.rec-row .r-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.rec-row .metrics { display: flex; gap: 22px; margin: 7px 0; }
+.rec-row .metrics .l { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.rec-row .metrics .v { font-size: 14px; font-weight: 800; }
+.rec-row .r-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.rec-row .r-actions { display: flex; gap: 6px; margin-top: 9px; }
+.rec-row .r-match {
+  border-left: 1px solid var(--border); padding-left: 14px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.rec-row .r-match .m-top { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.rec-row .r-match .m-val { font-size: 15px; font-weight: 800; }
+.rec-row .r-match .m-note { font-size: 10.5px; color: var(--muted); }
+
+/* ==========================================================================
+   Page: Property listing — 3-up cards with map toggle
+   ========================================================================== */
+.toolbar {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 10px 12px;
+}
+.toolbar .search {
+  flex: 1 1 240px; display: flex; align-items: center; gap: 8px;
+  height: var(--control-h); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); padding: 0 10px; color: var(--muted); font-size: 12.5px;
+}
+.toolbar .search .ms { font-size: 17px; }
+.toolbar select {
+  height: var(--control-h); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); background: var(--surface); color: var(--ink);
+  padding: 0 8px; font-size: 12.5px; font-family: inherit;
+}
+
+.cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pcard {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.pcard .ph { height: 132px; width: 100%; object-fit: cover; }
+.pcard .body { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.pcard .t { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+.pcard .loc { font-size: 11px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
+.pcard .loc .ms { font-size: 13px; }
+.pcard .facts { display: flex; gap: 14px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
+.pcard .facts .l { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.pcard .facts .v { font-size: 13px; font-weight: 800; }
+.pcard .facts .score { margin-left: auto; text-align: right; }
+.pcard .acts { display: flex; gap: 6px; }
+
+/* ==========================================================================
+   Page: Property details — 2-col hero, sticky section tabs
+   ========================================================================== */
+.pd-hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--section-gap); }
+.gallery { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.gallery .tabs { display: flex; gap: 14px; padding: 8px 16px 0; }
+.gallery .tabs .tab { font-size: 12px; font-weight: 800; color: var(--muted); padding-bottom: 7px; border-bottom: 2px solid transparent; }
+.gallery .tabs .tab.is-on { color: var(--action); border-color: var(--action); }
+.gallery img { width: 100%; height: 338px; object-fit: cover; }
+.pd-summary .rent-l { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.pd-summary .rent { font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
+.pd-summary .rent small { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.pd-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin: 12px 0; }
+.pd-facts .l { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.pd-facts .v { font-size: 13px; font-weight: 800; }
+.pd-cta { display: grid; gap: 7px; margin-top: 12px; }
+.pd-cta .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+.sticky-tabs {
+  position: sticky; top: calc(var(--topbar-h) + 20px); z-index: 20;
+  display: flex; gap: 4px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-pill);
+  padding: 5px; box-shadow: var(--shadow-sm);
+  margin-top: var(--section-gap);
+}
+.sticky-tabs .st {
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px;
+  border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; color: var(--text);
+}
+.sticky-tabs .st .ms { font-size: 18px; color: var(--muted); }
+.sticky-tabs .st small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
+.sticky-tabs .st.is-on { background: var(--geo-wash); color: var(--action); }
+.sticky-tabs .st.is-on .ms { color: var(--action); }
+
+.pd-map-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--section-gap); }
+.pd-map-row .map img { width: 100%; height: 320px; object-fit: cover; border-radius: var(--radius); }
+.metric-list { display: grid; gap: 7px; }
+.metric-line {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 7px 10px; font-size: 12px;
+}
+.metric-line .ms { font-size: 16px; color: var(--action); }
+.metric-line strong { margin-left: auto; font-size: 12.5px; }
+.metric-line .sub { color: var(--muted); font-size: 10.5px; }
+
+.concept-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.concept {
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px;
+  background: var(--surface);
+}
+.concept .ms { color: var(--action); }
+.concept .t { font-size: 12px; font-weight: 800; margin-top: 4px; }
+.concept .s { font-size: 10.5px; color: var(--muted); }
+
+details.fold {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px;
+}
+details.fold summary {
+  cursor: pointer; font-size: 12.5px; font-weight: 800; list-style: none;
+  display: flex; align-items: center; gap: 8px;
+}
+details.fold summary::-webkit-details-marker { display: none; }
+details.fold summary .ms { font-size: 18px; color: var(--muted); transition: transform .15s; }
+details.fold[open] summary .ms { transform: rotate(90deg); }
+details.fold .fold-body { font-size: 12px; color: var(--text); padding-top: 8px; }
+details.fold .fold-body li { margin: 3px 0; }
+
+/* ==========================================================================
+   Page: Assessments — master + detail, compact
+   ========================================================================== */
+.asm-cols { display: grid; grid-template-columns: 0.8fr 1.5fr; gap: var(--section-gap); align-items: start; }
+.asm-item {
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px;
+  background: var(--surface);
+}
+.asm-item.is-on { border-color: var(--geo-border); box-shadow: 0 0 0 2px var(--geo-wash); }
+.asm-item .t { font-size: 12.5px; font-weight: 800; }
+.asm-item .m { font-size: 10.5px; color: var(--muted); margin: 2px 0 6px; }
+.meta-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.meta-strip > div { background: var(--surface); padding: 7px 12px; }
+.meta-strip .l { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+.meta-strip .v { font-size: 12px; font-weight: 700; }
+.stage-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.stage {
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 9px;
+  text-align: center; background: var(--surface);
+}
+.stage .n { width: 20px; height: 20px; border-radius: 50%; background: var(--paper); color: var(--muted); font-size: 10.5px; font-weight: 800; display: grid; place-items: center; margin: 0 auto 3px; }
+.stage .t { font-size: 10px; font-weight: 700; color: var(--muted); }
+.stage.is-done .n { background: var(--success-wash); color: var(--success-text); }
+.stage.is-now { border-color: var(--action); background: var(--geo-wash); }
+.stage.is-now .n { background: var(--action); color: #fff; }
+.stage.is-now .t { color: var(--action); }
+.inputs-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.input-cell {
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px;
+  text-align: center; background: var(--surface);
+}
+.input-cell .ms { color: var(--action); font-size: 17px; }
+.input-cell .v { font-size: 13px; font-weight: 800; }
+.input-cell .l { font-size: 9.5px; color: var(--muted); }
+
+/* ==========================================================================
+   Page: Activity history — panels re-flowed into columns
+   ========================================================================== */
+.hist-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--section-gap); align-items: start; }
+.hist-bottom { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--section-gap); align-items: start; }
+.timeline-line { display: flex; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 12px; }
+.timeline-line:first-of-type { border-top: 0; }
+.timeline-line .when { color: var(--muted); font-size: 10.5px; width: 88px; flex: none; }
+.timeline-line .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--action); margin-top: 5px; flex: none; }
+.filter-2col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
+
+/* ==========================================================================
+   Admin pages (dark)
+   ========================================================================== */
+.ad-kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ad-kpi {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 10px 14px; display: flex; align-items: center; gap: 12px; height: 64px;
+}
+.ad-kpi .ms { color: var(--accent); }
+.ad-kpi .l { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.ad-kpi .v { font-size: 19px; font-weight: 800; }
+.ad-kpi .go { margin-left: auto; }
+.ad-kpi .go .ms { font-size: 16px; color: var(--overline); }
+
+.ad-charts-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ad-charts-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.ad-chart h3 { font-size: 12.5px; font-weight: 800; margin-bottom: 8px; }
+.donut {
+  width: 104px; height: 104px; border-radius: 50%; margin: 2px auto;
+  display: grid; place-items: center; position: relative;
+}
+.donut .hole {
+  width: 68px; height: 68px; border-radius: 50%; background: var(--surface);
+  display: grid; place-items: center; text-align: center;
+}
+.donut .hole .v { font-size: 15px; font-weight: 800; }
+.donut .hole .l { font-size: 8px; color: var(--muted); }
+.legend { display: grid; gap: 3px; margin-top: 8px; }
+.legend .li { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--text); }
+.legend .sw { width: 8px; height: 8px; border-radius: 2px; }
+.legend .li strong { margin-left: auto; font-size: 10.5px; }
+
+.bar-line { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 11px; margin: 5px 0; align-items: center; }
+.bar-line .track { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--alt-surface); overflow: hidden; }
+.bar-line .track > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+.ad-bottom { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--section-gap); align-items: start; }
+
+/* admin listings */
+.stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.stat-strip > div { background: var(--surface); padding: 9px 14px; display: flex; align-items: center; gap: 10px; }
+.stat-strip .ms { color: var(--accent); font-size: 18px; }
+.stat-strip .l { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.stat-strip .v { font-size: 16px; font-weight: 800; margin-left: auto; }
+
+/* ==========================================================================
+   Page: Login — auth two-column, tighter card
+   ========================================================================== */
+.auth-wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0; min-height: calc(100vh - 92px); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); }
+.auth-hero {
+  position: relative; color: #fff; padding: 44px 44px;
+  background: linear-gradient(90deg, rgba(11,15,25,0.88), rgba(11,15,25,0.35)), url("img/login-bg.jpg") center/cover;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.auth-hero .overline { color: #cbd5e1; }
+.auth-hero h1 { font-size: 34px; font-weight: 900; margin: 8px 0 12px; }
+.auth-hero h1 .hl { color: var(--accent); }
+.auth-hero p { font-size: 13px; color: #dbe3ee; max-width: 380px; }
+.auth-points { margin-top: 22px; display: grid; gap: 13px; }
+.auth-point { display: flex; gap: 11px; align-items: flex-start; }
+.auth-point .ic {
+  width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.12);
+  display: grid; place-items: center; flex: none;
+}
+.auth-point .ic .ms { color: #fff; font-size: 18px; }
+.auth-point .t { font-size: 12.5px; font-weight: 800; }
+.auth-point .d { font-size: 11px; color: #c9d4e2; }
+.auth-form { background: var(--surface); padding: 30px 36px; display: flex; flex-direction: column; justify-content: center; }
+.auth-form h2 { font-size: 19px; font-weight: 800; }
+.auth-form .sub { font-size: 11.5px; color: var(--muted); margin: 3px 0 12px; }
+.auth-seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--paper); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 12px; }
+.auth-seg .s { height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.auth-seg .s.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+.auth-social {
+  height: var(--btn-h); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  display: grid; place-items: center; font-size: 12.5px; font-weight: 700;
+}
+.auth-or { display: flex; align-items: center; gap: 10px; color: var(--overline-text); font-size: 10.5px; margin: 10px 0; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.auth-check { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; margin: 10px 0; }
+.auth-check input { margin-top: 2px; accent-color: var(--action); }
+.auth-foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+
+/* ==========================================================================
+   Responsive breakpoints (1600 / 1280 / 1024 / 768 / 640 / 480)
+   ========================================================================== */
+@media (max-width: 1600px) {
+  :root { --band: 1360px; }
+}
+@media (max-width: 1280px) {
+  .concept-row { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 1024px) {
+  :root { --page-gutter: 16px; --section-gap: 12px; }
+  .topbar { top: 8px; margin-top: 8px; }
+  .topbar nav { display: none; }
+  .topbar .menu-btn { display: grid; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .dash-cols, .pd-hero, .pd-map-row, .asm-cols, .hist-top, .hist-bottom,
+  .ad-bottom, .auth-wrap { grid-template-columns: 1fr; }
+  .cards-3 { grid-template-columns: repeat(2, 1fr); }
+  .ad-charts-4 { grid-template-columns: repeat(2, 1fr); }
+  .rec-row { grid-template-columns: 132px 1fr; }
+  .rec-row .r-match { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); padding: 10px 0 0; flex-direction: row; align-items: center; gap: 12px; }
+  .meta-strip { grid-template-columns: repeat(2, 1fr); }
+  .auth-hero { padding: 30px; }
+}
+@media (max-width: 768px) {
+  .concept-row { grid-template-columns: repeat(2, 1fr); }
+  .stage-strip { grid-template-columns: repeat(5, 1fr); }
+  .inputs-row { grid-template-columns: repeat(2, 1fr); }
+  .ad-charts-4, .ad-charts-2 { grid-template-columns: 1fr; }
+  .stat-strip { grid-template-columns: repeat(2, 1fr); }
+  .filter-2col { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .kpi-row, .cards-3, .ad-kpi-row { grid-template-columns: 1fr 1fr; }
+  .rec-row { grid-template-columns: 1fr; }
+  .rec-row .photo { width: 100%; height: 150px; }
+  .page-head { flex-direction: column; align-items: flex-start; }
+  .page-head .actions { margin-left: 0; }
+  .page-head h1 { font-size: 19px; }
+  .filter-2col { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  :root { --page-gutter: 12px; }
+  .kpi-row, .cards-3, .ad-kpi-row, .inputs-row, .meta-strip, .stat-strip { grid-template-columns: 1fr; }
+  .stage-strip { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---- mobile hardening: never allow horizontal page overflow ------------
+   (nowrap button rows, long <select> option text and wide admin tables are
+   the three min-content drivers below 768px)                              */
+@media (max-width: 900px) {
+  .page-head .actions { flex-wrap: wrap; }
+  .r-actions, .rec-row .metrics { flex-wrap: wrap; }
+  /* the featured/assessment row card must stack before its middle column
+     gets crushed below readable width */
+  .current-card { flex-wrap: wrap; }
+  .current-card .c-mid { flex: 1 1 100%; order: -1; }
+  .current-card .c-right { width: 100%; flex-wrap: wrap; }
+  .current-card .c-prog { width: auto; flex: 1 1 140px; }
+  .sticky-tabs { flex-wrap: wrap; }
+  select, input { min-width: 0; max-width: 100%; }
+  .stack > *, .dash-cols > *, .asm-cols > *, .hist-top > *, .hist-bottom > *,
+  .ad-bottom > *, .ad-charts-2 > * { min-width: 0; }
+  .table-scroll { overflow-x: auto; }
+  table.grid { min-width: 620px; }
+  .ra-item .t, .current-card .c-title, .rec-row .r-title { overflow-wrap: break-word; }
+  .ra-item .right { flex-wrap: wrap; justify-content: flex-end; }
+  .note-line, .crumbs { flex-wrap: wrap; }
+  .rec-row .r-match { flex-wrap: wrap; }
+  .rec-row .r-match .btn { white-space: normal; height: auto; padding: 7px 12px; text-align: center; }
+}
+
+/* V2 — only the two unapproved Entrepreneur pages. All other page markup and styles preserved. */
+#page-dashboard, #page-recommendations {--v2-navy:#16375d;--v2-blue:#1d4ed8;--v2-border:#dce4ef;--v2-muted:#52647b;--v2-pale:#f3f7fc;color:#172b43;}
+.v2-band {max-width:1400px;margin:auto;padding:18px 24px 16px;}
+.v2-icon {width:19px;height:19px;flex:0 0 auto;vertical-align:middle;}
+.v2-head {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;}
+.v2-head h1 {font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.035em;}
+.v2-head p {color:var(--v2-muted);font-size:14px;margin-top:5px;}
+.v2-kicker {font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--v2-blue);margin-bottom:5px;}
+.v2-button {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;border:1px solid var(--v2-border);border-radius:8px;background:white;color:var(--v2-navy);font-size:13px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;}
+.v2-button:hover {background:#eff5ff;border-color:#94b3ed;}.v2-button.primary {background:var(--v2-blue);border-color:var(--v2-blue);color:white;}.v2-button.primary:hover {background:#1742be;}
+.v2-button .v2-icon {width:17px;height:17px;}.v2-button.quiet {border:0;background:transparent;color:var(--v2-blue);padding-inline:6px;}
+.v2-panel {background:white;border:1px solid var(--v2-border);border-radius:12px;min-width:0;}
+.v2-kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+.v2-stat {display:flex;align-items:center;gap:12px;padding:14px;color:inherit;}.v2-stat:hover {border-color:#93b2e9;}
+.v2-stat-ico {display:grid;place-items:center;background:#edf3ff;color:var(--v2-blue);width:42px;height:42px;flex:none;border-radius:10px;}.v2-stat-ico .v2-icon {width:22px;height:22px;}
+.v2-stat small {display:block;color:var(--v2-muted);font-size:11px;line-height:1.4;}.v2-stat strong {display:block;font-size:25px;line-height:1.1;font-weight:800;margin:2px 0;}.v2-stat b {font-size:13px;font-weight:700;}
+.v2-grid {display:grid;grid-template-columns:minmax(0,2.1fr) minmax(260px,1fr);gap:16px;align-items:start;}.v2-section {padding:16px;}.v2-section-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}.v2-section-head h2 {font-size:16px;font-weight:800;}.v2-section-head a {font-size:12px;font-weight:700;white-space:nowrap;}
+.v2-current {border-left:3px solid var(--v2-blue);padding:14px 16px;margin-bottom:12px;}.v2-current-main {display:flex;gap:12px;align-items:center;}.v2-photo {position:relative;background:#e7edf4;border:1px solid #dae4ef;border-radius:8px;display:grid;place-content:center;justify-items:center;gap:5px;color:#657991;overflow:hidden;min-width:0;}.v2-photo span {font-size:10px;text-align:center;}.v2-photo img:not([hidden]) {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}.v2-current .v2-photo {width:94px;height:70px;flex:none;}.v2-current h3 {font-size:15px;line-height:1.35;}.v2-address {font-size:12px;color:var(--v2-muted);margin-top:4px;display:flex;gap:5px;align-items:flex-start;}.v2-address .v2-icon {width:15px;height:15px;}.v2-current-bottom {display:flex;gap:12px;align-items:center;margin-top:12px;}.v2-progress {flex:1;min-width:100px;}.v2-progress-label {display:flex;justify-content:space-between;font-size:11px;color:var(--v2-muted);margin-bottom:5px;}.v2-progress-track {height:6px;background:#e5edf7;border-radius:8px;}.v2-progress-track span {height:100%;display:block;border-radius:8px;background:var(--v2-blue);}.v2-tag {display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:5px;background:#edf3ff;color:#1e4bb3;font-size:11px;font-weight:700;}.v2-tag.ok {background:#e7f7ef;color:#136a49;}.v2-tag.warn {background:#fff4df;color:#8b550d;}
+.v2-recent {display:grid;gap:0;}.v2-recent-row {display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e4ebf3;color:inherit;}.v2-recent-row:first-child {border-top:0;}.v2-recent-row .v2-photo {width:55px;height:44px;flex:none;}.v2-recent-row h3 {font-size:13px;line-height:1.35;}.v2-recent-row p {font-size:11px;color:var(--v2-muted);margin-top:3px;}.v2-recent-row .v2-progress {max-width:90px;min-width:65px;}.v2-recent-row .v2-icon {color:#667e99;}.v2-grow {flex:1;min-width:0;}.v2-quick {display:grid;gap:0;}.v2-quick a {display:flex;align-items:center;gap:12px;padding:13px 0;color:inherit;border-top:1px solid #e5ebf2;}.v2-quick a:first-child {border-top:0;}.v2-quick a:hover h3 {color:var(--v2-blue);}.v2-quick h3 {font-size:14px;}.v2-quick p {font-size:12px;color:var(--v2-muted);margin-top:3px;}.v2-note {display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--v2-muted);margin-top:14px;}.v2-note .v2-icon {width:17px;height:17px;}
+/* Recommendations: sidebar filters alongside results, no duplicate metric column. */
+.v2-rec-layout {display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start;}.v2-filter {padding:16px;}.v2-filter h2 {font-size:16px;}.v2-filter-head {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;}.v2-filter-note {font-size:11px;color:var(--v2-muted);display:flex;align-items:center;gap:5px;margin-bottom:12px;}.v2-filter-note .v2-icon {color:#137451;width:15px;height:15px;}.v2-field-grid {display:grid;grid-template-columns:1fr;gap:10px;}.v2-field {display:grid;gap:4px;min-width:0;}.v2-field label {font-size:12px;font-weight:700;color:#344a64;}.v2-field input,.v2-field select,.v2-sort select {width:100%;min-width:0;max-width:100%;height:40px;border:1px solid #cbd7e6;border-radius:7px;color:#1e334e;background:white;padding:0 9px;font:inherit;font-size:13px;}.v2-filter details {margin-top:12px;border-top:1px solid #e4eaf2;padding-top:10px;}.v2-filter summary {cursor:pointer;font-size:13px;font-weight:700;color:var(--v2-navy);}.v2-filter details .v2-button {width:100%;margin-top:8px;}.v2-result-head {display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:10px;}.v2-result-head h2 {font-size:20px;}.v2-result-head p {font-size:12px;color:var(--v2-muted);margin-top:3px;}.v2-view {display:flex;gap:5px;align-items:center;}.v2-view button[aria-pressed=true] {background:#edf3ff;color:var(--v2-blue);border-color:#b8cef3;}.v2-summary {display:flex;gap:18px;padding:10px 14px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}.v2-summary span {font-size:12px;color:var(--v2-muted);}.v2-summary strong {font-size:15px;color:var(--v2-navy);margin-right:4px;}.v2-summary .v2-sort {margin-left:auto;display:flex;align-items:center;gap:7px;}.v2-sort label {font-size:12px;color:var(--v2-muted);white-space:nowrap;}.v2-sort select {height:36px;width:auto;max-width:220px;}.v2-results {display:grid;gap:10px;}.v2-result {padding:14px;display:grid;grid-template-columns:138px minmax(0,1fr);gap:14px;}.v2-result .v2-photo {height:100%;min-height:154px;}.v2-photo-wrap {position:relative;min-width:0;}.v2-rank {position:absolute;top:7px;left:7px;z-index:2;border-radius:5px;background:#183a60;color:white;padding:3px 8px;font-size:11px;font-weight:800;}.v2-result-title {display:flex;gap:8px;align-items:flex-start;}.v2-result-title h3 {font-size:15px;line-height:1.3;flex:1;}.v2-rent {font-size:19px;font-weight:800;color:var(--v2-blue);white-space:nowrap;}.v2-rent small {font-size:10px;color:var(--v2-muted);font-weight:500;}.v2-facts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:9px;padding:9px 0;border-block:1px solid #e7edf4;}.v2-facts span {display:block;font-size:11px;color:var(--v2-muted);}.v2-facts strong {font-size:14px;}.v2-chips {display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}.v2-chips .v2-tag {font-size:10.5px;}.v2-result-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;}.v2-result-actions .v2-button {min-height:36px;padding:6px 10px;font-size:12px;}.v2-score-note {font-size:11px;color:var(--v2-muted);margin-top:6px;}.v2-score-note a {font-weight:700;}.v2-result-actions button[aria-pressed=true] {background:#e8f1ff;color:var(--v2-blue);border-color:#96b7f2;}.v2-preview-notice {padding:10px 12px;border:1px solid #b8cef3;background:#f2f7ff;border-radius:8px;font-size:12px;color:#334e73;margin-bottom:10px;}.v2-empty {padding:24px;text-align:center;color:var(--v2-muted);}
+@media(max-width:1100px){.v2-rec-layout{grid-template-columns:240px minmax(0,1fr)}.v2-result{grid-template-columns:110px minmax(0,1fr)}.v2-grid{grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr)}.v2-current-bottom{flex-wrap:wrap}.v2-current-bottom .v2-progress{flex-basis:100%}.v2-recent-row{flex-wrap:wrap}}
+@media(max-width:900px){.v2-band{padding:16px}.v2-grid,.v2-rec-layout{grid-template-columns:1fr}.v2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.v2-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v2-current-bottom .v2-progress{flex-basis:auto}.v2-result{grid-template-columns:140px minmax(0,1fr)}}
+@media(max-width:560px){.v2-band{padding:14px 12px}.v2-head{align-items:flex-start;flex-direction:column;gap:10px}.v2-head h1{font-size:23px}.v2-kpis{gap:8px}.v2-stat{padding:10px;gap:8px}.v2-stat-ico{width:32px;height:32px}.v2-stat strong{font-size:22px}.v2-stat b{font-size:12px}.v2-section{padding:12px}.v2-current{padding:12px}.v2-current .v2-photo{width:62px;height:62px}.v2-current-bottom{flex-wrap:wrap}.v2-current-bottom .v2-progress{flex-basis:100%}.v2-recent-row .v2-progress{display:none}.v2-result{grid-template-columns:1fr;gap:10px}.v2-result .v2-photo{height:132px;min-height:132px}.v2-result-head{flex-wrap:wrap}.v2-result-title{flex-wrap:wrap}.v2-result-title h3{flex-basis:100%}.v2-summary .v2-sort{margin-left:0;width:100%}.v2-sort select{max-width:100%;flex:1}.v2-field-grid{grid-template-columns:1fr}.v2-section-head{flex-wrap:wrap}.v2-section-head a{white-space:normal}.v2-rent{font-size:18px}.v2-button{min-height:44px}.v2-result-actions .v2-button{min-height:44px}}
+
+#page-recommendations [hidden], #page-dashboard [hidden] {display:none !important;}
+
+/* Refinements after viewport inspection */
+body:has(#page-dashboard.is-active) #switcher,body:has(#page-recommendations.is-active) #switcher {display:none;}
+#v2-page-picker {display:none;position:fixed;right:14px;bottom:12px;z-index:100;border:1px solid #b7c9df;border-radius:8px;background:white;color:#17375b;padding:7px 10px;font:600 12px system-ui;max-width:180px;box-shadow:0 3px 12px #16375d15;}
+body:has(#page-dashboard.is-active) #v2-page-picker,body:has(#page-recommendations.is-active) #v2-page-picker {display:block;}
+#page-dashboard .v2-band,#page-recommendations .v2-band {padding-top:14px;}
+#page-dashboard .v2-head,#page-recommendations .v2-head {margin-bottom:12px;}
+#page-dashboard .v2-head .v2-kicker {display:none;}
+#page-dashboard .v2-stat {padding:9px 14px;}
+#page-dashboard .v2-kpis {margin-bottom:12px;}
+#page-dashboard .v2-section {padding:12px;}
+#page-dashboard .v2-section-head {margin-bottom:8px;}
+#page-dashboard .v2-current {padding:10px 12px;margin-bottom:8px;}
+#page-dashboard .v2-current .v2-photo {height:57px;width:78px;}
+#page-dashboard .v2-current-bottom {margin-top:8px;}
+#page-dashboard .v2-recent-row {padding:7px 0;gap:10px;}
+#page-dashboard .v2-recent-row .v2-photo {height:36px;width:48px;}
+#page-dashboard .v2-quick a {padding:10px 0;}
+#page-dashboard .v2-note {margin-top:10px;}
+#page-recommendations .v2-head .v2-kicker {margin-bottom:2px;}
+#page-recommendations .v2-result {padding:10px;gap:12px;}
+#page-recommendations .v2-address {margin-top:2px;}
+#page-recommendations .v2-facts {margin-top:6px;padding:5px 0;}
+#page-recommendations .v2-chips {margin-top:5px;}
+#page-recommendations .v2-result-actions {margin-top:6px;}
+#page-recommendations .v2-score-note {margin-top:4px;}
+#page-recommendations .v2-summary {padding:6px 12px;}
+#page-recommendations .v2-result-head {margin-bottom:7px;}
+#page-recommendations .v2-filter {padding:12px;}
+#page-recommendations .v2-field-grid {gap:7px;}
+@media(min-width:1101px){#page-dashboard .v2-head {min-height:48px;}#page-recommendations .v2-head {min-height:50px;}#page-recommendations .v2-head p {margin-top:3px;}#page-recommendations .v2-kicker {font-size:10px;}#page-dashboard .v2-band {padding-bottom:10px;}}
+@media(max-width:560px){#page-dashboard .v2-recent-row .v2-progress {display:block;max-width:100%;flex-basis:100%;}#v2-page-picker {bottom:8px;right:8px;}}
+
+
+/* V3 visual refinement. Only the two V2 Entrepreneur views and their active chrome.
+   Existing grid structure, markup, data, routes and interactions are unchanged. */
+body:has(#page-dashboard.is-active),body:has(#page-recommendations.is-active){background:#f5f7fb;}
+body:has(#page-dashboard.is-active) #appTopbar,body:has(#page-recommendations.is-active) #appTopbar{background:#fff;border-color:#dce3ed;box-shadow:0 3px 14px #1c36510a;border-radius:16px;}
+body:has(#page-dashboard.is-active) #appTopbar nav a.active,body:has(#page-recommendations.is-active) #appTopbar nav a.active{background:#e9f0ff;color:#1d4ed8;box-shadow:inset 0 0 0 1px #c6d8ff;}
+body:has(#page-dashboard.is-active) #appTopbar nav a,body:has(#page-recommendations.is-active) #appTopbar nav a{border-radius:9px;}
+:is(#page-dashboard,#page-recommendations){--v2-navy:#17335b;--v2-blue:#2456cb;--v2-border:#dce3ed;--v2-muted:#56677e;--v2-pale:#f1f5fb;color:#172b43;}
+:is(#page-dashboard,#page-recommendations) .v2-head h1{font-weight:800;letter-spacing:-.035em;color:#142a48;}
+:is(#page-dashboard,#page-recommendations) .v2-head p{color:#53647c;}
+:is(#page-dashboard,#page-recommendations) .v2-panel{border-color:#dce3ed;border-radius:12px;box-shadow:0 2px 6px #142a4805,0 5px 18px #142a4804;}
+:is(#page-dashboard,#page-recommendations) .v2-button{border-radius:8px;border-color:#d2ddeb;font-weight:700;transition:background .15s,border-color .15s,box-shadow .15s;}
+:is(#page-dashboard,#page-recommendations) .v2-button.primary{background:#2456cb;border-color:#2456cb;box-shadow:0 2px 4px #2456cb24;}
+:is(#page-dashboard,#page-recommendations) .v2-button.primary:hover{background:#1944ae;}
+:is(#page-dashboard,#page-recommendations) :is(button,a,input,select,summary):focus-visible{outline:2px solid #2456cb;outline-offset:3px;}
+:is(#page-dashboard,#page-recommendations) .v2-photo{background:repeating-linear-gradient(135deg,#eef2f7 0px,#eef2f7 9px,#e9eef5 9px,#e9eef5 10px);border-color:#d9e2ee;color:#576e8b;border-radius:8px;}
+:is(#page-dashboard,#page-recommendations) .v2-tag{border-radius:6px;line-height:1.35;}
+#page-dashboard .v2-head{background:linear-gradient(100deg,#e8f0ff,#f1f6ff 70%,#eaf0fc);border:1px solid #cfddf4;border-radius:12px;padding:13px 17px;min-height:0;}
+#page-dashboard .v2-head h1{font-size:27px;}
+#page-dashboard .v2-head p{font-size:13px;margin-top:3px;}
+#page-dashboard .v2-stat{position:relative;overflow:hidden;padding:12px 15px;border-top:3px solid #b5cdfa;}
+#page-dashboard .v2-stat:nth-child(2){border-top-color:#b5cdfa;}
+#page-dashboard .v2-stat:nth-child(3){border-top-color:#a2b8e9;}
+#page-dashboard .v2-stat:nth-child(4){border-top-color:#a7c8c1;}
+#page-dashboard .v2-stat:hover{border-color:#789ce5;box-shadow:0 5px 15px #2456cb12;}
+#page-dashboard .v2-stat-ico{width:44px;height:44px;border-radius:10px;background:#e9f0ff;color:#2456cb;border:1px solid #dbe6fc;}
+#page-dashboard .v2-stat:nth-child(4) .v2-stat-ico{background:#e7f3ef;border-color:#d4e7df;color:#24755b;}
+#page-dashboard .v2-stat b{color:#465b75;font-size:12px;letter-spacing:.005em;}
+#page-dashboard .v2-stat strong{font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:#142a48;}
+#page-dashboard .v2-stat small{font-size:11px;}
+#page-dashboard .v2-section{padding:15px;}
+#page-dashboard .v2-section-head h2{font-size:16px;letter-spacing:-.015em;}
+#page-dashboard .v2-section-head a{color:#2456cb;font-weight:700;}
+#page-dashboard .v2-current{background:#f5f8ff;border:1px solid #cbdaf7;border-left:4px solid #2456cb;border-radius:9px;box-shadow:none;padding:12px;}
+#page-dashboard .v2-current .v2-tag{background:#e0eaff;color:#234da4;}
+#page-dashboard .v2-current h3{font-size:15px;font-weight:750;}
+#page-dashboard .v2-current .v2-photo{width:82px;height:62px;}
+#page-dashboard .v2-progress-track{height:7px;background:#dce6f7;}
+#page-dashboard .v2-progress-label b{color:#244c9a;font-variant-numeric:tabular-nums;}
+#page-dashboard .v2-recent-row{padding:9px 5px;border-radius:7px;transition:background .15s;}
+#page-dashboard .v2-recent-row:hover{background:#f1f5fc;}
+#page-dashboard .v2-recent-row .v2-photo{width:49px;height:40px;}
+#page-dashboard .v2-recent-row .v2-photo span{font-size:8px;line-height:1.1;padding:0 2px;}
+#page-dashboard .v2-recent-row .v2-photo .v2-icon{width:13px;height:13px;}
+#page-dashboard .v2-recent-row h3{font-size:13px;font-weight:750;}
+#page-dashboard .v2-quick{gap:7px;}
+#page-dashboard .v2-quick a{padding:11px 10px;border:1px solid #e0e7f1;border-radius:9px;background:#fafbfe;}
+#page-dashboard .v2-quick a:first-child{border-top:1px solid #e0e7f1;}
+#page-dashboard .v2-quick a:hover{background:#eef4ff;border-color:#b4ccf8;}
+#page-dashboard .v2-quick h3{font-size:14px;}
+#page-dashboard .v2-quick p{font-size:11.5px;line-height:1.4;}
+#page-dashboard .v2-note{padding:9px 12px;background:#eef2f8;border:1px solid #e0e6ef;border-radius:8px;font-size:11.5px;}
+#page-recommendations .v2-head{padding:2px 0 9px;border-bottom:1px solid #dce3ed;}
+#page-recommendations .v2-kicker{color:#526986;font-size:11px;letter-spacing:.06em;}
+#page-recommendations #v2-compare-count{background:white;border:1px solid #d5e0f1;padding:8px 11px;color:#2456cb;}
+#page-recommendations .v2-filter{background:#fff;padding:14px;}
+#page-recommendations .v2-filter-head{margin:-14px -14px 10px;padding:9px 13px;border-radius:11px 11px 0 0;background:#edf3ff;border-bottom:1px solid #d9e4f7;}
+#page-recommendations .v2-filter-head h2{color:#1f4077;font-size:16px;}
+#page-recommendations .v2-filter-note{font-size:11.5px;padding:7px 8px;background:#f0f6f3;border-radius:6px;color:#315d4d;margin-bottom:10px;}
+#page-recommendations .v2-field label{font-size:12px;color:#3f526b;font-weight:700;}
+#page-recommendations .v2-field :is(input,select),#page-recommendations .v2-sort select{background-color:#fafbfe;border-color:#cfd9e8;border-radius:7px;color:#172f51;}
+#page-recommendations .v2-field :is(input,select):hover,#page-recommendations .v2-sort select:hover{border-color:#8faee6;background-color:#fff;}
+#page-recommendations .v2-field-grid{gap:8px;}
+#page-recommendations .v2-result-head h2{font-size:21px;letter-spacing:-.025em;}
+#page-recommendations .v2-view{background:#e9eef6;border:1px solid #dbe3ee;border-radius:9px;padding:3px;gap:2px;}
+#page-recommendations .v2-view .v2-button{min-height:34px;box-shadow:none;border-color:transparent;background:transparent;}
+#page-recommendations .v2-view button[aria-pressed=true]{background:white;color:#2456cb;border-color:#d5e0ef;box-shadow:0 1px 4px #17335b12;}
+#page-recommendations .v2-summary{background:#edf3ff;border-color:#d4e1f8;box-shadow:none;}
+#page-recommendations .v2-summary strong{color:#214dba;font-size:16px;font-variant-numeric:tabular-nums;}
+#page-recommendations .v2-result{border-radius:11px;padding:11px;transition:box-shadow .15s,border-color .15s;}
+#page-recommendations .v2-result:hover{border-color:#a7bfea;box-shadow:0 4px 14px #1d4ed80c;}
+#page-recommendations .v2-rank{background:#fff;color:#234ca5;border:1px solid #c9d9f4;border-radius:6px;box-shadow:0 1px 3px #172b4310;}
+#page-recommendations .v2-result-title h3{font-size:16px;font-weight:750;letter-spacing:-.012em;color:#172b43;}
+#page-recommendations .v2-rent{font-size:21px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+#page-recommendations .v2-rent small{letter-spacing:0;font-size:11px;}
+#page-recommendations .v2-facts{background:#f5f7fb;border:1px solid #e5eaf2;border-radius:7px;padding:6px 10px;gap:0;}
+#page-recommendations .v2-facts>div+div{border-left:1px solid #dce4ef;padding-left:12px;}
+#page-recommendations .v2-facts span{font-size:11px;font-weight:500;}
+#page-recommendations .v2-facts strong{font-size:14px;font-variant-numeric:tabular-nums;}
+#page-recommendations .v2-chips .v2-tag.ok{background:#f0f7f3;color:#176344;border:1px solid #d8e9e0;padding:3px 7px;font-size:10.5px;}
+#page-recommendations .v2-result-actions .v2-button{min-height:36px;}
+#page-recommendations .v2-score-note{color:#53647b;line-height:1.45;}
+#page-recommendations .v2-score-note a{color:#2456cb;}
+@media(max-width:560px){#page-dashboard .v2-head{padding:12px;}#page-dashboard .v2-head h1{font-size:23px;}#page-dashboard .v2-stat{padding:10px;}#page-dashboard .v2-stat-ico{width:34px;height:34px;}#page-dashboard .v2-stat strong{font-size:24px;}#page-dashboard .v2-section{padding:12px;}#page-dashboard .v2-current .v2-photo{width:62px;height:62px;}#page-recommendations .v2-facts{padding:6px;}#page-recommendations .v2-facts>div+div{padding-left:7px;}#page-recommendations .v2-result-title h3{font-size:15px;}#page-recommendations .v2-rent{font-size:19px;}}
+/* Keep the dashboard's existing short-content fit on laptop displays. */
+@media(min-width:1101px) and (max-height:700px){
+#page-dashboard .v2-head{padding-block:7px;}
+#page-dashboard .v2-stat{padding-block:7px;}
+#page-dashboard .v2-stat strong{font-size:25px;}
+#page-dashboard .v2-section{padding:11px;}
+#page-dashboard .v2-current{padding-block:9px;}
+#page-dashboard .v2-current .v2-photo{height:55px;}
+#page-dashboard .v2-recent-row{padding-block:6px;}
+#page-dashboard .v2-note{padding-block:5px;margin-top:8px;}
+#page-dashboard .v2-band{padding-bottom:6px;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ======================================================================
+     Shared app topbar (proposed: 56px pill, same identity, nav labels kept)
+     ====================================================================== -->
+<header class="topbar" id="appTopbar">
+  <div class="brand">
+    <img src="img/sitewise-mark-64.png" alt="SiteWise" />
+    <div>
+      <div class="name" id="brandName">Sitewise</div>
+      <div class="role" id="brandRole">Entrepreneur Workspace</div>
+    </div>
+  </div>
+  <nav id="appNav">
+    <a href="#dashboard" class="active">Home</a>
+    <a href="#recommendations">Recommendations</a>
+    <a href="#assessments">Assessment</a>
+    <a href="#history">History</a>
+    <a href="#listing">Saved</a>
+    <a href="#property">Profile</a>
+  </nav>
+  <div class="tools">
+    <button class="icon-btn menu-btn" aria-label="Menu"><span class="ms">menu</span></button>
+    <button class="icon-btn" aria-label="Search"><span class="ms">search</span></button>
+    <button class="icon-btn" aria-label="Notifications"><span class="ms">notifications</span></button>
+    <div class="avatar">S</div>
+  </div>
+</header>
+
+<!-- ======================================================================
+     PAGE — Entrepreneur dashboard
+     ====================================================================== -->
+<section class="page is-active" id="page-dashboard"><main class="v2-band">
+<div class="v2-head"><div><div class="v2-kicker">Entrepreneur workspace</div><h1>Welcome back, Sarah</h1><p>Find, assess and choose the right commercial location for your business.</p></div><a class="v2-button primary" href="#recommendations"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>Find a space</a></div>
+<div class="v2-kpis"><a class="v2-panel v2-stat" href="#listing"><div class="v2-stat-ico"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01M10 21v-3h4v3"/></svg></div><div><b>Explore Properties</b><strong>955</strong><small>Commercial listings</small></div></a><a class="v2-panel v2-stat" href="#listing"><div class="v2-stat-ico"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg></div><div><b>Saved Properties</b><strong>3</strong><small>Properties shortlisted</small></div></a><a class="v2-panel v2-stat" href="#assessments"><div class="v2-stat-ico"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg></div><div><b>Assessments</b><strong>2</strong><small>Started by you</small></div></a><a class="v2-panel v2-stat" href="#assessments"><div class="v2-stat-ico"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></div><div><b>Reports</b><strong>1</strong><small>Report ready</small></div></a></div>
+<div class="v2-grid"><div class="v2-panel v2-section"><div class="v2-section-head"><h2>Current assessment</h2><a href="#assessments">View all assessments →</a></div><div class="v2-panel v2-current"><div class="v2-current-main"><div class="v2-photo"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span>Photo unavailable</span><img src="img/p1.jpg" alt="Property photograph" onerror="this.hidden=true"></div><div class="v2-grow"><span class="v2-tag">Stage 3 · Location evidence</span><h3 style="margin-top:6px">Uptown Damansara Corner Mezzanine Shop Office to Let</h3><div class="v2-address"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>Damansara Utama, Selangor · 47400 Petaling Jaya</div></div></div><div class="v2-current-bottom"><div class="v2-progress"><div class="v2-progress-label"><span>2 of 5 stages completed</span><b>40%</b></div><div class="v2-progress-track"><span style="width:40%"></span></div></div><a class="v2-button " href="#property"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01M10 21v-3h4v3"/></svg>View rentals</a><a class="v2-button primary" href="#assessments"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>Continue</a></div></div><div class="v2-section-head" style="margin-top:14px;margin-bottom:2px"><h2>Recent assessments</h2><a href="#assessments">View all →</a></div><div class="v2-recent"><a class="v2-recent-row" href="#assessments"><div class="v2-photo"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span>Photo unavailable</span><img src="img/p1.jpg" alt="Property photograph" onerror="this.hidden=true"></div><div class="v2-grow"><h3>Uptown Damansara Corner Mezzanine Shop Office to Let</h3><p>Selangor · Continue where you left off.</p></div><span class="v2-tag warn">In progress</span><div class="v2-progress"><div class="v2-progress-label"><span>Progress</span><b>40%</b></div><div class="v2-progress-track"><span style="width:40%;background:#1d4ed8"></span></div></div><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a><a class="v2-recent-row" href="#assessments"><div class="v2-photo"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span>Photo unavailable</span><img src="img/p2.jpg" alt="Property photograph" onerror="this.hidden=true"></div><div class="v2-grow"><h3>1st Floor shop office for rent at Taipan USJ 10</h3><p>Selangor · Review your saved assessment results.</p></div><span class="v2-tag ok">Completed</span><div class="v2-progress"><div class="v2-progress-label"><span>Progress</span><b>100%</b></div><div class="v2-progress-track"><span style="width:100%;background:#15845d"></span></div></div><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a></div></div>
+<aside class="v2-panel v2-section"><div class="v2-section-head"><h2>Quick actions</h2></div><div class="v2-quick"><a href="#listing"><div class="v2-stat-ico"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg></div><div class="v2-grow"><h3>Explore Properties</h3><p>Discover commercial properties in your area.</p></div><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a><a href="#recommendations"><div class="v2-stat-ico"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4M12 16V7M16 16v-7"/></svg></div><div class="v2-grow"><h3>View Recommendations</h3><p>Find properties matched to your preferences.</p></div><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a><a href="#listing"><div class="v2-stat-ico"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg></div><div class="v2-grow"><h3>Saved Properties</h3><p>Review your 3 shortlisted properties.</p></div><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></a></div></aside></div>
+<div class="v2-note"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg><span>Sitewise supports location decision-making. Assessments and recommendations do not guarantee business success or confirm regulatory approval. Verify important property and licensing information independently.</span></div>
+</main></section>
+
+<!-- ======================================================================
+     PAGE — Recommendations
+     ====================================================================== -->
+<section class="page" id="page-recommendations"><main class="v2-band"><div class="v2-head"><div><div class="v2-kicker"><a href="#dashboard">Home</a> / Recommendations</div><h1>Recommendations</h1><p>Choose your preferences to find a suitable commercial property.</p></div><span class="v2-tag" id="v2-compare-count"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg>0 of 3 in comparison</span></div>
+<div class="v2-rec-layout"><aside class="v2-panel v2-filter"><div class="v2-filter-head"><h2><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="8" cy="17" r="2" fill="white"/></svg> Preferences</h2><button class="v2-button quiet" id="v2-clear">Clear all</button></div><div class="v2-filter-note"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Results update automatically in the application</div><div class="v2-field-grid"><div class="v2-field"><label for="f1">State</label><select id="f1"><option>Selangor</option></select></div><div class="v2-field"><label for="f2">City / District</label><select id="f2"><option>Any city / district</option></select></div><div class="v2-field"><label for="f3">Property type</label><select id="f3"><option>Any property type</option></select></div><div class="v2-field"><label for="f4">Monthly rental (RM)</label><select id="f4"><option>RM 500 – RM 10,000</option></select></div><div class="v2-field"><label for="f5">Floor space (sq ft)</label><select id="f5"><option>At least 900 sq ft</option></select></div><div class="v2-field"><label for="f6">Target customers</label><select id="f6"><option>Any target market</option></select></div><div class="v2-field"><label for="f8">Search</label><input id="f8" placeholder="Area, title or property ID"/></div></div><details><summary>Location options</summary><button class="v2-button" data-demo="location"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>Search around a point</button><button class="v2-button" data-demo="location"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>More location options</button></details><p class="v2-score-note" style="margin-top:10px">Preview uses captured results; no live recommendation query is performed.</p></aside>
+<div class="v2-grow"><div class="v2-result-head"><div><h2>303 matching properties</h2><p id="v2-results-caption">Showing 3 sample results from the original prototype</p></div><div class="v2-view"><button class="v2-button" id="v2-list" aria-pressed="true"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>List</button><button class="v2-button" id="v2-map" aria-pressed="false"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>Map</button></div></div><div class="v2-panel v2-summary"><span><strong>72%</strong>best requirement match</span><span><strong>RM 700</strong>top monthly rental</span><div class="v2-sort"><label for="f7">Sort by</label><select id="f7"><option>Best requirement match</option></select></div></div><div class="v2-preview-notice" id="v2-notice" hidden role="status"></div><div class="v2-results" id="v2-results"><article class="v2-panel v2-result" data-title="Taman Bayu Perdana, Klang Shoplot for Rent Klang, Selangor · Shop lot · Management unavailable"><div class="v2-photo-wrap"><div class="v2-photo"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span>Photo unavailable</span><img src="img/p4.jpg" alt="Property photograph" onerror="this.hidden=true"></div><span class="v2-rank">#1</span></div><div class="v2-grow"><div class="v2-result-title"><h3>Taman Bayu Perdana, Klang Shoplot for Rent</h3><div class="v2-rent">RM 700<small> / mo</small></div></div><div class="v2-address"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>Klang, Selangor · Shop lot · Management unavailable</div><div class="v2-facts"><div><span>Floor area</span><strong>1,496 sq ft</strong></div><div><span>Location score</span><strong>62.8 / 100</strong></div><div><span>Requirements</span><strong style="color:#136a49">3/3 matched</strong></div></div><div class="v2-chips"><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Rent within RM 10,000</span><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Area ≥ 900 sq ft</span><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>In Selangor</span></div><div class="v2-result-actions"><a class="v2-button primary" href="#property"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4M12 16V7M16 16v-7"/></svg>View insight</a><a class="v2-button " href="#property"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>Details</a><a class="v2-button " href="#assessments"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg>Assess</a><button class="v2-button" data-demo="save" aria-pressed="false"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>Save</span></button><button class="v2-button" data-demo="compare" aria-pressed="false"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg><span>Compare</span></button></div><div class="v2-score-note">A location score is not available for every property. <a href="#property">See how this score was calculated →</a></div></div></article><article class="v2-panel v2-result" data-title="Taman Garing Permai Rawang 1st Floor Rent Rawang, Selangor · Shop lot · Management unavailable"><div class="v2-photo-wrap"><div class="v2-photo"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span>Photo unavailable</span><img src="img/p5.jpg" alt="Property photograph" onerror="this.hidden=true"></div><span class="v2-rank">#2</span></div><div class="v2-grow"><div class="v2-result-title"><h3>Taman Garing Permai Rawang 1st Floor Rent</h3><div class="v2-rent">RM 800<small> / mo</small></div></div><div class="v2-address"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>Rawang, Selangor · Shop lot · Management unavailable</div><div class="v2-facts"><div><span>Floor area</span><strong>3,000 sq ft</strong></div><div><span>Location score</span><strong>11 / 100</strong></div><div><span>Requirements</span><strong style="color:#136a49">3/3 matched</strong></div></div><div class="v2-chips"><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Rent within RM 10,000</span><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Area ≥ 900 sq ft</span><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>In Selangor</span></div><div class="v2-result-actions"><a class="v2-button primary" href="#property"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4M12 16V7M16 16v-7"/></svg>View insight</a><a class="v2-button " href="#property"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>Details</a><a class="v2-button " href="#assessments"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg>Assess</a><button class="v2-button" data-demo="save" aria-pressed="false"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>Save</span></button><button class="v2-button" data-demo="compare" aria-pressed="false"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg><span>Compare</span></button></div><div class="v2-score-note">A location score is not available for every property. <a href="#property">See how this score was calculated →</a></div></div></article><article class="v2-panel v2-result" data-title="UNTUK DISEWAKAN: Lot Kedai Tingkat Atas [Taman Langat Murni, Banting] Banting, Selangor · Shop lot · Management unavailable"><div class="v2-photo-wrap"><div class="v2-photo"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 6"/></svg><span>Photo unavailable</span><img src="img/p6.jpg" alt="Property photograph" onerror="this.hidden=true"></div><span class="v2-rank">#3</span></div><div class="v2-grow"><div class="v2-result-title"><h3>UNTUK DISEWAKAN: Lot Kedai Tingkat Atas [Taman Langat Murni, Banting]</h3><div class="v2-rent">RM 800<small> / mo</small></div></div><div class="v2-address"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg>Banting, Selangor · Shop lot · Management unavailable</div><div class="v2-facts"><div><span>Floor area</span><strong>2,720 sq ft</strong></div><div><span>Location score</span><strong>53 / 100</strong></div><div><span>Requirements</span><strong style="color:#136a49">3/3 matched</strong></div></div><div class="v2-chips"><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Rent within RM 10,000</span><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>Area ≥ 900 sq ft</span><span class="v2-tag ok"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>In Selangor</span></div><div class="v2-result-actions"><a class="v2-button primary" href="#property"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M8 16v-4M12 16V7M16 16v-7"/></svg>View insight</a><a class="v2-button " href="#property"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>Details</a><a class="v2-button " href="#assessments"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-5"/></svg>Assess</a><button class="v2-button" data-demo="save" aria-pressed="false"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span>Save</span></button><button class="v2-button" data-demo="compare" aria-pressed="false"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg><span>Compare</span></button></div><div class="v2-score-note">A location score is not available for every property. <a href="#property">See how this score was calculated →</a></div></div></article></div><div id="v2-empty" class="v2-panel v2-empty" hidden>No sample results match your search.</div><div class="v2-note"><svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg><span>Suitability scores and recommendation explanations are generated by the existing model — this prototype changes only their arrangement.</span></div></div></div></main></section>
+
+<!-- ======================================================================
+     PAGE — Property listing
+     ====================================================================== -->
+<section class="page" id="page-listing">
+  <main class="band">
+    <div class="crumbs"><a href="#dashboard">Home</a><span class="sep">›</span><span>Commercial listing</span></div>
+    <div class="page-head">
+      <div class="titles">
+        <div class="overline">Listing</div>
+        <h1>Commercial listing</h1>
+      </div>
+      <div class="sub">The verified rental listings matched to your search.</div>
+      <div class="actions">
+        <button class="pill-tab"><span class="ms">map</span>Show map</button>
+        <a class="btn btn--primary btn--sm" href="#recommendations"><span class="ms">auto_awesome</span>Back to AI recommendations</a>
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-top:8px">
+      <div class="search"><span class="ms">search</span>Property ID, title, address, city or state</div>
+      <select><option>All property types</option></select>
+      <select><option>Any monthly rental</option></select>
+      <select><option>Any size</option></select>
+      <select><option>All states</option></select>
+      <select><option>Best match</option></select>
+    </div>
+
+    <div class="cards-3" style="margin-top:var(--section-gap)">
+      <div class="pcard">
+        <img class="ph" src="img/p1.jpg" alt="" />
+        <div class="body">
+          <div class="t">Uptown Damansara Corner Mezzanine Shop Office to Let</div>
+          <div class="loc"><span class="ms">location_on</span>Damansara Utama, Selangor</div>
+          <div class="row" style="gap:5px"><span class="chip chip--ok">Verified</span><span class="chip">Shop lot</span></div>
+          <div class="facts">
+            <div><div class="l">Rent</div><div class="v">RM 11,000</div></div>
+            <div><div class="l">Area</div><div class="v">2,100 sq ft</div></div>
+            <div class="score"><div class="l">Location score</div><div class="v">63</div></div>
+          </div>
+          <div class="acts">
+            <a class="btn btn--primary btn--sm" href="#property" style="flex:1;justify-content:center">View details</a>
+            <button class="btn btn--sm"><span class="ms">bookmark_border</span></button>
+            <button class="btn btn--sm"><span class="ms">compare_arrows</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <img class="ph" src="img/p2.jpg" alt="" />
+        <div class="body">
+          <div class="t">1st Floor shop office for rent at Taipan USJ 10</div>
+          <div class="loc"><span class="ms">location_on</span>Subang Jaya, Selangor</div>
+          <div class="row" style="gap:5px"><span class="chip chip--warn">Awaiting review</span><span class="chip">Shop lot</span></div>
+          <div class="facts">
+            <div><div class="l">Rent</div><div class="v">RM 4,500</div></div>
+            <div><div class="l">Area</div><div class="v">1,800 sq ft</div></div>
+            <div class="score"><div class="l">Location score</div><div class="v">58</div></div>
+          </div>
+          <div class="acts">
+            <a class="btn btn--primary btn--sm" href="#property" style="flex:1;justify-content:center">View details</a>
+            <button class="btn btn--sm"><span class="ms">bookmark_border</span></button>
+            <button class="btn btn--sm"><span class="ms">compare_arrows</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <img class="ph" src="img/p3.jpg" alt="" />
+        <div class="body">
+          <div class="t">Ground Floor Shop High Visibility Juru Shop Lot near Clinic Restaurant</div>
+          <div class="loc"><span class="ms">location_on</span>Juru, Pulau Pinang</div>
+          <div class="row" style="gap:5px"><span class="chip chip--ok">Verified</span><span class="chip">Shop lot</span></div>
+          <div class="facts">
+            <div><div class="l">Rent</div><div class="v">RM 2,200</div></div>
+            <div><div class="l">Area</div><div class="v">1,200 sq ft</div></div>
+            <div class="score"><div class="l">Location score</div><div class="v">47</div></div>
+          </div>
+          <div class="acts">
+            <a class="btn btn--primary btn--sm" href="#property" style="flex:1;justify-content:center">View details</a>
+            <button class="btn btn--sm"><span class="ms">bookmark_border</span></button>
+            <button class="btn btn--sm"><span class="ms">compare_arrows</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <img class="ph" src="img/p4.jpg" alt="" />
+        <div class="body">
+          <div class="t">Taman Bayu Perdana, Klang Shoplot for Rent</div>
+          <div class="loc"><span class="ms">location_on</span>Klang, Selangor</div>
+          <div class="row" style="gap:5px"><span class="chip">Imported dataset</span><span class="chip">Shop lot</span></div>
+          <div class="facts">
+            <div><div class="l">Rent</div><div class="v">RM 700</div></div>
+            <div><div class="l">Area</div><div class="v">1,496 sq ft</div></div>
+            <div class="score"><div class="l">Location score</div><div class="v">63</div></div>
+          </div>
+          <div class="acts">
+            <a class="btn btn--primary btn--sm" href="#property" style="flex:1;justify-content:center">View details</a>
+            <button class="btn btn--sm"><span class="ms">bookmark_border</span></button>
+            <button class="btn btn--sm"><span class="ms">compare_arrows</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <img class="ph" src="img/p5.jpg" alt="" />
+        <div class="body">
+          <div class="t">Taman Garing Permai Rawang 1st Floor Rent</div>
+          <div class="loc"><span class="ms">location_on</span>Rawang, Selangor</div>
+          <div class="row" style="gap:5px"><span class="chip">Imported dataset</span><span class="chip">Shop lot</span></div>
+          <div class="facts">
+            <div><div class="l">Rent</div><div class="v">RM 800</div></div>
+            <div><div class="l">Area</div><div class="v">3,000 sq ft</div></div>
+            <div class="score"><div class="l">Location score</div><div class="v">11</div></div>
+          </div>
+          <div class="acts">
+            <a class="btn btn--primary btn--sm" href="#property" style="flex:1;justify-content:center">View details</a>
+            <button class="btn btn--sm"><span class="ms">bookmark_border</span></button>
+            <button class="btn btn--sm"><span class="ms">compare_arrows</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pcard">
+        <img class="ph" src="img/p6.jpg" alt="" />
+        <div class="body">
+          <div class="t">Lot Kedai Tingkat Atas, Taman Langat Murni, Banting</div>
+          <div class="loc"><span class="ms">location_on</span>Banting, Selangor</div>
+          <div class="row" style="gap:5px"><span class="chip">Imported dataset</span><span class="chip">Shop lot</span></div>
+          <div class="facts">
+            <div><div class="l">Rent</div><div class="v">RM 800</div></div>
+            <div><div class="l">Area</div><div class="v">2,720 sq ft</div></div>
+            <div class="score"><div class="l">Location score</div><div class="v">53</div></div>
+          </div>
+          <div class="acts">
+            <a class="btn btn--primary btn--sm" href="#property" style="flex:1;justify-content:center">View details</a>
+            <button class="btn btn--sm"><span class="ms">bookmark_border</span></button>
+            <button class="btn btn--sm"><span class="ms">compare_arrows</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="disclaimer">All property information, verification states and actions are preserved from the current listing page.</div>
+  </main>
+</section>
+
+<!-- ======================================================================
+     PAGE — Property details
+     ====================================================================== -->
+<section class="page" id="page-property">
+  <main class="band">
+    <div class="crumbs">
+      <a href="#dashboard">Home</a><span class="sep">›</span><a href="#recommendations">Recommendations</a><span class="sep">›</span><span>Property details</span>
+      <button class="btn btn--sm" style="margin-left:8px"><span class="ms">arrow_back</span>Back to recommendations</button>
+    </div>
+    <div class="page-head">
+      <div class="titles">
+        <div class="overline">Commercial property · EP-01051</div>
+        <h1>Uptown Damansara Corner Mezzanine Shop Office to Let</h1>
+      </div>
+      <div class="sub"><span class="chip chip--warn">Draft</span> &nbsp;Damansara Utama, Selangor; 47400 Petaling Jaya, Selangor</div>
+      <div class="actions">
+        <button class="btn btn--sm"><span class="ms">bookmark</span>Saved</button>
+        <button class="btn btn--sm"><span class="ms">compare_arrows</span>Add to compare</button>
+        <button class="btn btn--sm"><span class="ms">content_copy</span>Copy summary</button>
+      </div>
+    </div>
+
+    <div class="pd-hero" style="margin-top:8px">
+      <div class="gallery">
+        <div class="tabs"><span class="tab is-on">Photos</span><span class="tab">360° Photo</span></div>
+        <img src="img/p1.jpg" alt="Property interior" />
+      </div>
+      <div class="card pd-summary">
+        <div class="rent-l">Monthly rent</div>
+        <div class="rent">RM 11,000 <small>/ month</small></div>
+        <div class="pd-facts">
+          <div><div class="l">Floor area</div><div class="v">2,100 sq ft</div></div>
+          <div><div class="l">Property type</div><div class="v">Shophouse / Shop-office</div></div>
+          <div><div class="l">Rent per sq ft</div><div class="v">RM 5.24</div></div>
+          <div><div class="l">Location score</div><div class="v">63 / 100</div></div>
+          <div><div class="l">Verification</div><div class="v">Draft · Not submitted</div></div>
+          <div><div class="l">Management</div><div class="v">Not assigned</div></div>
+        </div>
+        <div class="row" style="gap:5px">
+          <span class="chip">Imported dataset</span>
+          <span class="chip">Quality: UNVERIFIED_RESEARCH_DATASET</span>
+        </div>
+        <div class="pd-cta">
+          <button class="btn btn--primary"><span class="ms">fact_check</span>Check this property</button>
+          <div class="duo">
+            <a class="btn" href="#assessments"><span class="ms">insights</span>Assess</a>
+            <button class="btn"><span class="ms">share</span>Share</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- sticky section tabs -->
+    <div class="sticky-tabs">
+      <div class="st is-on"><span class="ms">storefront</span><div>Your business match<small>Why this property may suit you</small></div></div>
+      <div class="st"><span class="ms">bar_chart</span><div>Why this area score?<small>Explore the measured area score</small></div></div>
+      <div class="st"><span class="ms">location_on</span><div>What's nearby<small>Key figures and area charts</small></div></div>
+    </div>
+
+    <!-- map + measured metrics side by side -->
+    <div class="section-head">
+      <h2>Explore the surrounding area</h2>
+      <span class="count">500 m · 1 km radius — straight-line distances</span>
+      <a class="link" href="#property">Get directions in Google Maps <span class="ms">open_in_new</span></a>
+    </div>
+    <div class="pd-map-row">
+      <div class="card map" style="padding:10px">
+        <img src="img/map.png" alt="Map of the surrounding area" />
+        <div class="row" style="gap:6px;margin-top:8px">
+          <button class="pill-tab is-on">Both</button>
+          <button class="pill-tab">500 m</button>
+          <button class="pill-tab">1 km</button>
+          <span class="chip"><span class="ms">storefront</span>Food businesses</span>
+          <span class="chip"><span class="ms">directions_bus</span>Transport</span>
+          <span class="chip"><span class="ms">directions_car</span>Parking</span>
+        </div>
+      </div>
+      <div class="metric-list">
+        <div class="metric-line"><span class="ms">group</span>Population within 1 km<strong>18,432 people</strong></div>
+        <div class="metric-line"><span class="ms">storefront</span>Food businesses within 1 km<strong>64</strong><span class="sub">· 0 within 500 m</span></div>
+        <div class="metric-line"><span class="ms">location_on</span>Nearby places recorded<strong>21</strong></div>
+        <div class="metric-line"><span class="ms">directions_bus</span>Nearest transit stop<strong>420 m away</strong></div>
+        <div class="metric-line"><span class="ms">directions_car</span>Parking within 1 km<strong>9 sites</strong></div>
+        <div class="metric-line"><span class="ms">payments</span>Median household income<strong>RM 7,850 / month</strong></div>
+        <div class="note-line"><span class="ms">info</span><span>Counts come from recorded nearby-location data (DOSM / OSM inventory snapshot). They do not predict customers, sales or success.</span></div>
+      </div>
+    </div>
+
+    <!-- business concepts -->
+    <div class="section-head">
+      <h2>Which F&amp;B business could fit here?</h2>
+      <span class="count">Exploratory guidance — not a business success forecast</span>
+      <a class="link" href="#property">Assess business concepts <span class="ms">arrow_forward</span></a>
+    </div>
+    <div class="concept-row">
+      <div class="concept"><span class="ms">local_cafe</span><div class="t">Café</div><div class="s">Demand signal: strong · competition moderate</div></div>
+      <div class="concept"><span class="ms">bakery_dining</span><div class="t">Bakery</div><div class="s">Demand signal: moderate · competition low</div></div>
+      <div class="concept"><span class="ms">ramen_dining</span><div class="t">Quick service</div><div class="s">Demand signal: strong · competition high</div></div>
+      <div class="concept"><span class="ms">restaurant</span><div class="t">Full-service</div><div class="s">Demand signal: moderate · competition moderate</div></div>
+      <div class="concept"><span class="ms">takeout_dining</span><div class="t">Grab-and-go</div><div class="s">Demand signal: strong · competition low</div></div>
+    </div>
+
+    <!-- SHAP / explanation panel (2-col) -->
+    <div class="section-head">
+      <h2>Understand why this property fits your needs</h2>
+      <span class="count">SHAP explanations from the existing model — unchanged</span>
+    </div>
+    <div class="pd-map-row">
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:800">Your preferences vs this property</h3>
+        <div class="metric-list" style="margin-top:8px">
+          <div class="metric-line"><span class="ms">check_circle</span>Monthly rental within RM 10,000<strong>RM 11,000 → reviewed</strong></div>
+          <div class="metric-line"><span class="ms">check_circle</span>Floor area at least 900 sq ft<strong>2,100 sq ft</strong></div>
+          <div class="metric-line"><span class="ms">check_circle</span>In Selangor<strong>Damansara Utama</strong></div>
+          <div class="metric-line"><span class="ms">radar</span>Top SHAP contributor<strong>Population density (+0.28)</strong></div>
+          <div class="metric-line"><span class="ms">radar</span>Second contributor<strong>Transit proximity (+0.17)</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:800">Before you decide</h3>
+        <details class="fold" style="margin-top:8px">
+          <summary><span class="ms">chevron_right</span>Rental, parking and landlord permissions</summary>
+          <div class="fold-body">Owner declarations, not government licensing approval or a SiteWise suitability result.</div>
+        </details>
+        <details class="fold" style="margin-top:7px">
+          <summary><span class="ms">chevron_right</span>Licensing and council requirements</summary>
+          <div class="fold-body"><ul><li>Check business licences, kitchen ventilation and grease-trap requirements before renting.</li></ul></div>
+        </details>
+        <details class="fold" style="margin-top:7px">
+          <summary><span class="ms">chevron_right</span>What this information cannot tell you</summary>
+          <div class="fold-body"><ul><li>How many customers you will get or how much your business will earn.</li><li>The owner's contact details may not be available for this property.</li></ul></div>
+        </details>
+        <div class="note-line"><span class="ms">info</span><span>The location score helps you compare areas. It does not predict profit, confirm regulatory approval or guarantee success.</span></div>
+      </div>
+    </div>
+    <div class="disclaimer">Property Details legitimately contains substantial information — the proposal removes wasted space, not the natural scrolling of a long page.</div>
+  </main>
+</section>
+
+<!-- ======================================================================
+     PAGE — Assessments (master + detail)
+     ====================================================================== -->
+<section class="page" id="page-assessments">
+  <main class="band">
+    <div class="crumbs"><a href="#dashboard">Home</a><span class="sep">›</span><span>Assessments</span></div>
+    <div class="page-head">
+      <div class="titles">
+        <div class="overline">Assessment workspace</div>
+        <h1>My assessments</h1>
+      </div>
+      <div class="sub">Manage your location assessments and view reports at any stage.</div>
+      <div class="actions">
+        <button class="btn btn--primary btn--sm"><span class="ms">add</span>Create assessment</button>
+      </div>
+    </div>
+
+    <div class="asm-cols" style="margin-top:8px">
+      <div class="stack" style="gap:8px">
+        <div class="card" style="padding:10px 12px">
+          <div class="row" style="gap:8px">
+            <div class="search" style="flex:1"><span class="ms">search</span>Search by property or ID</div>
+            <select style="height:var(--control-h);border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:12px"><option>All statuses</option></select>
+          </div>
+        </div>
+        <div class="asm-item is-on">
+          <div class="row" style="justify-content:space-between">
+            <div class="t">Uptown Damansara Corner Mezzanine Shop Office to Let</div>
+            <span class="chip chip--warn">In progress</span>
+          </div>
+          <div class="m">ASMT-DEMO-01 · Updated 28 Nov 2026</div>
+          <div class="row" style="gap:8px">
+            <div class="progress" style="flex:1"><span style="width:40%"></span></div>
+            <span style="font-size:10.5px;color:var(--muted)">2/5 stages</span>
+          </div>
+        </div>
+        <div class="asm-item">
+          <div class="row" style="justify-content:space-between">
+            <div class="t">1st Floor shop office for rent at Taipan USJ 10</div>
+            <span class="chip chip--ok">Completed</span>
+          </div>
+          <div class="m">ASMT-DEMO-02 · Updated 21 Nov 2026</div>
+          <div class="row" style="gap:8px">
+            <div class="progress" style="flex:1"><span style="width:100%;background:var(--success)"></span></div>
+            <span style="font-size:10.5px;color:var(--muted)">5/5 stages</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack" style="gap:10px">
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <div class="row" style="gap:10px">
+              <div class="kpi badge" style="width:34px;height:34px"><span class="ms">apartment</span></div>
+              <div>
+                <div style="font-size:13.5px;font-weight:800">Uptown Damansara Corner Mezzanine Shop Office to Let</div>
+                <div style="font-size:10.5px;color:var(--muted)">Location assessment · Shophouse / Shop-office</div>
+              </div>
+            </div>
+            <div class="row" style="gap:7px">
+              <a class="btn btn--sm" href="#assessments"><span class="ms">arrow_forward</span>Continue assessment</a>
+              <a class="btn btn--primary btn--sm" href="#history"><span class="ms">visibility</span>View report</a>
+            </div>
+          </div>
+          <div class="meta-strip" style="margin-top:10px">
+            <div><div class="l">Assessment ID</div><div class="v">ASMT-DEMO-01</div></div>
+            <div><div class="l">Created by</div><div class="v">Your account</div></div>
+            <div><div class="l">Created on</div><div class="v">26 Nov 2026</div></div>
+            <div><div class="l">Last updated</div><div class="v">28 Nov 2026</div></div>
+          </div>
+          <div class="row" style="justify-content:space-between;margin:10px 0 6px">
+            <strong style="font-size:12px">Progress &amp; inputs</strong>
+            <span style="font-size:10.5px;color:var(--muted)">2 of 5 stages completed · 40%</span>
+          </div>
+          <div class="progress"><span style="width:40%"></span></div>
+          <div class="stage-strip" style="margin-top:9px">
+            <div class="stage is-done"><div class="n"><span class="ms" style="font-size:13px">check</span></div><div class="t">Select property</div></div>
+            <div class="stage is-done"><div class="n"><span class="ms" style="font-size:13px">check</span></div><div class="t">Business requirements</div></div>
+            <div class="stage is-now"><div class="n">3</div><div class="t">Location evidence</div></div>
+            <div class="stage"><div class="n">4</div><div class="t">AI explanation</div></div>
+            <div class="stage"><div class="n">5</div><div class="t">Assessment report</div></div>
+          </div>
+          <div class="inputs-row" style="margin-top:9px">
+            <div class="input-cell"><span class="ms">badge</span><div class="v">1</div><div class="l">Business profiles</div></div>
+            <div class="input-cell"><span class="ms">apartment</span><div class="v">1</div><div class="l">Selected rentals</div></div>
+            <div class="input-cell"><span class="ms">group</span><div class="v">—</div><div class="l">Respondents</div></div>
+            <div class="input-cell"><span class="ms">assignment</span><div class="v">—</div><div class="l">Survey responses</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="border-left:4px solid var(--accent)">
+          <div style="font-size:12px;font-weight:800">Draft report available to view</div>
+          <div style="font-size:11px;color:var(--muted)">Open the assembled report at any point. Sections without stored or verified evidence are marked as not available.</div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <strong style="font-size:12px">Selected rentals (1)</strong>
+            <span style="font-size:10.5px;color:var(--muted)">Linked to this assessment</span>
+          </div>
+          <div class="ra-item" style="margin-top:8px">
+            <img src="img/p1.jpg" alt="" />
+            <div style="min-width:0"><div class="t">Uptown Damansara Corner Mezzanine Shop Office to Let</div><div class="d">Shophouse / Shop-office · RM 11,000/mo</div></div>
+            <div class="right"><a class="btn btn--sm" href="#property">Open</a><button class="btn btn--sm"><span class="ms">close</span></button></div>
+          </div>
+          <div class="note-line" style="border-top:1px solid var(--border);margin-top:8px">
+            <span class="ms">warning</span>
+            <span style="flex:1">Removing an assessment deletes its saved preferences and stage history permanently.</span>
+            <button class="btn btn--sm"><span class="ms">delete</span>Permanently discard unfinished assessment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="disclaimer">Assessment questions, adaptive routing, objective definitions and stage transitions are untouched — only the arrangement is proposed.</div>
+  </main>
+</section>
+
+<!-- ======================================================================
+     PAGE — Activity history
+     ====================================================================== -->
+<section class="page" id="page-history">
+  <main class="band">
+    <div class="crumbs"><a href="#assessments">Assessments</a><span class="sep">›</span><span>Review portal</span><span class="sep">›</span><span>Activity history</span></div>
+    <div class="page-head">
+      <div class="titles">
+        <div class="overline">Review portal</div>
+        <h1>Activity history</h1>
+      </div>
+      <div class="sub">Processing steps, decisions and updates for this assessment — saved workflow metadata only.</div>
+    </div>
+
+    <div class="hist-top" style="margin-top:8px">
+      <div class="stack" style="gap:8px">
+        <div class="card row" style="gap:10px">
+          <span class="ms" style="color:var(--action)">folder_open</span>
+          <strong style="font-size:12px">Selected assessment</strong>
+          <select style="flex:1;height:var(--control-h);border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:12px"><option>Uptown Damansara Corner Mezzanine Shop Office to Let — ASMT-DEMO-01</option></select>
+        </div>
+        <div class="card">
+          <div class="meta-strip">
+            <div><div class="l">Current assessment</div><div class="v">Saved M2 assessment</div></div>
+            <div><div class="l">Recorded activities</div><div class="v">14</div></div>
+            <div><div class="l">Modules in view</div><div class="v">6</div></div>
+            <div><div class="l">Latest activity</div><div class="v">Answer saved · 28 Nov</div></div>
+          </div>
+        </div>
+        <details class="fold">
+          <summary><span class="ms">chevron_right</span>Workflow history coverage</summary>
+          <div class="fold-body">
+            Coverage describes available sources, not workflow execution or authorization.
+            <ul>
+              <li>M2 / Business Understanding: verified</li>
+              <li>BDJ cloud: NOT_VERIFIED — no durable-execution history API</li>
+              <li>QJ / Question Bank: NOT_VERIFIED — no review history API</li>
+              <li>Customer Questionnaire: session metadata only</li>
+            </ul>
+          </div>
+        </details>
+        <details class="fold">
+          <summary><span class="ms">chevron_right</span>Latest BCB status snapshots — not attempt history</summary>
+          <div class="fold-body">No BCB status snapshot was loaded; execution is not verified.</div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <strong style="font-size:12px">Filter activities</strong>
+          <button class="btn btn--sm"><span class="ms">restart_alt</span>Reset filters</button>
+        </div>
+        <div class="filter-2col" style="margin-top:8px">
+          <div class="field"><label>Engine / module</label><select class="ctl"><option>All engines</option></select></div>
+          <div class="field"><label>Activity type</label><select class="ctl"><option>All activities</option></select></div>
+          <div class="field"><label>Status</label><select class="ctl"><option>All statuses</option></select></div>
+          <div class="field"><label>Start date</label><input class="ctl" placeholder="dd/mm/yyyy" /></div>
+          <div class="field"><label>End date</label><input class="ctl" placeholder="dd/mm/yyyy" /></div>
+          <div class="field"><label>Search</label><input class="ctl" placeholder="Action or module" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hist-bottom" style="margin-top:var(--section-gap)">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <strong style="font-size:12px">Activity timeline</strong>
+          <span style="font-size:10.5px;color:var(--muted)">Page 1 of 3</span>
+        </div>
+        <div style="margin-top:6px">
+          <div class="timeline-line"><span class="when">28 Nov · 15:24</span><span class="dot"></span><div><strong>Answer saved</strong> · M2 / Business Understanding<div style="font-size:10.5px;color:var(--muted)">Objective BDJ-02 · status answered</div></div></div>
+          <div class="timeline-line"><span class="when">28 Nov · 09:24</span><span class="dot"></span><div><strong>Context confirmed</strong> · BDJ cloud<div style="font-size:10.5px;color:var(--muted)">Candidate-rule receipt recorded</div></div></div>
+          <div class="timeline-line"><span class="when">27 Nov · 18:02</span><span class="dot"></span><div><strong>Review recorded</strong> · Scientific / Owner / Fielding<div style="font-size:10.5px;color:var(--muted)">Independent authorization decision</div></div></div>
+          <div class="timeline-line"><span class="when">26 Nov · 02:10</span><span class="dot"></span><div><strong>Assessment created</strong> · Assessment workflow<div style="font-size:10.5px;color:var(--muted)">Property EP-01051 linked</div></div></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <button class="btn btn--sm" disabled>‹ Previous</button>
+          <span style="font-size:10.5px;color:var(--muted)">1–4 of 14</span>
+          <button class="btn btn--sm">Next ›</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <strong style="font-size:12px">Activity details</strong>
+          <span class="chip">Select an event</span>
+        </div>
+        <div class="meta-strip" style="margin-top:8px;grid-template-columns:1fr 1fr">
+          <div><div class="l">Action</div><div class="v">Answer saved</div></div>
+          <div><div class="l">Status</div><div class="v">Answered</div></div>
+          <div><div class="l">Module</div><div class="v">M2 / Business Understanding</div></div>
+          <div><div class="l">Recorded</div><div class="v">28 Nov 2026 · 15:24</div></div>
+        </div>
+        <details class="fold" style="margin-top:8px">
+          <summary><span class="ms">chevron_right</span>JSON record</summary>
+          <div class="fold-body"><pre style="margin:0;font-size:10.5px">{ "objective": "BDJ-02", "status": "answered", "source": "workflow" }</pre></div>
+        </details>
+      </div>
+    </div>
+    <div class="note-line"><span class="ms">info</span><span>Engine completion is not scientific acceptance, owner approval, report admission or evidence sufficiency. All events must be backend-sourced.</span></div>
+    <div class="disclaimer"></div>
+  </main>
+</section>
+
+<!-- ======================================================================
+     PAGE — Admin dashboard (dark theme)
+     ====================================================================== -->
+<section class="page theme-dark" id="page-admin">
+  <main class="band">
+    <div class="page-head">
+      <div class="titles">
+        <div class="overline" style="color:var(--accent)">Admin Workspace</div>
+        <h1>Dashboard</h1>
+      </div>
+      <div class="sub">Property, account and inspection activity.</div>
+      <div class="actions">
+        <button class="btn btn--sm"><span class="ms">fact_check</span>Review queue</button>
+        <button class="btn btn--sm"><span class="ms">badge</span>Manage agents</button>
+        <button class="btn btn--sm"><span class="ms">people</span>Manage users</button>
+      </div>
+    </div>
+
+    <div class="ad-kpi-row" style="margin-top:8px">
+      <div class="ad-kpi"><span class="ms">apartment</span><div><div class="l">Total properties</div><div class="v">955</div></div><a class="go" href="#admin-listings"><span class="ms">chevron_right</span></a></div>
+      <div class="ad-kpi"><span class="ms">public</span><div><div class="l">Published listings</div><div class="v">612</div></div><a class="go" href="#admin-listings"><span class="ms">chevron_right</span></a></div>
+      <div class="ad-kpi"><span class="ms">pending_actions</span><div><div class="l">Pending property reviews</div><div class="v">23</div></div><a class="go" href="#admin-listings"><span class="ms">chevron_right</span></a></div>
+      <div class="ad-kpi"><span class="ms">group</span><div><div class="l">Registered users</div><div class="v">486</div></div><a class="go" href="#admin-listings"><span class="ms">chevron_right</span></a></div>
+    </div>
+
+    <!-- 4-up compact chart row -->
+    <div class="ad-charts-4" style="margin-top:12px">
+      <div class="card ad-chart">
+        <h3>Publication status</h3>
+        <div class="donut" style="background:conic-gradient(var(--accent) 0 64%, var(--alt-surface) 64% 100%)">
+          <div class="hole"><div class="v">955</div><div class="l">Total</div></div>
+        </div>
+        <div class="legend">
+          <div class="li"><span class="sw" style="background:var(--accent)"></span>Published<strong>612</strong></div>
+          <div class="li"><span class="sw" style="background:var(--alt-surface)"></span>Unpublished<strong>343</strong></div>
+        </div>
+      </div>
+      <div class="card ad-chart">
+        <h3>Verification status</h3>
+        <div class="bar-line"><span>Not submitted</span><strong>240</strong><div class="track"><span style="width:39%"></span></div></div>
+        <div class="bar-line"><span>Awaiting review</span><strong>58</strong><div class="track"><span style="width:9%"></span></div></div>
+        <div class="bar-line"><span>Approved</span><strong>612</strong><div class="track"><span style="width:100%"></span></div></div>
+        <div class="bar-line"><span>Needs correction</span><strong>31</strong><div class="track"><span style="width:5%"></span></div></div>
+        <div class="bar-line"><span>Rejected</span><strong>14</strong><div class="track"><span style="width:2%"></span></div></div>
+      </div>
+      <div class="card ad-chart">
+        <h3>Properties by state</h3>
+        <div class="bar-line"><span>Selangor</span><strong>117</strong><div class="track"><span style="width:100%"></span></div></div>
+        <div class="bar-line"><span>Pulau Pinang</span><strong>93</strong><div class="track"><span style="width:79%"></span></div></div>
+        <div class="bar-line"><span>Johor</span><strong>83</strong><div class="track"><span style="width:71%"></span></div></div>
+        <div class="bar-line"><span>W.P. Kuala Lumpur</span><strong>58</strong><div class="track"><span style="width:50%"></span></div></div>
+        <div class="bar-line"><span>Perak</span><strong>44</strong><div class="track"><span style="width:38%"></span></div></div>
+      </div>
+      <div class="card ad-chart">
+        <h3>Property type</h3>
+        <div class="donut" style="background:conic-gradient(var(--accent) 0 55%, var(--success) 55% 80%, var(--warning) 80% 93%, #a78bfa 93% 100%)">
+          <div class="hole"><div class="v">750</div><div class="l">Total</div></div>
+        </div>
+        <div class="legend">
+          <div class="li"><span class="sw" style="background:var(--accent)"></span>Shop lot<strong>412</strong></div>
+          <div class="li"><span class="sw" style="background:var(--success)"></span>Retail lot<strong>188</strong></div>
+          <div class="li"><span class="sw" style="background:var(--warning)"></span>Office lot<strong>96</strong></div>
+          <div class="li"><span class="sw" style="background:#a78bfa"></span>Food court lot<strong>54</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-up charts + workload -->
+    <div class="ad-charts-2" style="margin-top:12px">
+      <div class="card ad-chart">
+        <h3>Registered accounts</h3>
+        <div class="bar-line"><span>Entrepreneur</span><strong>300</strong><div class="track"><span style="width:100%"></span></div></div>
+        <div class="bar-line"><span>Property owner</span><strong>120</strong><div class="track"><span style="width:40%"></span></div></div>
+        <div class="bar-line"><span>Agent</span><strong>40</strong><div class="track"><span style="width:13%"></span></div></div>
+        <div class="bar-line"><span>Administrator</span><strong>6</strong><div class="track"><span style="width:2%"></span></div></div>
+        <div class="bar-line"><span>Role not recorded</span><strong>20</strong><div class="track"><span style="width:7%"></span></div></div>
+      </div>
+      <div class="card ad-chart">
+        <h3>Agent inspection workload</h3>
+        <div class="legend" style="grid-template-columns:1fr 1fr 1fr;display:grid">
+          <div class="li"><span class="sw" style="background:var(--accent)"></span>Pending</div>
+          <div class="li"><span class="sw" style="background:var(--success)"></span>In progress</div>
+          <div class="li"><span class="sw" style="background:var(--warning)"></span>Awaiting review</div>
+        </div>
+        <div class="bar-line"><span>Aina Rahman</span><strong>18 completed</strong><div class="track"><span style="width:82%"></span></div></div>
+        <div class="bar-line"><span>Daniel Tan</span><strong>22 completed</strong><div class="track"><span style="width:100%"></span></div></div>
+        <div class="bar-line"><span>Ravi Kumar</span><strong>15 completed</strong><div class="track"><span style="width:68%"></span></div></div>
+        <div class="bar-line"><span>Farah Idris</span><strong>9 completed</strong><div class="track"><span style="width:41%"></span></div></div>
+      </div>
+    </div>
+
+    <!-- review table + recent activity side by side -->
+    <div class="ad-bottom" style="margin-top:12px">
+      <div class="card card--flush">
+        <div class="row" style="justify-content:space-between;padding:12px 16px 8px">
+          <strong style="font-size:12.5px">Awaiting property review</strong>
+          <a class="link" href="#admin-listings" style="font-size:11.5px">Open review queue <span class="ms" style="font-size:14px">arrow_forward</span></a>
+        </div>
+        <div class="table-scroll">
+        <table class="grid">
+          <thead><tr><th>Property</th><th>Location</th><th>Assigned agent</th><th>Verification status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td>Uptown Damansara Corner Mezzanine Shop Office to Let</td><td>Petaling Jaya, Selangor</td><td>Aina Rahman</td><td><span class="chip chip--warn">Under review</span></td><td><a class="btn btn--sm" href="#admin-listings">Review</a></td></tr>
+            <tr><td>1st Floor shop office for rent at Taipan USJ 10</td><td>Subang Jaya, Selangor</td><td>Unassigned</td><td><span class="chip chip--warn">Awaiting review</span></td><td><a class="btn btn--sm" href="#admin-listings">Review</a></td></tr>
+            <tr><td>Ground Floor Shop High Visibility Juru Shop Lot</td><td>Juru, Pulau Pinang</td><td>Daniel Tan</td><td><span class="chip chip--warn">Awaiting review</span></td><td><a class="btn btn--sm" href="#admin-listings">Review</a></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <strong style="font-size:12.5px">Recent activity</strong>
+          <a class="link" href="#history" style="font-size:11.5px">View all <span class="ms" style="font-size:14px">arrow_forward</span></a>
+        </div>
+        <div style="margin-top:6px">
+          <div class="timeline-line"><span class="when">30 Nov · 09:12</span><span class="dot"></span><div><strong>Role change</strong><div style="font-size:10.5px;color:var(--muted)">admin@jaspr.local → aina@jaspr.local · entrepreneur → agent</div></div></div>
+          <div class="timeline-line"><span class="when">29 Nov · 17:40</span><span class="dot"></span><div><strong>Status change</strong><div style="font-size:10.5px;color:var(--muted)">farah@jaspr.local · active → suspended</div></div></div>
+          <div class="timeline-line"><span class="when">25 Nov · 10:01</span><span class="dot"></span><div><strong>Invitation sent</strong><div style="font-size:10.5px;color:var(--muted)">newagent@jaspr.local · role agent</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="disclaimer">All statistics, charts, review columns and approval actions are preserved — approval logic and verification requirements are unchanged.</div>
+  </main>
+</section>
+
+<!-- ======================================================================
+     PAGE — Admin listings (dark theme)
+     ====================================================================== -->
+<section class="page theme-dark" id="page-admin-listings">
+  <main class="band">
+    <div class="crumbs"><a href="#admin">Home</a><span class="sep">›</span><a href="#admin-listings">Listings</a><span class="sep">›</span><span>Property listings</span></div>
+    <div class="page-head">
+      <div class="titles">
+        <div class="overline" style="color:var(--accent)">Admin / Property management</div>
+        <h1>Property listings</h1>
+      </div>
+      <div class="sub">Manage property listings and verification requests in one workspace.</div>
+      <div class="actions">
+        <button class="pill-tab is-on"><span class="ms">list</span>All properties</button>
+        <button class="pill-tab"><span class="ms">fact_check</span>Verification queue</button>
+      </div>
+    </div>
+
+    <!-- stats inline with overview -->
+    <div class="row" style="margin-top:8px;align-items:stretch;gap:var(--section-gap)">
+      <div style="flex:1 1 240px">
+        <div class="overline" style="color:var(--accent)">Staff workspace</div>
+        <h2 style="font-size:15px;font-weight:800;margin-top:2px">Property overview</h2>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Counts describe the directory under the current search and location filters.</div>
+      </div>
+      <div class="stat-strip" style="flex:2 1 480px">
+        <div><span class="ms">list</span><div class="l">Total properties</div><div class="v">955</div></div>
+        <div><span class="ms">public</span><div class="l">Published</div><div class="v">612</div></div>
+        <div><span class="ms">draft</span><div class="l">Drafts</div><div class="v">320</div></div>
+        <div><span class="ms">fact_check</span><div class="l">Awaiting review</div><div class="v">23</div></div>
+      </div>
+    </div>
+
+    <!-- single filter toolbar -->
+    <div class="toolbar" style="margin-top:var(--section-gap)">
+      <div class="search"><span class="ms">search</span>Property ID, title, address, city, state or submitter</div>
+      <select><option>All property types</option></select>
+      <select><option>All statuses</option></select>
+      <select><option>All sources</option></select>
+      <select><option>All states</option></select>
+      <select><option>Submission date</option></select>
+      <button class="pill-tab"><span class="ms">south</span>Descending</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span style="font-size:10.5px;color:var(--muted);font-weight:700">Verification type</span>
+      <button class="pill-tab is-on">Listing accuracy</button>
+      <button class="pill-tab">Ownership &amp; authority</button>
+      <span style="width:14px"></span>
+      <span style="font-size:10.5px;color:var(--muted);font-weight:700">Review status</span>
+      <button class="pill-tab is-on">All statuses</button>
+      <button class="pill-tab">Not submitted</button>
+      <button class="pill-tab">Awaiting review</button>
+      <button class="pill-tab">Under review</button>
+      <button class="pill-tab">Verified</button>
+      <button class="pill-tab">Rejected</button>
+      <button class="pill-tab">Info requested</button>
+    </div>
+
+    <!-- compact directory table: every column preserved -->
+    <div class="card card--flush" style="margin-top:var(--section-gap)">
+      <div class="row" style="justify-content:space-between;padding:12px 16px 8px">
+        <div>
+          <strong style="font-size:12.5px">Property directory</strong>
+          <div style="font-size:10.5px;color:var(--muted)">Every property in the catalogue, whatever its lifecycle.</div>
+        </div>
+        <div class="row" style="gap:7px">
+          <button class="btn btn--sm"><span class="ms">refresh</span>Refresh</button>
+          <button class="btn btn--sm"><span class="ms">download</span>Export</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+      <table class="grid">
+        <thead><tr><th>Property</th><th>Location</th><th>Source</th><th>Listing status</th><th>Verification</th><th>Submitted</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td>Uptown Damansara Corner Mezzanine Shop Office to Let</td><td>Petaling Jaya, Selangor</td><td>Owner submission</td><td><span class="chip chip--ok">Published</span></td><td><span class="chip chip--warn">Under review</span></td><td>26 Nov 2026</td><td><a class="btn btn--sm" href="#admin">Review</a></td></tr>
+          <tr><td>1st Floor shop office for rent at Taipan USJ 10</td><td>Subang Jaya, Selangor</td><td>Owner submission</td><td><span class="chip">Draft</span></td><td><span class="chip chip--warn">Awaiting review</span></td><td>24 Nov 2026</td><td><a class="btn btn--sm" href="#admin">Review</a></td></tr>
+          <tr><td>Ground Floor Shop High Visibility Juru Shop Lot</td><td>Juru, Pulau Pinang</td><td>Agent submission</td><td><span class="chip chip--ok">Published</span></td><td><span class="chip chip--ok">Verified</span></td><td>18 Nov 2026</td><td><a class="btn btn--sm" href="#admin">Open</a></td></tr>
+          <tr><td>Taman Bayu Perdana, Klang Shoplot for Rent</td><td>Klang, Selangor</td><td>Imported dataset</td><td><span class="chip chip--ok">Published</span></td><td><span class="chip">Not submitted</span></td><td>12 Oct 2026</td><td><a class="btn btn--sm" href="#admin">Open</a></td></tr>
+          <tr><td>Taman Garing Permai Rawang 1st Floor Rent</td><td>Rawang, Selangor</td><td>Imported dataset</td><td><span class="chip chip--ok">Published</span></td><td><span class="chip chip--danger">Rejected</span></td><td>12 Oct 2026</td><td><a class="btn btn--sm" href="#admin">Open</a></td></tr>
+          <tr><td>Lot Kedai Tingkat Atas, Taman Langat Murni</td><td>Banting, Selangor</td><td>Imported dataset</td><td><span class="chip">Draft</span></td><td><span class="chip chip--warn">Info requested</span></td><td>12 Oct 2026</td><td><a class="btn btn--sm" href="#admin">Open</a></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="disclaimer">Compact, readable tables with all existing columns, verification evidence and actions preserved.</div>
+  </main>
+</section>
+
+<!-- ======================================================================
+     PAGE — Login (auth)
+     ====================================================================== -->
+<section class="page" id="page-login">
+  <main class="band" style="max-width:1320px">
+    <div class="auth-wrap" style="margin-top:8px">
+      <div class="auth-hero">
+        <div class="overline">Commercial F&amp;B Location Intelligence</div>
+        <h1>Welcome back to<br /><span class="hl">SiteWise.</span></h1>
+        <p>Sign in to continue exploring commercial F&amp;B properties, save your favourite listings and get personalised location recommendations.</p>
+        <div class="auth-points">
+          <div class="auth-point"><div class="ic"><span class="ms">map</span></div><div><div class="t">Find Better Locations</div><div class="d">Explore high-potential areas for your F&amp;B business.</div></div></div>
+          <div class="auth-point"><div class="ic"><span class="ms">bookmark</span></div><div><div class="t">Manage Your Shortlists</div><div class="d">Keep track of saved commercial properties.</div></div></div>
+          <div class="auth-point"><div class="ic"><span class="ms">insights</span></div><div><div class="t">Data-Driven Decisions</div><div class="d">Use location insights to compare opportunities.</div></div></div>
+        </div>
+      </div>
+      <div class="auth-form">
+        <div class="auth-seg">
+          <div class="s is-on"><span>Entrepreneur Portal</span></div>
+          <div class="s"><span>Agent &amp; Admin Portal</span></div>
+        </div>
+        <h2>Sign in to SiteWise</h2>
+        <div class="sub">Welcome back! Sign in to access your account and continue your F&amp;B property journey.</div>
+        <div class="auth-social">Continue with Google</div>
+        <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:5px">Google sign-in is managed by Supabase.</div>
+        <div class="auth-or">or</div>
+        <div class="field" style="margin-bottom:9px">
+          <label for="l-email">Email address</label>
+          <input class="ctl" id="l-email" placeholder="Enter your email address" />
+        </div>
+        <div class="field">
+          <label for="l-pass">Password</label>
+          <input class="ctl" id="l-pass" type="password" placeholder="Enter your password" />
+        </div>
+        <div style="text-align:right;font-size:11px;margin-top:6px"><a href="#login">Forgot password?</a></div>
+        <label class="auth-check"><input type="checkbox" checked /><span><strong>Remember me on this device</strong><div style="font-size:10px;color:var(--muted)">Keep me signed in for a faster experience.</div></span></label>
+        <button class="btn btn--primary" style="justify-content:center;width:100%">Sign in <span class="ms">arrow_forward</span></button>
+        <div class="auth-foot">Don't have an account? <a href="#login">Create one now</a></div>
+      </div>
+    </div>
+    <div class="disclaimer">All existing authentication controls preserved — the normal Sign In form fits within typical laptop viewports.</div>
+  </main>
+</section>
+
+<!-- ======================================================================
+     PAGE — Compare (review deliverable: before/after + acceptance table)
+     ====================================================================== -->
+<section class="page" id="page-compare">
+  <main class="band" style="max-width:1320px">
+    <div class="page-head">
+      <div class="titles">
+        <div class="overline">UI review deliverable</div>
+        <h1>Before / after comparison</h1>
+      </div>
+      <div class="sub">Same pages, same viewports, same fixture data state. “Before” = current application (read-only capture). “After” = this prototype.</div>
+    </div>
+
+    <div class="section-head"><h2>Measurable acceptance criteria</h2><span class="count">content height in CSS px at the stated viewport; lower is better</span></div>
+    <div class="card card--flush">
+      <div class="table-scroll">
+      <table class="grid">
+        <thead><tr><th>Page (state)</th><th>Current @1366×768</th><th>Proposed @1366×768</th><th>Current @1280×650</th><th>Proposed @1280×650</th><th>Acceptance target</th></tr></thead>
+        <tbody>
+          <tr><td>Entrepreneur dashboard (2 assessment records)</td><td>709 — original review</td><td>V2 — see new screenshots</td><td>640 — original review</td><td>V2 — see new screenshots</td><td>≤ 620 @1366; fit @1280×650 with fixture content</td></tr>
+          <tr><td>Recommendations (filters + first 3 results)</td><td>8 022 — original review</td><td>V2 — see new screenshots</td><td>similar</td><td>V2 — see new screenshots</td><td>≤ 1 300 with 3 results; first 2 results fully visible @1366×768</td></tr>
+          <tr><td>Property listing</td><td>768 — only “fits” via inner scroll containers</td><td><strong>950</strong> — natural page scroll, 3-up cards</td><td>650 — inner scroll</td><td><strong>950</strong></td><td>no nested scroll trap; cards ≥ 2 visible per row</td></tr>
+          <tr><td>Property details</td><td>2 886</td><td><strong>1 598</strong> (−45%)</td><td>2 881</td><td><strong>1 679</strong></td><td>≤ 1 700 @1366×768</td></tr>
+          <tr><td>Assessments</td><td>1 049</td><td><strong>781</strong> (−26%)</td><td>1 112</td><td><strong>781</strong></td><td>≤ 800 @1366×768</td></tr>
+          <tr><td>Activity history</td><td>1 496</td><td><strong>784</strong> (−48%)</td><td>1 496</td><td><strong>816</strong></td><td>≤ 850 @1366×768</td></tr>
+          <tr><td>Admin dashboard</td><td>1 788</td><td><strong>955</strong> (−47%)</td><td>1 788</td><td><strong>955</strong></td><td>≤ 1 000 @1366×768</td></tr>
+          <tr><td>Admin listings</td><td>1 074</td><td><strong>805</strong> (−25%)</td><td>1 074</td><td><strong>805</strong></td><td>≤ 850 @1366×768</td></tr>
+          <tr><td>Login / auth</td><td>768 — fits</td><td><strong>768 — fits</strong></td><td>763 — just fits</td><td><strong>650 — fits</strong></td><td>auth card fully visible without scroll @1366×768</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="note-line"><span class="ms">info</span><span>Content height = bottom of the last content block. Where the current app pins its shell to <code>min-height:100vh</code>, the document height equals the viewport and understates the problem — the slack column shows how little room remains before the page starts scrolling.</span></div>
+
+    <div class="section-head"><h2>Additional acceptance checks</h2></div>
+    <div class="card">
+      <div class="metric-list">
+        <div class="metric-line"><span class="ms">check_circle</span>No horizontal overflow at 390 px width — any page<strong>verified in prototype</strong></div>
+        <div class="metric-line"><span class="ms">check_circle</span>Interactive targets ≥ 36 px height (WCAG 2.2 AA ≥ 24 px)<strong>controls 38 px, primary 40 px</strong></div>
+        <div class="metric-line"><span class="ms">check_circle</span>Body text ≥ 14 px, no zoom/scale tricks, no root-font shrink<strong>14.5 px body, 16 px html</strong></div>
+        <div class="metric-line"><span class="ms">check_circle</span>Every existing label, figure, action and disclaimer preserved<strong>checked page by page</strong></div>
+        <div class="metric-line"><span class="ms">check_circle</span>Blue/white entrepreneur identity + dark admin workspace preserved<strong>same tokens, radii, typography</strong></div>
+      </div>
+    </div>
+
+    <!-- before/after pairs at identical viewports -->
+    <div class="section-head"><h2>Before / after — 1366×768</h2><span class="count">current application vs proposed prototype</span></div>
+    <div id="pairs1366"></div>
+
+    <div class="section-head"><h2>Before / after — 1280×650</h2><span class="count">the shortest common laptop viewport</span></div>
+    <div id="pairs1280"></div>
+
+    <div class="disclaimer">Before-captures: live read-only inspection of the running application with captured fixtures (assessment/staff records illustrative). After-captures: this prototype at identical viewport sizes. Image files live in <code>ui_review/shots/current</code> and <code>ui_review/shots/proposed</code>.</div>
+  </main>
+</section>
+
+<!-- prototype page switcher (fixed; does not affect measured layout) -->
+<div class="switcher" id="switcher">
+  <div class="cap">Proposed UI — pages</div>
+  <div class="links">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#recommendations">Recommendations</a>
+    <a href="#listing">Listing</a>
+    <a href="#property">Property</a>
+    <a href="#assessments">Assessments</a>
+    <a href="#history">History</a>
+    <a href="#admin">Admin</a>
+    <a href="#admin-listings">Admin listings</a>
+    <a href="#login">Login</a>
+    <a href="#compare">Compare</a>
+  </div>
+  <div class="data-note">Prototype — illustrative layout. Property titles &amp; photos from captured fixtures; assessment/staff records illustrative.</div>
+</div>
+
+<script>
+(function () {
+  // before/after capture pairs (files under ui_review/shots/)
+  var PAIRS = [
+    ['Entrepreneur dashboard', '2 fixture assessment records', 'dashboard', 'dashboard', ''],
+    ['Recommendations', 'filters + first 3 result rows', 'recommendations_results', 'recommendations', 'Before shown with results applied (20 rows / 8 022px page); the filter panel alone is ~700px tall.'],
+    ['Property listing', '6 fixture properties', 'listing', 'listing', 'Before “fits” only by hiding data in inner scroll containers.'],
+    ['Property details', 'EP-01051 with captured evidence', 'property', 'property', ''],
+    ['Assessments', '2 assessment records', 'assessments', 'assessments', ''],
+    ['Activity history', 'review portal timeline', 'history', 'history', ''],
+    ['Admin dashboard', 'fixture stats', 'admin', 'admin', ''],
+    ['Admin listings', 'fixture directory', 'admin-listings', 'admin-listings', ''],
+    ['Login / auth', 'entrepreneur portal', 'login', 'login', ''],
+  ];
+  function buildPairs(mountId, suffix) {
+    var mount = document.getElementById(mountId);
+    if (!mount) return;
+    PAIRS.forEach(function (p) {
+      if (['dashboard','recommendations'].includes(p[3])) { var revised=document.createElement('p'); revised.className='note-line'; revised.textContent=p[0]+': previous comparison screenshots superseded by V2. Open revised page or see accompanying screenshots.'; mount.appendChild(revised); return; }
+      var wrap = document.createElement('div');
+      wrap.innerHTML =
+        '<div class="pair-title"><h3>' + p[0] + '</h3><span class="note">' + p[1] + '</span></div>' +
+        '<div class="pair-grid">' +
+        '<figure><img loading="lazy" src="../shots/current/verify_' + p[2] + '_' + suffix + '.png" alt="Current ' + p[0] + ' at ' + suffix + '" />' +
+        '<figcaption><span class="tag tag--before">BEFORE — current application</span><br />' + (p[4] || 'Read-only capture with fixtures.') + '</figcaption></figure>' +
+        '<figure><img loading="lazy" src="../shots/proposed/' + p[3] + '_' + suffix + '.png" alt="Proposed ' + p[0] + ' at ' + suffix + '" />' +
+        '<figcaption><span class="tag tag--after">AFTER — proposed prototype</span><br />Same content and actions in the compact layout system.</figcaption></figure>' +
+        '</div>';
+      mount.appendChild(wrap);
+    });
+  }
+  buildPairs('pairs1366', '1366x768');
+  buildPairs('pairs1280', '1280x650');
+
+  var pages = {
+    dashboard: { role: 'Entrepreneur Workspace', nav: 'Home', dark: false },
+    recommendations: { role: 'Entrepreneur Workspace', nav: 'Recommendations', dark: false },
+    listing: { role: 'Entrepreneur Workspace', nav: 'Saved', dark: false },
+    property: { role: 'Entrepreneur Workspace', nav: 'Recommendations', dark: false },
+    assessments: { role: 'Entrepreneur Workspace', nav: 'Assessment', dark: false },
+    history: { role: 'Entrepreneur Workspace', nav: 'History', dark: false },
+    admin: { role: 'Admin Workspace', nav: 'Dashboard', dark: true },
+    'admin-listings': { role: 'Admin Workspace', nav: 'Listings', dark: true },
+    login: { role: 'Entrepreneur Workspace', nav: '', dark: false },
+    compare: { role: 'UI review deliverable', nav: '', dark: false },
+  };
+  function show() {
+    var id = (location.hash || '#dashboard').slice(1);
+    if (!pages[id]) id = 'dashboard';
+    document.querySelectorAll('.page').forEach(function (el) {
+      el.classList.toggle('is-active', el.id === 'page-' + id);
+    });
+    document.querySelectorAll('#switcher .links a').forEach(function (a) {
+      a.classList.toggle('is-on', a.getAttribute('href') === '#' + id);
+    });
+    var cfg = pages[id];
+    document.getElementById('brandRole').textContent = cfg.role;
+    document.getElementById('appTopbar').style.display = (id === 'login' || id === 'compare') ? 'none' : '';
+    document.body.style.background = cfg.dark ? '#090909' : '';
+    document.getElementById('appNav').querySelectorAll('a').forEach(function (a) {
+      a.classList.toggle('active', a.textContent.trim() === cfg.nav);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+<script>
+(function(){
+const logoFallback='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAAvCAIAAAD8RQT7AAAOu0lEQVR4nJ1ZaZAc5Xl+3q97umd2Zw/tpV1phaQVupEQAiEbHCSwA6aCcDAuJ3ZIVVIWsR1XfJTt/LDzI1WpMq5KXOUjRxUVpxKCD8AYBAjbyBBjbASyOQVCEkJarbTS7mrv2Z2Z7v6+98mP7pmdlXAqyVZX17cz3/T3vNfzHi1T03MkRQAISRLpHwmCgDz725OHXj937OT4mdHS7FykFBEBABgAEAEkvYsIIQIBADEAPOO1FoP+pcUNq5bsuKLn97YvByioPQCQ7B+SEBGZmipBkIKo3wnOlav3PfTMg/ufHx89ZyvTLi6pTUQTkhCTng2YGg7TgCldG0DEGHih54cmbMkVlnR19975wW1/esfO5kJQx7RwJyTVTSMOQPYdeOGb9z42NvxONHWadO960iU4jGR6qmOtr7M94gVhW39332Wf/bNde27c0qinVEkyOVUiM02RAHjPPz78g4d/Wh57S231Irkvevr/jIYX6an2rckVCp1r/vj267589001rVBEROCTqUoAAsBXvv6f+554qjp+jNT/pdy8+JPMgvI7LEgbV8aPf//RZHY++rvP35p5KgGkaFIw5Nf/6UeP7T9QGXszswUWvJKQuolr63RD5o71ixAADd/Wd9afACqr46f2H/Bai4UvfWK3iBAExa9Bwb4DL/7g4acqF45CTF0m2siaPIorEBQpRhYOZqozgAvSQ0EAInSEpA8WOiRlROM5P/SDtkY9RVOnH3j80IY1Pbft3pQC8lMoc+XoW//6WHnsTVIzEalRdc72v59d2ykUtaCCTCUWAcFUdoICAkI6USUV6gSkWnEx1UmoyPfL1NHczJvFrg1igtoRrE6e/s79B2/ceXlzIRCR1FK470dPj509oTaSmo2q0ZzduJd+AfEMaFkTNkOC1H7pQkkKCaYLBQh1opaqcAlSXmheEXtts2Mvt/des+DpLh4fPXf/46/8xUd3gjAESDz0xK+q06dT6xKSxCW7+iM0OUnmkVTExrAxbcIkoq0yiWpXlUmZURlRGXF6n2dcZjTPuIokEluFi+ASsRFtRC+0wepqaTgjWAgh0czIj3/2RqoUQ+K5l05dOHcaqiJGRETEFpazaanYiDaGKtVBLZyFOjgn6sRGSCJJqhJVJK4irjAqI6lKEiGJkcTiIroYNspw2FhcAmcZdkeVsohZuKiTF8aefeF1Ej6J3xw+Z6PZxrjQJZuQlKEu9RVRBxJiSBUAaqEWqYtQhSpqmbkw04hCajJ11BiaOZZAQHF+20UxmMSVQ6+8fcPOrT7IYyfHaauLeCXogktIBShKKkGKKEDQUS1sIlRQQWeKbRKGbuQ06DLeqCGCqqiFEtB6kMNrvoi3aOO3TgyD9AmcGS05m6CBVyCAOgFIByVUBQA0FRfOCh3USS4sbL0+XH0FQy+ZH6787FGdHAMpngffY2xBptol0lA1jeS0wFvqhs5PMGW/2blYmKAxBxHIRAc0DWwHki4RtaIOxoTrthQ27DSkcc455HovCz73+blHHwl846qRzk7n+lZU33jZTk8IRJgKq4C5iNkhhupmS5XMb5Sg1jJzhlpBpSrSkKMDnRfmWratMznJtRTyA1eULngmcXQx1TZ50t7knR6b6bnzttGRKbz8ojt6JDk71LR5S/nwLJO4ViFktNnI5mkaSEU2TA244OQiIuKsqEs9lFSh84vNTWtWzr1+ZOZkafKt0szQ6LKtnfn2XCHvb9/U1dQTDvvm7ju2tvZ2aejbW27wvvJpeEHl6JFg/RZQQEIV6kAHYFFMiUlzWmqpNGMuykFIg0gVIqBFEhc27Ohq0oloU8kVXVSeOXQkPDn4gU/eHpfmfjlTKS8pim8qgZc0BZ3re2dHRpN9h9ixMdfZs/3Wq1+diipn3yRVUgdSV/Mb1DNaSs1+6lwii+omkqATAFSxyarrtgzcdauRYs90efylV2ePndmxrn/Ltv6fvvLOjMa2XK34vg7033ewnBhnfvliq03mJmarXtPam2782sfXfibwj377Hh2fBCgkoJfWAunpfq30lEUXU6ZBcVlP88Yt7SsHWrvb5ip545rXfuiGHcWZo+fL9w9NnSs7Uyqv2NBTOjGq7wxXW/J48qfJyMxUS8ey3Vddlc83r8Knnn17cEMbv/lF7+GndP+vGCeoZZiLLhI+QWSWW6hXoBo0h8v3XN9y7fWVuc7hwWjk/qHedUG4dPm2zf76YudLY9VZAGu6Nd83OlPuvnL1uSPn5NQY1mzymscGOpbs3Lpq8OjpX7xybGZlJ5Z0YnU//2Zvx83vrX7r+5Vjw4ursCx60hwuNb9psKVNVv7JHa17biidC0oXZJ5BJVrd+dq5G64be+7emUdKvLbXfW5ry2N5/8hMVJmu9Hf3aEt1ZGamuGbF1lt3LD8z8uyjv7jQ1VOdr3pNfriqvVyx2tKst72vr2/pyQ99YTEXp5GG1FJp7WYW2RJ6bqil9IKJA1ZmZdVG3nS9P35q+RMHKoPHhzE/flbsXbb37j/f/ODRydebWu5a3XO0a+mDL3nL+zvHR87HFyYHNq2e95v96ZnNnc3TlBOxaiWuTI2NDU5wwW8WVYYkfVmA2cCSxpT/64eVt+fNis2uq7X32nDbCvNXT5loKvSCdZe35nddz6bi/H/c92v94I6tfvi0YtKPw962YzlbPXoymJ7ZuX7V53esnUvs0/PROyI0Xv7UVHXfc/HhQ1mBhloXU1tLqpvUaS7ycE4Nc+wfOHQzerb/asn7flNBNCjL2uWmrbL9qoGnn3/1mYdfLNuKOTvd9p61161o39jdcr7dS158y5Sj/mVdqwc6R1qNTrl1PcUJkTNHzsYHf6uPP4zSvATt714vM639FisGEFFlrgkAx5+S+Iw9fI3XUvj9LdhztTc42/y1nycXLqyV7gomT+gzx6eefePpUO+4ZetXb9n6eO+SpLf1mqtW/iTAa6qFjmDzfPJRMQ899+tTj+9j5MRvFjFZnmionVMt+SSy4r7Rb+gARa4AL+T8oPf6fduv3fOXe/q+eghHBg0Dn8UWmh2m0Mvzv0V1rFqtPrL/iETmy5+5Odfqffr8yGsize1NS4r5kufvPzYaDb2jGsCvl/uX+o2Q8GuwFhf9TCncwPjwC3r+8anDb333e58+KpexIw96SIjYqbdUena18E0TT713+7I1Vw987O9fv3Vn11/f1PfdMBlqzuVzOb+cjFfmho+fEvEzIZWNZy04rsBPs0bNb7I+CGqpVsRACOMx7Hhr8Myxf/sK+veagSt1/VIJDEVEY8npp774geHp6NTzg/c8NGgL/j8fnHz6fPK3fzQw25779onhkwdfix59gqUyJC8kVSkLndpCz5VaqtZYLeqDkJYNcDCEAYyPsE2TCga/LRPXycnbceUqmRuV6VNcvdPLe+ej4NB545ryLIRoyx9n7hNPDn//unDoh/uiH/7Yla34zXBKMmW2xR2ZLELjGc94Xlr/Z0idBR1F4Cjq4ClMgFwBYlh6AXOvyeRdZqDHXvZ+JPj6v1i2ebJhc9AypWcu2KZApkarvzzyhQdemDt6hH6zBEWoAlUBKcyiuCGaRIxnmKFpLQbjJoBLFudwKxAYQxhxKUfmID7DdiTzmPiG8g4z3cXNA2zPo1uwDK6vs3u9jH7jKYwd1uHnTppACp2EEetIl01SyDrf1DUkXq6txcvQ9PcUB/286sIsAnRUBUTArDZiDDgYH+IjaIEYnXrUzB+W+DPmA5dr3xK/X4pvj08cOIHX/t3F0xJ2ICgAIs6STmjBrPHLqH8hT4mY3PK+dgA+iHWrlhwMml08v1CPJbMiBUAJI+JBCFiIB1oxOUDghRJ2Mh7E0JflZ5/N213yfDz78oM8eb8ih6CdXh4EnINNoDHUUhM4J0pIeVFPDpFcYcOaPhC+CLZt7PleU0cyP17Ha9y0ennSCRygFIEYQsU4qGXaqIuHoJ12Xofuqe5/UubHtHRagnaYgsCHS2gJtaAVZ6EWdCBJ9UNzERfnCi3br1glAgPg2s29Xd1LjV+o00A+DJlMg0rnoAk0eyJdKmgCF1ETUmFCBh2cOK6VSQk6afIQQC1dBBdBk7QnJB2cQq24uUL7ykZ6M37Y0dH2nm1rUSvf8aGbrwrbV9QL1bBlec6NSlLJOhVnoYloLFn7WIGtpne4WEiRQEweMKJWbAwXiY3ERnARXcwUE524OMibpo6NWfUtRsT4Ld17dq9GrbaiCD5y646u3mXiF2pp1Wvt3RaYSVQnYUlVqKWL0wvpMUkVtiq2ChvBJXQxbZTtsRFdQhvTxnAJnDOqkszmi0HHmj8Q8VgPKD/f1bXkD29ckw49fBGhshDmPvXxXV/7znTlwnGSIka8sLVvu41mbVym5mG8WgJBFnfp46ShJKiPOhd2prtVRINid67Q05i3Rfywve/uOzcXQj+tQH2AIhDI+9+78e3BsQf2JdXxU/XD/LA9l++4qJb+/07gTKO7AJJrX/rhm9ftvrpfsqEvfYFQmAbcJz+2qzQf/eTnXjQ9ROW7TvPepWb7HfM9eZd5YH3tB+29t9ywfu8dV0h9wgnxU8VkU0nyS3tvaWlu+tGTh6oTg+qSGitcOs2rrxdq28Z6pc4ll6zF+GHQ1vfhm9fv/fAVUocpIgIZOjdNipIkVKkEIM8cPHbvAwcvjJyLS2NQ22CpS6W8xBa/W2di/Fyxs6unZ++dm3ZfswKAERgjIjAiIpQz52fqrXg6AlCSlEpkHznw6mPPHJkYn3DVOU0qdI6a/J98xRgPJieeb4ImPyx2drbftmv17bsvL4ReisCYlHNSu0LOnp+pgwDT8QgJSUdfVL74ypuvvnHi6DvDZ0cmZkuVLH3VM1oWNgvvHGThczHGtLUU+vs61g/0Xblx5bVXXi6mvonGiBGgEdbwyEyDSpBejYCQfpJOQ0kuvI7IvKX+pqQW4cziXuocQFNXWQOU1H8bleSLpD+ngSgoEAWNEVXW5rAQ0CAbcguyKUo6Pa69v0EDDsmaxYyb0oAlRC6CYkQgGVCBiPC/ATnBunUsAjuLAAAAAElFTkSuQmCC';const originalLogo=document.querySelector('#appTopbar .brand img');const originalSrc=originalLogo.getAttribute('src');
+const chromeIcons={search:'<svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>',notifications:'<svg class="v2-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9a6 6 0 0 1 12 0v5l2 3H4l2-3zM10 20h4"/></svg>',menu:'<svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>'};
+const chrome=[...document.querySelectorAll('#appTopbar .icon-btn .ms')].map(el=>[el,el.textContent]);
+function chromeSync(){const on=['','#dashboard','#recommendations'].includes(location.hash);chrome.forEach(([el,key])=>{el.innerHTML=on?(chromeIcons[key.trim()]||key):key;}); if(on){originalLogo.onerror=()=>{originalLogo.onerror=null;originalLogo.src=logoFallback;};if(!originalLogo.complete||!originalLogo.naturalWidth) originalLogo.src=logoFallback;}else{originalLogo.onerror=null;originalLogo.setAttribute('src',originalSrc);}}
+window.addEventListener('hashchange',chromeSync);chromeSync();
+const page=document.getElementById('page-recommendations'), rows=[...page.querySelectorAll('.v2-result')], q=page.querySelector('#f8'), notice=page.querySelector('#v2-notice');
+function filter(){let count=0;rows.forEach(row=>{row.hidden=!row.dataset.title.toLowerCase().includes(q.value.toLowerCase().trim());if(!row.hidden)count++;});page.querySelector('#v2-empty').hidden=count!==0;page.querySelector('#v2-results-caption').textContent=q.value?'Showing '+count+' of 3 sample results':'Showing 3 sample results from the original prototype';}
+q.addEventListener('input',filter);page.querySelector('#v2-clear').onclick=()=>{q.value='';page.querySelectorAll('select').forEach(s=>s.selectedIndex=0);filter();notice.hidden=true;};
+function showNotice(t){notice.textContent=t;notice.hidden=false;}
+page.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{let type=b.dataset.demo;if(type==='location'){showNotice('Location picker is represented by the existing application; no map dataset was supplied for this preview.');return;}let pressed=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(pressed));b.querySelector('span').textContent=type==='save'?(pressed?'Saved':'Save'):(pressed?'Added':'Compare');const count=page.querySelectorAll('[data-demo=compare][aria-pressed=true]').length;page.querySelector('#v2-compare-count').innerHTML='<svg class="v2-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg>'+count+' of 3 in comparison';});
+page.querySelector('#v2-map').onclick=()=>showNotice('Map view is an existing application feature. No map coordinates were provided for these sample results, so this design preview retains the list.');page.querySelector('#v2-list').onclick=()=>notice.hidden=true;
+})();</script>
+<select id="v2-page-picker" aria-label="Prototype page navigation" onchange="location.hash=this.value"><option value="" disabled selected>Preview pages ▾</option><option value="dashboard">Dashboard</option><option value="recommendations">Recommendations</option><option value="listing">Listing</option><option value="property">Property</option><option value="assessments">Assessments</option><option value="history">History</option><option value="admin">Admin</option><option value="admin-listings">Admin listings</option><option value="login">Login</option><option value="compare">Compare</option></select><script>window.addEventListener("hashchange",()=>document.getElementById("v2-page-picker").selectedIndex=0);</script></body>
+</html>

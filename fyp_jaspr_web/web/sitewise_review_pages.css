@@ -273,7 +273,7 @@
   flex-direction: column;
   gap: 9px;
   padding: 12px;
-  max-height: 760px;
+  max-height: min(760px, calc(100dvh - 140px));
   overflow: auto;
 }
 
@@ -758,7 +758,7 @@
   flex-direction: column;
   gap: 5px;
   padding: 12px;
-  max-height: 780px;
+  max-height: min(780px, calc(100dvh - 140px));
   overflow: auto;
 }
 

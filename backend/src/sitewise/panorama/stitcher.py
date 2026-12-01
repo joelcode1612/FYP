@@ -1160,6 +1160,24 @@ def solve_channel_median_gains(
     if not edges:
         return gains
 
+    # §11: per-frame incidence lists, built once, in ORIGINAL edge order.
+    # The update for frame f touches only its own edges, so each Gauss–Seidel
+    # pass scans |incident(f)| entries instead of the whole edge list per
+    # frame — on the 44-frame reference session roughly a frame-count fewer
+    # scans per pass. The accumulation order within each frame is preserved
+    # (same edges, same sequence, same ridge-first denominator), and the
+    # if/elif branch semantics for the degenerate a==b edge are mirrored, so
+    # the update — and therefore the solved gains — is bit-identical to the
+    # full scan while costing O(frames + edges) per pass instead of
+    # O(frames · edges).
+    incidence: list[list[tuple[bool, int, float, list[float]]]] = [
+        [] for _ in range(frame_count)
+    ]
+    for a, b, weight, ratios in edges:
+        incidence[a].append((True, b, weight, ratios))
+        if b != a:
+            incidence[b].append((False, a, weight, ratios))
+
     # In-place Gauss–Seidel over the edges, matching the Dart update order:
     # earlier frames' new values are visible to later frames within a pass.
     solved = [[0.0 for _ in range(frame_count)] for _ in range(3)]
@@ -1170,13 +1188,12 @@ def solve_channel_median_gains(
             for f in range(frame_count):
                 numerator = 0.0
                 denominator = ridge_weight
-                for a, b, weight, ratios in edges:
-                    if a == f:
-                        numerator += weight * (x[b] - ratios[channel])
-                        denominator += weight
-                    elif b == f:
-                        numerator += weight * (x[a] + ratios[channel])
-                        denominator += weight
+                for is_a, other, weight, ratios in incidence[f]:
+                    if is_a:
+                        numerator += weight * (x[other] - ratios[channel])
+                    else:
+                        numerator += weight * (x[other] + ratios[channel])
+                    denominator += weight
                 nxt = numerator / denominator
                 largest_change = max(largest_change, abs(nxt - x[f]))
                 x[f] = nxt
@@ -1365,15 +1382,31 @@ def worst_viewport_gap(
     )
 
 
-def _encode_jpeg(path: Path, width: int, height: int, rgb: np.ndarray) -> bool:
+def _encode_jpeg(
+    path: Path,
+    width: int,
+    height: int,
+    rgb: np.ndarray,
+    *,
+    quality: int = 95,
+    full_chroma: bool = True,
+) -> bool:
     if rgb.ndim == 1:
         image = rgb.reshape(height, width, 3)
     else:
         image = rgb
     bgr = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+    params = [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)]
+    if full_chroma:
+        # 4:4:4 keeps chroma edges crisp at the ceiling line, door frames and
+        # furniture boundaries — 4:2:0 subsampling is what smears red and blue
+        # structure across a wide seam band. The panorama is the deliverable,
+        # so it pays the extra bytes; diagnostic maps are not encoded here.
+        params.append(int(cv2.IMWRITE_JPEG_SAMPLING_FACTOR))
+        params.append(int(cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444))
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not cv2.imwrite(str(path), bgr):
+        if not cv2.imwrite(str(path), bgr, params):
             return False
     except Exception:
         return False

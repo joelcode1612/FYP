@@ -31,7 +31,11 @@ from sitewise.db.session import get_db
 from sitewise.dependencies import CurrentUser
 from sitewise.ingestion.sources.gtfs_importer import is_transit_stale
 from sitewise.ml.pu_expanded import expanded_display_scores
-from sitewise.repositories.catalog_repository import PROPERTY_COLUMNS, CatalogRepository
+from sitewise.repositories.catalog_repository import (
+    PROPERTY_FROM,
+    PROPERTY_SELECT,
+    CatalogRepository,
+)
 from sitewise.repositories.fyp_property_repository import FypPropertyRepository
 from sitewise.services.catalog_listing_details_service import CatalogListingDetailsService
 from sitewise.services.business_concept_service import BusinessConceptService
@@ -41,8 +45,8 @@ from sitewise.services.property_management_service import resolve_management
 
 router = APIRouter()
 
-# Exact column order consumed by lib/data/api_property_repository.dart.
-_SELECT_COLUMNS = ", ".join(PROPERTY_COLUMNS)
+# Catalogue columns plus canonical operational verification/publication fields.
+_SELECT_COLUMNS = PROPERTY_SELECT
 
 AnalyticsSession = Annotated[Session, Depends(get_analytics_db)]
 
@@ -65,8 +69,8 @@ def list_catalog_properties(
     rows = (
         session.execute(
             text(
-                f"SELECT {_SELECT_COLUMNS} FROM fyp.catalogue_properties "
-                "ORDER BY id LIMIT :limit OFFSET :offset"
+                f"SELECT {_SELECT_COLUMNS} {PROPERTY_FROM} "
+                "ORDER BY p.id LIMIT :limit OFFSET :offset"
             ),
             {"limit": limit, "offset": offset},
         )
