@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -15,6 +17,8 @@ import 'package:fyp/shared/presentation/components/provider_ui.dart';
 import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 import 'package:fyp/features/property_management/data/provider_workspace_service.dart';
 import 'package:fyp/features/property_management/application/provider_listings_service.dart';
+import 'package:fyp/features/property_management/presentation/widgets/owner_workflow_ui.dart';
+import 'package:fyp/features/property_management/presentation/pages/owner_property_workflow_mobile_page.dart';
 
 /// Existing provider detail route resolver. Agents see the shared listing
 /// details presentation; Owners keep their management details page. The
@@ -77,16 +81,42 @@ class _ProviderPropertyDetailMobilePageState
   Future<void> _load() async {
     final role = ref.read(authNotifierProvider).user?.role ?? AppRole.owner;
     final request = _loadDetail(role);
-    _locationFuture = ServiceLocator.recommendations.analysis(
-      '${widget.listingId}',
-    );
+    // Public analysis is never requested speculatively. It starts only when
+    // the loaded row is approved AND published and the Extra tab is selected.
+    _locationFuture = null;
     if (!mounted) return;
     // A block body is required: an arrow-bodied assignment returns the Future
     // itself, and Flutter's setState rejects that with a red error screen.
     setState(() {
       _future = request;
+      _selectedTab = 0;
     });
     await settleRefresh(request);
+  }
+
+  /// Re-checks public eligibility on every build (open, refresh, returning
+  /// from another screen and listing-revision updates share this path). A row
+  /// that lost publication is put back on Basic with stale analysis cleared.
+  void _syncEligibility(ProviderListing listing) {
+    final eligible = OwnerWorkflow.of(listing).showExtra;
+    if (!eligible) {
+      if (_selectedTab != 0 || _locationFuture != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          setState(() {
+            _selectedTab = 0;
+            _locationFuture = null;
+          });
+        });
+      }
+      return;
+    }
+    if (_selectedTab == 1) {
+      // The operational rental-property id is the identifier this repository
+      // resolves for public analysis; no catalogue substitution is invented.
+      _locationFuture ??=
+          ServiceLocator.recommendations.analysis('${listing.id}');
+    }
   }
 
   Future<_DetailData> _loadDetail(AppRole role) async {
@@ -119,8 +149,77 @@ class _ProviderPropertyDetailMobilePageState
     final owner = await ServiceLocator.ownerListings.getListing(
       '${widget.listingId}',
     );
-    return _DetailData(listing: found, owner: owner, management: management);
+    // One private evidence read for this page, never one per list card.
+    VerificationDocument? ownershipDocument;
+    try {
+      final status = await ServiceLocator.propertyVerification
+          .statusForProperty('${widget.listingId}');
+      final documents = status.documents
+          .where(
+            (doc) =>
+                doc.verificationType == VerificationDimension.ownership &&
+                doc.isActive,
+          )
+          .toList();
+      if (documents.isNotEmpty) ownershipDocument = documents.first;
+    } on Object {
+      // Evidence display is optional; the rest of the management page remains
+      // available and the backend re-checks proof at request time.
+    }
+    return _DetailData(
+      listing: found,
+      owner: owner,
+      management: management,
+      ownershipDocument: ownershipDocument,
+    );
   }
+
+  Future<void> _previewOwnershipDocument(VerificationDocument document) async {
+    try {
+      final bytes = await ServiceLocator.propertyVerification
+          .downloadDocument(document.documentId);
+      if (!mounted) return;
+      final name = document.originalFilename.toLowerCase();
+      final image = name.endsWith('.png') ||
+          name.endsWith('.jpg') ||
+          name.endsWith('.jpeg') ||
+          name.endsWith('.webp');
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(document.originalFilename),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: bytes.isEmpty
+                ? const Text('The stored file is empty.')
+                : image
+                ? Image.memory(Uint8List.fromList(bytes))
+                : Text(
+                    'Private document downloaded (${bytes.length} bytes).',
+                  ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  } catch (error) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          readableFailure(
+            error,
+            fallback: 'The ownership proof could not be opened.',
+          ),
+        ),
+      ),
+    );
+  }
+}
 
   Future<void> _requestChange() async {
     final rentController = TextEditingController();
@@ -250,10 +349,6 @@ class _ProviderPropertyDetailMobilePageState
       backgroundColor: providerCanvas,
       appBar: ProviderPageAppBar(
         title: widget.inspectionFirst ? 'Inspect Property' : 'Manage Property',
-        subtitle: widget.inspectionFirst
-            ? 'Verify property information and complete the inspection.'
-            : 'Manage property information, photographs and listing status.',
-        eyebrow: 'MANAGED LISTING',
       ),
       body: RefreshIndicator(
         color: SitewiseColors.action,
@@ -282,6 +377,8 @@ class _ProviderPropertyDetailMobilePageState
             final data = snapshot.data!;
             final listing = data.listing;
             final location = data.owner;
+            final workflow = OwnerWorkflow.of(listing);
+            _syncEligibility(listing);
             return providerContent(
               children: [
                 _propertyHero(listing),
@@ -300,20 +397,27 @@ class _ProviderPropertyDetailMobilePageState
                     ]),
                   ),
                 const SizedBox(height: 12),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 0, label: Text('Basic')),
-                    ButtonSegment(value: 1, label: Text('Extra')),
-                  ],
-                  selected: {_selectedTab},
-                  onSelectionChanged: (value) =>
-                      setState(() => _selectedTab = value.first),
-                  style: const ButtonStyle(
-                    visualDensity: VisualDensity.compact,
+                // Before approval AND publication the Extra tab does not
+                // exist at all — not even disabled — and public analysis is
+                // never requested.
+                if (workflow.showExtra) ...[
+                  SegmentedButton<int>(
+                    segments: const [
+                      ButtonSegment(value: 0, label: Text('Basic')),
+                      ButtonSegment(value: 1, label: Text('Extra')),
+                    ],
+                    selected: {_selectedTab},
+                    onSelectionChanged: (value) => setState(() {
+                      _selectedTab = value.first;
+                      _syncEligibility(listing);
+                    }),
+                    style: const ButtonStyle(
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                if (_selectedTab == 0) ...[
+                  const SizedBox(height: 12),
+                ],
+                if (!workflow.showExtra || _selectedTab == 0) ...[
                   Row(
                     children: [
                       Expanded(
@@ -341,6 +445,15 @@ class _ProviderPropertyDetailMobilePageState
                     ),
                     if (listing.psfDisplay.isNotEmpty)
                       _factRow('Rental rate', listing.psfDisplay),
+                    _factRow(
+                      'Address verification',
+                      switch (data.owner?.addressValidationStatus) {
+                        'validated' => 'Validated',
+                        'partially_validated' => 'Partially validated',
+                        'unconfirmed' => 'Unconfirmed',
+                        _ => 'Not reported',
+                      },
+                    ),
                     _factRow(
                       'Publication',
                       listing.isPublished ? 'Published' : 'Not published',
@@ -453,8 +566,13 @@ class _ProviderPropertyDetailMobilePageState
                   if (location?.latitude != null &&
                       location?.longitude != null) ...[
                     const SizedBox(height: 12),
-                    _propertyMap(location!.latitude!, location.longitude!),
+                    _propertyMap(
+                      location!.latitude!,
+                      location.longitude!,
+                      showRadius: workflow.showExtra,
+                    ),
                   ],
+                  ..._ownerWorkflowSections(data, workflow),
                 ] else ...[
                   SegmentedButton<int>(
                     segments: const [
@@ -469,22 +587,35 @@ class _ProviderPropertyDetailMobilePageState
                     ),
                   ),
                   const SizedBox(height: 12),
-                  FutureBuilder<LocationAnalysis>(
-                    future: _locationFuture,
-                    builder: (context, result) => result.hasError
-                        ? const ProviderCard(
-                            title: 'Location intelligence',
-                            child: Text(
-                              'Location analysis is unavailable right now.',
-                            ),
-                          )
-                        : result.connectionState != ConnectionState.done
-                        ? const ProviderCard(
-                            title: 'Location intelligence',
-                            child: LinearProgressIndicator(),
-                          )
-                        : _locationDashboard(result.data!),
-                  ),
+                  if (_locationFuture == null)
+                    const ProviderCard(
+                      title: 'Location intelligence',
+                      child: Text(
+                        'Public location analysis is loading for this published property.',
+                      ),
+                    )
+                  else
+                    FutureBuilder<LocationAnalysis>(
+                      future: _locationFuture,
+                      builder: (context, result) => result.hasError
+                          ? const ProviderCard(
+                              title: 'Location intelligence',
+                              child: Text(
+                                'Location analysis is unavailable right now.',
+                              ),
+                            )
+                          : result.connectionState != ConnectionState.done
+                          ? const ProviderCard(
+                              title: 'Location intelligence',
+                              child: LinearProgressIndicator(),
+                            )
+                          : result.data == null
+                          ? const ProviderCard(
+                              title: 'Location intelligence',
+                              child: Text('No analysis was returned.'),
+                            )
+                          : _locationDashboard(result.data!),
+                    ),
                   const SizedBox(height: 12),
                   if (data.agent != null)
                     ProviderPanoramaTourSection(
@@ -526,42 +657,61 @@ class _ProviderPropertyDetailMobilePageState
                         ),
                     ],
                   )
-                else if (listing.canEdit)
+                else
                   ProviderCardActions(
-                    actions: [
-                      ProviderCardAction(
-                        label: 'Edit listing',
-                        icon: Icons.edit_outlined,
-                        onPressed: _busy
-                            ? null
-                            : () => Navigator.of(context)
-                                  .pushNamed(
-                                    '/provider/add-property',
-                                    arguments: '${widget.listingId}',
-                                  )
-                                  .then((_) {
-                                    if (mounted) _load();
-                                  }),
-                        emphasis: ProviderCardActionEmphasis.primary,
-                      ),
+                    actions: <ProviderCardAction>[
+                      if (workflow.canEdit)
+                        ProviderCardAction(
+                          label: 'Edit listing',
+                          icon: Icons.edit_outlined,
+                          onPressed: _busy
+                              ? null
+                              : () => Navigator.of(context)
+                                    .pushNamed(
+                                      '/provider/add-property',
+                                      arguments: '${widget.listingId}',
+                                    )
+                                    .then((_) {
+                                      if (mounted) _load();
+                                    }),
+                          emphasis: ProviderCardActionEmphasis.primary,
+                        ),
+                      if (workflow.action != OwnerAction.none &&
+                          workflow.action != OwnerAction.edit &&
+                          workflow.action != OwnerAction.viewListing)
+                        ProviderCardAction(
+                          label: workflow.action.label,
+                          icon: workflow.action.icon,
+                          onPressed: () => _openWorkflow(listing, workflow),
+                          emphasis: workflow.canEdit
+                              ? ProviderCardActionEmphasis.secondary
+                              : ProviderCardActionEmphasis.primary,
+                        ),
+                      if (workflow.action == OwnerAction.viewListing)
+                        ProviderCardAction(
+                          label: 'View Listing',
+                          icon: Icons.public_outlined,
+                          onPressed: () => Navigator.of(context).pushNamed(
+                            '/provider/public-preview',
+                            arguments: '${listing.id}',
+                          ),
+                        ),
                     ],
                   ),
-                if (listing.lockedForEditing) ...[
+                if (workflow.lockReason != null) ...[
                   const SizedBox(height: 12),
                   Row(
-                    children: [
-                      Icon(
+                    children: <Widget>[
+                      const Icon(
                         Icons.lock_outline,
                         size: 14,
                         color: SitewiseM3.muted,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          listing.agentInspectionActive
-                              ? 'Agent request active · Editing locked'
-                              : 'Approved listing · Read-only',
-                          style: TextStyle(
+                          workflow.lockReason!,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: SitewiseM3.muted,
                           ),
@@ -576,6 +726,159 @@ class _ProviderPropertyDetailMobilePageState
         ),
       ),
     );
+  }
+
+  /// Private Owner workflow sections. Nothing here is ever rendered on the
+  /// public property-details screen.
+  List<Widget> _ownerWorkflowSections(
+    _DetailData data,
+    OwnerWorkflow workflow,
+  ) {
+    final listing = data.listing;
+    final evidence = data.ownershipDocument;
+    final sections = <Widget>[
+      const SizedBox(height: 12),
+      _section('Ownership evidence', <Widget>[
+        _factRow(
+          'Document',
+          evidence == null
+              ? 'Not uploaded'
+              : evidence.originalFilename.isEmpty
+              ? 'Ownership proof'
+              : evidence.originalFilename,
+        ),
+        _factRow(
+          'Upload status',
+          evidence == null
+              ? 'Not uploaded'
+              : evidence.status == 'active'
+              ? 'Uploaded'
+              : evidence.status,
+        ),
+        _factRow(
+          'Review status',
+          listing.ownershipSubmissionStatus ?? 'Not submitted',
+        ),
+        if (listing.ownershipCorrectionRequested != null)
+          _factRow(
+            'Correction requested',
+            listing.ownershipCorrectionRequested!,
+          ),
+        if (evidence != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => _previewOwnershipDocument(evidence),
+              icon: const Icon(Icons.visibility_outlined, size: 16),
+              label: const Text('View document'),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 12),
+      _section('Agent assignment', <Widget>[
+        _factRow(
+          'Status',
+          listing.assignmentStatus == null
+              ? 'No Agent request recorded'
+              : switch (listing.assignmentStatus) {
+                  'requested' => 'Requested · awaiting Agent response',
+                  'accepted' => 'Accepted · inspection active',
+                  'needs_correction' => 'Agent requested a correction',
+                  'submitted' => 'Submitted for Administrator review',
+                  'declined' => 'Declined',
+                  _ => 'Assignment: ${listing.assignmentStatus}',
+                },
+        ),
+        _factRow('Agent', listing.agentName ?? 'Agent not named'),
+        _factRow('Requested', _wireDate(listing.requestedAt)),
+        _factRow('Response', _wireDate(listing.respondedAt)),
+        _factRow('Inspection submitted', _wireDate(listing.agentSubmittedAt)),
+        _factRow('On-site checks', listing.inspectionProgressDisplay),
+        if (listing.declineReason != null)
+          _factRow('Decline reason', listing.declineReason!),
+        if (workflow.action == OwnerAction.viewRequest ||
+            workflow.action == OwnerAction.viewProgress)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => _openWorkflow(listing, workflow),
+              icon: Icon(workflow.action.icon, size: 16),
+              label: Text(workflow.action.label),
+            ),
+          ),
+      ]),
+    ];
+    if (workflow.action == OwnerAction.viewFeedback ||
+        workflow.action == OwnerAction.viewReason) {
+      sections.addAll(<Widget>[
+        const SizedBox(height: 12),
+        _section(
+          workflow.action == OwnerAction.viewFeedback
+              ? 'Administrator feedback'
+              : 'Administrator decision',
+          <Widget>[
+            _factRow(
+              'Feedback',
+              listing.correctionNote ??
+                  listing.rejectionReason ??
+                  'No note was recorded.',
+            ),
+            _factRow('Recorded', _wireDate(listing.correctionAt)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => _openWorkflow(listing, workflow),
+                icon: Icon(workflow.action.icon, size: 16),
+                label: Text(workflow.action.label),
+              ),
+            ),
+          ],
+        ),
+      ]);
+    }
+    sections.add(
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: _section('Publication', <Widget>[
+          _factRow(
+            'Status',
+            listing.isActive ? 'Published' : 'Not published',
+          ),
+          _factRow('Lifecycle', workflow.lifecycle.label),
+        ]),
+      ),
+    );
+    return sections;
+  }
+
+  void _openWorkflow(ProviderListing listing, OwnerWorkflow workflow) {
+    final screen = switch (workflow.action) {
+      OwnerAction.requestAgent => OwnerWorkflowScreen.request,
+      OwnerAction.viewRequest || OwnerAction.viewProgress => OwnerWorkflowScreen.status,
+      OwnerAction.viewFeedback => OwnerWorkflowScreen.feedback,
+      OwnerAction.viewReason => OwnerWorkflowScreen.reason,
+      OwnerAction.viewListing => OwnerWorkflowScreen.status,
+      _ => OwnerWorkflowScreen.status,
+    };
+    // Returning from a request/correction screen must re-read the lifecycle:
+    // the action just taken can change status while this page was away.
+    Navigator.of(context)
+        .pushNamed(
+          '/provider/property-workflow',
+          arguments: OwnerWorkflowArgs(listing.id, screen),
+        )
+        .then((_) {
+          if (mounted) _load();
+        });
+  }
+
+  String _wireDate(String? value) {
+    if (value == null || value.trim().isEmpty) return 'Not recorded';
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) return value;
+    return '${parsed.year.toString().padLeft(4, '0')}-'
+        '${parsed.month.toString().padLeft(2, '0')}-'
+        '${parsed.day.toString().padLeft(2, '0')}';
   }
 
   Widget _propertyHero(ProviderListing listing) => Container(
@@ -750,7 +1053,11 @@ class _ProviderPropertyDetailMobilePageState
     };
   }
 
-  Widget _propertyMap(double lat, double lon) => ProviderCard(
+  Widget _propertyMap(
+    double lat,
+    double lon, {
+    required bool showRadius,
+  }) => ProviderCard(
     title: 'Property location',
     child: SizedBox(
       height: 220,
@@ -763,18 +1070,22 @@ class _ProviderPropertyDetailMobilePageState
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.sitewise.app',
             ),
-            CircleLayer(
-              circles: [
-                CircleMarker(
-                  point: LatLng(lat, lon),
-                  useRadiusInMeter: true,
-                  radius: _radiusMetres.toDouble(),
-                  color: SitewiseColors.action.withValues(alpha: .10),
-                  borderColor: SitewiseColors.action,
-                  borderStrokeWidth: 1,
-                ),
-              ],
-            ),
+            // Catchment rings are public-analysis chrome. An unpublished
+            // property keeps its submitted-address map without implying a
+            // public measurement.
+            if (showRadius)
+              CircleLayer(
+                circles: [
+                  CircleMarker(
+                    point: LatLng(lat, lon),
+                    useRadiusInMeter: true,
+                    radius: _radiusMetres.toDouble(),
+                    color: SitewiseColors.action.withValues(alpha: .10),
+                    borderColor: SitewiseColors.action,
+                    borderStrokeWidth: 1,
+                  ),
+                ],
+              ),
             MarkerLayer(
               markers: [
                 Marker(
@@ -942,10 +1253,14 @@ class _DetailData {
   /// Owner-managed or agent-managed, with the name the server supplies.
   final ProviderManagement management;
 
+  /// Private ownership evidence, read through the existing authorized viewer.
+  final VerificationDocument? ownershipDocument;
+
   const _DetailData({
     required this.listing,
     required this.management,
     this.owner,
     this.agent,
+    this.ownershipDocument,
   });
 }

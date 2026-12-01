@@ -119,6 +119,21 @@ class ProviderListing {
   /// Who owns that step: agent | owner | admin | system | none.
   final String? nextActionOwner;
 
+  // ── Owner workflow facts (batched /listings/mine) ────────────────────────
+  // The same assignment record is readable by both roles, so these fields are
+  // filled from either endpoint. Null always means "not reported".
+
+  /// Server-resolved name of the assigned Agent, when one exists.
+  final String? agentName;
+
+  /// The administrator's actual rejection decision, distinct from an Agent
+  /// decline or a request for more information.
+  final String? rejectionReason;
+
+  /// Ownership document status and the Agent's ownership correction request.
+  final String? ownershipProofStatus;
+  final String? ownershipCorrectionRequested;
+
   const ProviderListing({
     required this.id,
     required this.title,
@@ -154,6 +169,10 @@ class ProviderListing {
     this.submissionBlockers = const [],
     this.nextAction,
     this.nextActionOwner,
+    this.agentName,
+    this.rejectionReason,
+    this.ownershipProofStatus,
+    this.ownershipCorrectionRequested,
   });
 
   ProviderStage get stage => ProviderStage.fromWire(status);
@@ -218,6 +237,22 @@ class ProviderListing {
   // ── Agent workflow derivations (from the fields above, nothing invented) ─
 
   /// True when the assignment workflow itself says the agent declined.
+  /// Approved by an administrator but deliberately not yet live. This is the
+  /// state that must never be presented as Published.
+  bool get isApprovedUnpublished =>
+      stage == ProviderStage.approved && !isPublished;
+
+  /// Corrections are distinguished from a terminal rejection by the actual
+  /// recorded action/state, never by the mere presence of a `rejected` wire
+  /// status (which also carries information requests).
+  bool get hasCorrections =>
+      taskState?.toLowerCase() == 'corrections' ||
+      assignmentStatus == 'needs_correction' ||
+      (correctionNote != null &&
+          (correctionAction == 'listing_information_requested' ||
+              correctionAction == 'ownership_correction_requested_by_agent' ||
+              stage != ProviderStage.rejected));
+
   bool get isDeclined => assignmentStatus == 'declined';
 
   /// True when the assignment is still waiting for the agent to accept.
@@ -303,6 +338,29 @@ class ProviderListing {
             'name': row.management!.name,
           }),
     agentInspectionActive: row.agentInspectionActive,
+    assignmentStatus: row.assignmentStatus,
+    requestedAt: row.requestedAt,
+    respondedAt: row.respondedAt,
+    agentSubmittedAt: row.agentSubmittedAt,
+    declineReason: row.declineReason,
+    inspectionChecksCompleted: row.inspectionChecksCompleted,
+    inspectionChecksTotal: row.inspectionChecksTotal,
+    // A document record exists (the server re-checks readability at request
+    // time). "missing_file" is the one status that explicitly says it does not.
+    ownershipProofUploaded: row.ownershipProofStatus != null &&
+        row.ownershipProofStatus != 'missing_file',
+    ownershipSubmissionStatus: row.ownershipReviewStatus,
+    correctionNote: row.correctionReason,
+    correctionAction: row.correctionAction,
+    correctionAt: row.correctionAt,
+    submittedAt: row.agentSubmittedAt,
+    backendEditable: row.backendEditable,
+    taskState: row.taskState,
+    missingRequiredFields: row.missingRequiredFields,
+    agentName: row.agentName,
+    rejectionReason: row.rejectionReason,
+    ownershipProofStatus: row.ownershipProofStatus,
+    ownershipCorrectionRequested: row.ownershipCorrectionRequested,
   );
 
   /// An assigned agent listing (`AgentAssignment.raw`, joined server-side with

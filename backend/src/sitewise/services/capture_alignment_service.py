@@ -16,16 +16,32 @@ the backend owns verification; this module only records what both decided.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
+import math
 import uuid
 from datetime import UTC, datetime
 from typing import Any, Iterable
 
 from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
 from sqlmodel import Session
 
 from sitewise.core.exceptions import ConflictError, NotFoundError, ValidationError
 from sitewise.panorama import plan_compatibility
+from sitewise.panorama.alignment.matching import (
+    DESCRIPTOR_ORB,
+    DESCRIPTOR_SIFT,
+    STATE_FAILED,
+    STATE_INSUFFICIENT,
+    STATE_STRONG,
+    STATE_WEAK,
+    MatchThresholds,
+    MatchVerdict,
+)
+from sitewise.panorama.alignment.session import FrameAlignmentInput
+from sitewise.panorama.sphere_math import Quat
 from sitewise.services.capture_session_service import ADAPTIVE_MODES
 
 logger = logging.getLogger("sitewise.services.capture_alignment")
@@ -446,25 +462,70 @@ def record_matches(
     session_id: uuid.UUID,
     matches: Iterable[dict[str, Any]],
 ) -> int:
-    """Upsert image-pair verdicts. Returns the number of rows written."""
+    """Upsert image-pair verdicts — statistics plus the full evidence trail.
+
+    Each payload entry carries the statistics the capture screen already sent
+    (``a``/``b``, state, inliers, errors, spread) and, when the caller has
+    them, the evidence a later run needs to replay the verdict without
+    re-running the ORB/SIFT cascade (§5):
+
+    * ``relativeRotation`` — measured ``R_b⁻¹ R_a`` as ``[x, y, z, w]``;
+    * ``detector`` — which detector produced the verdict;
+    * ``rotationDisagreementDeg`` — measured-vs-prior angle;
+    * ``aChecksumSha256`` / ``bChecksumSha256`` — content digests of the two
+      photographs, so a re-uploaded image invalidates its own rows;
+    * ``aGeometrySha256`` / ``bGeometrySha256`` — per-frame geometry digests
+      (:func:`sitewise.panorama.alignment.session.frame_geometry_digest`);
+    * ``matchConfigSha256`` — algorithm version + threshold digest
+      (:func:`sitewise.panorama.alignment.matching.match_config_digest`);
+    * ``planGeometrySha256`` — the session's plan-geometry digest
+      (:func:`plan_geometry_digest`).
+
+    Evidence fields are keyed by the payload's own ``a``/``b``; when the pair
+    arrives in non-canonical order the a/b evidence is swapped together with
+    the targets, so a checksum always names the photograph it describes. Rows
+    written without evidence read as statistics-only and are never replayed;
+    re-recording without evidence clears previous evidence so the newest
+    measurement always wins.
+    """
     written = 0
     for match in matches:
         first = int(match.get("a") or 0)
         second = int(match.get("b") or 0)
         if first <= 0 or second <= 0 or first == second:
             continue
-        target_a, target_b = (first, second) if first < second else (second, first)
+        swapped = first > second
+        target_a, target_b = (second, first) if swapped else (first, second)
+        rotation = match.get("relativeRotation")
+        if isinstance(rotation, (list, tuple)) and len(rotation) == 4:
+            rotation = [float(component) for component in rotation]
+        else:
+            rotation = None
+        a_checksum = match.get("aChecksumSha256")
+        b_checksum = match.get("bChecksumSha256")
+        a_geometry = match.get("aGeometrySha256")
+        b_geometry = match.get("bGeometrySha256")
+        if swapped:
+            a_checksum, b_checksum = b_checksum, a_checksum
+            a_geometry, b_geometry = b_geometry, a_geometry
+        disagreement = match.get("rotationDisagreementDeg")
         session.execute(
             text(
                 """
                 INSERT INTO fyp.capture_frame_matches (
                     session_id, target_a, target_b, state, inliers, candidates,
                     inlier_ratio, median_error_px, p95_error_px, spread_cells,
-                    azimuth_sectors, confidence, reason, updated_at
+                    azimuth_sectors, confidence, reason, relative_rotation,
+                    detector, rotation_disagreement_deg, a_checksum_sha256,
+                    b_checksum_sha256, a_geometry_sha256, b_geometry_sha256,
+                    match_config_sha256, plan_geometry_sha256, updated_at
                 ) VALUES (
                     :sid, :a, :b, :state, :inliers, :candidates,
                     :ratio, :median, :p95, :spread,
-                    :sectors, :confidence, :reason, now()
+                    :sectors, :confidence, :reason, CAST(:relrot AS jsonb),
+                    :detector, :disagreement, :a_checksum, :b_checksum,
+                    :a_geometry, :b_geometry, :match_config, :plan_geometry,
+                    now()
                 )
                 ON CONFLICT (session_id, target_a, target_b) DO UPDATE SET
                     state = EXCLUDED.state,
@@ -477,6 +538,15 @@ def record_matches(
                     azimuth_sectors = EXCLUDED.azimuth_sectors,
                     confidence = EXCLUDED.confidence,
                     reason = EXCLUDED.reason,
+                    relative_rotation = EXCLUDED.relative_rotation,
+                    detector = EXCLUDED.detector,
+                    rotation_disagreement_deg = EXCLUDED.rotation_disagreement_deg,
+                    a_checksum_sha256 = EXCLUDED.a_checksum_sha256,
+                    b_checksum_sha256 = EXCLUDED.b_checksum_sha256,
+                    a_geometry_sha256 = EXCLUDED.a_geometry_sha256,
+                    b_geometry_sha256 = EXCLUDED.b_geometry_sha256,
+                    match_config_sha256 = EXCLUDED.match_config_sha256,
+                    plan_geometry_sha256 = EXCLUDED.plan_geometry_sha256,
                     updated_at = now()
                 """
             ),
@@ -494,6 +564,17 @@ def record_matches(
                 "sectors": int(match.get("azimuthSectors") or 0),
                 "confidence": float(match.get("confidence") or 0.0),
                 "reason": match.get("reason"),
+                "relrot": _json(rotation) if rotation is not None else None,
+                "detector": match.get("detector"),
+                "disagreement": (
+                    float(disagreement) if disagreement is not None else None
+                ),
+                "a_checksum": a_checksum,
+                "b_checksum": b_checksum,
+                "a_geometry": a_geometry,
+                "b_geometry": b_geometry,
+                "match_config": match.get("matchConfigSha256"),
+                "plan_geometry": match.get("planGeometrySha256"),
             },
         )
         written += 1
@@ -501,6 +582,240 @@ def record_matches(
         _refresh_frame_status(session, session_id)
     session.commit()
     return written
+
+
+def plan_geometry_digest(geometry: list[dict[str, Any]]) -> str:
+    """Digest of the session's stored target geometry, in capture identity.
+
+    Pair evidence is stamped with this digest so a session whose plan changed
+    (in practice only via the explicit supplementary-target extension) never
+    replays evidence measured against the old layout. The extension therefore
+    costs one recomputation of the pre-existing pairs — deliberate: strict
+    invalidation is cheaper to reason about than selective reuse.
+    """
+    blob = json.dumps(
+        _geometry_signature(geometry), sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def alignment_input_for_frame(frame) -> FrameAlignmentInput | None:
+    """The aligner's per-frame input for a stored frame, or ``None``.
+
+    One conversion for every consumer — the capture match endpoint, the
+    capture-time pair precompute and any other reader of
+    ``capture_frames`` — so the geometry digest stamped into evidence is
+    always derived from exactly the same pose, dimensions and intrinsics.
+    The frame's content checksum rides along so the descriptor cache is
+    keyed by content rather than scratch path (§4).
+    """
+    import math as _math
+
+    pose = frame.capture_pose
+    raw = pose if isinstance(pose, dict) else None
+    if raw is None and isinstance(pose, list) and len(pose) == 4:
+        raw = dict(zip(("x", "y", "z", "w"), pose))
+    if not raw or not all(key in raw for key in ("x", "y", "z", "w")):
+        return None
+    width = int(frame.image_width or raw.get("sourceImageWidth") or 0)
+    height = int(frame.image_height or raw.get("sourceImageHeight") or 0)
+    if width <= 0 or height <= 0:
+        return None
+    try:
+        rotation = Quat(
+            float(raw["x"]), float(raw["y"]), float(raw["z"]), float(raw["w"])
+        ).normalized
+    except (TypeError, ValueError):
+        return None
+    focal = raw.get("focalLengthYPx")
+    try:
+        focal = float(focal) if focal is not None else 0.0
+    except (TypeError, ValueError):
+        focal = 0.0
+    if focal <= 0:
+        focal = (height / 2.0) / _math.tan(_math.radians(65.0) / 2.0)
+    return FrameAlignmentInput(
+        target_id=frame.target_index,
+        image_path="",
+        rotation=rotation,
+        width=width,
+        height=height,
+        focal=focal,
+        cx=raw.get("principalPointXPx"),
+        cy=raw.get("principalPointYPx"),
+        content_sha256=frame.checksum_sha256 or None,
+    )
+
+
+def evidence_rows(
+    verdicts: Iterable[tuple[int, int, Any]],
+    *,
+    checksums: dict[int, str | None],
+    geometry: dict[int, str | None],
+    match_config_sha256: str,
+    plan_geometry_sha256: str | None,
+) -> list[dict[str, Any]]:
+    """Shape ``(first, second, verdict)`` triples into record_matches payloads.
+
+    Every writer of pair evidence — the capture match endpoint, the
+    capture-time pair precompute and the panorama worker — goes through this
+    one helper so the stamped evidence is identical in kind. Keys are
+    canonicalised here (``first < second``); the verdicts themselves must
+    already have been measured in that canonical direction, which is the
+    invariant every measuring path upholds. A verdict object only needs an
+    ``as_dict()`` carrying the statistics plus ``relativeRotation``,
+    ``detector`` and ``rotationDisagreementDeg``.
+    """
+    rows: list[dict[str, Any]] = []
+    for first, second, verdict in verdicts:
+        if first > second:
+            first, second = second, first
+        rows.append(
+            {
+                "a": first,
+                "b": second,
+                **verdict.as_dict(),
+                "aChecksumSha256": checksums.get(first),
+                "bChecksumSha256": checksums.get(second),
+                "aGeometrySha256": geometry.get(first),
+                "bGeometrySha256": geometry.get(second),
+                "matchConfigSha256": match_config_sha256,
+                "planGeometrySha256": plan_geometry_sha256,
+            }
+        )
+    return rows
+
+
+#: The verdict states a persisted row may replay. Every state is replayable:
+#: a ``failed``/``insufficient`` verdict recomputed with the same bytes,
+#: geometry and config would refuse again the same way, so refusing to cache
+#: refusals would only re-pay the cascade for nothing. A re-uploaded
+#: photograph changes the checksum and invalidates its rows by itself.
+_REPLAYABLE_STATES = (STATE_STRONG, STATE_WEAK, STATE_FAILED, STATE_INSUFFICIENT)
+
+
+def load_match_evidence(
+    session: Session,
+    *,
+    session_id: uuid.UUID,
+    frame_checksums: dict[int, str],
+    frame_geometry: dict[int, str],
+    match_config_sha256: str,
+    plan_geometry_sha256: str,
+) -> dict[tuple[int, int], MatchVerdict]:
+    """Validated persisted pair evidence for one session, keyed canonically.
+
+    Every row must carry the complete evidence trail and every guard must
+    match the current run exactly — content checksums, per-frame geometry
+    digests (which pin the recorded rotations the disagreement was computed
+    against), the match-config digest and the plan digest. A single mismatch,
+    or a row written before evidence existed, means that pair is simply not
+    offered for replay and will be recomputed; nothing is ever partially
+    trusted. Numeric fields replay as persisted (the writer rounded them),
+    which shifts a verdict's reported confidence by at most its fourth
+    decimal — never its state, and never the solver's rotation inputs beyond
+    1e-9.
+
+    Evidence reuse is an optimisation, so a missing migration or an unreadable
+    table degrades to "no evidence" rather than blocking panorama generation.
+    """
+    try:
+        rows = session.execute(
+            text(
+                """
+                SELECT target_a, target_b, state, inliers, candidates,
+                       inlier_ratio, median_error_px, p95_error_px,
+                       spread_cells, azimuth_sectors, reason,
+                       relative_rotation, detector, rotation_disagreement_deg,
+                       a_checksum_sha256, b_checksum_sha256,
+                       a_geometry_sha256, b_geometry_sha256,
+                       match_config_sha256, plan_geometry_sha256
+                FROM fyp.capture_frame_matches
+                WHERE session_id = :sid
+                """
+            ),
+            {"sid": str(session_id)},
+        ).mappings().all()
+    except ProgrammingError as exc:
+        logger.warning(
+            "Pair evidence unavailable for session %s (migration "
+            "20261201_0100_capture_frame_match_evidence not applied?): %s",
+            session_id,
+            exc,
+        )
+        return {}
+
+    evidence: dict[tuple[int, int], MatchVerdict] = {}
+    for row in rows:
+        try:
+            target_a = int(row["target_a"])
+            target_b = int(row["target_b"])
+        except (TypeError, ValueError):
+            continue
+        if target_a <= 0 or target_b <= 0 or target_a >= target_b:
+            continue
+        state = row["state"]
+        if state not in _REPLAYABLE_STATES:
+            continue
+        detector = row["detector"]
+        if detector not in (DESCRIPTOR_ORB, DESCRIPTOR_SIFT):
+            continue
+        if (
+            row["match_config_sha256"] != match_config_sha256
+            or row["plan_geometry_sha256"] != plan_geometry_sha256
+        ):
+            continue
+        if frame_checksums.get(target_a) != row["a_checksum_sha256"]:
+            continue
+        if frame_checksums.get(target_b) != row["b_checksum_sha256"]:
+            continue
+        if frame_geometry.get(target_a) != row["a_geometry_sha256"]:
+            continue
+        if frame_geometry.get(target_b) != row["b_geometry_sha256"]:
+            continue
+        rotation_payload = row["relative_rotation"]
+        if (
+            not isinstance(rotation_payload, (list, tuple))
+            or len(rotation_payload) != 4
+        ):
+            continue
+        try:
+            quaternion = Quat(
+                *(float(component) for component in rotation_payload)
+            ).normalized
+        except (TypeError, ValueError):
+            continue
+        if not all(math.isfinite(value) for value in (quaternion.x, quaternion.y, quaternion.z, quaternion.w)):
+            continue
+        disagreement = row["rotation_disagreement_deg"]
+        if disagreement is None:
+            disagreement = 0.0
+        try:
+            inliers = int(row["inliers"] or 0)
+            candidates = int(row["candidates"] or 0)
+            ratio = float(row["inlier_ratio"] or 0.0)
+            median = float(row["median_error_px"] or 0.0)
+            p95 = float(row["p95_error_px"] or 0.0)
+            spread = int(row["spread_cells"] or 0)
+            sectors = int(row["azimuth_sectors"] or 0)
+            disagreement = float(disagreement)
+        except (TypeError, ValueError):
+            continue
+        evidence[(target_a, target_b)] = MatchVerdict(
+            state=state,
+            inliers=inliers,
+            candidates=candidates,
+            inlier_ratio=ratio,
+            median_error_px=median,
+            p95_error_px=p95,
+            spread_cells=spread,
+            azimuth_sectors=sectors,
+            relative_rotation=quaternion,
+            rotation_disagreement_deg=disagreement,
+            reason=row["reason"] or "",
+            detector=detector,
+        )
+    return evidence
 
 
 def _refresh_frame_status(session: Session, session_id: uuid.UUID) -> None:
@@ -661,15 +976,17 @@ def save_coverage_contributions(
 
 
 def _json(value: Any) -> str:
-    import json
-
     return json.dumps(value, separators=(",", ":"), default=str)
 
 
 __all__ = [
     "VERIFIED_CONNECTION_FLOOR",
+    "alignment_input_for_frame",
     "alignment_state",
     "authorize_supplementary_targets",
+    "evidence_rows",
+    "load_match_evidence",
+    "plan_geometry_digest",
     "record_matches",
     "save_alignment_summary",
     "save_capture_plan",

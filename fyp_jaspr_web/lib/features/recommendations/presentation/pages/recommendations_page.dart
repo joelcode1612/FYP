@@ -517,44 +517,58 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
       subtitle: _hasSearched
           ? _subtitle(state)
           : 'Choose your preferences to find a suitable commercial property.',
-      child: div(classes: _hasSearched ? 'rec2' : 'rec2 rec2--presearch', [
+      child: div(classes: _hasSearched ? 'rec2 rec-v3' : 'rec2 rec2--presearch rec-v3', [
         div(classes: 'rec2__main', [
           if (_saveError case final error?)
             div(attributes: {'role': 'alert'}, [_errorBanner(error)]),
-          _filters(state),
-          if (_hasSearched)
-            _appliedFilters(state.recommendationRequest),
-          if (_hasSearched && state.recommendationError != null)
-            _errorBanner(state.recommendationError!),
-          if (_hasSearched)
-            _resultHead(state),
-          if (!_hasSearched)
-            const EmptyState(
-              title: 'Choose your property filters',
-              body: 'Select a location, rental range or other preference '
-                  'above. Matching properties appear automatically.', 
-            )
-          else if (state.recommendationLoading)
-            const _Loading()
-          else if (state.ranked.isEmpty)
-            _empty(state)
-          else ...[
-            div(classes: 'rec2__list', [
-              for (final item in state.ranked)
-                _card(item, saved, compared, item.id == state.selectedRankedId),
+          // V3: preferences occupy the narrow left column; results fill the
+          // remaining width. All state, callbacks and debounce behaviour are
+          // unchanged — only the presentation arrangement moved.
+          div(classes: 'rec-v3-columns', [
+            div(classes: 'rec-v3-filtercol', [
+              _filters(state),
+              if (_hasSearched)
+                _appliedFilters(state.recommendationRequest),
             ]),
-            if (state.recommendationHasMore)
-              div(classes: 'rec2__more', [
-                ActionButton(
-                  state.recommendationRefreshing ? 'Loading…' : 'Load more',
-                  variant: 'secondary',
-                  icon: 'expand_more',
-                  onClick: state.recommendationRefreshing
-                      ? null
-                      : () => _notifier.loadMoreRecommendations(),
-                ),
-              ]),
-          ],
+            div(classes: 'rec-v3-resultcol', [
+              if (_hasSearched && state.recommendationError != null)
+                _errorBanner(state.recommendationError!),
+              if (_hasSearched)
+                _resultHead(state),
+              if (!_hasSearched)
+                const EmptyState(
+                  title: 'Choose your property filters',
+                  body: 'Select a location, rental range or other preference '
+                      'in the panel. Matching properties appear automatically.',
+                )
+              else if (state.recommendationLoading)
+                const _Loading()
+              else if (state.ranked.isEmpty)
+                _empty(state)
+              else ...[
+                div(classes: 'rec2__list', [
+                  for (final item in state.ranked)
+                    _card(
+                      item,
+                      saved,
+                      compared,
+                      item.id == state.selectedRankedId,
+                    ),
+                ]),
+                if (state.recommendationHasMore)
+                  div(classes: 'rec2__more', [
+                    ActionButton(
+                      state.recommendationRefreshing ? 'Loading…' : 'Load more',
+                      variant: 'secondary',
+                      icon: 'expand_more',
+                      onClick: state.recommendationRefreshing
+                          ? null
+                          : () => _notifier.loadMoreRecommendations(),
+                    ),
+                  ]),
+              ],
+            ]),
+          ]),
           if (_hasSearched && state.recommendationModel != null)
             p(classes: 'rec2__provenance', [
               Component.text(_provenance(state)),
@@ -1753,11 +1767,17 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
         span(classes: 'rec2-card__rank', [Component.text('#${match.rank}')]),
       ]),
       div(classes: 'rec2-card__body', [
-        h3(classes: 'rec2-card__title', [
-          AppLink(
-            to: '/entrepreneur/property-detail?id=${Uri.encodeComponent(prop.id)}$_filterQuery',
-            children: [Component.text(prop.title)],
-          ),
+        div(classes: 'rec2-card__title-row', [
+          h3(classes: 'rec2-card__title', [
+            AppLink(
+              to: '/entrepreneur/property-detail?id=${Uri.encodeComponent(prop.id)}$_filterQuery',
+              children: [Component.text(prop.title)],
+            ),
+          ]),
+          span(classes: 'v3-rent', [
+            Component.text('RM ${prop.rentalRm.toStringAsFixed(0)}'),
+            small([Component.text('/ mo')]),
+          ]),
         ]),
         p(classes: 'rec2-card__meta', [
           Component.text(
@@ -1771,8 +1791,9 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
         p(classes: 'rec2-card__meta', [
           Component.text('Management: ${item.management.display}'),
         ]),
+        // V3: one grouped measurement row — floor area, location score and
+        // requirement status. Rent is displayed once, at the title row.
         div(classes: 'rec2-card__facts', [
-          _fact('Rent', 'RM ${prop.rentalRm.toStringAsFixed(0)}/mo'),
           _fact('Floor area', '${prop.sizeSqft.toStringAsFixed(0)} sq ft'),
           if (item.puAvailable == true && item.puScore != null)
             _fact('Location score', item.puScore!.toStringAsFixed(0))
@@ -1780,7 +1801,10 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
             _fact(
               'Location score',
               item.catalogSuitabilityScore!.toStringAsFixed(0),
-            ),
+            )
+          else
+            _fact('Location score', 'Not available'),
+          _requirementStatus(match),
         ]),
         if (match.matched.isNotEmpty || match.unmatched.isNotEmpty)
           div(classes: 'rec2-card__reasons', [
@@ -1841,7 +1865,6 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
           ),
         ]),
       ]),
-      _requirementStatus(match),
     ]);
   }
 
@@ -1864,36 +1887,14 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
             : match.unverified.isNotEmpty && match.unmatched.isEmpty
                 ? '$remaining not verified yet'
                 : '$remaining of $total not met';
-    final chipLabel = !hasCriteria
-        ? 'Not set'
-        : fullyMatched
-            ? 'Match'
-            : matched == 0
-                ? 'No match'
-                : 'Partial';
-    final chipState = !hasCriteria
-        ? 'is-neutral'
-        : fullyMatched
-            ? 'is-match'
-            : matched == 0
-                ? 'is-none'
-                : 'is-partial';
 
-    return div(classes: 'rec2-card__score', [
-      span(classes: 'req-card__title', [Component.text('Requirements')]),
-      strong(classes: 'req-card__value', [Component.text(value)]),
-      span(classes: 'req-card__support', [Component.text(support)]),
-      span(classes: 'req-card__chip $chipState', [
-        if (fullyMatched) Icon('check', size: 'sm'),
-        Component.text(chipLabel),
-      ]),
-      if (total > 1 && match.matched.isNotEmpty)
-        div(classes: 'req-card__mini-list', [
-          for (final requirement in match.matched.take(2))
-            span(classes: 'req-card__mini', [
-              Component.text(requirement.label),
-            ]),
-        ]),
+    // V3 presents requirement matching inside the grouped measurement row,
+    // not as a separate right-hand score column.
+    return div(classes: 'rec2-fact rec2-fact--requirements', [
+      span(classes: 'rec2-fact__label', [Component.text('Requirements')]),
+      strong([Component.text(value)]),
+      if (!fullyMatched)
+        span(classes: 'rec2-fact__support', [Component.text(support)]),
     ]);
   }
 

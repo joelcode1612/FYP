@@ -120,6 +120,21 @@ class CaptureFrameMatch(SQLModel, table=True):
 
     Re-matching a pair updates the row in place, so a session cannot hold two
     contradictory verdicts for the same connection.
+
+    The evidence columns (all nullable, additive migration
+    ``20261201_0100_capture_frame_match_evidence``) record everything the
+    global solver consumes, so a pair verified once — during capture or in a
+    previous worker pass — is not re-verified against identical inputs:
+
+    * ``relative_rotation`` — the measured ``R_b⁻¹ R_a`` quaternion, the
+      solver's edge constraint (NULL when the pair was refused);
+    * ``a/b_checksum_sha256`` — the exact source photograph bytes the verdict
+      describes; any replaced photograph invalidates the row automatically;
+    * ``a/b_geometry_sha256`` — digest of the intrinsics and recorded
+      orientation used at match time; a changed camera model invalidates it;
+    * ``detector`` / ``match_config_sha256`` / ``plan_geometry_sha256`` —
+      which detector decided, under which cascade configuration, against
+      which capture-plan geometry.
     """
 
     __tablename__ = "capture_frame_matches"
@@ -140,6 +155,20 @@ class CaptureFrameMatch(SQLModel, table=True):
     azimuth_sectors: int = Field(default=0)
     confidence: float = Field(default=0.0)
     reason: str | None = Field(default=None)
+    # Complete geometric matching evidence (additive, all nullable: rows
+    # written before this column set existed remain valid statistics but
+    # carry no reusable geometry, so they are recomputed rather than reused).
+    relative_rotation: list[Any] | None = Field(
+        default=None, sa_column=Column(JSON)
+    )
+    detector: str | None = Field(default=None)
+    rotation_disagreement_deg: float | None = Field(default=None)
+    a_checksum_sha256: str | None = Field(default=None)
+    b_checksum_sha256: str | None = Field(default=None)
+    a_geometry_sha256: str | None = Field(default=None)
+    b_geometry_sha256: str | None = Field(default=None)
+    match_config_sha256: str | None = Field(default=None)
+    plan_geometry_sha256: str | None = Field(default=None)
     updated_at: datetime = Field(default_factory=_utcnow)
 
 

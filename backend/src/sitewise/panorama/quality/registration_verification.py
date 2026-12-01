@@ -55,6 +55,12 @@ class _PairResult:
     median_residual_px: float
     p95_residual_px: float
     overlap_fraction: float | None
+    # Identity of the pair these numbers describe. The fields were missing
+    # while the only construction site passed them, so the audit raised
+    # TypeError on its first verified pair — swallowed upstream as "audit
+    # failed", which silently disabled the whole registration audit.
+    first: int = 0
+    second: int = 0
 
 
 def _load_gray(image_path: str, max_width: int) -> np.ndarray | None:

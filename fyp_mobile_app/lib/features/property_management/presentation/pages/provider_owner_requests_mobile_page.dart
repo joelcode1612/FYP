@@ -8,6 +8,7 @@ import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
+import 'package:fyp/features/property_management/presentation/widgets/inspection_request_ui.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
 import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 
@@ -610,6 +611,14 @@ class _OwnerRequestsState
             ),
           ),
         ],
+        if (raw.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          InspectionTimeline(
+            status: raw,
+            published: property.isPublished,
+            compact: true,
+          ),
+        ],
       ],
     );
   }
@@ -630,6 +639,10 @@ class _OwnerRequestsState
     final missing = missingDetails[property.id];
     if (missing != null && missing.isNotEmpty) {
       return 'The Agent can collect these missing details: ${missing.join(', ')}.';
+    }
+    if (raw == 'declined') {
+      return 'The Agent declined this request. The property was not inspected '
+          'or published.';
     }
     if (raw == 'accepted' || raw == 'submitted') return null;
     if (raw == 'requested') {

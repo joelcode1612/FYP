@@ -95,6 +95,37 @@ class OwnerListing {
   /// True when the accepted Agent inspection temporarily locks Owner edits.
   final bool agentInspectionActive;
 
+  // ── Owner workflow facts (batched by /listings/mine) ─────────────────────
+  //
+  // All values are read from the server's authoritative projection. Null means
+  // "not reported" — never "no request was made" and never a default status.
+
+  /// `agent_listing_assignment.workflow_status`:
+  /// requested | accepted | needs_correction | submitted | declined.
+  final String? assignmentStatus;
+  final String? agentName;
+  final String? requestedAt;
+  final String? respondedAt;
+  final String? agentSubmittedAt;
+  final String? declineReason;
+  final int? inspectionChecksCompleted;
+  final int? inspectionChecksTotal;
+  final String? panoramaUploadedAt;
+
+  final String? ownershipProofStatus;
+  final String? ownershipReviewStatus;
+  final String? ownershipCorrectionRequested;
+
+  /// The administrator's currently in-force feedback, from the same projection
+  /// the Agent workspace reads. A resolved audit entry is deliberately cleared
+  /// by the server, so stale feedback is never shown here.
+  final String? correctionReason;
+  final String? correctionAction;
+  final String? correctionAt;
+  final String? taskState;
+  final bool? backendEditable;
+  final List<String> missingRequiredFields;
+
   const OwnerListing({
     required this.id,
     required this.name,
@@ -135,6 +166,24 @@ class OwnerListing {
     this.photos = const [],
     this.management,
     this.agentInspectionActive = false,
+    this.assignmentStatus,
+    this.agentName,
+    this.requestedAt,
+    this.respondedAt,
+    this.agentSubmittedAt,
+    this.declineReason,
+    this.inspectionChecksCompleted,
+    this.inspectionChecksTotal,
+    this.panoramaUploadedAt,
+    this.ownershipProofStatus,
+    this.ownershipReviewStatus,
+    this.ownershipCorrectionRequested,
+    this.correctionReason,
+    this.correctionAction,
+    this.correctionAt,
+    this.taskState,
+    this.backendEditable,
+    this.missingRequiredFields = const [],
   });
 
   static double? _d(Object? v) => (v is num) ? v.toDouble() : null;
@@ -189,7 +238,41 @@ class OwnerListing {
         ? ListingManagement.fromJson(row['management'] as Map<String, dynamic>)
         : null,
     agentInspectionActive: row['owner_edit_locked'] == true,
+    assignmentStatus: _text(
+      row['assignment_status'] ?? row['workflow_status'],
+    ),
+    agentName: _text(row['agent_name']),
+    requestedAt: _text(row['requested_at']),
+    respondedAt: _text(row['responded_at']),
+    agentSubmittedAt: _text(row['submitted_at']),
+    declineReason: _text(row['decline_reason']),
+    inspectionChecksCompleted: _i(row['inspection_checks_completed']),
+    inspectionChecksTotal: _i(row['inspection_checks_total']),
+    panoramaUploadedAt: _text(row['panorama_uploaded_at']),
+    ownershipProofStatus: _text(row['ownership_proof_status']),
+    ownershipReviewStatus: _text(row['ownership_review_status']),
+    ownershipCorrectionRequested: _text(row['ownership_correction_requested']),
+    correctionReason: _text(row['correction_reason']),
+    correctionAction: _text(row['correction_action']),
+    correctionAt: _text(row['correction_at']),
+    taskState: _text(row['task_state']),
+    backendEditable: row['editable'] is bool ? row['editable'] as bool : null,
+    missingRequiredFields: (row['missing_required_fields'] as List? ?? const [])
+        .map((value) => '$value')
+        .where((value) => value.trim().isNotEmpty)
+        .toList(),
   );
+
+  static String? _text(Object? value) {
+    final text = value?.toString().trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  static int? _i(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse('$value');
+  }
 
   /// The shared status vocabulary used by badges across the app.
   VerificationStatus get status => switch (verificationStatus) {

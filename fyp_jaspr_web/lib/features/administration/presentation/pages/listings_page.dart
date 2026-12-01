@@ -18,14 +18,14 @@ class ListingsPage extends StatefulComponent {
 class _ListingsPageState extends State<ListingsPage> {
   _ListingsTab _tab = _ListingsTab.allProperties;
 
-  Component _navigationItem({
+  Component _tabButton({
     required _ListingsTab tab,
     required String label,
     required String icon,
   }) {
     final selected = _tab == tab;
     return button(
-      classes: 'al2-nav${selected ? ' is-active' : ''}',
+      classes: 'alx-tab${selected ? ' is-active' : ''}',
       attributes: {'type': 'button', 'aria-pressed': selected.toString()},
       events: events(onClick: () => setState(() => _tab = tab)),
       [
@@ -41,21 +41,34 @@ class _ListingsPageState extends State<ListingsPage> {
       role: AppRole.admin,
       currentRoute: '/admin/listings',
       title: 'Property listings',
-      eyebrow: 'Admin / Property management',
-      subtitle:
-          'Manage property listings and verification requests in one workspace.',
-      child: div(classes: 'admin-listings-v2 stack', [
-        div(classes: 'al2-navigation', [
-          _navigationItem(
-            tab: _ListingsTab.allProperties,
-            label: 'All properties',
-            icon: 'inventory_2',
-          ),
-          _navigationItem(
-            tab: _ListingsTab.verificationQueue,
-            label: 'Verification queue',
-            icon: 'domain_verification',
-          ),
+      showPageHead: false,
+      child: div(classes: 'admin-listings-v2', [
+        header(classes: 'alx-head', [
+          div(classes: 'alx-head__main', [
+            span(classes: 'alx-overline', [
+              Component.text('Admin / Property management'),
+            ]),
+            h1(classes: 'alx-title', [Component.text('Property listings')]),
+            p(classes: 'alx-sub', [
+              Component.text(
+                'Review the property directory and clear outstanding verification requests.',
+              ),
+            ]),
+          ]),
+          div(classes: 'alx-head__actions', [
+            div(classes: 'alx-tabs', [
+              _tabButton(
+                tab: _ListingsTab.allProperties,
+                label: 'All properties',
+                icon: 'inventory_2',
+              ),
+              _tabButton(
+                tab: _ListingsTab.verificationQueue,
+                label: 'Verification queue',
+                icon: 'domain_verification',
+              ),
+            ]),
+          ]),
         ]),
         if (_tab == _ListingsTab.allProperties)
           const ReviewSplit(key: ValueKey('all-properties'), scope: 'all')

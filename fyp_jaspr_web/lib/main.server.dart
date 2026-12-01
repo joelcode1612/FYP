@@ -123,6 +123,7 @@ class _DocumentShell extends StatelessComponent {
         script(src: 'reveal.js', defer: true),
         script(src: 'auth_bundle.js', defer: true),
         link(rel: 'stylesheet', type: 'text/css', href: '/sitewise_admin_compact_v2.css'),
+        link(rel: 'stylesheet', type: 'text/css', href: '/sitewise_admin_pages.css'),
       ],
       body: Component.fragment([
         const _NoScript(),

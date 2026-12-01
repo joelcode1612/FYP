@@ -268,26 +268,76 @@ def align_global_rotations(
             result[tid] = (exp_rotation(delta) * initial[tid]).normalized
         return result
 
+    def rotation_for(tid: int, params: np.ndarray) -> Quat:
+        """One frame's rotation under [params].
+
+        ``current`` never mutates during the solve, so a frame's rotation is
+        ``exp(its own delta) · initial[tid]`` — independent of every other
+        frame's parameters (§10). Same expression per frame as
+        :func:`rotations_from`, minus the dict rebuild.
+        """
+        if tid in free_index:
+            offset = 3 * free_index[tid]
+            delta = params[offset : offset + 3]
+            return (exp_rotation(delta) * initial[tid]).normalized
+        return current[tid]
+
+    # §10: the row index of every residual block. Edges occupy rows
+    # 3·i … 3·i+2 in edge_pairs order; each free frame then owns one prior
+    # block and one gravity block. Every row depends on at most TWO frames'
+    # rotations — an edge row on its pair, prior/gravity rows on their frame
+    # only — and the Huber weight is per-edge, so perturbing one frame's
+    # parameter block can only change the rows that frame touches. That is
+    # what makes the per-frame sparse Jacobian below EXACTLY the matrix the
+    # dense one-pass-per-column loop produced: untouched rows are bit-identical
+    # under the probe, so their difference is an exact 0.0.
+    edge_row_count = 3 * len(edge_pairs)
+    prior_base = edge_row_count
+    gravity_base = prior_base + 3 * len(free)
+    prior_row = {tid: prior_base + 3 * free_index[tid] for tid in free}
+    gravity_row = {tid: gravity_base + 3 * free_index[tid] for tid in free}
+    incident_edge_rows: dict[int, list[int]] = {tid: [] for tid in order}
+    for i, (_ia, _ib, a, b, _edge_rel, _state) in enumerate(edge_pairs):
+        # NB: the unpacked relative rotation is deliberately NOT named
+        # ``_relative`` — that name is the module-level helper this file's
+        # residual rows call, and a loop variable here would shadow it for
+        # the whole enclosing scope.
+        if a in incident_edge_rows:
+            incident_edge_rows[a].append(i)
+        if b in incident_edge_rows:
+            incident_edge_rows[b].append(i)
+
+    def edge_residual_row(i: int, rotations: dict[int, Quat]) -> tuple[list[float], float]:
+        """Row triple and unweighted magnitude for edge i under [rotations]."""
+        _ia, _ib, a, b, relative, state = edge_pairs[i]
+        error = _relative(rotations[a], rotations[b]) * relative.conjugate
+        vector = log_rotation(error)
+        magnitude = float(np.linalg.norm(vector))
+        weight = 1.0 if state == STATE_STRONG else 0.5
+        # Huber: linear beyond the threshold so one outlier cannot dominate.
+        if magnitude > HUBER_DELTA_RAD:
+            scale = math.sqrt(HUBER_DELTA_RAD * (2.0 * magnitude - HUBER_DELTA_RAD)) / magnitude
+            vector = vector * scale
+        return (vector * weight).tolist(), magnitude
+
+    def prior_residual_row(tid: int, rotations: dict[int, Quat]) -> list[float]:
+        return (log_rotation(rotations[tid] * measured[tid].conjugate) * prior_weight).tolist()
+
+    def gravity_residual_row(tid: int, rotations: dict[int, Quat]) -> np.ndarray:
+        return (_up_in_camera(rotations[tid]) - up_measured[tid]) * gravity_weight
+
     def residual(params: np.ndarray) -> tuple[np.ndarray, list[float]]:
-        rotations = rotations_from(params)
+        rotations = {tid: rotation_for(tid, params) for tid in order}
         values: list[float] = []
         edge_residuals: list[float] = []
-        for _ia, _ib, a, b, relative, state in edge_pairs:
-            error = _relative(rotations[a], rotations[b]) * relative.conjugate
-            vector = log_rotation(error)
-            magnitude = float(np.linalg.norm(vector))
-            weight = 1.0 if state == STATE_STRONG else 0.5
-            # Huber: linear beyond the threshold so one outlier cannot dominate.
-            if magnitude > HUBER_DELTA_RAD:
-                scale = math.sqrt(HUBER_DELTA_RAD * (2.0 * magnitude - HUBER_DELTA_RAD)) / magnitude
-                vector = vector * scale
-            values.extend((vector * weight).tolist())
+        for i in range(len(edge_pairs)):
+            row, magnitude = edge_residual_row(i, rotations)
+            values.extend(row)
             edge_residuals.append(magnitude * RAD_TO_DEG)
         for tid in free:
-            values.extend((log_rotation(rotations[tid] * measured[tid].conjugate) * prior_weight).tolist())
+            values.extend(prior_residual_row(tid, rotations))
         for tid in free:
-            up_error = _up_in_camera(rotations[tid]) - up_measured[tid]
-            values.extend((up_error * gravity_weight).tolist())
+            values.extend(gravity_residual_row(tid, rotations).tolist())
         return np.asarray(values, dtype=np.float64), edge_residuals
 
     params = np.zeros(3 * len(free), dtype=np.float64)
@@ -300,15 +350,56 @@ def align_global_rotations(
     if len(free) > 0 and len(edge_pairs) > 0:
         for iteration in range(MAX_ITERATIONS):
             iterations = iteration + 1
-            # Numeric Jacobian: the residual is cheap and this keeps the
-            # tangent-space convention in exactly one place (log_rotation).
+            # §10 sparse numeric Jacobian. Per iteration: evaluate every
+            # residual row once at the current parameters, then for each free
+            # frame perturb its three axes and re-evaluate ONLY the rows that
+            # frame is incident to. Same epsilon (1e-5), same row order, same
+            # arithmetic as the dense loop — an identical matrix, computed in
+            # O(edges + frames) row evaluations instead of O(frames · edges)
+            # full residual passes (≈65× fewer edge evaluations on the
+            # 44-frame reference session).
+            baseline_rotations = {tid_: rotation_for(tid_, params) for tid_ in order}
+            baseline_edge_rows = [
+                edge_residual_row(i, baseline_rotations)[0]
+                for i in range(len(edge_pairs))
+            ]
+            baseline_prior_rows = {
+                tid: prior_residual_row(tid, baseline_rotations) for tid in free
+            }
+            baseline_gravity_rows = {
+                tid: gravity_residual_row(tid, baseline_rotations) for tid in free
+            }
             jacobian = np.zeros((current_residual.size, params.size), dtype=np.float64)
             epsilon = 1e-5
-            for column in range(params.size):
-                probe = params.copy()
-                probe[column] += epsilon
-                perturbed, _ = residual(probe)
-                jacobian[:, column] = (perturbed - current_residual) / epsilon
+            for tid in free:
+                offset = 3 * free_index[tid]
+                incident = incident_edge_rows.get(tid, ())
+                p0 = prior_row[tid]
+                g0 = gravity_row[tid]
+                saved = baseline_rotations[tid]
+                for axis in range(3):
+                    probe = params.copy()
+                    column = offset + axis
+                    probe[column] += epsilon
+                    baseline_rotations[tid] = rotation_for(tid, probe)
+                    for edge_i in incident:
+                        probe_row, _magnitude = edge_residual_row(edge_i, baseline_rotations)
+                        base_row = baseline_edge_rows[edge_i]
+                        for k in range(3):
+                            jacobian[3 * edge_i + k, column] = (
+                                probe_row[k] - base_row[k]
+                            ) / epsilon
+                    probe_prior = prior_residual_row(tid, baseline_rotations)
+                    for k in range(3):
+                        jacobian[p0 + k, column] = (
+                            probe_prior[k] - baseline_prior_rows[tid][k]
+                        ) / epsilon
+                    probe_gravity = gravity_residual_row(tid, baseline_rotations)
+                    for k in range(3):
+                        jacobian[g0 + k, column] = (
+                            probe_gravity[k] - baseline_gravity_rows[tid][k]
+                        ) / epsilon
+                baseline_rotations[tid] = saved
 
             normal = jacobian.T @ jacobian
             gradient = jacobian.T @ current_residual

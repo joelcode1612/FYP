@@ -37,11 +37,18 @@ class EntrepreneurPropertyDetailMobilePage extends ConsumerStatefulWidget {
   /// assignment endpoint. Public Entrepreneur routes keep their published-only
   /// catalogue/explore reads.
   final bool agentView;
+
+  /// Read-only Owner preview of an approved AND published listing. The public
+  /// read path is unchanged; only Entrepreneur workspace actions are hidden.
+  /// No role guard is bypassed — this is still the published catalogue view.
+  final bool ownerPreview;
+
   const EntrepreneurPropertyDetailMobilePage({
     super.key,
     required this.propertyId,
     this.resultId,
     this.agentView = false,
+    this.ownerPreview = false,
   });
 
   @override
@@ -398,7 +405,7 @@ class _EntrepreneurPropertyDetailMobilePageState
                                   _open('/entrepreneur/tour', arguments: p.id),
                             ),
                           ],
-                          if (!widget.agentView) ...[
+                          if (!widget.agentView && !widget.ownerPreview) ...[
                             const SizedBox(height: 16),
                             const M3Banner(
                               text:
@@ -415,7 +422,7 @@ class _EntrepreneurPropertyDetailMobilePageState
                 ),
                 if (widget.agentView)
                   _agentInspectionFooter(p)
-                else
+                else if (!widget.ownerPreview)
                   _referenceFooter(p, saved),
               ],
             );

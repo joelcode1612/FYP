@@ -10,6 +10,8 @@ import 'package:fyp/features/property_management/domain/entities/provider_models
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
 import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 import 'package:fyp/features/property_management/application/provider_listings_service.dart';
+import 'package:fyp/features/property_management/presentation/widgets/owner_workflow_ui.dart';
+import 'package:fyp/features/property_management/presentation/pages/owner_property_workflow_mobile_page.dart';
 
 /// My Listings — every record the signed-in provider may manage.
 ///
@@ -101,7 +103,14 @@ class _ProviderListingsMobilePageState
     // Returning from a detail view must not refetch an unchanged list. A real
     // draft/photo/status mutation bumps `listingsRevision` and reloads via the
     // listener registered in initState.
-    Navigator.of(context).pushNamed(route, arguments: arguments);
+    final navigation = Navigator.of(context).pushNamed(route, arguments: arguments);
+    // A request/correction just taken on the property-specific screen can
+    // change this card's lifecycle. Re-read once on return, not on rebuild.
+    if (route == '/provider/property-workflow') {
+      navigation.then((_) {
+        if (mounted) _load();
+      });
+    }
   }
 
   void _openDetail(ProviderListing listing) {
@@ -118,6 +127,53 @@ class _ProviderListingsMobilePageState
     // The owner editing workflow is the existing Add Property form resuming
     // the saved draft; the backend still enforces what may change.
     _open('/provider/add-property', arguments: '${listing.id}');
+  }
+
+  /// The one contextual action beside Manage Property. Every destination is
+  /// property-specific and re-checks authorization from the server.
+  void _openWorkflowAction(ProviderListing listing) {
+    final action = OwnerWorkflow.of(listing).action;
+    switch (action) {
+      case OwnerAction.edit:
+        _openEditor(listing);
+      case OwnerAction.requestAgent:
+        _open(
+          '/provider/property-workflow',
+          arguments: OwnerWorkflowArgs(
+            listing.id,
+            OwnerWorkflowScreen.request,
+          ),
+        );
+      case OwnerAction.viewRequest:
+      case OwnerAction.viewProgress:
+        _open(
+          '/provider/property-workflow',
+          arguments: OwnerWorkflowArgs(
+            listing.id,
+            OwnerWorkflowScreen.status,
+          ),
+        );
+      case OwnerAction.viewFeedback:
+        _open(
+          '/provider/property-workflow',
+          arguments: OwnerWorkflowArgs(
+            listing.id,
+            OwnerWorkflowScreen.feedback,
+          ),
+        );
+      case OwnerAction.viewReason:
+        _open(
+          '/provider/property-workflow',
+          arguments: OwnerWorkflowArgs(
+            listing.id,
+            OwnerWorkflowScreen.reason,
+          ),
+        );
+      case OwnerAction.viewListing:
+        _open('/provider/public-preview', arguments: listing.id);
+      case OwnerAction.none:
+        _openDetail(listing);
+    }
   }
 
   /// Create a new listing. Owners and agents are sent to the SAME Add Property
@@ -169,6 +225,7 @@ class _ProviderListingsMobilePageState
             onRetry: _load,
             onOpenDetail: _openDetail,
             onOpenEditor: _openEditor,
+            onWorkflowAction: _openWorkflowAction,
             onAddProperty: _addProperty,
             searchController: _search,
           );
@@ -189,6 +246,7 @@ class _PageBody extends StatelessWidget {
     required this.onRetry,
     required this.onOpenDetail,
     required this.onOpenEditor,
+    required this.onWorkflowAction,
     required this.onAddProperty,
     required this.searchController,
   });
@@ -202,6 +260,7 @@ class _PageBody extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<ProviderListing> onOpenDetail;
   final ValueChanged<ProviderListing> onOpenEditor;
+  final ValueChanged<ProviderListing> onWorkflowAction;
   final VoidCallback onAddProperty;
   final TextEditingController searchController;
 
@@ -255,6 +314,7 @@ class _PageBody extends StatelessWidget {
                 isAgentSession: isAgent,
                 onOpen: () => onOpenDetail(listing),
                 onEdit: () => onOpenEditor(listing),
+                onWorkflowAction: () => onWorkflowAction(listing),
               ),
             ),
         ],
@@ -332,7 +392,7 @@ class _HeaderBanner extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            isAgent ? 'Assigned Properties' : 'My properties',
+                            isAgent ? 'Assigned Properties' : 'My Properties',
                             style: TextStyle(
                               fontFamily: kFontFamily,
                               fontSize: 26,
@@ -441,11 +501,11 @@ class _StatCards extends StatelessWidget {
           child: _StatCard(
             icon: Icons.check_circle_rounded,
             value: scope.publishedCount,
-            label: scope.isAgent ? 'Published Properties' : 'Active Listings',
+            label: 'Published Listings',
             iconBackground: const Color(0xFFDCF3E4),
             iconColor: const Color(0xFF16A34A),
             cardBackground: const Color(0xFFEAF7EF),
-            semantics: 'Active listings: ${scope.publishedCount}',
+            semantics: 'Published listings: ${scope.publishedCount}',
           ),
         ),
       ],
@@ -755,28 +815,20 @@ class ProviderListingCard extends StatelessWidget {
     required this.isAgentSession,
     required this.onOpen,
     required this.onEdit,
+    required this.onWorkflowAction,
   });
 
   final ProviderListing listing;
   final bool isAgentSession;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
+  final VoidCallback onWorkflowAction;
 
   @override
   Widget build(BuildContext context) {
-    // One rule for Owner and Agent: the record's real status decides. Never
-    // restore editing from the Agent role alone.
-    final canEdit = listing.canEdit;
-    final editHint = isAgentSession
-        ? 'Propose a change for this assigned listing'
-        : switch (listing.stage) {
-            ProviderStage.pending =>
-              'Editing is locked while the listing awaits review',
-            ProviderStage.approved =>
-              'Approved listings are read-only until an administrator '
-                  'returns them for correction',
-            _ => 'Edit this listing',
-          };
+    // One classification for the whole app: the record's real lifecycle, not
+    // the role, decides what an Owner may do.
+    final workflow = OwnerWorkflow.of(listing);
     return Semantics(
       label: '${listing.displayTitle}, $_statusText, ${listing.rentDisplay}',
       button: true,
@@ -806,15 +858,13 @@ class ProviderListingCard extends StatelessWidget {
                 children: [
                   _TopSection(listing: listing),
                   const SizedBox(height: 12),
-                  _MetricsRow(listing: listing),
+                  _WorkflowRow(listing: listing, workflow: workflow),
                   const SizedBox(height: 12),
                   _ActionsRow(
-                    canEdit: canEdit,
                     isAgentSession: isAgentSession,
-                    editHint: editHint,
-                    showApprovedLock: listing.stage == ProviderStage.approved,
+                    workflow: workflow,
                     onOpen: onOpen,
-                    onEdit: onEdit,
+                    onAction: onWorkflowAction,
                   ),
                 ],
               ),
@@ -1101,13 +1151,76 @@ class _StatusBadge extends StatelessWidget {
 /// false and no event store exists), so those slots render an explicit
 /// unavailable state instead of a fabricated count. The Enquiries slot was
 /// removed with the Enquiries feature.
-class _MetricsRow extends StatelessWidget {
-  const _MetricsRow({required this.listing});
+/// Replaces the untracked Views/Saved slots with the facts the backend does
+/// record: lifecycle, Agent assignment, next step, management and publication.
+class _WorkflowRow extends StatelessWidget {
+  const _WorkflowRow({required this.listing, required this.workflow});
 
   final ProviderListing listing;
+  final OwnerWorkflow workflow;
 
   @override
   Widget build(BuildContext context) {
+    final state = workflow.lifecycle;
+    final assignee = listing.assignmentStatus == null
+        ? 'No Agent request recorded'
+        : <String>[
+            _assignmentLabel(listing.assignmentStatus),
+            if ((listing.agentName ?? '').trim().isNotEmpty)
+              listing.agentName!.trim(),
+          ].join(' · ');
+    final publication = listing.isActive
+        ? 'Published'
+        : listing.stage == ProviderStage.approved
+        ? 'Approved · not published'
+        : 'Not published';
+    final facts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: state.wash,
+            borderRadius: BorderRadius.circular(SitewiseM3.radiusPill),
+          ),
+          child: Text(
+            state.label,
+            style: TextStyle(
+              fontFamily: kFontFamily,
+              color: state.color,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          assignee,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontFamily: kFontFamily,
+            fontSize: 11,
+            color: SitewiseM3.muted,
+          ),
+        ),
+        if (listing.nextActionDisplay != null) ...<Widget>[
+          const SizedBox(height: 3),
+          Text(
+            'Next: ${listing.nextActionDisplay}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: kFontFamily,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: SitewiseColors.action,
+            ),
+          ),
+        ],
+      ],
+    );
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: const BoxDecoration(
@@ -1118,47 +1231,47 @@ class _MetricsRow extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final metrics = Row(
-            children: [
-              Expanded(
-                child: _Metric(
-                  icon: Icons.visibility_outlined,
-                  value: null,
-                  label: 'Views',
-                  unavailableReason: 'Views are not tracked by SiteWise yet',
-                ),
-              ),
-              const _MetricDivider(),
-              Expanded(
-                child: _Metric(
-                  icon: Icons.bookmark_border_rounded,
-                  value: null,
-                  label: 'Saved',
-                  unavailableReason:
-                      'Saved counts are not tracked by SiteWise yet',
-                ),
-              ),
-            ],
-          );
-          // On the narrowest cards the management attribution cannot share a
-          // row with the two metric slots without squeezing them; stack it.
           if (constraints.maxWidth < 320) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                metrics,
+              children: <Widget>[
+                facts,
                 const SizedBox(height: 10),
                 _ManagementBlock(listing: listing),
+                const SizedBox(height: 3),
+                Text(
+                  publication,
+                  style: const TextStyle(
+                    fontFamily: kFontFamily,
+                    fontSize: 10.5,
+                    color: SitewiseM3.muted,
+                  ),
+                ),
               ],
             );
           }
           return Row(
-            children: [
-              Expanded(child: metrics),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: facts),
               const SizedBox(width: 10),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 148),
-                child: _ManagementBlock(listing: listing),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _ManagementBlock(listing: listing),
+                    const SizedBox(height: 3),
+                    Text(
+                      publication,
+                      style: const TextStyle(
+                        fontFamily: kFontFamily,
+                        fontSize: 10.5,
+                        color: SitewiseM3.muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           );
@@ -1166,74 +1279,16 @@ class _MetricsRow extends StatelessWidget {
       ),
     );
   }
-}
 
-class _Metric extends StatelessWidget {
-  const _Metric({
-    required this.icon,
-    required this.value,
-    required this.label,
-    required this.unavailableReason,
-  });
-
-  final IconData icon;
-  final int? value;
-  final String label;
-  final String unavailableReason;
-
-  @override
-  Widget build(BuildContext context) {
-    final known = value != null;
-    return Semantics(
-      label: known
-          ? '$label: $value'
-          : '$label: unavailable — $unavailableReason',
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 15,
-            color: known ? SitewiseM3.ink : SitewiseM3.muted,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            known ? '$value' : '—',
-            style: TextStyle(
-              fontFamily: kFontFamily,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: known ? SitewiseM3.ink : SitewiseM3.muted,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: kFontFamily,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: SitewiseM3.muted,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MetricDivider extends StatelessWidget {
-  const _MetricDivider();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-    height: 26,
-    child: VerticalDivider(width: 14, color: SitewiseM3.line),
-  );
+  String _assignmentLabel(String? status) => switch (status) {
+    'requested' => 'Agent requested',
+    'accepted' => 'Agent accepted',
+    'needs_correction' => 'Agent correction',
+    'submitted' => 'Submitted for review',
+    'declined' => 'Agent declined',
+    null => 'No Agent request recorded',
+    _ => 'Assignment: $status',
+  };
 }
 
 class _ManagementBlock extends StatelessWidget {
@@ -1313,54 +1368,63 @@ class _ManagementBlock extends StatelessWidget {
 
 class _ActionsRow extends StatelessWidget {
   const _ActionsRow({
-    required this.canEdit,
     required this.isAgentSession,
-    required this.editHint,
-    required this.showApprovedLock,
+    required this.workflow,
     required this.onOpen,
-    required this.onEdit,
+    required this.onAction,
   });
 
-  final bool canEdit;
   final bool isAgentSession;
-  final String editHint;
-  final bool showApprovedLock;
+  final OwnerWorkflow workflow;
   final VoidCallback onOpen;
-  final VoidCallback onEdit;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) {
-    // Visibility is unchanged: Edit is simply absent when the record may not
-    // be changed. The shared action bar only sizes and arranges what exists.
     final actions = <ProviderCardAction>[
       ProviderCardAction(
-        label: 'View details',
-        icon: Icons.arrow_forward_rounded,
+        label: isAgentSession ? 'View details' : 'Manage Property',
+        icon: isAgentSession
+            ? Icons.arrow_forward_rounded
+            : Icons.tune_outlined,
         onPressed: onOpen,
         emphasis: ProviderCardActionEmphasis.primary,
       ),
-      if (canEdit)
+      if (isAgentSession)
         ProviderCardAction(
-        label: isAgentSession ? 'Manage property' : 'Edit',
+          label: 'Manage property',
           icon: Icons.edit_outlined,
-          onPressed: onEdit,
-          tooltip: editHint,
+          onPressed: onAction,
+        )
+      else if (workflow.action != OwnerAction.none)
+        ProviderCardAction(
+          label: workflow.action.label,
+          icon: workflow.action.icon,
+          onPressed: onAction,
+          tooltip: workflow.lockReason,
         ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+      children: <Widget>[
         ProviderCardActions(actions: actions),
-        if (showApprovedLock) ...[
-          const SizedBox(height: 12),
-          const Row(
-            children: [
-              Icon(Icons.lock_outline, size: 14, color: SitewiseM3.muted),
-              SizedBox(width: 6),
+        if (workflow.lockReason != null) ...<Widget>[
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.lock_outline,
+                size: 14,
+                color: SitewiseM3.muted,
+              ),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Approved listing · Read-only',
-                  style: TextStyle(fontSize: 12, color: SitewiseM3.muted),
+                  workflow.lockReason!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: SitewiseM3.muted,
+                  ),
                 ),
               ),
             ],

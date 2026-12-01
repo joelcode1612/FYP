@@ -36,22 +36,33 @@ from pathlib import Path
 from sitewise.db.session import Session, engine
 from sitewise.panorama import plan_compatibility
 from sitewise.panorama.alignment import (
+    DEFAULT_THRESHOLDS,
     FrameAlignmentInput,
     align_session,
+    cache_metrics_snapshot,
+    frame_geometry_digest,
+    match_config_digest,
     session_summary,
 )
 from sitewise.panorama.alignment.session import QUALITY_VERIFIED
 from sitewise.panorama.quality.registration_verification import RegistrationFrame
 from sitewise.panorama.stitcher import StitchOutcome, stitch_equirectangular
 from sitewise.panorama.sphere_math import Quat, UNIT_X, UNIT_Y
+from sitewise.services import capture_alignment_service
 from sitewise.services import capture_session_service as svc
 from sitewise.services import capture_storage, frame_cloud_sync, frame_image_store
+from sitewise.services import job_wake
 from sitewise.services import panorama_quality_service
 
 logger = logging.getLogger("sitewise.panorama_worker")
 
 POLL_SECONDS = 5.0
 CLAIM_STALE_SECONDS = 900
+#: §7: the cloud-sync sweep runs on its own thread and its own cadence —
+#: pending uplink transfers are not stitch-blocking, so they no longer ride
+#: the job loop's tick. Upload confirmations wake the sweep immediately; a
+#: missed wake just means the next sweep happens on this interval.
+CLOUD_SYNC_SWEEP_SECONDS = 15.0
 #: Genuine 4096 × 2048 reconstruction. The stitcher's own resolve step keeps
 #: this honest: it falls back to 2048 only when the accumulator budget cannot
 #: hold a 4K canvas, and the report records which width was actually used.
@@ -416,6 +427,86 @@ def _alignment_inputs(records: list[dict]) -> list[FrameAlignmentInput]:
     return inputs
 
 
+def _load_pair_evidence(
+    session_row, confirmed: list, inputs: list[FrameAlignmentInput]
+) -> dict[tuple[int, int], object]:
+    """§5: validated capture-time verdicts for this session (or ``{}``).
+
+    Every guard the loader applies — content checksums, per-frame geometry
+    digests (which include the recorded rotation), the match-config digest and
+    the plan digest — is computed from the same records this job is about to
+    match, so a row only replays when the code, bytes, geometry and plan are
+    all identical to what produced it. Failures degrade to "no evidence",
+    never to a failed job.
+    """
+    try:
+        frame_checksums = {
+            frame.target_index: frame.checksum_sha256
+            for frame in confirmed
+            if frame.checksum_sha256
+        }
+        plan_geometry = getattr(session_row, "plan_geometry", None) or []
+        with Session(engine) as db:
+            evidence = capture_alignment_service.load_match_evidence(
+                db,
+                session_id=session_row.id,
+                frame_checksums=frame_checksums,
+                frame_geometry={
+                    item.target_id: frame_geometry_digest(item) for item in inputs
+                },
+                match_config_sha256=match_config_digest(DEFAULT_THRESHOLDS),
+                plan_geometry_sha256=capture_alignment_service.plan_geometry_digest(
+                    plan_geometry
+                ),
+            )
+        if evidence:
+            logger.info(
+                "Job %s: replaying %d capture-time pair verdicts", session_row.id, len(evidence)
+            )
+        return evidence
+    except Exception:  # noqa: BLE001 - evidence reuse must never fail a job
+        logger.exception("Pair evidence unavailable; matching every pair from scratch")
+        return {}
+
+
+def _persist_alignment_verdicts(
+    session_row, alignment, confirmed: list, inputs: list[FrameAlignmentInput]
+) -> None:
+    """§5: write this run's pair verdicts back with full evidence.
+
+    Persisted immediately after alignment (before any stitching), so even a
+    later stage failure leaves the evidence on disk for the retry. Reused
+    verdicts are re-stamped with the same digests they were validated against,
+    which is a no-op on the row and keeps `updated_at` honest.
+    """
+    if alignment is None or not alignment.verdicts:
+        return
+    try:
+        checksums = {
+            frame.target_index: frame.checksum_sha256
+            for frame in confirmed
+            if frame.checksum_sha256
+        }
+        geometry = {
+            item.target_id: frame_geometry_digest(item) for item in inputs
+        }
+        rows = capture_alignment_service.evidence_rows(
+            alignment.verdicts,
+            checksums=checksums,
+            geometry=geometry,
+            match_config_sha256=match_config_digest(DEFAULT_THRESHOLDS),
+            plan_geometry_sha256=capture_alignment_service.plan_geometry_digest(
+                getattr(session_row, "plan_geometry", None) or []
+            ),
+        )
+        with Session(engine) as db:
+            capture_alignment_service.record_matches(
+                db, session_id=session_row.id, matches=rows
+            )
+    except Exception:  # noqa: BLE001 - persistence must never fail a job
+        logger.exception("Pair evidence persistence failed; matching stays correct")
+
+
 def _apply_global_alignment(
     records: list[dict], alignment, trusted: set[int] | None = None
 ) -> list[dict]:
@@ -585,11 +676,32 @@ def process_job(job_id: uuid.UUID, worker_id: str) -> None:
         verified_registration = False
         try:
             _report_progress(job_id, "Matching neighbouring photographs…")
+            alignment_inputs = _alignment_inputs(records)
+            # §5: replay capture-time verdicts where the evidence trail
+            # validates, and compute only what the photographer did not
+            # already verify (or what changed since). Determinism is
+            # preserved inside align_session: the verdict list keeps
+            # candidate order, so the graph is identical to a full recompute.
+            evidence = _load_pair_evidence(session_row, confirmed, alignment_inputs)
+            cache_before = cache_metrics_snapshot()
             alignment = align_session(
-                _alignment_inputs(records),
+                alignment_inputs,
                 on_stage=lambda message: _report_progress(job_id, message),
+                precomputed_verdicts=evidence,
             )
+            cache_after = cache_metrics_snapshot()
             alignment_report = alignment.as_dict()
+            # §13: how much extraction work the descriptor cache actually
+            # saved this run — measured counter deltas, not estimates.
+            alignment_report["descriptorCache"] = {
+                key: cache_after.get(key, 0) - cache_before.get(key, 0)
+                for key in ("hits", "misses", "extractions", "coalesced")
+            }
+            # §5: persist the run's verdicts with full evidence so the NEXT
+            # job (a retry, or a supplementary-target re-stitch) replays them.
+            _persist_alignment_verdicts(
+                session_row, alignment, confirmed, alignment_inputs
+            )
             components = alignment.graph.components()
             largest = len(components[0]) if components else 0
             component_ratio = largest / max(1, len(records))
@@ -954,10 +1066,20 @@ def run_once(worker_id: str | None = None) -> bool:
 
 
 class PanoramaWorker:
-    """Daemon loop: claim → stitch → store, one job at a time."""
+    """Daemon loop: claim → stitch → store, one job at a time.
+
+    §7: cloud synchronization runs in its own thread on its own cadence, so a
+    pending Supabase transfer no longer adds its full duration to every job's
+    queue-to-start latency, and a long stitch no longer delays transfers.
+    Both loops keep the durable semantics — jobs live in PostgreSQL claimed
+    with ``FOR UPDATE SKIP LOCKED``, sweep state lives in ``capture_frames`` —
+    the wake events only remove the poll wait. A missed or spurious wake
+    degrades gracefully to the poll interval.
+    """
 
     def __init__(self) -> None:
         self._thread: threading.Thread | None = None
+        self._sync_thread: threading.Thread | None = None
         self._start_lock = threading.Lock()
 
     def start(self) -> None:
@@ -967,30 +1089,38 @@ class PanoramaWorker:
             self._thread = threading.Thread(
                 target=self._run, name="panorama-worker", daemon=True
             )
+            self._sync_thread = threading.Thread(
+                target=self._run_cloud_sync, name="frame-cloud-sync", daemon=True
+            )
             self._thread.start()
+            self._sync_thread.start()
 
     def _run(self) -> None:
         while True:
-            try:
-                # Durable Supabase synchronization, decoupled from the
-                # upload request path: every tick drains a small bounded
-                # batch of confirmed frames whose cloud copy is pending or
-                # failed. State lives in ``capture_frames``, so a backend
-                # restart resumes the sweep with no queue of its own; the
-                # transfer is idempotent and checksum-verified (see
-                # frame_cloud_sync). During a stitch this sweep naturally
-                # yields — generation is never blocked by cloud I/O, and
-                # cloud I/O never monopolises the worker either.
-                frame_cloud_sync.drain_pending_cloud_sync()
-            except Exception:  # noqa: BLE001 - the loop outlives any error
-                logger.exception("Frame cloud-sync sweep failed")
             try:
                 ran = run_once()
             except Exception:  # noqa: BLE001 - the loop outlives any error
                 logger.exception("Panorama worker tick failed")
                 ran = False
-            if not ran:
-                time.sleep(POLL_SECONDS)
+            if ran:
+                # Drain the queue back-to-back instead of paying a poll
+                # interval between queued jobs.
+                continue
+            job_wake.wait_for_jobs(POLL_SECONDS)
+
+    def _run_cloud_sync(self) -> None:
+        while True:
+            try:
+                # Durable Supabase synchronization, decoupled from the upload
+                # request path and from stitching: every sweep drains a small
+                # bounded batch of confirmed frames whose cloud copy is
+                # pending or failed. The transfer is idempotent and
+                # checksum-verified (see frame_cloud_sync); a backend restart
+                # resumes the sweep with no queue of its own.
+                frame_cloud_sync.drain_pending_cloud_sync()
+            except Exception:  # noqa: BLE001 - the loop outlives any error
+                logger.exception("Frame cloud-sync sweep failed")
+            job_wake.wait_for_cloud_sync(CLOUD_SYNC_SWEEP_SECONDS)
 
 
 _worker = PanoramaWorker()
@@ -1004,5 +1134,6 @@ def startup() -> str:
     _worker.start()
     return (
         "durable stitching worker polling every %.0fs "
-        "(frame cloud-sync sweep runs each tick)" % POLL_SECONDS
+        "(cloud-sync sweep every %.0fs on its own thread)"
+        % (POLL_SECONDS, CLOUD_SYNC_SWEEP_SECONDS)
     )

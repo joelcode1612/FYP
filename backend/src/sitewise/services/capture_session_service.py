@@ -49,6 +49,7 @@ from sitewise.db.models.capture_360 import (
 from sitewise.panorama import plan_compatibility
 from sitewise.services import capture_storage
 from sitewise.services import frame_image_store
+from sitewise.services import job_wake
 from sitewise.services import provider_scope
 
 logger = logging.getLogger("sitewise.capture_session")
@@ -478,6 +479,10 @@ def request_processing(
     record_session.updated_at = _now()
     session.add(record_session)
     session.commit()
+    # §7: the job is durably queued; wake the worker immediately instead of
+    # letting it discover the row on its next poll. A missed wake (no worker
+    # running yet) is harmless — the poll still finds the job.
+    job_wake.notify_job_ready()
     session.refresh(job)
     return job, True
 
@@ -510,6 +515,7 @@ def retry_job(session: Session, *, job_id: uuid.UUID) -> PanoramaJob:
         session.add(record_session)
     session.add(job)
     session.commit()
+    job_wake.notify_job_ready()
     session.refresh(job)
     return job
 

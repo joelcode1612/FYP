@@ -41,8 +41,10 @@ have.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
-from dataclasses import dataclass
+from dataclasses import asdict as _dataclass_asdict, dataclass
 from typing import Callable
 
 import numpy as np
@@ -75,6 +77,13 @@ STATE_INSUFFICIENT = "insufficient"
 #: both classes — those indicate a wrong correspondence, not weak texture.
 CONNECTIVITY_MIN_INLIERS = 12
 CONNECTIVITY_MIN_INLIER_RATIO = 0.40
+
+#: Version of the pair-matching algorithm itself. Persisted pair evidence
+#: (``capture_frame_matches``) records this alongside the threshold digest so
+#: a stored verdict is only reused when the code that would produce it has not
+#: changed meaningfully. Bump this whenever matching behaviour changes in a way
+#: that could alter a verdict for the same inputs — never for doc/comment edits.
+MATCHING_ALGO_VERSION = "pair-cascade-v2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +132,20 @@ class MatchThresholds:
 DEFAULT_THRESHOLDS = MatchThresholds()
 
 
+def match_config_digest(thresholds: MatchThresholds) -> str:
+    """Stable digest of the matching configuration a verdict was produced with.
+
+    Persisted pair evidence records this so a stored verdict is reused only
+    when the code and thresholds that would re-derive it are identical. The
+    digest covers **every** threshold field — ``MatchThresholds.as_dict`` is a
+    UI-facing projection and deliberately omits fields, so it must not be used
+    here — plus :data:`MATCHING_ALGO_VERSION`.
+    """
+    payload = {"algo": MATCHING_ALGO_VERSION, "thresholds": _dataclass_asdict(thresholds)}
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
 @dataclass(frozen=True, slots=True)
 class MatchVerdict:
     """The outcome of verifying one candidate pair."""
@@ -168,6 +191,7 @@ class MatchVerdict:
         )
 
     def as_dict(self) -> dict[str, object]:
+        rel = self.relative_rotation
         return {
             "state": self.state,
             "inliers": self.inliers,
@@ -178,6 +202,14 @@ class MatchVerdict:
             "spreadCells": self.spread_cells,
             "azimuthSectors": self.azimuth_sectors,
             "rotationDisagreementDeg": round(self.rotation_disagreement_deg, 3),
+            # Measured R_b⁻¹ R_a as [x, y, z, w]; the graph builder consumes
+            # exactly this field, so persisting it lets evidence replay skip
+            # the ORB/SIFT cascade entirely for previously verified pairs.
+            "relativeRotation": (
+                [round(rel.x, 9), round(rel.y, 9), round(rel.z, 9), round(rel.w, 9)]
+                if rel is not None
+                else None
+            ),
             "confidence": self.confidence,
             "reason": self.reason,
             "detector": self.detector,
@@ -750,6 +782,7 @@ def verify_pair_cascaded(
 
 __all__ = [
     "DEFAULT_THRESHOLDS",
+    "MATCHING_ALGO_VERSION",
     "MatchThresholds",
     "MatchVerdict",
     "PairMatcher",
@@ -757,6 +790,7 @@ __all__ = [
     "STATE_INSUFFICIENT",
     "STATE_STRONG",
     "STATE_WEAK",
+    "match_config_digest",
     "matching_camera",
     "relative_rotation_from_homography",
     "verify_pair",
