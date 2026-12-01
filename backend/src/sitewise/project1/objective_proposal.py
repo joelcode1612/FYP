@@ -321,6 +321,85 @@ def _establishes_uncertainty(item_key: str, value, objective_text: str = '') -> 
     return False
 
 
+def establishing_item_keys(declarations) -> frozenset[str]:
+    """The declarations in this packet that *can* establish a research gap.
+
+    The same predicate :func:`validate_objective_proposal` applies to a
+    ``MOST_SUGGESTED`` recommendation, evaluated over the whole packet instead of
+    over one response. Exposing it is what lets a caller answer "is there any
+    supported gap left?" before paying for a dispatch, with the identical rule
+    the validator will use afterwards -- so the pre-check and the enforcement
+    cannot disagree.
+    """
+    keys = set()
+    for declaration in declarations or ():
+        key = (declaration or {}).get('item_key')
+        if isinstance(key, str) and _establishes_uncertainty(
+                key, declaration.get('value')):
+            keys.add(key)
+    return frozenset(keys)
+
+
+#: Refusal when every declaration that could support a research objective is
+#: already cited by an objective in force. Distinct from the per-response
+#: ``BDJ_OBJECTIVE_SOURCE_NOT_SUPPORTING``: that one says "this answer cited the
+#: wrong declaration", this one says "there is no supported gap left to cite".
+NO_SUPPORTED_GAP = 'BDJ_OBJECTIVE_NO_SUPPORTED_GAP_REMAINS'
+
+
+def _cited_keys(row) -> set[str]:
+    refs = (row or {}).get('source_refs')
+    if isinstance(refs, str):
+        try:
+            refs = json.loads(refs or '[]')
+        except ValueError:
+            refs = []
+    keys = set()
+    for ref in refs or ():
+        key = ref.get('item_key') if isinstance(ref, dict) else None
+        if isinstance(key, str):
+            keys.add(key)
+    return keys
+
+
+def unsupported_gap(declarations, rows) -> dict | None:
+    """Is every supported research gap already covered? (None = a gap remains)
+
+    Evidence, not a counter. It reads the confirmed declarations and the
+    objectives in force at this confirmation, and reports exhaustion only when
+    the set of declarations that can establish a gap is empty, or every one of
+    them is already cited by an ``APPROVED`` or ``CANDIDATE`` objective.
+
+    Why a rejected objective does not count: a rejection commits no scope, so the
+    declaration it cited is free again. That is what makes the refusal
+    self-healing -- rejecting an objective re-opens the evidence and a further
+    pass is a genuinely different, supported request.
+
+    Observed case (MD-03209, revision 25): only M2V2-09, M2V2-11 and M2V2-18
+    establish a gap in that packet, and the two approved objectives between them
+    cite all three. A pass was then dispatched anyway, the model had to cite a
+    definite declaration (a priced offer), and validation correctly refused it
+    with ``BDJ_OBJECTIVE_SOURCE_NOT_SUPPORTING`` -- a paid call that could never
+    have succeeded. This function is what makes that ending explicit instead.
+    """
+    establishing = establishing_item_keys(declarations)
+    if not establishing:
+        return {'code': NO_SUPPORTED_GAP, 'establishing': [],
+                'consumed': [], 'reason': 'NO_DECLARATION_ESTABLISHES_A_GAP'}
+    consumed = set()
+    for row in rows or ():
+        state = str((row or {}).get('review_state') or '').upper()
+        if state not in ('APPROVED', 'CANDIDATE'):
+            continue
+        consumed |= (_cited_keys(row) & set(establishing))
+    if consumed != set(establishing):
+        return None
+    return {'code': NO_SUPPORTED_GAP,
+            'establishing': sorted(establishing),
+            'consumed': sorted(consumed),
+            'reason': 'EVERY_ESTABLISHING_DECLARATION_IS_ALREADY_COVERED'}
+
+
 def validate_objective_proposal(raw, packet: dict, *,
                                max_recommendations: int | None = None) -> ObjectiveProposal:
     """Fail-closed validation of a candidate proposal against the source packet.

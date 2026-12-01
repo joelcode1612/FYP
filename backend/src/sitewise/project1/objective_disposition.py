@@ -32,6 +32,10 @@ from sitewise.project1.principal import restricted_scope
 
 CONTRACT = 'bdj-objective-dispositions/1'
 
+#: The disposition vocabulary. Must match the CHECK constraint on
+#: ``bdj_objective_dispositions.disposition`` exactly — a value the CHECK
+#: refuses is a typo caught by tests against the migration, not a runtime
+#: surprise.
 PERSISTED = 'PERSISTED'
 ZERO_RECOMMENDATION = 'ZERO_RECOMMENDATION'
 DUPLICATE_WITHHELD = 'DUPLICATE_WITHHELD'
@@ -50,10 +54,17 @@ BASIS_VALUES = frozenset({'TEXT', 'CONSTRUCT'})
 
 _TABLE = 'bdj_objective_dispositions'
 
+#: engine-url → whether the table exists there. The check is one cheap
+#: information_schema query, but generation is a hot path that runs it once
+#: per pass; caching by URL is safe because migrations are applied out of
+#: band and a restart clears the cache.
 _present_cache: dict[str, bool] = {}
 
 
 def _table_present(engine) -> bool:
+    # A substituted engine (the route tests' double) is not a database: report
+    # absent rather than guessing at its shape. Anything without ``url`` cannot
+    # be interrogated for the table either.
     url = getattr(engine, 'url', None)
     if url is None:
         return False
@@ -87,10 +98,14 @@ def record(engine: Engine, *, actor_id: uuid.UUID | str, run_id: uuid.UUID | str
            detail: dict | None = None) -> bool:
     """Record one attempt's ending. Returns whether a row was written.
 
-    ``False`` means the disposition was *not* recorded -- the table is absent or
-    the write failed -- and the caller must surface that in its response. It
-    never means the attempt failed: by the time this runs, the attempt already
-    has its ledger receipt.
+    ``False`` means the disposition was *not* recorded — the table is absent
+    (migration unapplied) or the write failed — and the caller must surface
+    that in its response. It never means the attempt failed: by the time this
+    runs, the attempt already has its ledger receipt.
+
+    ``duplicate_basis`` is validated here as well as by the CHECK so a caller
+    passing ``CONSTRUCT`` with a non-duplicate disposition is a programming
+    error caught immediately, not a row that quietly lost its basis.
     """
     if disposition not in VOCAB:
         raise ValueError(f'unknown disposition: {disposition!r}')

@@ -1572,6 +1572,37 @@ def evaluate_objective_proposals(
             'change the confirmed source.',
             capacity=capacity)
 
+    # Is there any supported gap left to close? This is evidence, not a counter:
+    # it asks whether every declaration that can establish a gap is already cited
+    # by an objective in force. Asking *before* the dispatch is what stops a paid
+    # call that can only end in `BDJ_OBJECTIVE_SOURCE_NOT_SUPPORTING`.
+    #
+    # Observed: MD-03209 revision 25 had exactly three establishing declarations
+    # (M2V2-09, M2V2-11, M2V2-18) and the two approved objectives cited all
+    # three, yet a pass was dispatched, the model had to cite a priced offer as
+    # the gap, and validation refused it. Nothing about that ending was wrong
+    # except that it cost a provider call to discover.
+    #
+    # A rejected objective commits no scope, so its declaration is free again and
+    # this check passes -- which is what makes the refusal self-healing rather
+    # than a lock.
+    from sitewise.project1 import objective_proposal as _objective_proposal
+    exhausted = _objective_proposal.unsupported_gap(
+        packet.get('declarations') or (), existing_rows)
+    if exhausted is not None:
+        raise _refused(
+            exhausted['code'], 409,
+            ('No confirmed declaration establishes a research gap that is not '
+             'already covered by an objective in force at this confirmation. '
+             'Reject an objective to re-open the evidence it cites, or change '
+             'the confirmed declaration.'
+             if exhausted['reason'] == 'EVERY_ESTABLISHING_DECLARATION_IS_ALREADY_COVERED'
+             else
+             'No confirmed declaration in this confirmation establishes a '
+             'research gap, so no additional objective can be supported. '
+             'Change the confirmed declaration to record what you want to learn.'),
+            gap=exhausted, capacity=capacity)
+
     # The adopted cloud adapter. The credential is read from settings and is not
     # caller-selectable; the key's presence decides whether a dispatch can
     # happen at all. Without it the adapter raises ``PROVIDER_NOT_CONFIGURED``,
@@ -1702,6 +1733,8 @@ def evaluate_objective_proposals(
     #
     # The prior attempt is captured rather than passed through the exception, so
     # the refusal can say whether an identical request is still in flight (a
+    # duplicate submission) or already finished without adding anything (a
+    # request that cannot produce a different answer).
     identical: dict = {}
 
     def _guard_identical_request(stage, request_hash):
@@ -1809,6 +1842,17 @@ def evaluate_objective_proposals(
                        execution=execution)
     if outcome != 'reviewed':
         code = _checkpoint_reason(result, 4) or 'CANDIDATE_VALIDATION_FAILED'
+        # DD-212: keep what the model proposed and which field the validator
+        # rejected. Without this the owner is told "validation refused" and
+        # nothing else -- the raw response is not retained on this path, so the
+        # refusal was uninvestigable after the fact.
+        _record_objective_disposition(
+            ledger_engine, user.user_id, execution,
+            assessment_id=assessment_id, prior_attempts=prior_attempts,
+            disposition='VALIDATION_REFUSED', validation_detail=str(code)[:200],
+            detail={'diagnostics': list(result.get('diagnostics') or [])[:12],
+                    'refused_objectives': list(
+                        result.get('refused_objectives') or [])[:3]})
         raise _refused('BDJ_OBJECTIVE_CANDIDATE_REJECTED', 422, reason=code,
                        execution=execution)
 
@@ -1871,6 +1915,10 @@ def evaluate_objective_proposals(
     # The comparison is revision-aware and deliberately narrow: only approved or
     # pending history blocks, because a rejected objective may legitimately be
     # proposed again once the source has changed. The entry keeps ``basis``
+    # 'TEXT' — the disposition store's CHECK accepts only TEXT and CONSTRUCT —
+    # and carries ``origin_revision`` beside it, so the page can say *which*
+    # revision the objective it repeated came from rather than reporting a bare
+    # duplicate.
     historical = [row for row in prior_objectives
                   if str(row.get('review_state') or '').upper()
                   in ('APPROVED', 'CANDIDATE')]
@@ -1895,6 +1943,7 @@ def evaluate_objective_proposals(
 
     # DD-209/DD-210: an attempt that produced no row is a *disposition*, not a
     # persistence failure. Distinguish "the duplicate guard withheld everything"
+    # from "the model legitimately proposed nothing" -- both spend a slot, and
     # until now both were reported as RETURNED_NOT_PERSISTED.
     if not bound.proposals:
         ending = ('DUPLICATE_WITHHELD' if duplicates else 'ZERO_RECOMMENDATION')

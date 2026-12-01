@@ -204,6 +204,9 @@ class PostgresAttemptLedger:
         primary attempt has already taken one, so a hardcoded slot 2 collides
         with ``attempts_run_stage_slot_key`` on the second and third pass of a
         run and turns a provider hiccup into an integrity error (E4).
+
+        Raises ``MODEL_ATTEMPT_BUDGET_EXHAUSTED`` when the run has no slot left,
+        which the caller treats as "the fallback cannot run", not as a crash.
         """
         try:
             with Session(self.engine) as session:
