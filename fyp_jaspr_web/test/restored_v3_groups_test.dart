@@ -109,7 +109,7 @@ void main() {
     expect(find.textContaining('This business declaration is confirmed'), findsNothing);
     expect(find.text('Business description and candidate BDJ'), findsNothing);
     expect(find.text('No evaluation has been read for this revision'), findsNothing);
-    expect(find.text('Declaration progress'), findsOneComponent);
+    expect(find.text('Your progress'), findsOneComponent);
     expect(client.calls.where((call) => call.contains('concept-preview')), isEmpty);
   });
 

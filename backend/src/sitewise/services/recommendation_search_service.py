@@ -270,6 +270,11 @@ _CARD_COLUMNS = (
     "p.property_type",
     "p.image_url",
     "p.suitability_score",
+    # Canonical operational verification, so a card can state the real
+    # lifecycle instead of assuming one. NULL means this research row has no
+    # verified operational listing — never that it was approved.
+    "link.verification_status",
+    "link.is_published",
 )
 
 _MAX_CACHE_ENTRIES = 24
@@ -397,6 +402,11 @@ class _Row:
     property_type: str
     image_url: str | None
     suitability_score: float | None
+    #: Canonical operational listing state. ``None`` means the research row has
+    #: no verified operational link, which the client renders as "not a
+    #: listing" — never as approval.
+    verification_status: str | None = None
+    is_published: bool | None = None
     matches: list[_Match] = field(default_factory=list)
     #: Live expanded64 association score (raw 0-1). Set ONLY by the expanded64
     #: ranking path; legacy rows keep it None so the stored score is used.
@@ -1228,7 +1238,20 @@ class RecommendationSearchService:
             params["q"] = f"%{criteria.query}%"
 
         sql = (
-            f"SELECT {', '.join(_CARD_COLUMNS)} FROM fyp.catalogue_properties p "
+            f"SELECT {', '.join(_CARD_COLUMNS)} "
+            "FROM fyp.catalogue_properties p "
+            # Verification lives on the operational listing, reached only
+            # through a verified subject link. Reading it here keeps the card,
+            # the detail page and the Explore row on one source of truth; the
+            # alternative — leaving it out — forced the client to guess, and it
+            # guessed "pending" for approved listings.
+            "LEFT JOIN LATERAL ("
+            " SELECT rp.verification_status, rp.is_published"
+            " FROM fyp.property_subject_links l"
+            " JOIN fyp.rental_properties rp ON rp.id = l.property_id"
+            " WHERE l.sitewise_property_id = p.id AND l.match_verified IS TRUE"
+            " LIMIT 1"
+            ") link ON TRUE "
             f"WHERE {' AND '.join(where)}"
         )
         rows = self.session.execute(text(sql), params).mappings().all()
@@ -1336,6 +1359,12 @@ class RecommendationSearchService:
             "image_url": row.image_url,
             "latitude": row.latitude,
             "longitude": row.longitude,
+            # The canonical operational state of the linked listing. Both are
+            # NULL for a research row with no verified operational match; the
+            # client maps that to "not a listing" rather than to approval, and
+            # never reads the research `dataset_validation` as verification.
+            "verification_status": row.verification_status,
+            "is_published": row.is_published,
             "research": {
                 # Workbook association index: a relative research ranking
                 # input, never a business-success probability. Under the
@@ -1488,5 +1517,7 @@ def _to_row(row: Any) -> _Row:
         property_type=str(row["property_type"] or ""),
         image_url=row["image_url"],
         suitability_score=_as_float(row["suitability_score"]),
+        verification_status=row["verification_status"],
+        is_published=row["is_published"],
     )
 

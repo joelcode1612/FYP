@@ -26,6 +26,7 @@ import 'package:fyp/features/property_management/presentation/pages/sitewise_add
 import 'package:fyp/features/authentication/presentation/pages/provider_mfa_mobile_page.dart';
 import 'package:fyp/features/authentication/presentation/pages/provider_onboarding_mobile_page.dart';
 import 'package:fyp/features/property_management/presentation/pages/provider_property_detail_mobile_page.dart';
+import 'package:fyp/features/property_management/presentation/pages/owner_property_workflow_mobile_page.dart';
 import 'package:fyp/features/property_management/presentation/pages/provider_submission_success_page.dart';
 import 'package:fyp/features/property_verification/presentation/pages/provider_verification_mobile_page.dart';
 import 'package:fyp/features/property_management/presentation/pages/property_management_moved_page.dart';
@@ -248,6 +249,25 @@ abstract final class AppRoutes {
       '/provider/property-detail' => (
         RouteAccess.workspace,
         () => ProviderListingDetailRoute(
+          listingId: int.tryParse('${settings.arguments ?? ''}') ?? 0,
+        ),
+      ),
+      // Property-specific Owner destinations. The route is registered for
+      // workspace access only; every screen re-reads the account's authorized
+      // listing set and refuses an id outside it.
+      '/provider/property-workflow' => (
+        RouteAccess.workspace,
+        () {
+          final args = OwnerWorkflowArgs.from(settings.arguments);
+          return OwnerPropertyWorkflowMobilePage(
+            listingId: args.listingId,
+            screen: args.screen,
+          );
+        },
+      ),
+      '/provider/public-preview' => (
+        RouteAccess.workspace,
+        () => OwnerPublicPreviewGate(
           listingId: int.tryParse('${settings.arguments ?? ''}') ?? 0,
         ),
       ),

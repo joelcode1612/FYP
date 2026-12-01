@@ -1,0 +1,362 @@
+{
+  "generatedAt": "2026-11-29T17:52:23Z",
+  "station": "var\\panorama_jobs\\_validation_6674f661\\out4k",
+  "panorama": {
+    "path": "var\\panorama_jobs\\_validation_6674f661\\out4k\\panorama.jpg",
+    "width": 4096,
+    "height": 2048,
+    "aspect": "2:1 equirectangular"
+  },
+  "photographCount": 44,
+  "supplementaryTargets": {
+    "captured": []
+  },
+  "verticalFovAssumedDeg": 65.0,
+  "resolution": {
+    "requestedWidth": 4096,
+    "width": 4096,
+    "height": 2048,
+    "accumulatorBytes": 159383552,
+    "budgetBytes": 184549376,
+    "downgraded": false
+  },
+  "registration": {
+    "enabled": true,
+    "pairsConsidered": 99,
+    "acceptedEdges": 174,
+    "rejectedEdges": 261,
+    "featuresDetected": 47710,
+    "maxCorrectionDeg": 11.94651722493225,
+    "perFrameCorrectionDeg": [
+      0.0,
+      4.683528765948339,
+      3.4194420406203228,
+      3.3451284807416193,
+      0.0,
+      5.602229639967722,
+      5.634881692006546,
+      9.124597046618529,
+      0.0,
+      4.7905537408639844,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.9370789940785614,
+      11.308478882889295,
+      0.31109677835546495,
+      2.2770423106726057,
+      8.833973803526273,
+      6.19760610035701,
+      9.186087429800773,
+      0.5111141516298758,
+      9.440405756801583,
+      10.024572511631378,
+      0.0,
+      4.499855359506802,
+      8.800172107991623,
+      0.6663468186286061,
+      11.890017350596782,
+      4.786289423048649,
+      0.865325562290924,
+      4.045928156031108,
+      5.642651297348726,
+      1.7075472925031877e-06,
+      0.0,
+      0.0,
+      2.2560741307593224,
+      6.632762056837584,
+      1.8098443128812212,
+      5.440556668640262,
+      11.94651722493225,
+      1.476164059562543,
+      5.188948255360573,
+      5.44501955753747
+    ],
+    "notes": [
+      "Frame 5: Only 11 matches survived geometric verification; 12 are needed to trust a rotation.",
+      "Frame 5: Only 9 matches survived geometric verification; 12 are needed to trust a rotation.",
+      "Frame 9: The matches would rotate this frame by 12.0\u00b0, too far from the sensor estimate to be a refinement.",
+      "Frame 10: Only 9 matches survived geometric verification; 12 are needed to trust a rotation.",
+      "Frame 10: Only 0 matches survived geometric verification; 12 are needed to trust a rotation.",
+      "Frame 11: The matches still disagree by 12.3 px after correction."
+    ]
+  },
+  "timingsMs": {
+    "registration": 11131,
+    "projection": 43443,
+    "exposure": 2760,
+    "blend": 45278,
+    "gapFill": 23,
+    "stitcherBand": 0,
+    "encode": 166,
+    "total": 103543
+  },
+  "thresholdPercent": 99.5,
+  "passed": true,
+  "coveragePercent": {
+    "single": 100.0,
+    "double": 99.0305766488272,
+    "triple": 77.91645032199654,
+    "ceiling": {
+      "single": 409600.0,
+      "double": 401055.1599258199
+    },
+    "floor": {
+      "single": 409600.0,
+      "double": 399466.8137889826
+    },
+    "ceilingFloorBandDeg": 55.0
+  },
+  "uncoveredPercent": 0.0,
+  "coverageMapPath": "var\\panorama_jobs\\_validation_6674f661\\out4k\\coverage_map.jpg",
+  "worstViewportGapPercent": 0.0,
+  "worstViewportGapDirection": {
+    "latitudeDeg": 0.0,
+    "longitudeDeg": 0.0
+  },
+  "worstViewportGapThresholdPercent": 25.0,
+  "gapFilledPixels": 0,
+  "colourGains": [
+    [
+      0.993,
+      1.003,
+      1.019
+    ],
+    [
+      1.027,
+      1.001,
+      0.964
+    ],
+    [
+      0.966,
+      0.963,
+      0.988
+    ],
+    [
+      0.979,
+      0.95,
+      0.948
+    ],
+    [
+      0.944,
+      0.953,
+      0.976
+    ],
+    [
+      1.004,
+      0.981,
+      0.965
+    ],
+    [
+      0.982,
+      0.96,
+      0.855
+    ],
+    [
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      1.033,
+      1.014,
+      0.98
+    ],
+    [
+      1.035,
+      1.032,
+      1.038
+    ],
+    [
+      1.028,
+      1.039,
+      0.984
+    ],
+    [
+      1.017,
+      1.011,
+      1.006
+    ],
+    [
+      1.036,
+      1.028,
+      0.98
+    ],
+    [
+      1.163,
+      1.167,
+      1.18
+    ],
+    [
+      1.016,
+      1.027,
+      1.008
+    ],
+    [
+      1.029,
+      1.002,
+      0.976
+    ],
+    [
+      1.073,
+      1.07,
+      1.042
+    ],
+    [
+      1.041,
+      1.029,
+      0.972
+    ],
+    [
+      1.014,
+      1.037,
+      1.042
+    ],
+    [
+      1.022,
+      1.026,
+      1.077
+    ],
+    [
+      1.019,
+      1.033,
+      1.059
+    ],
+    [
+      1.042,
+      1.049,
+      1.071
+    ],
+    [
+      1.055,
+      1.037,
+      1.082
+    ],
+    [
+      1.037,
+      1.043,
+      1.067
+    ],
+    [
+      0.924,
+      0.947,
+      0.966
+    ],
+    [
+      1.088,
+      1.054,
+      1.05
+    ],
+    [
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      1.014,
+      1.034,
+      1.071
+    ],
+    [
+      0.997,
+      1.023,
+      1.061
+    ],
+    [
+      1.023,
+      1.042,
+      1.056
+    ],
+    [
+      0.944,
+      0.963,
+      1.003
+    ],
+    [
+      0.917,
+      0.934,
+      0.951
+    ],
+    [
+      0.988,
+      1.013,
+      1.033
+    ],
+    [
+      0.926,
+      0.954,
+      0.988
+    ],
+    [
+      0.93,
+      0.948,
+      0.974
+    ],
+    [
+      0.844,
+      0.861,
+      0.87
+    ],
+    [
+      0.95,
+      0.987,
+      1.009
+    ],
+    [
+      0.961,
+      0.99,
+      0.967
+    ],
+    [
+      0.988,
+      0.972,
+      0.964
+    ],
+    [
+      0.968,
+      0.975,
+      1.0
+    ],
+    [
+      0.976,
+      0.986,
+      0.979
+    ],
+    [
+      1.101,
+      0.991,
+      0.954
+    ],
+    [
+      0.952,
+      0.95,
+      0.955
+    ],
+    [
+      1.06,
+      1.008,
+      0.981
+    ]
+  ],
+  "seamBlend": {
+    "seamPixels": 138068,
+    "seamPixelsMoved": 66037,
+    "overlapPixels": 8304337,
+    "ghostEnergy": 30.49,
+    "ghostFraction": 0.3791,
+    "multiBand": true,
+    "seamDiscontinuity": 18.21,
+    "wrapDiscontinuity": 3.27,
+    "graphCut": true
+  },
+  "stitcher": {
+    "ok": false,
+    "status": "disabled-by-default",
+    "panoSize": "",
+    "embedded": false,
+    "bandFeatherPx": 40,
+    "elapsedMs": 0
+  },
+  "uncoveredRegions": []
+}

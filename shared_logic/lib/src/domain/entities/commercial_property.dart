@@ -10,6 +10,46 @@ extension VerificationStatusLabel on VerificationStatus {
   };
 }
 
+/// The single translation from the backend's operational listing fields to the
+/// shared [VerificationStatus] vocabulary.
+///
+/// Administrator verification is a property of the *operational* listing
+/// (`fyp.rental_properties.verification_status`), never of the research
+/// dataset. `dataset_validation` describes how a row was imported and must
+/// never be read as approval, so it is not accepted here at all.
+///
+/// Every payload that carries a listing — catalogue detail, explore rows and
+/// recommendation cards — routes through this function. Before it existed,
+/// three mappers each had their own switch and one of them (recommendations)
+/// hardcoded `pending`, so the same approved listing could read "Verified" on
+/// one screen and "Unverified" on another.
+///
+/// [isPublished] is required rather than optional because approval alone is not
+/// publication: an approved listing that is not published is not live, and
+/// calling it "Verified" on an entrepreneur-facing page would overstate it.
+VerificationStatus verificationStatusFromListing(
+  Object? rawStatus, {
+  required bool isPublished,
+}) {
+  final status = rawStatus?.toString().trim().toLowerCase() ?? '';
+  return switch (status) {
+    // Approval is necessary but not sufficient — the listing must also be live.
+    'approved' || 'verified' => isPublished
+        ? VerificationStatus.verified
+        : VerificationStatus.pending,
+    'pending' || 'under_review' || 'in_review' =>
+      VerificationStatus.pending,
+    'rejected' || 'changes_requested' => VerificationStatus.rejected,
+    'draft' => VerificationStatus.draft,
+    // No operational listing at all: a research catalogue row. It is not a
+    // rejected or pending submission, it simply is not a listing yet.
+    '' => VerificationStatus.draft,
+    // A state this build does not recognise. Never read as approval, and never
+    // silently dropped — surface it as awaiting resolution.
+    _ => VerificationStatus.pending,
+  };
+}
+
 /// Core business concept. Pure Dart — no Flutter imports.
 class CommercialProperty {
   final String id;
@@ -52,6 +92,23 @@ class CommercialProperty {
   /// Business requirements the unit satisfies (Ground Floor, F&B Suitable…).
   final List<String> requirements;
   final List<String> tags;
+
+  /// Tags worth showing an entrepreneur on this listing's detail page.
+  ///
+  /// The imported-workbook markers (`'Imported dataset'`,
+  /// `'Quality: UNVERIFIED_RESEARCH_DATASET'`) describe how the row was
+  /// *researched*. On a verified, published listing they are technical noise
+  /// that contradicts the verification badge rendered next to them, so they are
+  /// withheld here. Nothing is deleted: the provenance stays on [tags] and in
+  /// the database (`fyp.catalogue_properties.dataset_validation`), so research
+  /// traceability is preserved. A listing that is not verified still shows its
+  /// provenance, because there the marker is the honest description.
+  List<String> get customerTags => verification == VerificationStatus.verified
+      ? [
+          for (final tag in tags)
+            if (tag != 'Imported dataset' && !tag.startsWith('Quality:')) tag,
+        ]
+      : tags;
 
   /// --- Backend-served descriptive fields -----------------------------------
   ///

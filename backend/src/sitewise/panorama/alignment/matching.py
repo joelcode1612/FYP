@@ -41,8 +41,10 @@ have.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
-from dataclasses import dataclass
+from dataclasses import asdict as _dataclass_asdict, dataclass
 from typing import Callable
 
 import numpy as np
@@ -61,6 +63,27 @@ STATE_STRONG = "strong"
 STATE_WEAK = "weak"
 STATE_FAILED = "failed"
 STATE_INSUFFICIENT = "insufficient"
+
+#: Connectivity floor, deliberately separate from the VERIFIED floor in
+#: :class:`MatchThresholds`. A pair that fails the verified thresholds but
+#: clears these is still real evidence that two photographs overlap: on the
+#: 44-photograph dataset (property 11990) the strict floor left the graph as
+#: 38 isolated two-frame components, while an independent SIFT/RANSAC
+#: analysis at 12 inliers / 40 % consistency recovered a 38-frame component.
+#: Such a pair is classified ``weak``: the joint solver consumes it with
+#: Huber weighting and reduced confidence, but it never counts as a verified
+#: connection in the quality report. The geometric sanity checks (median and
+#: p95 reprojection error, rotation disagreement) stay hard rejections in
+#: both classes — those indicate a wrong correspondence, not weak texture.
+CONNECTIVITY_MIN_INLIERS = 12
+CONNECTIVITY_MIN_INLIER_RATIO = 0.40
+
+#: Version of the pair-matching algorithm itself. Persisted pair evidence
+#: (``capture_frame_matches``) records this alongside the threshold digest so
+#: a stored verdict is only reused when the code that would produce it has not
+#: changed meaningfully. Bump this whenever matching behaviour changes in a way
+#: that could alter a verdict for the same inputs — never for doc/comment edits.
+MATCHING_ALGO_VERSION = "pair-cascade-v2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +132,20 @@ class MatchThresholds:
 DEFAULT_THRESHOLDS = MatchThresholds()
 
 
+def match_config_digest(thresholds: MatchThresholds) -> str:
+    """Stable digest of the matching configuration a verdict was produced with.
+
+    Persisted pair evidence records this so a stored verdict is reused only
+    when the code and thresholds that would re-derive it are identical. The
+    digest covers **every** threshold field — ``MatchThresholds.as_dict`` is a
+    UI-facing projection and deliberately omits fields, so it must not be used
+    here — plus :data:`MATCHING_ALGO_VERSION`.
+    """
+    payload = {"algo": MATCHING_ALGO_VERSION, "thresholds": _dataclass_asdict(thresholds)}
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
 @dataclass(frozen=True, slots=True)
 class MatchVerdict:
     """The outcome of verifying one candidate pair."""
@@ -154,6 +191,7 @@ class MatchVerdict:
         )
 
     def as_dict(self) -> dict[str, object]:
+        rel = self.relative_rotation
         return {
             "state": self.state,
             "inliers": self.inliers,
@@ -164,6 +202,14 @@ class MatchVerdict:
             "spreadCells": self.spread_cells,
             "azimuthSectors": self.azimuth_sectors,
             "rotationDisagreementDeg": round(self.rotation_disagreement_deg, 3),
+            # Measured R_b⁻¹ R_a as [x, y, z, w]; the graph builder consumes
+            # exactly this field, so persisting it lets evidence replay skip
+            # the ORB/SIFT cascade entirely for previously verified pairs.
+            "relativeRotation": (
+                [round(rel.x, 9), round(rel.y, 9), round(rel.z, 9), round(rel.w, 9)]
+                if rel is not None
+                else None
+            ),
             "confidence": self.confidence,
             "reason": self.reason,
             "detector": self.detector,
@@ -566,16 +612,17 @@ def _verify_from_candidates(
 
     if measured is None:
         return verdict(STATE_FAILED, "The fit could not be read as a camera rotation.")
-    if inliers < thresholds.min_inliers:
+    if inliers < CONNECTIVITY_MIN_INLIERS:
         return verdict(
             STATE_FAILED,
             f"{inliers} verified correspondences is below the "
-            f"{thresholds.min_inliers} required.",
+            f"{CONNECTIVITY_MIN_INLIERS}-inlier connectivity floor.",
         )
-    if ratio < thresholds.min_inlier_ratio:
+    if ratio < CONNECTIVITY_MIN_INLIER_RATIO:
         return verdict(
             STATE_FAILED,
-            f"Only {ratio * 100:.0f}% of matches were geometrically consistent.",
+            f"Only {ratio * 100:.0f}% of matches were geometrically consistent, "
+            f"below the {CONNECTIVITY_MIN_INLIER_RATIO * 100:.0f}% floor.",
         )
     if median_error > thresholds.median_error_px or p95_error > thresholds.p95_error_px:
         return verdict(
@@ -584,10 +631,31 @@ def _verify_from_candidates(
             "95th percentile is too high.",
         )
     if disagreement > thresholds.max_rotation_correction_deg:
+        # The recorded device orientation is a SOFT constraint, not a hard
+        # gate. A match with a clean geometric fit (it already passed the
+        # inlier, ratio and reprojection checks above) is real evidence that
+        # the two photographs overlap; a large disagreement means the
+        # MEASURED pose is the less trustworthy of the two, which is exactly
+        # what the joint solve is for. Rejecting here discarded 39 genuine
+        # pairs on the 44-photograph dataset (property 11990) and left the
+        # sphere unconnected. The solver consumes this edge with Huber
+        # weighting and its prior anchoring, so a bad sensor pose cannot drag
+        # the solution — and the verdict stays WEAK, never "verified".
         return verdict(
-            STATE_FAILED,
+            STATE_WEAK,
             f"The match implies a {disagreement:.1f}° correction to the recorded "
-            "orientation, which indicates parallax or a wrong correspondence.",
+            "orientation: usable as a connectivity constraint, but the sensor "
+            "pose disagrees with the image evidence.",
+        )
+    # Real overlap evidence that does not clear the VERIFIED floor. It is
+    # kept as a weak constraint so the joint solve can connect the sphere
+    # through it; the report still distinguishes it from verified evidence.
+    if inliers < thresholds.min_inliers or ratio < thresholds.min_inlier_ratio:
+        return verdict(
+            STATE_WEAK,
+            f"{inliers} verified correspondences at {ratio * 100:.0f}% "
+            "consistency: below the verified floor, usable as a connectivity "
+            "constraint.",
         )
     if spread_cells < thresholds.min_spread_cells:
         return verdict(
@@ -714,6 +782,7 @@ def verify_pair_cascaded(
 
 __all__ = [
     "DEFAULT_THRESHOLDS",
+    "MATCHING_ALGO_VERSION",
     "MatchThresholds",
     "MatchVerdict",
     "PairMatcher",
@@ -721,6 +790,7 @@ __all__ = [
     "STATE_INSUFFICIENT",
     "STATE_STRONG",
     "STATE_WEAK",
+    "match_config_digest",
     "matching_camera",
     "relative_rotation_from_homography",
     "verify_pair",

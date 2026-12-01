@@ -1,0 +1,1073 @@
+/* Presentation for the two approved prototype pages only:
+   Admin Dashboard (/admin) and Admin Property Listings (/admin/listings).
+   Every rule below is scoped to .admin-dashboard or .admin-listings-v2 so no
+   other administration page, shared component or global token is affected. */
+
+/* ---------------------------------------------------------------- shared -- */
+
+.app-shell.app-shell--admin .admin-dashboard,
+.app-shell.app-shell--admin .admin-listings-v2 {
+  --adx-gap: 12px;
+  --adx-pad: 14px;
+  --adx-radius: 12px;
+  --adx-line: 1px solid var(--border);
+  display: grid;
+  gap: var(--adx-gap);
+  min-width: 0;
+  align-content: start;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .btn,
+.app-shell.app-shell--admin .admin-listings-v2 .btn {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  gap: 6px;
+}
+
+.app-shell.app-shell--admin .admin-dashboard :focus-visible,
+.app-shell.app-shell--admin .admin-listings-v2 :focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------- headings -- */
+
+.app-shell.app-shell--admin .admin-dashboard .adx-head,
+.app-shell.app-shell--admin .admin-listings-v2 .alx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-head__main,
+.app-shell.app-shell--admin .admin-listings-v2 .alx-head__main { min-width: 0; }
+
+.app-shell.app-shell--admin .admin-dashboard .adx-overline,
+.app-shell.app-shell--admin .admin-listings-v2 .alx-overline {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--action);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-title,
+.app-shell.app-shell--admin .admin-listings-v2 .alx-title {
+  margin: 2px 0 0;
+  font-size: 25px;
+  line-height: 1.12;
+  font-weight: 780;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-sub,
+.app-shell.app-shell--admin .admin-listings-v2 .alx-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-head__actions,
+.app-shell.app-shell--admin .admin-listings-v2 .alx-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-head__actions .btn {
+  min-height: 38px;
+}
+
+/* ------------------------------------------------------------ dashboard -- */
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--adx-gap);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: var(--adx-line);
+  border-radius: var(--adx-radius);
+  background: var(--paper);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpi:hover {
+  border-color: var(--action);
+  background: var(--geo-wash);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpi__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--geo-wash);
+  color: var(--action);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpi__copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpi__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpi__value {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-kpi__go {
+  margin-left: auto;
+  color: var(--overline);
+  font-size: 16px;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-grid {
+  display: grid;
+  gap: var(--adx-gap);
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 11px var(--adx-pad) 12px;
+  border: var(--adx-line);
+  border-radius: var(--adx-radius);
+  background: var(--paper);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card__title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card__note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card__count {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--alt-surface);
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card__foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-donut-layout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-donut {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--alt-surface);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-donut__hole {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--paper);
+  text-align: center;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-donut__value {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-donut__caption {
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-legend {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-legend__key {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-legend__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-legend strong {
+  margin-left: auto;
+  font-weight: 750;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-bars {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 8px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-bars__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-bars__value {
+  font-weight: 750;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-track {
+  grid-column: 1 / -1;
+  display: flex;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--alt-surface);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--action);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-bars__note {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-legend--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.app-shell.app-shell--admin .admin-dashboard details > summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--action);
+}
+
+.app-shell.app-shell--admin .admin-dashboard details[open] > summary {
+  margin-bottom: 6px;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--adx-gap);
+  align-items: start;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card--flush {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card--flush .adx-card__head {
+  padding: 10px var(--adx-pad);
+  border-bottom: var(--adx-line);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-card--flush .adx-card__foot {
+  padding: 8px var(--adx-pad);
+  border-top: var(--adx-line);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table-scroll {
+  overflow-x: auto;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table th {
+  padding: 6px var(--adx-pad);
+  border: 0;
+  background: var(--alt-surface);
+  color: var(--overline);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table td {
+  padding: 6px var(--adx-pad);
+  border: 0;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table .num {
+  text-align: right;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table .acts {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-table .btn {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-timeline li {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-timeline li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-timeline__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--action);
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-timeline__body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-timeline__body strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-timeline__body span {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.app-shell.app-shell--admin .admin-dashboard .adx-empty {
+  margin: 0;
+  padding: 14px var(--adx-pad);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------- listings -- */
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-review {
+  display: grid;
+  gap: var(--adx-gap);
+  min-width: 0;
+  align-content: start;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-tabs {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-tab .ms {
+  font-size: 16px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-tab:hover {
+  color: var(--ink);
+  background: var(--alt-surface);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-tab.is-active {
+  background: var(--geo-wash);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-overview__intro {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-overview__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 780;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-overview__note {
+  margin: 1px 0 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-stats {
+  display: grid;
+  flex: 2 1 560px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: var(--adx-line);
+  border-radius: var(--adx-radius);
+  background: var(--border);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 11px;
+  background: var(--paper);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-stat .ms {
+  flex: none;
+  color: var(--action);
+  font-size: 17px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-stat__copy {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-stat__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-stat__value {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: var(--adx-line);
+  border-radius: var(--adx-radius);
+  background: var(--paper);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 380px;
+  min-width: 240px;
+  height: 34px;
+  padding: 0 4px 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-search .ms {
+  flex: none;
+  color: var(--overline);
+  font-size: 17px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-toolbar .alx-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-search input::placeholder {
+  color: var(--overline);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-search .btn {
+  min-height: 26px;
+  margin-left: 2px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-toolbar select.alx-select {
+  height: 34px;
+  min-height: 34px;
+  max-width: 172px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-order {
+  min-height: 34px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-filterbar__label {
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-filterbar__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: var(--border);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 25px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--alt-surface);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-chip.is-active {
+  border-color: var(--action);
+  background: var(--geo-wash);
+  color: var(--ink);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-chip__count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--alt-surface);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-chip.is-active .alx-chip__count {
+  background: var(--action);
+  color: #06121f;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-chip--clear {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-notice--danger {
+  border-color: var(--danger);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-notice .btn {
+  min-height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-directory {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--adx-line);
+  border-radius: var(--adx-radius);
+  background: var(--paper);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-directory__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 7px 12px;
+  border-bottom: var(--adx-line);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-directory__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 780;
+  line-height: 1.25;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-directory__count {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table-scroll {
+  overflow-x: auto;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table th {
+  padding: 5px 12px;
+  border: 0;
+  background: var(--alt-surface);
+  color: var(--overline);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table td {
+  padding: 6px 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table tbody tr:hover td {
+  background: var(--surface);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table .num {
+  text-align: right;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table .acts {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table .btn {
+  min-height: 27px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-property {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-property__thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--alt-surface);
+  color: var(--action);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-property__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-property__copy {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-property__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-property__name:hover {
+  color: var(--action);
+  text-decoration: underline;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-property__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-rent {
+  display: grid;
+  gap: 0;
+  text-align: right;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-rent strong {
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-rent span {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-table .st {
+  font-size: 10.5px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: var(--adx-line);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-pager__status {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-pager__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-pager .btn {
+  min-height: 30px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-empty {
+  padding: 20px 14px;
+}
+
+.app-shell.app-shell--admin .admin-listings-v2 .alx-skeleton {
+  padding: 12px 14px;
+}
+
+/* ------------------------------------------------------------- responsive -- */
+
+@media (max-width: 1100px) {
+  .app-shell.app-shell--admin .admin-dashboard .adx-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-shell.app-shell--admin .admin-dashboard .adx-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell.app-shell--admin .admin-dashboard .adx-grid--2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .app-shell.app-shell--admin .admin-dashboard .adx-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-shell.app-shell--admin .admin-dashboard .adx-head,
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-head {
+    align-items: flex-start;
+  }
+
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-stats {
+    flex: 1 1 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-search {
+    flex: 1 1 100%;
+  }
+
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-toolbar select.alx-select {
+    flex: 1 1 150px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell.app-shell--admin .admin-dashboard .adx-kpis,
+  .app-shell.app-shell--admin .admin-dashboard .adx-grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-shell.app-shell--admin .admin-dashboard .adx-head__actions,
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-head__actions {
+    width: 100%;
+  }
+
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-tabs {
+    width: 100%;
+  }
+
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-tab {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .app-shell.app-shell--admin .admin-listings-v2 .alx-pager {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.app-shell--admin .admin-dashboard .adx-kpi {
+    transition: none;
+  }
+}

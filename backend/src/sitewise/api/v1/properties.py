@@ -1,5 +1,6 @@
 
 
+import json
 import logging
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
@@ -335,30 +336,164 @@ def list_own_listings(
     Each row also carries its display photos, exactly as the single-listing read
     does. Without them the workspace cannot thumbnail a listing, and a draft
     that already has photographs still reads as needing them.
+
+    It finally carries the same assignment, verification and feedback facts the
+    per-property owner endpoints expose, batched for the whole portfolio. The
+    Owner workspace must not issue one request per card, and it must not
+    re-derive a workflow state the server already records.
     """
     repo = FypPropertyRepository(session)
     rows = repo.owner_listings(current.user_id)
     ids = [int(row["id"]) for row in rows]
     management = resolve_listings(session, ids)
     photos = repo.listing_photos_by_ids(ids)
-    locked_ids = set()
-    if ids:
-        locked_ids = set(session.execute(text("""
-            SELECT listing_id FROM fyp.agent_listing_assignment
-             WHERE listing_id = ANY(CAST(:ids AS integer[]))
-               AND workflow_status IN ('requested', 'accepted', 'needs_correction')
-        """), {"ids": ids}).scalars().all())
+    facts = _owner_workflow_facts(session, ids)
     return {
         "data": [
             {
                 **row,
                 "management": management.get(int(row["id"])),
                 "photos": photos.get(int(row["id"]), []),
-                "owner_edit_locked": int(row["id"]) in locked_ids,
+                **facts.get(int(row["id"]), {}),
             }
             for row in rows
         ]
     }
+
+
+#: The newest administrator feedback that is still in force: a rejected or
+#: information-requested audit entry with a reason. Mirrors the Agent-side
+#: join so both roles read the same row.
+_OWNER_CORRECTION_JOIN = """
+LEFT JOIN LATERAL (
+    SELECT va.action, va.reason, va.created_at
+    FROM fyp.verification_audit va
+    WHERE va.property_id = p.id
+      AND va.action IN ('listing_rejected', 'listing_information_requested')
+      AND btrim(coalesce(va.reason, '')) <> ''
+    ORDER BY va.created_at DESC
+    LIMIT 1
+) correction ON TRUE
+"""
+
+
+def _owner_workflow_facts(session: Session, ids: list[int]) -> dict[int, dict]:
+    """Assignment, verification and feedback facts for many owner listings.
+
+    Everything returned here is READ from the authoritative records — the
+    assignment row, the verification row, the newest note-bearing audit entry
+    and the ownership document — and projected through the SAME
+    ``_as_dict``/``_task_projection`` the Agent workspace uses. A screen can
+    therefore never classify the same record differently by role.
+
+    The query count is fixed: two statements plus the agent directory,
+    independent of how many listings the owner has.
+    """
+    if not ids:
+        return {}
+    from sitewise.repositories.agent_assignment_repository import _as_dict
+    from sitewise.services.agent_inspection_policy import REQUIRED_INSPECTION
+
+    try:
+        rows = session.execute(
+            text(
+                """
+                SELECT a.listing_id AS id, a.agent_id, a.workflow_status,
+                       a.requested_at, a.responded_at, a.submitted_at,
+                       a.decline_reason, a.inspection_data,
+                       a.inspection_updated_at, a.panorama_uploaded_at,
+                       p.verification_status, p.is_published, p.rejection_reason,
+                       pv.listing_status AS verification_listing_status,
+                       pv.ownership_status AS verification_ownership_status,
+                       pv.latest_note AS verification_latest_note,
+                       pv.created_at AS verification_submitted_at,
+                       correction.action AS correction_action,
+                       correction.reason AS correction_reason,
+                       correction.created_at AS correction_at,
+                       TRUE AS property_exists
+                  FROM fyp.agent_listing_assignment a
+                  JOIN fyp.rental_properties p ON p.id = a.listing_id
+                  LEFT JOIN fyp.property_verification pv ON pv.property_id = p.id
+                """
+                + _OWNER_CORRECTION_JOIN
+                + " WHERE a.listing_id = ANY(:ids)"
+            ),
+            {"ids": ids},
+        ).mappings().all()
+    except Exception:  # noqa: BLE001 - a missing workflow table must not void the list
+        logger.warning("Owner workflow facts unavailable; reporting the list without them.", exc_info=True)
+        return {}
+
+    proof: dict[int, str] = {}
+    ownership_review: dict[int, str] = {}
+    try:
+        for property_id, status in session.execute(
+            text(
+                """
+                SELECT DISTINCT ON (property_id) property_id, status
+                  FROM fyp.verification_document
+                 WHERE property_id = ANY(:ids)
+                   AND verification_type = 'ownership'
+                   AND document_type = 'ownership_proof'
+                 ORDER BY property_id, uploaded_at DESC
+                """
+            ),
+            {"ids": ids},
+        ).all():
+            proof[int(property_id)] = str(status)
+        for property_id, status in session.execute(
+            text(
+                """
+                SELECT property_id, ownership_status
+                  FROM fyp.property_verification
+                 WHERE property_id = ANY(:ids)
+                """
+            ),
+            {"ids": ids},
+        ).all():
+            ownership_review[int(property_id)] = str(status or "not_submitted")
+    except Exception:  # noqa: BLE001 - evidence display must not void the list
+        logger.warning("Owner ownership state unavailable; reporting without it.", exc_info=True)
+
+    agent_ids = [r["agent_id"] for r in rows if r.get("agent_id") is not None]
+    names: dict[int, str] = {}
+    if agent_ids:
+        try:
+            from sitewise.services.property_management_service import agent_directory
+
+            names, _ = agent_directory(session, agent_ids)
+        except Exception:  # noqa: BLE001 - a missing profile must not invent a name
+            logger.warning("Agent directory unavailable for owner rows.", exc_info=True)
+
+    facts: dict[int, dict] = {}
+    for row in rows:
+        listing_id = int(row["id"])
+        data = _as_dict(row)
+        inspection = data.get("inspection_data") or {}
+        if isinstance(inspection, str):
+            try:
+                inspection = json.loads(inspection)
+            except (TypeError, ValueError):
+                inspection = {}
+        required = len(REQUIRED_INSPECTION)
+        data.pop("inspection_data", None)
+        data["assignment_status"] = data.get("workflow_status")
+        data["agent_name"] = names.get(int(row["agent_id"])) if row.get("agent_id") is not None else None
+        data["inspection_checks_completed"] = sum(
+            1 for key in REQUIRED_INSPECTION if inspection.get(key) is True
+        ) if inspection else None
+        data["inspection_checks_total"] = required if inspection else None
+        data["panorama_uploaded_at"] = data.get("panorama_uploaded_at")
+        data["ownership_proof_status"] = proof.get(listing_id)
+        data["ownership_review_status"] = ownership_review.get(listing_id, "not_submitted")
+        data["ownership_correction_requested"] = data.get("ownership_correction_requested")
+        # Preserve the lock signal the owner client already reads: a request
+        # blocks editing just as an active inspection does.
+        data["owner_edit_locked"] = data.get("workflow_status") in (
+            "requested", "accepted", "needs_correction"
+        )
+        facts[listing_id] = data
+    return facts
 
 
 # ---------------------------------------------------------------------------
@@ -620,6 +755,19 @@ def _require_listing_edit_permission(
             raise ForbiddenError(
                 "Only the currently assigned Agent may edit during an accepted inspection."
             )
+        # An accepted assignment is not evidence. On an OWNER-created listing the
+        # Agent may not rewrite the Owner's facts while the ownership proof the
+        # inspection depends on has not been submitted -- the same owner-owned
+        # blocker the workflow's next action and the submission gate report.
+        # Agent-created listings (no owner_user_id) keep their existing rules:
+        # there is no Owner to produce the document.
+        if listing.get("owner_user_id") is not None:
+            from sitewise.services.agent_inspection_policy import (
+                owner_evidence_edit_block,
+            )
+            block = owner_evidence_edit_block(session, property_id)
+            if block:
+                raise HTTPException(status_code=409, detail=block)
     elif (
         assignment is not None
         and assignment["workflow_status"] in ("requested", "accepted", "needs_correction")

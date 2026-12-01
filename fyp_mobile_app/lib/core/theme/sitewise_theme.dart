@@ -49,14 +49,14 @@ const String kFontFamily = 'Archivo';
 /// used as a `BorderSide` colour, where an explicit colour is clearer than a
 /// translucent one that then has to be reasoned about against each background.
 abstract final class SitewiseColors {
-  static const Color ink = Color(0xFF0B0F19);
+  static const Color ink = Color(0xFF0F172A);
   static const Color action = Color(0xFF1D4ED8);
   static const Color accent = Color(0xFF3B82F6);
   /// Page canvas. Pure white for the mobile refresh — the previous light-blue
   /// wash made every screen read as tinted rather than white.
   static const Color background = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE7E8EA);
+  static const Color border = Color(0xFFE2E8F0);
   static const Color muted = Color(0xFF64748B);
   static const Color overline = Color(0xFF94A3B8);
   static const Color success = Color(0xFF0D9488);

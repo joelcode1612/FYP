@@ -562,9 +562,7 @@ class _DetailState extends State<_Detail> {
       property.furnishing!,
     if (property.tenure != null && property.tenure!.trim().isNotEmpty)
       property.tenure!,
-    ...property.tags.where(
-          (tag) => tag != 'Imported dataset' && !tag.startsWith('Quality:'),
-    ),
+    ...property.customerTags,
     ...property.requirements,
   }.toList();
 
@@ -980,6 +978,22 @@ class _DetailState extends State<_Detail> {
     div(classes: 'sw-pd__top-main', [
       span(classes: 'sw-pd__eyebrow', [Component.text('Commercial property')]),
       h1(classes: 'sw-pd__title', [Component.text(property.title)]),
+      // The listing's real lifecycle, from the canonical operational record.
+      // The LABEL comes from the shared `VerificationStatus.label` so this page
+      // and the mobile app cannot describe one property differently; only the
+      // tone is decided locally, matching `StatusBadge.forVerification`.
+      div(classes: 'sw-pd__status', [
+        StatusBadge(
+          property.verification.label,
+          tone: switch (property.verification) {
+            VerificationStatus.verified => 'success',
+            VerificationStatus.pending => 'warning',
+            VerificationStatus.rejected => 'danger',
+            VerificationStatus.draft => 'neutral',
+          },
+          dot: true,
+        ),
+      ]),
       if (_addressLine.isNotEmpty)
         p(classes: 'sw-pd__addr', [Component.text(_addressLine)]),
     ]),
