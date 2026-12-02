@@ -312,36 +312,22 @@ class _ProviderPropertyDetailMobilePageState
   @override
   Widget build(BuildContext context) {
     if (widget.inspectionFirst) {
+      // The route is ONE persistent page shell. Loading, success and error
+      // change only the panel's body; the white AppBar never unmounts, so the
+      // header can no longer flash or change layout between states.
       return FutureBuilder<_DetailData>(
         future: _future,
         builder: (context, snapshot) {
           final data = snapshot.data;
-          final agent = data?.agent;
-          if (agent != null && data != null) {
-            return ProviderAgentInspectionPanel(
-              propertyId: data.listing.id,
-              listing: data.listing,
-              inspectionDetail: agent,
-              readOnly: data.listing.lockedForEditing,
-            );
-          }
-          final error = snapshot.error;
-          return Scaffold(
-            appBar: const ProviderPageAppBar(
-              title: 'Property Verification',
-              eyebrow: 'MANAGED LISTING',
-            ),
-            body: snapshot.connectionState != ConnectionState.done
-                ? providerLoadingView()
-                : error != null && isMfaRequired(error)
-                ? ProviderMfaGate(onReload: _load)
-                : ProviderMessage(
-                    title: 'Inspection unavailable',
-                    body:
-                        (error == null ? null : readableFailure(error, fallback: 'Unable to load the inspection.')) ??
-                        'Open an assigned property as its agent.',
-                    onRetry: _load,
-                  ),
+          return ProviderAgentInspectionPanel(
+            propertyId: data?.listing.id ?? widget.listingId,
+            listing: data?.listing,
+            inspectionDetail: data?.agent,
+            readOnly: data?.listing.lockedForEditing ?? false,
+            loadError: snapshot.connectionState == ConnectionState.done
+                ? snapshot.error
+                : null,
+            onRetry: _load,
           );
         },
       );

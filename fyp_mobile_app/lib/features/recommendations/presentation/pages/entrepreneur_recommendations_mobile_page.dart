@@ -730,33 +730,46 @@ class _EntrepreneurRecommendationsMobilePageState
       ),
     if (request.floorLevel != null)
       (
-        label: 'Floor: ${request.floorLevel}',
+        label: RecommendationFilterVocabulary.floorLevelChipLabel(
+          request.floorLevel!,
+        ),
         next: request.copyWith(clearFloorLevel: true),
       ),
     if (request.transitMaxM != null)
       (
-        label: 'Transit ≤ ${request.transitMaxM!.round()} m',
+        label: RecommendationFilterVocabulary.transitChipLabel(
+          request.transitMaxM,
+        ),
         next: request.copyWith(clearTransit: true),
       ),
     if (request.nearbyParkingMin != null)
       (
-        label: 'Parking ≥ ${request.nearbyParkingMin!.round()}',
+        label: RecommendationFilterVocabulary.nearbyParkingChipLabel(
+          request.nearbyParkingMin,
+        ),
         next: request.copyWith(clearParking: true),
       ),
     if (request.fnbCompetitionMax != null)
       (
-        label: 'F&B ≤ ${request.fnbCompetitionMax!.round()}',
+        label: RecommendationFilterVocabulary.fnbCompetitionChipLabel(
+          request.fnbCompetitionMax,
+        ),
         next: request.copyWith(clearCompetition: true),
       ),
     if (request.demandGenerator != null)
       (
-        label: 'Near ${_demandLabel(request.demandGenerator!)}',
+        label: RecommendationFilterVocabulary.demandGeneratorChipLabel(
+          request.demandGenerator!,
+        ),
         next: request.copyWith(clearDemand: true),
       ),
     if (request.populationMin1000m != null ||
         request.populationMax1000m != null)
       (
-        label: 'Population ${request.populationMin1000m?.round() ?? 0}+',
+        label: RecommendationFilterVocabulary.populationChipLabel(
+          request.populationMin1000m,
+          request.populationMax1000m,
+        ),
         next: request.copyWith(clearPopulation: true),
       ),
     if (request.query != null)
@@ -770,13 +783,6 @@ class _EntrepreneurRecommendationsMobilePageState
     'size_desc': 'Largest floor area',
     'size_asc': 'Smallest floor area',
     'pu_desc': 'Highest PU research index',
-  };
-
-  static String _demandLabel(String key) => switch (key) {
-    'malls_1000m' => 'malls',
-    'offices_500m' => 'offices',
-    'universities_500m' => 'universities',
-    _ => key,
   };
 
   static String _rentLabel(double? min, double? max) {
@@ -1709,8 +1715,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     _refresh();
   }
 
+  /// The `"min|max"` identity comes from the shared vocabulary, so a preset
+  /// choice, a backend facet option and a saved selection are comparable
+  /// strings on mobile and web alike.
   static String _key(double? min, double? max) =>
-      (min == null && max == null) ? '' : '${min ?? ''}|${max ?? ''}';
+      recommendationRangeKey(min, max);
 
   static ({double? min, double? max}) _normalisedRange(
     double? min,
@@ -1910,68 +1919,112 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     ),
   );
 
+  /// One advanced filter control. Options come from the shared vocabulary so
+  /// mobile offers exactly what web offers, with identical wording and
+  /// identical numeric values:
+  ///
+  ///  * `transit_walk_m`, `nearby_parking_500m` and `fnb_competition_500m`
+  ///    show the descriptive preset choices ("Easy — within 500 m walk",
+  ///    "Plenty — 5+ nearby facilities", "Higher — up to 20 F&B outlets")
+  ///    instead of numbers derived from the facet ranges;
+  ///  * `surrounding_population_1000m` shows relative resident levels derived
+  ///    from the ranges the backend generated for the current context — the
+  ///    backend bounds and keys are preserved untouched;
+  ///  * every other field keeps its backend options, so a filter the backend
+  ///    adds later still renders here.
+  ///
+  /// A saved selection the current options no longer offer stays selected and
+  /// is described by [RecommendationFilterVocabulary.savedChoiceLabel] —
+  /// never silently replaced.
   Widget _advancedField(String key) {
     final facet = _facets?.advanced[key];
     if (facet == null) return const SizedBox.shrink();
     final request = _draft;
     final value = switch (key) {
-      'floor_level' => request.floorLevel ?? '',
-      'transit_walk_m' => _key(null, request.transitMaxM),
-      'nearby_parking_500m' => _key(request.nearbyParkingMin, null),
-      'fnb_competition_500m' => _key(null, request.fnbCompetitionMax),
-      'demand_generator' => request.demandGenerator ?? '',
-      'surrounding_population_1000m' => _key(
+      RecommendationFilterVocabulary.floorLevel => request.floorLevel ?? '',
+      RecommendationFilterVocabulary.transitWalkM => _key(
+        null,
+        request.transitMaxM,
+      ),
+      RecommendationFilterVocabulary.nearbyParking500m => _key(
+        request.nearbyParkingMin,
+        null,
+      ),
+      RecommendationFilterVocabulary.fnbCompetition500m => _key(
+        null,
+        request.fnbCompetitionMax,
+      ),
+      RecommendationFilterVocabulary.demandGenerator =>
+        request.demandGenerator ?? '',
+      RecommendationFilterVocabulary.surroundingPopulation1000m => _key(
         request.populationMin1000m,
         request.populationMax1000m,
       ),
       _ => '',
     };
+    List<(String, String)> presets() => [
+      for (final choice
+          in RecommendationFilterVocabulary.presetChoices(key) ?? const <RecommendationFilterChoice>[])
+        (choice.key, choice.label),
+    ];
     final options = switch (key) {
-      'transit_walk_m' => <(String, String)>[
-        for (final option in facet.rangeOptions)
-          (_key(null, option.max), 'Up to ${option.max.round()} m'),
-      ],
-      'nearby_parking_500m' => <(String, String)>[
-        for (final option in facet.rangeOptions)
-          (_key(option.min, null), 'At least ${option.min.round()} facilities'),
-      ],
-      'fnb_competition_500m' => <(String, String)>[
-        for (final option in facet.rangeOptions)
-          (_key(null, option.max), 'Up to ${option.max.round()} outlets'),
-      ],
+      RecommendationFilterVocabulary.transitWalkM ||
+      RecommendationFilterVocabulary.nearbyParking500m ||
+      RecommendationFilterVocabulary.fnbCompetition500m =>
+        presets(),
+      RecommendationFilterVocabulary.surroundingPopulation1000m =>
+        facet.isRange
+            ? [
+                for (final range in RecommendationFilterVocabulary
+                    .friendlyPopulationRanges(facet.rangeOptions))
+                  (range.key, range.label),
+              ]
+            : _values(facet.valueOptions),
       _ => facet.isRange ? _ranges(facet.rangeOptions) : _values(facet.valueOptions),
     };
-    final selectedLabel = switch (key) {
-      'transit_walk_m' => request.transitMaxM == null ? null : 'Up to ${request.transitMaxM!.round()} m',
-      'nearby_parking_500m' => request.nearbyParkingMin == null ? null : 'At least ${request.nearbyParkingMin!.round()} facilities',
-      'fnb_competition_500m' => request.fnbCompetitionMax == null ? null : 'Up to ${request.fnbCompetitionMax!.round()} outlets',
-      _ => null,
-    };
-    return _field(facet.label, value, options, (next) {
-      final bounds = FacetRangeOption.boundsFromKey(next);
-      _update(switch (key) {
-        'floor_level' => request.copyWith(
-          floorLevel: next.isEmpty ? null : next,
-          clearFloorLevel: next.isEmpty,
-        ),
-        'transit_walk_m' => request.copyWith(transitMaxM: bounds.max, clearTransit: next.isEmpty),
-        'nearby_parking_500m' => request.copyWith(nearbyParkingMin: bounds.min, clearParking: next.isEmpty),
-        'fnb_competition_500m' => request.copyWith(
-          fnbCompetitionMax: bounds.max,
-          clearCompetition: next.isEmpty,
-        ),
-        'demand_generator' => request.copyWith(
-          demandGenerator: next.isEmpty ? null : next,
-          clearDemand: next.isEmpty,
-        ),
-        'surrounding_population_1000m' => request.copyWith(
-          populationMin1000m: bounds.min,
-          populationMax1000m: bounds.max,
-          clearPopulation: next.isEmpty,
-        ),
-        _ => request,
-      });
-    }, selectedLabel: selectedLabel);
+    final selectedLabel =
+        value.isEmpty || options.any((pair) => pair.$1 == value)
+            ? null
+            : RecommendationFilterVocabulary.savedChoiceLabel(key, value);
+    return _field(
+      RecommendationFilterVocabulary.caption(key, facet.label),
+      value,
+      options,
+      (next) {
+        final bounds = FacetRangeOption.boundsFromKey(next);
+        _update(switch (key) {
+          RecommendationFilterVocabulary.floorLevel => request.copyWith(
+            floorLevel: next.isEmpty ? null : next,
+            clearFloorLevel: next.isEmpty,
+          ),
+          RecommendationFilterVocabulary.transitWalkM => request.copyWith(
+            transitMaxM: bounds.max,
+            clearTransit: next.isEmpty,
+          ),
+          RecommendationFilterVocabulary.nearbyParking500m => request.copyWith(
+            nearbyParkingMin: bounds.min,
+            clearParking: next.isEmpty,
+          ),
+          RecommendationFilterVocabulary.fnbCompetition500m => request.copyWith(
+            fnbCompetitionMax: bounds.max,
+            clearCompetition: next.isEmpty,
+          ),
+          RecommendationFilterVocabulary.demandGenerator => request.copyWith(
+            demandGenerator: next.isEmpty ? null : next,
+            clearDemand: next.isEmpty,
+          ),
+          RecommendationFilterVocabulary.surroundingPopulation1000m =>
+            request.copyWith(
+              populationMin1000m: bounds.min,
+              populationMax1000m: bounds.max,
+              clearPopulation: next.isEmpty,
+            ),
+          _ => request,
+        });
+      },
+      emptyLabel: 'No preference',
+      selectedLabel: selectedLabel,
+    );
   }
 
   /// Target market permits several preferences in the shared data model, so
@@ -2346,13 +2399,9 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     const _SectionLabel('Property characteristics'),
                     _advancedField('floor_level'),
                     const _SectionLabel('Geospatial characteristics'),
-                    for (final key in const [
-                      'transit_walk_m',
-                      'nearby_parking_500m',
-                      'fnb_competition_500m',
-                      'demand_generator',
-                      'surrounding_population_1000m',
-                    ])
+                    // Same keys, same order as the web "More location
+                    // options" groups — one definition in shared_logic.
+                    for (final key in RecommendationFilterVocabulary.advancedKeys)
                       _advancedField(key),
                   ],
                   _facetStatus(facets),

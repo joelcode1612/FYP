@@ -682,9 +682,10 @@ class _ReviewSplitState extends State<ReviewSplit> {
       td([
         div(classes: 'alx-property', [
           span(classes: 'alx-property__thumb', [
-            const Icon('storefront', size: 'sm'),
-            if (photo != null && photo.isNotEmpty)
-              img(src: photo, alt: '', attributes: {'loading': 'lazy'}),
+            if (photo != null && photo.trim().isNotEmpty)
+              img(src: photo.trim(), alt: '', attributes: {'loading': 'lazy'})
+            else
+              const Icon('storefront', size: 'sm'),
           ]),
           div(classes: 'alx-property__copy', [
             AppLink(

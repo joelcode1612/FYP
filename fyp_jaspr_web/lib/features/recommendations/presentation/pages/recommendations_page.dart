@@ -679,34 +679,46 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
         ),
       if (request.floorLevel != null)
         (
-          label: request.floorLevel!,
+          label: RecommendationFilterVocabulary.floorLevelChipLabel(
+            request.floorLevel!,
+          ),
           next: request.copyWith(clearFloorLevel: true),
         ),
       if (request.transitMaxM != null)
         (
-          label: 'Transit within ${request.transitMaxM!.round()} m',
+          label: RecommendationFilterVocabulary.transitChipLabel(
+            request.transitMaxM,
+          ),
           next: request.copyWith(clearTransit: true),
         ),
       if (request.nearbyParkingMin != null)
         (
-          label: 'Parking from ${request.nearbyParkingMin!.round()}',
+          label: RecommendationFilterVocabulary.nearbyParkingChipLabel(
+            request.nearbyParkingMin,
+          ),
           next: request.copyWith(clearParking: true),
         ),
       if (request.fnbCompetitionMax != null)
         (
-          label: 'F&B outlets up to ${request.fnbCompetitionMax!.round()}',
+          label: RecommendationFilterVocabulary.fnbCompetitionChipLabel(
+            request.fnbCompetitionMax,
+          ),
           next: request.copyWith(clearCompetition: true),
         ),
       if (request.demandGenerator != null)
         (
-          label: _demandLabel(request.demandGenerator!),
+          label: RecommendationFilterVocabulary.demandGeneratorChipLabel(
+            request.demandGenerator!,
+          ),
           next: request.copyWith(clearDemand: true),
         ),
       if (request.populationMin1000m != null ||
           request.populationMax1000m != null)
         (
-          label: 'Population ${request.populationMin1000m?.round() ?? '0'}–'
-              '${request.populationMax1000m?.round() ?? 'any'}',
+          label: RecommendationFilterVocabulary.populationChipLabel(
+            request.populationMin1000m,
+            request.populationMax1000m,
+          ),
           next: request.copyWith(clearPopulation: true),
         ),
       if (request.query != null)
@@ -756,13 +768,6 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
     if (min != null) return '${n(min)}+ sq ft';
     return 'Up to ${n(max!)} sq ft';
   }
-
-  static String _demandLabel(String value) => switch (value) {
-    'malls_1000m' => 'Malls within 1 km',
-    'offices_500m' => 'Offices within 500 m',
-    'universities_500m' => 'Universities within 500 m',
-    _ => value,
-  };
 
   static String _rentChipLabel(RecommendationSearchRequest request) =>
       _rentText(request.minRentalRm, request.maxRentalRm);
@@ -1250,86 +1255,37 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
     ]);
   }
 
-  // SITEWISE_MOBILE_ALIGNED_ADVANCED_PRESETS_V1
-  // The same descriptive options used by entrepreneur mobile Preferences.
-  // Keys are still numeric bounds, so FastAPI ranking and filtering stay intact.
-  List<(String, String)>? _mobileAdvancedPresets(String key) => switch (key) {
-    'transit_walk_m' => [
-        (_rangeKey(null, 500.0), 'Easy — within 500 m walk'),
-        (_rangeKey(null, 1000.0), 'Nearby — within 1 km walk'),
-      ],
-    'nearby_parking_500m' => [
-        (_rangeKey(1.0, null), 'Preferred — 1+ nearby facility'),
-        (_rangeKey(3.0, null), 'More options — 3+ nearby facilities'),
-        (_rangeKey(5.0, null), 'Plenty — 5+ nearby facilities'),
-      ],
-    'fnb_competition_500m' => [
-        (_rangeKey(null, 5.0), 'Low — up to 5 F&B outlets'),
-        (_rangeKey(null, 10.0), 'Moderate — up to 10 F&B outlets'),
-        (_rangeKey(null, 20.0), 'Higher — up to 20 F&B outlets'),
-      ],
-    _ => null,
-  };
+  // SITEWISE_SHARED_FILTER_VOCABULARY_V1
+  // The descriptive preset choices now live in shared_logic and are consumed
+  // by mobile and web alike, so the two forms cannot drift apart again. Keys
+  // are still exact numeric bounds, so FastAPI ranking and filtering stay
+  // intact.
+  List<(String, String)>? _advancedPresets(String key) {
+    final presets = RecommendationFilterVocabulary.presetChoices(key);
+    if (presets == null) return null;
+    return [for (final choice in presets) (choice.key, choice.label)];
+  }
 
   // SITEWISE_RELATIVE_POPULATION_LABELS_V1
   // Labels describe relative resident counts in the current facet, not fixed
-  // population thresholds. Preserve each backend range key unchanged.
+  // population thresholds. The shared definition relabels each backend range
+  // while preserving its own bounds, count and generated flag.
   List<(String, String)> _friendlyPopulationRanges(
     List<FacetRangeOption> ranges,
-  ) {
-    if (ranges.isEmpty) return [];
-    final ordered = [...ranges]
-      ..sort((left, right) => left.min.compareTo(right.min));
-    final levels = switch (ordered.length) {
-      1 => const ['Only available range'],
-      2 => const ['Low', 'High'],
-      3 => const ['Low', 'Moderate', 'High'],
-      4 => const ['Low', 'Moderate', 'High', 'Very high'],
-      5 => const ['Very low', 'Low', 'Moderate', 'High', 'Very high'],
-      _ => List<String>.generate(
-        ordered.length,
-        // Named `index`, not `i`: jaspr's DOM library exports lowercase HTML
-        // element classes (`i`, `b`, `u`, …), so a parameter named `i` shadows
-        // a visible type.
-        (index) => 'Population level ${index + 1} of ${ordered.length}',
-      ),
-    };
-    return [
-      for (var i = 0; i < ordered.length; i++)
-        (ordered[i].key, levels[i]),
-    ];
-  }
+  ) => [
+    for (final range
+        in RecommendationFilterVocabulary.friendlyPopulationRanges(ranges))
+      (range.key, range.label),
+  ];
 
   // Previously saved custom numeric limits must not disappear from the form.
   // Keep their original values instead of silently rounding to a preset.
-  String _advancedSavedLabel(String key, String selected) {
-    final bounds = FacetRangeOption.boundsFromKey(selected);
-    String amount(double value) => value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toString();
-    if (key == 'transit_walk_m' && bounds.max != null) {
-      return 'Saved choice — within ${amount(bounds.max!)} m walk';
-    }
-    if (key == 'nearby_parking_500m' && bounds.min != null) {
-      return 'Saved choice — ${amount(bounds.min!)}+ parking facilities';
-    }
-    if (key == 'fnb_competition_500m' && bounds.max != null) {
-      return 'Saved choice — up to ${amount(bounds.max!)} F&B outlets';
-    }
-    if (key == 'surrounding_population_1000m') {
-      if (bounds.min != null && bounds.max != null) {
-        return 'Saved choice — ${amount(bounds.min!)}–${amount(bounds.max!)} residents';
-      }
-      if (bounds.min != null) {
-        return 'Saved choice — at least ${amount(bounds.min!)} residents';
-      }
-    }
-    return 'Saved choice — $selected';
-  }
+  String _advancedSavedLabel(String key, String selected) =>
+      RecommendationFilterVocabulary.savedChoiceLabel(key, selected);
 
   Component _advancedControl(String key, RecommendationAdvancedFacet facet) {
     final selected = _advancedKeys[key] ?? '';
-    final presets = _mobileAdvancedPresets(key);
+    final presets = _advancedPresets(key);
     final options = <(String, String)>[
       if (presets != null)
         ...presets
@@ -1348,13 +1304,9 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
       options.insert(0, (selected, _advancedSavedLabel(key, selected)));
     }
 
-    final caption = switch (key) {
-      'nearby_parking_500m' => 'Nearby public parking (500 m)',
-      'fnb_competition_500m' => 'Competition tolerance (500 m)',
-      'demand_generator' => 'Nearby places that attract visitors',
-      'surrounding_population_1000m' => 'Residents nearby (1 km)',
-      _ => facet.label,
-    };
+    // Captions are shared with mobile, so both forms name each measurement
+    // the same way — including the radius a bare backend label omits.
+    final caption = RecommendationFilterVocabulary.caption(key, facet.label);
     return _dropdownField(
       caption: caption,
       fieldId: 'rec2-adv-$key',

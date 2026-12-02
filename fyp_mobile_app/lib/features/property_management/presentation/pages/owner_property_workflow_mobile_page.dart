@@ -1,5 +1,8 @@
 // SITEWISE_OWNER_PROPERTIES_COMPACT_V2
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 
@@ -12,6 +15,8 @@ import 'package:fyp/features/listing/presentation/pages/entrepreneur_property_de
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
 import 'package:fyp/features/property_management/presentation/widgets/inspection_request_ui.dart';
 import 'package:fyp/features/property_management/presentation/widgets/owner_workflow_ui.dart';
+import 'package:fyp/features/property_management/presentation/widgets/provider_panorama_tour_section.dart';
+import 'package:fyp/features/property_management/presentation/widgets/property_verification_progress.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
 
 /// Which property-specific Owner destination was requested.
@@ -52,6 +57,10 @@ class OwnerPropertyWorkflowMobilePage extends ConsumerStatefulWidget {
 class _OwnerPropertyWorkflowMobilePageState
     extends ConsumerState<OwnerPropertyWorkflowMobilePage> {
   Future<_WorkflowData>? _future;
+
+  /// The last successfully read data, kept so a background refresh never
+  /// replaces the screen with a skeleton or a different header/body shape.
+  _WorkflowData? _lastData;
   Map<String, dynamic>? _assignment;
   List<Map<String, String>> _agents = const [];
   String? _selectedAgent;
@@ -96,12 +105,23 @@ class _OwnerPropertyWorkflowMobilePageState
         _assignment = data is Map ? Map<String, dynamic>.from(data) : null;
       });
     }
+    // The same authorized verification status endpoint the property-detail
+    // screen uses. One private evidence read for this property id; failure
+    // leaves the section in its honest "not available" state.
+    VerificationStatusView? evidence;
+    try {
+      evidence = await ServiceLocator.propertyVerification
+          .statusForProperty('${widget.listingId}');
+    } on Object {
+      evidence = null;
+    }
     return _WorkflowData(
       listing: listing,
       proofStatus: response['ownership_proof_status']?.toString(),
       ownershipReview: response['ownership_review_status']?.toString(),
       ownershipCorrection:
           response['ownership_correction_requested']?.toString(),
+      evidence: evidence,
     );
   }
 
@@ -168,27 +188,52 @@ class _OwnerPropertyWorkflowMobilePageState
     }
   }
 
+  /// View Progress and the other owner destinations share ONE Scaffold and
+  /// one white AppBar. Only the body changes between states, so the header
+  /// cannot flash or change geometry while data is loading or refreshing.
+  ProviderPageAppBar get _appBar {
+    if (widget.screen != OwnerWorkflowScreen.status) {
+      final title = switch (widget.screen) {
+        OwnerWorkflowScreen.request => 'Request Agent',
+        OwnerWorkflowScreen.feedback => 'View Feedback',
+        OwnerWorkflowScreen.reason => 'View Reason',
+        OwnerWorkflowScreen.status => '',
+      };
+      return ProviderPageAppBar(title: title);
+    }
+    return const ProviderPageAppBar(
+      title: 'Property Verification',
+      subtitle: 'View Progress',
+      eyebrow: '',
+      subtitleStyle: TextStyle(
+        fontFamily: kFontFamily,
+        fontSize: 13,
+        color: SitewiseM3.muted,
+      ),
+      systemOverlayStyle: SystemUiOverlayStyle.dark,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final title = switch (widget.screen) {
-      OwnerWorkflowScreen.request => 'Request Agent',
-      OwnerWorkflowScreen.status => 'Inspection progress',
-      OwnerWorkflowScreen.feedback => 'View Feedback',
-      OwnerWorkflowScreen.reason => 'View Reason',
-    };
     return Scaffold(
       backgroundColor: SitewiseM3.paper,
-      appBar: ProviderPageAppBar(title: title),
+      appBar: _appBar,
       body: RefreshIndicator(
         onRefresh: _load,
         child: FutureBuilder<_WorkflowData>(
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done ||
-                !snapshot.hasData) {
-              return providerLoadingView();
+            if (snapshot.hasData) _lastData = snapshot.data;
+            final refreshing =
+                snapshot.connectionState != ConnectionState.done ||
+                !snapshot.hasData;
+            if (refreshing && _lastData == null) {
+              return widget.screen == OwnerWorkflowScreen.status
+                  ? const PropertyVerificationProgressSkeleton()
+                  : providerLoadingView();
             }
-            if (snapshot.hasError) {
+            if (snapshot.hasError && _lastData == null) {
               return providerContent(
                 children: <Widget>[
                   ProviderMessage(
@@ -202,31 +247,78 @@ class _OwnerPropertyWorkflowMobilePageState
                 ],
               );
             }
-            final data = snapshot.data!;
-            final listing = data.listing;
-            final workflow = OwnerWorkflow.of(listing);
-            return providerContent(
+            final data = refreshing ? _lastData! : snapshot.data!;
+            return Stack(
               children: <Widget>[
-                _summary(listing, workflow),
-                const SizedBox(height: 12),
-                switch (widget.screen) {
-                  OwnerWorkflowScreen.request => _requestBody(listing, data),
-                  OwnerWorkflowScreen.status => _statusBody(listing, data),
-                  OwnerWorkflowScreen.feedback => _feedbackBody(listing, data),
-                  OwnerWorkflowScreen.reason => _reasonBody(listing),
-                },
-                if (_error != null) ...<Widget>[
-                  const SizedBox(height: 12),
-                  ProviderCard(
-                    title: 'Unable to continue',
-                    child: Text(_error!),
+                _content(data),
+                if (refreshing)
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: LinearProgressIndicator(minHeight: 2),
                   ),
-                ],
+                if (!refreshing && snapshot.hasError)
+                  Positioned(
+                    top: 0,
+                    left: 16,
+                    right: 16,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF4F3),
+                        border: Border.all(color: const Color(0xFFE9B4AE)),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          const Expanded(
+                            child: Text(
+                              'The latest refresh failed. Showing the last '
+                              'read values.',
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFFB42318)),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _load,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             );
           },
         ),
       ),
+    );
+  }
+
+  Widget _content(_WorkflowData data) {
+    final listing = data.listing;
+    final workflow = OwnerWorkflow.of(listing);
+    if (widget.screen == OwnerWorkflowScreen.status) {
+      return _statusBody(listing, data);
+    }
+    return providerContent(
+      children: <Widget>[
+        _summary(listing, workflow),
+        const SizedBox(height: 12),
+        switch (widget.screen) {
+          OwnerWorkflowScreen.request => _requestBody(listing, data),
+          OwnerWorkflowScreen.status => _statusBody(listing, data),
+          OwnerWorkflowScreen.feedback => _feedbackBody(listing, data),
+          OwnerWorkflowScreen.reason => _reasonBody(listing),
+        },
+        if (_error != null) ...<Widget>[
+          const SizedBox(height: 12),
+          ProviderCard(title: 'Unable to continue', child: Text(_error!)),
+        ],
+      ],
     );
   }
 
@@ -370,37 +462,125 @@ class _OwnerPropertyWorkflowMobilePageState
     );
   }
 
+  /// The same private document viewer the property-detail page uses: one
+  /// authenticated download through the existing verification service, no
+  /// public URL and no second storage integration.
+  Future<void> _previewOwnershipDocument(VerificationDocument document) async {
+    try {
+      final bytes = await ServiceLocator.propertyVerification
+          .downloadDocument(document.documentId);
+      if (!mounted) return;
+      final name = document.originalFilename.toLowerCase();
+      final image = name.endsWith('.png') ||
+          name.endsWith('.jpg') ||
+          name.endsWith('.jpeg') ||
+          name.endsWith('.webp');
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(document.originalFilename),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: bytes.isEmpty
+                ? const Text('The stored file is empty.')
+                : image
+                    ? SingleChildScrollView(
+                        child: Image.memory(Uint8List.fromList(bytes)),
+                      )
+                    : Text(
+                        'Private document downloaded (${bytes.length} bytes).',
+                      ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            readableFailure(
+              error,
+              fallback: 'The ownership proof could not be opened.',
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
   Widget _statusBody(ProviderListing listing, _WorkflowData data) {
     final status = listing.assignmentStatus ?? listing.status;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        ProviderCard(
-          title: 'Verification timeline',
-          child: InspectionTimeline(
-            status: status,
-            published: listing.isActive,
-            declineReason: listing.declineReason,
-          ),
-        ),
-        const SizedBox(height: 12),
-        ProviderCard(
-          title: 'Recorded workflow facts',
-          child: Column(
-            children: <Widget>[
-              _row('Agent', listing.agentName ?? _nameFromAssignment()),
-              _row('Request sent', _date(listing.requestedAt)),
-              _row('Agent response', _date(listing.respondedAt)),
-              _row('Inspection submitted', _date(listing.agentSubmittedAt)),
-              _row('On-site checks', listing.inspectionProgressDisplay),
-              _row('Administrator review', _adminReview(listing)),
-              _row('Publication', listing.isActive ? 'Published' : 'Not published'),
-              if (listing.declineReason != null)
-                _row('Decline reason', listing.declineReason!),
-            ],
-          ),
-        ),
-      ],
+    // The owner payload reports the backend's own check counts but not the
+    // per-check names, so the completion card shows counts only. No requirement
+    // label is fabricated to mirror the reference image.
+    final countsKnown = listing.inspectionChecksTotal != null;
+    final ownership = <VerificationDocument>[
+      for (final doc in data.evidence?.documents ?? const <VerificationDocument>[])
+        if (doc.isActive &&
+            doc.verificationType == VerificationDimension.ownership)
+          doc,
+    ];
+    final document = ownership.isEmpty ? null : ownership.first;
+    return PropertyVerificationProgressView(
+      listing: listing,
+      photoUrl: listing.imageUrl,
+      status: status,
+      published: listing.isPublished,
+      readinessKnown: countsKnown,
+      completedOverride: listing.inspectionChecksCompleted,
+      totalOverride: listing.inspectionChecksTotal,
+      blockers: listing.submissionBlockers,
+      declineReason: listing.declineReason,
+      agentName: listing.agentName ?? _nameFromAssignment(),
+      agency: _assignment?['agency_name']?.toString(),
+      assignmentStatus: listing.assignmentStatus,
+      ownershipProofStatus: data.proofStatus ?? listing.ownershipProofStatus,
+      ownershipCorrection:
+          data.ownershipCorrection ?? listing.ownershipCorrectionRequested,
+      milestoneTimes: <int, String?>{
+        0: listing.submittedAt ?? listing.requestedAt,
+        1: listing.respondedAt,
+        2: listing.agentSubmittedAt ?? listing.inspectionUpdatedAt,
+      },
+      // One private evidence read for this property id. Only the active
+      // ownership document is offered; the existing viewer re-checks access.
+      ownershipEvidence: OwnershipEvidenceViewData(
+        submissionStatus: listing.ownershipSubmissionStatus ?? '',
+        verificationStatus:
+            data.evidence?.verification?.ownershipStatus.label ?? '',
+        documentId: document?.documentId ?? '',
+        filename: document?.originalFilename ?? '',
+        documentType: document?.documentType ?? '',
+        mimeType: document?.mimeType ?? '',
+        submittedBy: data.evidence?.verification?.submittedBy ?? '',
+        submittedAt: document?.uploadedAt ??
+            data.evidence?.verification?.submittedAt ??
+            '',
+        reason: data.evidence?.verification?.latestNote ??
+            data.ownershipCorrection ??
+            '',
+      ),
+      onViewOwnershipDocument:
+          document == null ? null : () => _previewOwnershipDocument(document),
+      // Same panorama component the Agent uses. Read-only with no capture
+      // callback: viewable when available, never recaptured from progress.
+      panoramaSection: ProviderPanoramaTourSection(
+        propertyId: listing.id,
+        title: '360° Property Panorama',
+        readOnly: true,
+        onStartCapture: null,
+        beforeSync: null,
+        onSynced: null,
+        assignedAgent: (listing.agentName ?? '').trim().isEmpty
+            ? null
+            : listing.agentName,
+      ),
     );
   }
 
@@ -488,14 +668,6 @@ class _OwnerPropertyWorkflowMobilePageState
     final value = _assignment?['agent_name']?.toString().trim();
     return value == null || value.isEmpty ? 'Agent not named' : value;
   }
-
-  String _adminReview(ProviderListing listing) => switch (listing.status) {
-    'pending' => 'Pending Administrator review',
-    'under_review' => 'Under Administrator review',
-    'approved' => 'Approved',
-    'rejected' => listing.hasCorrections ? 'Corrections required' : 'Rejected',
-    _ => 'Not yet submitted',
-  };
 
   String _date(String? value) {
     if (value == null || value.trim().isEmpty) return 'Not recorded';
@@ -586,10 +758,12 @@ class _WorkflowData {
     this.proofStatus,
     this.ownershipReview,
     this.ownershipCorrection,
+    this.evidence,
   });
 
   final ProviderListing listing;
   final String? proofStatus;
   final String? ownershipReview;
   final String? ownershipCorrection;
+  final VerificationStatusView? evidence;
 }

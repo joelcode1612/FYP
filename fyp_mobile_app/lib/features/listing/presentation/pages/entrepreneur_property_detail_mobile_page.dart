@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
@@ -136,6 +137,18 @@ class _EntrepreneurPropertyDetailMobilePageState
   @override
   void initState() {
     super.initState();
+    // The Agent detail page now has a white floating header. Match the
+    // Android status bar to it: dark icons on white, not the dark-on-dark
+    // icons the old black pill required.
+    if (widget.agentView) {
+      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+        statusBarColor: Colors.white,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Color(0xFFF7F9FC),
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ));
+    }
     // The load publishes synchronously; a kick from initState would modify
     // the provider while the widget tree is building.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -504,7 +517,10 @@ class _EntrepreneurPropertyDetailMobilePageState
   }
 
   // SITEWISE_AGENT_DETAIL_MODERN_V1
-  static const _agentNav = Color(0xFF111318);
+  // WHITE floating header: the previous #111318 pill was the black header
+  // visible on Property Details. Only its colour changed; geometry and safe
+  // area stay the same so no layout shift is introduced.
+  static const _agentNav = Color(0xFFFFFFFF);
   static const _agentBlue = Color(0xFF1D4ED8);
   static const _agentLine = Color(0xFFF1F5F9);
 
@@ -519,12 +535,21 @@ class _EntrepreneurPropertyDetailMobilePageState
             constraints: const BoxConstraints(maxWidth: 560),
             child: Material(
               color: _agentNav,
-              borderRadius: BorderRadius.circular(9999),
+              // Material asserts that `shape` and `borderRadius` are not both
+              // supplied: they are two ways of describing the same clip, and
+              // accepting both left the effective border ambiguous. Keep the
+              // ShapeBorder — it carries the identical pill radius AND the
+              // border side — so the white header, its outline and geometry
+              // stay exactly as designed.
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(9999)),
+                side: BorderSide(color: Color(0xFFE2E8F0)),
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Row(
                   children: [
-                    const BackButton(color: Colors.white),
+                    const BackButton(color: SitewiseColors.action),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
@@ -533,14 +558,14 @@ class _EntrepreneurPropertyDetailMobilePageState
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontFamily: kFontFamily, fontSize: 18,
-                          fontWeight: FontWeight.w700, color: Colors.white,
+                          fontWeight: FontWeight.w700, color: SitewiseM3.ink,
                         ),
                       ),
                     ),
                     const Padding(
                       padding: EdgeInsets.only(right: 12),
                       child: Icon(Icons.home_work_outlined,
-                        color: Color(0xFFCBD5E1), size: 21),
+                        color: SitewiseColors.action, size: 21),
                     ),
                   ],
                 ),
@@ -554,11 +579,11 @@ class _EntrepreneurPropertyDetailMobilePageState
 
   BoxDecoration _modernAgentCard() => BoxDecoration(
     color: Colors.white,
-    borderRadius: BorderRadius.circular(24),
+    borderRadius: BorderRadius.circular(14),
     border: Border.all(color: _agentLine),
     boxShadow: const [
-      BoxShadow(color: Color(0x061E293B), blurRadius: 24,
-        offset: Offset(0, 6)),
+      BoxShadow(color: Color(0x080F172A), blurRadius: 10,
+        offset: Offset(0, 2)),
     ],
   );
 
@@ -621,7 +646,7 @@ class _EntrepreneurPropertyDetailMobilePageState
   );
 
   Widget _referenceBasic(CommercialProperty p) => Container(
-    padding: EdgeInsets.all(widget.agentView ? 24 : 16),
+    padding: const EdgeInsets.all(16),
     decoration: widget.agentView ? _modernAgentCard() : BoxDecoration(
       border: Border.all(color: SitewiseColors.border),
       borderRadius: BorderRadius.circular(16),
@@ -867,16 +892,6 @@ class _EntrepreneurPropertyDetailMobilePageState
               ),
             ),
           ],
-          if (workflow.lifecycle == AgentLifecycle.awaitingOwnerProof ||
-              workflow.lifecycle == AgentLifecycle.awaitingOwnerCorrection) ...[
-            const SizedBox(height: 12),
-            const Row(children: [
-              Icon(Icons.lock_outline, size: 16, color: SitewiseColors.muted),
-              SizedBox(width: 8),
-              Expanded(child: Text('Read-only property details',
-                style: TextStyle(fontSize: 14, color: SitewiseColors.ink))),
-            ]),
-          ],
           if (reason.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
@@ -972,8 +987,8 @@ class _EntrepreneurPropertyDetailMobilePageState
   ) => MobilePropertyGallery(
     property: p,
     urls: photos,
-    borderRadius: BorderRadius.circular(widget.agentView ? 28 : 18),
-    aspectRatio: widget.agentView ? 1.40 : 1.95,
+    borderRadius: BorderRadius.circular(14),
+    aspectRatio: 1.9,
     detailControls: true,
     tourAction: panoramaUrl == null
         ? null

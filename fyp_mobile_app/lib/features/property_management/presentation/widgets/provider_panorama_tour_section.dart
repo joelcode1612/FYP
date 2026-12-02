@@ -45,10 +45,22 @@ class ProviderPanoramaTourSection extends StatefulWidget {
     this.onSynced,
     this.captureHint,
     this.readOnly = false,
+    this.title = '360° Property Tour',
+    this.captureDate,
+    this.assignedAgent,
   });
 
   final int propertyId;
   final bool readOnly;
+
+  /// The View Progress page gives the section its own explicit name. The
+  /// default keeps every other existing caller's wording unchanged.
+  final String title;
+
+  /// Optional real facts shown beside the preview when the caller has them;
+  /// absent values are omitted rather than guessed.
+  final String? captureDate;
+  final String? assignedAgent;
 
   /// Opens the capture flow with an explicit operation. The section derives
   /// the intent from its own verified state so the operations are never
@@ -338,6 +350,18 @@ class _ProviderPanoramaTourSectionState
     }
   }
 
+  /// Real capture time from the canonical backend row, or an explicit value
+  /// supplied by the caller. Never a fabricated timestamp.
+  String? get _captureDateLabel {
+    final explicit = widget.captureDate?.trim() ?? '';
+    if (explicit.isNotEmpty) return explicit;
+    final created = _canonical?.createdAt;
+    if (created == null) return null;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${created.year}-${two(created.month)}-${two(created.day)} '
+        '${two(created.hour)}:${two(created.minute)}';
+  }
+
   Color get _statusColor {
     if (_canonical != null) return SitewiseColors.success;
     if (_viewableLocalPath != null) return SitewiseColors.warning;
@@ -365,10 +389,10 @@ class _ProviderPanoramaTourSectionState
                 color: SitewiseColors.action,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '360° Property Tour',
-                  style: TextStyle(
+                  widget.title,
+                  style: const TextStyle(
                     fontFamily: kFontFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -378,6 +402,20 @@ class _ProviderPanoramaTourSectionState
               ),
             ],
           ),
+          if (_captureDateLabel != null ||
+              (widget.assignedAgent ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            if (_captureDateLabel case final captured?)
+              Text(
+                'Captured $captured',
+                style: const TextStyle(fontSize: 13, color: SitewiseM3.muted),
+              ),
+            if ((widget.assignedAgent ?? '').trim().isNotEmpty)
+              Text(
+                'Assigned Agent: ${widget.assignedAgent!.trim()}',
+                style: const TextStyle(fontSize: 13, color: SitewiseM3.muted),
+              ),
+          ],
           const SizedBox(height: 12),
           if (!_loading)
             Container(

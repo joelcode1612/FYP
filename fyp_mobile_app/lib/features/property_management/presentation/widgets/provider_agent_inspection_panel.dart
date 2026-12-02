@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/features/property_management/data/provider_workspace_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:fyp/core/routing/app_routes.dart';
 import 'package:shared_logic/shared_logic.dart';
 
@@ -12,6 +13,7 @@ import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/features/capture_360/presentation/pages/ar_capture_mobile_page.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
 import 'package:fyp/features/property_management/presentation/widgets/inspection_request_ui.dart';
+import 'package:fyp/features/property_management/presentation/widgets/property_verification_progress.dart';
 import 'package:fyp/features/property_management/presentation/widgets/provider_panorama_tour_section.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_confirm_dialog.dart';
@@ -26,6 +28,8 @@ class ProviderAgentInspectionPanel extends StatefulWidget {
     this.onEdited,
     this.inspectionDetail,
     this.readOnly = false,
+    this.loadError,
+    this.onRetry,
   });
   final ProviderListing? listing;
   final int propertyId;
@@ -33,6 +37,11 @@ class ProviderAgentInspectionPanel extends StatefulWidget {
   final VoidCallback? onEdited;
   final AgentListingDetail? inspectionDetail;
   final bool readOnly;
+
+  /// Shell state supplied by the route while the authorized detail loads.
+  /// The header stays mounted; only this content area changes.
+  final Object? loadError;
+  final VoidCallback? onRetry;
   @override
   State<ProviderAgentInspectionPanel> createState() => _InspectionState();
 }
@@ -786,30 +795,160 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     );
   }
 
+  /// The one AppBar every body state shares. White, dark navy title, muted
+  /// "View Progress" subtitle, hairline divider and dark Android status icons.
+  ProviderPageAppBar get _progressAppBar => const ProviderPageAppBar(
+        title: 'Property Verification',
+        subtitle: 'View Progress',
+        eyebrow: '',
+        subtitleStyle: TextStyle(
+          fontFamily: kFontFamily,
+          fontSize: 13,
+          color: SitewiseM3.muted,
+        ),
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+      );
+
   @override
   Widget build(BuildContext context) {
     final detail = widget.inspectionDetail;
     final listing = widget.listing;
-    if (detail == null || listing == null) return checklist(context);
-    // SITEWISE_AGENT_INSPECTION_TITLE_V1
-    // Use the live assignment status when loaded, otherwise the authorized row.
-    // A read-only or submitted property is not an active inspection screen.
-    final effectiveStatus = status.isNotEmpty ? status : listing.assignmentStatus;
-    // One name for the workflow screen; the current lifecycle is already
-    // stated by the status card below. The on-site checklist keeps its own
-    // "Physical Inspection" section title.
-    const pageTitle = 'Property Verification';
+    if (detail == null || listing == null) {
+      // One persistent shell: loading, error and success differ only in the
+      // body. The title, AppBar and safe area never unmount or change shape.
+      return Scaffold(
+        backgroundColor: providerCanvas,
+        appBar: _progressAppBar,
+        body: widget.loadError != null
+            ? providerContent(
+                children: <Widget>[
+                  ProviderMessage(
+                    title: 'Inspection unavailable',
+                    body: readableFailure(
+                      widget.loadError!,
+                      fallback: 'Unable to load the inspection.',
+                    ),
+                    onRetry: widget.onRetry,
+                  ),
+                ],
+              )
+            : const PropertyVerificationProgressSkeleton(),
+      );
+    }
+
+    // A submitted, approved or otherwise locked property is a status monitor.
+    // The editable form is never mounted together with the progress view, so
+    // no Save / Submit / capture control can re-open a locked inspection.
+    final effectiveStatus =
+        status.isNotEmpty ? status : (listing.assignmentStatus ?? '');
+    final progressOnly = propertyLocked ||
+        const <String>{'submitted', 'awaiting_review', 'approved'}
+            .contains(effectiveStatus.toLowerCase());
+    if (progressOnly) {
+      // The listing can arrive before the assignment status. Do not report
+      // "status unavailable" for an in-flight request: show the matching
+      // skeleton until the backend actually answers.
+      if (effectiveStatus.isEmpty && loading) {
+        return Scaffold(
+          backgroundColor: providerCanvas,
+          appBar: _progressAppBar,
+          body: const PropertyVerificationProgressSkeleton(),
+        );
+      }
+      final photos = detail.photos.where((photo) => photo.url.trim().isNotEmpty);
+      final photoUrl =
+          photos.where((photo) => photo.isPrimary).firstOrNull?.url ??
+          listing.imageUrl ??
+          photos.firstOrNull?.url;
+      return Scaffold(
+        backgroundColor: providerCanvas,
+        appBar: _progressAppBar,
+        body: PropertyVerificationProgressView(
+          listing: listing,
+          photoUrl: photoUrl,
+          status: status.isNotEmpty ? status : (listing.assignmentStatus ?? ''),
+          published: listing.isPublished,
+          readinessKnown: serverReadinessKnown || _loaded,
+          checks: checks,
+          checkLabels: labels,
+          blockers: submissionBlockers,
+          awaitingOwner: ownershipCorrectionReason != null,
+          panoramaId: panoramaId,
+          ownershipProofStatus: listing.ownershipProofStatus,
+          ownershipCorrection: ownershipCorrectionReason,
+          declineReason: listing.declineReason,
+          milestoneTimes: <int, String?>{
+            0: listing.submittedAt ?? listing.requestedAt,
+            1: listing.respondedAt,
+            2: listing.agentSubmittedAt ?? listing.inspectionUpdatedAt,
+          },
+          // The Agent may READ the Owner's evidence but never upload, replace
+          // or confirm it from this progress view. The existing download
+          // method re-checks access on every open.
+          ownershipEvidence: OwnershipEvidenceViewData(
+            submissionStatus: listing.ownershipSubmissionStatus ?? '',
+            verificationStatus: listing.ownershipProofStatus ?? '',
+            documentId: ownershipDocuments.isEmpty
+                ? ''
+                : '${ownershipDocuments.first['document_id'] ?? ''}',
+            filename: ownershipDocuments.isEmpty
+                ? ''
+                : '${ownershipDocuments.first['original_filename'] ?? ''}',
+            documentType: ownershipDocuments.isEmpty
+                ? ''
+                : '${ownershipDocuments.first['document_type'] ?? ''}',
+            mimeType: ownershipDocuments.isEmpty
+                ? ''
+                : '${ownershipDocuments.first['mime_type'] ?? ''}',
+            submittedBy: ownershipDocuments.isEmpty
+                ? ''
+                : '${ownershipDocuments.first['uploaded_by'] ?? ''}',
+            submittedAt: ownershipDocuments.isEmpty
+                ? ''
+                : '${ownershipDocuments.first['uploaded_at'] ?? ''}',
+            reason: ownershipCorrectionReason ?? '',
+            confirmed: ownershipEvidence?['confirmed'] == true,
+          ),
+          onViewOwnershipDocument: ownershipDocuments.isEmpty
+              ? null
+              : () => viewOwnershipDocument(ownershipDocuments.first),
+          // Existing panorama component: it mints fresh signed viewing URLs
+          // and owns the interactive viewer. Read-only and no capture callback
+          // keep a submitted/approved tour viewable but immutable.
+          panoramaSection: ProviderPanoramaTourSection(
+            propertyId: widget.propertyId,
+            title: '360° Property Panorama',
+            readOnly: true,
+            onStartCapture: null,
+            beforeSync: null,
+            onSynced: null,
+            assignedAgent: (listing.agentName ?? '').trim().isEmpty
+                ? null
+                : listing.agentName,
+          ),
+        ),
+      );
+    }
+
+    // Active, authorized inspections keep the existing editable workflow.
     return Scaffold(
       backgroundColor: providerCanvas,
-      appBar: ProviderPageAppBar(
-        title: pageTitle,
-        eyebrow: 'MANAGED LISTING',
-      ),
+      appBar: _progressAppBar,
       body: providerContent(
         children: [
           KeyedSubtree(
             key: _overviewKey,
-            child: _InspectionOverview(listing: listing, detail: detail, status: status),
+            child: _InspectionOverview(listing: listing, detail: detail),
+          ),
+          _InspectionStatusCard(
+            status: status,
+            completed: confirmed,
+            total: checks.length,
+            ready: serverReadinessKnown && submissionBlockers.isEmpty,
+            readinessKnown: serverReadinessKnown,
+            blockers: submissionBlockers,
+            panoramaId: panoramaId,
+            awaitingOwner: ownershipCorrectionReason != null,
           ),
           if (status.isNotEmpty)
             Padding(
@@ -825,15 +964,8 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                 compact: true,
               ),
             ),
-          _InspectionStatusCard(
-            status: status,
-            completed: confirmed,
-            total: checks.length,
-            ready: serverReadinessKnown && submissionBlockers.isEmpty,
-            blockers: submissionBlockers,
-            panoramaId: panoramaId,
-            awaitingOwner: ownershipCorrectionReason != null,
-          ),
+          _InspectionOverview(listing: listing, detail: detail, detailsOnly: true),
+          const SizedBox(height: 12),
           _requirementsSummary(),
           _nextActionCard(),
           _accessCard(),
@@ -860,7 +992,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           ),
         ],
       ),
-      bottomNavigationBar: propertyLocked
+      bottomNavigationBar: progressOnly
           ? null
           : SafeArea(
               top: false,
@@ -1111,7 +1243,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         ? '$done of ${items.length} requirements confirmed · $pending unknown'
         : '$done of ${items.length} requirements complete';
     return ProviderCard(
-      title: 'Inspection requirements',
+      title: 'Verification requirements',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1353,7 +1485,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   }
 
   Widget checklist(BuildContext context) => ProviderCard(
-    title: standalone ? 'Physical Inspection' : 'Property verification',
+    title: standalone ? 'Physical inspection checklist' : 'Property verification',
     child: loading
         ? const Center(child: CircularProgressIndicator())
         : Column(
@@ -1526,6 +1658,35 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                     style: const TextStyle(color: SitewiseColors.muted),
                   ),
               ],
+              if (!editable && (status == 'submitted' || status == 'approved') && saved && error == null) ...[
+                const SizedBox(height: 12),
+                const Text('Saved physical inspection checks', style: TextStyle(fontWeight: FontWeight.w700)),
+                for (final entry in checks.entries)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(entry.value ? Icons.check_circle_outline : Icons.radio_button_unchecked,
+                      color: entry.value ? SitewiseColors.success : SitewiseM3.muted),
+                    title: Text(labels[entry.key]!),
+                    subtitle: Text(entry.value ? 'Confirmed' : 'Not confirmed'),
+                  ),
+                if ([note.text, floorArea.text, parkingNotes.text, accessNotes.text]
+                    .any((value) => value.trim().isNotEmpty)) ...[
+                  const Divider(),
+                  const Text('Recorded inspection notes', style: TextStyle(fontWeight: FontWeight.w700)),
+                  for (final entry in <(String, String)>[
+                    ('Condition or other findings', note.text),
+                    ('Observed floor area (sq ft)', floorArea.text),
+                    ('Parking notes', parkingNotes.text),
+                    ('Entrance and access notes', accessNotes.text),
+                  ])
+                    if (entry.$2.trim().isNotEmpty)
+                      Padding(padding: const EdgeInsets.only(top: 8), child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(entry.$1, style: const TextStyle(fontSize: 14, color: SitewiseM3.muted)),
+                          Text(entry.$2, style: const TextStyle(fontSize: 15, color: SitewiseM3.ink)),
+                        ])),
+                ],
+              ],
               if (status == 'submitted')
                 const Text(
                   'Submitted for Admin review. Property details and inspection evidence are locked.',
@@ -1537,37 +1698,92 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   );
 }
 
+// The loading silhouette lives in PropertyVerificationProgressSkeleton so the
+// Agent and Owner progress destinations cannot drift apart while data loads.
+
 class _InspectionStatusCard extends StatelessWidget {
-  const _InspectionStatusCard({required this.status, required this.completed, required this.total, required this.ready, required this.blockers, required this.panoramaId, this.awaitingOwner = false});
+  const _InspectionStatusCard({
+    required this.status,
+    required this.completed,
+    required this.total,
+    required this.ready,
+    required this.blockers,
+    required this.panoramaId,
+    this.readinessKnown = false,
+    this.awaitingOwner = false,
+  });
   final String status;
   final bool awaitingOwner;
   final int completed;
   final int total;
   final bool ready;
+  final bool readinessKnown;
   final List<String> blockers;
   final String? panoramaId;
 
   @override
   Widget build(BuildContext context) {
-    final label = awaitingOwner
+    // An empty status means the request has not answered yet. It is NOT a
+    // failed verification, and an unread readiness report is NOT zero checks.
+    final loading = status.isEmpty;
+    final label = loading
+        ? 'Loading verification status'
+        : awaitingOwner
         ? 'Awaiting Owner Correction'
         : switch (status) {
       'requested' => 'Awaiting Inspection',
       'submitted' => 'Awaiting Administrator Review',
       'needs_correction' => 'Corrections Required',
       'accepted' => ready ? 'Ready for Submission' : 'Inspection in Progress',
-      _ => 'Inspection status unavailable',
+      _ => 'Verification status unavailable',
     };
+    final historical = status == 'submitted';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: providerGutter),
-      child: ProviderCard(title: label, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$completed of $total inspection checks completed'),
-        if (panoramaId != null) const Text('Confirmed 360° panorama available'),
-        if (!ready && blockers.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          for (final blocker in blockers) Text('• $blocker', style: const TextStyle(fontSize: 12, color: SitewiseM3.muted)),
-        ],
-      ])),
+      child: ProviderCard(
+        title: label,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (loading)
+              Container(
+                height: 12,
+                width: 210,
+                decoration: BoxDecoration(
+                  color: SitewiseM3.quiet,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              )
+            else if (!readinessKnown)
+              const Text('Check results are not available yet.')
+            else
+              Text('$completed of $total inspection checks completed'),
+            if (panoramaId != null)
+              const Text('Confirmed 360° panorama available'),
+            if (!loading && blockers.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                historical
+                    ? 'Requirements recorded before submission:'
+                    : 'Requirements still outstanding:',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: SitewiseM3.muted,
+                ),
+              ),
+              for (final blocker in blockers)
+                Text(
+                  '• $blocker',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: SitewiseM3.muted,
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1576,151 +1792,65 @@ class _InspectionOverview extends StatelessWidget {
   const _InspectionOverview({
     required this.listing,
     required this.detail,
-    required this.status,
+    this.detailsOnly = false,
   });
 
   final ProviderListing listing;
   final AgentListingDetail detail;
-  final String status;
+  final bool detailsOnly;
 
   @override
   Widget build(BuildContext context) {
+    if (detailsOnly) return _information(context);
     final photos = detail.photos.where((photo) => photo.url.trim().isNotEmpty);
-    final photoUrl =
-        photos.where((photo) => photo.isPrimary).firstOrNull?.url ??
-        listing.imageUrl ??
-        photos.firstOrNull?.url;
-    final assignment = detail.assignment.raw;
-    final facts = detail.facts;
-    final assignedAt = DateTime.tryParse(
-      '${assignment['requested_at'] ?? assignment['created_at'] ?? ''}',
-    );
-    final ownerName = detail.owner?.displayName.trim() ?? '';
-    final statusLabel = switch (status) {
-      'requested' || 'accepted' => 'Pending inspection',
-      'needs_correction' => 'Needs correction',
-      'submitted' => 'Submitted for review',
-      'declined' => 'Declined',
-      '' => '',
-      _ => status.replaceAll('_', ' '),
-    };
+    final photoUrl = photos.where((photo) => photo.isPrimary).firstOrNull?.url ??
+        listing.imageUrl ?? photos.firstOrNull?.url;
     const placeholder = ColoredBox(
       color: SitewiseM3.paper,
       child: Center(child: Icon(Icons.storefront_outlined)),
     );
-    return ProviderCard(
+    return _surface(
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(
-            width: 72,
-            height: 76,
+            width: 86,
+            height: 96,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(16),
               child: photoUrl == null || photoUrl.trim().isEmpty
                   ? placeholder
-                  : Image.network(
-                      photoUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => placeholder,
-                    ),
+                  : Image.network(photoUrl, fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => placeholder),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  listing.displayTitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: SitewiseM3Type.h2,
-                ),
-                if (listing.address.trim().isNotEmpty)
-                  Text(
-                    listing.address,
-                    style: const TextStyle(color: SitewiseM3.muted),
-                  ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
+                Text(listing.displayTitle, style: const TextStyle(
+                  fontFamily: kFontFamily, fontSize: 20, height: 1.2,
+                  fontWeight: FontWeight.w800, color: SitewiseM3.ink)),
+                const SizedBox(height: 5),
+                Text(listing.address.trim().isEmpty ? 'Address not provided' : listing.address,
+                  style: const TextStyle(fontSize: 14, height: 1.4, color: SitewiseM3.muted)),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    _fact('Type', listing.propertyType ?? 'Not provided'),
-                    _fact('Size', listing.sizeDisplay),
-                    _fact('Monthly rent', listing.rentDisplay),
-                    _fact('Floor', facts?.floorDescription ?? 'Not provided'),
-                    _fact(
-                      'Unit position',
-                      facts?.unitPosition ?? 'Not provided',
-                    ),
-                    _fact(
-                      'Frontage',
-                      facts?.frontageFt == null
-                          ? 'Not provided'
-                          : '${facts!.frontageFt!.toStringAsFixed(1)} ft',
-                    ),
-                    _fact('Furnishing', facts?.furnishing ?? 'Not provided'),
-                    _fact(
-                      'Owner-declared parking',
-                      facts?.hasParking == null
-                          ? 'Not sure'
-                          : facts!.hasParking!
-                          ? 'Available'
-                          : 'Not available',
-                    ),
-                    _fact(
-                      'Availability (owner-provided)',
-                      facts?.availability ?? 'Not provided',
-                    ),
-                    _fact(
-                      'Minimum rental period (owner-provided)',
-                      facts?.leaseDurationNegotiable == true
-                          ? 'Negotiable'
-                          : facts?.leaseDurationMonths == null
-                          ? 'Not provided'
-                          : '${facts!.leaseDurationMonths} months',
-                    ),
-                    _fact(
-                      'Rental deposit (owner-provided)',
-                      facts?.rentalDepositMyr == null
-                          ? 'Not provided'
-                          : 'RM ${facts!.rentalDepositMyr!.toStringAsFixed(2)}',
-                    ),
-                    _fact(
-                      'Landlord F&B permission (owner-provided)',
-                      facts?.landlordFnbPermission ?? 'Not provided',
-                    ),
-                  ],
-                ),
-                const Divider(height: 20),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    _fact(
-                      'Owner',
-                      ownerName.isEmpty ? 'Not recorded' : ownerName,
-                    ),
-                    if (assignedAt != null)
-                      _fact(
-                        'Assigned on',
-                        MaterialLocalizations.of(
-                          context,
-                        ).formatMediumDate(assignedAt.toLocal()),
+                    if ((listing.propertyType ?? '').trim().isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(999)),
+                        child: Text(listing.propertyType!, style: const TextStyle(
+                          fontSize: 14, color: SitewiseColors.action, fontWeight: FontWeight.w600)),
                       ),
-                    if (statusLabel.isNotEmpty)
-                      Chip(
-                        label: Text(statusLabel),
-                        backgroundColor: SitewiseColors.warning.withValues(
-                          alpha: 0.12,
-                        ),
-                        side: BorderSide.none,
-                      ),
-                  ],
-                ),
+                    Text(listing.sizeDisplay, style: const TextStyle(fontSize: 14, color: SitewiseM3.ink)),
+                  ]),
+                const SizedBox(height: 8),
+                Text(listing.rentDisplay, style: const TextStyle(fontFamily: kFontFamily,
+                  fontSize: 19, fontWeight: FontWeight.w800, color: SitewiseColors.action)),
               ],
             ),
           ),
@@ -1729,15 +1859,95 @@ class _InspectionOverview extends StatelessWidget {
     );
   }
 
-  Widget _fact(String label, String value) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
+  Widget _information(BuildContext context) {
+    final assignment = detail.assignment.raw;
+    final facts = detail.facts;
+    final assignedAt = DateTime.tryParse(
+      '${assignment['requested_at'] ?? assignment['created_at'] ?? ''}',
+    );
+    final ownerName = detail.owner?.displayName.trim() ?? '';
+    final rows = <(String, String, IconData)>[
+      ('Property type', listing.propertyType ?? 'Not provided', Icons.storefront_outlined),
+      ('Built-up area', listing.sizeDisplay, Icons.square_foot_rounded),
+      ('Monthly rental', listing.rentDisplay, Icons.payments_outlined),
+      ('Floor level', facts?.floorDescription ?? 'Not provided', Icons.layers_outlined),
+      ('Unit position', facts?.unitPosition ?? 'Not provided', Icons.crop_free_rounded),
+      ('Frontage', facts?.frontageFt == null ? 'Not provided' :
+          '${facts!.frontageFt!.toStringAsFixed(1)} ft', Icons.straighten_rounded),
+      ('Furnishing', facts?.furnishing ?? 'Not provided', Icons.chair_outlined),
+      ('Owner-declared parking', facts?.hasParking == null ? 'Not sure' :
+          facts!.hasParking! ? 'Available' : 'Not available', Icons.local_parking_rounded),
+      ('Availability (owner-provided)', facts?.availability ?? 'Not provided', Icons.event_available_outlined),
+      ('Minimum rental period (owner-provided)', facts?.leaseDurationNegotiable == true
+          ? 'Negotiable' : facts?.leaseDurationMonths == null ? 'Not provided' :
+          '${facts!.leaseDurationMonths} months', Icons.calendar_month_outlined),
+      ('Rental deposit (owner-provided)', facts?.rentalDepositMyr == null ? 'Not provided' :
+          'RM ${facts!.rentalDepositMyr!.toStringAsFixed(2)}', Icons.account_balance_wallet_outlined),
+      ('Landlord F&B permission (owner-provided)', facts?.landlordFnbPermission ?? 'Not provided', Icons.restaurant_rounded),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _surface(child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: false,
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          title: const Text('Property information', style: TextStyle(fontFamily: kFontFamily,
+            fontSize: 18, fontWeight: FontWeight.w800, color: SitewiseM3.ink)),
+          children: [
+            for (final row in rows) _fact(row.$1, row.$2, row.$3),
+          ],
+        ),
+      )),
+      const SizedBox(height: 12),
+      _surface(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Assignment information', style: TextStyle(fontFamily: kFontFamily,
+          fontSize: 18, fontWeight: FontWeight.w800, color: SitewiseM3.ink)),
+        const SizedBox(height: 8),
+        _fact('Owner', ownerName.isEmpty ? 'Not recorded' : ownerName, Icons.person_outline_rounded),
+        _fact('Assigned on', assignedAt == null ? 'Not recorded' :
+          MaterialLocalizations.of(context).formatMediumDate(assignedAt.toLocal()), Icons.calendar_today_outlined),
+      ])),
+    ]);
+  }
+
+  Widget _surface({required Widget child}) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: const Color(0xFFF1F5F9)),
+      boxShadow: const [BoxShadow(color: Color(0x080F172A), blurRadius: 16, offset: Offset(0, 4))],
+    ),
+    child: child,
+  );
+
+  Widget _fact(String label, String value, IconData icon) => Column(
     children: [
-      Text(
-        label,
-        style: const TextStyle(fontSize: 12, color: SitewiseM3.muted),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(width: 32, height: 32, alignment: Alignment.center,
+            decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(10)),
+            child: Icon(icon, size: 19, color: SitewiseColors.action)),
+          const SizedBox(width: 10),
+          Expanded(child: LayoutBuilder(builder: (context, constraints) {
+            final labelText = Text(label, style: const TextStyle(fontSize: 14,
+              height: 1.4, color: SitewiseM3.muted));
+            final valueText = Text(value, style: const TextStyle(fontSize: 15,
+              height: 1.35, fontWeight: FontWeight.w700, color: SitewiseM3.ink));
+            if (constraints.maxWidth < 220 || MediaQuery.textScalerOf(context).scale(15) > 19) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start,
+                children: [labelText, const SizedBox(height: 3), valueText]);
+            }
+            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(flex: 5, child: labelText), const SizedBox(width: 12),
+              Expanded(flex: 4, child: Align(alignment: Alignment.centerRight, child: valueText)),
+            ]);
+          })),
+        ]),
       ),
-      Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+      const Divider(height: 1, color: Color(0xFFF1F5F9)),
     ],
   );
 }
