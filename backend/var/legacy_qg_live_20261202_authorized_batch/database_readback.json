@@ -1,0 +1,774 @@
+{
+  "run": {
+    "run_id": "85cefeb7-8135-5478-bedc-271e592f6847",
+    "execution_mode": "LIVE",
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "QG-FIXED-OPTION-4-REGISTRY-BATCH-1",
+    "receipt_json": {
+      "execution": {
+        "usage": {
+          "total_tokens": 20948,
+          "prompt_tokens": 18264,
+          "completion_tokens": 2684
+        },
+        "dispatched": true,
+        "max_tokens": 12000,
+        "http_status": 200,
+        "cost_currency": null,
+        "finish_reason": "stop",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "response_sha256": "8d5cbc27f9081292ecd83fa948f4a1a6655df16947f87f70c054999bf8abdd3e",
+        "duration_seconds": 77.424,
+        "identity_verified": true,
+        "schema_validation": "VALID",
+        "dispatch_attempted": true,
+        "provider_reported_cost": null
+      },
+      "validator": "validate_fixed_candidate",
+      "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+      "validation": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "raw_response": {
+        "questions": [
+          {
+            "candidate": {
+              "routing": {
+                "N": "END",
+                "NU": "END",
+                "SI": "END",
+                "SU": "END",
+                "VI": "END"
+              },
+              "decision": "DRAFT",
+              "question": "Thinking about the confirmed concept \u2014 a small takeaway-first counter in Selangor serving brewed filter coffee (12 oz) and warm light meals such as a chicken puff, aimed at office workers and visitors \u2014 how interested would you be in this concept?",
+              "limitations": "Concept description only; no price, charges or dine-in format shown. Interest is not demand or viability.",
+              "justification": "EXPLORATION: O01 measures stated interest in the confirmed concept. Stimulus uses only confirmed elements (filter coffee 12 oz, chicken puff, takeaway, Selangor, office workers/visitors). Service-model conflict (dine-in declared vs takeaway offered) is avoided by describing the takeaway-first counter from the entrepreneur note rather than asserting a single resolved model. Ordered scale, no price or charges asserted.",
+              "response_codes": [
+                "VI",
+                "SI",
+                "N",
+                "SU",
+                "NU"
+              ],
+              "reference_period": "",
+              "response_options": [
+                "Very interested",
+                "Somewhat interested",
+                "Neither interested nor uninterested",
+                "Somewhat uninterested",
+                "Not at all interested"
+              ],
+              "fixed_measurement": {
+                "unit": "scale position",
+                "options": [
+                  {
+                    "code": "VI",
+                    "label": "Very interested",
+                    "order": 0
+                  },
+                  {
+                    "code": "SI",
+                    "label": "Somewhat interested",
+                    "order": 1
+                  },
+                  {
+                    "code": "N",
+                    "label": "Neither interested nor uninterested",
+                    "order": 2
+                  },
+                  {
+                    "code": "SU",
+                    "label": "Somewhat uninterested",
+                    "order": 3
+                  },
+                  {
+                    "code": "NU",
+                    "label": "Not at all interested",
+                    "order": 4
+                  }
+                ],
+                "construct": "Stated interest in the confirmed business concept",
+                "population": "Intended customer groups: office workers and visitors in the study area (Selangor)",
+                "limitations": "Descriptive concept only; no price or dine-in format; not a demand estimate.",
+                "interpretation": "Higher position indicates greater stated interest in the described concept.",
+                "max_selections": 1,
+                "min_selections": 1,
+                "exclusive_codes": [],
+                "response_format": "ORDERED_SCALE",
+                "contract_version": "P1-QG-FIXED-OPTION-1.0"
+              },
+              "used_confirmed_facts": [
+                "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+                "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+                "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+                "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+                "12"
+              ],
+              "missing_business_facts": [],
+              "unresolved_assumptions": [
+                "Respondents can evaluate a described concept without a physical stimulus.",
+                "Takeaway-first framing is acceptable despite declared dine-in model."
+              ],
+              "measurement_description": "Single-choice ordered interest scale; one selection required.",
+              "construct_interpretation": "Stated interest in the confirmed business concept as described, not purchase intent or demand.",
+              "denominator_specification": "Codes VI, SI, N, SU, NU are all in the denominator; no codes excluded."
+            },
+            "objective_id": "O01"
+          },
+          {
+            "candidate": {
+              "routing": {
+                "COFFEE": "END",
+                "CHICKEN_PUFF": "END"
+              },
+              "decision": "DRAFT",
+              "question": "Among the confirmed products \u2014 a 12 oz filter coffee and a chicken puff \u2014 which would you most prefer to order on a short break?",
+              "limitations": "Only two confirmed items; no price shown; preference is not demand.",
+              "justification": "EXPLORATION: O02 measures stated preference among the specified confirmed products only. Options are limited to the two confirmed items; no invented products or prices. Single choice avoids ranking.",
+              "response_codes": [
+                "COFFEE",
+                "CHICKEN_PUFF"
+              ],
+              "reference_period": "",
+              "response_options": [
+                "12 oz filter coffee",
+                "Chicken puff"
+              ],
+              "fixed_measurement": {
+                "unit": "",
+                "options": [
+                  {
+                    "code": "COFFEE",
+                    "label": "12 oz filter coffee",
+                    "order": 0
+                  },
+                  {
+                    "code": "CHICKEN_PUFF",
+                    "label": "Chicken puff",
+                    "order": 1
+                  }
+                ],
+                "construct": "Stated preference among the specified confirmed products",
+                "population": "Intended customer groups: office workers and visitors in the study area (Selangor)",
+                "limitations": "Two-item set only; no price; not a demand estimate.",
+                "interpretation": "Selected code indicates the preferred confirmed product.",
+                "max_selections": 1,
+                "min_selections": 1,
+                "exclusive_codes": [],
+                "response_format": "SINGLE_CHOICE",
+                "contract_version": "P1-QG-FIXED-OPTION-1.0"
+              },
+              "used_confirmed_facts": [
+                "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+                "12"
+              ],
+              "missing_business_facts": [],
+              "unresolved_assumptions": [
+                "Respondents treat the two items as comparable single choices."
+              ],
+              "measurement_description": "Single-choice between the two confirmed products.",
+              "construct_interpretation": "Stated preference among the two confirmed products, not purchase or demand.",
+              "denominator_specification": "Codes COFFEE and CHICKEN_PUFF are both in the denominator; no codes excluded."
+            },
+            "objective_id": "O02"
+          },
+          {
+            "candidate": {
+              "routing": {},
+              "decision": "ABSTAIN_NEEDS_REVIEW",
+              "question": "",
+              "limitations": "",
+              "justification": "EXPLORATION: O04 asks preference among allowed service modes, but the confirmed record conflicts: declared primary service model is dine-in while the only offered format is takeaway (SERVICE_MODEL_NOT_OFFERED). A respondent cannot be shown a single resolved set of allowed service modes, so no valid fixed-option item can be drafted until the owner reconfirms the service format.",
+              "response_codes": [],
+              "abstention_code": "SERVICE_MODEL_NOT_OFFERED",
+              "reference_period": "",
+              "response_options": [],
+              "fixed_measurement": null,
+              "used_confirmed_facts": [
+                "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+                "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+              ],
+              "missing_business_facts": [
+                "SERVICE_FORMAT"
+              ],
+              "unresolved_assumptions": [],
+              "measurement_description": "",
+              "construct_interpretation": "",
+              "denominator_specification": ""
+            },
+            "objective_id": "O04"
+          },
+          {
+            "candidate": {
+              "routing": {
+                "EI": "END",
+                "MI": "END",
+                "NI": "END",
+                "VI": "END",
+                "SLI": "END"
+              },
+              "decision": "DRAFT",
+              "question": "The concept emphasises convenience for office workers on short breaks. How important is a quick, easy takeaway collection experience to you?",
+              "limitations": "Single feature only; importance is not observed behaviour.",
+              "justification": "EXPLORATION: O05 measures preference for an experience feature (convenience) that is a confirmed planned emphasis. Ordered importance scale; no invented features beyond the confirmed convenience emphasis.",
+              "response_codes": [
+                "EI",
+                "VI",
+                "MI",
+                "SLI",
+                "NI"
+              ],
+              "reference_period": "",
+              "response_options": [
+                "Extremely important",
+                "Very important",
+                "Moderately important",
+                "Slightly important",
+                "Not at all important"
+              ],
+              "fixed_measurement": {
+                "unit": "scale position",
+                "options": [
+                  {
+                    "code": "EI",
+                    "label": "Extremely important",
+                    "order": 0
+                  },
+                  {
+                    "code": "VI",
+                    "label": "Very important",
+                    "order": 1
+                  },
+                  {
+                    "code": "MI",
+                    "label": "Moderately important",
+                    "order": 2
+                  },
+                  {
+                    "code": "SLI",
+                    "label": "Slightly important",
+                    "order": 3
+                  },
+                  {
+                    "code": "NI",
+                    "label": "Not at all important",
+                    "order": 4
+                  }
+                ],
+                "construct": "Stated importance of a convenient takeaway experience",
+                "population": "Intended customer groups: office workers and visitors in the study area (Selangor)",
+                "limitations": "Single feature; not observed behaviour or demand.",
+                "interpretation": "Higher position indicates greater stated importance of convenience.",
+                "max_selections": 1,
+                "min_selections": 1,
+                "exclusive_codes": [],
+                "response_format": "ORDERED_SCALE",
+                "contract_version": "P1-QG-FIXED-OPTION-1.0"
+              },
+              "used_confirmed_facts": [
+                "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+                "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227"
+              ],
+              "missing_business_facts": [],
+              "unresolved_assumptions": [
+                "Convenience maps to a quick takeaway collection experience."
+              ],
+              "measurement_description": "Single-choice ordered importance scale; one selection required.",
+              "construct_interpretation": "Stated importance of a convenient takeaway experience, not a demand or price measure.",
+              "denominator_specification": "Codes EI, VI, MI, SLI, NI are all in the denominator; no codes excluded."
+            },
+            "objective_id": "O05"
+          },
+          {
+            "candidate": {
+              "routing": {
+                "N": "END",
+                "NU": "END",
+                "SI": "END",
+                "SU": "END",
+                "VI": "END"
+              },
+              "decision": "DRAFT",
+              "question": "For office workers on short breaks, how interested would you be in a takeaway-first counter serving brewed filter coffee and warm light meals?",
+              "limitations": "Segment-restricted; concept description only; not demand.",
+              "justification": "EXPLORATION: O06 measures interest reported by the verified segment (office workers). Population restricted to office workers per confirmed intended customer groups; stimulus uses confirmed takeaway format and products. Ordered interest scale.",
+              "response_codes": [
+                "VI",
+                "SI",
+                "N",
+                "SU",
+                "NU"
+              ],
+              "reference_period": "",
+              "response_options": [
+                "Very interested",
+                "Somewhat interested",
+                "Neither interested nor uninterested",
+                "Somewhat uninterested",
+                "Not at all interested"
+              ],
+              "fixed_measurement": {
+                "unit": "scale position",
+                "options": [
+                  {
+                    "code": "VI",
+                    "label": "Very interested",
+                    "order": 0
+                  },
+                  {
+                    "code": "SI",
+                    "label": "Somewhat interested",
+                    "order": 1
+                  },
+                  {
+                    "code": "N",
+                    "label": "Neither interested nor uninterested",
+                    "order": 2
+                  },
+                  {
+                    "code": "SU",
+                    "label": "Somewhat uninterested",
+                    "order": 3
+                  },
+                  {
+                    "code": "NU",
+                    "label": "Not at all interested",
+                    "order": 4
+                  }
+                ],
+                "construct": "Stated interest reported by the verified office-worker segment",
+                "population": "Office workers in the study area (Selangor)",
+                "limitations": "Segment-restricted; descriptive concept; not a demand estimate.",
+                "interpretation": "Higher position indicates greater stated interest by the office-worker segment.",
+                "max_selections": 1,
+                "min_selections": 1,
+                "exclusive_codes": [],
+                "response_format": "ORDERED_SCALE",
+                "contract_version": "P1-QG-FIXED-OPTION-1.0"
+              },
+              "used_confirmed_facts": [
+                "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+                "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+                "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156"
+              ],
+              "missing_business_facts": [],
+              "unresolved_assumptions": [
+                "Office-worker segment can be identified in the sample."
+              ],
+              "measurement_description": "Single-choice ordered interest scale for the office-worker segment.",
+              "construct_interpretation": "Stated interest reported by the office-worker segment, not demand.",
+              "denominator_specification": "Codes VI, SI, N, SU, NU are all in the denominator; no codes excluded."
+            },
+            "objective_id": "O06"
+          }
+        ]
+      },
+      "input_adapter": "LEGACY-QG-REGISTRY-BATCH/1",
+      "prompt_sha256": "9477b2bbc136fc374003ec5aaf11e48f50aaa20ab6997b4f139a2dc1784cce58",
+      "authorizations": [
+        {
+          "v7_consent_id": "59784259-cb8f-463d-be43-896e43434eca",
+          "authorization_id": "9594352a-f19a-47b9-aaae-8363470bceea"
+        },
+        {
+          "v7_consent_id": "f64bf513-6162-49ad-9467-2b94655fea17",
+          "authorization_id": "f6b35027-5908-4504-903d-c9145a2b1b77"
+        },
+        {
+          "v7_consent_id": "d8c043f4-d1c7-4a78-8650-c6097787159f",
+          "authorization_id": "b414acbc-11a4-45d0-882f-43eca09e9fdb"
+        },
+        {
+          "v7_consent_id": "b11da8bc-9a22-4154-8821-d6b1d8dfae34",
+          "authorization_id": "fc8b021c-a7f6-415c-b02a-a98cd0e3b3e7"
+        },
+        {
+          "v7_consent_id": "13db8eb9-264f-4491-a086-df74726fcf61",
+          "authorization_id": "a64db0b8-7070-4a13-858f-fa99f7a7c966"
+        }
+      ],
+      "prompt_version": "QG-FIXED-OPTION-4-REGISTRY-BATCH-1",
+      "held_objectives": [],
+      "context_packet_hash": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "generation_contract": "P1-QG-FIXED-OPTION-1.0",
+      "rejected_candidates": [
+        {
+          "index": 0,
+          "reason": "PROHIBITED_DEMAND_CLAIM",
+          "candidate": {
+            "routing": {
+              "N": "END",
+              "NU": "END",
+              "SI": "END",
+              "SU": "END",
+              "VI": "END"
+            },
+            "decision": "DRAFT",
+            "question": "Thinking about the confirmed concept \u2014 a small takeaway-first counter in Selangor serving brewed filter coffee (12 oz) and warm light meals such as a chicken puff, aimed at office workers and visitors \u2014 how interested would you be in this concept?",
+            "limitations": "Concept description only; no price, charges or dine-in format shown. Interest is not demand or viability.",
+            "justification": "EXPLORATION: O01 measures stated interest in the confirmed concept. Stimulus uses only confirmed elements (filter coffee 12 oz, chicken puff, takeaway, Selangor, office workers/visitors). Service-model conflict (dine-in declared vs takeaway offered) is avoided by describing the takeaway-first counter from the entrepreneur note rather than asserting a single resolved model. Ordered scale, no price or charges asserted.",
+            "response_codes": [
+              "VI",
+              "SI",
+              "N",
+              "SU",
+              "NU"
+            ],
+            "reference_period": "",
+            "response_options": [
+              "Very interested",
+              "Somewhat interested",
+              "Neither interested nor uninterested",
+              "Somewhat uninterested",
+              "Not at all interested"
+            ],
+            "fixed_measurement": {
+              "unit": "scale position",
+              "options": [
+                {
+                  "code": "VI",
+                  "label": "Very interested",
+                  "order": 0
+                },
+                {
+                  "code": "SI",
+                  "label": "Somewhat interested",
+                  "order": 1
+                },
+                {
+                  "code": "N",
+                  "label": "Neither interested nor uninterested",
+                  "order": 2
+                },
+                {
+                  "code": "SU",
+                  "label": "Somewhat uninterested",
+                  "order": 3
+                },
+                {
+                  "code": "NU",
+                  "label": "Not at all interested",
+                  "order": 4
+                }
+              ],
+              "construct": "Stated interest in the confirmed business concept",
+              "population": "Intended customer groups: office workers and visitors in the study area (Selangor)",
+              "limitations": "Descriptive concept only; no price or dine-in format; not a demand estimate.",
+              "interpretation": "Higher position indicates greater stated interest in the described concept.",
+              "max_selections": 1,
+              "min_selections": 1,
+              "exclusive_codes": [],
+              "response_format": "ORDERED_SCALE",
+              "contract_version": "P1-QG-FIXED-OPTION-1.0"
+            },
+            "used_confirmed_facts": [
+              "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+              "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+              "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+              "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+              "12"
+            ],
+            "missing_business_facts": [],
+            "unresolved_assumptions": [
+              "Respondents can evaluate a described concept without a physical stimulus.",
+              "Takeaway-first framing is acceptable despite declared dine-in model."
+            ],
+            "measurement_description": "Single-choice ordered interest scale; one selection required.",
+            "construct_interpretation": "Stated interest in the confirmed business concept as described, not purchase intent or demand.",
+            "denominator_specification": "Codes VI, SI, N, SU, NU are all in the denominator; no codes excluded."
+          },
+          "objective_id": "O01"
+        },
+        {
+          "index": 1,
+          "reason": "PROHIBITED_DEMAND_CLAIM",
+          "candidate": {
+            "routing": {
+              "COFFEE": "END",
+              "CHICKEN_PUFF": "END"
+            },
+            "decision": "DRAFT",
+            "question": "Among the confirmed products \u2014 a 12 oz filter coffee and a chicken puff \u2014 which would you most prefer to order on a short break?",
+            "limitations": "Only two confirmed items; no price shown; preference is not demand.",
+            "justification": "EXPLORATION: O02 measures stated preference among the specified confirmed products only. Options are limited to the two confirmed items; no invented products or prices. Single choice avoids ranking.",
+            "response_codes": [
+              "COFFEE",
+              "CHICKEN_PUFF"
+            ],
+            "reference_period": "",
+            "response_options": [
+              "12 oz filter coffee",
+              "Chicken puff"
+            ],
+            "fixed_measurement": {
+              "unit": "",
+              "options": [
+                {
+                  "code": "COFFEE",
+                  "label": "12 oz filter coffee",
+                  "order": 0
+                },
+                {
+                  "code": "CHICKEN_PUFF",
+                  "label": "Chicken puff",
+                  "order": 1
+                }
+              ],
+              "construct": "Stated preference among the specified confirmed products",
+              "population": "Intended customer groups: office workers and visitors in the study area (Selangor)",
+              "limitations": "Two-item set only; no price; not a demand estimate.",
+              "interpretation": "Selected code indicates the preferred confirmed product.",
+              "max_selections": 1,
+              "min_selections": 1,
+              "exclusive_codes": [],
+              "response_format": "SINGLE_CHOICE",
+              "contract_version": "P1-QG-FIXED-OPTION-1.0"
+            },
+            "used_confirmed_facts": [
+              "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+              "12"
+            ],
+            "missing_business_facts": [],
+            "unresolved_assumptions": [
+              "Respondents treat the two items as comparable single choices."
+            ],
+            "measurement_description": "Single-choice between the two confirmed products.",
+            "construct_interpretation": "Stated preference among the two confirmed products, not purchase or demand.",
+            "denominator_specification": "Codes COFFEE and CHICKEN_PUFF are both in the denominator; no codes excluded."
+          },
+          "objective_id": "O02"
+        },
+        {
+          "index": 2,
+          "reason": "QG_ABSTENTION_CODE_UNRECOGNISED",
+          "candidate": {
+            "routing": {},
+            "decision": "ABSTAIN_NEEDS_REVIEW",
+            "question": "",
+            "limitations": "",
+            "justification": "EXPLORATION: O04 asks preference among allowed service modes, but the confirmed record conflicts: declared primary service model is dine-in while the only offered format is takeaway (SERVICE_MODEL_NOT_OFFERED). A respondent cannot be shown a single resolved set of allowed service modes, so no valid fixed-option item can be drafted until the owner reconfirms the service format.",
+            "response_codes": [],
+            "abstention_code": "SERVICE_MODEL_NOT_OFFERED",
+            "reference_period": "",
+            "response_options": [],
+            "fixed_measurement": null,
+            "used_confirmed_facts": [
+              "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+              "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+            ],
+            "missing_business_facts": [
+              "SERVICE_FORMAT"
+            ],
+            "unresolved_assumptions": [],
+            "measurement_description": "",
+            "construct_interpretation": "",
+            "denominator_specification": ""
+          },
+          "objective_id": "O04"
+        },
+        {
+          "index": 3,
+          "reason": "PROHIBITED_DEMAND_CLAIM",
+          "candidate": {
+            "routing": {
+              "EI": "END",
+              "MI": "END",
+              "NI": "END",
+              "VI": "END",
+              "SLI": "END"
+            },
+            "decision": "DRAFT",
+            "question": "The concept emphasises convenience for office workers on short breaks. How important is a quick, easy takeaway collection experience to you?",
+            "limitations": "Single feature only; importance is not observed behaviour.",
+            "justification": "EXPLORATION: O05 measures preference for an experience feature (convenience) that is a confirmed planned emphasis. Ordered importance scale; no invented features beyond the confirmed convenience emphasis.",
+            "response_codes": [
+              "EI",
+              "VI",
+              "MI",
+              "SLI",
+              "NI"
+            ],
+            "reference_period": "",
+            "response_options": [
+              "Extremely important",
+              "Very important",
+              "Moderately important",
+              "Slightly important",
+              "Not at all important"
+            ],
+            "fixed_measurement": {
+              "unit": "scale position",
+              "options": [
+                {
+                  "code": "EI",
+                  "label": "Extremely important",
+                  "order": 0
+                },
+                {
+                  "code": "VI",
+                  "label": "Very important",
+                  "order": 1
+                },
+                {
+                  "code": "MI",
+                  "label": "Moderately important",
+                  "order": 2
+                },
+                {
+                  "code": "SLI",
+                  "label": "Slightly important",
+                  "order": 3
+                },
+                {
+                  "code": "NI",
+                  "label": "Not at all important",
+                  "order": 4
+                }
+              ],
+              "construct": "Stated importance of a convenient takeaway experience",
+              "population": "Intended customer groups: office workers and visitors in the study area (Selangor)",
+              "limitations": "Single feature; not observed behaviour or demand.",
+              "interpretation": "Higher position indicates greater stated importance of convenience.",
+              "max_selections": 1,
+              "min_selections": 1,
+              "exclusive_codes": [],
+              "response_format": "ORDERED_SCALE",
+              "contract_version": "P1-QG-FIXED-OPTION-1.0"
+            },
+            "used_confirmed_facts": [
+              "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+              "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227"
+            ],
+            "missing_business_facts": [],
+            "unresolved_assumptions": [
+              "Convenience maps to a quick takeaway collection experience."
+            ],
+            "measurement_description": "Single-choice ordered importance scale; one selection required.",
+            "construct_interpretation": "Stated importance of a convenient takeaway experience, not a demand or price measure.",
+            "denominator_specification": "Codes EI, VI, MI, SLI, NI are all in the denominator; no codes excluded."
+          },
+          "objective_id": "O05"
+        },
+        {
+          "index": 4,
+          "reason": "PROHIBITED_DEMAND_CLAIM",
+          "candidate": {
+            "routing": {
+              "N": "END",
+              "NU": "END",
+              "SI": "END",
+              "SU": "END",
+              "VI": "END"
+            },
+            "decision": "DRAFT",
+            "question": "For office workers on short breaks, how interested would you be in a takeaway-first counter serving brewed filter coffee and warm light meals?",
+            "limitations": "Segment-restricted; concept description only; not demand.",
+            "justification": "EXPLORATION: O06 measures interest reported by the verified segment (office workers). Population restricted to office workers per confirmed intended customer groups; stimulus uses confirmed takeaway format and products. Ordered interest scale.",
+            "response_codes": [
+              "VI",
+              "SI",
+              "N",
+              "SU",
+              "NU"
+            ],
+            "reference_period": "",
+            "response_options": [
+              "Very interested",
+              "Somewhat interested",
+              "Neither interested nor uninterested",
+              "Somewhat uninterested",
+              "Not at all interested"
+            ],
+            "fixed_measurement": {
+              "unit": "scale position",
+              "options": [
+                {
+                  "code": "VI",
+                  "label": "Very interested",
+                  "order": 0
+                },
+                {
+                  "code": "SI",
+                  "label": "Somewhat interested",
+                  "order": 1
+                },
+                {
+                  "code": "N",
+                  "label": "Neither interested nor uninterested",
+                  "order": 2
+                },
+                {
+                  "code": "SU",
+                  "label": "Somewhat uninterested",
+                  "order": 3
+                },
+                {
+                  "code": "NU",
+                  "label": "Not at all interested",
+                  "order": 4
+                }
+              ],
+              "construct": "Stated interest reported by the verified office-worker segment",
+              "population": "Office workers in the study area (Selangor)",
+              "limitations": "Segment-restricted; descriptive concept; not a demand estimate.",
+              "interpretation": "Higher position indicates greater stated interest by the office-worker segment.",
+              "max_selections": 1,
+              "min_selections": 1,
+              "exclusive_codes": [],
+              "response_format": "ORDERED_SCALE",
+              "contract_version": "P1-QG-FIXED-OPTION-1.0"
+            },
+            "used_confirmed_facts": [
+              "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+              "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+              "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156"
+            ],
+            "missing_business_facts": [],
+            "unresolved_assumptions": [
+              "Office-worker segment can be identified in the sample."
+            ],
+            "measurement_description": "Single-choice ordered interest scale for the office-worker segment.",
+            "construct_interpretation": "Stated interest reported by the office-worker segment, not demand.",
+            "denominator_specification": "Codes VI, SI, N, SU, NU are all in the denominator; no codes excluded."
+          },
+          "objective_id": "O06"
+        }
+      ]
+    }
+  },
+  "question_rows_for_run": 0,
+  "consents": [
+    {
+      "objective_id": "O01",
+      "consumed_at": "2026-12-02 15:44:50.681251+08:00",
+      "revoked_at": null
+    },
+    {
+      "objective_id": "O02",
+      "consumed_at": "2026-12-02 15:44:50.681251+08:00",
+      "revoked_at": null
+    },
+    {
+      "objective_id": "O04",
+      "consumed_at": "2026-12-02 15:44:50.681251+08:00",
+      "revoked_at": null
+    },
+    {
+      "objective_id": "O05",
+      "consumed_at": "2026-12-02 15:44:50.681251+08:00",
+      "revoked_at": null
+    },
+    {
+      "objective_id": "O06",
+      "consumed_at": "2026-12-02 15:44:50.681251+08:00",
+      "revoked_at": null
+    }
+  ],
+  "stage4_store_run_retrievable": true,
+  "stage4_question_rows_for_run": 0,
+  "selection_reader_accepted": true,
+  "new_selected_candidates": 0
+}

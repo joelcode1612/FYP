@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "check": "superseded_approval",
+      "code": "QG_QUESTION_VERSION_SUPERSEDED"
+    },
+    {
+      "check": "confirmation_without_selection",
+      "code": "V7_SELECTION_REQUIRED"
+    },
+    {
+      "check": "stale_revision",
+      "code": "V7_SELECTION_CONTEXT_STALE"
+    }
+  ],
+  "selection_events_before": 0,
+  "selection_events_after": 0,
+  "positive_approval_selection_confirmation": "Not executed; owner decisions required."
+}

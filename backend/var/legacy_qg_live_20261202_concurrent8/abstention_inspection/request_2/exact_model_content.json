@@ -1,0 +1,18 @@
+{
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "question": "",
+  "justification": "Objective O01 measures stated interest in the confirmed concept, but that concept has no single stimulus: bcb:M2V2-02 declares the planned service model as Primarily dine-in while bcb:M2V2-15 declares the offered service format as TAKEAWAY, and the entrepreneur note describes a takeaway-first counter. The registered conflict names O01 among its affected objectives, so a respondent cannot be shown one stable concept, and any closed occasion options would be anchored to an undetermined offer. Fixed options would silently encode one unverified service format. Held pending OWNER_RECONFIRM_STAGE2_SERVICE_FORMAT; no item is drafted here.",
+  "construct_interpretation": "Stated interest in the confirmed business concept, intended as hypothetical occasion usefulness among office workers and visitors in Selangor. Not operationalisable while the concept carries two mutually exclusive service models, because the response would depend on which model the respondent imagined rather than on the construct.",
+  "measurement_description": "No measurement proposed. A fixed-option occasion item would require one resolved concept stimulus plus source-bound occasion options; neither can be stated without choosing between the dine-in and takeaway declarations.",
+  "limitations": "Abstention only; nothing approved, fielded, or observed. Occasion usefulness for O01 stays untested until the owner reconciles the service-format declaration. The unresolved charges term does not itself block this objective but would block any exact-offer price item.",
+  "unresolved_assumptions": [
+    "Whether the concept should be presented as dine-in cafe or takeaway-first counter, or as a single combined format.",
+    "Whether occasion options may draw on the entrepreneur-stated short-break framing or only on the declared Social meetings occasion.",
+    "Whether office workers and visitors are screened jointly or separately in the sample."
+  ],
+  "missing_business_facts": [
+    "SERVICE_FORMAT"
+  ],
+  "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+  "fixed_measurement": null
+}

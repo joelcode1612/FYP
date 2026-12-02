@@ -1,0 +1,38 @@
+{
+  "granted": true,
+  "consent_ids": [
+    {
+      "request_number": 1,
+      "objective_id": "O01",
+      "consent_id": "e363511f-898a-405c-b4a3-20f929861f9b"
+    },
+    {
+      "request_number": 2,
+      "objective_id": "O01",
+      "consent_id": "34d8e395-3a67-45b0-ab19-c5b212c21bb7"
+    },
+    {
+      "request_number": 3,
+      "objective_id": "O05",
+      "consent_id": "8520c098-c7f6-48d6-9872-04dac3e3c429"
+    },
+    {
+      "request_number": 4,
+      "objective_id": "O05",
+      "consent_id": "1aad730d-5d54-4068-82cf-ca7c3a4d5eec"
+    },
+    {
+      "request_number": 5,
+      "objective_id": "O06",
+      "consent_id": "5588d418-8f21-41fc-9d76-156eeeef2232"
+    },
+    {
+      "request_number": 6,
+      "objective_id": "O06",
+      "consent_id": "16dd680b-7f15-4bd2-860a-18a21e308d87"
+    }
+  ],
+  "manifest_sha256": "0a53cff6b66244ca1ba41e88f207282d4419354629ade6e48edcacec3116425c",
+  "dispatched": false,
+  "fielding_authorized": false
+}

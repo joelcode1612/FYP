@@ -116,9 +116,9 @@ _SOURCE_REF = re.compile(
     r'|GOVERNED:[A-Z0-9_-]+'
     r'|TEST-ONLY:[A-Z0-9_-]+)$')
 
-_OBJECTIVE_ID = re.compile(r'^(?:O[1-6]|proposal:[0-9a-f-]{36}|TEST-OBJ-[A-Z0-9-]+)$')
+_OBJECTIVE_ID = re.compile(r'^(?:O0?[1-6]|proposal:[0-9a-f-]{36}|TEST-OBJ-[A-Z0-9-]+)$')
 
-_QUESTION_ID = re.compile(r'^(?:Q(?:0[1-9]|1[0-3])|TESTQ-[A-Z0-9-]+)$')
+_QUESTION_ID = re.compile(r'^(?:Q(?:0[1-9]|1[0-3])|v7:[0-9a-f-]{36}|TESTQ-[A-Z0-9-]+)$')
 
 
 # ---------------------------------------------------------------------------
@@ -150,7 +150,7 @@ class FactSpec:
 class DesignQuestion:
     """A question in one configuration: governed fixed core or test-only."""
     question_id: str
-    origin: Literal['FIXED', 'TEST_ONLY']
+    origin: Literal['FIXED', 'TEST_ONLY', 'CONFIRMED']
     response_format: str
     stem: str
     codes: tuple[str, ...]
@@ -158,12 +158,16 @@ class DesignQuestion:
     #: The gate token the published manifest binds to this question, when it has
     #: one. Fixed questions do; test-only questions are proposed, not published.
     gate_token: str | None = None
+    question_version: str | None = None
+    measurement_specification: dict | None = None
 
     def as_dict(self) -> dict:
         return {'question_id': self.question_id, 'origin': self.origin,
                 'response_format': self.response_format, 'stem': self.stem,
                 'codes': list(self.codes), 'objective_ids': list(self.objective_ids),
-                'gate_token': self.gate_token}
+                'gate_token': self.gate_token,
+                **({'question_version':self.question_version,'measurement_specification':self.measurement_specification}
+                   if self.question_version is not None else {})}
 
 
 @dataclass(frozen=True)
@@ -417,6 +421,12 @@ class RoutingDesignResponse(StrictModel):
 #: it hands the provider a copy of the same schema with ``fact`` narrowed to the
 #: exact identifiers this packet supplied. Parsing still goes through the static
 #: model, so nothing about validation depends on the binding having worked.
+class ConfirmedPoolRoutingResponse(RoutingDesignResponse):
+    """Whole-pool envelope; independent items need independent dispositions."""
+    proposals: list[ProposeCandidate] = Field(default_factory=list, max_length=100)
+    abstentions: list[AbstainCandidate] = Field(default_factory=list, max_length=100)
+
+
 class BoundResponseSchema:
     """A per-context view of ``RoutingDesignResponse`` for the provider payload.
 
@@ -429,17 +439,19 @@ class BoundResponseSchema:
     __name__ = 'RoutingDesignResponse'
 
     def __init__(self, context: DesignContext):
+        self._model = (ConfirmedPoolRoutingResponse
+                       if any(q.origin == 'CONFIRMED' for q in context.questions)
+                       else RoutingDesignResponse)
         self._schema = _bind_fact_vocabulary(
-            RoutingDesignResponse.model_json_schema(), context)
+            self._model.model_json_schema(), context)
         self._schema = _bind_compiler_scope(self._schema)
         self.fact_ids = tuple(sorted(context.facts))
 
     def model_json_schema(self) -> dict:
         return copy.deepcopy(self._schema)
 
-    @staticmethod
-    def model_validate(parsed):
-        return RoutingDesignResponse.model_validate(parsed)
+    def model_validate(self, parsed):
+        return self._model.model_validate(parsed)
 
 
 def _bind_compiler_scope(schema: dict) -> dict:
@@ -986,8 +998,11 @@ def evaluate_candidates(candidates: list[DesignCandidate],
     cycles = _cycles(candidates, context)
     conflicts = _conflicts(candidates)
     gated = {e.question_id for c in candidates for e in c.routing_effects}
-    additional = [q.question_id for q in context.questions if q.origin == 'TEST_ONLY']
-    unruled = [q for q in additional if q not in gated]
+    additional = [q.question_id for q in context.questions if q.origin in ('TEST_ONLY','CONFIRMED')]
+    independent={qid for c in candidates if c.decision=='ABSTAIN_NEEDS_REVIEW'
+        and (not any(q.origin=='CONFIRMED' for q in context.questions) or c.abstention_code=='INDEPENDENT_QUESTION')
+        for qid in c.related_questions}
+    unruled = [q for q in additional if q not in gated and q not in independent]
     return {
         'configuration_id': context.configuration_id,
         'context_digest': context.digest(),

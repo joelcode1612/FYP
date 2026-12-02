@@ -1,0 +1,92 @@
+[
+  {
+    "request_number": 1,
+    "objective_id": "O01",
+    "purpose": "VALIDATION",
+    "measurement_intent": "Interest in the confirmed concept; do not resolve contradictory service declarations.",
+    "input_bytes": 21739,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 2,
+    "objective_id": "O01",
+    "purpose": "EXPLORATION",
+    "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option.",
+    "input_bytes": 21755,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 3,
+    "objective_id": "O02",
+    "purpose": "VALIDATION",
+    "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate.",
+    "input_bytes": 21735,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 4,
+    "objective_id": "O02",
+    "purpose": "EXPLORATION",
+    "measurement_intent": "Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings.",
+    "input_bytes": 21770,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 6,
+    "objective_id": "O03",
+    "purpose": "EXPLORATION",
+    "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+    "input_bytes": 21896,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 8,
+    "objective_id": "O04",
+    "purpose": "EXPLORATION",
+    "measurement_intent": "Hypothetical service improvement preferences; keep separate from confirmed service-mode measurement.",
+    "input_bytes": 21755,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 9,
+    "objective_id": "O05",
+    "purpose": "VALIDATION",
+    "measurement_intent": "Importance of the confirmed convenience emphasis.",
+    "input_bytes": 21687,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 10,
+    "objective_id": "O05",
+    "purpose": "EXPLORATION",
+    "measurement_intent": "Hypothetical experience improvement preferences relevant to this concept; clearly distinguish suggested features.",
+    "input_bytes": 21753,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 11,
+    "objective_id": "O06",
+    "purpose": "VALIDATION",
+    "measurement_intent": "Self-reported interest within the intended customer groups; intended groups are not verified respondent segments.",
+    "input_bytes": 21770,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  {
+    "request_number": 12,
+    "objective_id": "O06",
+    "purpose": "EXPLORATION",
+    "measurement_intent": "Potential use occasions across customer groups; do not claim segment verification or predict customers.",
+    "input_bytes": 21761,
+    "revision": 37,
+    "fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  }
+]

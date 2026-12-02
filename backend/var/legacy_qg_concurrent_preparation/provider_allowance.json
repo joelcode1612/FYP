@@ -1,0 +1,9 @@
+{
+  "http_status": 200,
+  "plan_name": "Agent Pass",
+  "on_plan": true,
+  "plan_used_pct": 5,
+  "plan_exhausted": false,
+  "exhausted": false,
+  "reset_at": "2026-12-06T09:12:53.446+00:00"
+}

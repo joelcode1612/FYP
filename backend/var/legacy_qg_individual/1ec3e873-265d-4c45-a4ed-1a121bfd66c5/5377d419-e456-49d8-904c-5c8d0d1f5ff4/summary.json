@@ -1,0 +1,1649 @@
+{
+  "contract_version": "P1-QG-FIXED-OPTION-1.0",
+  "service_version": "LEGACY-QG-INDIVIDUAL-CONCURRENT/1",
+  "campaign_id": "5377d419-e456-49d8-904c-5c8d0d1f5ff4",
+  "run_id": "937827dc-9eb0-5b8d-8958-13c64037e427",
+  "objective_ids": [
+    "O01",
+    "O02",
+    "O05",
+    "O06"
+  ],
+  "requested_count": 8,
+  "generated_count": 2,
+  "shortfall": 6,
+  "questions": [
+    {
+      "stem": "Thinking about a takeaway coffee from a small takeaway-first counter in Selangor, which one of the following would you most prefer to order? Please choose one option.",
+      "options": [
+        {
+          "code": "COFFEE_12OZ",
+          "label": "Filter coffee, 12 oz",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "CHICKEN_PUFF",
+          "label": "Chicken puff",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "COFFEE_AND_PUFF",
+          "label": "Filter coffee, 12 oz together with Chicken puff",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "NO_PREFERENCE",
+          "label": "No preference among these",
+          "exclusive": false,
+          "basis": null
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "applicability": [],
+      "measurement_requirements": [],
+      "source_refs": [
+        "objective:O02",
+        "registry:6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+        "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+        "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+        "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+        "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+        "bcb:concept",
+        "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+        "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+        "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+        "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+        "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+        "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+      ],
+      "open_ended": false,
+      "legacy_candidate": {
+        "decision": "DRAFT",
+        "question": "Thinking about a takeaway coffee from a small takeaway-first counter in Selangor, which one of the following would you most prefer to order? Please choose one option.",
+        "justification": "Objective O02 asks for stated preference among the specified products, and the confirmed offer list supplies two concrete items (filter coffee 12 oz; chicken puff) plus a combined offer. A single-choice fixed-option item with an explicit no-preference option measures stated preference without asserting demand, price sensitivity or viability. The dine-in versus takeaway conflict does not block this item because the question is framed on the confirmed takeaway format only; the unresolved charges term is not referenced, so no zero-charge assumption is made.",
+        "construct_interpretation": "Stated (declared) preference for one of the confirmed takeaway items, or no preference, at the point of ordering; a hypothetical stated choice, not an observed purchase or a demand estimate.",
+        "response_options": [
+          "Filter coffee, 12 oz",
+          "Chicken puff",
+          "Filter coffee, 12 oz together with Chicken puff",
+          "No preference among these"
+        ],
+        "response_codes": [
+          "COFFEE_12OZ",
+          "CHICKEN_PUFF",
+          "COFFEE_AND_PUFF",
+          "NO_PREFERENCE"
+        ],
+        "routing": {
+          "COFFEE_12OZ": "END",
+          "CHICKEN_PUFF": "END",
+          "COFFEE_AND_PUFF": "END",
+          "NO_PREFERENCE": "END"
+        },
+        "reference_period": "Not applicable; stated preference at time of response, no recall window.",
+        "measurement_description": "Single-choice fixed-option item. Respondent selects exactly one of four codes. Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes are excluded. Reported as share of respondents per code.",
+        "denominator_specification": "Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes excluded.",
+        "limitations": "Options are limited to the two confirmed items and their combination; other planned categories (light meals beyond the chicken puff, other beverages) are not offered as options. Price RM9.50 is not shown, so responses are not price-conditioned. Charges term is undeclared, so no exact-offer framing. Dine-in format is not represented. Stated preference may not match actual purchase behaviour.",
+        "unresolved_assumptions": [
+          "Respondents can evaluate the items from labels alone without price display.",
+          "The combined option is a legitimate preference target rather than a bundle offer.",
+          "Takeaway framing is acceptable despite the dine-in declaration conflict."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "12",
+          "9.50",
+          "RM9.50"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated preference among confirmed takeaway products",
+          "population": "Office workers and visitors in Selangor considering a takeaway coffee purchase",
+          "reference_period": "Not applicable; stated preference at time of response.",
+          "options": [
+            {
+              "code": "COFFEE_12OZ",
+              "label": "Filter coffee, 12 oz",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CHICKEN_PUFF",
+              "label": "Chicken puff",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COFFEE_AND_PUFF",
+              "label": "Filter coffee, 12 oz together with Chicken puff",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Share of respondents selecting each code indicates declared preference ordering among the confirmed items; NO_PREFERENCE captures indifference. Not a demand or revenue estimate.",
+          "limitations": "Only two confirmed items plus their combination are offered; price and charges are not displayed; dine-in format excluded; stated preference may diverge from actual purchase.",
+          "unit": ""
+        }
+      },
+      "temp_key": "TMP_LEGACY_9C1C765799E0499DA7DEA7ECD34AC311",
+      "objective_id": "O02",
+      "measurement_purpose": "Stated preference among confirmed takeaway products",
+      "rationale": "Objective O02 asks for stated preference among the specified products, and the confirmed offer list supplies two concrete items (filter coffee 12 oz; chicken puff) plus a combined offer. A single-choice fixed-option item with an explicit no-preference option measures stated preference without asserting demand, price sensitivity or viability. The dine-in versus takeaway conflict does not block this item because the question is framed on the confirmed takeaway format only; the unresolved charges term is not referenced, so no zero-charge assumption is made.",
+      "obligation": "OPTIONAL",
+      "limitations": [
+        "Options are limited to the two confirmed items and their combination; other planned categories (light meals beyond the chicken puff, other beverages) are not offered as options. Price RM9.50 is not shown, so responses are not price-conditioned. Charges term is undeclared, so no exact-offer framing. Dine-in format is not represented. Stated preference may not match actual purchase behaviour."
+      ],
+      "response_format": "SINGLE_CHOICE",
+      "measurement_rules": {
+        "construct": "Stated preference among confirmed takeaway products",
+        "population": "Office workers and visitors in Selangor considering a takeaway coffee purchase",
+        "reference_period": "Not applicable; stated preference at time of response, no recall window.",
+        "denominator_codes": [
+          "COFFEE_12OZ",
+          "CHICKEN_PUFF",
+          "COFFEE_AND_PUFF",
+          "NO_PREFERENCE"
+        ],
+        "non_substantive_codes": [],
+        "interpretation": "Share of respondents selecting each code indicates declared preference ordering among the confirmed items; NO_PREFERENCE captures indifference. Not a demand or revenue estimate."
+      },
+      "question_purpose": "VALIDATION",
+      "business_anchor": null
+    },
+    {
+      "stem": "Thinking about a hypothetical takeaway coffee counter in Selangor aimed at office workers and visitors on short breaks, which ONE of the following would you most prefer to order and collect? (These are suggested possibilities for research only, not confirmed offerings.)",
+      "options": [
+        {
+          "code": "COMBO_FILTER_PUFF",
+          "label": "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "FILTER_ONLY",
+          "label": "Filter coffee, 12 oz, on its own (suggested)",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "BREWED_MEAL",
+          "label": "A brewed black coffee with a warm light meal (suggested)",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "MILK_ESPRESSO_MEAL",
+          "label": "A milk-based espresso drink with a warm light meal (suggested)",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "COLD_COFFEE_MEAL",
+          "label": "A cold or iced coffee with a warm light meal (suggested)",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "MEAL_ONLY",
+          "label": "A warm light meal on its own, no beverage (suggested)",
+          "exclusive": false,
+          "basis": null
+        },
+        {
+          "code": "NONE_APPEAL",
+          "label": "None of these would appeal to me",
+          "exclusive": false,
+          "basis": null
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "applicability": [],
+      "measurement_requirements": [],
+      "source_refs": [
+        "objective:O02",
+        "registry:6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+        "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+        "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+        "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+        "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+        "bcb:concept",
+        "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+        "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+        "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+        "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+        "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+        "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+      ],
+      "open_ended": false,
+      "legacy_candidate": {
+        "decision": "DRAFT",
+        "question": "Thinking about a hypothetical takeaway coffee counter in Selangor aimed at office workers and visitors on short breaks, which ONE of the following would you most prefer to order and collect? (These are suggested possibilities for research only, not confirmed offerings.)",
+        "justification": "Objective O02 asks stated preference among specified products; the confirmed offer set (filter coffee 12 oz, chicken puff) is too narrow for a meaningful fixed-option item, so the measurement_intent permits explicitly conditional hypothetical alternatives. Options are labelled as suggestions, not offerings. The dine-in/takeaway conflict does not block this item because the confirmed offered format TAKEAWAY is used and no single dine-in stimulus is shown. Charges are not asserted; no price is attached to hypothetical options.",
+        "construct_interpretation": "Stated (hypothetical) preference for one product bundle among fixed alternatives, conditional on a takeaway collection context; not a purchase intent, demand or willingness-to-pay measure.",
+        "response_options": [
+          "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+          "Filter coffee, 12 oz, on its own (suggested)",
+          "A brewed black coffee with a warm light meal (suggested)",
+          "A milk-based espresso drink with a warm light meal (suggested)",
+          "A cold or iced coffee with a warm light meal (suggested)",
+          "A warm light meal on its own, no beverage (suggested)",
+          "None of these would appeal to me"
+        ],
+        "response_codes": [
+          "COMBO_FILTER_PUFF",
+          "FILTER_ONLY",
+          "BREWED_MEAL",
+          "MILK_ESPRESSO_MEAL",
+          "COLD_COFFEE_MEAL",
+          "MEAL_ONLY",
+          "NONE_APPEAL"
+        ],
+        "routing": {
+          "COMBO_FILTER_PUFF": "END",
+          "FILTER_ONLY": "END",
+          "BREWED_MEAL": "END",
+          "MILK_ESPRESSO_MEAL": "END",
+          "COLD_COFFEE_MEAL": "END",
+          "MEAL_ONLY": "END",
+          "NONE_APPEAL": "END"
+        },
+        "reference_period": "Not applicable; single stated-preference choice at time of survey, no recall window.",
+        "measurement_description": "Single-choice fixed-option item; respondent selects exactly one code. Codes COMBO_FILTER_PUFF and FILTER_ONLY restate confirmed offer elements; remaining codes are explicitly conditional suggestions.",
+        "denominator_specification": "Codes COMBO_FILTER_PUFF, FILTER_ONLY, BREWED_MEAL, MILK_ESPRESSO_MEAL, COLD_COFFEE_MEAL, MEAL_ONLY and NONE_APPEAL are all in the denominator; no codes excluded.",
+        "limitations": "Hypothetical options are not confirmed offerings and must not be reported as such. No price or charges are attached, so results cannot support price or demand inference. Single stimulus context (takeaway) only; dine-in preference is not measured. Small option set may omit relevant alternatives.",
+        "unresolved_assumptions": [
+          "Respondents can evaluate hypothetical bundles without a stated price.",
+          "Takeaway collection is an acceptable single context despite the dine-in/takeaway conflict.",
+          "Option wording is understandable without product images."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "12",
+          "RM9.50"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated hypothetical preference among fixed product bundles in a takeaway collection context",
+          "population": "Office workers and visitors on short breaks in Selangor",
+          "reference_period": "Not applicable; single stated-preference choice at time of survey.",
+          "options": [
+            {
+              "code": "COMBO_FILTER_PUFF",
+              "label": "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FILTER_ONLY",
+              "label": "Filter coffee, 12 oz, on its own (suggested)",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREWED_MEAL",
+              "label": "A brewed black coffee with a warm light meal (suggested)",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MILK_ESPRESSO_MEAL",
+              "label": "A milk-based espresso drink with a warm light meal (suggested)",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COLD_COFFEE_MEAL",
+              "label": "A cold or iced coffee with a warm light meal (suggested)",
+              "order": 4,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MEAL_ONLY",
+              "label": "A warm light meal on its own, no beverage (suggested)",
+              "order": 5,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE_APPEAL",
+              "label": "None of these would appeal to me",
+              "order": 6,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Share of respondents choosing each code; codes other than COMBO_FILTER_PUFF and FILTER_ONLY are conditional suggestions, not confirmed offerings.",
+          "limitations": "No price or charges attached; hypothetical options cannot be reported as offerings; takeaway context only; dine-in preference unmeasured.",
+          "unit": ""
+        }
+      },
+      "temp_key": "TMP_LEGACY_33E540B93E2346378F1CB2769D0E7A9A",
+      "objective_id": "O02",
+      "measurement_purpose": "Stated hypothetical preference among fixed product bundles in a takeaway collection context",
+      "rationale": "Objective O02 asks stated preference among specified products; the confirmed offer set (filter coffee 12 oz, chicken puff) is too narrow for a meaningful fixed-option item, so the measurement_intent permits explicitly conditional hypothetical alternatives. Options are labelled as suggestions, not offerings. The dine-in/takeaway conflict does not block this item because the confirmed offered format TAKEAWAY is used and no single dine-in stimulus is shown. Charges are not asserted; no price is attached to hypothetical options.",
+      "obligation": "OPTIONAL",
+      "limitations": [
+        "Hypothetical options are not confirmed offerings and must not be reported as such. No price or charges are attached, so results cannot support price or demand inference. Single stimulus context (takeaway) only; dine-in preference is not measured. Small option set may omit relevant alternatives."
+      ],
+      "response_format": "SINGLE_CHOICE",
+      "measurement_rules": {
+        "construct": "Stated hypothetical preference among fixed product bundles in a takeaway collection context",
+        "population": "Office workers and visitors on short breaks in Selangor",
+        "reference_period": "Not applicable; single stated-preference choice at time of survey, no recall window.",
+        "denominator_codes": [
+          "COMBO_FILTER_PUFF",
+          "FILTER_ONLY",
+          "BREWED_MEAL",
+          "MILK_ESPRESSO_MEAL",
+          "COLD_COFFEE_MEAL",
+          "MEAL_ONLY",
+          "NONE_APPEAL"
+        ],
+        "non_substantive_codes": [],
+        "interpretation": "Share of respondents choosing each code; codes other than COMBO_FILTER_PUFF and FILTER_ONLY are conditional suggestions, not confirmed offerings."
+      },
+      "question_purpose": "EXPLORATION",
+      "business_anchor": null
+    }
+  ],
+  "results": [
+    {
+      "request_number": 1,
+      "objective_id": "O01",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Interest in the confirmed concept; do not resolve contradictory service declarations.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.867253+00:00",
+      "input_bytes": 21739,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "28cf0570-a8af-4b86-93a7-8579bee50d43",
+      "validation_seconds": 0.0,
+      "persistence_seconds": 0.018,
+      "persisted_question_ids": [],
+      "run_id": "937827dc-9eb0-5b8d-8958-13c64037e427",
+      "validation_result": "ABSTAINED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 2.072074200012139,
+      "provider_seconds": 24.172,
+      "candidate": {
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "question": "",
+        "justification": "O01 measures stated interest in the confirmed concept, which requires one resolvable stimulus. The declarations are mutually exclusive on service format: a primarily dine-in service model (bcb:M2V2-02) against offered formats of takeaway only (bcb:M2V2-15), and the concept note itself describes a takeaway-first counter. A respondent cannot be shown a single concept, so any interest response would be uninterpretable. The request instruction routes conflicting service information to QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT missing; that reconfirmation is an owner decision, not a drafting choice. No question is drafted, and no format, product, price or charges are inferred.",
+        "construct_interpretation": "",
+        "response_options": [],
+        "response_codes": [],
+        "routing": {},
+        "reference_period": "",
+        "measurement_description": "",
+        "denominator_specification": "",
+        "limitations": "",
+        "unresolved_assumptions": [
+          "Whether the confirmed concept should be fielded as dine-in or as takeaway-only is unresolved and cannot be settled from the supplied declarations.",
+          "Whether charges apply to the RM9.50 offer remains undeclared; unresolved and not inferred as zero."
+        ],
+        "missing_business_facts": [
+          "SERVICE_FORMAT"
+        ],
+        "used_confirmed_facts": [
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:concept"
+        ],
+        "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+        "fixed_measurement": null
+      },
+      "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6418,
+          "completion_tokens": 1075,
+          "total_tokens": 7493
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "828fc75efbd133b0eac8b0e2214f8fd4bd9c483bbf5e7c9e08cf358eb9b682ee",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 24.172
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:00:12.591381+00:00",
+      "total_seconds": 24.724,
+      "campaign_elapsed_seconds": 26.264
+    },
+    {
+      "request_number": 2,
+      "objective_id": "O01",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.869919+00:00",
+      "input_bytes": 21755,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "f62f3b78-781f-4ead-9e04-2c75c870730b",
+      "validation_seconds": 0.0,
+      "persistence_seconds": 0.011,
+      "persisted_question_ids": [],
+      "run_id": "8165b3cf-150b-570b-97b6-0cb306b637d7",
+      "validation_result": "ABSTAINED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 3.3781109000119613,
+      "provider_seconds": 31.052,
+      "candidate": {
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "question": "",
+        "justification": "Objective O01 measures stated interest in the confirmed concept, but that concept has no single stimulus: bcb:M2V2-02 declares the planned service model as Primarily dine-in while bcb:M2V2-15 declares the offered service format as TAKEAWAY, and the entrepreneur note describes a takeaway-first counter. The registered conflict names O01 among its affected objectives, so a respondent cannot be shown one stable concept, and any closed occasion options would be anchored to an undetermined offer. Fixed options would silently encode one unverified service format. Held pending OWNER_RECONFIRM_STAGE2_SERVICE_FORMAT; no item is drafted here.",
+        "construct_interpretation": "Stated interest in the confirmed business concept, intended as hypothetical occasion usefulness among office workers and visitors in Selangor. Not operationalisable while the concept carries two mutually exclusive service models, because the response would depend on which model the respondent imagined rather than on the construct.",
+        "response_options": [],
+        "response_codes": [],
+        "routing": {},
+        "reference_period": "",
+        "measurement_description": "No measurement proposed. A fixed-option occasion item would require one resolved concept stimulus plus source-bound occasion options; neither can be stated without choosing between the dine-in and takeaway declarations.",
+        "denominator_specification": "",
+        "limitations": "Abstention only; nothing approved, fielded, or observed. Occasion usefulness for O01 stays untested until the owner reconciles the service-format declaration. The unresolved charges term does not itself block this objective but would block any exact-offer price item.",
+        "unresolved_assumptions": [
+          "Whether the concept should be presented as dine-in cafe or takeaway-first counter, or as a single combined format.",
+          "Whether occasion options may draw on the entrepreneur-stated short-break framing or only on the declared Social meetings occasion.",
+          "Whether office workers and visitors are screened jointly or separately in the sample."
+        ],
+        "missing_business_facts": [
+          "SERVICE_FORMAT"
+        ],
+        "used_confirmed_facts": [],
+        "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+        "fixed_measurement": null
+      },
+      "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6426,
+          "completion_tokens": 2299,
+          "total_tokens": 8725
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "9435488f22613a762751e65154a27cfdbb22efc1292029a48c5459c533b290bf",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 31.052
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:00:20.769728+00:00",
+      "total_seconds": 32.9,
+      "campaign_elapsed_seconds": 34.442
+    },
+    {
+      "request_number": 3,
+      "objective_id": "O02",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.871457+00:00",
+      "input_bytes": 21735,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "9c1c7657-99e0-499d-a7de-a7ecd34ac311",
+      "validation_seconds": 0.02,
+      "persistence_seconds": 0.032,
+      "persisted_question_ids": [
+        "ed6782f5-16d1-5e23-a82d-d2473dc20c55"
+      ],
+      "run_id": "edb0e1bd-3e93-5852-9aa8-f6726fb5208d",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 3.4389044000126887,
+      "provider_seconds": 45.052,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "Thinking about a takeaway coffee from a small takeaway-first counter in Selangor, which one of the following would you most prefer to order? Please choose one option.",
+        "justification": "Objective O02 asks for stated preference among the specified products, and the confirmed offer list supplies two concrete items (filter coffee 12 oz; chicken puff) plus a combined offer. A single-choice fixed-option item with an explicit no-preference option measures stated preference without asserting demand, price sensitivity or viability. The dine-in versus takeaway conflict does not block this item because the question is framed on the confirmed takeaway format only; the unresolved charges term is not referenced, so no zero-charge assumption is made.",
+        "construct_interpretation": "Stated (declared) preference for one of the confirmed takeaway items, or no preference, at the point of ordering; a hypothetical stated choice, not an observed purchase or a demand estimate.",
+        "response_options": [
+          "Filter coffee, 12 oz",
+          "Chicken puff",
+          "Filter coffee, 12 oz together with Chicken puff",
+          "No preference among these"
+        ],
+        "response_codes": [
+          "COFFEE_12OZ",
+          "CHICKEN_PUFF",
+          "COFFEE_AND_PUFF",
+          "NO_PREFERENCE"
+        ],
+        "routing": {
+          "COFFEE_12OZ": "END",
+          "CHICKEN_PUFF": "END",
+          "COFFEE_AND_PUFF": "END",
+          "NO_PREFERENCE": "END"
+        },
+        "reference_period": "Not applicable; stated preference at time of response, no recall window.",
+        "measurement_description": "Single-choice fixed-option item. Respondent selects exactly one of four codes. Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes are excluded. Reported as share of respondents per code.",
+        "denominator_specification": "Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes excluded.",
+        "limitations": "Options are limited to the two confirmed items and their combination; other planned categories (light meals beyond the chicken puff, other beverages) are not offered as options. Price RM9.50 is not shown, so responses are not price-conditioned. Charges term is undeclared, so no exact-offer framing. Dine-in format is not represented. Stated preference may not match actual purchase behaviour.",
+        "unresolved_assumptions": [
+          "Respondents can evaluate the items from labels alone without price display.",
+          "The combined option is a legitimate preference target rather than a bundle offer.",
+          "Takeaway framing is acceptable despite the dine-in declaration conflict."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "12",
+          "9.50",
+          "RM9.50"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated preference among confirmed takeaway products",
+          "population": "Office workers and visitors in Selangor considering a takeaway coffee purchase",
+          "reference_period": "Not applicable; stated preference at time of response.",
+          "options": [
+            {
+              "code": "COFFEE_12OZ",
+              "label": "Filter coffee, 12 oz",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CHICKEN_PUFF",
+              "label": "Chicken puff",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COFFEE_AND_PUFF",
+              "label": "Filter coffee, 12 oz together with Chicken puff",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Share of respondents selecting each code indicates declared preference ordering among the confirmed items; NO_PREFERENCE captures indifference. Not a demand or revenue estimate.",
+          "limitations": "Only two confirmed items plus their combination are offered; price and charges are not displayed; dine-in format excluded; stated preference may diverge from actual purchase.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6397,
+          "completion_tokens": 1041,
+          "total_tokens": 7438
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "ea5e00f63e5b1b90f00103025b5ec464e5cb7979a308f5655ccebccb3e4e6c03",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 45.052
+      },
+      "persisted_question": {
+        "stem": "Thinking about a takeaway coffee from a small takeaway-first counter in Selangor, which one of the following would you most prefer to order? Please choose one option.",
+        "options": [
+          {
+            "code": "COFFEE_12OZ",
+            "label": "Filter coffee, 12 oz",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "CHICKEN_PUFF",
+            "label": "Chicken puff",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "COFFEE_AND_PUFF",
+            "label": "Filter coffee, 12 oz together with Chicken puff",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "label": "No preference among these",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O02",
+          "registry:6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "Thinking about a takeaway coffee from a small takeaway-first counter in Selangor, which one of the following would you most prefer to order? Please choose one option.",
+          "justification": "Objective O02 asks for stated preference among the specified products, and the confirmed offer list supplies two concrete items (filter coffee 12 oz; chicken puff) plus a combined offer. A single-choice fixed-option item with an explicit no-preference option measures stated preference without asserting demand, price sensitivity or viability. The dine-in versus takeaway conflict does not block this item because the question is framed on the confirmed takeaway format only; the unresolved charges term is not referenced, so no zero-charge assumption is made.",
+          "construct_interpretation": "Stated (declared) preference for one of the confirmed takeaway items, or no preference, at the point of ordering; a hypothetical stated choice, not an observed purchase or a demand estimate.",
+          "response_options": [
+            "Filter coffee, 12 oz",
+            "Chicken puff",
+            "Filter coffee, 12 oz together with Chicken puff",
+            "No preference among these"
+          ],
+          "response_codes": [
+            "COFFEE_12OZ",
+            "CHICKEN_PUFF",
+            "COFFEE_AND_PUFF",
+            "NO_PREFERENCE"
+          ],
+          "routing": {
+            "COFFEE_12OZ": "END",
+            "CHICKEN_PUFF": "END",
+            "COFFEE_AND_PUFF": "END",
+            "NO_PREFERENCE": "END"
+          },
+          "reference_period": "Not applicable; stated preference at time of response, no recall window.",
+          "measurement_description": "Single-choice fixed-option item. Respondent selects exactly one of four codes. Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes are excluded. Reported as share of respondents per code.",
+          "denominator_specification": "Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes excluded.",
+          "limitations": "Options are limited to the two confirmed items and their combination; other planned categories (light meals beyond the chicken puff, other beverages) are not offered as options. Price RM9.50 is not shown, so responses are not price-conditioned. Charges term is undeclared, so no exact-offer framing. Dine-in format is not represented. Stated preference may not match actual purchase behaviour.",
+          "unresolved_assumptions": [
+            "Respondents can evaluate the items from labels alone without price display.",
+            "The combined option is a legitimate preference target rather than a bundle offer.",
+            "Takeaway framing is acceptable despite the dine-in declaration conflict."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+            "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+            "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "12",
+            "9.50",
+            "RM9.50"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "SINGLE_CHOICE",
+            "construct": "Stated preference among confirmed takeaway products",
+            "population": "Office workers and visitors in Selangor considering a takeaway coffee purchase",
+            "reference_period": "Not applicable; stated preference at time of response.",
+            "options": [
+              {
+                "code": "COFFEE_12OZ",
+                "label": "Filter coffee, 12 oz",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CHICKEN_PUFF",
+                "label": "Chicken puff",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "COFFEE_AND_PUFF",
+                "label": "Filter coffee, 12 oz together with Chicken puff",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NO_PREFERENCE",
+                "label": "No preference among these",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "Share of respondents selecting each code indicates declared preference ordering among the confirmed items; NO_PREFERENCE captures indifference. Not a demand or revenue estimate.",
+            "limitations": "Only two confirmed items plus their combination are offered; price and charges are not displayed; dine-in format excluded; stated preference may diverge from actual purchase.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_9C1C765799E0499DA7DEA7ECD34AC311",
+        "objective_id": "O02",
+        "measurement_purpose": "Stated preference among confirmed takeaway products",
+        "rationale": "Objective O02 asks for stated preference among the specified products, and the confirmed offer list supplies two concrete items (filter coffee 12 oz; chicken puff) plus a combined offer. A single-choice fixed-option item with an explicit no-preference option measures stated preference without asserting demand, price sensitivity or viability. The dine-in versus takeaway conflict does not block this item because the question is framed on the confirmed takeaway format only; the unresolved charges term is not referenced, so no zero-charge assumption is made.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "Options are limited to the two confirmed items and their combination; other planned categories (light meals beyond the chicken puff, other beverages) are not offered as options. Price RM9.50 is not shown, so responses are not price-conditioned. Charges term is undeclared, so no exact-offer framing. Dine-in format is not represented. Stated preference may not match actual purchase behaviour."
+        ],
+        "response_format": "SINGLE_CHOICE",
+        "measurement_rules": {
+          "construct": "Stated preference among confirmed takeaway products",
+          "population": "Office workers and visitors in Selangor considering a takeaway coffee purchase",
+          "reference_period": "Not applicable; stated preference at time of response, no recall window.",
+          "denominator_codes": [
+            "COFFEE_12OZ",
+            "CHICKEN_PUFF",
+            "COFFEE_AND_PUFF",
+            "NO_PREFERENCE"
+          ],
+          "non_substantive_codes": [],
+          "interpretation": "Share of respondents selecting each code indicates declared preference ordering among the confirmed items; NO_PREFERENCE captures indifference. Not a demand or revenue estimate."
+        },
+        "question_purpose": "VALIDATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T09:00:34.873307+00:00",
+      "total_seconds": 47.002,
+      "campaign_elapsed_seconds": 48.546
+    },
+    {
+      "request_number": 4,
+      "objective_id": "O02",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.877502+00:00",
+      "input_bytes": 21770,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "33e540b9-3e23-4637-8f1c-b2769d0e7a9a",
+      "validation_seconds": 0.018,
+      "persistence_seconds": 0.024,
+      "persisted_question_ids": [
+        "a5a7700f-2818-56dd-82e1-009e84170834"
+      ],
+      "run_id": "acca115d-b337-5264-8493-9f8a8ec71aef",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 3.5229484000010416,
+      "provider_seconds": 45.604,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "Thinking about a hypothetical takeaway coffee counter in Selangor aimed at office workers and visitors on short breaks, which ONE of the following would you most prefer to order and collect? (These are suggested possibilities for research only, not confirmed offerings.)",
+        "justification": "Objective O02 asks stated preference among specified products; the confirmed offer set (filter coffee 12 oz, chicken puff) is too narrow for a meaningful fixed-option item, so the measurement_intent permits explicitly conditional hypothetical alternatives. Options are labelled as suggestions, not offerings. The dine-in/takeaway conflict does not block this item because the confirmed offered format TAKEAWAY is used and no single dine-in stimulus is shown. Charges are not asserted; no price is attached to hypothetical options.",
+        "construct_interpretation": "Stated (hypothetical) preference for one product bundle among fixed alternatives, conditional on a takeaway collection context; not a purchase intent, demand or willingness-to-pay measure.",
+        "response_options": [
+          "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+          "Filter coffee, 12 oz, on its own (suggested)",
+          "A brewed black coffee with a warm light meal (suggested)",
+          "A milk-based espresso drink with a warm light meal (suggested)",
+          "A cold or iced coffee with a warm light meal (suggested)",
+          "A warm light meal on its own, no beverage (suggested)",
+          "None of these would appeal to me"
+        ],
+        "response_codes": [
+          "COMBO_FILTER_PUFF",
+          "FILTER_ONLY",
+          "BREWED_MEAL",
+          "MILK_ESPRESSO_MEAL",
+          "COLD_COFFEE_MEAL",
+          "MEAL_ONLY",
+          "NONE_APPEAL"
+        ],
+        "routing": {
+          "COMBO_FILTER_PUFF": "END",
+          "FILTER_ONLY": "END",
+          "BREWED_MEAL": "END",
+          "MILK_ESPRESSO_MEAL": "END",
+          "COLD_COFFEE_MEAL": "END",
+          "MEAL_ONLY": "END",
+          "NONE_APPEAL": "END"
+        },
+        "reference_period": "Not applicable; single stated-preference choice at time of survey, no recall window.",
+        "measurement_description": "Single-choice fixed-option item; respondent selects exactly one code. Codes COMBO_FILTER_PUFF and FILTER_ONLY restate confirmed offer elements; remaining codes are explicitly conditional suggestions.",
+        "denominator_specification": "Codes COMBO_FILTER_PUFF, FILTER_ONLY, BREWED_MEAL, MILK_ESPRESSO_MEAL, COLD_COFFEE_MEAL, MEAL_ONLY and NONE_APPEAL are all in the denominator; no codes excluded.",
+        "limitations": "Hypothetical options are not confirmed offerings and must not be reported as such. No price or charges are attached, so results cannot support price or demand inference. Single stimulus context (takeaway) only; dine-in preference is not measured. Small option set may omit relevant alternatives.",
+        "unresolved_assumptions": [
+          "Respondents can evaluate hypothetical bundles without a stated price.",
+          "Takeaway collection is an acceptable single context despite the dine-in/takeaway conflict.",
+          "Option wording is understandable without product images."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "12",
+          "RM9.50"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated hypothetical preference among fixed product bundles in a takeaway collection context",
+          "population": "Office workers and visitors on short breaks in Selangor",
+          "reference_period": "Not applicable; single stated-preference choice at time of survey.",
+          "options": [
+            {
+              "code": "COMBO_FILTER_PUFF",
+              "label": "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FILTER_ONLY",
+              "label": "Filter coffee, 12 oz, on its own (suggested)",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREWED_MEAL",
+              "label": "A brewed black coffee with a warm light meal (suggested)",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MILK_ESPRESSO_MEAL",
+              "label": "A milk-based espresso drink with a warm light meal (suggested)",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COLD_COFFEE_MEAL",
+              "label": "A cold or iced coffee with a warm light meal (suggested)",
+              "order": 4,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MEAL_ONLY",
+              "label": "A warm light meal on its own, no beverage (suggested)",
+              "order": 5,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE_APPEAL",
+              "label": "None of these would appeal to me",
+              "order": 6,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Share of respondents choosing each code; codes other than COMBO_FILTER_PUFF and FILTER_ONLY are conditional suggestions, not confirmed offerings.",
+          "limitations": "No price or charges attached; hypothetical options cannot be reported as offerings; takeaway context only; dine-in preference unmeasured.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6406,
+          "completion_tokens": 1279,
+          "total_tokens": 7685
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "8046e3567a7d87620bbdf70b26b3dd07f32c2e18cd7c8012963c15101d339fbf",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 45.604
+      },
+      "persisted_question": {
+        "stem": "Thinking about a hypothetical takeaway coffee counter in Selangor aimed at office workers and visitors on short breaks, which ONE of the following would you most prefer to order and collect? (These are suggested possibilities for research only, not confirmed offerings.)",
+        "options": [
+          {
+            "code": "COMBO_FILTER_PUFF",
+            "label": "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "FILTER_ONLY",
+            "label": "Filter coffee, 12 oz, on its own (suggested)",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "BREWED_MEAL",
+            "label": "A brewed black coffee with a warm light meal (suggested)",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "MILK_ESPRESSO_MEAL",
+            "label": "A milk-based espresso drink with a warm light meal (suggested)",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "COLD_COFFEE_MEAL",
+            "label": "A cold or iced coffee with a warm light meal (suggested)",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "MEAL_ONLY",
+            "label": "A warm light meal on its own, no beverage (suggested)",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NONE_APPEAL",
+            "label": "None of these would appeal to me",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O02",
+          "registry:6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "Thinking about a hypothetical takeaway coffee counter in Selangor aimed at office workers and visitors on short breaks, which ONE of the following would you most prefer to order and collect? (These are suggested possibilities for research only, not confirmed offerings.)",
+          "justification": "Objective O02 asks stated preference among specified products; the confirmed offer set (filter coffee 12 oz, chicken puff) is too narrow for a meaningful fixed-option item, so the measurement_intent permits explicitly conditional hypothetical alternatives. Options are labelled as suggestions, not offerings. The dine-in/takeaway conflict does not block this item because the confirmed offered format TAKEAWAY is used and no single dine-in stimulus is shown. Charges are not asserted; no price is attached to hypothetical options.",
+          "construct_interpretation": "Stated (hypothetical) preference for one product bundle among fixed alternatives, conditional on a takeaway collection context; not a purchase intent, demand or willingness-to-pay measure.",
+          "response_options": [
+            "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+            "Filter coffee, 12 oz, on its own (suggested)",
+            "A brewed black coffee with a warm light meal (suggested)",
+            "A milk-based espresso drink with a warm light meal (suggested)",
+            "A cold or iced coffee with a warm light meal (suggested)",
+            "A warm light meal on its own, no beverage (suggested)",
+            "None of these would appeal to me"
+          ],
+          "response_codes": [
+            "COMBO_FILTER_PUFF",
+            "FILTER_ONLY",
+            "BREWED_MEAL",
+            "MILK_ESPRESSO_MEAL",
+            "COLD_COFFEE_MEAL",
+            "MEAL_ONLY",
+            "NONE_APPEAL"
+          ],
+          "routing": {
+            "COMBO_FILTER_PUFF": "END",
+            "FILTER_ONLY": "END",
+            "BREWED_MEAL": "END",
+            "MILK_ESPRESSO_MEAL": "END",
+            "COLD_COFFEE_MEAL": "END",
+            "MEAL_ONLY": "END",
+            "NONE_APPEAL": "END"
+          },
+          "reference_period": "Not applicable; single stated-preference choice at time of survey, no recall window.",
+          "measurement_description": "Single-choice fixed-option item; respondent selects exactly one code. Codes COMBO_FILTER_PUFF and FILTER_ONLY restate confirmed offer elements; remaining codes are explicitly conditional suggestions.",
+          "denominator_specification": "Codes COMBO_FILTER_PUFF, FILTER_ONLY, BREWED_MEAL, MILK_ESPRESSO_MEAL, COLD_COFFEE_MEAL, MEAL_ONLY and NONE_APPEAL are all in the denominator; no codes excluded.",
+          "limitations": "Hypothetical options are not confirmed offerings and must not be reported as such. No price or charges are attached, so results cannot support price or demand inference. Single stimulus context (takeaway) only; dine-in preference is not measured. Small option set may omit relevant alternatives.",
+          "unresolved_assumptions": [
+            "Respondents can evaluate hypothetical bundles without a stated price.",
+            "Takeaway collection is an acceptable single context despite the dine-in/takeaway conflict.",
+            "Option wording is understandable without product images."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+            "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+            "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "12",
+            "RM9.50"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "SINGLE_CHOICE",
+            "construct": "Stated hypothetical preference among fixed product bundles in a takeaway collection context",
+            "population": "Office workers and visitors on short breaks in Selangor",
+            "reference_period": "Not applicable; single stated-preference choice at time of survey.",
+            "options": [
+              {
+                "code": "COMBO_FILTER_PUFF",
+                "label": "Filter coffee, 12 oz, with a chicken puff (suggested combination)",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FILTER_ONLY",
+                "label": "Filter coffee, 12 oz, on its own (suggested)",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "BREWED_MEAL",
+                "label": "A brewed black coffee with a warm light meal (suggested)",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "MILK_ESPRESSO_MEAL",
+                "label": "A milk-based espresso drink with a warm light meal (suggested)",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "COLD_COFFEE_MEAL",
+                "label": "A cold or iced coffee with a warm light meal (suggested)",
+                "order": 4,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "MEAL_ONLY",
+                "label": "A warm light meal on its own, no beverage (suggested)",
+                "order": 5,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE_APPEAL",
+                "label": "None of these would appeal to me",
+                "order": 6,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "Share of respondents choosing each code; codes other than COMBO_FILTER_PUFF and FILTER_ONLY are conditional suggestions, not confirmed offerings.",
+            "limitations": "No price or charges attached; hypothetical options cannot be reported as offerings; takeaway context only; dine-in preference unmeasured.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_33E540B93E2346378F1CB2769D0E7A9A",
+        "objective_id": "O02",
+        "measurement_purpose": "Stated hypothetical preference among fixed product bundles in a takeaway collection context",
+        "rationale": "Objective O02 asks stated preference among specified products; the confirmed offer set (filter coffee 12 oz, chicken puff) is too narrow for a meaningful fixed-option item, so the measurement_intent permits explicitly conditional hypothetical alternatives. Options are labelled as suggestions, not offerings. The dine-in/takeaway conflict does not block this item because the confirmed offered format TAKEAWAY is used and no single dine-in stimulus is shown. Charges are not asserted; no price is attached to hypothetical options.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "Hypothetical options are not confirmed offerings and must not be reported as such. No price or charges are attached, so results cannot support price or demand inference. Single stimulus context (takeaway) only; dine-in preference is not measured. Small option set may omit relevant alternatives."
+        ],
+        "response_format": "SINGLE_CHOICE",
+        "measurement_rules": {
+          "construct": "Stated hypothetical preference among fixed product bundles in a takeaway collection context",
+          "population": "Office workers and visitors on short breaks in Selangor",
+          "reference_period": "Not applicable; single stated-preference choice at time of survey, no recall window.",
+          "denominator_codes": [
+            "COMBO_FILTER_PUFF",
+            "FILTER_ONLY",
+            "BREWED_MEAL",
+            "MILK_ESPRESSO_MEAL",
+            "COLD_COFFEE_MEAL",
+            "MEAL_ONLY",
+            "NONE_APPEAL"
+          ],
+          "non_substantive_codes": [],
+          "interpretation": "Share of respondents choosing each code; codes other than COMBO_FILTER_PUFF and FILTER_ONLY are conditional suggestions, not confirmed offerings."
+        },
+        "question_purpose": "EXPLORATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T09:00:35.499958+00:00",
+      "total_seconds": 47.622,
+      "campaign_elapsed_seconds": 49.172
+    },
+    {
+      "request_number": 5,
+      "objective_id": "O05",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Importance of the confirmed convenience emphasis.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.883371+00:00",
+      "input_bytes": 21687,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "2a4c83c9-4170-4ad9-b62a-692214c16ea6",
+      "validation_seconds": 0.0,
+      "persistence_seconds": 0.013,
+      "persisted_question_ids": [],
+      "run_id": "f7d1daff-a6b5-5bdf-827c-a308306bcde3",
+      "validation_result": "ABSTAINED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 3.734994300000835,
+      "provider_seconds": 27.443,
+      "candidate": {
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "question": "",
+        "justification": "The objective (O05, experience-feature preference / importance of the confirmed convenience emphasis) cannot be fixed to one stimulus: the confirmed facts declare a primarily dine-in planned service model but only TAKEAWAY as an offered format, so any experience-feature option set would presuppose a service format the owner has not resolved. Per the request's abstention instruction, conflicting service information yields QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT declared missing; no draft question is supplied, since a single resolved format is the prerequisite for a fixed option set about convenience-related experience features. Owner reconfirmation of the stage-2 service format is required before a proposal can be made.",
+        "construct_interpretation": "",
+        "response_options": [],
+        "response_codes": [],
+        "routing": {},
+        "reference_period": "",
+        "measurement_description": "",
+        "denominator_specification": "",
+        "limitations": "",
+        "unresolved_assumptions": [
+          "Which single service format (dine-in vs takeaway) will govern the stimulus is unresolved.",
+          "Whether the convenience emphasis should be operationalised against the counter format or a seated format is undetermined.",
+          "The applicable reference period for an experience-feature judgement has not been agreed."
+        ],
+        "missing_business_facts": [
+          "SERVICE_FORMAT"
+        ],
+        "used_confirmed_facts": [
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "12",
+          "RM9.50"
+        ],
+        "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+        "fixed_measurement": null
+      },
+      "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6413,
+          "completion_tokens": 1483,
+          "total_tokens": 7896
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "f0b24715e16b2819676e46f011ef45bb8f1321040d53d910e1404a7b98c5b750",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 27.443
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:00:17.520521+00:00",
+      "total_seconds": 29.637,
+      "campaign_elapsed_seconds": 31.193
+    },
+    {
+      "request_number": 6,
+      "objective_id": "O05",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Hypothetical experience improvement preferences relevant to this concept; clearly distinguish suggested features.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.886791+00:00",
+      "input_bytes": 21752,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "c2b64aed-380b-4efa-913f-e99028f055f5",
+      "validation_seconds": 0.0,
+      "persistence_seconds": 0.011,
+      "persisted_question_ids": [],
+      "run_id": "7da7adad-f6c1-50ba-9a45-868bd75fe73c",
+      "validation_result": "ABSTAINED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 3.6740440000139643,
+      "provider_seconds": 35.39,
+      "candidate": {
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "question": "",
+        "justification": "O05 (stated preference for experience features) needs one unambiguous concept stimulus whose experience attributes respondents can compare. The record declares a primarily dine-in service model while the only offered format is takeaway, so no single stimulus can be shown; a preference item built on one format would silently resolve a conflict the owner has not resolved. The required concept-level service identity is therefore unavailable. The price/charges gap (charges null) likewise blocks any price-framed experience option. Per the supplied instruction, the objective is not measurable until service format is reconfirmed; no question is drafted and no options are proposed, since proposing them would assert unconfirmed experience features as if they were offerings.",
+        "construct_interpretation": "",
+        "response_options": [],
+        "response_codes": [],
+        "routing": {},
+        "reference_period": "",
+        "measurement_description": "",
+        "denominator_specification": "",
+        "limitations": "",
+        "unresolved_assumptions": [
+          "Whether the respondent-facing stimulus is the dine-in café or the takeaway counter is unresolved; the two produce different experience attributes.",
+          "Whether any pre-order collection point may be described to respondents as a hypothetical remains owner-confirmed only as an open uncertainty, not as an offered format."
+        ],
+        "missing_business_facts": [
+          "SERVICE_FORMAT"
+        ],
+        "used_confirmed_facts": [
+          "objective:O05",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714"
+        ],
+        "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+        "fixed_measurement": null
+      },
+      "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6423,
+          "completion_tokens": 2976,
+          "total_tokens": 9399
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "be4a22cf06c18eb7ae7e99e11b8f9f385587674f8842ab3ef76ba52d13760e54",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 35.39
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:00:25.404647+00:00",
+      "total_seconds": 37.518,
+      "campaign_elapsed_seconds": 39.077
+    },
+    {
+      "request_number": 7,
+      "objective_id": "O06",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Self-reported interest within the intended customer groups; intended groups are not verified respondent segments.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.889117+00:00",
+      "input_bytes": 21769,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "76f5ca7d-f80a-4231-ae18-c3389b675536",
+      "validation_seconds": 0.0,
+      "persistence_seconds": 0.008,
+      "persisted_question_ids": [],
+      "run_id": "4ffb5e19-2952-508a-9ba7-65055fab3d62",
+      "validation_result": "ABSTAINED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 3.6123791999998502,
+      "provider_seconds": 35.873,
+      "candidate": {
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "question": "",
+        "justification": "Objective O06 requires interest from a verified respondent segment, but no verified segment is declared; only intended groups exist, and the stated measurement intent says those are not verified segments. Interest also needs exactly one stimulus, and the service model is unresolved: the declaration is DINE_IN while the only offered format is TAKEAWAY, so no single order-and-collect scenario can be shown to a respondent. A pre-order collection point is not a confirmed offering, so it could appear only as a conditional hypothetical that the unresolved format makes uninterpretable. Charges are null, so no exact-offer item may cite the confirmed RM9.50 or imply zero charges. No reference window is declared for short-break ordering or collection. Any option set would therefore have to be invented, so no fixed-option question is proposed.",
+        "construct_interpretation": "Construct as supplied: self-reported interest attributed to a verified respondent segment. The verification precondition is unmet, so the construct cannot currently be anchored to a defined population frame. Interest is also stimulus-dependent: it must reference one concrete, confirmed service format and one concrete offering. Neither is resolvable, because dine-in service and takeaway-only formats are both declared and preserved, and no collection-point or pre-order format is confirmed. No proxy construct (for example, general category interest) is substituted, because that would silently change the approved objective.",
+        "response_options": [],
+        "response_codes": [],
+        "routing": {},
+        "reference_period": "",
+        "measurement_description": "No fixed-option measurement is supplied. A fieldable version would need: a single resolved service format; a confirmed offering (product, size, package, and complete charge-inclusive price) to serve as the stimulus; a verified respondent segment with a recruitment definition; a declared reference window; and 2-12 exhaustive, mutually exclusive options with stable codes. None of these can be completed from the confirmed facts without owner declarations, so options, codes and routing are intentionally omitted rather than invented.",
+        "denominator_specification": "",
+        "limitations": "This is a proposal for owner review only; it is not an approval, not a fielding instruction, and not a customer observation. It records a blocking condition, not a judgement that the objective is worthless. The service-model conflict is preserved on both sides (dine-in declaration; takeaway offering) and is not resolved here. The confirmed price RM9.50 has a null charges term; zero charges are not assumed. Intended groups are not treated as a verified segment. External evidence is flagged missing, so no market-side support is invoked. Any future draft must be re-derived after owner reconfirmation.",
+        "unresolved_assumptions": [
+          "Assumes one of dine-in or takeaway is the format a respondent would be shown; this is unresolved and blocking.",
+          "Assumes intended groups OFFICE_WORKERS and VISITORS could stand in for a verified segment; the stated intent says they cannot.",
+          "Assumes a pre-order collection point is an offered format; it appears in no confirmed fact.",
+          "Assumes a single short-break episode as the reference window; none is declared.",
+          "Assumes the charges term is zero; explicitly prohibited."
+        ],
+        "missing_business_facts": [
+          "SERVICE_FORMAT",
+          "POPULATION",
+          "REFERENCE_PERIOD"
+        ],
+        "used_confirmed_facts": [
+          "objective:O06",
+          "registry:18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:concept",
+          "RM9.50",
+          "12"
+        ],
+        "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+        "fixed_measurement": null
+      },
+      "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6418,
+          "completion_tokens": 3127,
+          "total_tokens": 9545
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "0ea4a29aeb402e6f493a8ac4af1dc71b05b0b4bf6abbf4cceb0059c44298f4df",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 35.873
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:00:25.823879+00:00",
+      "total_seconds": 37.935,
+      "campaign_elapsed_seconds": 39.496
+    },
+    {
+      "request_number": 8,
+      "objective_id": "O06",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Potential use occasions across customer groups; do not claim segment verification or predict customers.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T08:59:47.895034+00:00",
+      "input_bytes": 21760,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "8ec02f9d-ea75-42ef-904b-6043f5480363",
+      "validation_seconds": 0.0,
+      "persistence_seconds": 0.013,
+      "persisted_question_ids": [],
+      "run_id": "09c489d0-8271-50f2-ad53-0bb0b5e5c855",
+      "validation_result": "ABSTAINED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 3.807342100000824,
+      "provider_seconds": 31.216,
+      "candidate": {
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "question": "",
+        "justification": "O06 asks for interest from a verified respondent segment, but no single stimulus can be shown: the planned service model is Primarily dine-in while the offered service format is TAKEAWAY, and both declarations must be preserved. Per the request's abstention instruction this conflicting service information is returned as QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT missing; business-conflict identifiers are not used as the abstention code. The segment is also undefined: intended groups are OFFICE_WORKERS and VISITORS, occasion Social meetings, with no break window or screening rule, so 'verified segment' cannot be operationalised and POPULATION is unresolved. A fixed-option interest item cannot be built without inventing the stimulus, the population or a threshold, so no question, options or reference period are proposed and no demand, price or segment verification is asserted.",
+        "construct_interpretation": "",
+        "response_options": [],
+        "response_codes": [],
+        "routing": {},
+        "reference_period": "",
+        "measurement_description": "",
+        "denominator_specification": "",
+        "limitations": "",
+        "unresolved_assumptions": [
+          "Owner must reconfirm the service format before any single offer stimulus can be shown.",
+          "No screening rule exists to define a 'verified' respondent segment for office workers or visitors.",
+          "No reference window (e.g. break or visit period) has been declared for an interest measure.",
+          "Whether interest should be asked about the takeaway counter or the dine-in cafe concept is undecided.",
+          "Charges remain undeclared, so no exact-offer framing may be assumed, though this affects O03, not O06."
+        ],
+        "missing_business_facts": [
+          "SERVICE_FORMAT",
+          "POPULATION"
+        ],
+        "used_confirmed_facts": [
+          "objective:O06",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "RM9.50",
+          "12"
+        ],
+        "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+        "fixed_measurement": null
+      },
+      "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 6419,
+          "completion_tokens": 2368,
+          "total_tokens": 8787
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "deb99e30e6f31153aa0c328aafb1f34c32704a31cdbe323b9d9e2a3206e0e6c2",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 31.216
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:00:21.365175+00:00",
+      "total_seconds": 33.47,
+      "campaign_elapsed_seconds": 35.038
+    }
+  ],
+  "held_objectives": [],
+  "persisted_question_ids": [
+    "ed6782f5-16d1-5e23-a82d-d2473dc20c55",
+    "a5a7700f-2818-56dd-82e1-009e84170834"
+  ],
+  "execution": {
+    "execution_mode": "LIVE",
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "sequential": false,
+    "maximum_concurrency": 8,
+    "automatic_retries": false,
+    "total_seconds": 49.179,
+    "dispatches": 8
+  },
+  "fielding_authorized": false,
+  "performance": {
+    "requests_authorized": 8,
+    "requests_dispatched": 8,
+    "actual_concurrency_achieved": 8,
+    "provider_successes": 8,
+    "provider_failures": 0,
+    "drafts_generated": 2,
+    "abstentions": 6,
+    "rejected_questions": 0,
+    "validated_questions": 2,
+    "persisted_questions": 2,
+    "input_tokens": 51320,
+    "output_tokens": 15648,
+    "total_tokens": 66968,
+    "actual_cost": null,
+    "cost_currency": null,
+    "fastest_request_seconds": 24.724,
+    "slowest_request_seconds": 47.622,
+    "average_request_seconds": 36.351,
+    "median_request_seconds": 35.494,
+    "end_to_end_seconds": 49.179,
+    "time_to_first_persisted_question_seconds": 48.546,
+    "validated_questions_per_minute": 2.44,
+    "tokens_per_persisted_question": 33484.0
+  },
+  "artifacts_directory": "C:\\Users\\HP\\OneDrive\\Desktop\\sport-marketplace\\FYP\\backend\\var\\legacy_qg_individual\\1ec3e873-265d-4c45-a4ed-1a121bfd66c5\\5377d419-e456-49d8-904c-5c8d0d1f5ff4"
+}

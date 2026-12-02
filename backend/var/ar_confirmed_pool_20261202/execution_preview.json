@@ -1,0 +1,49 @@
+{
+  "manifest": {
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "assessment_revision": 37,
+    "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+    "context_digest": null,
+    "prompt_version": null,
+    "request_prompt_sha256": null,
+    "packet_sha256": null,
+    "provider": "tokenharbor",
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "maximum_calls": 1,
+    "maximum_input_bytes": 64000,
+    "maximum_output_tokens": 8000,
+    "timeout_seconds": 90,
+    "automatic_retries": false,
+    "entire_confirmed_pool": true,
+    "question_count": 0,
+    "disclosure": {
+      "contract_version": "ai-processing-consent-rd-pool/1",
+      "provider": "tokenharbor",
+      "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+      "model": "deepseek-v4.1-flash-1017",
+      "purpose": "Propose routing dependencies for the entire owner-confirmed questionnaire pool. Question wording may contain confirmed business facts and explicitly hypothetical alternatives. No customer answers are sent. Generated routing is a draft requiring separate review and adoption.",
+      "data_shared": [
+        "confirmed_question_versions",
+        "response_codes_and_labels",
+        "question_measurement_specifications",
+        "research_objective_associations",
+        "answer_fact_domains",
+        "questionnaire_and_bcb_provenance"
+      ],
+      "entire_context_packet": false,
+      "single_attempt": true,
+      "max_attempts": 1
+    },
+    "disclosure_digest": "da13818bed6b6ab23465cd9de16585dd717be485b57530258f90f1c3deb4fbe0",
+    "cost_estimate": null,
+    "spending_limit_enforced": false
+  },
+  "manifest_sha256": "9b315b97f004956e8cdbf23a5718987353f961c17b5bb29b95a589e89ef8b51c",
+  "blockers": [
+    "RD_CONFIRMED_POOL_EMPTY"
+  ],
+  "ready_for_consent": false,
+  "execution_consent_required": true
+}

@@ -77,6 +77,7 @@ from sitewise.project1 import proposal_target_policy
 #: adapter (the offline test double) would redefine the very symbol the check
 #: depends on and could switch the requirement off.
 from sitewise.project1.provider import TokenHarbor as CloudTokenHarbor
+from sitewise.modules.decision_engine.domain.m2_rules import M2ValidationError
 from sitewise.services.persisted_business_context_service import ContextOperationHeld
 from sitewise.services.ports.business_context_store_port import ContextActor
 from sitewise.domain import rbac
@@ -312,6 +313,24 @@ def _server_revision_facts(session, user, assessment_id) -> dict:
 
 
 def _require_objective_contract() -> None:
+    """Gate a *writing* act on the objective output contract.
+
+    ``PROJECT1_BDJ_CONTRACT`` selects which output arm a pass emits, so it
+    decides whether this deployment may create objective-shaped records at all.
+    That makes it a precondition for the three writes — the generation pass
+    (``POST …/objective-proposals``), the decision (``POST …/{id}/decision``) and
+    the admission (``POST …/{id}/admission``) — because each of them either
+    dispatches a pass or authors a governed row under a named arm.
+
+    It is deliberately **not** applied to the four reads. A read returns rows
+    that already exist: a proposal generated while the objective arm was
+    selected remains the owner's evidence after the deployment switches to
+    ``findings``, and a read refused for a write-policy reason destroys the
+    audit trail the switch is supposed to preserve. Applying it to reads is what
+    produced ``BDJ_OBJECTIVE_CONTRACT_NOT_SELECTED`` on every Stage 4 load of a
+    profile whose default arm is ``findings`` — a read refused because a
+    *different* operation was not enabled.
+    """
     try:
         selected = selected_bdj_contract()
     except ValueError:
@@ -362,6 +381,26 @@ def _current_inputs(*, assessment_id: UUID, payload: ProposalRequest,
             'revision. Reload the assessment, complete any pending '
             'confirmation, and reopen this stage.',
             reason='CONFIRMATION_NOT_CURRENT_FOR_REVISION') from None
+    except M2ValidationError as exc:
+        # A stored declaration that no longer validates is a *data* defect, not
+        # an unavailable source, and it is the owner's to correct. Before this
+        # branch the bare ``except Exception`` below reported it as
+        # ``BDJ_OBJECTIVE_SOURCE_UNAVAILABLE`` -- a sentence that sends the next
+        # reader to the database connection, the principal and the revision,
+        # none of which is wrong. The M2 source route already answers this
+        # condition with 422 / ``M2_DECLARATION_INVALID`` (``m2_route``), so the
+        # same vocabulary is used here rather than a new code.
+        _log_conflict('M2_DECLARATION_INVALID',
+                      assessment_id=assessment_id,
+                      expected_revision=payload.expected_revision,
+                      context_id=payload.context_id,
+                      reason='SAVED_ANSWER_NOT_A_REGISTERED_OPTION',
+                      detail=str(exc))
+        raise _refused(
+            'M2_DECLARATION_INVALID', 422,
+            'A saved declaration is invalid for the current questionnaire '
+            'conditions. Review and save it again.',
+            reason='SAVED_ANSWER_NOT_A_REGISTERED_OPTION') from None
     except Exception:
         facts = _server_revision_facts(session, user, assessment_id)
         _log_conflict('BDJ_OBJECTIVE_SOURCE_UNAVAILABLE',
@@ -2324,7 +2363,6 @@ def read_objective_proposal(
         engine: AuthorizedProposalStorageEngine, response: Response):
     """Owner-scoped authenticated readback, only while M2 and BCB are current."""
     response.headers['Cache-Control'] = 'no-store'
-    _require_objective_contract()
     payload = ProposalRequest(expected_revision=expected_revision,
                               context_id=context_id)
     packet, _, context_packet = _current_inputs(
@@ -2377,7 +2415,6 @@ def list_objective_proposals(
         limit: Annotated[int, Query(ge=1, le=100)] = 50):
     """Read current owner proposals via individually guarded adapter reads."""
     response.headers['Cache-Control'] = 'no-store'
-    _require_objective_contract()
     payload = ProposalRequest(expected_revision=expected_revision,
                               context_id=context_id)
     packet, _, context_packet = _current_inputs(
@@ -2591,7 +2628,6 @@ def read_objective_decision(
         engine: AuthorizedProposalStorageEngine, response: Response):
     """Owner-scoped decision readback with the current admission state."""
     response.headers['Cache-Control'] = 'no-store'
-    _require_objective_contract()
     payload = ProposalRequest(expected_revision=expected_revision,
                               context_id=context_id)
     packet, _, context_packet = _current_inputs(
@@ -2668,7 +2704,6 @@ def read_objective_admission(
         engine: AuthorizedProposalStorageEngine, response: Response):
     """Current admission state, derived from the record rather than asserted."""
     response.headers['Cache-Control'] = 'no-store'
-    _require_objective_contract()
     payload = ProposalRequest(expected_revision=expected_revision,
                               context_id=context_id)
     packet, _, context_packet = _current_inputs(

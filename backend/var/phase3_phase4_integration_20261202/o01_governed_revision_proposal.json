@@ -1,0 +1,12 @@
+{
+  "parent_question_id": "d3cbde63-5e42-5d38-83a6-afbde0b3cc28",
+  "reason": "Interpretation contradicts exact ordered codebook",
+  "before": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+  "proposed_interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher option order indicates lower stated interest: order 0 (VI) is the highest interest category and order 4 (NI) is the lowest. The order is ordinal, not an equal-interval score. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+  "question_wording_changed": false,
+  "response_codes_changed": false,
+  "option_order_changed": false,
+  "original_cloud_output_preserved": true,
+  "status": "PREPARED_NOT_PERSISTED",
+  "blocker": "Existing m2_review_question_versions.supersedes chain does not accept m2_qg_v7_questions parents; no compatible durable parent-child revision linkage in current store. Original question_json is protected by immutable trigger. No migration or history rewrite performed."
+}

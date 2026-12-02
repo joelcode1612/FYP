@@ -13,6 +13,13 @@ const cid = '00000000-0000-4000-8000-000000000004';
 const rid = '00000000-0000-4000-8000-000000000005';
 
 /// Synthetic transport for real component/repository tests, not live acceptance.
+///
+/// Stage 2 exposes one primary action. It performs the review and the
+/// confirmation itself, so these tests click that action once and assert the
+/// same invariants the old review/confirm pair pinned: the marketplace identity
+/// travels with both writes, a 200 the client cannot verify is never reported
+/// as success, a verified receipt is never discarded by a lagging read, and no
+/// error path leaks diagnostics.
 class ConfirmationClient extends fixture.SaveClient {
   bool confirmed = false;
   final postedBodies = <Map<String, dynamic>>[];
@@ -128,48 +135,39 @@ void main() {
     embedded: true,
   );
 
+  Finder action(String label) =>
+      find.ancestor(of: find.text(label), matching: find.tag('button'));
+
   testComponents(
-    'bound review and confirmation retain the marketplace identity',
+    'the single action sends the marketplace identity with both writes',
     (tester) async {
       tester.pumpComponent(const M2WorkflowPanel(
         assessmentId: fixture.mid, requireExplicitId: true, embedded: true,
         marketplaceAssessmentId: fixture.iid,
       ));
       await tester.pump();
-      await tester.click(find.ancestor(of: find.text('Review business declaration'), matching: find.tag('button')));
-      await tester.pump();
-      await tester.click(find.ancestor(of: find.text('Confirm business declaration'), matching: find.tag('button')));
+      await tester.click(action('Confirm Business Declaration'));
       await tester.pump();
       expect(client.postedBodies.length, 2);
       expect(client.postedBodies.every((body) => body['marketplace_assessment_id'] == fixture.iid), isTrue);
     },
   );
+
   testComponents(
-    'review and confirm use saved revision and never call BDJ; reload restores confirmation',
+    'confirming never runs BDJ, and the action becomes Continue on reload',
     (tester) async {
       tester.pumpComponent(panel);
       await tester.pump();
-      expect(find.text('Saved M2 revision 1'), findsOneComponent);
-      await tester.click(
-        find.ancestor(
-          of: find.text('Review business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
-      await tester.pump();
-      expect(find.text('TEST-01 · ANSWERED · A'), findsOneComponent);
-      await tester.click(
-        find.ancestor(
-          of: find.text('Confirm business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
+      expect(find.text('Confirm Business Declaration'), findsOneComponent);
+      await tester.click(action('Confirm Business Declaration'));
       await tester.pump();
       expect(
         find.textContaining('Business declaration confirmed at revision 1.'),
         findsOneComponent,
       );
-      expect(find.text('Confirm business declaration'), findsNothing);
+      // Confirmed and current: the same control now offers navigation only.
+      expect(find.text('Continue to Research Objectives'), findsOneComponent);
+      expect(find.text('Confirm Business Declaration'), findsNothing);
       expect(client.calls.where((c) => c.startsWith('POST ')).toList(), [
         'POST /api/v1/m2/assessments/${fixture.mid}/review',
         'POST /api/v1/m2/assessments/${fixture.mid}/confirm',
@@ -191,11 +189,11 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(
-        find.textContaining('This business declaration is confirmed.'),
-        findsOneComponent,
-      );
-      expect(find.textContaining('Confirmation $cid'), findsOneComponent);
+      // A reload restores the confirmed state from the server, so the action is
+      // Continue — never a second Confirm.
+      expect(find.text('Continue to Research Objectives'), findsOneComponent);
+      expect(find.text('Confirm Business Declaration'), findsNothing);
+      expect(find.text('Reconfirm Business Declaration'), findsNothing);
     },
   );
 
@@ -206,7 +204,7 @@ void main() {
         'private diagnostics',
         backendCode: 'M2_REVISION_STALE',
       ),
-      'The saved revision or confirmation state changed.',
+      'The server refused the submission because the saved answers',
     ),
     (
       '401',
@@ -214,7 +212,7 @@ void main() {
         'private diagnostics',
         statusCode: 401,
       ),
-      'Your session has expired.',
+      'You are signed out',
     ),
     (
       '403',
@@ -222,12 +220,12 @@ void main() {
         'private diagnostics',
         statusCode: 403,
       ),
-      'This assessment is unavailable to your account.',
+      'This assessment is not available to your account',
     ),
     (
       '422',
       const ValidationFailure.response('private diagnostics', statusCode: 422),
-      'A declaration does not match',
+      'The server rejected one of the answers',
     ),
     (
       'service',
@@ -236,7 +234,7 @@ void main() {
         statusCode: 503,
         backendCode: 'M2_SOURCE_UNAVAILABLE',
       ),
-      'The confirmation service is unavailable.',
+      'The confirmation service failed on its side',
     ),
     (
       'network',
@@ -244,40 +242,63 @@ void main() {
         'private diagnostics',
         outcomeUnknown: true,
       ),
-      'The connection failed.',
+      'The page could not reach the service',
     ),
     (
       'invalid response',
       const ResponseFormatFailure('private diagnostics'),
-      'The service response could not be verified.',
+      'The service answered with something this page could not verify',
     ),
   ];
   for (final (name, failure, message) in cases) {
     testComponents(
-      'review $name preserves typed error; never confirms or leaks diagnostics',
+      '$name refusal is reported with its cause and never confirms twice',
       (tester) async {
         client.reviewFailure = failure;
         tester.pumpComponent(panel);
         await tester.pump();
-        await tester.click(
-          find.ancestor(
-            of: find.text('Review business declaration'),
-            matching: find.tag('button'),
-          ),
-        );
+        await tester.click(action('Confirm Business Declaration'));
         await tester.pump();
         expect(find.textContaining(message), findsOneComponent);
         expect(find.textContaining('private diagnostics'), findsNothing);
+        // The old implementation answered every unclassified throw with
+        // "The submission was held. Stage 3 was not opened." — a sentence no
+        // server refusal produces. No path may fall back to it now.
+        expect(
+          find.textContaining('The submission was held. Stage 3 was not opened.'),
+          findsNothing,
+        );
         expect(
           client.calls.where(
             (c) => c.contains('/confirm') && c.startsWith('POST'),
           ),
           isEmpty,
         );
-        expect(find.text('Confirm business declaration'), findsNothing);
       },
     );
   }
+
+  testComponents(
+    'an unclassified throw is reported as an unexpected shape, not as "held"',
+    (tester) async {
+      // A transport that throws something the panel cannot classify. Before the
+      // correction this produced the cause-less sentence the owner reported.
+      client.reviewFailure = ArgumentError('unexpected transport shape');
+      tester.pumpComponent(panel);
+      await tester.pump();
+      await tester.click(action('Confirm Business Declaration'));
+      await tester.pump();
+      expect(
+        find.textContaining('Reference: UNEXPECTED_RESPONSE_SHAPE'),
+        findsOneComponent,
+      );
+      expect(
+        find.textContaining('The submission was held. Stage 3 was not opened.'),
+        findsNothing,
+      );
+      expect(find.textContaining('unexpected transport shape'), findsNothing);
+    },
+  );
 
   testComponents(
     'post-200 invalid digest never reports success and prompts authoritative reload',
@@ -285,28 +306,22 @@ void main() {
       client.invalidDigest = true;
       tester.pumpComponent(panel);
       await tester.pump();
-      await tester.click(
-        find.ancestor(
-          of: find.text('Review business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
-      await tester.pump();
-      await tester.click(
-        find.ancestor(
-          of: find.text('Confirm business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
+      await tester.click(action('Confirm Business Declaration'));
       await tester.pump();
       expect(
-        find.textContaining('The service response could not be verified.'),
+        find.textContaining('The confirmation could not be verified'),
+        findsOneComponent,
+      );
+      expect(
+        find.textContaining('Confirmation snapshot fingerprint mismatch.'),
         findsOneComponent,
       );
       expect(
         find.textContaining('Business declaration confirmed at revision'),
         findsNothing,
       );
+      // A 200 the client cannot verify must not become a Continue action.
+      expect(find.text('Continue to Research Objectives'), findsNothing);
     },
   );
 
@@ -321,28 +336,16 @@ void main() {
     (tester) async {
       tester.pumpComponent(panel);
       await tester.pump();
-      await tester.click(
-        find.ancestor(
-          of: find.text('Review business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
-      await tester.pump();
       // The confirmation commits, but every subsequent read answers "none".
       client.staleConfirmationReads = 999;
-      await tester.click(
-        find.ancestor(
-          of: find.text('Confirm business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
+      await tester.click(action('Confirm Business Declaration'));
       await tester.pump();
       expect(
         find.textContaining('Business declaration confirmed at revision'),
         findsOneComponent,
       );
       expect(
-        find.textContaining('The service response could not be verified.'),
+        find.textContaining('The confirmation could not be verified'),
         findsNothing,
       );
       // The owner is never told to reload, and the confirmation is never
@@ -358,16 +361,9 @@ void main() {
   // confirmation already succeeded is what made a successful confirm look like
   // a failure and invited the duplicate click that produced this refusal.
   testComponents(
-    'a duplicate confirm reports the already-confirmed state, not a reload',
+    'a duplicate confirm settles into the confirmed state, not a reload',
     (tester) async {
       tester.pumpComponent(panel);
-      await tester.pump();
-      await tester.click(
-        find.ancestor(
-          of: find.text('Review business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
       await tester.pump();
       // The server refuses because this revision is already confirmed, and the
       // current confirmation it returns agrees.
@@ -376,20 +372,12 @@ void main() {
         'private diagnostics',
         backendCode: 'M2_ALREADY_CONFIRMED_OR_CHANGED',
       );
-      await tester.click(
-        find.ancestor(
-          of: find.text('Confirm business declaration'),
-          matching: find.tag('button'),
-        ),
-      );
+      await tester.click(action('Confirm Business Declaration'));
       await tester.pump();
       await tester.pump();
-      expect(
-        find.textContaining('is already confirmed, so nothing further'),
-        findsOneComponent,
-      );
-      expect(find.textContaining('Reload saved declarations'), findsNothing);
       expect(find.textContaining('private diagnostics'), findsNothing);
+      expect(find.textContaining('Reload saved declarations'), findsNothing);
+      expect(find.text('Continue to Research Objectives'), findsOneComponent);
     },
   );
 }

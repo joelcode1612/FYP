@@ -96,19 +96,14 @@ _NEGATION_MARKERS = (
 def prohibited_claim_findings(text: str) -> list[dict]:
     """Every prohibited-vocabulary hit in ``text``, classified as asserted or denied.
 
-    This exists because the enforcement rule is a bare literal match: it cannot
+    This handles the former bare literal-match rule, which could not
     tell "this questionnaire establishes actual demand" from "this questionnaire
     cannot establish actual demand", and it refuses both. Those sentences have
     opposite scientific meanings, and the second is the *limitation* the
     contract requires a candidate to state.
 
-    The function is a **diagnostic**. ``validate_candidate`` keeps the literal
-    rule unchanged, because relaxing an authoritative scientific prohibition is
-    an owner decision, not an implementation detail — see
-    ``deliverables/QG_PRODUCTION_CORRECTION/02_PROMPT_CONTRACT_ALIGNMENT.md``.
-    What this makes possible today is that a refusal can record *which* sentence
-    tripped it and whether the model was asserting or denying, so the defect is
-    measurable rather than anecdotal.
+    The owner-authorized individual generation correction uses this same
+    classifier for admission: a denial of demand is a limitation, not a claim.
 
     Deterministic: same text in, same list out, ordered by position.
     """
@@ -117,8 +112,10 @@ def prohibited_claim_findings(text: str) -> list[dict]:
     for sentence in _SENTENCE.split(lowered):
         for pattern, code in PROHIBITED_CLAIM_PATTERNS:
             for match in re.finditer(pattern, sentence):
-                prefix = sentence[:match.start()]
+                prefix = re.split(r';|\bbut\b|\bhowever\b|\byet\b|\band\b',sentence[:match.start()])[-1]
                 marker = next((m for m in _NEGATION_MARKERS if m in prefix), None)
+                if re.search(r'\bnot\b[^.;]{0,80}$',prefix):
+                    marker = 'not'
                 findings.append({
                     'code': code,
                     'term': match.group(0),
@@ -413,6 +410,10 @@ def validate_candidate(raw, facts: ConfirmedFacts) -> QGCandidate:
             if not any(token.strip() in source for source in offer_sources):
                 raise WorkflowHeld('QG_UNSOURCED_OFFER_COMPONENT')
 
+    option_amounts = _currency(' '.join(candidate.response_options))
+    if not option_amounts <= set(facts.confirmed_currency):
+        raise WorkflowHeld('QG_UNSOURCED_AMOUNT')
+
     # -- response coding must be internally coherent --------------------
     codes, labels, routing = (candidate.response_codes, candidate.response_options,
                               candidate.routing)
@@ -440,9 +441,9 @@ def validate_candidate(raw, facts: ConfirmedFacts) -> QGCandidate:
         raise WorkflowHeld('QG_LIMITATIONS_INCOMPLETE')
     claim_text = ' '.join((candidate.construct_interpretation, candidate.question,
                            candidate.denominator_specification)).casefold()
-    for pattern, code in PROHIBITED_CLAIM_PATTERNS:
-        if re.search(pattern, claim_text):
-            raise WorkflowHeld(code)
+    for finding in prohibited_claim_findings(claim_text):
+        if not finding['negated']:
+            raise WorkflowHeld(finding['code'])
 
     # -- the model must say which confirmed facts it used ---------------
     if not candidate.used_confirmed_facts:

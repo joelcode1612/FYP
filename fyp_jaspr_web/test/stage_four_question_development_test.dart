@@ -125,6 +125,29 @@ final class _FakeProposals implements BdjObjectiveProposalPort {
       super.noSuchMethod(invocation);
 }
 
+final class _FailingProposals implements BdjObjectiveProposalPort {
+  /// The server's own sentence for `BDJ_OBJECTIVE_CONTRACT_NOT_SELECTED`, which
+  /// is what a deployment whose BDJ arm is `findings` returned on every Stage 4
+  /// load before the read routes stopped consulting the generation contract.
+  static const _message = 'Objective proposals are not enabled for this workflow.';
+
+  @override
+  Future<ApiResult<BdjObjectiveProposalList>> list({
+    required String assessmentId,
+    required int expectedRevision,
+    required String contextId,
+  }) async => const ApiResult<BdjObjectiveProposalList>.error(
+    AssessmentFailure(
+      code: 'BDJ_OBJECTIVE_CONTRACT_NOT_SELECTED',
+      message: _message,
+    ),
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      super.noSuchMethod(invocation);
+}
+
 final class _FakeStageFourFive implements StageFourFivePort {
   _FakeStageFourFive({this.reports = const {}});
 
@@ -593,5 +616,58 @@ void main() {
     // Both eligible objectives, in the order the surface lists them, and not the
     // unapproved one.
     expect(proposalIds, ['b2', 'b4']);
+  });
+
+  // A failed legacy proposal read must not be the page's failure.
+  //
+  // The legacy readback is a BDJ artefact: it exists only where the objective
+  // output arm is selected and a governed pass has run. Before this change its
+  // failure returned early, so an assessment whose objectives were available
+  // through the canonical registry still showed "The research objectives could
+  // not be read". The fix steps over the failure; the error is reported only
+  // when the transport has no canonical read to fall back on, which is what
+  // this fake exercises (`StageFourFivePort`, not `StageFourFiveApi`).
+  test('a failed legacy proposal read is stepped over, not returned from', () async {
+    final container = ProviderContainer(
+      overrides: [
+        stage4DevelopmentPortsProvider.overrideWithValue(
+          Stage4DevelopmentPorts(
+            binding: _FakeBinding(),
+            proposals: _FailingProposals(),
+            stageFourFive: _FakeStageFourFive(),
+            generation: _FakeGeneration(
+              const QgBatchResult(
+                contractVersion: 'sitewise-qg-batch-generation/1',
+                results: [],
+                requested: 0,
+                completed: 0,
+                refused: 0,
+                persisted: 0,
+                combinedPrompt: false,
+                questionsRequested: 0,
+                questionsReturned: 0,
+                shortfall: 0,
+                objectivesAttempted: 0,
+                dispatchesModel: false,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(stage4DevelopmentProvider, (_, _) {});
+
+    final notifier = container.read(stage4DevelopmentProvider.notifier);
+    await notifier.bind('m2-1');
+
+    // The load ran to completion rather than being abandoned at the legacy read.
+    expect(notifier.state.loading, isFalse);
+    // With no canonical transport, the legacy failure is still reported — the
+    // failure is stepped over, not swallowed.
+    expect(notifier.state.error, isNotNull);
+    expect(notifier.state.error, contains('not enabled for this workflow'));
+    // And no eligibility read was issued for a proposal that was never read.
+    expect(notifier.state.objectives.objectives, isEmpty);
   });
 }

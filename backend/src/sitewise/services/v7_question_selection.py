@@ -18,7 +18,8 @@ def current(engine, *, actor_id, assessment_id):
     return source, provenance
 
 def rows(conn, *, actor_id, assessment_id):
-    return [dict(r) for r in conn.execute(text("""
+    from sitewise.services.live_question_revision import annotate
+    records=[dict(r) for r in conn.execute(text("""
       SELECT q.*, r.execution_mode, r.model_provider, r.model_requested, r.bcb_fingerprint,
              r.context_packet_hash, r.receipt_json
         FROM public.m2_qg_v7_questions q JOIN public.m2_qg_v7_runs r USING(run_id)
@@ -26,6 +27,7 @@ def rows(conn, *, actor_id, assessment_id):
        WHERE q.assessment_id=:a AND q.owner_user_id=:u AND a.owner_user_id=:u
        ORDER BY q.created_at, q.question_row_id
     """), {'a': str(assessment_id), 'u': str(actor_id)}).mappings()]
+    return annotate(conn,records,assessment_id)
 
 def events(conn, assessment_id):
     if not adopted(conn):
@@ -48,6 +50,7 @@ def requirements(conn, *, actor_id, assessment_id):
 
 def reasons(row, source, provenance, conn=None, requirement=None):
     out=[]
+    if row.get('superseded_by_question_id'):out.append('QUESTION_VERSION_SUPERSEDED')
     if requirement != "QUESTIONNAIRE": out.append("OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE")
     if question_provenance.eligibility(row) != 'ELIGIBLE': out.append('PROVENANCE_NOT_ELIGIBLE')
     if row['state'] != 'APPROVED': out.append('NOT_APPROVED')
@@ -63,7 +66,9 @@ def reasons(row, source, provenance, conn=None, requirement=None):
         except WorkflowHeld:
             out.append('OBJECTIVE_APPROVAL_NOT_CURRENT')
     body=GeneratedQuestion.model_validate(row['question_json'])
-    if digest(body.model_dump(mode='json')) != row['question_sha256']: out.append('QUESTION_DIGEST_MISMATCH')
+    # Verify the immutable stored document, without adding newly optional fields
+    # to historical questions before calculating their original digest.
+    if digest(row['question_json']) != row['question_sha256']: out.append('QUESTION_DIGEST_MISMATCH')
     if not (row['receipt_json'] or {}).get('validation'): out.append('VALIDATION_RECEIPT_MISSING')
     return out
 
@@ -78,13 +83,24 @@ def project(row, event, source, provenance, conn=None, requirement=None):
     if bound and event['action'] in ('SELECT','CONFIRM'):
         codes=event['expected_option_codes']
         if (not codes or not set(codes)<= {o['code'] for o in body['options']}
-            or not body['min_selections']<=len(codes)<=body['max_selections']):
+            or not body['min_selections']<=len(codes)<=body['max_selections']
+            or (len(codes)>1 and any(o.get('exclusive') and o['code'] in codes for o in body['options']))):
             blocked.append('OWNER_INTENTION_INVALID')
     confirmed=bound and event['action']=='CONFIRM' and not blocked
     options=[{**o,'order':i,'order_source':'PERSISTED_V7'} for i,o in enumerate(body['options'])]
     return {**body, 'v7_question':body, 'limitations':'; '.join(body['limitations']),
+        'manual_revision':row.get('manual_revision'),
+        'superseded_by_question_id':row.get('superseded_by_question_id'),
+        **({'source':'MANUAL','origin':'MANUAL','provenance':'MANUAL_AUTHORED','source_kind':'MANUAL','answer_origin':'MANUAL_CORRECTION_OF_LIVE'}
+           if row.get('manual_revision') else {}),
+        'reporting_basis':('HYPOTHETICAL_CUSTOMER_PREFERENCE' if body.get('question_purpose')=='EXPLORATION'
+                          else 'CONFIRMED_BUSINESS_PLAN' if body.get('question_purpose')=='VALIDATION'
+                          else 'UNCLASSIFIED_HISTORICAL'),
+        'potential_improvement_only':body.get('question_purpose')=='EXPLORATION',
         'justification':body['rationale'], 'options':options, 'candidate_id':'v7:'+str(row['question_row_id']),
         'question_row_id':str(row['question_row_id']), 'assessment_id':str(row['assessment_id']),
+        'question_version':row['question_sha256'],
+        'response_codes':[o['code'] for o in body['options']],
         'objective_id':row['objective_id'], 'question':body['stem'],
         'assessment_revision':row['assessment_revision'],
         'confirmation_id':str(row['confirmation_id']),
@@ -108,10 +124,14 @@ def read(engine, *, actor_id, assessment_id):
         _bind(conn,actor_id)
         es=events(conn,assessment_id)
         req=requirements(conn,actor_id=actor_id,assessment_id=assessment_id)
+        candidates=[project(r,es.get(str(r['question_row_id'])),source,p,conn,req.get(r['objective_id']))
+                    for r in rows(conn,actor_id=actor_id,assessment_id=assessment_id)]
         return {'schema_adopted':adopted(conn), 'revision':p['revision'],
                 'confirmation_id':p['confirmation_id'],
-                'candidates':[project(r,es.get(str(r['question_row_id'])),source,p,conn,req.get(r['objective_id']))
-                    for r in rows(conn,actor_id=actor_id,assessment_id=assessment_id)]}
+                'candidates':[c for c in candidates if not c.get('superseded_by_question_id')
+                              and not question_provenance.is_test_double(c)],
+                'historical_candidates':[c for c in candidates if c.get('superseded_by_question_id')],
+                'excluded_test_candidates':[c for c in candidates if question_provenance.is_test_double(c)]}
 
 def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
            confirmation_id, action, expected_option_codes, rationale):
@@ -136,7 +156,8 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
         codes=list(dict.fromkeys(expected_option_codes))
         body=GeneratedQuestion.model_validate(row['question_json'])
         if action!='DESELECT' and (not codes or not set(codes)<= {o.code for o in body.options}
-            or not body.min_selections<=len(codes)<=body.max_selections):
+            or not body.min_selections<=len(codes)<=body.max_selections
+            or (len(codes)>1 and any(o.exclusive and o.code in codes for o in body.options))):
             raise WorkflowHeld('V7_OWNER_INTENTION_REQUIRED')
         previous=events(conn,assessment_id).get(str(row_id))
         if action=='CONFIRM' and (not previous or previous['action'] not in ('SELECT','CONFIRM')

@@ -133,9 +133,12 @@ def load_authorization(path: Path | str | None = None) -> dict:
     missing = [k for k in required if k not in payload]
     if missing:
         raise WorkflowHeld('RD_AUTHORIZATION_INVALID')
-    if payload['purpose'] != RD_PURPOSE:
+    from sitewise.project1.ai_processing_consent import RD_POOL_PURPOSE
+    from sitewise.project1.routing_design_prompt import POOL_PROMPT_VERSION
+    pool_mode=payload['purpose']==RD_POOL_PURPOSE
+    if payload['purpose'] not in (RD_PURPOSE,RD_POOL_PURPOSE):
         raise WorkflowHeld('RD_AUTHORIZATION_PURPOSE_MISMATCH')
-    if payload['prompt_version'] != RD_PROMPT_VERSION:
+    if payload['prompt_version'] != (POOL_PROMPT_VERSION if pool_mode else RD_PROMPT_VERSION):
         raise WorkflowHeld('RD_AUTHORIZATION_PROMPT_MISMATCH')
     if payload['model'] != MODEL or payload['endpoint'] != ENDPOINT:
         raise WorkflowHeld('RD_AUTHORIZATION_PROVIDER_MISMATCH')
@@ -193,11 +196,11 @@ def save_authorization(payload: dict, path: Path | str | None = None) -> Path:
     return target
 
 
-def _registered_prompt() -> object:
+def _registered_prompt(key='ROUTING_DESIGN') -> object:
     """The registry entry, or a refusal that names the missing key."""
-    if 'ROUTING_DESIGN' not in PROMPTS:
+    if key not in PROMPTS:
         raise WorkflowHeld('PROMPT_KEY_NOT_REGISTERED')
-    return PROMPTS['ROUTING_DESIGN']
+    return PROMPTS[key]
 
 
 class RoutingDesignDispatcher:
@@ -280,20 +283,24 @@ class RoutingDesignDispatcher:
             # longer describes what would be sent.
             raise WorkflowHeld('RD_CALL_CONTEXT_MISMATCH')
 
-        verify_rd_consent(auth['consent'], endpoint=ENDPOINT, model=MODEL,
-                          owner_id=auth.get('consent_owner_id') or self.owner_id)
-
-        prompt = _registered_prompt()
+        from sitewise.project1.ai_processing_consent import RD_POOL_PURPOSE, verify_rd_pool_consent
+        pool_mode=auth.get('purpose')==RD_POOL_PURPOSE
+        verifier=verify_rd_pool_consent if pool_mode else verify_rd_consent
+        verifier(auth['consent'], endpoint=ENDPOINT, model=MODEL,
+                 owner_id=auth.get('consent_owner_id') or self.owner_id)
+        prompt = _registered_prompt('ROUTING_DESIGN_POOL' if pool_mode else 'ROUTING_DESIGN')
         if prompt.version != auth['prompt_version']:
             raise WorkflowHeld('RD_PROMPT_VERSION_MISMATCH')
         if prompt.fingerprint != auth['prompt_fingerprint']:
             raise WorkflowHeld('RD_PROMPT_HASH_MISMATCH')
 
-        disclosure = SyntheticRoutingDesignDisclosure(SyntheticRoutingDesignAuthorization(
-            run_id=call_id,
-            source_fingerprint=context_digest,
-            operator_receipt=auth['operator_receipt'],
-            max_attempts=1))
+        if pool_mode:
+            from sitewise.services.routing_pool_integration import ConfirmedPoolDisclosure
+            disclosure=ConfirmedPoolDisclosure(auth,self.owner_id,context_digest)
+        else:
+            disclosure = SyntheticRoutingDesignDisclosure(SyntheticRoutingDesignAuthorization(
+                run_id=call_id,source_fingerprint=context_digest,
+                operator_receipt=auth['operator_receipt'],max_attempts=1))
         return {'prompt': prompt, 'disclosure': disclosure, 'binding': binding}
 
     def dispatch(self, call_id: str, *, context, prompt_body: dict,
@@ -308,6 +315,13 @@ class RoutingDesignDispatcher:
         guarantees, and the guarantees are the whole point.
         """
         packet = dict(prompt_body['context'])
+        from sitewise.project1.routing_design_prompt import build_prompt
+        from sitewise.project1.ai_processing_consent import RD_POOL_PURPOSE
+        pool_mode=self.authorization.get('purpose')==RD_POOL_PURPOSE
+        if pool_mode!=any(q.origin=='CONFIRMED' for q in context.questions):
+            raise WorkflowHeld('RD_DISCLOSURE_CONTEXT_CLASS_MISMATCH')
+        if prompt_body != build_prompt(context):
+            raise WorkflowHeld('RD_DISPATCH_PROMPT_BODY_MISMATCH')
         if packet.get('schema_version') != RD_SCHEMA_VERSION:
             raise WorkflowHeld('DISCLOSURE_SOURCE_CLASS_INVALID')
         verified = self.verify(call_id, context_digest=packet['source_fingerprint'])
@@ -347,10 +361,10 @@ class RoutingDesignDispatcher:
             'call_id': call_id,
             'configuration_id': context.configuration_id,
             'stage': self.stage,
-            'purpose': RD_PURPOSE,
+            'purpose': self.authorization['purpose'],
             'schema_version': RD_SCHEMA_VERSION,
             'contract_version': prompt_body['contract_version'],
-            'prompt_key': 'ROUTING_DESIGN',
+            'prompt_key': ('ROUTING_DESIGN_POOL' if any(q.origin=='CONFIRMED' for q in context.questions) else 'ROUTING_DESIGN'),
             'prompt_version': prompt.version,
             'prompt_fingerprint': prompt.fingerprint,
             'prompt_sha256': prompt_body['prompt_sha256'],
@@ -383,9 +397,19 @@ class RoutingDesignDispatcher:
             'started_at': datetime.now(timezone.utc).isoformat(),
         }
         try:
-            with _capture_content() as box:
-                raw = self.provider.complete(prompt_body['messages'], output_type)
-            record['raw_response'] = box.get('content')
+            if pool_mode:
+                # Per-instance evidence avoids globally patching the JSON parser
+                # while independent QG requests may be running concurrently.
+                raw_path=self.evidence_path.with_suffix('.provider.json')
+                raw_path.parent.mkdir(parents=True,exist_ok=True)
+                self.provider.evidence_path=raw_path
+                raw=self.provider.complete(prompt_body['messages'],output_type)
+                envelope=json.loads(raw_path.read_text(encoding='utf-8'))
+                record['raw_response']=(envelope.get('choices') or [{}])[0].get('message',{}).get('content')
+            else:
+                with _capture_content() as box:
+                    raw = self.provider.complete(prompt_body['messages'], output_type)
+                record['raw_response'] = box.get('content')
             record['parsed_response'] = raw
             record['validation'] = {'result': 'PARSED'}
             record['provider_execution'] = self.provider.last_execution
@@ -478,8 +502,8 @@ class RoutingDesignDispatcher:
 
         return {
             'structural_validation': reports,
-            'structure': (evaluate_candidates(admitted_proposals, context)
-                          if admitted_proposals else None),
+            'structure': (evaluate_candidates(admitted, context)
+                          if admitted else None),
             'reference_comparison': reference,
             'nonresponse': [self._nonresponse(c, context) for c in admitted_proposals],
             'design_cards': [

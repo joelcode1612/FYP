@@ -1,0 +1,48 @@
+{
+  "granted": true,
+  "consent_ids": [
+    {
+      "request_number": 1,
+      "objective_id": "O01",
+      "consent_id": "421119d0-ab3a-4b10-a7e4-c3b5370bd3c2"
+    },
+    {
+      "request_number": 2,
+      "objective_id": "O01",
+      "consent_id": "55af19c0-9b32-4124-aa57-8bae71423af3"
+    },
+    {
+      "request_number": 3,
+      "objective_id": "O02",
+      "consent_id": "911c0069-ff1c-496e-8570-e0e0f22ad326"
+    },
+    {
+      "request_number": 4,
+      "objective_id": "O02",
+      "consent_id": "0204045f-1551-48d3-869c-f67741771e73"
+    },
+    {
+      "request_number": 5,
+      "objective_id": "O05",
+      "consent_id": "17da7651-062c-48bf-8336-c14188ffc8c1"
+    },
+    {
+      "request_number": 6,
+      "objective_id": "O05",
+      "consent_id": "23e08cdb-ef77-4b09-ad23-cd08a1fa396c"
+    },
+    {
+      "request_number": 7,
+      "objective_id": "O06",
+      "consent_id": "ce292618-b176-4874-944d-6960bdf17440"
+    },
+    {
+      "request_number": 8,
+      "objective_id": "O06",
+      "consent_id": "a0f7587c-2859-48a7-bebe-6efcca4e8d1d"
+    }
+  ],
+  "manifest_sha256": "ade0f50be2ab0185a14344448ea7318cee4f3d1c28c5f2076497f661a4b76b77",
+  "dispatched": false,
+  "fielding_authorized": false
+}

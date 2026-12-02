@@ -200,7 +200,12 @@ void main() {
       tester.pumpComponent(_view(
         composition: ReportComposition.tryParse(_compositionJson()),
       ));
-      expect(find.text('Composed section availability'), findsOneComponent);
+      // Section 08 became part of 07 Methodology and Limitations; the backend
+      // table is still present but behind a disclosure, and it is labelled with
+      // the backend's own section identity so it cannot be mistaken for the
+      // document's seven presentation headings.
+      expect(find.text('Measurement Coverage'), findsOneComponent);
+      expect(find.textContaining('Backend section states'), findsOneComponent);
       expect(find.text('Withheld'), findsNComponents(2));
       expect(find.text('Not applicable'), findsOneComponent);
       expect(find.text('Composed by the backend: '), findsOneComponent);
@@ -211,8 +216,10 @@ void main() {
 
     testComponents('states when the composition could not be read', (tester) {
       tester.pumpComponent(_view());
-      expect(find.text('Composed section availability'), findsOneComponent);
-      expect(find.text('Not read'), findsOneComponent);
+      expect(find.text('Measurement Coverage'), findsOneComponent);
+      // Two distinct absences: the coverage card's pill and the sources card's
+      // own state. Both are true, and neither may be collapsed into the other.
+      expect(find.text('Not read'), findsNComponents(2));
       expect(
         find.textContaining('could not be read for this report'),
         findsOneComponent,
@@ -220,39 +227,27 @@ void main() {
     });
   });
 
-  group('Section 06 renders Section B from the composition', () {
-    testComponents('an admitted item is shown as unmeasured, not as a zero', (tester) {
+  group('Section 06 is no longer a separate section', () {
+    testComponents('additional questions are not rendered as their own section',
+        (tester) {
       final composition = ReportComposition.tryParse(
         _compositionJson(items: [_item()]),
       );
       tester.pumpComponent(_view(composition: composition));
-      expect(find.text('Additional research questions'), findsOneComponent);
+      // The section was removed with the decision-history panels: an added
+      // question is research intent, not a customer result, and it belongs
+      // beside the questionnaire it modifies rather than in a section of its
+      // own. The composition still carries it — only the presentation changed.
+      expect(find.text('Additional research questions'), findsNothing);
+      expect(find.text('No additional questions were added'), findsNothing);
+      expect(find.textContaining('Your intended answer'), findsNothing);
       expect(
-        find.text('How often would you buy fresh produce here?'),
-        findsOneComponent,
+        find.ancestor(
+          of: find.text('Additional questions'),
+          matching: find.tag('button'),
+        ),
+        findsNothing,
       );
-      expect(find.text('Not measured'), findsOneComponent);
-      expect(find.textContaining('measurement level unestablished'),
-          findsOneComponent);
-      expect(find.textContaining('denominator unestablished'), findsOneComponent);
-    });
-
-    testComponents('the intended answer is labelled as an intention', (tester) {
-      final composition = ReportComposition.tryParse(
-        _compositionJson(items: [_item()]),
-      );
-      tester.pumpComponent(_view(composition: composition));
-      expect(
-        find.textContaining('Your intended answer (not a respondent answer)'),
-        findsOneComponent,
-      );
-    });
-
-    testComponents('an empty Section B says so and does not block', (tester) {
-      final composition = ReportComposition.tryParse(_compositionJson());
-      tester.pumpComponent(_view(composition: composition));
-      expect(find.text('No additional questions were added'), findsOneComponent);
-      expect(find.text('detail for 06'), findsOneComponent);
     });
   });
 
@@ -303,16 +298,16 @@ void main() {
     });
   });
 
-  group('Section 06 names the stage, not just a review decision', () {
-    testComponents('a candidate submitted for review is not called admitted',
-        (tester) {
-      tester.pumpComponent(_view(
-        composition: ReportComposition.tryParse(_compositionJson(items: [_item()])),
-      ));
-      expect(
-        find.textContaining('submitted for review, not admitted'),
-        findsOneComponent,
-      );
+  group('Section 06 data contract is preserved without its own section', () {
+    test('an added question keeps its admission stage on the composition', () {
+      // The presentation section was removed, but the composition still carries
+      // the stage, and nothing may upgrade it: "submitted for review" is not
+      // "admitted". This is the data-layer half of the old assertion.
+      final composition = ReportComposition.tryParse(
+        _compositionJson(items: [_item()]),
+      )!;
+      expect(composition.byIndex('06')!.items.single.admissionStage,
+          'CANDIDATE_SUBMITTED_FOR_REVIEW');
     });
 
     test('an unknown stage is not guessed at', () {
@@ -325,7 +320,7 @@ void main() {
     });
   });
 
-  group('Section 03 renders the finding state it was given', () {
+  group('The finding state is carried into Research Summary', () {
     testComponents('an unexecuted evaluation is not shown as no findings',
         (tester) {
       final json = _compositionJson();
@@ -339,10 +334,15 @@ void main() {
       tester.pumpComponent(
         _view(composition: ReportComposition.tryParse(json)),
       );
+      // The standalone findings section is gone; the same stored state is now
+      // reported as an important business concern in section 06, and the
+      // backend's own detail sentence is quoted rather than paraphrased.
       expect(
-        find.text('The findings evaluation has not run yet'),
+        find.text('The finding evaluation has not run to a result.'),
         findsOneComponent,
       );
+      expect(find.text('Important business concerns'), findsOneComponent);
+      expect(find.text('Not run'), findsOneComponent);
     });
   });
 }

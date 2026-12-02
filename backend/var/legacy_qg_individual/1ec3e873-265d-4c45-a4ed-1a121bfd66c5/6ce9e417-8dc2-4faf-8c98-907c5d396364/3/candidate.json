@@ -1,0 +1,58 @@
+{
+  "decision": "DRAFT",
+  "question": "Which best describes your relationship to Selangor (the study area) at present? Select one.",
+  "justification": "Objective O06 seeks interest reported by a verified respondent segment. Confirmed facts identify Selangor as the study area and name OFFICE_WORKERS and VISITORS as intended customer groups. A fixed-option self-identification item can support same-session segment linkage without measuring interest itself. It does not require unresolved price, product, package-size, service-format or location facts. A source-grounded, answerable single-choice proposal remains possible, so DRAFT is used and no abstention is needed.",
+  "denominator_specification": "Codes OFFICE_WORKER, VISITOR, BOTH and NEITHER are in the denominator; code PREFER_NOT_TO_SAY is excluded and reported separately.",
+  "unresolved_assumptions": [
+    "Respondents interpret Selangor as the confirmed study area.",
+    "OFFICE_WORKER and VISITOR are self-reported labels, not externally verified statuses.",
+    "This support item must be linked within the same session to a separately answered interest item.",
+    "The item does not itself measure interest, demand or segment-level findings.",
+    "Prefer not to say is excluded from the denominator and reported separately."
+  ],
+  "missing_business_facts": [],
+  "used_confirmed_facts": [
+    "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+    "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227"
+  ],
+  "abstention_code": null,
+  "fixed_measurement": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "response_format": "SINGLE_CHOICE",
+    "construct": "Self-reported relationship to the Selangor study area for segment-identification support only: office worker, visitor, both, neither, or prefer not to say. This is not an interest measure or verified membership measure.",
+    "population": "Respondents answering the paired interest item in the same session; self-reported relationship only, with no external verification of office-worker or visitor status.",
+    "reference_period": "Current status at the time of survey; no recall window.",
+    "options": [
+      {
+        "code": "OFFICE_WORKER",
+        "label": "An office worker in Selangor",
+        "order": 0
+      },
+      {
+        "code": "VISITOR",
+        "label": "A visitor to Selangor",
+        "order": 1
+      },
+      {
+        "code": "BOTH",
+        "label": "Both an office worker in Selangor and a visitor to Selangor",
+        "order": 2
+      },
+      {
+        "code": "NEITHER",
+        "label": "Neither",
+        "order": 3
+      },
+      {
+        "code": "PREFER_NOT_TO_SAY",
+        "label": "Prefer not to say",
+        "order": 4
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 1,
+    "exclusive_codes": [],
+    "interpretation": "Responses classify self-reported relationship only. In the single-choice format, OFFICE_WORKER, VISITOR, BOTH and NEITHER are substantive response categories; PREFER_NOT_TO_SAY is non-substantive and excluded from the denominator. The item is a support item, not an interest measure, and must be linked within the same session to an independently answered interest item. It cannot by itself establish segment interest or verify external membership.",
+    "limitations": "Self-report only; no verification of office employment or visitor status. The labels 'office worker', 'visitor' and 'both' may be interpreted differently by respondents. Same-session linkage to a separately answered interest item is required before any segment interpretation. PREFER_NOT_TO_SAY is excluded from the denominator. No inference about demand, profit or missing numerical thresholds is supported."
+  }
+}

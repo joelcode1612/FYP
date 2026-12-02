@@ -429,6 +429,43 @@ RD_ENTIRE_CONTEXT_PACKET = False
 #: One grant, one attempt. Four configurations need four grants, not one wide one.
 RD_MAX_ATTEMPTS = 1
 
+# A distinct disclosure is required: historical RD consent promised that no
+# confirmed business declaration would leave the application.
+RD_POOL_CONSENT_VERSION = 'ai-processing-consent-rd-pool/1'
+RD_POOL_PURPOSE = ('Propose routing dependencies for the entire owner-confirmed '
+    'questionnaire pool. Question wording may contain confirmed business facts '
+    'and explicitly hypothetical alternatives. No customer answers are sent. '
+    'Generated routing is a draft requiring separate review and adoption.')
+RD_POOL_DATA_SHARED = ('confirmed_question_versions', 'response_codes_and_labels',
+    'question_measurement_specifications', 'research_objective_associations',
+    'answer_fact_domains', 'questionnaire_and_bcb_provenance')
+
+
+def rd_pool_disclosure(*, endpoint, model):
+    return {'contract_version':RD_POOL_CONSENT_VERSION, 'provider':PROVIDER,
+        'endpoint':endpoint, 'model':model, 'purpose':RD_POOL_PURPOSE,
+        'data_shared':list(RD_POOL_DATA_SHARED), 'entire_context_packet':False,
+        'single_attempt':True, 'max_attempts':1}
+
+
+def build_rd_pool_consent(*, granted, endpoint, model, owner_id, disclosure_digest):
+    terms=rd_pool_disclosure(endpoint=endpoint,model=model)
+    if granted is not True or disclosure_digest != consent_digest(terms):
+        raise WorkflowHeld('AI_PROCESSING_RD_POOL_CONSENT_REQUIRED')
+    block={**terms,'decision':GRANTED,'granted_by':str(owner_id)}
+    return {**block,'consent_digest':consent_digest(block)}
+
+
+def verify_rd_pool_consent(block, *, endpoint, model, owner_id):
+    terms=rd_pool_disclosure(endpoint=endpoint,model=model)
+    if not isinstance(block,dict) or any(block.get(k)!=v for k,v in terms.items()):
+        raise WorkflowHeld('AI_PROCESSING_RD_POOL_SCOPE_MISMATCH')
+    if block.get('decision')!=GRANTED or block.get('granted_by')!=str(owner_id):
+        raise WorkflowHeld('AI_PROCESSING_RD_POOL_CONSENT_REQUIRED')
+    if block.get('consent_digest')!=consent_digest(block):
+        raise WorkflowHeld('AI_PROCESSING_RD_POOL_CONSENT_TAMPERED')
+    return block
+
 
 def build_rd_consent(*, request, endpoint: str, model: str, owner_id) -> dict:
     """Turn an explicit routing-design decision into the canonical RD block.

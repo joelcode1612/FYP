@@ -495,6 +495,26 @@ def runtime_validation(candidate: Mapping) -> dict:
     A candidate whose declarations are insufficient or mutually inconsistent is
     refused here, at composition, rather than repaired into something plausible.
     """
+    body=candidate.get('v7_question')
+    if body:
+        from sitewise.project1.qg_v7 import GeneratedQuestion
+        from sitewise.project1.contracts import digest
+        GeneratedQuestion.model_validate(body)
+        if digest(body)!=candidate.get('question_version'):
+            raise WorkflowHeld('CQ_ADDITIONAL_QUESTION_VERSION_MISMATCH')
+        codes=[o['code'] for o in body['options']]
+        substantive=set(body['measurement_rules']['denominator_codes'])
+        non=set(body['measurement_rules']['non_substantive_codes'])
+        if substantive & non or substantive|non!=set(codes):
+            raise WorkflowHeld('CQ_ADDITIONAL_MEASUREMENT_PARTITION_INVALID')
+        fmt=body['response_format']
+        if fmt not in _RUNTIME_TYPE: raise WorkflowHeld('CQ_ADDITIONAL_FORMAT_UNSUPPORTED')
+        return {'id':candidate['candidate_id'],'type':_RUNTIME_TYPE[fmt],'codes':codes,
+            'substantive_codes':[c for c in codes if c in substantive],
+            'exclusive_codes':[o['code'] for o in body['options'] if o.get('exclusive')],
+            'option_to_state_map':{c:'ANSWERED_SUBSTANTIVE' if c in substantive else 'ANSWERED_NON_SUBSTANTIVE' for c in codes},
+            'max_selections':body['max_selections'],'min_selections':body['min_selections'],
+            'counts_toward_max_selections':codes}
     response_format = str(candidate.get('response_format') or '')
     if response_format not in _RUNTIME_TYPE:
         raise WorkflowHeld('CQ_ADDITIONAL_FORMAT_UNSUPPORTED')
@@ -533,6 +553,10 @@ def build_additional_item(candidate: Mapping, *, order: int) -> dict:
     review = candidate.get('review') or {}
     _affirmative, _reason, basis = status_verdicts(candidate)
     return {
+        **({key:candidate.get(key) for key in (
+            'question_purpose','measurement_purpose','measurement_rules',
+            'business_anchor','reporting_basis','potential_improvement_only')}
+           if candidate.get('question_purpose') else {}),
         'item_id': str(candidate.get('candidate_id')),
         'section': SECTION_ADDITIONAL,
         'display_order': order,
@@ -549,6 +573,11 @@ def build_additional_item(candidate: Mapping, *, order: int) -> dict:
         'objective_admission_id': candidate.get('objective_admission_id'),
         'measurement_id': candidate.get('measurement_id'),
         'measurement_version': candidate.get('measurement_version'),
+        **({'question_version':candidate['question_version'],
+            'measurement_specification':(candidate['v7_question'].get('legacy_candidate') or {}).get('fixed_measurement')
+                                       or candidate['v7_question']['measurement_rules'],
+            'question_obligation':candidate['v7_question']['obligation']}
+           if candidate.get('v7_question') else {}),
         'review_decision': review.get('decision'),
         'review_recorded_at': review.get('recorded_at'),
         # The owner's *intended* answer, entrepreneur-only metadata. It is not a

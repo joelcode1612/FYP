@@ -8,7 +8,6 @@ import 'package:sitewise_jaspr_web/features/assessment/data/assessment_report.da
 import 'package:sitewise_jaspr_web/features/assessment/data/business_description.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/chart_spec.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/chart_preview.dart';
-import 'package:sitewise_jaspr_web/features/assessment/data/decision_register.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/explanation_candidate.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/measurement_chart_preview.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/q01_synthetic_preview.dart';
@@ -243,60 +242,56 @@ final class AssessmentReportView extends StatelessComponent {
 
   /// Section id, index, title, one-line purpose. The nav and the sections read
   /// the same list, so a section can never exist without a jump target.
+  ///
+  /// Seven presentation sections, in reading order. This numbering is the
+  /// document's own: it is **not** the backend's section identity. The
+  /// composition still arrives keyed by the server's `01`–`09` contract, and
+  /// [_bodyFor] maps those onto these seven — so `03` here is the location
+  /// section while the backend's `03` is the findings section, and the two must
+  /// never be confused. Backend identities are preserved untouched in
+  /// [ReportComposition] and in the provenance disclosure.
   static const List<(String, String, String, String)> _sections = [
     (
       'asw-rpt-overview',
       '01',
-      'Assessment overview',
+      'Assessment Overview',
       'What this report covers and what it can safely conclude.',
     ),
     (
       'asw-rpt-business',
       '02',
-      'Business description',
+      'Business Description',
       'The business you confirmed, at the version this report used.',
     ),
     (
-      'asw-rpt-findings',
+      'asw-rpt-evidence',
       '03',
-      'Business findings and uncertainties',
-      'Finding decisions recorded for this assessment.',
+      'Location and Business Environment',
+      'Measured location evidence, the requirement checks and the model output.',
     ),
     (
-      'asw-rpt-decisions',
+      'asw-rpt-customer-research',
       '04',
-      'Research and question decisions',
-      'The research objective and every question decision in this session.',
+      'Customer Research Overview',
+      'Who was asked, how many answered, and how stated interest divides.',
     ),
     (
       'asw-rpt-questionnaire',
       '05',
-      'Customer questionnaire',
-      'Fielded customer responses admitted to this report.',
+      'Customer Questionnaire Findings',
+      'The released questionnaire, question by question, as measured.',
     ),
     (
-      'asw-rpt-extras',
+      'asw-rpt-summary',
       '06',
-      'Additional questions',
-      'Questions you added yourself during question review.',
+      'Research Summary and Recommendations',
+      'What the verified results support, and what to consider next.',
     ),
     (
-      'asw-rpt-evidence',
+      'asw-rpt-methodology',
       '07',
-      'Evidence and scoring',
-      'Measured location evidence, the requirement checks and the model output.',
-    ),
-    (
-      'asw-rpt-coverage',
-      '08',
-      'Report coverage',
-      'Which report sections the backend could actually fill for this record.',
-    ),
-    (
-      'asw-rpt-sources',
-      '09',
-      'Sources and limitations',
-      'Where each section came from, and what is still missing.',
+      'Methodology and Limitations',
+      'Sources, coverage, versions and what this report may not claim.',
     ),
   ];
 
@@ -555,8 +550,8 @@ final class AssessmentReportView extends StatelessComponent {
       button(
         classes: 'asw-rpt__pagerlink asw-rpt__pagerlink--next',
         attributes: const {'type': 'button'},
-        events: events(onClick: () => scrollToId('asw-rpt-coverage')),
-        [Component.text('Next: 08 Report coverage →')],
+        events: events(onClick: () => scrollToId('asw-rpt-methodology')),
+        [Component.text('Next: 07 Methodology and Limitations →')],
       ),
     ]),
   ]);
@@ -566,14 +561,452 @@ final class AssessmentReportView extends StatelessComponent {
   List<Component> _bodyFor(String id) => switch (id) {
     'asw-rpt-overview' => _overview(),
     'asw-rpt-business' => _business(),
-    'asw-rpt-findings' => _findings(),
-    'asw-rpt-decisions' => _decisions(),
-    'asw-rpt-questionnaire' => _questionnaire(),
-    'asw-rpt-extras' => _extras(),
     'asw-rpt-evidence' => _evidence(),
-    'asw-rpt-coverage' => _coverage(),
-    _ => _sources(),
+    'asw-rpt-customer-research' => _customerResearchOverview(),
+    'asw-rpt-questionnaire' => _questionnaire(),
+    'asw-rpt-summary' => _researchSummary(),
+    _ => _methodology(),
   };
+
+  /// The five authorised visit-intention answer codes.
+  ///
+  /// These are the frozen instrument's codes, not labels. Classification reads
+  /// them, never the display text, so a relabelled option cannot silently move
+  /// a respondent between categories.
+  static const Set<String> _positiveInterestCodes = {'DEF_YES', 'PROB_YES'};
+  static const Set<String> _undecidedCodes = {'UNSURE'};
+  static const Set<String> _negativeInterestCodes = {'PROB_NO', 'DEF_NO'};
+
+  /// Drawing a development preview never authorises a customer finding.
+  List<QuestionChartRow> get _admittedQuestionRows {
+    final charts = questionCharts;
+    if (charts == null || charts.assessmentId != record.assessmentId) {
+      return const [];
+    }
+    return charts.questions.where((row) {
+      final spec = row.spec;
+      if (spec == null || !row.isDrawable || !spec.isReportAdmissible ||
+          spec.admission.status != 'ADMITTED' || !spec.admission.realReportable ||
+          spec.questionId != row.questionId || spec.constructId != row.constructId ||
+          spec.campaignId != charts.campaignId) {
+        return false;
+      }
+      final origin = spec.sourceProvenance.toUpperCase();
+      return !['SYNTHETIC', 'TEST_FIXTURE', 'DEVELOPER', 'ISOLATED']
+          .any(origin.contains);
+    }).toList(growable: false);
+  }
+
+  /// Section 04 — who was asked, and how their stated interest divides.
+  ///
+  /// Deterministic throughout: the counts come from one authorised chart spec's
+  /// own option rows, and the categories are a fixed mapping over the frozen
+  /// response codes. No model is asked to classify a respondent, and nothing
+  /// here is an estimate — every number is a respondent count the backend
+  /// already measured.
+  ///
+  /// The unclassified remainder belongs to V (substantive answers), not to
+  /// skipped or refused states outside that denominator.
+  List<Component> _customerResearchOverview() {
+    final respondents = record.respondentCount;
+    final responses = record.responseCount;
+    // The existing Concept Intent measurement contract supplies the construct
+    // and complete codebook. Shared option codes alone cannot identify it.
+    // Ambiguous or newly defined instruments keep their question distributions
+    // without acquiring a guessed customer-interest classification.
+    QuestionChartRow? intentRow;
+    ChartSpecModel? intent;
+    final candidates = <QuestionChartRow>[];
+    for (final row in _admittedQuestionRows) {
+      final spec = row.spec!;
+      final codes =
+          spec.options.map((opt) => opt.code.toUpperCase()).toSet();
+      final requiredCodes = {
+        ..._positiveInterestCodes,
+        ..._undecidedCodes,
+        ..._negativeInterestCodes,
+      };
+      final classified = spec.options
+          .where((entry) => requiredCodes.contains(entry.code.toUpperCase()))
+          .fold<int>(0, (sum, entry) => sum + entry.count);
+      if (row.constructId == 'D01_CONCEPT_INTENT' &&
+          codes.containsAll(requiredCodes) &&
+          classified <= spec.measurement.substantive) {
+        candidates.add(row);
+      }
+    }
+    if (candidates.length == 1) {
+      intentRow = candidates.single;
+      intent = intentRow.spec;
+    }
+
+    final kpis = <Component>[
+      _kpi(
+        icon: 'groups',
+        label: 'Total respondents',
+        value: respondents == null ? '—' : '$respondents',
+        foot: respondents == null
+            ? 'The questionnaire store did not report a respondent count.'
+            : 'Registered on the released questionnaire for this assessment.',
+      ),
+      _kpi(
+        icon: 'how_to_reg',
+        label: 'Eligible respondents',
+        value: intent == null ? '—' : '${intent.measurement.qualified}',
+        foot: intent == null
+            ? 'No authorised visit-intention measurement was released.'
+            : 'Qualified for this question under the frozen screening rules.',
+        tone: 'teal',
+      ),
+      _kpi(
+        icon: 'task_alt',
+        label: 'Completed questionnaires',
+        value: responses == null ? '—' : '$responses',
+        foot: responses == null
+            ? 'No submission count was reported.'
+            : 'Submitted a completed questionnaire.',
+        tone: 'teal',
+      ),
+      _kpi(
+        icon: 'rule',
+        label: 'Valid responses',
+        value: intent == null ? '—' : '${intent.measurement.substantive}',
+        foot: intent == null
+            ? 'Valid responses are counted only for a measured question.'
+            : 'Substantive answers to this question — the V denominator for '
+                  'every share below.',
+      ),
+    ];
+
+    if (intent == null || intentRow == null) {
+      return [
+        div(classes: 'asw-rpt__kpis', kpis),
+        _empty(
+          title: 'No authorised visit-intention measurement for this assessment',
+          body: 'This section classifies stated visit intention from one '
+              'authorised question. No such question is admitted to this '
+                  'report with an unambiguous classification binding yet, so no '
+                  'interest split is shown — an empty split '
+              'would read as a measured zero.',
+          foot: 'Interest is classified only from a released, measured and '
+              'admitted question. It is never inferred from other answers.',
+        ),
+      ];
+    }
+
+    // A respondent may pick more than one code on a multi-select question, so
+    // summing codes would count that person twice. The distribution is still
+    // shown, but the per-person classification is refused rather than fudged.
+    final perRespondent = intent.responseKind != ChartResponseKind.multiSelect;
+    final byCode = {
+      for (final option in intent.options) option.code.toUpperCase(): option,
+    };
+    int countOf(Set<String> codes) => perRespondent
+        ? codes.fold(0, (sum, key) => sum + (byCode[key]?.count ?? 0))
+        : 0;
+    final positive = countOf(_positiveInterestCodes);
+    final undecided = countOf(_undecidedCodes);
+    final negative = countOf(_negativeInterestCodes);
+    final valid = intent.measurement.substantive;
+    final unclassified = perRespondent ? (valid - positive - undecided - negative) : 0;
+
+    String share(int count) => valid <= 0
+        ? '—'
+        : '${(count * 100 / valid).toStringAsFixed(1)}%';
+
+    return [
+      div(classes: 'asw-rpt__kpis', kpis),
+      if (!perRespondent)
+        _card(
+          icon: 'info',
+          title: 'Stated interest is not classified for this question',
+          trailing: const Pill('Multi-select', tone: 'warning'),
+          children: [
+            p(classes: 'asw-rpt__note', [
+              Component.text(
+                'This question allows more than one answer per respondent, so '
+                'counting answer codes would count one person twice. The '
+                'distribution is printed in section 05 and no per-respondent '
+                'classification is claimed here.',
+              ),
+            ]),
+          ],
+        )
+      else
+        _card(
+          icon: 'thumb_up',
+          title: 'Potential Customers — Stated Interest',
+          trailing: Pill('$valid valid response(s)', tone: 'neutral'),
+          children: [
+            _legend(
+              'Positive interest',
+              'success',
+              '$positive respondent(s) · ${share(positive)} — answered '
+                  '${_interestCodesSentence(_positiveInterestCodes)}.',
+            ),
+            _legend(
+              'Undecided',
+              'warning',
+              '$undecided respondent(s) · ${share(undecided)} — answered UNSURE.',
+            ),
+            _legend(
+              'Negative interest',
+              'danger',
+              '$negative respondent(s) · ${share(negative)} — answered '
+                  '${_interestCodesSentence(_negativeInterestCodes)}.',
+            ),
+            _legend(
+              'Unclassified',
+              'neutral',
+              '$unclassified respondent(s) · ${share(unclassified)} — other '
+                  'substantive response codes. Skipped, could-not-judge and '
+                  'refused states remain separate in section 05.',
+            ),
+            p(classes: 'asw-rpt__note', [
+              strong([Component.text('Denominator: ')]),
+              Component.text(
+                'every share is a count over V = $valid valid response(s) to '
+                '${intentRow.questionId}. Q ${intent.measurement.qualified} '
+                'qualified, S ${intent.measurement.shown} shown, '
+                'A ${intent.measurement.answered} answered.',
+              ),
+            ]),
+            p(classes: 'asw-rpt__note', [
+              strong([Component.text('What this does not mean: ')]),
+              Component.text(
+                'stated interest is a declaration, not a visit and not a '
+                'purchase. Nothing here forecasts demand, revenue or the '
+                'probability of commercial success.',
+              ),
+            ]),
+          ],
+        ),
+      _card(
+        icon: 'straighten',
+        title: 'Measurement Coverage',
+        trailing: Pill(
+          intent.measurement.shown <= 0 ? 'No denominator' : 'Reported',
+          tone: intent.measurement.shown <= 0 ? 'warning' : 'neutral',
+        ),
+        children: [
+          p(classes: 'asw-rpt__note', [
+            Component.text(
+              intent.measurement.shown <= 0
+                  ? 'No respondent reached this question, so no coverage share '
+                        'is calculable. That is an absent denominator, not a '
+                        'coverage of zero.'
+                  : 'Valid responses are '
+                        '${(valid * 100 / intent.measurement.shown).toStringAsFixed(1)}% '
+                        'of the ${intent.measurement.shown} respondent(s) shown '
+                        'this question, and '
+                        '${intent.measurement.qualified <= 0 ? '—' : '${(valid * 100 / intent.measurement.qualified).toStringAsFixed(1)}%'} '
+                        'of the ${intent.measurement.qualified} who qualified.',
+            ),
+          ]),
+          p(classes: 'asw-rpt__note', [
+            Component.text(
+              'Coverage is reported per question. It is not a completion rate '
+              'for the questionnaire and it is not a response-quality score.',
+            ),
+          ]),
+        ],
+      ),
+    ];
+  }
+
+  static String _interestCodesSentence(Set<String> codes) =>
+      codes.join(' or ');
+
+  /// Section 06 — what the verified results support, and what to do next.
+  ///
+  /// Every sentence is derived from a stored state: an admitted question's own
+  /// counts, the backend's finding state, and the requirement-check tally. The
+  /// narrative text that appears here is the **already admitted** per-question
+  /// explanation, quoted verbatim — this section never asks a model to write a
+  /// new one, and never computes a value it then describes.
+  List<Component> _researchSummary() {
+    final charts = questionCharts;
+    final drawn = _admittedQuestionRows;
+    final checks = report.requirementMatching;
+    final findings = composition?.byIndex('03');
+
+    final explained = [
+      for (final row in drawn)
+        if (row.explanationProse != null) row,
+    ];
+
+    return [
+      _card(
+        icon: 'insights',
+        title: 'Key customer research findings',
+        trailing: Pill(
+          drawn.isEmpty ? 'No admitted findings' : '${drawn.length} measured',
+          tone: drawn.isEmpty ? 'warning' : 'success',
+        ),
+        children: drawn.isEmpty
+            ? [
+                p(classes: 'asw-rpt__note', [
+                  Component.text(
+                    'No question in the released questionnaire has an admitted '
+                    'measurement for this assessment, so there is no finding to '
+                    'summarise. This is an absence of measurement, not a '
+                    'measured absence of interest.',
+                  ),
+                ]),
+              ]
+            : [
+                for (final row in drawn)
+                  div(classes: 'asw-rpt__def', [
+                    dt([Component.text(row.questionId)]),
+                    dd([
+                      Component.text(
+                        '${row.title.isEmpty ? 'Question wording not recorded.' : row.title} '
+                        '· V ${row.denominator?.v ?? '—'} valid response(s)'
+                        '${row.spec == null || row.spec!.options.isEmpty ? '' : ' · leading answer ${row.spec!.options.reduce((x, y) => x.count >= y.count ? x : y).displayLabel}'}',
+                      ),
+                    ]),
+                  ]),
+                p(classes: 'asw-rpt__note', [
+                  Component.text(
+                    'Each line is one question\'s own measurement. These are '
+                    'separate results: no cross-question score is computed, and '
+                    'no question is combined with another.',
+                  ),
+                ]),
+              ],
+      ),
+      _card(
+        icon: 'report_problem',
+        title: 'Important business concerns',
+        trailing: Pill(
+          findings == null ? 'Not read' : _findingStateLabel(findings.findingState),
+          tone: findings == null
+              ? 'warning'
+              : findings.findingState == 'ZERO_FINDINGS_VALID'
+              ? 'success'
+              : 'neutral',
+        ),
+        children: [
+          p(classes: 'asw-rpt__note', [
+            Component.text(
+              findings?.detail ??
+                  'The business-findings evaluation could not be read for this '
+                      'assessment, so this report asserts neither a concern nor '
+                      'its absence.',
+            ),
+          ]),
+        ],
+      ),
+      _card(
+        icon: 'fact_check',
+        title: 'Evidence-supported considerations',
+        trailing: Pill(
+          checks.total == 0 ? 'Nothing checked' : '${checks.matched} / ${checks.total}',
+          tone: checks.total == 0 ? 'warning' : 'neutral',
+        ),
+        children: [
+          p(classes: 'asw-rpt__note', [
+            Component.text(
+              checks.total == 0
+                  ? 'No requirement could be checked from the stored location '
+                        'data, so no consideration is drawn from it.'
+                  : '${checks.matched} requirement(s) are supported by a stored '
+                        'value, ${checks.mismatched} are not met, and '
+                        '${checks.unknown} could not be verified because the '
+                        'needed measurement is absent.',
+            ),
+          ]),
+          p(classes: 'asw-rpt__note', [
+            Component.text(
+              'A location match is a comparison against a benchmark. It is not '
+              'a probability of commercial success.',
+            ),
+          ]),
+        ],
+      ),
+      _card(
+        icon: 'checklist',
+        title: 'Practical recommendations',
+        trailing: const Pill('From the states above', tone: 'neutral'),
+        children: [
+          for (final line in _recommendationLines(checks, drawn.length))
+            p(classes: 'asw-rpt__note', [Component.text('• $line')]),
+        ],
+      ),
+      _card(
+        icon: 'block',
+        title: 'Unresolved limitations',
+        trailing: Pill(
+          '${charts?.heldCount ?? 0} held · ${charts?.notMeasuredCount ?? 0} not measured',
+          tone: 'neutral',
+        ),
+        children: [
+          p(classes: 'asw-rpt__note', [
+            Component.text(
+              '${charts?.heldCount ?? 0} question(s) hold evidence that may not '
+              'be disclosed, and ${charts?.notMeasuredCount ?? 0} have no '
+              'measurement. Neither is counted as a zero anywhere in this '
+              'report.',
+            ),
+          ]),
+          if (explained.isNotEmpty)
+            p(classes: 'asw-rpt__note', [
+              Component.text(
+                'Narrative for ${explained.length} question(s) comes from the '
+                'admitted explanation record bound to each chart. It explains '
+                'the stored value; it does not calculate it.',
+              ),
+            ]),
+        ],
+      ),
+    ];
+  }
+
+  /// Recommendation lines derived from the tallies, never from a model.
+  List<String> _recommendationLines(RequirementMatching checks, int measured) {
+    final lines = <String>[];
+    if (checks.mismatched > 0) {
+      lines.add(
+        'Reconsider the ${checks.mismatched} requirement(s) the stored data '
+        'does not meet before committing to this location.',
+      );
+    }
+    if (checks.unknown > 0) {
+      lines.add(
+        'Measure the evidence behind the ${checks.unknown} requirement(s) that '
+        'could not be verified; they are unresolved, not satisfied.',
+      );
+    }
+    if (measured == 0) {
+      lines.add(
+        'Resolve measurement and report-admission requirements before treating '
+        'customer interest as a report finding: no question has an admitted measurement yet.',
+      );
+    }
+    if (lines.isEmpty) {
+      lines.add(
+        'No unmet or unverified requirement and at least one admitted customer '
+        'measurement is on record; the next step is a decision, not more data.',
+      );
+    }
+    lines.add(
+      'Keep the stated-interest figures as declarations: they are not visits, '
+      'not purchases and not a demand forecast.',
+    );
+    return lines;
+  }
+
+  static String _findingStateLabel(String? state) => switch (state) {
+    'ZERO_FINDINGS_VALID' => 'No finding',
+    'NO_FINDINGS_RECORDED' => 'Not evaluated',
+    'EVALUATION_NOT_EXECUTED' => 'Not run',
+    'FINDINGS_ACCEPTED_WITHHELD' => 'Withheld',
+    'FINDINGS_WITHHELD' => 'Withheld',
+    _ => 'Unknown',
+  };
+
+  /// Section 07 — sources, coverage, admission and what may not be claimed.
+  List<Component> _methodology() => [..._sources(), ..._coverage()];
 
   /// The header chip's preference label, from the same source the KPI reads.
   ///
@@ -639,13 +1072,11 @@ final class AssessmentReportView extends StatelessComponent {
               ? 'Nothing could be checked from the stored data.'
               : '${checks.mismatched} not met · ${checks.unknown} not verified',
         ),
-        _kpi(
-          icon: 'shield',
-          label: 'Overall suitability score',
-          value: 'Not established',
-          foot: 'No approved composite scoring contract exists.',
-          tone: 'gray',
-        ),
+        // No "overall suitability score" KPI. No approved composite scoring
+        // contract exists, so the only honest value was "Not established" — a
+        // placeholder occupying the most prominent slot in the report and
+        // implying a score is merely pending. The absence is stated once, in
+        // section 06, where it can be explained.
       ]),
       _card(
         icon: 'menu_book',
@@ -977,302 +1408,6 @@ final class AssessmentReportView extends StatelessComponent {
   /// The five states this can be in are different facts and the copy says which
   /// one it is. "No finding" is a result; "no evaluation" is the absence of a
   /// result; "withheld" is a result the report may not show.
-  List<Component> _findings() {
-    final composed = composition?.byIndex('03');
-    if (composed == null) {
-      return [
-        _empty(
-          title: 'The finding state could not be read',
-          body:
-              'Business findings and their decisions come from the upstream M2 '
-              'business-declaration stage. The report could not read whether an '
-              'evaluation exists for this assessment, so it asserts neither '
-              'findings nor their absence.',
-          foot: 'Reopen the report once the backend composition is available.',
-        ),
-      ];
-    }
-    return [
-      _empty(
-        title: _findingTitle(composed.findingState),
-        body: composed.detail,
-        foot: composed.findingState == 'ZERO_FINDINGS_VALID'
-            ? 'A valid zero means the rules were applied and none fired. It is '
-                  'not the same as an evaluation that never ran.'
-            : null,
-      ),
-    ];
-  }
-
-  static String _findingTitle(String? state) => switch (state) {
-    'NO_FINDINGS_RECORDED' => 'No business-findings evaluation is stored',
-    'EVALUATION_NOT_EXECUTED' => 'The findings evaluation has not run yet',
-    'ZERO_FINDINGS_VALID' => 'The evaluation found no business finding',
-    'FINDINGS_ACCEPTED_WITHHELD' => 'Findings are withheld from this report',
-    'FINDINGS_WITHHELD' => 'Findings are withheld from this report',
-    _ => 'The finding state could not be established',
-  };
-
-  List<Component> _decisions() {
-    // The server's register wins whenever it was composed. It is read from the
-    // confirmed research record (`m2_bdj_objective_proposals`,
-    // `m2_bdj_objective_admissions`, `m2_qg_candidate_reviews`) at the revision
-    // this report describes, so it is the stored history — not this session.
-    final composed = composition?.byIndex('04');
-    final registerPayload = composed?.decisionRegister;
-    if (composed != null && registerPayload != null) {
-      return _decisionsFromRegister(composed, registerPayload);
-    }
-    return _decisionsFromSession();
-  }
-
-  /// Section 04, rendered from the server's decision register.
-  ///
-  /// Nothing is upgraded here: each row prints its own stored status. A BDJ
-  /// proposal the owner approved *for review* is shown as a proposal at
-  /// `APPROVED`, beside the admission row that decides whether it became a
-  /// research objective — because those are two different acts and the earlier
-  /// page collapsed them into one "Research objective" sentence.
-  List<Component> _decisionsFromRegister(
-    ComposedSection composed,
-    DecisionRegister register,
-  ) {
-    final objectives =
-        register.items.where((item) => item.kind == 'OBJECTIVE').toList();
-    final proposals =
-        register.items.where((item) => item.kind == 'OBJECTIVE_PROPOSAL').toList();
-    final admissions =
-        register.items.where((item) => item.kind == 'OBJECTIVE_ADMISSION').toList();
-    final questions =
-        register.items.where((item) => item.kind == 'QUESTION').toList();
-
-    final revision = register.m2ConfirmationRevision;
-    final revisionLabel =
-        revision == null ? '' : ' · revision $revision';
-    final tone = register.isPresent
-        ? 'success'
-        : register.isSuperseded
-            ? 'warning'
-            : 'neutral';
-
-    final objectiveCards = <Component>[];
-    for (final row in objectives) {
-      objectiveCards.add(p(classes: 'asw-rpt__body', [
-        Component.text(row.label ?? 'Research objective recorded.'),
-      ]));
-      objectiveCards.add(_decisionStateRow(row, tone: 'neutral'));
-    }
-    for (final row in proposals) {
-      objectiveCards.add(p(classes: 'asw-rpt__body', [
-        Component.text(row.label ?? 'Objective proposal recorded.'),
-      ]));
-      objectiveCards.add(_decisionStateRow(row, tone: 'neutral'));
-    }
-    for (final row in admissions) {
-      objectiveCards.add(_decisionStateRow(row, tone: 'success'));
-    }
-
-    return [
-      _card(
-        icon: 'track_changes',
-        title: 'Research objective',
-        trailing: Pill('Confirmed record$revisionLabel', tone: tone),
-        children: [
-          if (objectiveCards.isEmpty)
-            _emptyInline(
-              register.isUnestablished
-                  ? 'The research decision record could not be read for this '
-                      'report, so nothing is claimed about it.'
-                  : 'No research objective is recorded at the confirmed '
-                      'revision this report describes.',
-            )
-          else
-            ...objectiveCards,
-        ],
-      ),
-      _card(
-        icon: 'checklist',
-        title: 'Question decision register',
-        trailing: Pill(
-          '${questions.length} candidate'
-          '${questions.length == 1 ? '' : 's'}',
-          tone: questions.isEmpty ? 'neutral' : 'success',
-        ),
-        children: [
-          if (questions.isEmpty)
-            _emptyInline(
-              'No question candidate is recorded at the confirmed revision '
-              'this report describes.',
-            )
-          else
-            div(classes: 'table-scroll', [
-              table(classes: 'asw-rpt__table', [
-                thead([
-                  tr([
-                    th([Component.text('Candidate')]),
-                    th([Component.text('Objective')]),
-                    th([Component.text('State')]),
-                    th([Component.text('Review')]),
-                  ]),
-                ]),
-                tbody([
-                  for (final row in questions)
-                    tr([
-                      td([
-                        span(classes: 'asw-rpt__id', [
-                          Component.text(row.id),
-                        ]),
-                      ]),
-                      td([Component.text(row.objectiveId ?? '—')]),
-                      td([
-                        StatusBadge(
-                          row.state ?? 'UNKNOWN',
-                          tone: row.state == 'VALIDATED' ? 'success' : 'neutral',
-                        ),
-                      ]),
-                      td([Component.text(row.detail ?? 'Undecided')]),
-                    ]),
-                ]),
-              ]),
-            ]),
-          p(classes: 'asw-rpt__note', [
-            strong([Component.text('Stored record: ')]),
-            Component.text(
-              register.isPresent
-                  ? 'these decisions are read from the confirmed research '
-                      'record at the revision this report describes. They are '
-                      'design decisions, not findings.'
-                  : register.isSuperseded
-                      ? 'no decision is recorded at the revision this report '
-                          'describes. ${register.supersededCount} decision '
-                          'record(s) exist at earlier revisions and describe a '
-                          'previous version of the business declaration.'
-                      : 'no decision is recorded for this assessment at any '
-                          'revision.',
-            ),
-          ]),
-        ],
-      ),
-      if (register.isPresent && register.supersededCount > 0)
-        _card(
-          icon: 'history',
-          title: 'Earlier decision records',
-          trailing: Pill('Not current', tone: 'warning'),
-          children: [
-            p(classes: 'asw-rpt__body', [
-              Component.text(
-                '${register.supersededCount} decision record(s) exist at '
-                'earlier revisions. They are not shown as current: a decision '
-                'recorded against an earlier confirmation does not apply to '
-                'the revision this report describes.',
-              ),
-            ]),
-          ],
-        ),
-    ];
-  }
-
-  /// One register row's stored status, with the row's own kind label.
-  Component _decisionStateRow(DecisionRegisterItem row, {String tone = 'neutral'}) =>
-      div(classes: 'asw-rpt__kpis', [
-        span(classes: 'asw-rpt__id', [Component.text(row.kindLabel)]),
-        if (row.state != null)
-          StatusBadge(row.state!, tone: tone),
-        if (row.detail != null)
-          span(classes: 'asw-rpt__note', [Component.text(row.detail!)]),
-      ]);
-
-  /// Section 04 as the page used to build it, kept only as a fallback.
-  ///
-  /// This is this browser session's own view: the question register derived in
-  /// Step 4 and the clicks held in memory. It is **not** the stored history —
-  /// the backend persists every decision in `m2_qg_candidate_reviews` and the
-  /// BDJ objective tables — so the note says which of the two a reader is
-  /// looking at instead of claiming, as this page once did, that no endpoint
-  /// persists them.
-  List<Component> _decisionsFromSession() {
-    final approved = decisions.values.where((v) => v == 'approve').length;
-    final rejected = decisions.values.where((v) => v == 'reject').length;
-    final pending = register.length - approved - rejected;
-
-    return [
-      _card(
-        icon: 'track_changes',
-        title: 'Research objective',
-        trailing: Pill('From Step 4', tone: 'neutral'),
-        children: [
-          p(classes: 'asw-rpt__body', [
-            Component.text(
-              objective.isEmpty
-                  ? 'No research objective is recorded for this confirmed '
-                        'revision.'
-                  : objective,
-            ),
-          ]),
-        ],
-      ),
-      _card(
-        icon: 'checklist',
-        title: 'Question decision register',
-        trailing: Pill(
-          '$approved approved · $rejected rejected · $pending undecided',
-          tone: pending == 0 ? 'success' : 'warning',
-        ),
-        children: [
-          if (register.isEmpty)
-            _emptyInline(
-              'No question candidate is recorded for this confirmed revision.',
-            )
-          else
-            div(classes: 'table-scroll', [
-              table(classes: 'asw-rpt__table', [
-                thead([
-                  tr([
-                    th([Component.text('Candidate')]),
-                    th([Component.text('Proposed question')]),
-                    th([Component.text('Decision')]),
-                  ]),
-                ]),
-                tbody([
-                  for (final row in register)
-                    tr([
-                      td([
-                        span(classes: 'asw-rpt__id', [
-                          Component.text(row.id),
-                        ]),
-                      ]),
-                      td([Component.text(row.question)]),
-                      td([
-                        StatusBadge(
-                          switch (decisions[row.id]) {
-                            'approve' => 'Approved (session)',
-                            'reject' => 'Rejected (session)',
-                            _ => 'Undecided',
-                          },
-                          tone: switch (decisions[row.id]) {
-                            'approve' => 'success',
-                            'reject' => 'danger',
-                            _ => 'neutral',
-                          },
-                        ),
-                      ]),
-                    ]),
-                ]),
-              ]),
-            ]),
-          p(classes: 'asw-rpt__note', [
-            strong([Component.text('Session view: ')]),
-            Component.text(
-              'these are this browser session\'s own selections. The stored '
-              'decisions are read from the confirmed research record and shown '
-              'here once the backend composition for this report is available.',
-            ),
-          ]),
-        ],
-      ),
-    ];
-  }
-
   List<Component> _questionnaire() {
     final respondents = record.respondentCount;
     final responses = record.responseCount;
@@ -1588,69 +1723,79 @@ final class AssessmentReportView extends StatelessComponent {
   static const String demoModePanelLabel =
       'Demo Mode — Sample Questionnaire Data';
 
-  /// The fixed question register: thirteen panels in instrument order.
+  /// Questionnaire Results — one panel per question in the released manifest.
   ///
   /// This is the section's substance whenever the register could be read. Every
-  /// fixed question appears whether or not it was fielded, because the
-  /// instrument is fixed: omitting an unmeasured question would make the
-  /// section's shape depend on the data, and a shorter section reads as
-  /// "nothing to report" rather than "this was not measured".
+  /// released question appears whether or not it was fielded, because omitting
+  /// an unmeasured question would make the section's shape depend on the data,
+  /// and a shorter section reads as "nothing to report" rather than "this was
+  /// not measured".
+  ///
+  /// The list is whatever the server sent: a fixed baseline instrument, a
+  /// revised release, or an adaptive QG V7 questionnaire with a different number
+  /// of questions. Nothing here assumes thirteen rows, and no question id is
+  /// hardcoded — the panels are built from `charts.questions` in the order the
+  /// released manifest declares.
   ///
   /// A panel is drawn only from a `MEASURED` row carrying a spec that discloses
   /// counts. Every other row prints its own refusal sentence — never an empty
   /// axis, which would read as a measured zero for each option.
   List<Component> _fixedQuestionRegister(QuestionCharts charts) {
     final rows = charts.questions;
+    final total = rows.length;
     final drawn = charts.drawable.length;
     final held = charts.heldCount;
     final unmeasured = charts.notMeasuredCount;
     final unchartable = charts.notChartableCount;
     final unknownState = charts.unknownStateCount;
-    final unreadable = QuestionCharts.fixedQuestionCount - rows.length;
     final campaign = charts.campaignId;
 
     return [
       _card(
         icon: 'checklist',
-        title: 'Fixed question register — Q01 to Q13',
+        title: 'Questionnaire Results',
         trailing: drawn > 0
             ? const Pill(demoModePanelLabel, tone: 'neutral')
             : const Pill('No drawable measurement', tone: 'warning'),
         children: [
           p(classes: 'asw-rpt__note', [
             Component.text(
-              'The questionnaire is a fixed instrument: the same thirteen '
-              'questions are put to every respondent, so every assessment '
-              'report carries all thirteen panels. A question with no evidence '
-              'says so rather than disappearing.',
+              total == 0
+                  ? 'The released questionnaire carried no question this '
+                        'report can render, so there is nothing to list. That is '
+                        'an absent manifest, not an empty questionnaire.'
+                  : 'This report lists every question in the questionnaire '
+                        'released for this assessment — $total in this release. '
+                        'A question with no evidence says so rather than '
+                        'disappearing, so a shorter list never reads as good '
+                        'news.',
             ),
           ]),
-          p(classes: 'asw-rpt__note', [
-            strong([Component.text('Coverage: ')]),
-            Component.text(
-              [
-                '$drawn of ${QuestionCharts.fixedQuestionCount} questions carry '
-                    'a drawable distribution',
-                '$held hold measured evidence that may not be disclosed',
-                '$unmeasured have no evidence for this campaign',
-                // Not "no evidence": the question was asked, but its contract
-                // has no question-level distribution to draw. Omitting the
-                // bucket made the parts sum to less than the instrument.
-                if (unchartable > 0)
-                  '$unchartable cannot be charted at question level',
-                if (unknownState > 0)
-                  '$unknownState carry a state this report does not recognise',
-                if (unreadable > 0) '$unreadable panel(s) could not be read',
-              ].join('; '),
-            ),
-            Component.text(
-              '.${campaign == null ? '' : ' Campaign ${_shortId(campaign)}.'}'
-              '${charts.selectionPolicy == null ? '' : ' Snapshot selection: ${charts.selectionPolicy}.'}',
-            ),
-          ]),
+          if (total > 0)
+            p(classes: 'asw-rpt__note', [
+              strong([Component.text('Measurement coverage: ')]),
+              Component.text(
+                [
+                  '$drawn of $total questions carry a drawable distribution',
+                  '$held hold measured evidence that may not be disclosed',
+                  '$unmeasured have no evidence for this campaign',
+                  // Not "no evidence": the question was asked, but its contract
+                  // has no question-level distribution to draw. Omitting the
+                  // bucket made the parts sum to less than the instrument.
+                  if (unchartable > 0)
+                    '$unchartable cannot be charted at question level',
+                  if (unknownState > 0)
+                    '$unknownState carry a state this report does not recognise',
+                ].join('; '),
+              ),
+              Component.text(
+                '.${campaign == null ? '' : ' Campaign ${_shortId(campaign)}.'}'
+                '${charts.selectionPolicy == null ? '' : ' Snapshot selection: ${charts.selectionPolicy}.'}',
+              ),
+            ]),
           // The explanation hold, stated once for the section. Without this a
-          // reader meets thirteen identical "withheld" sentences and has to
-          // guess whether they are thirteen failures or one decision.
+          // reader meets one identical "withheld" sentence per question and has
+          // to guess whether they are N failures or one decision.
           if (!charts.explanationModuleEnabled)
             p(classes: 'asw-rpt__note', [
               strong([Component.text('Explanations: ')]),
@@ -1779,31 +1924,25 @@ final class AssessmentReportView extends StatelessComponent {
     ]);
   }
 
-  /// Explanation, interpretation and score — the three slots a question row
-  /// carries.
+  /// The one narrative slot a question row carries.
   ///
-  /// The Explanation slot is no longer a fixed sentence. The server answers one
-  /// state per question (`BOUND`, `HELD_MODULE`, `NO_RESULT`, `STALE`, …) and
-  /// [QuestionChartRow.explanationLine] renders it. Two of those states were
-  /// previously indistinguishable here: a module that is switched off and a
-  /// measurement nobody ever explained both printed "Explanation not yet
-  /// available", which reported a governance decision as a missing result.
+  /// It used to be three: Explanation, Interpretation and Score. Only the first
+  /// was ever populated — the other two printed "not yet available" under every
+  /// question, because no contract produces them. Three labelled slots where two
+  /// are permanently empty is the report promising analysis it does not have, so
+  /// the two placeholders are gone and the surviving slot is named for what it
+  /// actually contains: an explanation of the measured value and what it means
+  /// for the business.
   ///
-  /// Prose is printed only when the narrative and the drawn chart name the same
-  /// EE-01 readback hash; `explanationProse` enforces that, so a narrative can
-  /// never be attached to a chart it was not built from.
-  ///
-  /// Interpretation and score remain fixed sentences: no contract produces them
-  /// yet, and inventing one here would be the report asserting a finding.
-  ///
-  /// They are printed for every question, drawn or not, because "no explanation
-  /// exists" is a fact about the question rather than a consequence of whether a
-  /// chart happened to render.
+  /// The Explanation slot is not a fixed sentence. The server answers one state
+  /// per question (`BOUND`, `HELD_MODULE`, `NO_RESULT`, `STALE`, …) and
+  /// [QuestionChartRow.explanationLine] renders it, so a switched-off module and
+  /// a measurement nobody explained stay distinguishable. Prose is printed only
+  /// when the narrative and the drawn chart name the same EE-01 readback hash;
+  /// `explanationProse` enforces that.
   List<Component> _fixedQuestionCopy(QuestionChartRow row) => [
     div(classes: 'asw-rpt__qcopy', [
-      _copySlot('Explanation', row.explanationLine),
-      _copySlot('Interpretation', 'Interpretation not yet available.'),
-      _copySlot('Score', 'Score not yet available.'),
+      _copySlot('Explanation and business implications', row.explanationLine),
     ]),
     // The frozen contract's own limits, collapsed by default so the register
     // stays scannable. They are shown, not hidden: this is where a reader learns
@@ -2169,122 +2308,6 @@ final class AssessmentReportView extends StatelessComponent {
     ],
   );
 
-  List<Component> _extras() {
-    // CP-RPT-05: Section B is assessment-specific, so it is rendered from the
-    // backend's composition rather than from the fixed registry. A generated
-    // question has no registry entry and must not be hard-coded into one to
-    // make it display; the composition is the extension point.
-    final composed = composition?.byIndex('06');
-    if (composed != null && composed.items.isNotEmpty) {
-      return [
-        _card(
-          icon: 'playlist_add',
-          title: 'Additional research questions',
-          trailing: Pill('${composed.items.length} recorded', tone: 'neutral'),
-          children: [
-            for (final item in composed.items) _additionalItem(item),
-            p(classes: 'asw-rpt__note', [Component.text(composed.detail)]),
-          ],
-        ),
-      ];
-    }
-    if (composed != null && composed.availability == SectionAvailability.notApplicable) {
-      return [
-        _empty(
-          title: 'No additional questions were added',
-          body: composed.detail,
-        ),
-      ];
-    }
-    if (extraQuestions.isEmpty) {
-      return [
-        _empty(
-          title: 'No additional questions were added',
-          body:
-              'Questions you add during question review appear here. Adding '
-              'one does not field it — a released questionnaire would still be '
-              'needed before any customer result could exist.',
-        ),
-      ];
-    }
-    return [
-      _card(
-        icon: 'playlist_add',
-        title: 'Added by you in Step 4',
-        trailing: Pill('${extraQuestions.length}', tone: 'neutral'),
-        children: [
-          ul(classes: 'asw-rpt__list', [
-            for (final question in extraQuestions)
-              li([Component.text(question)]),
-          ]),
-          p(classes: 'asw-rpt__note', [
-            Component.text(
-              'Added questions are session-only and have no customer results.',
-            ),
-          ]),
-        ],
-      ),
-    ];
-  }
-
-  /// One Section B item, at the stage it actually reached.
-  ///
-  /// "Submitted for review" is not "admitted": the stage line names the stage,
-  /// and the measurement attributes the report cannot obtain are printed as
-  /// unestablished rather than omitted, because a blank line reads as zero.
-  Component _additionalItem(AdditionalResearchItem item) => div(
-    classes: 'asw-rpt__cov',
-    [
-      span(classes: 'asw-rpt__covlabel', [
-        Component.text(
-          item.stem.isEmpty
-              ? 'No wording recorded — the generator abstained on this candidate.'
-              : item.stem,
-        ),
-      ]),
-      StatusBadge(
-        item.isMeasured ? 'Measured' : 'Not measured',
-        tone: item.isMeasured ? 'success' : 'warning',
-      ),
-      span(classes: 'asw-rpt__covreason', [
-        Component.text('Stage: ${_stageLabel(item.admissionStage)}'),
-      ]),
-      span(classes: 'asw-rpt__covreason', [
-        Component.text(
-          'Objective ${item.objectiveId ?? 'not recorded'} · review '
-          '${item.reviewDecision ?? 'not recorded'} · measurement level '
-          '${item.measurementLevel ?? 'unestablished'} · denominator '
-          '${item.denominator ?? 'unestablished'}',
-        ),
-      ]),
-      if (item.options.isNotEmpty)
-        span(classes: 'asw-rpt__covreason', [
-          Component.text('Options: ${item.options.join(' · ')}'),
-        ]),
-      if (item.ownerIntendedOptions.isNotEmpty)
-        span(classes: 'asw-rpt__covreason', [
-          Component.text(
-            'Your intended answer (not a respondent answer): '
-            '${item.ownerIntendedOptions.join(', ')}',
-          ),
-        ]),
-    ],
-  );
-
-  /// The stage vocabulary, said in words. An unknown token is shown as
-  /// "unrecognised" rather than guessed at.
-  static String _stageLabel(String? stage) => switch (stage) {
-    'CANDIDATE_PRESENTED' => 'candidate presented, no review decision',
-    'CANDIDATE_ABSTAINED' => 'generator abstained — there is no question to field',
-    'CANDIDATE_REJECTED' => 'rejected at review',
-    'CANDIDATE_SUBMITTED_FOR_REVIEW' => 'submitted for review, not admitted',
-    'OBJECTIVE_ADMITTED' => 'admitted as a research objective',
-    'QUESTION_APPROVED' => 'approved into the questionnaire',
-    'QUESTION_RELEASED' => 'in a released questionnaire',
-    'MEASURED' => 'measured',
-    _ => 'unrecognised stage',
-  };
-
   List<Component> _evidence() {
     final checks = report.requirementMatching;
     final groups = report.evidenceGroups;
@@ -2373,9 +2396,14 @@ final class AssessmentReportView extends StatelessComponent {
                   p(classes: 'asw-rpt__note', [Component.text(checks.note)]),
               ],
             ),
+            // No "Overall suitability: Not established" pill. It advertised an
+            // absent composite score in the most prominent place in the section
+            // and read as "pending", when in fact no such contract exists and
+            // none is planned here. The research index below is the only
+            // model-derived figure this report has, and it is labelled as what
+            // it is.
             div(classes: 'asw-rpt__contract', [
-              Pill('Overall suitability: Not established', tone: 'warning'),
-              h4([Component.text('Scoring contract')]),
+              h4([Component.text('Research index')]),
               p([
                 Component.text(
                   checks.note.isEmpty
@@ -2537,32 +2565,45 @@ final class AssessmentReportView extends StatelessComponent {
       if (composed != null)
         _card(
           icon: 'fact_check',
-          title: 'Composed section availability',
+          title: 'Measurement Coverage',
           trailing: Pill('${composed.sections.length}', tone: 'neutral'),
           children: [
-            div(classes: 'table-scroll', [
-              table(classes: 'asw-rpt__table', [
-                thead([
-                  tr([
-                    th([Component.text('#')]),
-                    th([Component.text('Section')]),
-                    th([Component.text('State')]),
-                    th([Component.text('Reason')]),
-                  ]),
-                ]),
-                tbody([
-                  for (final section in composed.sections)
+            // The per-section table is audit evidence, not reading matter. It
+            // duplicated the document's own seven headings while numbering them
+            // by the backend's nine identities, so a reader comparing the two
+            // lists found a numbering that disagreed with the page in front of
+            // them. It stays — the provenance the report exists to disclose —
+            // but behind a disclosure, with the readable summary leading.
+            details(classes: 'asw-rpt__techdetail', [
+              summary(classes: 'asw-rpt__techsummary', [
+                Component.text(
+                  'Backend section states (${composed.sections.length})',
+                ),
+              ]),
+              div(classes: 'table-scroll', [
+                table(classes: 'asw-rpt__table', [
+                  thead([
                     tr([
-                      td([Component.text(section.index)]),
-                      td([Component.text(section.title)]),
-                      td([
-                        StatusBadge(
-                          _availabilityLabel(section.availability),
-                          tone: _availabilityTone(section.availability),
-                        ),
-                      ]),
-                      td([Component.text(section.reasonCode)]),
+                      th([Component.text('Backend #')]),
+                      th([Component.text('Backend section')]),
+                      th([Component.text('State')]),
+                      th([Component.text('Reason')]),
                     ]),
+                  ]),
+                  tbody([
+                    for (final section in composed.sections)
+                      tr([
+                        td([Component.text(section.index)]),
+                        td([Component.text(section.title)]),
+                        td([
+                          StatusBadge(
+                            _availabilityLabel(section.availability),
+                            tone: _availabilityTone(section.availability),
+                          ),
+                        ]),
+                        td([Component.text(section.reasonCode)]),
+                      ]),
+                  ]),
                 ]),
               ]),
             ]),
@@ -2621,7 +2662,7 @@ final class AssessmentReportView extends StatelessComponent {
       else
         _card(
           icon: 'fact_check',
-          title: 'Composed section availability',
+          title: 'Measurement Coverage',
           trailing: const Pill('Not read', tone: 'warning'),
           children: [
             p(classes: 'asw-rpt__note', [

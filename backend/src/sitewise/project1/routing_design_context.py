@@ -288,3 +288,53 @@ __all__ = [
     'constant_facts', 'fact_registry', 'governed_dependencies', 'q01_screen_domain',
     'q04_answer_domain',
 ]
+
+
+def build_confirmed_pool_context(pool: dict) -> DesignContext:
+    """All and only current owner-confirmed questions; no fixture bank or slicing."""
+    from sitewise.project1.contracts import digest
+    if pool.get('contract')!='sitewise-confirmed-question-pool/1':
+        raise WorkflowHeld('RD_CONFIRMED_POOL_REQUIRED')
+    if not pool.get('questions'): raise WorkflowHeld('RD_CONFIRMED_POOL_EMPTY')
+    questions=[];facts={};seen=set()
+    for item in pool['questions']:
+        qid=str(item.get('candidate_id') or '')
+        if not qid or qid in seen or item.get('accepted_for_questionnaire') is not True or item.get('selection_confirmed') is not True:
+            raise WorkflowHeld('RD_POOL_QUESTION_NOT_CONFIRMED')
+        seen.add(qid)
+        body=item.get('v7_question')
+        if not body:
+            raise WorkflowHeld('RD_POOL_QUESTION_VERSION_ADAPTER_REQUIRED')
+        version=digest(body);codes=tuple(o['code'] for o in body['options'])
+        if len(set(codes))!=len(codes): raise WorkflowHeld('RD_POOL_CODEBOOK_INVALID')
+        objective=str(item['objective_id'])
+        questions.append(DesignQuestion(qid,'CONFIRMED',body['response_format'],body['stem'],codes,
+            (objective,),question_version=version,measurement_specification={
+                'rules':body['measurement_rules'],'question_purpose':body.get('question_purpose'),
+                'obligation':body['obligation'],
+                'legacy_measurement':(body.get('legacy_candidate') or {}).get('fixed_measurement'),
+                'options':body['options'],'selection_limits':[body['min_selections'],body['max_selections']]}))
+        token='Q_'+qid.replace('v7:','').replace('-','').upper()
+        facts[token+'_ANSWERED']=FactSpec(token+'_ANSWERED','BOOLEAN',qid,description='A valid accepted answer exists for this exact question version.')
+        for index,code in enumerate(codes):
+            fid=token+'_C'+str(index)
+            facts[fid]=FactSpec(fid,'BOOLEAN',qid,description='Accepted answer contains code '+code)
+    return DesignContext('POOL:'+digest({'assessment_id':pool['assessment_id'],
+        'confirmation_id':pool['confirmation_id'],'revision':pool['assessment_revision'],
+        'context':pool['context_packet_hash'],'questions':[q.as_dict() for q in questions]}),
+        ('O01','O02','O03','O04','O05','O06'),(),
+        tuple(questions),facts,notes=['Entire confirmed pool; multiple questions per objective; no fixed fallback coverage.'])
+
+
+def confirmed_answer_facts(context: DesignContext, answers: dict[str,list[str]]) -> dict:
+    """Version-pinned caller supplies accepted answers only, never presentations."""
+    values={}
+    for question in context.questions:
+        chosen=answers.get(question.question_id)
+        if chosen is not None and (not chosen or len(chosen)!=len(set(chosen)) or not set(chosen)<=set(question.codes)):
+            raise WorkflowHeld('RD_DYNAMIC_ANSWER_CODE_INVALID')
+        token='Q_'+question.question_id.replace('v7:','').replace('-','').upper()
+        values[token+'_ANSWERED']=chosen is not None
+        for i,code in enumerate(question.codes):
+            values[token+'_C'+str(i)]=None if chosen is None else code in chosen
+    return values

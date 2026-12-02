@@ -23,7 +23,7 @@ from sitewise.services.persisted_business_context_service import ContextOperatio
 from sitewise.services.ports.business_context_store_port import ContextActor, ContextSelection
 from sitewise.services.m2_service import M2Service
 from sitewise.services.bdj_service import BDJService
-from sitewise.services.confirmation_service import ConfirmationService
+from sitewise.services.confirmation_service import ConfirmationService, canonical_snapshot_bytes
 from sitewise.api.v1.m2_route import M2SourceRoute
 from sitewise.dependencies import get_active_user, get_confirmed_review_service
 from sitewise.services.confirmed_review_service import ConfirmedReview, ConfirmedReviewService
@@ -357,6 +357,16 @@ def confirm_context(assessment_id: UUID, payload: ConfirmRequest, user: Owner,
         acknowledged_issue_ids=payload.acknowledged_issue_ids,
         marketplace_assessment_id=payload.marketplace_assessment_id,
         ai_processing=consent, ai_processing_qg=consent_qg)
+    # The exact bytes `snapshot_digest` was computed over. The browser cannot
+    # reproduce them: an integral float and an integer are the same JS number
+    # after JSON decoding, and a Restored V3 snapshot contains both plus real
+    # fractions (latitude/longitude, walk distance). Without these bytes the
+    # client's own canonicalisation of a legitimate snapshot disagrees with the
+    # stored digest and a committed confirmation is reported as a failure.
+    snapshot = result.get('snapshot_json')
+    if isinstance(snapshot, dict):
+        result = {**result,
+                  'canonical_snapshot': canonical_snapshot_bytes(snapshot).decode('utf-8')}
     return _attach_restored_v3_bcb(result, user, bcb)
 
 

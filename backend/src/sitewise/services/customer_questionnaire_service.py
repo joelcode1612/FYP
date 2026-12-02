@@ -153,7 +153,9 @@ class CustomerQuestionnaireService:
         if consent and not session['consented']: raise CqRefused('CQ_CONSENT_REQUIRED',403)
 
     def _view(self,unit,s,release,m,p,g):
-        rows,effective=route(m,p,unit.latest(s['id']),unit.exposure_map(s['id']),self.reference)
+        latest=unit.latest(s['id'])
+        rows,effective=route(m,p,latest,unit.exposure_map(s['id']),self.reference)
+        rows,effective=self._transition_route(release,m,p,g,latest,rows,effective)
         if s['state']=='WITHDRAWN':
             rows=[{**r,'verdict':'NOT_SHOWN','reason':'CONSENT_WITHDRAWN','state':'NOT_SHOWN','event_id':None,'value':None} for r in rows]
             effective={}
@@ -190,6 +192,58 @@ class CustomerQuestionnaireService:
     def read(self,sid,actor):
         with self.store.open(actor) as unit:
             return self._view(unit,*self._load(unit,sid,actor))
+
+    @staticmethod
+    def _transition_route(release,manifest,policy,grant,latest,rows,effective):
+        """Pinned adopted policy only; no provider is reachable from this path."""
+        bundle=policy.get('confirmed_pool_transitions')
+        if bundle is None: return rows,effective
+        from sitewise.project1.routing_design_engine import (transition_design_from_dict,
+            execute_release_transitions,RecordedTransitionAnswer,TransitionRefused)
+        try:
+            design=transition_design_from_dict(bundle['design'])
+            identities={q.question_id for q in design.questions}
+            base={r['question_id']:r for r in rows if r['question_id'] in identities}
+            if set(base)!=identities: raise TransitionRefused('AR_RELEASE_QUESTION_SET_MISMATCH')
+            if not any(r['verdict']=='SHOWN' for r in base.values()):
+                return rows,effective  # Existing screen/stimulus authority still governs.
+            accepted=[];contexts={};resolved={};execution=None
+            # Replay only effective answers whose presentation context still
+            # matches the pinned policy and earlier accepted answer versions.
+            for _ in range(len(design.questions)+1):
+                execution=execute_release_transitions(design,grant=grant,release=release,answers=tuple(accepted))
+                qid=execution['next_question_id']
+                if qid is None: break
+                context=digest({'manifest':manifest['version'],'policy':manifest['policy_version'],
+                    'design':bundle['design_digest'],'accepted_events':[a.event_id for a in accepted]})
+                contexts[qid]=context
+                prior=latest.get(qid)
+                if base[qid]['verdict']!='SHOWN': raise TransitionRefused('AR_BASE_GATE_UNRESOLVED')
+                if not prior or prior['context_digest']!=context:
+                    break
+                value=prior['value_json'];codes=tuple(value if isinstance(value,list) else [value]) if value is not None else ()
+                accepted.append(RecordedTransitionAnswer(qid,codes,str(prior['id'])))
+                resolved[qid]=prior
+            else: raise TransitionRefused('AR_TRANSITION_REPLAY_BOUND_EXCEEDED')
+            skipped={t['question_id'] for t in execution['trace'] if t.get('state')=='SKIP_NOT_APPLICABLE'}
+            next_id=execution['next_question_id'];out=[];effective={k:v for k,v in effective.items() if k not in identities}
+            for row in rows:
+                qid=row['question_id']
+                if qid not in identities: out.append(row);continue
+                prior=resolved.get(qid)
+                shown=row['verdict']=='SHOWN' and (prior is not None or qid==next_id)
+                updated={**row,'verdict':'SHOWN' if shown else 'NOT_SHOWN',
+                    'reason':('AR_RESOLVED' if prior else 'AR_AWAITING_ANSWER') if shown else
+                             ('AR_NOT_APPLICABLE' if qid in skipped else 'AR_NOT_REACHED'),
+                    'state':prior['state'] if prior else 'PENDING' if shown else 'NOT_SHOWN',
+                    'event_id':str(prior['id']) if prior else None,'value':prior['value_json'] if prior else None,
+                    'context_digest':contexts.get(qid,row['context_digest']),
+                    'transition_execution_digest':execution['execution_digest']}
+                out.append(updated)
+                if prior: effective[qid]={'state':prior['state'],'value':prior['value_json'],'event_id':str(prior['id'])}
+            return out,effective
+        except (TransitionRefused,KeyError,TypeError) as exc:
+            raise CqRefused(str(exc) if isinstance(exc,TransitionRefused) else 'AR_RELEASE_TRANSITION_BINDING_INVALID',503) from None
 
     def consent(self,sid,actor,*,revision,manifest_hash,request_id,consented,version):
         with self.store.open(actor) as unit:

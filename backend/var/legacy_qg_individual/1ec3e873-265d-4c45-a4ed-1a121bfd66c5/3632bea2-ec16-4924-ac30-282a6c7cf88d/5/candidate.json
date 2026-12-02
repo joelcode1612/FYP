@@ -1,0 +1,104 @@
+{
+  "decision": "DRAFT",
+  "question": "How interested would you be in a café in Selangor as a place for social meetings?",
+  "justification": "A fixed-option interest item is answerable from the confirmed café concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement.",
+  "construct_interpretation": "Self-reported interest in a café as a social-meeting venue among the intended customer groups. It is not verified segment membership, purchase intent or a behavioral commitment.",
+  "response_options": [
+    "Very interested",
+    "Somewhat interested",
+    "Neither interested nor uninterested",
+    "Somewhat uninterested",
+    "Not at all interested"
+  ],
+  "response_codes": [
+    "VERY_INTERESTED",
+    "SOMEWHAT_INTERESTED",
+    "NEITHER_INTERESTED_NOR_UNINTERESTED",
+    "SOMEWHAT_UNINTERESTED",
+    "NOT_AT_ALL_INTERESTED"
+  ],
+  "routing": {
+    "VERY_INTERESTED": "END",
+    "SOMEWHAT_INTERESTED": "END",
+    "NEITHER_INTERESTED_NOR_UNINTERESTED": "END",
+    "SOMEWHAT_UNINTERESTED": "END",
+    "NOT_AT_ALL_INTERESTED": "END"
+  },
+  "reference_period": "Not applicable; general interest with no time window.",
+  "measurement_description": "Single-choice ordered five-point interest scale, with one selection required.",
+  "denominator_specification": "Codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER_INTERESTED_NOR_UNINTERESTED, SOMEWHAT_UNINTERESTED and NOT_AT_ALL_INTERESTED are in the denominator; no code is excluded.",
+  "limitations": "Intended customer groups are not verified respondent segments. The item measures stated interest, not purchase or attendance. It does not test price, product specification or service format, and it uses no time window.",
+  "unresolved_assumptions": [
+    "Intended customer groups require later sampling verification before claims about verified segments can be made.",
+    "Interest is self-reported and may not predict behavior.",
+    "A café in Selangor is confirmed only as a plan, not as an operating outlet."
+  ],
+  "missing_business_facts": [],
+  "used_confirmed_facts": [
+    "bcb:concept",
+    "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+    "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+    "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+  ],
+  "abstention_code": null,
+  "fixed_measurement": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "response_format": "ORDERED_SCALE",
+    "construct": "Self-reported interest in a café as a social-meeting venue",
+    "population": "Intended customer groups: office workers and visitors in Selangor",
+    "reference_period": "Not applicable; general interest with no time window.",
+    "options": [
+      {
+        "code": "VERY_INTERESTED",
+        "label": "Very interested",
+        "order": 0,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      {
+        "code": "SOMEWHAT_INTERESTED",
+        "label": "Somewhat interested",
+        "order": 1,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      {
+        "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+        "label": "Neither interested nor uninterested",
+        "order": 2,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      {
+        "code": "SOMEWHAT_UNINTERESTED",
+        "label": "Somewhat uninterested",
+        "order": 3,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      {
+        "code": "NOT_AT_ALL_INTERESTED",
+        "label": "Not at all interested",
+        "order": 4,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 1,
+    "exclusive_codes": [],
+    "interpretation": "Higher positions indicate lower stated interest in a café as a place for social meetings. The scale is descriptive and does not verify respondent segment membership.",
+    "limitations": "No price, product, package size or service format is specified; the item measures general interest only. It does not measure attendance or purchase. Segment verification is deferred to sampling.",
+    "unit": ""
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "request_number": 1,
+  "objective_id": "O01",
+  "purpose": "VALIDATION",
+  "measurement_intent": "Interest in the confirmed concept; do not resolve contradictory service declarations.",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND",
+  "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+  "bcb_revision": 37,
+  "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+  "started_at": "2026-12-02T08:59:47.867253+00:00",
+  "input_bytes": 21739,
+  "model": "deepseek-v4.1-flash-1017",
+  "authorization_id": "28cf0570-a8af-4b86-93a7-8579bee50d43",
+  "validation_seconds": 0.0,
+  "persistence_seconds": 0.018,
+  "persisted_question_ids": [],
+  "run_id": "937827dc-9eb0-5b8d-8958-13c64037e427",
+  "validation_result": "ABSTAINED",
+  "cloud_attempted": true,
+  "provider_started_campaign_seconds": 2.072074200012139,
+  "provider_seconds": 24.172,
+  "candidate": {
+    "decision": "ABSTAIN_NEEDS_REVIEW",
+    "question": "",
+    "justification": "O01 measures stated interest in the confirmed concept, which requires one resolvable stimulus. The declarations are mutually exclusive on service format: a primarily dine-in service model (bcb:M2V2-02) against offered formats of takeaway only (bcb:M2V2-15), and the concept note itself describes a takeaway-first counter. A respondent cannot be shown a single concept, so any interest response would be uninterpretable. The request instruction routes conflicting service information to QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT missing; that reconfirmation is an owner decision, not a drafting choice. No question is drafted, and no format, product, price or charges are inferred.",
+    "construct_interpretation": "",
+    "response_options": [],
+    "response_codes": [],
+    "routing": {},
+    "reference_period": "",
+    "measurement_description": "",
+    "denominator_specification": "",
+    "limitations": "",
+    "unresolved_assumptions": [
+      "Whether the confirmed concept should be fielded as dine-in or as takeaway-only is unresolved and cannot be settled from the supplied declarations.",
+      "Whether charges apply to the RM9.50 offer remains undeclared; unresolved and not inferred as zero."
+    ],
+    "missing_business_facts": [
+      "SERVICE_FORMAT"
+    ],
+    "used_confirmed_facts": [
+      "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+      "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "bcb:concept"
+    ],
+    "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+    "fixed_measurement": null
+  },
+  "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6418,
+      "completion_tokens": 1075,
+      "total_tokens": 7493
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "828fc75efbd133b0eac8b0e2214f8fd4bd9c483bbf5e7c9e08cf358eb9b682ee",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "duration_seconds": 24.172
+  },
+  "persisted_question": null,
+  "completed_at": "2026-12-02T09:00:12.591381+00:00",
+  "total_seconds": 24.724,
+  "campaign_elapsed_seconds": 26.264
+}

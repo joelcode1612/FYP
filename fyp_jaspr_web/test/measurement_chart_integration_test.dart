@@ -173,7 +173,7 @@ void main() {
       ));
 
       // The report's own furniture is untouched.
-      expect(find.text('Customer questionnaire'), findsNComponents(2));
+      expect(find.text('Customer Questionnaire Findings'), findsNComponents(2));
       expect(find.text('05'), findsComponents);
 
       // R03 keeps its held state — the readback is added, not substituted.

@@ -1,0 +1,46 @@
+{
+  "revision": {
+    "question_row_id": "29eb13b7-a15f-5b1f-ab44-7e75e8f0abba",
+    "parent_question_id": "d3cbde63-5e42-5d38-83a6-afbde0b3cc28",
+    "question_sha256": "219047ec4f7f42ec2aabfc25179d39b3fb62f0a1510763040d100dec4e3d0526",
+    "state": "UNDER_REVIEW",
+    "origin": "MANUAL_CORRECTION_OF_LIVE",
+    "already_existed": false,
+    "approval_inherited": false,
+    "selection_inherited": false
+  },
+  "readback": [
+    {
+      "id": "d3cbde63-5e42-5d38-83a6-afbde0b3cc28",
+      "state": "UNDER_REVIEW",
+      "sha256": "587e886751c30b023b7efbb371a542e6213c70cbb6c4ec82dbaa337ae49834cf",
+      "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+      "manual_revision": null,
+      "superseded_by": "29eb13b7-a15f-5b1f-ab44-7e75e8f0abba"
+    },
+    {
+      "id": "29eb13b7-a15f-5b1f-ab44-7e75e8f0abba",
+      "state": "UNDER_REVIEW",
+      "sha256": "219047ec4f7f42ec2aabfc25179d39b3fb62f0a1510763040d100dec4e3d0526",
+      "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher option order indicates lower stated interest: order 0 (VI) is the highest interest category and order 4 (NI) is the lowest. The order is ordinal, not an equal-interval score. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+      "manual_revision": {
+        "revision_id": "72107de8-a568-57c5-b8d4-12301b953afd",
+        "parent_question_id": "d3cbde63-5e42-5d38-83a6-afbde0b3cc28",
+        "parent_sha256": "587e886751c30b023b7efbb371a542e6213c70cbb6c4ec82dbaa337ae49834cf",
+        "child_sha256": "219047ec4f7f42ec2aabfc25179d39b3fb62f0a1510763040d100dec4e3d0526",
+        "correction_kind": "MEASUREMENT_INTERPRETATION",
+        "rationale": "Owner-directed correction: existing ordered codebook runs from highest to lowest stated interest; interpretation follows option order without assuming equal intervals.",
+        "validation": {
+          "scope": "INTERPRETATION_ONLY",
+          "result": "VALID",
+          "wording_unchanged": true,
+          "codebook_unchanged": true,
+          "denominator_unchanged": true,
+          "owner_approval_required": true
+        },
+        "origin": "MANUAL_CORRECTION_OF_LIVE"
+      },
+      "superseded_by": null
+    }
+  ]
+}

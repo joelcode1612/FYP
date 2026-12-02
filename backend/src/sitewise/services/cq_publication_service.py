@@ -313,7 +313,7 @@ class PublicationService:
         question_ids = [str(i.get('item_id')) for i in items if i.get('item_id')]
         if not question_ids:
             return policy, [], []
-        expected = {str(i['item_id']): str(i.get('version') or '')
+        expected = {str(i['item_id']): str(i.get('question_version') or i.get('version') or '')
                     for i in items if i.get('item_id')}
         return self.rule_reader(policy=policy, assessment_id=assessment_id,
                                 revision=revision, question_ids=question_ids,

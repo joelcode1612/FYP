@@ -1,0 +1,210 @@
+{
+  "contract_version": "P1-QG-FIXED-OPTION-1.0",
+  "schema_version": "project1-qg-confirmed-facts/2-candidate",
+  "source_fingerprint": "ba7899d150f007b7b1aee1f08d761a49631653ce6121b65eb8e8c2f5d1afe7ff",
+  "confirmed_facts": {
+    "contract_version": "P1-QG-CONTRACT-2.0",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "objective_id": "O05",
+    "objective_text": "Stated preference for experience features",
+    "uncertainty_id": "O05",
+    "uncertainty_version": "registry:619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+    "uncertainty_text": "Stated preference for experience features",
+    "bcb_version": "BCB-V1-1.2.2",
+    "context_hash": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+    "m2_answer_revision_ids": [
+      "3dbbe0bd-ca7d-47fb-8a23-98e058b5fcc8",
+      "8ced2bbd-6aab-4c8b-bfdc-b8aa3b48c2c3",
+      "d1207020-4d0a-4989-991a-56337deac862",
+      "a2a3aee6-57ef-4498-b091-a427bd3ed65c",
+      "b47bc10f-3132-42c2-bc2c-a9d64337b268",
+      "18b08085-bf2d-4017-b55a-d62f388a1f6e",
+      "5f11cbd7-cb63-4eec-ad7b-e878768a922b",
+      "4ce64676-92a1-45e3-8249-b04474eb7afb",
+      "b52b7c4a-a06a-450d-8e05-b68e9a66218c",
+      "4f63ff16-67fb-427c-a918-3ac514693ce8",
+      "823e9859-1c5b-41c7-8c3e-1018691a71ca",
+      "79d0dc31-589f-44f2-aa2a-7737a41cf3a9",
+      "0d4f600f-11cf-4c9e-a704-ee811d629fd0",
+      "a430f715-f842-4527-bd4b-e14716c45328",
+      "9b59da3a-34ac-4797-bf55-d55315d1983a",
+      "73a4e727-170e-4ccb-aa98-31d6d5f6931d",
+      "10267b18-9f8c-4a61-9d89-6612d52f7f45",
+      "a9e11280-d3d4-467f-8bbb-626f5e20ec0c",
+      "3b29dfc0-ae56-493f-bd60-5f09b5b219c8"
+    ],
+    "bdj_findings": [],
+    "confirmed_offers": [
+      "12 oz",
+      "can",
+      "g",
+      "iced",
+      "oz",
+      "takeaway",
+      "Filter coffee, 12 oz, Chicken puff",
+      "Filter coffee, 12 oz 12 oz RM9.50",
+      "Takeaway",
+      "OFFICE_WORKERS, VISITORS",
+      "RETAIL_BEANS",
+      "The entrepreneur plans to establish a cafÃ© with a Primarily dine-in service model. Planned product categories: Coffee and espresso beverages, Light meals. Intended customer groups: Office workers, Shoppers and visitors. Planned emphasis: Convenience. Declared business stage: CONCEPT_TESTING. Entrepreneur note: A small takeaway-first counter serving brewed coffee and warm light meals to office workers and visitors.",
+      "Study area: Selangor",
+      "Planned service model: Primarily dine-in",
+      "Offered service formats: TAKEAWAY",
+      "Intended customer groups: OFFICE_WORKERS, VISITORS",
+      "Planned emphasis: Convenience",
+      "Business stage: CONCEPT_TESTING",
+      "Intended occasion: Social meetings"
+    ],
+    "confirmed_numbers": [
+      "1",
+      "10",
+      "12",
+      "9.50"
+    ],
+    "confirmed_currency": [
+      "RM9.50"
+    ],
+    "source_refs": [
+      "objective:O05",
+      "registry:619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+      "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+      "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+      "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+      "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+      "bcb:concept",
+      "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+      "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+      "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+      "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+      "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+      "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+    ]
+  },
+  "policy_version": "LEGACY-QG-INDIVIDUAL-CONCURRENT/1",
+  "confirmed_bcb_projection": [
+    {
+      "source_ref": "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+      "value": "Filter coffee, 12 oz, Chicken puff"
+    },
+    {
+      "source_ref": "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+      "value": "Filter coffee, 12 oz 12 oz RM9.50"
+    },
+    {
+      "source_ref": "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "value": "Takeaway"
+    },
+    {
+      "source_ref": "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+      "value": "OFFICE_WORKERS, VISITORS"
+    },
+    {
+      "source_ref": "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+      "value": "RETAIL_BEANS"
+    },
+    {
+      "source_ref": "bcb:concept",
+      "value": "The entrepreneur plans to establish a cafÃ© with a Primarily dine-in service model. Planned product categories: Coffee and espresso beverages, Light meals. Intended customer groups: Office workers, Shoppers and visitors. Planned emphasis: Convenience. Declared business stage: CONCEPT_TESTING. Entrepreneur note: A small takeaway-first counter serving brewed coffee and warm light meals to office workers and visitors."
+    },
+    {
+      "source_ref": "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+      "value": "Study area: Selangor"
+    },
+    {
+      "source_ref": "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+      "value": "Planned service model: Primarily dine-in"
+    },
+    {
+      "source_ref": "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "value": "Offered service formats: TAKEAWAY"
+    },
+    {
+      "source_ref": "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+      "value": "Intended customer groups: OFFICE_WORKERS, VISITORS"
+    },
+    {
+      "source_ref": "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+      "value": "Planned emphasis: Convenience"
+    },
+    {
+      "source_ref": "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+      "value": "Business stage: CONCEPT_TESTING"
+    },
+    {
+      "source_ref": "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+      "value": "Intended occasion: Social meetings"
+    }
+  ],
+  "business_conflicts": [
+    {
+      "code": "SERVICE_MODEL_NOT_OFFERED",
+      "detail": "The declared primary service model is DINE_IN but the offered formats are TAKEAWAY; a respondent cannot be shown one stimulus.",
+      "source_refs": [
+        "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+        "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+      ],
+      "requires": "OWNER_RECONFIRM_STAGE2_SERVICE_FORMAT",
+      "affected_objective_ids": [
+        "O01",
+        "O03",
+        "O04"
+      ],
+      "handling": "Preserve both declarations. Hold only items requiring one resolved service model; other measurements may proceed."
+    },
+    {
+      "code": "CHARGES_NOT_DECLARED",
+      "detail": "A price is confirmed but the charges term is null. \"No extra charges\" may not be inferred, so no exact-offer item can be drafted.",
+      "source_refs": [
+        "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714"
+      ],
+      "requires": "OWNER_DECLARE_CHARGES_OR_ZERO",
+      "affected_objective_ids": [
+        "O03"
+      ],
+      "handling": "Hold exact-offer price items only. Never assume zero charges."
+    }
+  ],
+  "business_uncertainties": {
+    "unknowns": [
+      {
+        "code": "EXTERNAL_EVIDENCE_MISSING",
+        "reference": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5"
+      }
+    ],
+    "confirmed_uncertainty": {
+      "id": "20829401-ed91-460c-a83c-51d44df292ae",
+      "exact_text": "To investigate how office workers on short breaks would prefer to order and collect a takeaway coffee, including whether a pre-order collection point fits their break routine.",
+      "actor_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998"
+    }
+  },
+  "maximum_questions": 1,
+  "selected_objective_ids": [
+    "O05"
+  ],
+  "individual_request": {
+    "request_number": 5,
+    "objective_request_number": 1,
+    "maximum_questions": 1,
+    "question_purpose": "VALIDATION",
+    "measurement_intent": "Importance of the confirmed convenience emphasis.",
+    "instructions": "Return one legacy candidate object, never an array. Hypothetical alternatives must be explicitly conditional, relevant to this objective and never asserted as confirmed offerings. Use source references from confirmed_facts. Registry authority is supplied by the backend; no unrelated proposal approval is required.",
+    "accepted_abstention_codes": [
+      "QG_OBJECTIVE_NOT_RESEARCH_SUITABLE",
+      "QG_OBJECTIVE_NOT_MEASURABLE"
+    ],
+    "accepted_missing_fact_codes": [
+      "PRICE",
+      "PRODUCT",
+      "PACKAGE_SIZE",
+      "SERVICE_FORMAT",
+      "POPULATION",
+      "REFERENCE_PERIOD",
+      "LOCATION",
+      "OBJECTIVE",
+      "OTHER"
+    ],
+    "abstention_instruction": "For conflicting service information, return QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT in missing_business_facts; do not use business-conflict identifiers as abstention_code."
+  }
+}

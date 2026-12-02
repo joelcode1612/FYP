@@ -24,6 +24,23 @@ from sitewise.services.ports.m2_repository_port import M2RepositoryPort
 # Candidate UI actions; these do not replace source-governed review states.
 CLARIFICATION_ACTIONS = frozenset({"KEEP_ORIGINAL", "REVIEW_LATER"})
 
+
+def canonical_snapshot_bytes(snapshot: dict) -> bytes:
+    """The exact UTF-8 bytes ``snapshot_digest`` is computed over.
+
+    One implementation, used both to write the digest and to hand it to the
+    client. The client cannot rebuild these bytes: after JSON decoding a
+    browser cannot tell an integer from an integral float, and a Restored V3
+    snapshot carries both (`"rental_rm":900.0` beside `"assessment_revision":37`,
+    plus real fractions such as `"latitude":5.3513423`). Sending the bytes lets
+    the client hash the authoritative representation instead of approximating
+    it -- the client still verifies the digest, and additionally proves the
+    bytes describe the snapshot it was given.
+    """
+    return json.dumps(
+        snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+
 #: The three items that carry an entrepreneur's research intention, per
 #: instrument version: (topics, priority, decision status). M2V2 asks the same
 #: three questions as M2V1 under its own item keys, so the objective path is
@@ -241,9 +258,7 @@ class ConfirmationService:
                 # inheriting the objective grant.
                 "ai_processing_qg": ai_processing_qg or not_granted_qg_consent(),
             }
-            digest = hashlib.sha256(json.dumps(
-                snapshot, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-            ).encode("utf-8")).hexdigest()
+            digest = hashlib.sha256(canonical_snapshot_bytes(snapshot)).hexdigest()
             if not self.repo.mark_confirmed(assessment_id, expected_revision):
                 raise M2ConfirmationConflict('M2_ALREADY_CONFIRMED_OR_CHANGED', 'Assessment was edited or already confirmed; reload saved confirmation.')
             result = self.repo.create_confirmation(

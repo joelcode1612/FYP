@@ -48,6 +48,19 @@ def refused(code, fn):
         fn()
 
 
+def test_explicitly_routed_out_prerequisite_propagates_without_fabricated_answer():
+    d=D('skip-chain',1,'a',(
+        Q('a',('YES','NO')),
+        Q('b',('YES','NO'),applicability=(C('a','EQ','YES'),)),
+        Q('c',('YES','NO'),applicability=(C('b','EQ','YES'),))),
+        (E('a','b'),E('b','c'),E('c','end')),
+        (T('end','NORMAL_COMPLETE','All applicable questions completed'),))
+    out=run(d,answers=(a('a','NO'),))
+    assert out['status']=='NORMAL_COMPLETE'
+    assert [t['question_id'] for t in out['trace'] if t.get('state')=='SKIP_NOT_APPLICABLE']==['b','c']
+    assert [t['question_id'] for t in out['trace'] if t.get('state')=='RESOLVED']==['a']
+
+
 def branching():
     d = fixture()
     return replace(d, transitions=(E('a', 'b', (C('a', 'EQ', 'YES'),)),
@@ -105,7 +118,7 @@ def test_AR_T06_unresolved_applicability_never_negative():
     d = fixture()
     d = replace(d, questions=(replace(d.questions[0], applicability=(C('b', 'EQ', 'YES'),)),
                              d.questions[1]))
-    refused('AR_PREREQUISITE_UNRESOLVED', lambda: run(d))
+    refused('AR_FORWARD_DEPENDENCY', lambda: run(d))
 
 
 def test_AR_T07_explicit_test_screen_policy():
@@ -231,7 +244,7 @@ def test_operator_unavailable_prerequisite_and_future_events_rejected():
     d = fixture()
     refused('AR_UNSUPPORTED_OPERATOR', lambda: run(replace(d, transitions=(
         E('a', 'b', (C('a', 'PYTHON', 'YES'),)), E('b', 'done')))))
-    refused('AR_PREREQUISITE_UNRESOLVED', lambda: run(replace(d, transitions=(
+    refused('AR_FORWARD_DEPENDENCY', lambda: run(replace(d, transitions=(
         E('a', 'b', (C('b', 'EQ', 'YES'),)), E('b', 'done'))), (a(),)))
     refused('AR_ANSWER_SEQUENCE_INVALID', lambda: run(answers=(a('b'),)))
 

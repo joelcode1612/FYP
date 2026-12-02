@@ -1,0 +1,801 @@
+[
+  {
+    "id": "ed6782f5-16d1-5e23-a82d-d2473dc20c55",
+    "state": "APPROVED",
+    "digest_matches": true,
+    "changed_fields": {}
+  },
+  {
+    "id": "a5a7700f-2818-56dd-82e1-009e84170834",
+    "state": "APPROVED",
+    "digest_matches": true,
+    "changed_fields": {}
+  },
+  {
+    "id": "830d8f04-ee3d-5697-8083-695ea98c0594",
+    "state": "UNDER_REVIEW",
+    "digest_matches": true,
+    "changed_fields": {
+      "limitations": {
+        "before": [
+          "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical cafÃ© context is not an asserted offering."
+        ],
+        "now": [
+          "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical café context is not an asserted offering."
+        ]
+      },
+      "measurement_purpose": {
+        "before": "Stated importance of convenience as a cafÃ© choice criterion",
+        "now": "Stated importance of convenience as a café choice criterion"
+      },
+      "measurement_rules": {
+        "before": {
+          "construct": "Stated importance of convenience as a cafÃ© choice criterion",
+          "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+          "interpretation": "Higher-placed codes indicate greater stated importance of convenience in cafÃ© choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NOT_VERY_IMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "non_substantive_codes": []
+        },
+        "now": {
+          "construct": "Stated importance of convenience as a café choice criterion",
+          "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+          "interpretation": "Higher-placed codes indicate greater stated importance of convenience in café choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NOT_VERY_IMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "non_substantive_codes": []
+        }
+      },
+      "stem": {
+        "before": "Thinking about choosing a cafÃ© in Selangor, how important is convenience to you? Select one answer.",
+        "now": "Thinking about choosing a café in Selangor, how important is convenience to you? Select one answer."
+      },
+      "legacy_candidate": {
+        "before": {
+          "routing": {
+            "VERY_IMPORTANT": "END",
+            "NOT_VERY_IMPORTANT": "END",
+            "SOMEWHAT_IMPORTANT": "END",
+            "NOT_AT_ALL_IMPORTANT": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking about choosing a cafÃ© in Selangor, how important is convenience to you? Select one answer.",
+          "limitations": "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical cafÃ© context is not an asserted offering.",
+          "justification": "The approved objective concerns stated preference for experience features, and the confirmed planned emphasis is convenience; the intended customer groups and study area are confirmed, so a stated-importance item is answerable without prices, product specifications or time-bound behaviour. A single-choice ordered importance scale is used because it measures the confirmed emphasis directly and requires no invented features, packages or locations. Product mentions and currency data are not used and are not asserted as offerings.",
+          "response_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NOT_VERY_IMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Very important",
+            "Somewhat important",
+            "Not very important",
+            "Not at all important"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VERY_IMPORTANT",
+                "label": "Very important",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_IMPORTANT",
+                "label": "Somewhat important",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_VERY_IMPORTANT",
+                "label": "Not very important",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_AT_ALL_IMPORTANT",
+                "label": "Not at all important",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated importance of convenience as a cafÃ© choice criterion",
+            "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+            "limitations": "Convenience is undefined for respondents, so interpretation variance is expected. No reference period applies to a stated importance judgement. Intended groups are not verified respondent membership; group comparisons are exploratory. Single item, hypothetical cafÃ© context, no demand or profitability inference.",
+            "interpretation": "Higher-placed codes indicate greater stated importance of convenience in cafÃ© choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Respondents interpret 'convenience' in a broadly comparable way without a supplied definition.",
+            "Intended customer groups are treated as the analysed population; membership verification is deferred to sampling.",
+            "Importance ratings are treated as ordinally comparable across the two intended groups."
+          ],
+          "measurement_description": "Single-choice ordered importance scale, four fixed options, one selection required. No free text, no numeric entry, no ranking. Order runs from highest to lowest stated importance.",
+          "construct_interpretation": "Construct: stated importance of convenience as a choice criterion for a cafÃ© among the confirmed intended customer groups in the confirmed study area. Read as a directional importance statement, not as a weight relative to other attributes and not as a forecast of behaviour.",
+          "denominator_specification": "Codes VERY_IMPORTANT, SOMEWHAT_IMPORTANT, NOT_VERY_IMPORTANT and NOT_AT_ALL_IMPORTANT are all included in the denominator; no code is excluded, since the single-choice item offers no opt-out or don't-know option."
+        },
+        "now": {
+          "routing": {
+            "VERY_IMPORTANT": "END",
+            "NOT_VERY_IMPORTANT": "END",
+            "SOMEWHAT_IMPORTANT": "END",
+            "NOT_AT_ALL_IMPORTANT": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking about choosing a café in Selangor, how important is convenience to you? Select one answer.",
+          "limitations": "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical café context is not an asserted offering.",
+          "justification": "The approved objective concerns stated preference for experience features, and the confirmed planned emphasis is convenience; the intended customer groups and study area are confirmed, so a stated-importance item is answerable without prices, product specifications or time-bound behaviour. A single-choice ordered importance scale is used because it measures the confirmed emphasis directly and requires no invented features, packages or locations. Product mentions and currency data are not used and are not asserted as offerings.",
+          "response_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NOT_VERY_IMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Very important",
+            "Somewhat important",
+            "Not very important",
+            "Not at all important"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VERY_IMPORTANT",
+                "label": "Very important",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_IMPORTANT",
+                "label": "Somewhat important",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_VERY_IMPORTANT",
+                "label": "Not very important",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_AT_ALL_IMPORTANT",
+                "label": "Not at all important",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated importance of convenience as a café choice criterion",
+            "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+            "limitations": "Convenience is undefined for respondents, so interpretation variance is expected. No reference period applies to a stated importance judgement. Intended groups are not verified respondent membership; group comparisons are exploratory. Single item, hypothetical café context, no demand or profitability inference.",
+            "interpretation": "Higher-placed codes indicate greater stated importance of convenience in café choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Respondents interpret 'convenience' in a broadly comparable way without a supplied definition.",
+            "Intended customer groups are treated as the analysed population; membership verification is deferred to sampling.",
+            "Importance ratings are treated as ordinally comparable across the two intended groups."
+          ],
+          "measurement_description": "Single-choice ordered importance scale, four fixed options, one selection required. No free text, no numeric entry, no ranking. Order runs from highest to lowest stated importance.",
+          "construct_interpretation": "Construct: stated importance of convenience as a choice criterion for a café among the confirmed intended customer groups in the confirmed study area. Read as a directional importance statement, not as a weight relative to other attributes and not as a forecast of behaviour.",
+          "denominator_specification": "Codes VERY_IMPORTANT, SOMEWHAT_IMPORTANT, NOT_VERY_IMPORTANT and NOT_AT_ALL_IMPORTANT are all included in the denominator; no code is excluded, since the single-choice item offers no opt-out or don't-know option."
+        }
+      }
+    }
+  },
+  {
+    "id": "4d159be3-2263-5644-9428-4e9e17731204",
+    "state": "UNDER_REVIEW",
+    "digest_matches": true,
+    "changed_fields": {
+      "measurement_purpose": {
+        "before": "Self-reported interest in a cafÃ© as a social-meeting venue",
+        "now": "Self-reported interest in a café as a social-meeting venue"
+      },
+      "rationale": {
+        "before": "A fixed-option interest item is answerable from the confirmed cafÃ© concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement.",
+        "now": "A fixed-option interest item is answerable from the confirmed café concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement."
+      },
+      "measurement_rules": {
+        "before": {
+          "construct": "Self-reported interest in a cafÃ© as a social-meeting venue",
+          "population": "Intended customer groups: office workers and visitors in Selangor",
+          "interpretation": "Higher positions indicate lower stated interest in a cafÃ© as a place for social meetings. The scale is descriptive and does not verify respondent segment membership.",
+          "reference_period": "Not applicable; general interest with no time window.",
+          "denominator_codes": [
+            "VERY_INTERESTED",
+            "SOMEWHAT_INTERESTED",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NOT_AT_ALL_INTERESTED"
+          ],
+          "non_substantive_codes": []
+        },
+        "now": {
+          "construct": "Self-reported interest in a café as a social-meeting venue",
+          "population": "Intended customer groups: office workers and visitors in Selangor",
+          "interpretation": "Higher positions indicate lower stated interest in a café as a place for social meetings. The scale is descriptive and does not verify respondent segment membership.",
+          "reference_period": "Not applicable; general interest with no time window.",
+          "denominator_codes": [
+            "VERY_INTERESTED",
+            "SOMEWHAT_INTERESTED",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NOT_AT_ALL_INTERESTED"
+          ],
+          "non_substantive_codes": []
+        }
+      },
+      "stem": {
+        "before": "How interested would you be in a cafÃ© in Selangor as a place for social meetings?",
+        "now": "How interested would you be in a café in Selangor as a place for social meetings?"
+      },
+      "legacy_candidate": {
+        "before": {
+          "routing": {
+            "VERY_INTERESTED": "END",
+            "SOMEWHAT_INTERESTED": "END",
+            "NOT_AT_ALL_INTERESTED": "END",
+            "SOMEWHAT_UNINTERESTED": "END",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED": "END"
+          },
+          "decision": "DRAFT",
+          "question": "How interested would you be in a cafÃ© in Selangor as a place for social meetings?",
+          "limitations": "Intended customer groups are not verified respondent segments. The item measures stated interest, not purchase or attendance. It does not test price, product specification or service format, and it uses no time window.",
+          "justification": "A fixed-option interest item is answerable from the confirmed cafÃ© concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement.",
+          "response_codes": [
+            "VERY_INTERESTED",
+            "SOMEWHAT_INTERESTED",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NOT_AT_ALL_INTERESTED"
+          ],
+          "abstention_code": null,
+          "reference_period": "Not applicable; general interest with no time window.",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neither interested nor uninterested",
+            "Somewhat uninterested",
+            "Not at all interested"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VERY_INTERESTED",
+                "label": "Very interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_INTERESTED",
+                "label": "Somewhat interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+                "label": "Neither interested nor uninterested",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_UNINTERESTED",
+                "label": "Somewhat uninterested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_AT_ALL_INTERESTED",
+                "label": "Not at all interested",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Self-reported interest in a cafÃ© as a social-meeting venue",
+            "population": "Intended customer groups: office workers and visitors in Selangor",
+            "limitations": "No price, product, package size or service format is specified; the item measures general interest only. It does not measure attendance or purchase. Segment verification is deferred to sampling.",
+            "interpretation": "Higher positions indicate lower stated interest in a cafÃ© as a place for social meetings. The scale is descriptive and does not verify respondent segment membership.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "Not applicable; general interest with no time window."
+          },
+          "used_confirmed_facts": [
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Intended customer groups require later sampling verification before claims about verified segments can be made.",
+            "Interest is self-reported and may not predict behavior.",
+            "A cafÃ© in Selangor is confirmed only as a plan, not as an operating outlet."
+          ],
+          "measurement_description": "Single-choice ordered five-point interest scale, with one selection required.",
+          "construct_interpretation": "Self-reported interest in a cafÃ© as a social-meeting venue among the intended customer groups. It is not verified segment membership, purchase intent or a behavioral commitment.",
+          "denominator_specification": "Codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER_INTERESTED_NOR_UNINTERESTED, SOMEWHAT_UNINTERESTED and NOT_AT_ALL_INTERESTED are in the denominator; no code is excluded."
+        },
+        "now": {
+          "routing": {
+            "VERY_INTERESTED": "END",
+            "SOMEWHAT_INTERESTED": "END",
+            "NOT_AT_ALL_INTERESTED": "END",
+            "SOMEWHAT_UNINTERESTED": "END",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED": "END"
+          },
+          "decision": "DRAFT",
+          "question": "How interested would you be in a café in Selangor as a place for social meetings?",
+          "limitations": "Intended customer groups are not verified respondent segments. The item measures stated interest, not purchase or attendance. It does not test price, product specification or service format, and it uses no time window.",
+          "justification": "A fixed-option interest item is answerable from the confirmed café concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement.",
+          "response_codes": [
+            "VERY_INTERESTED",
+            "SOMEWHAT_INTERESTED",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NOT_AT_ALL_INTERESTED"
+          ],
+          "abstention_code": null,
+          "reference_period": "Not applicable; general interest with no time window.",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neither interested nor uninterested",
+            "Somewhat uninterested",
+            "Not at all interested"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VERY_INTERESTED",
+                "label": "Very interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_INTERESTED",
+                "label": "Somewhat interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+                "label": "Neither interested nor uninterested",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_UNINTERESTED",
+                "label": "Somewhat uninterested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_AT_ALL_INTERESTED",
+                "label": "Not at all interested",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Self-reported interest in a café as a social-meeting venue",
+            "population": "Intended customer groups: office workers and visitors in Selangor",
+            "limitations": "No price, product, package size or service format is specified; the item measures general interest only. It does not measure attendance or purchase. Segment verification is deferred to sampling.",
+            "interpretation": "Higher positions indicate lower stated interest in a café as a place for social meetings. The scale is descriptive and does not verify respondent segment membership.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "Not applicable; general interest with no time window."
+          },
+          "used_confirmed_facts": [
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Intended customer groups require later sampling verification before claims about verified segments can be made.",
+            "Interest is self-reported and may not predict behavior.",
+            "A café in Selangor is confirmed only as a plan, not as an operating outlet."
+          ],
+          "measurement_description": "Single-choice ordered five-point interest scale, with one selection required.",
+          "construct_interpretation": "Self-reported interest in a café as a social-meeting venue among the intended customer groups. It is not verified segment membership, purchase intent or a behavioral commitment.",
+          "denominator_specification": "Codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER_INTERESTED_NOR_UNINTERESTED, SOMEWHAT_UNINTERESTED and NOT_AT_ALL_INTERESTED are in the denominator; no code is excluded."
+        }
+      }
+    }
+  },
+  {
+    "id": "e5040296-f6f6-5d70-870a-18a987d64b64",
+    "state": "UNDER_REVIEW",
+    "digest_matches": true,
+    "changed_fields": {
+      "limitations": {
+        "before": [
+          "Hypothetical framing may inflate endorsement; forced single choice cannot capture feature combinations or intensity; options are researcher-proposed and not validated against actual cafÃ© offerings; no price or cost trade-off is measured; results describe stated preference only, not demand or viability."
+        ],
+        "now": [
+          "Hypothetical framing may inflate endorsement; forced single choice cannot capture feature combinations or intensity; options are researcher-proposed and not validated against actual café offerings; no price or cost trade-off is measured; results describe stated preference only, not demand or viability."
+        ]
+      },
+      "measurement_purpose": {
+        "before": "Stated preference for a hypothetical cafÃ© experience feature",
+        "now": "Stated preference for a hypothetical café experience feature"
+      },
+      "measurement_rules": {
+        "before": {
+          "construct": "Stated preference for a hypothetical cafÃ© experience feature",
+          "population": "Office workers and visitors in Selangor considering a cafÃ© serving filter coffee (12 oz) and chicken puffs",
+          "interpretation": "Share selecting each code indicates relative stated preference among hypothetical features; NONE captures no-improvement respondents. Not a measure of importance, willingness to pay or demand.",
+          "reference_period": "",
+          "denominator_codes": [
+            "FAST_SERVICE",
+            "ORDER_AHEAD",
+            "COMFORT_SEATING",
+            "LOYALTY",
+            "WIDER_FOOD",
+            "NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "now": {
+          "construct": "Stated preference for a hypothetical café experience feature",
+          "population": "Office workers and visitors in Selangor considering a café serving filter coffee (12 oz) and chicken puffs",
+          "interpretation": "Share selecting each code indicates relative stated preference among hypothetical features; NONE captures no-improvement respondents. Not a measure of importance, willingness to pay or demand.",
+          "reference_period": "",
+          "denominator_codes": [
+            "FAST_SERVICE",
+            "ORDER_AHEAD",
+            "COMFORT_SEATING",
+            "LOYALTY",
+            "WIDER_FOOD",
+            "NONE"
+          ],
+          "non_substantive_codes": []
+        }
+      },
+      "stem": {
+        "before": "Thinking hypothetically about a cafÃ© in Selangor serving filter coffee (12 oz) and chicken puffs to office workers and visitors, with convenience as a planned emphasis: which ONE of the following experience features, if offered, would most improve your cafÃ© experience? Select one only.",
+        "now": "Thinking hypothetically about a café in Selangor serving filter coffee (12 oz) and chicken puffs to office workers and visitors, with convenience as a planned emphasis: which ONE of the following experience features, if offered, would most improve your café experience? Select one only."
+      },
+      "legacy_candidate": {
+        "before": {
+          "routing": {
+            "NONE": "END",
+            "LOYALTY": "END",
+            "WIDER_FOOD": "END",
+            "ORDER_AHEAD": "END",
+            "FAST_SERVICE": "END",
+            "COMFORT_SEATING": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking hypothetically about a cafÃ© in Selangor serving filter coffee (12 oz) and chicken puffs to office workers and visitors, with convenience as a planned emphasis: which ONE of the following experience features, if offered, would most improve your cafÃ© experience? Select one only.",
+          "limitations": "Hypothetical framing may inflate endorsement; forced single choice cannot capture feature combinations or intensity; options are researcher-proposed and not validated against actual cafÃ© offerings; no price or cost trade-off is measured; results describe stated preference only, not demand or viability.",
+          "justification": "Objective O05 (stated preference for experience features) is measurable with a single-choice hypothetical item; confirmed facts supply concept, area, product examples, customer groups and convenience emphasis. Features are explicitly hypothetical, not asserted offerings. No price, package size or time window is needed for a stated-preference item, so no abstention dependency arises.",
+          "response_codes": [
+            "FAST_SERVICE",
+            "ORDER_AHEAD",
+            "COMFORT_SEATING",
+            "LOYALTY",
+            "WIDER_FOOD",
+            "NONE"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Faster service and shorter waiting time",
+            "Order-ahead or self-service pickup convenience",
+            "Comfortable seating and a quiet place to work or rest",
+            "A loyalty or repeat-visit reward programme",
+            "A wider choice of food items alongside the coffee",
+            "No additional experience feature would improve it"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "FAST_SERVICE",
+                "label": "Faster service and shorter waiting time",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "ORDER_AHEAD",
+                "label": "Order-ahead or self-service pickup convenience",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "COMFORT_SEATING",
+                "label": "Comfortable seating and a quiet place to work or rest",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "LOYALTY",
+                "label": "A loyalty or repeat-visit reward programme",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "WIDER_FOOD",
+                "label": "A wider choice of food items alongside the coffee",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE",
+                "label": "No additional experience feature would improve it",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated preference for a hypothetical cafÃ© experience feature",
+            "population": "Office workers and visitors in Selangor considering a cafÃ© serving filter coffee (12 oz) and chicken puffs",
+            "limitations": "Hypothetical framing; forced single choice; features researcher-proposed and unvalidated; no price trade-off; stated preference only, not viability.",
+            "interpretation": "Share selecting each code indicates relative stated preference among hypothetical features; NONE captures no-improvement respondents. Not a measure of importance, willingness to pay or demand.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+            "12"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Proposed features are plausible for a Selangor cafÃ© but are not confirmed offerings",
+            "Respondents can meaningfully compare dissimilar features in one choice"
+          ],
+          "measurement_description": "Single-choice item; respondent selects exactly one of six fixed options describing a hypothetical experience feature. Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD, NONE.",
+          "construct_interpretation": "Stated preference for one experience feature, framed as hypothetical improvement to the cafÃ© experience. Single forced choice yields a relative preference ranking proxy, not importance ratings or willingness to pay. Convenience emphasis is reflected in one option but not privileged.",
+          "denominator_specification": "Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD and NONE are all in the denominator; no codes excluded."
+        },
+        "now": {
+          "routing": {
+            "NONE": "END",
+            "LOYALTY": "END",
+            "WIDER_FOOD": "END",
+            "ORDER_AHEAD": "END",
+            "FAST_SERVICE": "END",
+            "COMFORT_SEATING": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking hypothetically about a café in Selangor serving filter coffee (12 oz) and chicken puffs to office workers and visitors, with convenience as a planned emphasis: which ONE of the following experience features, if offered, would most improve your café experience? Select one only.",
+          "limitations": "Hypothetical framing may inflate endorsement; forced single choice cannot capture feature combinations or intensity; options are researcher-proposed and not validated against actual café offerings; no price or cost trade-off is measured; results describe stated preference only, not demand or viability.",
+          "justification": "Objective O05 (stated preference for experience features) is measurable with a single-choice hypothetical item; confirmed facts supply concept, area, product examples, customer groups and convenience emphasis. Features are explicitly hypothetical, not asserted offerings. No price, package size or time window is needed for a stated-preference item, so no abstention dependency arises.",
+          "response_codes": [
+            "FAST_SERVICE",
+            "ORDER_AHEAD",
+            "COMFORT_SEATING",
+            "LOYALTY",
+            "WIDER_FOOD",
+            "NONE"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Faster service and shorter waiting time",
+            "Order-ahead or self-service pickup convenience",
+            "Comfortable seating and a quiet place to work or rest",
+            "A loyalty or repeat-visit reward programme",
+            "A wider choice of food items alongside the coffee",
+            "No additional experience feature would improve it"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "FAST_SERVICE",
+                "label": "Faster service and shorter waiting time",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "ORDER_AHEAD",
+                "label": "Order-ahead or self-service pickup convenience",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "COMFORT_SEATING",
+                "label": "Comfortable seating and a quiet place to work or rest",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "LOYALTY",
+                "label": "A loyalty or repeat-visit reward programme",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "WIDER_FOOD",
+                "label": "A wider choice of food items alongside the coffee",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE",
+                "label": "No additional experience feature would improve it",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated preference for a hypothetical café experience feature",
+            "population": "Office workers and visitors in Selangor considering a café serving filter coffee (12 oz) and chicken puffs",
+            "limitations": "Hypothetical framing; forced single choice; features researcher-proposed and unvalidated; no price trade-off; stated preference only, not viability.",
+            "interpretation": "Share selecting each code indicates relative stated preference among hypothetical features; NONE captures no-improvement respondents. Not a measure of importance, willingness to pay or demand.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+            "12"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Proposed features are plausible for a Selangor café but are not confirmed offerings",
+            "Respondents can meaningfully compare dissimilar features in one choice"
+          ],
+          "measurement_description": "Single-choice item; respondent selects exactly one of six fixed options describing a hypothetical experience feature. Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD, NONE.",
+          "construct_interpretation": "Stated preference for one experience feature, framed as hypothetical improvement to the café experience. Single forced choice yields a relative preference ranking proxy, not importance ratings or willingness to pay. Convenience emphasis is reflected in one option but not privileged.",
+          "denominator_specification": "Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD and NONE are all in the denominator; no codes excluded."
+        }
+      }
+    }
+  }
+]

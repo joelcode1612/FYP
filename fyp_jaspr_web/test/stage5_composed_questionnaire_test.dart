@@ -981,25 +981,26 @@ void main() {
     }
 
     // The design's three views survive the data change.
-    expect(find.text('Question list'), findsOneComponent);
-    expect(find.text('Who sees each question'), findsOneComponent);
-    expect(find.text('Question details'), findsOneComponent);
+    expect(find.text('Questionnaire'), findsOneComponent);
+    expect(find.text('Adaptive Rules'), findsOneComponent);
+    expect(find.text('Coverage'), findsOneComponent);
     expect(find.text('Preview as Respondent'), findsOneComponent);
-    // The seven-row summary list became a five-cell strip beside the document.
-    // The facts it carried are still stated; only their shape changed.
-    expect(find.text('Questions'), findsOneComponent);
-    expect(find.text('Composition'), findsOneComponent);
-    expect(find.text('Revision'), findsOneComponent);
+    // The prototype's four-cell summary strip: every figure is from the
+    // composed document or the owner-scoped routing read.
+    expect(find.text('Question pool'), findsOneComponent);
+    expect(find.text('Authorized'), findsOneComponent);
+    expect(find.text('Objective coverage'), findsOneComponent);
+    expect(find.text('Routing status'), findsOneComponent);
 
-    // Question list is the default view.
+    // Questionnaire is the default view.
     expect(find.text('Governed core question Q02 wording.'), findsOneComponent);
 
-    // Who sees each question: it must state the absence rather than invent an
+    // Adaptive Rules: it must state the absence rather than invent an
     // audience, and it must still show the real determinants.
     await tester.click(
       find
           .ancestor(
-            of: find.text('Who sees each question'),
+            of: find.text('Adaptive Rules'),
             matching: find.tag('button'),
           )
           .first,
@@ -1013,14 +1014,36 @@ void main() {
     // The list view's table is gone while this tab is active.
     expect(find.text('Governed core question Q02 wording.'), findsNothing);
 
-    // Question details: real per-item metadata, no invented fields.
+    // Coverage: the objective-to-question mapping from the composed document,
+    // with the per-item detail kept in a disclosure rather than a fourth tab.
     await tester.click(
       find
           .ancestor(
-            of: find.text('Question details'),
+            of: find.text('Coverage'),
             matching: find.tag('button'),
           )
           .first,
+    );
+    await tester.pump();
+    expect(find.text('Research objective coverage'), findsOneComponent);
+    // Six registry rows come from the server-mirrored registry; the mapping in
+    // each row comes from composed items, not from the prototype's fixture.
+    for (final code in ['O1', 'O2', 'O3', 'O4', 'O5', 'O6']) {
+      expect(find.text(code), findsOneComponent);
+    }
+    expect(find.textContaining('admitted by the server'), findsOneComponent);
+
+    // The prototype's collection planning presets, backed by the real save
+    // handler rather than local demo state.
+    for (final n in ['50', '100', '200', '500']) {
+      expect(find.text(n), findsComponents);
+    }
+
+    await tester.click(
+      find.ancestor(
+        of: find.text('Recorded answer formats and item detail'),
+        matching: find.tag('summary'),
+      ),
     );
     await tester.pump();
     expect(find.text('How customers can respond'), findsOneComponent);
@@ -1050,8 +1073,21 @@ void main() {
       await tester.pump();
     }
 
-    expect(find.text('Business context (BCB)'), findsOneComponent);
-    expect(find.text('Persisted'), findsOneComponent);
+    // The prototype's four metrics replaced the BCB cell. The context facts
+    // are still reported, in the Adaptive Rules tab's provenance box.
+    await tester.click(
+      find.ancestor(
+        of: find.text('Adaptive Rules'),
+        matching: find.tag('button'),
+      ),
+    );
+    await tester.pump();
+    expect(
+      find.text('Business context this was composed against'),
+      findsOneComponent,
+    );
+    expect(find.text('Persisted'), findsNothing);
+    expect(find.textContaining('persisted business context is current'), findsOneComponent);
   });
 
   testComponents('a failed business-context read still renders the document', (
@@ -1075,7 +1111,17 @@ void main() {
     }
 
     expect(find.text('Governed core question Q02 wording.'), findsOneComponent);
-    expect(find.text('Business context (BCB)'), findsOneComponent);
+    await tester.click(
+      find.ancestor(
+        of: find.text('Adaptive Rules'),
+        matching: find.tag('button'),
+      ),
+    );
+    await tester.pump();
+    expect(
+      find.text('Business context this was composed against'),
+      findsOneComponent,
+    );
     // §14 on the failure path. This used to assert the raw `UNRESOLVED`
     // sentinel, i.e. the suite *codified* the leak: the cell echoed the machine
     // token while the neighbouring cells sentence-cased theirs. The rule is now
@@ -1087,7 +1133,7 @@ void main() {
     // codes such as `CANDIDATE_NOT_APPROVED` — so a page-wide caps scan would
     // assert something the product does not claim. What §14 forbids is a
     // *status* reaching the reader as a token.
-    expect(find.text('Unresolved'), findsOneComponent);
+    expect(find.textContaining('unresolved'), findsComponents);
     expect(find.text('UNRESOLVED'), findsNothing);
     expect(find.text('PERSISTED'), findsNothing);
     expect(find.text('UNKNOWN'), findsNothing);

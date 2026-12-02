@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import timedelta
+from time import perf_counter
 
 from sqlalchemy import text
 
@@ -38,11 +38,11 @@ from sitewise.project1 import qg_attempt, qg_authorization, qg_v7_store
 from sitewise.project1.contracts import WorkflowHeld, digest
 from sitewise.project1.prompts import PROMPTS
 from sitewise.project1.qg_v7 import (
-    PROMPT_KEY, CandidateService, Input, Output, validate_output,
+    PROMPT_KEY, PERMANENT, CandidateService, Input, Output, validate_output,
 )
 from sitewise.project1.qg_v7_input import build_input
 
-SERVICE_VERSION = 'QG-V7-HTTP/1'
+SERVICE_VERSION = 'QG-V7-HTTP/1.1'
 
 #: The only model identities this deployment may dispatch. A request naming
 #: anything else is refused rather than silently mapped onto one of these.
@@ -73,14 +73,38 @@ def _bind(conn, actor_id) -> None:
 
 
 def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id):
-    """The persisted authority for one permanent objective, or a refusal.
+    """Resolve registry scope against the current BCB, never a V6 proposal link.
 
-    Two forms are accepted, in the order the authorization contract accepts
-    them. A decision is preferred because it needs no separate measurement
-    specification: the owner approved the research objective, and the basis is
-    recorded as ``PROPOSED_NOT_CONFIRMED`` so no reader mistakes it for an
-    approved measurement.
+    This is objective identity/applicability, not execution consent or approval
+    of a generated question. Additional objectives retain persisted authority.
     """
+    if objective_id in PERMANENT:
+        from sitewise.project1 import objective_registry
+        fixed = objective_registry.get('O' + str(int(objective_id[1:])))
+        row = conn.execute(text("""
+            SELECT c.context_id, c.packet_hash, c.snapshot_digest
+              FROM public.m2_assessments a
+              JOIN public.m2_confirmation_snapshots s ON s.assessment_id=a.id
+              JOIN public.m2_business_context_builds b ON b.assessment_id=a.id AND b.confirmation_id=s.id
+              JOIN public.m2_business_contexts c ON c.context_id=b.context_id AND c.confirmation_id=s.id AND c.assessment_id=a.id
+             WHERE a.id=:a AND s.id=:c AND a.revision=:r AND a.confirmed_revision=:r
+               AND s.assessment_revision=:r AND c.assessment_revision=:r
+               AND b.assessment_revision=:r AND b.status='PERSISTED'
+               AND c.lifecycle_status='PERSISTED' AND c.snapshot_digest=s.snapshot_digest
+        """), {'a':str(assessment_id),'c':str(confirmation_id),'r':int(revision)}).mappings().one_or_none()
+        if row is None:
+            raise QgV7Refused('QG_V7_CURRENT_CONTEXT_REQUIRED')
+        registry_id = digest({'registry':objective_registry.REGISTRY_VERSION,
+                              'objective_id':objective_id,'name':fixed.name,'construct':fixed.construct})
+        return {'authority_basis':'PERMANENT_REGISTRY', 'registry_authority_id':registry_id,
+                'admission_id':None,'decision_id':None,
+                'objective_kind':qg_authorization.KIND_MANDATORY,
+                'measurement_basis':qg_authorization.BASIS_PROPOSED,
+                'source_fingerprint':str(row['snapshot_digest']),
+                'context_id':str(row['context_id']),
+                'context_packet_hash':str(row['packet_hash'])}
+    # Additional objectives keep their own persisted approval requirements.
+    # A historical link to O01 is never authority for permanent Concept Interest.
     # The registry uses O01..O06; the admission table stores the legacy O1..O6.
     # Strip the zero padding rather than the first character, or O03 looks up
     # '03' and never matches.
@@ -122,13 +146,14 @@ def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id):
 
 
 def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
-             objective_ids, quantity, model=None, generate_fn=None) -> dict:
+             objective_ids, quantity, model=None, generate_fn=None, consent_id=None) -> dict:
     """Run one governed V7 attempt. Returns the persisted envelope.
 
     ``generate_fn`` exists so offline verification can supply a deterministic
     answer through the *same* gate sequence. The route never passes it; only
     tests and rehearsal tools do.
     """
+    raise QgV7Refused('QG_V7_GENERATION_DEACTIVATED_USE_LEGACY', 409)
     if not objective_ids:
         raise QgV7Refused('QG_V7_NO_OBJECTIVE_SELECTED', 422)
     if not isinstance(quantity, int) or isinstance(quantity, bool) or not 1 <= quantity <= 20:
@@ -154,6 +179,12 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
         raise QgV7Refused('QG_V7_OBJECTIVE_NOT_ELIGIBLE', 409,
                           {'objectives': missing,
                            'eligible': sorted(eligible)})
+    not_ready = [oid for oid in objective_ids if not eligible[oid].measurement_ready]
+    if not_ready:
+        raise QgV7Refused('QG_V7_MISSING_STIMULUS', 409,
+                         {'objectives':not_ready,'missing_offer_terms':source.offer.missing()})
+    if generate_fn is None and not core_config.tokenharbor_available():
+        raise QgV7Refused('PROVIDER_NOT_CONFIGURED', 503)
 
     prompt = PROMPTS[PROMPT_KEY]
     with engine.connect() as conn:
@@ -171,31 +202,25 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
             raise QgV7Refused('QG_V7_MULTI_OBJECTIVE_AUTHORIZATION_REQUIRED', 409,
                               {'objectives': list(authorities)})
 
-    authorization = qg_authorization.issue(
-        engine, actor_id=actor_id, assessment_id=assessment_id,
-        confirmation_id=confirmation_id, assessment_revision=provenance['revision'],
-        source_fingerprint=authority['source_fingerprint'],
-        context_id=context_id, context_packet_hash=authority['context_packet_hash'],
-        objective_id=objective_ids[0],
-        # Decision-bound, not admission-bound. The admission form requires an
-        # approved measurement specification, and none exists for this objective;
-        # the owner's own approval of the proposal is the authority the contract
-        # accepts in its place. The basis is recorded as PROPOSED_NOT_CONFIRMED,
-        # so the row never claims an approved measurement it does not have.
-        objective_admission_id=None,
-        objective_decision_id=authority['decision_id'],
-        objective_kind=authority['objective_kind'],
-        measurement_basis=authority['measurement_basis'],
-        measurement_id=None, measurement_version=None,
-        prompt_version=prompt.version, prompt_sha256=prompt.fingerprint,
-        ttl=timedelta(hours=1))
-
+    if authority.get('authority_basis') == 'PERMANENT_REGISTRY':
+        from sitewise.services import qg_v7_execution
+        objective = next(o for o in source.objectives if o.objective_id == objective_ids[0])
+        if authority['context_packet_hash'] != source.binding.bcb_fingerprint:
+            raise QgV7Refused('QG_V7_CONTEXT_MISMATCH')
+        authority['measurement_basis'] = objective.measurement_basis
+        authorization = qg_v7_execution.issue(
+            engine, actor_id=actor_id, source=source, provenance=provenance,
+            authority=authority, model=chosen_model, consent_id=consent_id)
+    else:
+        # V7 cannot borrow legacy proposal grants or skip exact consent binding.
+        raise QgV7Refused('QG_V7_ADDITIONAL_EXECUTION_AUTHORITY_REQUIRED')
     reservation = qg_attempt.reserve(
         engine, actor_id=actor_id,
         authorization_id=authorization['authorization_id'],
         assessment_id=assessment_id, confirmation_id=confirmation_id,
         assessment_revision=provenance['revision'],
-        objective_decision_id=authority['decision_id'])
+        objective_decision_id=authority['decision_id'],
+        v7_consent_id=authorization['v7_consent_id'])
 
     messages = prompt.messages(source.model_dump(mode='json', by_alias=True),
                                Output.model_json_schema())
@@ -208,7 +233,9 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
                'context_packet_hash': provenance['bcb_fingerprint'],
                'prompt_version': prompt.version,
                'prompt_sha256': prompt.fingerprint,
-               'input_adapter': 'QG-V7-INPUT/1',
+               'input_adapter': provenance['input_version'],
+               'registry_authority_id': authority.get('registry_authority_id'),
+               'consent_id': authorization['v7_consent_id'],
                'requested_count': quantity,
                'selected_objective_ids': list(objective_ids),
                'model_requested': chosen_model,
@@ -229,8 +256,10 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
             timeout=core_config.provider_timeout_seconds(),
             identity_exception=core_config.settings.tokenharbor_model_identity_exception,
             model=chosen_model, max_tokens=core_config.provider_max_tokens())
+        dispatch_started = perf_counter()
         raw = adapter.complete(messages, Output)
         execution.update(adapter.last_execution or {})
+        execution['duration_seconds'] = round(perf_counter() - dispatch_started, 3)
         execution['execution_mode'] = 'LIVE'
         execution['model_provider'] = 'tokenharbor'
         execution['model_requested'] = chosen_model
@@ -238,13 +267,32 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
 
     output = raw if isinstance(raw, Output) else Output.model_validate(
         raw.model_dump(mode='json') if hasattr(raw, 'model_dump') else raw)
-    validate_output(source, output)
+    try:
+        validate_output(source, output)
+    except WorkflowHeld as exc:
+        # Return every draft for owner inspection, but never persist invalid
+        # output as a validated/selectable question or silently retry the call.
+        from pathlib import Path
+        review_dir = Path(__file__).resolve().parents[3] / 'var' / 'qg_v7_review'
+        review_dir.mkdir(parents=True, exist_ok=True)
+        (review_dir / (str(authorization['authorization_id']) + '.json')).write_text(
+            json.dumps({'owner_user_id':str(actor_id),'assessment_id':str(assessment_id),
+                        'receipt':receipt,'execution':execution,'validation_code':str(exc),
+                        'output':output.model_dump(mode='json'),'persisted_as_validated':False},
+                       ensure_ascii=False, indent=2), encoding='utf-8')
+        raise QgV7Refused(str(exc), 409, {
+            'questions':[q.model_dump(mode='json') for q in output.generated_questions],
+            'validation':{'status':'WITHHELD','code':str(exc),'semantic_review_required':True},
+            'execution':execution,'persisted':False,'fielding_authorized':False}) from None
     validated = CandidateService().evaluate(
         source=source, expected_binding=source.binding,
         raw_output=output.model_dump(mode='json'))
     receipt['validation'] = validated['output_fingerprint']
     receipt['tokens'] = (execution.get('usage') or {})
     receipt['finish_reason'] = execution.get('finish_reason')
+    receipt['execution'] = {key:execution.get(key) for key in (
+        'execution_mode','model_provider','model_requested','model_returned','http_status',
+        'usage','finish_reason','duration_seconds','provider_reported_cost','cost_currency')}
 
     written = qg_v7_store.persist(
         engine, actor_id=actor_id, source=source, output=output, receipt=receipt,
@@ -268,12 +316,19 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
         'objective_coverage': [c.model_dump() for c in output.objective_coverage],
         'execution': {k: execution.get(k) for k in
                       ('execution_mode', 'model_provider', 'model_requested',
-                       'model_returned', 'http_status', 'finish_reason', 'usage')},
+                       'model_returned', 'http_status', 'finish_reason', 'usage',
+                       'duration_seconds','provider_reported_cost','cost_currency')},
         'authorization': {'authorization_id': str(authorization['authorization_id']),
                           'consumed': bool(reservation.get('reserved'))},
         'input_sha256': written['input_sha256'],
         'output_sha256': written['output_sha256'],
         'questions': [q.model_dump(mode='json') for q in output.generated_questions],
+        'question_validation': [
+            {'temp_key':q.temp_key,'objective_id':q.objective_id,'question_purpose':q.question_purpose,
+             'structural_status':'VALIDATED','grounding_status':'VALIDATED',
+             'duplicate_detection':'NO_NORMALIZED_STEM_OR_OBJECTIVE_PURPOSE_DUPLICATE',
+             'semantic_status':'OWNER_REVIEW_REQUIRED','approved':False,'selected':False}
+            for q in output.generated_questions],
         'fielding_authorized': False,
         'scientific_acceptance': False,
     }

@@ -1,0 +1,15 @@
+{
+  "persisted": true,
+  "result_id": "28fffe1f-3df8-5e6b-b459-56c626cee614",
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_REJECTED_FELL_BACK",
+  "llm_execution": "REJECTED_FELL_BACK",
+  "validation_status": "invalid",
+  "run_id": "2f0254e8-7823-49de-a638-3fb7419f8741",
+  "attempt_no": 2,
+  "model_returned": null,
+  "admitted": false,
+  "insufficient_evidence": true,
+  "headline": "Q05 — withheld, approved stimulus absent",
+  "dispatch_replayed": 1
+}

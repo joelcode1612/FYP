@@ -1,0 +1,95 @@
+{
+  "decision": "DRAFT",
+  "question": "Thinking about a takeaway coffee from a small takeaway-first counter in Selangor, which one of the following would you most prefer to order? Please choose one option.",
+  "justification": "Objective O02 asks for stated preference among the specified products, and the confirmed offer list supplies two concrete items (filter coffee 12 oz; chicken puff) plus a combined offer. A single-choice fixed-option item with an explicit no-preference option measures stated preference without asserting demand, price sensitivity or viability. The dine-in versus takeaway conflict does not block this item because the question is framed on the confirmed takeaway format only; the unresolved charges term is not referenced, so no zero-charge assumption is made.",
+  "construct_interpretation": "Stated (declared) preference for one of the confirmed takeaway items, or no preference, at the point of ordering; a hypothetical stated choice, not an observed purchase or a demand estimate.",
+  "response_options": [
+    "Filter coffee, 12 oz",
+    "Chicken puff",
+    "Filter coffee, 12 oz together with Chicken puff",
+    "No preference among these"
+  ],
+  "response_codes": [
+    "COFFEE_12OZ",
+    "CHICKEN_PUFF",
+    "COFFEE_AND_PUFF",
+    "NO_PREFERENCE"
+  ],
+  "routing": {
+    "COFFEE_12OZ": "END",
+    "CHICKEN_PUFF": "END",
+    "COFFEE_AND_PUFF": "END",
+    "NO_PREFERENCE": "END"
+  },
+  "reference_period": "Not applicable; stated preference at time of response, no recall window.",
+  "measurement_description": "Single-choice fixed-option item. Respondent selects exactly one of four codes. Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes are excluded. Reported as share of respondents per code.",
+  "denominator_specification": "Codes COFFEE_12OZ, CHICKEN_PUFF, COFFEE_AND_PUFF and NO_PREFERENCE are all in the denominator; no codes excluded.",
+  "limitations": "Options are limited to the two confirmed items and their combination; other planned categories (light meals beyond the chicken puff, other beverages) are not offered as options. Price RM9.50 is not shown, so responses are not price-conditioned. Charges term is undeclared, so no exact-offer framing. Dine-in format is not represented. Stated preference may not match actual purchase behaviour.",
+  "unresolved_assumptions": [
+    "Respondents can evaluate the items from labels alone without price display.",
+    "The combined option is a legitimate preference target rather than a bundle offer.",
+    "Takeaway framing is acceptable despite the dine-in declaration conflict."
+  ],
+  "missing_business_facts": [],
+  "used_confirmed_facts": [
+    "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+    "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+    "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+    "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+    "12",
+    "9.50",
+    "RM9.50"
+  ],
+  "abstention_code": null,
+  "fixed_measurement": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "response_format": "SINGLE_CHOICE",
+    "construct": "Stated preference among confirmed takeaway products",
+    "population": "Office workers and visitors in Selangor considering a takeaway coffee purchase",
+    "reference_period": "Not applicable; stated preference at time of response.",
+    "options": [
+      {
+        "code": "COFFEE_12OZ",
+        "label": "Filter coffee, 12 oz",
+        "order": 0,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      {
+        "code": "CHICKEN_PUFF",
+        "label": "Chicken puff",
+        "order": 1,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      {
+        "code": "COFFEE_AND_PUFF",
+        "label": "Filter coffee, 12 oz together with Chicken puff",
+        "order": 2,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      {
+        "code": "NO_PREFERENCE",
+        "label": "No preference among these",
+        "order": 3,
+        "lower": null,
+        "upper": null,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 1,
+    "exclusive_codes": [],
+    "interpretation": "Share of respondents selecting each code indicates declared preference ordering among the confirmed items; NO_PREFERENCE captures indifference. Not a demand or revenue estimate.",
+    "limitations": "Only two confirmed items plus their combination are offered; price and charges are not displayed; dine-in format excluded; stated preference may diverge from actual purchase.",
+    "unit": ""
+  }
+}

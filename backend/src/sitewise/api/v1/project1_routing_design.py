@@ -57,7 +57,7 @@ transaction open across two principals.
 """
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated,Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -114,6 +114,7 @@ class ReviewRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
     receipt: str = Field(min_length=store.MIN_RECEIPT_LENGTH, max_length=200)
+    semantic_verdict: Literal['VALID','INVALID','UNRESOLVED'] | None = None
 
 
 class AdoptionRequest(BaseModel):
@@ -463,8 +464,12 @@ def begin_review(
     """CANDIDATE → UNDER_REVIEW. The act that makes adoption reachable."""
     _owned_assessment(user, assessment_id)
     _candidate(session, assessment_id=assessment_id, candidate_id=candidate_id)
-    return _transition(session, store.begin_review, candidate_id,
-                       actor=f'user:{user.user_id}', receipt=body.receipt)
+    try:
+        store.begin_review(session,str(candidate_id),actor=f'user:{user.user_id}',
+            receipt=body.receipt,semantic_verdict=body.semantic_verdict)
+        session.commit()
+    except WorkflowHeld as exc:session.rollback();raise _held(exc) from None
+    return {'candidate_id':str(candidate_id),'status':_current_status(session,candidate_id)}
 
 
 @router.post('/assessments/{assessment_id}/candidates/{candidate_id}/adopt')
@@ -536,3 +541,97 @@ _terminal('reject', store.reject)
 _terminal('withdraw', store.withdraw)
 _terminal('supersede', store.supersede)
 _terminal('stale', store.mark_stale)
+
+
+@router.get('/assessments/{assessment_id}/confirmed-pool-input')
+def confirmed_pool_input(assessment_id: UUID,user: Owner,response: Response,
+                         expected_revision: int | None = None):
+    """Prepare the entire current pool; never generate, adopt or publish."""
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.routing_pool_integration import prepare
+    response.headers['Cache-Control']='no-store'
+    _owned_assessment(user,assessment_id)
+    try:
+        return prepare(get_m2_engine(),actor_id=user.user_id,assessment_id=assessment_id,
+                       expected_revision=expected_revision)
+    except WorkflowHeld as exc:
+        raise _held(exc) from None
+
+
+class PoolExecutionConsentRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    expected_revision: int = Field(ge=0)
+    manifest_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    granted: bool
+    request_id: UUID
+
+
+@router.get('/assessments/{assessment_id}/confirmed-pool-execution')
+def pool_execution_preview(assessment_id: UUID,user: Owner,response: Response,expected_revision: int):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.routing_pool_integration import execution_preview
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try: return execution_preview(get_m2_engine(),actor_id=user.user_id,
+        assessment_id=assessment_id,expected_revision=expected_revision)
+    except WorkflowHeld as exc: raise _held(exc) from None
+
+
+@router.post('/assessments/{assessment_id}/confirmed-pool-execution/consent')
+def pool_execution_consent(assessment_id: UUID,body: PoolExecutionConsentRequest,user: Owner,response: Response):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.routing_pool_integration import grant_execution
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try: return grant_execution(get_m2_engine(),actor_id=user.user_id,
+        assessment_id=assessment_id,**body.model_dump())
+    except WorkflowHeld as exc: raise _held(exc) from None
+
+
+@router.post('/assessments/{assessment_id}/confirmed-pool-execution/{authorization_id}')
+def pool_execution(assessment_id: UUID,authorization_id: UUID,user: Owner,
+                   session: AppSession,response: Response):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.routing_pool_integration import execute
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try:
+        record=execute(get_m2_engine(),actor_id=user.user_id,assessment_id=assessment_id,
+                       authorization_id=authorization_id)
+        ids=store.record_admitted(session,record)
+        session.commit()
+        return {**record,'persisted_candidate_ids':ids}
+    except WorkflowHeld as exc:
+        session.rollback();raise _held(exc) from None
+
+
+@router.get('/assessments/{assessment_id}/confirmed-pool-execution/{authorization_id}')
+def pool_execution_result(assessment_id: UUID,authorization_id: UUID,user: Owner,response: Response):
+    from sitewise.services.routing_pool_integration import execution_readback
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try: return execution_readback(actor_id=user.user_id,assessment_id=assessment_id,
+                                   authorization_id=authorization_id)
+    except WorkflowHeld as exc: raise _held(exc) from None
+
+
+@router.post('/assessments/{assessment_id}/candidates/{candidate_id}/confirm-independent')
+def confirm_independent_question(assessment_id: UUID,candidate_id: UUID,body: AdoptionRequest,
+                                 user: Owner,session: AppSession,response: Response):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.confirmed_routing_policy import confirm_independent
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    if body.test_only:raise _refused('RD_INDEPENDENCE_REQUIRES_CURRENT_OWNER_POOL')
+    try:
+        result=confirm_independent(session,get_m2_engine(),actor_id=user.user_id,
+            assessment_id=assessment_id,candidate_id=candidate_id,
+            expected_revision=body.expected_revision,receipt=body.receipt)
+        session.commit();return result
+    except WorkflowHeld as exc:session.rollback();raise _held(exc) from None
+
+
+@router.get('/assessments/{assessment_id}/confirmed-pool-policy')
+def confirmed_pool_policy(assessment_id: UUID,expected_revision: int,user: Owner,
+                          session: AppSession,response: Response):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.confirmed_routing_policy import assemble
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try:return assemble(session,get_m2_engine(),actor_id=user.user_id,
+        assessment_id=assessment_id,expected_revision=expected_revision)
+    except WorkflowHeld as exc:raise _held(exc) from None

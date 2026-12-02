@@ -1,0 +1,79 @@
+{
+  "request_number": 5,
+  "objective_id": "O05",
+  "purpose": "VALIDATION",
+  "measurement_intent": "Importance of the confirmed convenience emphasis.",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND",
+  "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+  "bcb_revision": 37,
+  "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+  "started_at": "2026-12-02T08:59:47.883371+00:00",
+  "input_bytes": 21687,
+  "model": "deepseek-v4.1-flash-1017",
+  "authorization_id": "2a4c83c9-4170-4ad9-b62a-692214c16ea6",
+  "validation_seconds": 0.0,
+  "persistence_seconds": 0.013,
+  "persisted_question_ids": [],
+  "run_id": "f7d1daff-a6b5-5bdf-827c-a308306bcde3",
+  "validation_result": "ABSTAINED",
+  "cloud_attempted": true,
+  "provider_started_campaign_seconds": 3.734994300000835,
+  "provider_seconds": 27.443,
+  "candidate": {
+    "decision": "ABSTAIN_NEEDS_REVIEW",
+    "question": "",
+    "justification": "The objective (O05, experience-feature preference / importance of the confirmed convenience emphasis) cannot be fixed to one stimulus: the confirmed facts declare a primarily dine-in planned service model but only TAKEAWAY as an offered format, so any experience-feature option set would presuppose a service format the owner has not resolved. Per the request's abstention instruction, conflicting service information yields QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT declared missing; no draft question is supplied, since a single resolved format is the prerequisite for a fixed option set about convenience-related experience features. Owner reconfirmation of the stage-2 service format is required before a proposal can be made.",
+    "construct_interpretation": "",
+    "response_options": [],
+    "response_codes": [],
+    "routing": {},
+    "reference_period": "",
+    "measurement_description": "",
+    "denominator_specification": "",
+    "limitations": "",
+    "unresolved_assumptions": [
+      "Which single service format (dine-in vs takeaway) will govern the stimulus is unresolved.",
+      "Whether the convenience emphasis should be operationalised against the counter format or a seated format is undetermined.",
+      "The applicable reference period for an experience-feature judgement has not been agreed."
+    ],
+    "missing_business_facts": [
+      "SERVICE_FORMAT"
+    ],
+    "used_confirmed_facts": [
+      "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+      "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+      "12",
+      "RM9.50"
+    ],
+    "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+    "fixed_measurement": null
+  },
+  "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6413,
+      "completion_tokens": 1483,
+      "total_tokens": 7896
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "f0b24715e16b2819676e46f011ef45bb8f1321040d53d910e1404a7b98c5b750",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "duration_seconds": 27.443
+  },
+  "persisted_question": null,
+  "completed_at": "2026-12-02T09:00:17.520521+00:00",
+  "total_seconds": 29.637,
+  "campaign_elapsed_seconds": 31.193
+}

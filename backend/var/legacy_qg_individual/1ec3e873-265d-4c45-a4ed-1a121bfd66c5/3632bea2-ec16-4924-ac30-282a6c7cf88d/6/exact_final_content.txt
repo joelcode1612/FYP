@@ -1,0 +1,70 @@
+{
+  "decision": "DRAFT",
+  "question": "How interested would you be in visiting a cafÃ© in Selangor for social meetings if it offered filter coffee (12 oz) and chicken puff?",
+  "justification": "A fixed-option interest item is possible using the confirmed location, intended customer groups, social-meeting occasion, and stated cafÃ© concept. The item measures stated interest only; segment verification and demand remain later requirements. VISITORS lacks an operational definition, so it is disclosed as an assumption rather than used to predict behavior.",
+  "construct_interpretation": "Stated interest in using the proposed cafÃ© as a social-meeting venue among office workers and visitors in Selangor. Interest is an attitudinal response, not verified segment membership, purchase intent, or demand.",
+  "response_options": [
+    "Very interested",
+    "Somewhat interested",
+    "Neither interested nor uninterested",
+    "Somewhat uninterested",
+    "Very uninterested"
+  ],
+  "response_codes": [
+    "VERY_INTERESTED",
+    "SOMEWHAT_INTERESTED",
+    "NEITHER",
+    "SOMEWHAT_UNINTERESTED",
+    "VERY_UNINTERESTED"
+  ],
+  "routing": {
+    "VERY_INTERESTED": "END",
+    "SOMEWHAT_INTERESTED": "END",
+    "NEITHER": "END",
+    "SOMEWHAT_UNINTERESTED": "END",
+    "VERY_UNINTERESTED": "END"
+  },
+  "reference_period": "No reference period; current interest at time of response.",
+  "measurement_description": "Single-choice ordered scale; respondent selects one of five labels. All five codes are retained for analysis.",
+  "denominator_specification": "All respondents selecting any of codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER, SOMEWHAT_UNINTERESTED, VERY_UNINTERESTED are in the denominator; no response codes are excluded.",
+  "limitations": "The item does not verify that respondents belong to OFFICE_WORKERS or VISITORS; membership must be established at sampling/fieldwork. VISITORS is not operationally defined in the confirmed facts. No price or service-format sensitivity is tested; results indicate stated interest only, not demand or profit.",
+  "unresolved_assumptions": [
+    "VISITORS is not operationally defined in the confirmed facts.",
+    "Respondent membership in OFFICE_WORKERS or VISITORS will be verified at sampling/fieldwork, not by this item.",
+    "Stated interest is not a measure of purchase, demand, or profit.",
+    "No price or service-format sensitivity is tested."
+  ],
+  "missing_business_facts": [],
+  "used_confirmed_facts": [
+    "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+    "bcb:concept",
+    "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+    "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+    "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+    "12"
+  ],
+  "abstention_code": null,
+  "fixed_measurement": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "response_format": "ORDERED_SCALE",
+    "construct": "Stated interest in visiting the proposed cafÃ© for social meetings.",
+    "population": "Adults in Selangor who are office workers or visitors.",
+    "reference_period": "No reference period; current interest at time of response.",
+    "options": [
+      {
+        "code": "VERY_INTERESTED",
+        "label": "Very interested",
+        "order": 0
+      },
+      {
+        "code": "SOMEWHAT_INTERESTED",
+        "label": "Somewhat interested",
+        "order": 1
+      },
+      {
+        "code": "NEITHER",
+        "label": "Neither interested nor uninterested",
+        "order": 2
+      },
+      {
+        "code": "SOMEWHAT

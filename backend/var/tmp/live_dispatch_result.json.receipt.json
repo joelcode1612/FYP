@@ -1,0 +1,54 @@
+{
+  "receipt": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 12000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 2772,
+      "completion_tokens": 1447,
+      "total_tokens": 4219
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "a2286d341b34f539433835182f0e7c882cfd9e73402f4510ad921e6eea07b635",
+    "stage": "EXPLANATION",
+    "attempt_no": 2,
+    "prompt_version": "EE01-EXPLANATION-2-CAND",
+    "prompt_sha256": "9deda942f1dd247c44587bbd6b4671e1698a19e2da37bcae4e4feb0d07c90777",
+    "request_sha256": "ed74a3ec98aff4c2d83d37871cbf89cb8e4ad55ce7d1d10ebb79041d6b5a9b65",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "dcb57a9085434d08a7fe1aa8c46ed3b4212a654a7bc045d0d36810f78b1176a9"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "Q05",
+    "snapshot_id": "47bae3eb-7f0d-4345-b1f4-87478ab7b18a",
+    "used_claim_ids": [],
+    "headline": "Insufficient authorized evidence: no admitted Q05 (D01_CONCEPT_INTENT) result was supplied, so no interpretation of stated concept intent can be given.",
+    "observation_interpretation": "The supplied context names Q05 (D01_CONCEPT_INTENT) as a permitted claim identifier, but carries no admitted result for it: the authority field is NONE, the evidence and effective states are null, the verified facts list is empty, and no permitted counts or permitted percentages are present. No response distribution, denominator or approved response label set was supplied. Consequently this explanation cannot describe how any respondent answered Q05, cannot name a leading or tied option, and cannot state a DEF_YES + PROB_YES share. The absence of a supplied result is a reporting gap only; it must not be read as zero responses, absent interest or negative demand.",
+    "research_interpretation": "Q05 is recorded as an ORDINAL item under the D01_CONCEPT_INTENT construct, and the applicable question rule permits only two things: a description of the five-category distribution in the order supplied, and a predeclared DEF_YES + PROB_YES share of the item-specific V, labelled as stated interest only. Neither element was supplied. In addition, no declared ordinal level mapping accompanies the item, so even when an authorized result arrives the options must be treated as unordered categories and must not be described as a scale, score or strength of feeling, and must not be converted into a mean, median, net score or distance between levels. The item also forbids calibrated probability, predicted visits, customer or revenue figures, demand scores and any conversion to a rate.",
+    "planning_implication": "No planning implication can be offered from this context. Because no authorized Q05 result exists, there is nothing on which to base any reading of stated concept interest, and the entrepreneur should not treat the missing result as evidence either for or against the concept. Any planning decision that would depend on stated intent should wait until an authorized Q05 snapshot is supplied and admitted; no preference or intention described in such a result should be treated as an instruction the entrepreneur must follow.",
+    "limitations": "No authorized evidence was supplied, so the substantive limitations of Q05 cannot yet be applied to any observed result. For reference, when such a result is supplied the following applies. Mandatory limitation: not actual purchasing, visits, market share, revenue or calibrated conversion probability. Coverage limitation: the stem compounds a time horizon with an at-least-once event, and which clause drives the answer is untested; UNSURE is substantive per the applicable A10 worked example and is counted in V, whereas CANNOT_JUDGE is not; horizon and event interpretation are referred to WS2. The item is ordinal but has no declared level mapping, so options are unordered categories.",
+    "summary": "Q05 (D01_CONCEPT_INTENT) appears in this context only as a permitted claim identifier. No admitted result, distribution, denominator or approved label set was provided, and the evidence state is null. This explanation therefore reports insufficient authorized evidence rather than describing stated interest. The missing result is a reporting gap and carries no implication of zero responses or negative demand.",
+    "insufficient_evidence": true,
+    "missing_evidence_references": [
+      "Admitted Q05 result with non-null evidence_state and effective_state (both currently null)",
+      "permitted_counts for Q05 (currently empty)",
+      "permitted_percentages for Q05 (currently empty)",
+      "verified_facts for Q05 (currently empty)",
+      "approved_display_labels for Q05 response options (currently empty)",
+      "declared ordinal level mapping for Q05 response codes (none supplied; options must be treated as unordered categories)",
+      "report_admission_references for Q05 (currently empty)",
+      "non-NONE authority designation for Q05 evidence"
+    ],
+    "origin": "LLM"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "current_count": 9,
+  "historical_superseded_count": 2,
+  "rows": [
+    {
+      "id": "ed6782f5-16d1-5e23-a82d-d2473dc20c55",
+      "objective": "O02",
+      "purpose": "VALIDATION",
+      "state": "APPROVED",
+      "origin": "LIVE_PROVIDER"
+    },
+    {
+      "id": "a5a7700f-2818-56dd-82e1-009e84170834",
+      "objective": "O02",
+      "purpose": "EXPLORATION",
+      "state": "APPROVED",
+      "origin": "LIVE_PROVIDER"
+    },
+    {
+      "id": "830d8f04-ee3d-5697-8083-695ea98c0594",
+      "objective": "O05",
+      "purpose": "VALIDATION",
+      "state": "APPROVED",
+      "origin": "LIVE_PROVIDER"
+    },
+    {
+      "id": "4d159be3-2263-5644-9428-4e9e17731204",
+      "objective": "O06",
+      "purpose": "VALIDATION",
+      "state": "APPROVED",
+      "origin": "LIVE_PROVIDER"
+    },
+    {
+      "id": "e5040296-f6f6-5d70-870a-18a987d64b64",
+      "objective": "O05",
+      "purpose": "EXPLORATION",
+      "state": "APPROVED",
+      "origin": "LIVE_PROVIDER"
+    },
+    {
+      "id": "d50d26af-8d48-57f4-82ea-d5d6c2e6b9b9",
+      "objective": "O04",
+      "purpose": "EXPLORATION",
+      "state": "UNDER_REVIEW",
+      "origin": "LIVE_PROVIDER"
+    },
+    {
+      "id": "d0951ff3-5716-5c76-ab8e-7f74250092e2",
+      "objective": "O06",
+      "purpose": "EXPLORATION",
+      "state": "UNDER_REVIEW",
+      "origin": "LIVE_PROVIDER"
+    },
+    {
+      "id": "29eb13b7-a15f-5b1f-ab44-7e75e8f0abba",
+      "objective": "O01",
+      "purpose": "VALIDATION",
+      "state": "UNDER_REVIEW",
+      "origin": "MANUAL_CORRECTION_OF_LIVE"
+    },
+    {
+      "id": "ef0c6ff3-f1e0-5686-ae9f-02a6eedae142",
+      "objective": "O01",
+      "purpose": "EXPLORATION",
+      "state": "UNDER_REVIEW",
+      "origin": "MANUAL_CORRECTION_OF_LIVE"
+    }
+  ],
+  "superseded_selection_blockers": [
+    {
+      "id": "d3cbde63-5e42-5d38-83a6-afbde0b3cc28",
+      "blockers": [
+        "QUESTION_VERSION_SUPERSEDED",
+        "NOT_APPROVED"
+      ]
+    },
+    {
+      "id": "6b461b58-5999-5a29-a474-b857d02b140b",
+      "blockers": [
+        "QUESTION_VERSION_SUPERSEDED",
+        "NOT_APPROVED"
+      ]
+    }
+  ],
+  "o06_review_linkage": {
+    "O06": {
+      "state": "QUESTION_VERSIONS_LINKED_EVIDENCE_PENDING",
+      "identification_question": {
+        "id": "v7:d0951ff3-5716-5c76-ab8e-7f74250092e2",
+        "version": "603385be672de07d3217db3bdb18f1cdf2e9a306e8fbba76384ce737ba5178a3"
+      },
+      "interest_question": {
+        "id": "v7:4d159be3-2263-5644-9428-4e9e17731204",
+        "version": "b424639f2d9d48fcfb59197f76fbc644c2b562855a122ae442860bb276239f98"
+      },
+      "join_scope": "SAME_PINNED_RESPONDENT_SESSION",
+      "membership_basis": "SELF_REPORTED",
+      "nonresponse_code": "PREFER_NOT_TO_SAY",
+      "overlap_code": "BOTH",
+      "overlap_policy": "Do not add OFFICE_WORKER and VISITOR group totals as disjoint populations.",
+      "verified_segment_claim_authorized": false,
+      "measurements_authorized": false
+    }
+  },
+  "linkage_scope": "Read-only draft review; not pool confirmation, verified membership or measurement authorization"
+}

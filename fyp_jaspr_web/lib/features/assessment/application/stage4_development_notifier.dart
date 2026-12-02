@@ -26,6 +26,7 @@ library;
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
@@ -212,7 +213,7 @@ final class Stage4DevelopmentState {
     this.error,
     this.objectives = Stage4ObjectiveSet.empty,
     this.selectedObjectiveIds = const {},
-    this.quantity = 5,
+    this.quantity = 10,
     this.generating = false,
     this.batch,
     this.generationMessage,
@@ -434,22 +435,33 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       clearQuestionsError: true,
     );
 
+    // The legacy objective-proposal readback is *optional* since the Stage 3
+    // redesign, and it must stay optional.
+    //
+    // It is a BDJ artefact: it exists only where the objective output arm is
+    // selected and a governed pass has actually run. The objective set Stage 4
+    // renders comes from the canonical registry read below, which needs neither
+    // BDJ execution nor BDJ contract selection. Treating this read as a
+    // precondition turned a disabled generation arm into an unusable Stage 4 —
+    // the page showed "The research objectives could not be read" on an
+    // assessment whose six permanent objectives were available all along.
+    //
+    // So a failure here is recorded and stepped over, never returned from. The
+    // only thing that can make the objective set unreadable is the canonical
+    // read failing, or -- for a transport that has no canonical read -- this
+    // read failing, which is handled below.
     final listed = await _ports.proposals.list(
       assessmentId: args.assessmentId,
       expectedRevision: args.expectedRevision,
       contextId: args.contextId,
     );
     if (!ref.mounted) return;
-    if (!listed.ok) {
-      state = state.copyWith(
-        loading: false,
-        error:
-            listed.failure?.message ??
-            'The research objectives could not be read for this assessment.',
-      );
-      return;
-    }
-    final proposals = listed.value!.proposals;
+    final proposals = listed.ok
+        ? listed.value!.proposals
+        : const <BdjObjectiveProposal>[];
+    final capacity = listed.ok
+        ? listed.value!.capacity
+        : BdjObjectiveCapacity.unknown;
 
     // The candidate read and the per-objective eligibility reads are
     // independent of each other, so they run together. A waterfall here is what
@@ -499,12 +511,26 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     var set = buildStage4ObjectiveSet(
       proposals: proposals,
       eligibilityByProposal: eligibilityByProposal,
-      capacity: listed.value!.capacity,
+      capacity: capacity,
       candidatesByObjective: counts,
       candidatesRead: candidatesResult.ok,
     );
 
     final transport = _ports.stageFourFive;
+    if (transport is! StageFourFiveApi) {
+      // No canonical read on this transport, so the legacy readback is the only
+      // source the page has. Its failure is then the page's failure, and the
+      // message is the one it produced rather than a generic substitute.
+      if (!listed.ok) {
+        state = state.copyWith(
+          loading: false,
+          error:
+              listed.failure?.message ??
+              'The research objectives could not be read for this assessment.',
+        );
+        return;
+      }
+    }
     if (transport is StageFourFiveApi) {
       final canonical = await transport.canonicalObjectives(
         assessmentId: args.assessmentId,
@@ -570,6 +596,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         for (final candidate in candidates)
           if (candidate.selectionActive) candidate.candidateId,
       },
+      confirmed:
+          candidates.any((c) => c.selectionActive) &&
+          candidates
+              .where((c) => c.selectionActive)
+              .every((c) => c.selectionConfirmed),
       questionsRead: candidatesResult.ok,
       questionsError: candidatesResult.ok
           ? null
@@ -687,7 +718,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// conclusion, derived again on this request.
   Future<void> generate() async {
     final args = state.binding;
-    if (args == null || state.generating || state.hasBatch) return;
+    // `hasBatch` is deliberately absent from this guard. A stored batch is a
+    // *result*, not a lock: the server owns the pass ceiling, the consent grant
+    // and the per-revision budget, and it refuses a pass it will not allow.
+    // Keeping a finished batch in the guard meant one generation permanently
+    // disabled the control until the page was reloaded, with no server-side
+    // reason behind it.
+    if (args == null || state.generating) return;
 
     final selected = [
       for (final objective in state.objectives.objectives)
@@ -802,13 +839,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     state = state.copyWith(
       generating: false,
       batch: QgBatchResult(
-        contractVersion: 'qg-v7-draft-02',
+        contractVersion: 'P1-QG-FIXED-OPTION-1.0',
         results: const [],
-        requested: selected.length,
-        completed: 1,
-        refused: 0,
+        requested: state.quantity,
+        completed: run.dispatches,
+        refused: run.failedRequests,
         persisted: run.questions.length,
-        combinedPrompt: true,
+        combinedPrompt: false,
         questionsRequested: run.requestedCount,
         questionsReturned: run.generatedCount,
         shortfall: run.shortfall,
@@ -816,7 +853,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         dispatchesModel: true,
       ),
       generationMessage:
-          'Returned ${run.generatedCount} of ${run.requestedCount} requested new questions. Shortfall: ${run.shortfall}. Review is required before selection.',
+          'Sequential individual requests returned ${run.generatedCount} of ${run.requestedCount} requested new questions. Shortfall: ${run.shortfall}. Review is required before selection.',
       generationFailed: false,
       questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
       questionsRead: refreshed.ok,
@@ -882,6 +919,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     state = state.copyWith(selectedQuestionIds: const {});
   }
 
+  void editConfirmedSelection() {
+    if (state.confirming) return;
+    state = state.copyWith(confirmed: false, confirmLines: const []);
+  }
+
   Stage4Question? _questionById(String candidateId) {
     for (final question in state.questions) {
       if (question.candidateId == candidateId) return question;
@@ -933,6 +975,14 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     state = state.copyWith(
       clearBusyQuestion: true,
       questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
+      // A refresh that fails is stated, never swallowed: the card would
+      // otherwise show a review state the server has already moved past.
+      questionsError: refreshed.ok
+          ? null
+          : refreshed.failure?.message ??
+                'The question list could not be refreshed. Reload the page '
+                    'before acting on it.',
+      clearQuestionsError: refreshed.ok,
       questionErrors: {
         for (final entry in state.questionErrors.entries)
           if (entry.key != candidateId) entry.key: entry.value,
@@ -967,6 +1017,12 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     state = state.copyWith(
       clearBusyQuestion: true,
       questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
+      questionsError: refreshed.ok
+          ? null
+          : refreshed.failure?.message ??
+                'The question list could not be refreshed. Reload the page '
+                    'before acting on it.',
+      clearQuestionsError: refreshed.ok,
     );
   }
 
@@ -1003,6 +1059,12 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     state = state.copyWith(
       clearBusyQuestion: true,
       questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
+      questionsError: refreshed.ok
+          ? null
+          : refreshed.failure?.message ??
+                'The question list could not be refreshed. Reload the page '
+                    'before acting on it.',
+      clearQuestionsError: refreshed.ok,
       selectedQuestionIds: {...state.selectedQuestionIds}..remove(candidateId),
     );
   }
@@ -1020,6 +1082,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// Legacy candidates retain their existing selection route. Canonical V7
   /// rows use separate selection and confirmation events; approval is never
   /// inferred from a checkbox.
+  ///
+  /// What "confirmed" means afterwards is the server's answer, not this loop's:
+  /// the confirmed-question-pool readback is re-read and every ticked question
+  /// must appear in it. Before this change any report line containing
+  /// ": confirmed." marked the entire pool confirmed, so one success — or even
+  /// one question the server had already confirmed — locked every checkbox,
+  /// every response option and the generation controls on the page.
   Future<void> confirmSelected() async {
     final args = state.binding;
     if (args == null || state.confirming) return;
@@ -1035,10 +1104,68 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
 
     final lines = <String>[];
     final errors = <String, String>{};
+    try {
+      // Changes become server decisions only after the owner's Confirm click.
+      // Unchecking an existing item must not leave it silently in the pool.
+      for (final question in state.questions.where(
+        (q) =>
+            q.candidate.selectionActive &&
+            !state.selectedQuestionIds.contains(q.candidateId),
+      )) {
+        if (!question.candidateId.startsWith('v7:')) continue;
+        final result = await const StageFourFiveApi().v7Selection(
+          assessmentId: args.assessmentId,
+          candidateId: question.candidateId,
+          confirmationId: args.confirmationId,
+          expectedRevision: args.expectedRevision,
+          action: 'DESELECT',
+          expectedOptionCodes: question.intendedAnswer,
+        );
+        if (!ref.mounted) return;
+        if (!result.ok)
+          errors[question.candidateId] =
+              result.failure?.message ?? 'Removal refused.';
+        else
+          lines.add(
+            '${question.candidateId}: removed from the current selection.',
+          );
+      }
+      await _confirmEach(args, selected, lines, errors);
+      await _settleConfirmation(args, selected, lines, errors);
+    } catch (error) {
+      // The busy flag is released on a thrown failure too. Leaving `confirming`
+      // true after an unexpected exception held the whole page on "Confirming…"
+      // with no way out and no sentence explaining it.
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        confirming: false,
+        confirmLines: [...lines, 'The confirmation pass stopped early: $error'],
+        questionErrors: errors,
+        confirmed: false,
+      );
+    }
+  }
+
+  /// The per-question server acts. Appends one report line per question and
+  /// records per-question failures; never throws for a refused question.
+  Future<void> _confirmEach(
+    Stage4DevelopmentArgs args,
+    List<Stage4Question> selected,
+    List<String> lines,
+    Map<String, String> errors,
+  ) async {
     for (final question in selected) {
-      if (question.alreadySelected) {
+      final savedIntention = question.candidate.review.expectedOptionCodes
+          .toSet();
+      final intentionUnchanged =
+          savedIntention.length == question.intendedAnswer.toSet().length &&
+          savedIntention.containsAll(question.intendedAnswer);
+      if (question.alreadySelected && intentionUnchanged) {
+        // Worded without ": confirmed." on purpose: nothing in the report may
+        // decide what the pool state is.
         lines.add(
-          '${question.candidateId}: confirmed. Existing selection preserved.',
+          '${question.candidateId}: already in the confirmed pool — existing '
+          'selection preserved.',
         );
         continue;
       }
@@ -1071,7 +1198,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           errors[question.candidateId] =
               confirmation.failure?.message ?? 'Confirmation refused.';
         } else {
-          lines.add('${question.candidateId}: confirmed.');
+          lines.add('${question.candidateId}: confirmation requested.');
         }
         continue;
       }
@@ -1136,25 +1263,111 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         continue;
       }
       lines.add(
-        '${question.candidateId}: confirmed. Selection '
+        '${question.candidateId}: selection '
         '${selection.value!.selectionId} recorded for '
         '${selection.value!.objectiveId}.',
       );
     }
+  }
 
+  /// Refreshes the list and then asks the server which of the ticked questions
+  /// it actually holds as confirmed.
+  ///
+  /// `state.confirmed` is true only when **every** ticked question is in the
+  /// authoritative accepted pool. A question that is missing is named in the
+  /// report and left selectable, so a partial pass never locks the questions
+  /// that did not make it and never implies Stage 5 is reached.
+  Future<void> _settleConfirmation(
+    Stage4DevelopmentArgs args,
+    List<Stage4Question> selected,
+    List<String> lines,
+    Map<String, String> errors,
+  ) async {
     if (!ref.mounted) return;
     final refreshed = await _ports.stageFourFive.candidates(
       assessmentId: args.assessmentId,
     );
     if (!ref.mounted) return;
+
+    // A failed refresh is said out loud. Silently keeping the old list would
+    // show a selection state the server has already moved past.
+    final refreshError = refreshed.ok
+        ? null
+        : refreshed.failure?.message ??
+              'The question list could not be refreshed after confirmation. '
+                  'Reload the page before acting on it.';
+
+    final verification = await _verifyConfirmedPool(args, selected);
+    if (!ref.mounted) return;
+    for (final id in verification.missing) {
+      lines.add(
+        '$id: not confirmed — the confirmed-question-pool readback does not '
+        'contain it.',
+      );
+      errors[id] ??= 'The server does not hold this question as confirmed.';
+    }
+    if (verification.readFailed) {
+      lines.add(
+        'The confirmed-question-pool readback failed: '
+        '${verification.readError}. Pool confirmation is unknown, so nothing is '
+        'marked confirmed.',
+      );
+    }
+
     state = state.copyWith(
       confirming: false,
       confirmLines: lines,
       questionErrors: errors,
       questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
-      confirmed: lines.any((line) => line.contains(': confirmed.')),
+      questionsError: refreshError,
+      clearQuestionsError: refreshError == null,
+      confirmed: verification.allConfirmed && errors.isEmpty,
     );
   }
+
+  /// The server's own answer to "which of these are confirmed?".
+  Future<_PoolVerification> _verifyConfirmedPool(
+    Stage4DevelopmentArgs args,
+    List<Stage4Question> selected,
+  ) async {
+    final pool = await const StageFourFiveApi().confirmedPool(
+      assessmentId: args.assessmentId,
+      expectedRevision: args.expectedRevision,
+      confirmationId: args.confirmationId,
+    );
+    if (!ref.mounted) return const _PoolVerification(readFailed: true);
+    if (!pool.ok) {
+      return _PoolVerification(
+        readFailed: true,
+        readError: pool.failure?.message ?? 'the read could not be completed.',
+      );
+    }
+    final accepted = {for (final row in pool.value!) '${row['candidate_id']}'};
+    final missing = [
+      for (final question in selected)
+        if (!accepted.contains(question.candidateId)) question.candidateId,
+    ];
+    return _PoolVerification(allConfirmed: missing.isEmpty, missing: missing);
+  }
+}
+
+/// The outcome of the authoritative pool readback after a confirmation pass.
+final class _PoolVerification {
+  const _PoolVerification({
+    this.allConfirmed = false,
+    this.missing = const [],
+    this.readFailed = false,
+    this.readError,
+  });
+
+  /// True only when every ticked question is in the accepted pool.
+  final bool allConfirmed;
+
+  /// Ticked questions the pool does not hold.
+  final List<String> missing;
+
+  final bool readFailed;
+  final String? readError;
 }
 
 /// Page-scoped: destroyed once no screen is watching it.

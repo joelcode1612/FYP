@@ -41,6 +41,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sitewise.domain.cq_runtime import CqRefused
 from sitewise.project1.contracts import WorkflowHeld, canonical, digest, no_authority
+from sitewise.project1.disclosure import EXPLANATION_SCHEMA_VERSION
 from sitewise.project1.explanation_contracts import (
     MAX_TEMPLATE_FINDINGS,
     SCHEMA_VERSION,
@@ -221,6 +222,17 @@ class Ee01ExplanationService:
             'allowed_report_destinations': [],
             'question': question,
             'reference_universe': reference_universe,
+            # The disclosure port checks this against EXPLANATION_SCHEMA_VERSION
+            # before anything leaves the process, and it reads the *packet*, not
+            # the request. Without the key the guard raised
+            # DISCLOSURE_SOURCE_CLASS_INVALID for every explanation dispatch —
+            # which is why no governed explanation call had ever been made.
+            'schema_version': EXPLANATION_SCHEMA_VERSION,
+            # The port also compares the authorisation's fingerprint with
+            # ``packet['source_fingerprint']`` (its default field name). The
+            # packet only carried ``snapshot_hash``, so the check could only fail
+            # with DISCLOSURE_SOURCE_MISMATCH. Both keys name the same value.
+            'source_fingerprint': snapshot['fingerprint'],
         }
 
     def explain(self, actor: UUID, assessment_id: UUID, campaign_id: UUID,

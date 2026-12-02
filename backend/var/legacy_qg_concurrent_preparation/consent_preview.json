@@ -1,0 +1,277 @@
+{
+  "manifest": {
+    "contract_version": "qg-v7-execution-consent/1",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "calls": [
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "6b70153c95bcb94f9a19f459d20addbcb4032b24c7b8c85f5060a052f83755a2",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "cea2170864ee625ece2478dc6128f6bda379da32205652084c72e6afb35e9f96",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O02",
+        "registry_authority_id": "6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "input_sha256": "c88393eb1dc88cd304fda28b039e5fa3d7a8f4b5f357b35f63bbe21848cfd4e8",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O02",
+        "registry_authority_id": "6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "input_sha256": "6114dfd9fd0b6ab208a9b0d1310682e2e6145e47c52a50874228ab0b1c982feb",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O03",
+        "registry_authority_id": "f80d2db1a98da6161ea111dfa89cdfc0738e38a308203721b60ef99e5aae2d2a",
+        "input_sha256": "3131c1a040e87abe062152c3cb661e16de8232cdecd21e8e49e49be97b7e9c92",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O04",
+        "registry_authority_id": "7c6964eef909a1ed49929d942abf15efbbfe706044a51de8ea5697aeda252ed0",
+        "input_sha256": "66ec7ab238305ad2f4ba598b342c26927ccbf7663a8e736d96e195308af0bfa3",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O05",
+        "registry_authority_id": "619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+        "input_sha256": "a27f27b292f28db1414ca30f6318ed9388af34ab2e7dafaf1ee1919756d29901",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O05",
+        "registry_authority_id": "619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+        "input_sha256": "4e158eb871be22e97670535a8a2c9177bf6084358d1347e6c6c5cb483ac6cd2c",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O06",
+        "registry_authority_id": "18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+        "input_sha256": "fd1542faf2fdf40aa7d764c4aaed9407e05ce86ef83e123e3a36e06b5ef3b743",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+        "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+        "revision": 37,
+        "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+        "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+        "objective_id": "O06",
+        "registry_authority_id": "18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+        "input_sha256": "e334b8c4e9d3bf5b87c0310069e8d850b68f014690b3d4e50ded2edfcb574281",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND",
+        "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      }
+    ],
+    "held": [
+      {
+        "request_number": 5,
+        "objective_id": "O03",
+        "purpose": "VALIDATION",
+        "scope": "QUESTION_PURPOSE",
+        "reason": "MISSING_EXACT_OFFER_TERMS"
+      },
+      {
+        "request_number": 7,
+        "objective_id": "O04",
+        "purpose": "VALIDATION",
+        "scope": "QUESTION_PURPOSE",
+        "reason": "SERVICE_MODEL_CONFLICT"
+      }
+    ],
+    "data_shared": [
+      "confirmed_bcb_projection",
+      "research_objective_definitions",
+      "legacy_candidate_measurement_contract",
+      "individual_measurement_intent",
+      "source_refs_and_binding_metadata",
+      "business_conflicts_and_uncertainties"
+    ],
+    "entire_context_packet": false,
+    "execution_limits": {
+      "maximum_output_tokens": 4000,
+      "maximum_input_bytes": 64000,
+      "timeout_seconds": 90,
+      "maximum_concurrency": 10,
+      "automatic_retries": false
+    },
+    "spending_limit_enforced": false,
+    "maximum_cost": null,
+    "authorization_bindings_are_per_objective": true,
+    "max_calls": 10,
+    "requests": [
+      {
+        "request_number": 1,
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Interest in the confirmed concept; do not resolve contradictory service declarations."
+      },
+      {
+        "request_number": 2,
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option."
+      },
+      {
+        "request_number": 3,
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate."
+      },
+      {
+        "request_number": 4,
+        "objective_id": "O02",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings."
+      },
+      {
+        "request_number": 6,
+        "objective_id": "O03",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference."
+      },
+      {
+        "request_number": 8,
+        "objective_id": "O04",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical service improvement preferences; keep separate from confirmed service-mode measurement."
+      },
+      {
+        "request_number": 9,
+        "objective_id": "O05",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Importance of the confirmed convenience emphasis."
+      },
+      {
+        "request_number": 10,
+        "objective_id": "O05",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical experience improvement preferences relevant to this concept; clearly distinguish suggested features."
+      },
+      {
+        "request_number": 11,
+        "objective_id": "O06",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Self-reported interest within the intended customer groups; intended groups are not verified respondent segments."
+      },
+      {
+        "request_number": 12,
+        "objective_id": "O06",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Potential use occasions across customer groups; do not claim segment verification or predict customers."
+      }
+    ],
+    "execution_mode": "CONCURRENT_INDIVIDUAL",
+    "maximum_concurrency": 10,
+    "selected_objective_ids": [
+      "O01",
+      "O02",
+      "O03",
+      "O04",
+      "O05",
+      "O06"
+    ],
+    "maximum_questions": 10,
+    "requested_question_count": 12,
+    "maximum_questions_per_call": 1,
+    "max_attempts_per_call": 1,
+    "automatic_retries": false,
+    "fielding_authorized": false,
+    "question_approval": false
+  },
+  "manifest_sha256": "f96b165644614c2f493682a65c4e725686dfe8ad400da21e77ac3e45b9d7b026",
+  "schema_adopted": true,
+  "ready_for_consent": true
+}

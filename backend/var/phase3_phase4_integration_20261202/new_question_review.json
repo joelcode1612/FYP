@@ -1,0 +1,34 @@
+[
+  {
+    "objective": "O01",
+    "purpose": "VALIDATION",
+    "id": "d3cbde63-5e42-5d38-83a6-afbde0b3cc28",
+    "state": "UNDER_REVIEW",
+    "review": "CORRECTION_REQUIRED: ordinal direction",
+    "limitation": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest."
+  },
+  {
+    "objective": "O01",
+    "purpose": "EXPLORATION",
+    "id": "6b461b58-5999-5a29-a474-b857d02b140b",
+    "state": "UNDER_REVIEW",
+    "review": "REVIEWABLE_WITH_LIMITATIONS",
+    "limitation": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses."
+  },
+  {
+    "objective": "O06",
+    "purpose": "EXPLORATION",
+    "id": "d0951ff3-5716-5c76-ab8e-7f74250092e2",
+    "state": "UNDER_REVIEW",
+    "review": "REVIEWABLE_WITH_LIMITATIONS",
+    "limitation": "Self-report only; no verification of office employment or visitor status. The labels 'office worker', 'visitor' and 'both' may be interpreted differently by respondents. Same-session linkage to a separately answered interest item is required before any segment interpretation. PREFER_NOT_TO_SAY is excluded from the denominator. No inference about demand, profit or missing numerical thresholds is supported."
+  },
+  {
+    "objective": "O04",
+    "purpose": "EXPLORATION",
+    "id": "d50d26af-8d48-57f4-82ea-d5d6c2e6b9b9",
+    "state": "UNDER_REVIEW",
+    "review": "REVIEWABLE_WITH_LIMITATIONS",
+    "limitation": "The source conflict between planned primarily dine-in and offered takeaway remains unresolved; hypothetical wording prevents asserting an offering. The item does not measure satisfaction, price sensitivity, demand, or actual behavior. Options are limited to dine-in, takeaway, no preference and neither; other service modes are not measured. Respondent-group membership is not verified. No price, product, package size, location or reference period is specified."
+  }
+]

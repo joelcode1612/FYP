@@ -18,6 +18,31 @@ from sitewise.project1.explanation_store import (
 
 WITHHELD_STATE = 'REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE'
 
+#: Model identities that did not come from the governed provider.
+#:
+#: A row written by the explanation test-suite records the identity it ran
+#: under, and that identity is `MOCKED-EXPLANATION-MODEL`. Such a row can be
+#: `validation_status='valid'` with `authority='CANDIDATE_UNVERIFIED'` — the two
+#: conditions this service used to require — so without an identity check a
+#: fixture explanation would be served, and printed in the report, exactly like
+#: a genuine one. The historical rows are kept (their provenance is the point);
+#: they are simply refused for live reporting.
+#:
+#: The rule is deliberately narrow: it only rejects an identity that names
+#: itself as non-live. A future provider that returns a versioned model id is
+#: not refused, and a deterministic row (`execution_kind='DETERMINISTIC_ONLY'`,
+#: no model at all) is not refused either — that is the authorised fallback.
+NON_LIVE_MODEL_MARKERS = ('MOCKED', 'FIXTURE', 'TEST-ONLY')
+
+
+def _is_non_live_model(model_returned: str | None) -> bool:
+    """True when a recorded model identity did not come from the provider."""
+    if not model_returned:
+        return False
+    identity = model_returned.strip().upper()
+    return any(marker in identity for marker in NON_LIVE_MODEL_MARKERS)
+
+
 
 class ExplanationReadService:
     def __init__(self, ee01, store):
@@ -89,6 +114,11 @@ class ExplanationReadService:
             raise CqRefused('EXPLANATION_RESULT_INVALID', 409)
         if result.admitted or result.authority != 'CANDIDATE_UNVERIFIED':
             raise CqRefused('EXPLANATION_RESULT_AUTHORITY_INVALID', 409)
+        # A validated row is not automatically a live row. A mock-generated
+        # result satisfies every check above, so provenance is checked here
+        # rather than assumed from the presence of a record.
+        if _is_non_live_model(result.model_returned):
+            raise CqRefused('EXPLANATION_RESULT_NOT_LIVE', 409)
 
         return {
             'contract_version': 'ee01-explanation-readback/1',
@@ -127,6 +157,12 @@ class ExplanationReadService:
             'outcome': result.outcome,
             'run_id': result.run_id,
             'attempt_no': result.attempt_no,
+            # Provenance of the prose itself. `execution_kind` was already
+            # reported; the model identity was not, which left a reader unable
+            # to tell a provider-generated explanation from a test fixture.
+            # Null for the deterministic fallback, which has no model.
+            'model_requested': result.model_requested,
+            'model_returned': result.model_returned,
             'prompt_version': result.prompt_version,
             'created_at': result.created_at,
             'candidate': {

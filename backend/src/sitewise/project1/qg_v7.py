@@ -111,6 +111,9 @@ class Objective(StrictModel):
     source_refs: list[str] = Field(min_length=1)
     bp_findings: list[str]
     decision_ref: str | None
+    # Optional additions keep historical V7 inputs readable.
+    measurement_basis: Literal['PROPOSED_NOT_CONFIRMED', 'APPROVED_SPECIFICATION'] = 'PROPOSED_NOT_CONFIRMED'
+    approved_measurement: dict | None = None
 
     def eligible(self) -> bool:
         return (self.relevance == 'RELEVANT' and self.objective_authorized
@@ -163,6 +166,8 @@ class Input(StrictModel):
     existing_questions: list[ExistingQuestion] = Field(min_length=1)
     permitted_source_refs: list[str] = Field(min_length=1)
     policy: Policy
+    business_conflicts: list[dict] = Field(default_factory=list)
+    business_uncertainties: dict = Field(default_factory=dict)
 
     @model_validator(mode='after')
     def integrity(self):
@@ -177,6 +182,7 @@ class Input(StrictModel):
         used += [getattr(self.offer, k).source_ref for k in type(self.offer).model_fields if getattr(self.offer, k)]
         used += [r for o in self.objectives for r in o.source_refs]
         used += [r for q in self.existing_questions for r in q.source_refs]
+        used += [r for conflict in self.business_conflicts for r in conflict.get('source_refs', [])]
         if not set(used) <= refs or self.policy.policy_ref not in refs:
             raise ValueError('unpermitted input source')
         bank = {q.question_id:q for q in self.existing_questions}
@@ -224,7 +230,13 @@ class MeasurementRules(StrictModel):
     interpretation: str = Field(min_length=1)
 
 
+class GeneratedOption(Option):
+    basis: Literal['CONFIRMED', 'HYPOTHETICAL', 'RESPONSE'] | None = None
+
+
 class GeneratedQuestion(QuestionBody):
+    legacy_candidate: dict | None = None
+    options: list[GeneratedOption] = Field(min_length=2)
     temp_key: str = Field(pattern=r'^TMP_[A-Z0-9_]{1,48}$')
     objective_id: str
     measurement_purpose: str = Field(min_length=1)
@@ -233,6 +245,8 @@ class GeneratedQuestion(QuestionBody):
     limitations: list[str] = Field(min_length=1)
     response_format: Literal['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'ORDERED_SCALE']
     measurement_rules: MeasurementRules
+    question_purpose: Literal['VALIDATION', 'EXPLORATION'] | None = None
+    business_anchor: Fact | None = None
 
     @model_validator(mode='after')
     def fieldable(self):
@@ -322,9 +336,15 @@ def validate_output(source: Input, output: Output) -> Output:
         o = scope[q.objective_id]
         codes = {v.code for v in q.options}
         rules = q.measurement_rules
+        if source.policy.policy_ref == 'qg-v7/grounded-exploration/1':
+            validate_question_grounding(source, q, o)
         check(set(rules.denominator_codes) <= codes and set(rules.non_substantive_codes) <= codes
               and set(rules.denominator_codes).isdisjoint(rules.non_substantive_codes), 'MEASUREMENT_CODES')
         check(q.response_format == 'MULTIPLE_CHOICE' or q.max_selections == 1, 'RESPONSE_FORMAT_BOUNDS')
+        if o.approved_measurement:
+            check(q.response_format == o.approved_measurement['requested_format'], 'APPROVED_MEASUREMENT_FORMAT')
+            check(rules.construct_name == o.approved_measurement['approved_construct']
+                  and rules.population == o.approved_measurement['approved_population'], 'APPROVED_MEASUREMENT_SCOPE')
         from sitewise.project1.qg_contract import prohibited_claim_findings
         check(not any(not f['negated'] for f in prohibited_claim_findings(q.stem + ' ' + rules.interpretation)), 'PROHIBITED_CLAIM')
         check(not any(u.objective_id == q.objective_id and u.reason in ('REFUSED', 'SKIPPED', 'POLICY_HOLD', 'UNCERTAIN')
@@ -352,6 +372,50 @@ def validate_output(source: Input, output: Output) -> Output:
         if o.exact_offer_required and source.offer.missing():
             check(any(u.objective_id == key and u.reason == 'MISSING_STIMULUS' for u in output.unresolved_requirements), 'STIMULUS_ABSTENTION')
     return output
+
+
+def validate_question_grounding(source: Input, question: GeneratedQuestion, objective: Objective):
+    """Structural grounding safeguards, followed by mandatory owner semantic review.
+
+    Historical inputs retain their original contract. This does not claim to
+    prove arbitrary natural-language assertions true; explicit anchors and
+    alternative bases make unsupported declarations rejectable and reviewable.
+    """
+    def require(condition, code):
+        if not condition:
+            raise WorkflowHeld('QG_V7_' + code)
+    def normalized(value):
+        return re.sub(r'[^a-z0-9]+', ' ', value.casefold()).strip()
+    q=question
+    anchor=q.business_anchor
+    require(q.question_purpose is not None, 'QUESTION_PURPOSE_REQUIRED')
+    require(anchor is not None, 'BUSINESS_ANCHOR_REQUIRED')
+    facts=[f for f in source.confirmed_bcb if f.source_ref==anchor.source_ref]
+    require(any(normalized(anchor.value) in normalized(f.value) for f in facts), 'BUSINESS_ANCHOR_NOT_CONFIRMED')
+    require(anchor.source_ref in q.source_refs, 'BUSINESS_ANCHOR_SOURCE')
+    text=q.stem if q.question_purpose=='EXPLORATION' else q.stem+' '+' '.join(o.label for o in q.options)
+    require(normalized(anchor.value) in normalized(text), 'BUSINESS_ANCHOR_NOT_SHOWN')
+    require(q.measurement_rules.construct_name==objective.construct_name, 'OBJECTIVE_MEASUREMENT_ALIGNMENT')
+    confirmed=' '.join(normalized(f.value) for f in source.confirmed_bcb)
+    neutral={'yes','no','not sure','unsure','none','none of these','other','other suggestion',
+             'no preference','prefer not to answer','not interested','interested'}
+    for option in q.options:
+        require(option.basis is not None, 'OPTION_BASIS_REQUIRED')
+        label=normalized(option.label)
+        if option.basis=='HYPOTHETICAL':
+            require(q.question_purpose=='EXPLORATION', 'HYPOTHETICAL_IN_VALIDATION')
+            require(option.label.casefold().startswith('hypothetical:'), 'HYPOTHETICAL_LABEL_REQUIRED')
+        elif option.basis=='CONFIRMED':
+            require(label in confirmed, 'INVENTED_CONFIRMED_ALTERNATIVE')
+        elif objective.objective_id in {'O02','O04','O05'}:
+            require(label in neutral,
+                    'BUSINESS_ALTERNATIVE_BASIS_REQUIRED')
+    if q.question_purpose=='EXPLORATION':
+        require(any(word in q.stem.casefold() for word in ('hypothetical','potential','possible','suggest')), 'EXPLORATION_FRAMING_REQUIRED')
+        require(not any(word in q.stem.casefold() for word in ('we offer','we sell','our menu includes','now available')), 'EXPLORATION_AS_CONFIRMED_OFFER')
+        # An exploration cannot discharge the exact-offer obligation.
+        require(not objective.exact_offer_required, 'EXPLORATION_EXACT_OFFER_SCOPE')
+        require('hypothetical' in q.measurement_rules.interpretation.casefold(), 'EXPLORATION_INTERPRETATION_REQUIRED')
 
 
 def extract_restored_offer(*, confirmed_packet: dict, source_refs: dict[str, str]) -> Offer:

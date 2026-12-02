@@ -1,0 +1,87 @@
+{
+  "assessments": [
+    {
+      "m2_assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "links": [
+        {
+          "marketplace_assessment_id": "bd70d7c6-cc80-4f95-98f5-f71b08d2f6f2",
+          "m2_assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+          "revoked_at": null
+        }
+      ],
+      "bcb_fingerprint": "90ded668a30fb0a4c644216c7819c61b95620fb312e9427b63effd5a6102b47d",
+      "current_question_count": 0,
+      "current_questions": [],
+      "superseded_count": 0,
+      "test_records_count": 0
+    },
+    {
+      "m2_assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+      "links": [
+        {
+          "marketplace_assessment_id": "ce6a2e15-8c0f-40dd-8fa6-5bc2481bb137",
+          "m2_assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+          "revoked_at": null
+        }
+      ],
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "current_question_count": 9,
+      "current_questions": [
+        {
+          "id": "ed6782f5-16d1-5e23-a82d-d2473dc20c55",
+          "state": "APPROVED",
+          "origin": "LIVE_PROVIDER"
+        },
+        {
+          "id": "a5a7700f-2818-56dd-82e1-009e84170834",
+          "state": "APPROVED",
+          "origin": "LIVE_PROVIDER"
+        },
+        {
+          "id": "830d8f04-ee3d-5697-8083-695ea98c0594",
+          "state": "APPROVED",
+          "origin": "LIVE_PROVIDER"
+        },
+        {
+          "id": "4d159be3-2263-5644-9428-4e9e17731204",
+          "state": "APPROVED",
+          "origin": "LIVE_PROVIDER"
+        },
+        {
+          "id": "e5040296-f6f6-5d70-870a-18a987d64b64",
+          "state": "APPROVED",
+          "origin": "LIVE_PROVIDER"
+        },
+        {
+          "id": "d50d26af-8d48-57f4-82ea-d5d6c2e6b9b9",
+          "state": "UNDER_REVIEW",
+          "origin": "LIVE_PROVIDER"
+        },
+        {
+          "id": "d0951ff3-5716-5c76-ab8e-7f74250092e2",
+          "state": "UNDER_REVIEW",
+          "origin": "LIVE_PROVIDER"
+        },
+        {
+          "id": "29eb13b7-a15f-5b1f-ab44-7e75e8f0abba",
+          "state": "UNDER_REVIEW",
+          "origin": "MANUAL_CORRECTION_OF_LIVE"
+        },
+        {
+          "id": "ef0c6ff3-f1e0-5686-ae9f-02a6eedae142",
+          "state": "UNDER_REVIEW",
+          "origin": "MANUAL_CORRECTION_OF_LIVE"
+        }
+      ],
+      "superseded_count": 2,
+      "test_records_count": 2
+    }
+  ],
+  "effective_m2_configuration": {
+    "database": "project1_pg18_migrated_tests",
+    "host": "127.0.0.1",
+    "port": 5544,
+    "m2_scope": "",
+    "provider_calls": 0
+  }
+}

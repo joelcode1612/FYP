@@ -1,0 +1,28 @@
+{
+  "granted": true,
+  "consent_ids": [
+    {
+      "objective_id": "O01",
+      "consent_id": "59784259-cb8f-463d-be43-896e43434eca"
+    },
+    {
+      "objective_id": "O02",
+      "consent_id": "f64bf513-6162-49ad-9467-2b94655fea17"
+    },
+    {
+      "objective_id": "O04",
+      "consent_id": "d8c043f4-d1c7-4a78-8650-c6097787159f"
+    },
+    {
+      "objective_id": "O05",
+      "consent_id": "b11da8bc-9a22-4154-8821-d6b1d8dfae34"
+    },
+    {
+      "objective_id": "O06",
+      "consent_id": "13db8eb9-264f-4491-a086-df74726fcf61"
+    }
+  ],
+  "manifest_sha256": "da8feb5db96c368afdb7a9a60f74919df9e3998d9995bd3c9af953ffe490e425",
+  "dispatched": false,
+  "fielding_authorized": false
+}

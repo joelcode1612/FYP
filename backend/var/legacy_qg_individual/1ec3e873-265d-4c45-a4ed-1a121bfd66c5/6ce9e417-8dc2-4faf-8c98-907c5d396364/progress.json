@@ -1,0 +1,1351 @@
+{
+  "campaign_id": "6ce9e417-8dc2-4faf-8c98-907c5d396364",
+  "results": [
+    {
+      "request_number": 4,
+      "objective_id": "O04",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Stated preference among explicitly hypothetical service modes relevant to the concept, including neither/no preference. Dine-in, takeaway or other alternatives are research suggestions, never confirmed offerings; do not measure satisfaction with an existing service.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T10:53:43.211236+00:00",
+      "input_bytes": 15677,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "292f4043-9006-4543-a43b-8706c61e5eac",
+      "validation_seconds": 0.041,
+      "persistence_seconds": 0.075,
+      "persisted_question_ids": [
+        "d50d26af-8d48-57f4-82ea-d5d6c2e6b9b9"
+      ],
+      "run_id": "f6e823d4-2774-55ef-9898-eb24f3e4e328",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 1.1847529000078794,
+      "provider_seconds": 27.36,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "For a hypothetical café concept, if both dine-in and takeaway service were available, which service mode would you prefer for a social meeting? Please select one option.",
+        "justification": "Objective O04 is measurable with a single-choice, explicitly hypothetical item using source-bound service modes plus non-preference responses. The unresolved dine-in/takeaway conflict is preserved by hypothetical wording, not asserted as an offering. Fixed options avoid free text and do not require price, location, or product details.",
+        "construct_interpretation": "DINE_IN indicates stated preference for dine-in under hypothetical availability; TAKEAWAY indicates stated preference for takeaway; NO_PREFERENCE indicates indifference between the two; NEITHER indicates no preference for either mode. Results describe stated preference only and must not be treated as demand, revenue, actual behavior, or evidence that a service format is confirmed.",
+        "response_options": [
+          "Dine-in",
+          "Takeaway",
+          "No preference between dine-in and takeaway",
+          "Neither"
+        ],
+        "response_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "NO_PREFERENCE",
+          "NEITHER"
+        ],
+        "routing": {
+          "DINE_IN": "END",
+          "TAKEAWAY": "END",
+          "NO_PREFERENCE": "END",
+          "NEITHER": "END"
+        },
+        "reference_period": "Not applicable; no time window required for stated preference.",
+        "measurement_description": "Stated preference among explicitly hypothetical service modes for a café concept, including no-preference and neither responses; not satisfaction, demand, or confirmed offering.",
+        "denominator_specification": "Codes DINE_IN, TAKEAWAY, NO_PREFERENCE and NEITHER are in the denominator; no response codes excluded. Single selection is required.",
+        "limitations": "The source conflict between planned primarily dine-in and offered takeaway remains unresolved; hypothetical wording prevents asserting an offering. The item does not measure satisfaction, price sensitivity, demand, or actual behavior. Options are limited to dine-in, takeaway, no preference and neither; other service modes are not measured. Respondent-group membership is not verified. No price, product, package size, location or reference period is specified.",
+        "unresolved_assumptions": [
+          "Whether the planned primarily dine-in model or the offered takeaway format governs actual service format remains unresolved.",
+          "Dine-in and takeaway are presented as hypothetical research alternatives, not confirmed offerings.",
+          "Respondent membership in the office-worker and visitor groups must be verified at sampling.",
+          "No reference period is applied because the construct is current stated preference."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:concept",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated preference among explicitly hypothetical service modes for a café concept, including no-preference and neither responses; not satisfaction, demand, or confirmed offering.",
+          "population": "Intended customer groups office workers and visitors as stated; respondent-group membership is not verified here and requires later sampling verification.",
+          "reference_period": "Not applicable; no time window required for stated preference.",
+          "options": [
+            {
+              "code": "DINE_IN",
+              "label": "Dine-in",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAKEAWAY",
+              "label": "Takeaway",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference between dine-in and takeaway",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "DINE_IN indicates stated preference for dine-in under hypothetical availability; TAKEAWAY indicates stated preference for takeaway; NO_PREFERENCE indicates indifference between the two; NEITHER indicates no preference for either mode. Results describe stated preference only and must not be treated as demand, revenue, actual behavior, or evidence that a service format is confirmed.",
+          "limitations": "The source conflict between planned primarily dine-in and offered takeaway remains unresolved; hypothetical wording prevents asserting an offering. The item does not measure satisfaction, price sensitivity, demand, or actual behavior. Options are limited to dine-in, takeaway, no preference and neither; other service modes are not measured. Respondent-group membership is not verified. No price, product, package size, location or reference period is specified.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 8000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3933,
+          "completion_tokens": 4960,
+          "total_tokens": 8893
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "aa78f839a45fcddd2c833fa06e866f84c06a169bce242c7a9cb26135a4cc92fc",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 27.36
+      },
+      "persisted_question": {
+        "stem": "For a hypothetical café concept, if both dine-in and takeaway service were available, which service mode would you prefer for a social meeting? Please select one option.",
+        "options": [
+          {
+            "code": "DINE_IN",
+            "label": "Dine-in",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "TAKEAWAY",
+            "label": "Takeaway",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "label": "No preference between dine-in and takeaway",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NEITHER",
+            "label": "Neither",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O04",
+          "registry:7c6964eef909a1ed49929d942abf15efbbfe706044a51de8ea5697aeda252ed0",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "For a hypothetical café concept, if both dine-in and takeaway service were available, which service mode would you prefer for a social meeting? Please select one option.",
+          "justification": "Objective O04 is measurable with a single-choice, explicitly hypothetical item using source-bound service modes plus non-preference responses. The unresolved dine-in/takeaway conflict is preserved by hypothetical wording, not asserted as an offering. Fixed options avoid free text and do not require price, location, or product details.",
+          "construct_interpretation": "DINE_IN indicates stated preference for dine-in under hypothetical availability; TAKEAWAY indicates stated preference for takeaway; NO_PREFERENCE indicates indifference between the two; NEITHER indicates no preference for either mode. Results describe stated preference only and must not be treated as demand, revenue, actual behavior, or evidence that a service format is confirmed.",
+          "response_options": [
+            "Dine-in",
+            "Takeaway",
+            "No preference between dine-in and takeaway",
+            "Neither"
+          ],
+          "response_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "NO_PREFERENCE",
+            "NEITHER"
+          ],
+          "routing": {
+            "DINE_IN": "END",
+            "TAKEAWAY": "END",
+            "NO_PREFERENCE": "END",
+            "NEITHER": "END"
+          },
+          "reference_period": "Not applicable; no time window required for stated preference.",
+          "measurement_description": "Stated preference among explicitly hypothetical service modes for a café concept, including no-preference and neither responses; not satisfaction, demand, or confirmed offering.",
+          "denominator_specification": "Codes DINE_IN, TAKEAWAY, NO_PREFERENCE and NEITHER are in the denominator; no response codes excluded. Single selection is required.",
+          "limitations": "The source conflict between planned primarily dine-in and offered takeaway remains unresolved; hypothetical wording prevents asserting an offering. The item does not measure satisfaction, price sensitivity, demand, or actual behavior. Options are limited to dine-in, takeaway, no preference and neither; other service modes are not measured. Respondent-group membership is not verified. No price, product, package size, location or reference period is specified.",
+          "unresolved_assumptions": [
+            "Whether the planned primarily dine-in model or the offered takeaway format governs actual service format remains unresolved.",
+            "Dine-in and takeaway are presented as hypothetical research alternatives, not confirmed offerings.",
+            "Respondent membership in the office-worker and visitor groups must be verified at sampling.",
+            "No reference period is applied because the construct is current stated preference."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+            "bcb:concept",
+            "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "SINGLE_CHOICE",
+            "construct": "Stated preference among explicitly hypothetical service modes for a café concept, including no-preference and neither responses; not satisfaction, demand, or confirmed offering.",
+            "population": "Intended customer groups office workers and visitors as stated; respondent-group membership is not verified here and requires later sampling verification.",
+            "reference_period": "Not applicable; no time window required for stated preference.",
+            "options": [
+              {
+                "code": "DINE_IN",
+                "label": "Dine-in",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TAKEAWAY",
+                "label": "Takeaway",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NO_PREFERENCE",
+                "label": "No preference between dine-in and takeaway",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER",
+                "label": "Neither",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "DINE_IN indicates stated preference for dine-in under hypothetical availability; TAKEAWAY indicates stated preference for takeaway; NO_PREFERENCE indicates indifference between the two; NEITHER indicates no preference for either mode. Results describe stated preference only and must not be treated as demand, revenue, actual behavior, or evidence that a service format is confirmed.",
+            "limitations": "The source conflict between planned primarily dine-in and offered takeaway remains unresolved; hypothetical wording prevents asserting an offering. The item does not measure satisfaction, price sensitivity, demand, or actual behavior. Options are limited to dine-in, takeaway, no preference and neither; other service modes are not measured. Respondent-group membership is not verified. No price, product, package size, location or reference period is specified.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_292F404390064543A43B8706C61E5EAC",
+        "objective_id": "O04",
+        "measurement_purpose": "Stated preference among explicitly hypothetical service modes for a café concept, including no-preference and neither responses; not satisfaction, demand, or confirmed offering.",
+        "rationale": "Objective O04 is measurable with a single-choice, explicitly hypothetical item using source-bound service modes plus non-preference responses. The unresolved dine-in/takeaway conflict is preserved by hypothetical wording, not asserted as an offering. Fixed options avoid free text and do not require price, location, or product details.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "The source conflict between planned primarily dine-in and offered takeaway remains unresolved; hypothetical wording prevents asserting an offering. The item does not measure satisfaction, price sensitivity, demand, or actual behavior. Options are limited to dine-in, takeaway, no preference and neither; other service modes are not measured. Respondent-group membership is not verified. No price, product, package size, location or reference period is specified."
+        ],
+        "response_format": "SINGLE_CHOICE",
+        "measurement_rules": {
+          "construct": "Stated preference among explicitly hypothetical service modes for a café concept, including no-preference and neither responses; not satisfaction, demand, or confirmed offering.",
+          "population": "Intended customer groups office workers and visitors as stated; respondent-group membership is not verified here and requires later sampling verification.",
+          "reference_period": "Not applicable; no time window required for stated preference.",
+          "denominator_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "NO_PREFERENCE",
+            "NEITHER"
+          ],
+          "non_substantive_codes": [],
+          "interpretation": "DINE_IN indicates stated preference for dine-in under hypothetical availability; TAKEAWAY indicates stated preference for takeaway; NO_PREFERENCE indicates indifference between the two; NEITHER indicates no preference for either mode. Results describe stated preference only and must not be treated as demand, revenue, actual behavior, or evidence that a service format is confirmed."
+        },
+        "question_purpose": "EXPLORATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T10:54:11.228087+00:00",
+      "total_seconds": 28.017,
+      "campaign_elapsed_seconds": 28.664
+    },
+    {
+      "request_number": 1,
+      "objective_id": "O01",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Interest in the confirmed concept; do not resolve contradictory service declarations.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T10:53:43.195433+00:00",
+      "input_bytes": 15649,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "1d1e969f-2418-4256-8a31-e496d9361ca9",
+      "validation_seconds": 0.036,
+      "persistence_seconds": 0.058,
+      "persisted_question_ids": [
+        "d3cbde63-5e42-5d38-83a6-afbde0b3cc28"
+      ],
+      "run_id": "1f623727-1be9-5901-a119-ff8ca6f11020",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 0.8383295999956317,
+      "provider_seconds": 28.404,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "How interested would you be in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with a convenience emphasis and social-meeting occasion, aimed at office workers and visitors?",
+        "justification": "Within O01, a fixed single-choice stated-interest item is phraseable from confirmed concept, location, product, audience and occasion facts. The wording avoids the unresolved DINE_IN versus TAKEAWAY conflict and does not treat it as settled. It measures stated interest only, not demand, purchase, price response or service-format preference.",
+        "construct_interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+        "response_options": [
+          "Very interested",
+          "Somewhat interested",
+          "Neither interested nor uninterested",
+          "Somewhat uninterested",
+          "Not at all interested"
+        ],
+        "response_codes": [
+          "VI",
+          "SI",
+          "NE",
+          "SU",
+          "NI"
+        ],
+        "routing": {
+          "VI": "END",
+          "SI": "END",
+          "NE": "END",
+          "SU": "END",
+          "NI": "END"
+        },
+        "reference_period": "Not applicable; current stated interest at time of survey.",
+        "measurement_description": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+        "denominator_specification": "Codes VI, SI, NE, SU and NI are in the denominator; no codes are excluded. Exactly one option is required, so each respondent contributes once.",
+        "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+        "unresolved_assumptions": [
+          "Service format remains unresolved: DINE_IN primary versus TAKEAWAY offered. The item omits service-format wording and cannot be read as format preference.",
+          "Office-worker and visitor membership is self-identified; verification is a later sampling task, not a precondition for this item.",
+          "Stated interest is not behavioral demand or purchase intent."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "12"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "ORDERED_SCALE",
+          "construct": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+          "population": "Intended customer groups: office workers and visitors in Selangor, Malaysia.",
+          "reference_period": "Not applicable; current stated interest at time of survey.",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NE",
+              "label": "Neither interested nor uninterested",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat uninterested",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NI",
+              "label": "Not at all interested",
+              "order": 4,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+          "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 8000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3974,
+          "completion_tokens": 4901,
+          "total_tokens": 8875
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "4f0f911e613a9334bbcd340c0f506fb6ae19b50d069b2deabc5bef49d0fcc521",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 28.404
+      },
+      "persisted_question": {
+        "stem": "How interested would you be in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with a convenience emphasis and social-meeting occasion, aimed at office workers and visitors?",
+        "options": [
+          {
+            "code": "VI",
+            "label": "Very interested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "SI",
+            "label": "Somewhat interested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NE",
+            "label": "Neither interested nor uninterested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "SU",
+            "label": "Somewhat uninterested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NI",
+            "label": "Not at all interested",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O01",
+          "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "How interested would you be in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with a convenience emphasis and social-meeting occasion, aimed at office workers and visitors?",
+          "justification": "Within O01, a fixed single-choice stated-interest item is phraseable from confirmed concept, location, product, audience and occasion facts. The wording avoids the unresolved DINE_IN versus TAKEAWAY conflict and does not treat it as settled. It measures stated interest only, not demand, purchase, price response or service-format preference.",
+          "construct_interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neither interested nor uninterested",
+            "Somewhat uninterested",
+            "Not at all interested"
+          ],
+          "response_codes": [
+            "VI",
+            "SI",
+            "NE",
+            "SU",
+            "NI"
+          ],
+          "routing": {
+            "VI": "END",
+            "SI": "END",
+            "NE": "END",
+            "SU": "END",
+            "NI": "END"
+          },
+          "reference_period": "Not applicable; current stated interest at time of survey.",
+          "measurement_description": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+          "denominator_specification": "Codes VI, SI, NE, SU and NI are in the denominator; no codes are excluded. Exactly one option is required, so each respondent contributes once.",
+          "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+          "unresolved_assumptions": [
+            "Service format remains unresolved: DINE_IN primary versus TAKEAWAY offered. The item omits service-format wording and cannot be read as format preference.",
+            "Office-worker and visitor membership is self-identified; verification is a later sampling task, not a precondition for this item.",
+            "Stated interest is not behavioral demand or purchase intent."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+            "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+            "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+            "12"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "ORDERED_SCALE",
+            "construct": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+            "population": "Intended customer groups: office workers and visitors in Selangor, Malaysia.",
+            "reference_period": "Not applicable; current stated interest at time of survey.",
+            "options": [
+              {
+                "code": "VI",
+                "label": "Very interested",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SI",
+                "label": "Somewhat interested",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NE",
+                "label": "Neither interested nor uninterested",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SU",
+                "label": "Somewhat uninterested",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NI",
+                "label": "Not at all interested",
+                "order": 4,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+            "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_1D1E969F241842568A31E496D9361CA9",
+        "objective_id": "O01",
+        "measurement_purpose": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+        "rationale": "Within O01, a fixed single-choice stated-interest item is phraseable from confirmed concept, location, product, audience and occasion facts. The wording avoids the unresolved DINE_IN versus TAKEAWAY conflict and does not treat it as settled. It measures stated interest only, not demand, purchase, price response or service-format preference.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest."
+        ],
+        "response_format": "ORDERED_SCALE",
+        "measurement_rules": {
+          "construct": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+          "population": "Intended customer groups: office workers and visitors in Selangor, Malaysia.",
+          "reference_period": "Not applicable; current stated interest at time of survey.",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NE",
+            "SU",
+            "NI"
+          ],
+          "non_substantive_codes": [],
+          "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior."
+        },
+        "question_purpose": "VALIDATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T10:54:11.905261+00:00",
+      "total_seconds": 28.71,
+      "campaign_elapsed_seconds": 29.341
+    },
+    {
+      "request_number": 3,
+      "objective_id": "O06",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Segment-identification support item: ask the respondent to self-identify their relationship to the study area (office worker, visitor, both, neither, or prefer not to say). Use mutually exclusive readable options. This supplies self-reported membership for later linkage to an independently answered interest item; it does not itself measure interest, verify external membership, or establish a segment finding. Disclose this support role and the need for same-session linkage.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T10:53:43.203290+00:00",
+      "input_bytes": 15356,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "5ec70cc6-83c0-46a0-a3c5-8541316ef296",
+      "validation_seconds": 0.016,
+      "persistence_seconds": 0.022,
+      "persisted_question_ids": [
+        "d0951ff3-5716-5c76-ab8e-7f74250092e2"
+      ],
+      "run_id": "4a55b652-4e6a-5753-99d0-425653d160ff",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 1.2236339999944903,
+      "provider_seconds": 29.693,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "Which best describes your relationship to Selangor (the study area) at present? Select one.",
+        "justification": "Objective O06 seeks interest reported by a verified respondent segment. Confirmed facts identify Selangor as the study area and name OFFICE_WORKERS and VISITORS as intended customer groups. A fixed-option self-identification item can support same-session segment linkage without measuring interest itself. It does not require unresolved price, product, package-size, service-format or location facts. A source-grounded, answerable single-choice proposal remains possible, so DRAFT is used and no abstention is needed.",
+        "construct_interpretation": "Responses classify self-reported relationship only. In the single-choice format, OFFICE_WORKER, VISITOR, BOTH and NEITHER are substantive response categories; PREFER_NOT_TO_SAY is non-substantive and excluded from the denominator. The item is a support item, not an interest measure, and must be linked within the same session to an independently answered interest item. It cannot by itself establish segment interest or verify external membership.",
+        "response_options": [
+          "An office worker in Selangor",
+          "A visitor to Selangor",
+          "Both an office worker in Selangor and a visitor to Selangor",
+          "Neither",
+          "Prefer not to say"
+        ],
+        "response_codes": [
+          "OFFICE_WORKER",
+          "VISITOR",
+          "BOTH",
+          "NEITHER",
+          "PREFER_NOT_TO_SAY"
+        ],
+        "routing": {
+          "OFFICE_WORKER": "END",
+          "VISITOR": "END",
+          "BOTH": "END",
+          "NEITHER": "END",
+          "PREFER_NOT_TO_SAY": "END"
+        },
+        "reference_period": "Current status at the time of survey; no recall window.",
+        "measurement_description": "Self-reported relationship to the Selangor study area for segment-identification support only: office worker, visitor, both, neither, or prefer not to say. This is not an interest measure or verified membership measure.",
+        "denominator_specification": "Codes OFFICE_WORKER, VISITOR, BOTH and NEITHER are in the denominator; code PREFER_NOT_TO_SAY is excluded and reported separately.",
+        "limitations": "Self-report only; no verification of office employment or visitor status. The labels 'office worker', 'visitor' and 'both' may be interpreted differently by respondents. Same-session linkage to a separately answered interest item is required before any segment interpretation. PREFER_NOT_TO_SAY is excluded from the denominator. No inference about demand, profit or missing numerical thresholds is supported.",
+        "unresolved_assumptions": [
+          "Respondents interpret Selangor as the confirmed study area.",
+          "OFFICE_WORKER and VISITOR are self-reported labels, not externally verified statuses.",
+          "This support item must be linked within the same session to a separately answered interest item.",
+          "The item does not itself measure interest, demand or segment-level findings.",
+          "Prefer not to say is excluded from the denominator and reported separately."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Self-reported relationship to the Selangor study area for segment-identification support only: office worker, visitor, both, neither, or prefer not to say. This is not an interest measure or verified membership measure.",
+          "population": "Respondents answering the paired interest item in the same session; self-reported relationship only, with no external verification of office-worker or visitor status.",
+          "reference_period": "Current status at the time of survey; no recall window.",
+          "options": [
+            {
+              "code": "OFFICE_WORKER",
+              "label": "An office worker in Selangor",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VISITOR",
+              "label": "A visitor to Selangor",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BOTH",
+              "label": "Both an office worker in Selangor and a visitor to Selangor",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_SAY",
+              "label": "Prefer not to say",
+              "order": 4,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Responses classify self-reported relationship only. In the single-choice format, OFFICE_WORKER, VISITOR, BOTH and NEITHER are substantive response categories; PREFER_NOT_TO_SAY is non-substantive and excluded from the denominator. The item is a support item, not an interest measure, and must be linked within the same session to an independently answered interest item. It cannot by itself establish segment interest or verify external membership.",
+          "limitations": "Self-report only; no verification of office employment or visitor status. The labels 'office worker', 'visitor' and 'both' may be interpreted differently by respondents. Same-session linkage to a separately answered interest item is required before any segment interpretation. PREFER_NOT_TO_SAY is excluded from the denominator. No inference about demand, profit or missing numerical thresholds is supported.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 8000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3810,
+          "completion_tokens": 5523,
+          "total_tokens": 9333
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "8ec09624b40345c653eda9e92949ea53870441604ed16776c96757668ab7e9eb",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 29.693
+      },
+      "persisted_question": {
+        "stem": "Which best describes your relationship to Selangor (the study area) at present? Select one.",
+        "options": [
+          {
+            "code": "OFFICE_WORKER",
+            "label": "An office worker in Selangor",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "VISITOR",
+            "label": "A visitor to Selangor",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "BOTH",
+            "label": "Both an office worker in Selangor and a visitor to Selangor",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NEITHER",
+            "label": "Neither",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "PREFER_NOT_TO_SAY",
+            "label": "Prefer not to say",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O06",
+          "registry:18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "Which best describes your relationship to Selangor (the study area) at present? Select one.",
+          "justification": "Objective O06 seeks interest reported by a verified respondent segment. Confirmed facts identify Selangor as the study area and name OFFICE_WORKERS and VISITORS as intended customer groups. A fixed-option self-identification item can support same-session segment linkage without measuring interest itself. It does not require unresolved price, product, package-size, service-format or location facts. A source-grounded, answerable single-choice proposal remains possible, so DRAFT is used and no abstention is needed.",
+          "construct_interpretation": "Responses classify self-reported relationship only. In the single-choice format, OFFICE_WORKER, VISITOR, BOTH and NEITHER are substantive response categories; PREFER_NOT_TO_SAY is non-substantive and excluded from the denominator. The item is a support item, not an interest measure, and must be linked within the same session to an independently answered interest item. It cannot by itself establish segment interest or verify external membership.",
+          "response_options": [
+            "An office worker in Selangor",
+            "A visitor to Selangor",
+            "Both an office worker in Selangor and a visitor to Selangor",
+            "Neither",
+            "Prefer not to say"
+          ],
+          "response_codes": [
+            "OFFICE_WORKER",
+            "VISITOR",
+            "BOTH",
+            "NEITHER",
+            "PREFER_NOT_TO_SAY"
+          ],
+          "routing": {
+            "OFFICE_WORKER": "END",
+            "VISITOR": "END",
+            "BOTH": "END",
+            "NEITHER": "END",
+            "PREFER_NOT_TO_SAY": "END"
+          },
+          "reference_period": "Current status at the time of survey; no recall window.",
+          "measurement_description": "Self-reported relationship to the Selangor study area for segment-identification support only: office worker, visitor, both, neither, or prefer not to say. This is not an interest measure or verified membership measure.",
+          "denominator_specification": "Codes OFFICE_WORKER, VISITOR, BOTH and NEITHER are in the denominator; code PREFER_NOT_TO_SAY is excluded and reported separately.",
+          "limitations": "Self-report only; no verification of office employment or visitor status. The labels 'office worker', 'visitor' and 'both' may be interpreted differently by respondents. Same-session linkage to a separately answered interest item is required before any segment interpretation. PREFER_NOT_TO_SAY is excluded from the denominator. No inference about demand, profit or missing numerical thresholds is supported.",
+          "unresolved_assumptions": [
+            "Respondents interpret Selangor as the confirmed study area.",
+            "OFFICE_WORKER and VISITOR are self-reported labels, not externally verified statuses.",
+            "This support item must be linked within the same session to a separately answered interest item.",
+            "The item does not itself measure interest, demand or segment-level findings.",
+            "Prefer not to say is excluded from the denominator and reported separately."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "SINGLE_CHOICE",
+            "construct": "Self-reported relationship to the Selangor study area for segment-identification support only: office worker, visitor, both, neither, or prefer not to say. This is not an interest measure or verified membership measure.",
+            "population": "Respondents answering the paired interest item in the same session; self-reported relationship only, with no external verification of office-worker or visitor status.",
+            "reference_period": "Current status at the time of survey; no recall window.",
+            "options": [
+              {
+                "code": "OFFICE_WORKER",
+                "label": "An office worker in Selangor",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VISITOR",
+                "label": "A visitor to Selangor",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "BOTH",
+                "label": "Both an office worker in Selangor and a visitor to Selangor",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER",
+                "label": "Neither",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_SAY",
+                "label": "Prefer not to say",
+                "order": 4,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "Responses classify self-reported relationship only. In the single-choice format, OFFICE_WORKER, VISITOR, BOTH and NEITHER are substantive response categories; PREFER_NOT_TO_SAY is non-substantive and excluded from the denominator. The item is a support item, not an interest measure, and must be linked within the same session to an independently answered interest item. It cannot by itself establish segment interest or verify external membership.",
+            "limitations": "Self-report only; no verification of office employment or visitor status. The labels 'office worker', 'visitor' and 'both' may be interpreted differently by respondents. Same-session linkage to a separately answered interest item is required before any segment interpretation. PREFER_NOT_TO_SAY is excluded from the denominator. No inference about demand, profit or missing numerical thresholds is supported.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_5EC70CC683C046A0A3C58541316EF296",
+        "objective_id": "O06",
+        "measurement_purpose": "Self-reported relationship to the Selangor study area for segment-identification support only: office worker, visitor, both, neither, or prefer not to say. This is not an interest measure or verified membership measure.",
+        "rationale": "Objective O06 seeks interest reported by a verified respondent segment. Confirmed facts identify Selangor as the study area and name OFFICE_WORKERS and VISITORS as intended customer groups. A fixed-option self-identification item can support same-session segment linkage without measuring interest itself. It does not require unresolved price, product, package-size, service-format or location facts. A source-grounded, answerable single-choice proposal remains possible, so DRAFT is used and no abstention is needed.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "Self-report only; no verification of office employment or visitor status. The labels 'office worker', 'visitor' and 'both' may be interpreted differently by respondents. Same-session linkage to a separately answered interest item is required before any segment interpretation. PREFER_NOT_TO_SAY is excluded from the denominator. No inference about demand, profit or missing numerical thresholds is supported."
+        ],
+        "response_format": "SINGLE_CHOICE",
+        "measurement_rules": {
+          "construct": "Self-reported relationship to the Selangor study area for segment-identification support only: office worker, visitor, both, neither, or prefer not to say. This is not an interest measure or verified membership measure.",
+          "population": "Respondents answering the paired interest item in the same session; self-reported relationship only, with no external verification of office-worker or visitor status.",
+          "reference_period": "Current status at the time of survey; no recall window.",
+          "denominator_codes": [
+            "OFFICE_WORKER",
+            "VISITOR",
+            "BOTH",
+            "NEITHER"
+          ],
+          "non_substantive_codes": [
+            "PREFER_NOT_TO_SAY"
+          ],
+          "interpretation": "Responses classify self-reported relationship only. In the single-choice format, OFFICE_WORKER, VISITOR, BOTH and NEITHER are substantive response categories; PREFER_NOT_TO_SAY is non-substantive and excluded from the denominator. The item is a support item, not an interest measure, and must be linked within the same session to an independently answered interest item. It cannot by itself establish segment interest or verify external membership."
+        },
+        "question_purpose": "EXPLORATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T10:54:13.521650+00:00",
+      "total_seconds": 30.318,
+      "campaign_elapsed_seconds": 30.957
+    },
+    {
+      "request_number": 2,
+      "objective_id": "O01",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T10:53:43.196627+00:00",
+      "input_bytes": 15665,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "572fc378-0c73-44b5-b9e0-d0fba9c75a8f",
+      "validation_seconds": 0.024,
+      "persistence_seconds": 0.036,
+      "persisted_question_ids": [
+        "6b461b58-5999-5a29-a474-b857d02b140b"
+      ],
+      "run_id": "2cfa7410-7ffc-5013-b570-5889f035b09f",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 1.1641204000043217,
+      "provider_seconds": 34.383,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "If a café in Selangor offered filter coffee (12 oz) and chicken puff, in which of the following situations, if any, could it be useful to you? Select all that apply.",
+        "justification": "DRAFT: O01 can be measured with a fixed-option occasion-usefulness item using the confirmed café concept, Selangor, filter coffee 12 oz, chicken puff, convenience emphasis, office-worker/visitor groups and social-meeting occasion. The service-format conflict is unresolved, so the item avoids asserting dine-in or takeaway. No price, demand or availability is implied.",
+        "construct_interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+        "response_options": [
+          "Social meetings with friends or family",
+          "A quick break during the workday",
+          "Meeting colleagues or other office workers",
+          "A convenient stop while visiting Selangor",
+          "None of these situations"
+        ],
+        "response_codes": [
+          "SOCIAL_MEETINGS",
+          "WORKDAY_BREAK",
+          "MEETING_COLLEAGUES",
+          "VISITOR_STOP",
+          "NONE"
+        ],
+        "routing": {
+          "SOCIAL_MEETINGS": "END",
+          "WORKDAY_BREAK": "END",
+          "MEETING_COLLEAGUES": "END",
+          "VISITOR_STOP": "END",
+          "NONE": "END"
+        },
+        "reference_period": "",
+        "measurement_description": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+        "denominator_specification": "Codes SOCIAL_MEETINGS, WORKDAY_BREAK, MEETING_COLLEAGUES, VISITOR_STOP are in the denominator; code NONE is reported separately and excluded from occasion-usefulness shares.",
+        "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+        "unresolved_assumptions": [
+          "Service format remains unresolved: declared DINE_IN versus offered TAKEAWAY; the item avoids asserting either.",
+          "'Visitors' is a broad intended customer group and may need a sampling definition.",
+          "The concept is hypothetical; products are confirmed but availability and price are not asserted.",
+          "The occasion list may not exhaust all possible uses."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+          "12"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "MULTIPLE_CHOICE",
+          "construct": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+          "population": "Office workers and visitors in Selangor.",
+          "reference_period": "",
+          "options": [
+            {
+              "code": "SOCIAL_MEETINGS",
+              "label": "Social meetings with friends or family",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "WORKDAY_BREAK",
+              "label": "A quick break during the workday",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MEETING_COLLEAGUES",
+              "label": "Meeting colleagues or other office workers",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VISITOR_STOP",
+              "label": "A convenient stop while visiting Selangor",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "None of these situations",
+              "order": 4,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "exclusive_codes": [
+            "NONE"
+          ],
+          "interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+          "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+          "unit": "N/A; categorical item, not a numeric range."
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 8000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 3982,
+          "completion_tokens": 6402,
+          "total_tokens": 10384
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "51f2506a4b8ed62f294cc2ad0d2a2246dbc83c734b75917141aa6fb7aa14c791",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 34.383
+      },
+      "persisted_question": {
+        "stem": "If a café in Selangor offered filter coffee (12 oz) and chicken puff, in which of the following situations, if any, could it be useful to you? Select all that apply.",
+        "options": [
+          {
+            "code": "SOCIAL_MEETINGS",
+            "label": "Social meetings with friends or family",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "WORKDAY_BREAK",
+            "label": "A quick break during the workday",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "MEETING_COLLEAGUES",
+            "label": "Meeting colleagues or other office workers",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "VISITOR_STOP",
+            "label": "A convenient stop while visiting Selangor",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NONE",
+            "label": "None of these situations",
+            "exclusive": true,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 4,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O01",
+          "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "If a café in Selangor offered filter coffee (12 oz) and chicken puff, in which of the following situations, if any, could it be useful to you? Select all that apply.",
+          "justification": "DRAFT: O01 can be measured with a fixed-option occasion-usefulness item using the confirmed café concept, Selangor, filter coffee 12 oz, chicken puff, convenience emphasis, office-worker/visitor groups and social-meeting occasion. The service-format conflict is unresolved, so the item avoids asserting dine-in or takeaway. No price, demand or availability is implied.",
+          "construct_interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+          "response_options": [
+            "Social meetings with friends or family",
+            "A quick break during the workday",
+            "Meeting colleagues or other office workers",
+            "A convenient stop while visiting Selangor",
+            "None of these situations"
+          ],
+          "response_codes": [
+            "SOCIAL_MEETINGS",
+            "WORKDAY_BREAK",
+            "MEETING_COLLEAGUES",
+            "VISITOR_STOP",
+            "NONE"
+          ],
+          "routing": {
+            "SOCIAL_MEETINGS": "END",
+            "WORKDAY_BREAK": "END",
+            "MEETING_COLLEAGUES": "END",
+            "VISITOR_STOP": "END",
+            "NONE": "END"
+          },
+          "reference_period": "",
+          "measurement_description": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+          "denominator_specification": "Codes SOCIAL_MEETINGS, WORKDAY_BREAK, MEETING_COLLEAGUES, VISITOR_STOP are in the denominator; code NONE is reported separately and excluded from occasion-usefulness shares.",
+          "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+          "unresolved_assumptions": [
+            "Service format remains unresolved: declared DINE_IN versus offered TAKEAWAY; the item avoids asserting either.",
+            "'Visitors' is a broad intended customer group and may need a sampling definition.",
+            "The concept is hypothetical; products are confirmed but availability and price are not asserted.",
+            "The occasion list may not exhaust all possible uses."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+            "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+            "12"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "MULTIPLE_CHOICE",
+            "construct": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+            "population": "Office workers and visitors in Selangor.",
+            "reference_period": "",
+            "options": [
+              {
+                "code": "SOCIAL_MEETINGS",
+                "label": "Social meetings with friends or family",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "WORKDAY_BREAK",
+                "label": "A quick break during the workday",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "MEETING_COLLEAGUES",
+                "label": "Meeting colleagues or other office workers",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VISITOR_STOP",
+                "label": "A convenient stop while visiting Selangor",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE",
+                "label": "None of these situations",
+                "order": 4,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 4,
+            "exclusive_codes": [
+              "NONE"
+            ],
+            "interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+            "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+            "unit": "N/A; categorical item, not a numeric range."
+          }
+        },
+        "temp_key": "TMP_LEGACY_572FC3780C7344B5B9E0D0FBA9C75A8F",
+        "objective_id": "O01",
+        "measurement_purpose": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+        "rationale": "DRAFT: O01 can be measured with a fixed-option occasion-usefulness item using the confirmed café concept, Selangor, filter coffee 12 oz, chicken puff, convenience emphasis, office-worker/visitor groups and social-meeting occasion. The service-format conflict is unresolved, so the item avoids asserting dine-in or takeaway. No price, demand or availability is implied.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses."
+        ],
+        "response_format": "MULTIPLE_CHOICE",
+        "measurement_rules": {
+          "construct": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+          "population": "Office workers and visitors in Selangor.",
+          "reference_period": "",
+          "denominator_codes": [
+            "SOCIAL_MEETINGS",
+            "WORKDAY_BREAK",
+            "MEETING_COLLEAGUES",
+            "VISITOR_STOP"
+          ],
+          "non_substantive_codes": [
+            "NONE"
+          ],
+          "interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive."
+        },
+        "question_purpose": "EXPLORATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T10:54:18.177452+00:00",
+      "total_seconds": 34.981,
+      "campaign_elapsed_seconds": 35.613
+    }
+  ],
+  "held": []
+}

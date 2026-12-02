@@ -1,0 +1,1181 @@
+{
+  "campaign_id": "3632bea2-ec16-4924-ac30-282a6c7cf88d",
+  "results": [
+    {
+      "request_number": 3,
+      "objective_id": "O05",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Importance of the confirmed convenience emphasis.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T09:37:29.097595+00:00",
+      "input_bytes": 16117,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "8abc8611-55c8-4bff-b341-2e6e0973e3bf",
+      "validation_seconds": 0.021,
+      "persistence_seconds": 0.036,
+      "persisted_question_ids": [
+        "830d8f04-ee3d-5697-8083-695ea98c0594"
+      ],
+      "run_id": "ca13c38c-687c-55e3-8995-1cf1534028a2",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 1.8632783999928506,
+      "provider_seconds": 31.496,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "Thinking about choosing a café in Selangor, how important is convenience to you? Select one answer.",
+        "justification": "The approved objective concerns stated preference for experience features, and the confirmed planned emphasis is convenience; the intended customer groups and study area are confirmed, so a stated-importance item is answerable without prices, product specifications or time-bound behaviour. A single-choice ordered importance scale is used because it measures the confirmed emphasis directly and requires no invented features, packages or locations. Product mentions and currency data are not used and are not asserted as offerings.",
+        "construct_interpretation": "Construct: stated importance of convenience as a choice criterion for a café among the confirmed intended customer groups in the confirmed study area. Read as a directional importance statement, not as a weight relative to other attributes and not as a forecast of behaviour.",
+        "response_options": [
+          "Very important",
+          "Somewhat important",
+          "Not very important",
+          "Not at all important"
+        ],
+        "response_codes": [
+          "VERY_IMPORTANT",
+          "SOMEWHAT_IMPORTANT",
+          "NOT_VERY_IMPORTANT",
+          "NOT_AT_ALL_IMPORTANT"
+        ],
+        "routing": {
+          "VERY_IMPORTANT": "END",
+          "SOMEWHAT_IMPORTANT": "END",
+          "NOT_VERY_IMPORTANT": "END",
+          "NOT_AT_ALL_IMPORTANT": "END"
+        },
+        "reference_period": "",
+        "measurement_description": "Single-choice ordered importance scale, four fixed options, one selection required. No free text, no numeric entry, no ranking. Order runs from highest to lowest stated importance.",
+        "denominator_specification": "Codes VERY_IMPORTANT, SOMEWHAT_IMPORTANT, NOT_VERY_IMPORTANT and NOT_AT_ALL_IMPORTANT are all included in the denominator; no code is excluded, since the single-choice item offers no opt-out or don't-know option.",
+        "limitations": "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical café context is not an asserted offering.",
+        "unresolved_assumptions": [
+          "Respondents interpret 'convenience' in a broadly comparable way without a supplied definition.",
+          "Intended customer groups are treated as the analysed population; membership verification is deferred to sampling.",
+          "Importance ratings are treated as ordinally comparable across the two intended groups."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated importance of convenience as a café choice criterion",
+          "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+          "reference_period": "",
+          "options": [
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOMEWHAT_IMPORTANT",
+              "label": "Somewhat important",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOT_VERY_IMPORTANT",
+              "label": "Not very important",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOT_AT_ALL_IMPORTANT",
+              "label": "Not at all important",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Higher-placed codes indicate greater stated importance of convenience in café choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour.",
+          "limitations": "Convenience is undefined for respondents, so interpretation variance is expected. No reference period applies to a stated importance judgement. Intended groups are not verified respondent membership; group comparisons are exploratory. Single item, hypothetical café context, no demand or profitability inference.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 4058,
+          "completion_tokens": 2486,
+          "total_tokens": 6544
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "f6d0678a3651ec04d1fa691c9d904cb8fb6b057cd6061ff8ddad889c565a5c4a",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 31.496
+      },
+      "persisted_question": {
+        "stem": "Thinking about choosing a café in Selangor, how important is convenience to you? Select one answer.",
+        "options": [
+          {
+            "code": "VERY_IMPORTANT",
+            "label": "Very important",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "SOMEWHAT_IMPORTANT",
+            "label": "Somewhat important",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NOT_VERY_IMPORTANT",
+            "label": "Not very important",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NOT_AT_ALL_IMPORTANT",
+            "label": "Not at all important",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O05",
+          "registry:619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "Thinking about choosing a café in Selangor, how important is convenience to you? Select one answer.",
+          "justification": "The approved objective concerns stated preference for experience features, and the confirmed planned emphasis is convenience; the intended customer groups and study area are confirmed, so a stated-importance item is answerable without prices, product specifications or time-bound behaviour. A single-choice ordered importance scale is used because it measures the confirmed emphasis directly and requires no invented features, packages or locations. Product mentions and currency data are not used and are not asserted as offerings.",
+          "construct_interpretation": "Construct: stated importance of convenience as a choice criterion for a café among the confirmed intended customer groups in the confirmed study area. Read as a directional importance statement, not as a weight relative to other attributes and not as a forecast of behaviour.",
+          "response_options": [
+            "Very important",
+            "Somewhat important",
+            "Not very important",
+            "Not at all important"
+          ],
+          "response_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NOT_VERY_IMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "routing": {
+            "VERY_IMPORTANT": "END",
+            "SOMEWHAT_IMPORTANT": "END",
+            "NOT_VERY_IMPORTANT": "END",
+            "NOT_AT_ALL_IMPORTANT": "END"
+          },
+          "reference_period": "",
+          "measurement_description": "Single-choice ordered importance scale, four fixed options, one selection required. No free text, no numeric entry, no ranking. Order runs from highest to lowest stated importance.",
+          "denominator_specification": "Codes VERY_IMPORTANT, SOMEWHAT_IMPORTANT, NOT_VERY_IMPORTANT and NOT_AT_ALL_IMPORTANT are all included in the denominator; no code is excluded, since the single-choice item offers no opt-out or don't-know option.",
+          "limitations": "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical café context is not an asserted offering.",
+          "unresolved_assumptions": [
+            "Respondents interpret 'convenience' in a broadly comparable way without a supplied definition.",
+            "Intended customer groups are treated as the analysed population; membership verification is deferred to sampling.",
+            "Importance ratings are treated as ordinally comparable across the two intended groups."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "SINGLE_CHOICE",
+            "construct": "Stated importance of convenience as a café choice criterion",
+            "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+            "reference_period": "",
+            "options": [
+              {
+                "code": "VERY_IMPORTANT",
+                "label": "Very important",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_IMPORTANT",
+                "label": "Somewhat important",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_VERY_IMPORTANT",
+                "label": "Not very important",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_AT_ALL_IMPORTANT",
+                "label": "Not at all important",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "Higher-placed codes indicate greater stated importance of convenience in café choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour.",
+            "limitations": "Convenience is undefined for respondents, so interpretation variance is expected. No reference period applies to a stated importance judgement. Intended groups are not verified respondent membership; group comparisons are exploratory. Single item, hypothetical café context, no demand or profitability inference.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_8ABC861155C84BFFB3412E6E0973E3BF",
+        "objective_id": "O05",
+        "measurement_purpose": "Stated importance of convenience as a café choice criterion",
+        "rationale": "The approved objective concerns stated preference for experience features, and the confirmed planned emphasis is convenience; the intended customer groups and study area are confirmed, so a stated-importance item is answerable without prices, product specifications or time-bound behaviour. A single-choice ordered importance scale is used because it measures the confirmed emphasis directly and requires no invented features, packages or locations. Product mentions and currency data are not used and are not asserted as offerings.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical café context is not an asserted offering."
+        ],
+        "response_format": "SINGLE_CHOICE",
+        "measurement_rules": {
+          "construct": "Stated importance of convenience as a café choice criterion",
+          "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+          "reference_period": "",
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NOT_VERY_IMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "non_substantive_codes": [],
+          "interpretation": "Higher-placed codes indicate greater stated importance of convenience in café choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour."
+        },
+        "question_purpose": "VALIDATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T09:38:01.574390+00:00",
+      "total_seconds": 32.477,
+      "campaign_elapsed_seconds": 33.419
+    },
+    {
+      "request_number": 5,
+      "objective_id": "O06",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Self-reported interest within the intended customer groups; intended groups are not verified respondent segments.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T09:37:29.101601+00:00",
+      "input_bytes": 16195,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "16a5263c-7c73-42e8-9de2-2cffec01f8dd",
+      "validation_seconds": 0.023,
+      "persistence_seconds": 0.037,
+      "persisted_question_ids": [
+        "4d159be3-2263-5644-9428-4e9e17731204"
+      ],
+      "run_id": "d4370106-f240-57c2-9835-f977f34baea5",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 1.9538472999993246,
+      "provider_seconds": 36.84,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "How interested would you be in a café in Selangor as a place for social meetings?",
+        "justification": "A fixed-option interest item is answerable from the confirmed café concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement.",
+        "construct_interpretation": "Self-reported interest in a café as a social-meeting venue among the intended customer groups. It is not verified segment membership, purchase intent or a behavioral commitment.",
+        "response_options": [
+          "Very interested",
+          "Somewhat interested",
+          "Neither interested nor uninterested",
+          "Somewhat uninterested",
+          "Not at all interested"
+        ],
+        "response_codes": [
+          "VERY_INTERESTED",
+          "SOMEWHAT_INTERESTED",
+          "NEITHER_INTERESTED_NOR_UNINTERESTED",
+          "SOMEWHAT_UNINTERESTED",
+          "NOT_AT_ALL_INTERESTED"
+        ],
+        "routing": {
+          "VERY_INTERESTED": "END",
+          "SOMEWHAT_INTERESTED": "END",
+          "NEITHER_INTERESTED_NOR_UNINTERESTED": "END",
+          "SOMEWHAT_UNINTERESTED": "END",
+          "NOT_AT_ALL_INTERESTED": "END"
+        },
+        "reference_period": "Not applicable; general interest with no time window.",
+        "measurement_description": "Single-choice ordered five-point interest scale, with one selection required.",
+        "denominator_specification": "Codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER_INTERESTED_NOR_UNINTERESTED, SOMEWHAT_UNINTERESTED and NOT_AT_ALL_INTERESTED are in the denominator; no code is excluded.",
+        "limitations": "Intended customer groups are not verified respondent segments. The item measures stated interest, not purchase or attendance. It does not test price, product specification or service format, and it uses no time window.",
+        "unresolved_assumptions": [
+          "Intended customer groups require later sampling verification before claims about verified segments can be made.",
+          "Interest is self-reported and may not predict behavior.",
+          "A café in Selangor is confirmed only as a plan, not as an operating outlet."
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "ORDERED_SCALE",
+          "construct": "Self-reported interest in a café as a social-meeting venue",
+          "population": "Intended customer groups: office workers and visitors in Selangor",
+          "reference_period": "Not applicable; general interest with no time window.",
+          "options": [
+            {
+              "code": "VERY_INTERESTED",
+              "label": "Very interested",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOMEWHAT_INTERESTED",
+              "label": "Somewhat interested",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+              "label": "Neither interested nor uninterested",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOMEWHAT_UNINTERESTED",
+              "label": "Somewhat uninterested",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOT_AT_ALL_INTERESTED",
+              "label": "Not at all interested",
+              "order": 4,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Higher positions indicate lower stated interest in a café as a place for social meetings. The scale is descriptive and does not verify respondent segment membership.",
+          "limitations": "No price, product, package size or service format is specified; the item measures general interest only. It does not measure attendance or purchase. Segment verification is deferred to sampling.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 4065,
+          "completion_tokens": 3279,
+          "total_tokens": 7344
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "26051030662da390468469fdb952b7fe83155e1c4dcfdb05c02e487db034fbac",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 36.84
+      },
+      "persisted_question": {
+        "stem": "How interested would you be in a café in Selangor as a place for social meetings?",
+        "options": [
+          {
+            "code": "VERY_INTERESTED",
+            "label": "Very interested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "SOMEWHAT_INTERESTED",
+            "label": "Somewhat interested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+            "label": "Neither interested nor uninterested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "SOMEWHAT_UNINTERESTED",
+            "label": "Somewhat uninterested",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NOT_AT_ALL_INTERESTED",
+            "label": "Not at all interested",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O06",
+          "registry:18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "How interested would you be in a café in Selangor as a place for social meetings?",
+          "justification": "A fixed-option interest item is answerable from the confirmed café concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement.",
+          "construct_interpretation": "Self-reported interest in a café as a social-meeting venue among the intended customer groups. It is not verified segment membership, purchase intent or a behavioral commitment.",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neither interested nor uninterested",
+            "Somewhat uninterested",
+            "Not at all interested"
+          ],
+          "response_codes": [
+            "VERY_INTERESTED",
+            "SOMEWHAT_INTERESTED",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NOT_AT_ALL_INTERESTED"
+          ],
+          "routing": {
+            "VERY_INTERESTED": "END",
+            "SOMEWHAT_INTERESTED": "END",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED": "END",
+            "SOMEWHAT_UNINTERESTED": "END",
+            "NOT_AT_ALL_INTERESTED": "END"
+          },
+          "reference_period": "Not applicable; general interest with no time window.",
+          "measurement_description": "Single-choice ordered five-point interest scale, with one selection required.",
+          "denominator_specification": "Codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER_INTERESTED_NOR_UNINTERESTED, SOMEWHAT_UNINTERESTED and NOT_AT_ALL_INTERESTED are in the denominator; no code is excluded.",
+          "limitations": "Intended customer groups are not verified respondent segments. The item measures stated interest, not purchase or attendance. It does not test price, product specification or service format, and it uses no time window.",
+          "unresolved_assumptions": [
+            "Intended customer groups require later sampling verification before claims about verified segments can be made.",
+            "Interest is self-reported and may not predict behavior.",
+            "A café in Selangor is confirmed only as a plan, not as an operating outlet."
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "ORDERED_SCALE",
+            "construct": "Self-reported interest in a café as a social-meeting venue",
+            "population": "Intended customer groups: office workers and visitors in Selangor",
+            "reference_period": "Not applicable; general interest with no time window.",
+            "options": [
+              {
+                "code": "VERY_INTERESTED",
+                "label": "Very interested",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_INTERESTED",
+                "label": "Somewhat interested",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER_INTERESTED_NOR_UNINTERESTED",
+                "label": "Neither interested nor uninterested",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_UNINTERESTED",
+                "label": "Somewhat uninterested",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_AT_ALL_INTERESTED",
+                "label": "Not at all interested",
+                "order": 4,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "Higher positions indicate lower stated interest in a café as a place for social meetings. The scale is descriptive and does not verify respondent segment membership.",
+            "limitations": "No price, product, package size or service format is specified; the item measures general interest only. It does not measure attendance or purchase. Segment verification is deferred to sampling.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_16A5263C7C7342E89DE22CFFEC01F8DD",
+        "objective_id": "O06",
+        "measurement_purpose": "Self-reported interest in a café as a social-meeting venue",
+        "rationale": "A fixed-option interest item is answerable from the confirmed café concept, Selangor location, intended customer groups and social-meeting occasion. General interest does not require price, product or service-format detail; segment verification is a later sampling and interpretation requirement.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "Intended customer groups are not verified respondent segments. The item measures stated interest, not purchase or attendance. It does not test price, product specification or service format, and it uses no time window."
+        ],
+        "response_format": "ORDERED_SCALE",
+        "measurement_rules": {
+          "construct": "Self-reported interest in a café as a social-meeting venue",
+          "population": "Intended customer groups: office workers and visitors in Selangor",
+          "reference_period": "Not applicable; general interest with no time window.",
+          "denominator_codes": [
+            "VERY_INTERESTED",
+            "SOMEWHAT_INTERESTED",
+            "NEITHER_INTERESTED_NOR_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NOT_AT_ALL_INTERESTED"
+          ],
+          "non_substantive_codes": [],
+          "interpretation": "Higher positions indicate lower stated interest in a café as a place for social meetings. The scale is descriptive and does not verify respondent segment membership."
+        },
+        "question_purpose": "VALIDATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T09:38:07.012343+00:00",
+      "total_seconds": 37.911,
+      "campaign_elapsed_seconds": 38.857
+    },
+    {
+      "request_number": 6,
+      "objective_id": "O06",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Potential use occasions across customer groups; do not claim segment verification or predict customers.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T09:37:29.106065+00:00",
+      "input_bytes": 16186,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "eef5b288-5271-431a-991d-b91ca0d7f8c5",
+      "validation_seconds": null,
+      "persistence_seconds": 0.016,
+      "persisted_question_ids": [],
+      "run_id": "b11f3dd8-319f-508c-b859-0baa9e5567a0",
+      "validation_result": "EXECUTION_FAILED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 2.0192499999975553,
+      "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+      "error_type": "WorkflowHeld",
+      "provider_seconds": 38.511,
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 4066,
+          "completion_tokens": 4000,
+          "total_tokens": 8066
+        },
+        "finish_reason": "length",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "3b59cd54cdfd357d992c93938f8a8391cd9f4c40bc88e76cc82f69aeab772af7",
+        "failure_detail": "len=3629 brace_balance=3 bracket_balance=1 quotes_odd=True ends='T'",
+        "partial_chars": 3629,
+        "failure_code": "PROVIDER_INCOMPLETE_RESPONSE",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 38.511
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:38:08.702758+00:00",
+      "total_seconds": 39.597,
+      "campaign_elapsed_seconds": 40.547
+    },
+    {
+      "request_number": 1,
+      "objective_id": "O01",
+      "purpose": "VALIDATION",
+      "measurement_intent": "Interest in the confirmed concept; do not resolve contradictory service declarations.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T09:37:29.094893+00:00",
+      "input_bytes": 16853,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "d242b6ef-aa4c-46ce-9227-1ceb95afe998",
+      "validation_seconds": null,
+      "persistence_seconds": 0.022,
+      "persisted_question_ids": [],
+      "run_id": "94044cfa-c1f4-519c-9703-38a021c08926",
+      "validation_result": "EXECUTION_FAILED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 1.200264300001436,
+      "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+      "error_type": "WorkflowHeld",
+      "provider_seconds": 39.923,
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 4302,
+          "completion_tokens": 4000,
+          "total_tokens": 8302
+        },
+        "finish_reason": "length",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "8e8fb2f2bdd723b0bcb5038eac129c15a425ce97f473e78b75ef6aed23f94d40",
+        "failure_detail": "len=171 brace_balance=1 bracket_balance=0 quotes_odd=True ends='u'",
+        "partial_chars": 171,
+        "failure_code": "PROVIDER_INCOMPLETE_RESPONSE",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 39.923
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:38:09.301389+00:00",
+      "total_seconds": 40.207,
+      "campaign_elapsed_seconds": 41.146
+    },
+    {
+      "request_number": 2,
+      "objective_id": "O01",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T09:37:29.096148+00:00",
+      "input_bytes": 16869,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "d2f96053-2a4d-4acc-804e-7772618dfc4f",
+      "validation_seconds": null,
+      "persistence_seconds": 0.017,
+      "persisted_question_ids": [],
+      "run_id": "1aee4ba7-0012-5ae2-94c9-f56f27c9e666",
+      "validation_result": "EXECUTION_FAILED",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 1.8965687999880174,
+      "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+      "error_type": "WorkflowHeld",
+      "provider_seconds": 41.765,
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 4310,
+          "completion_tokens": 4000,
+          "total_tokens": 8310
+        },
+        "finish_reason": "length",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "71f25040bb6adff0a7adde7708e369599c41d5cc192e4500fc064abc35f8246d",
+        "failure_detail": "len=2467 brace_balance=1 bracket_balance=1 quotes_odd=False ends=' '",
+        "partial_chars": 2467,
+        "failure_code": "PROVIDER_INCOMPLETE_RESPONSE",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 41.765
+      },
+      "persisted_question": null,
+      "completed_at": "2026-12-02T09:38:11.833626+00:00",
+      "total_seconds": 42.738,
+      "campaign_elapsed_seconds": 43.678
+    },
+    {
+      "request_number": 4,
+      "objective_id": "O05",
+      "purpose": "EXPLORATION",
+      "measurement_intent": "Hypothetical experience improvement preferences relevant to this concept; clearly distinguish suggested features.",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND",
+      "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+      "bcb_revision": 37,
+      "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+      "started_at": "2026-12-02T09:37:29.099407+00:00",
+      "input_bytes": 16182,
+      "model": "deepseek-v4.1-flash-1017",
+      "authorization_id": "0fd46261-b7f3-4b82-8d00-94cea25b69f9",
+      "validation_seconds": 0.013,
+      "persistence_seconds": 0.018,
+      "persisted_question_ids": [
+        "e5040296-f6f6-5d70-870a-18a987d64b64"
+      ],
+      "run_id": "3baab965-7281-53e2-8919-d84579dd0d16",
+      "validation_result": "VALID",
+      "cloud_attempted": true,
+      "provider_started_campaign_seconds": 2.108226399999694,
+      "provider_seconds": 47.827,
+      "candidate": {
+        "decision": "DRAFT",
+        "question": "Thinking hypothetically about a café in Selangor serving filter coffee (12 oz) and chicken puffs to office workers and visitors, with convenience as a planned emphasis: which ONE of the following experience features, if offered, would most improve your café experience? Select one only.",
+        "justification": "Objective O05 (stated preference for experience features) is measurable with a single-choice hypothetical item; confirmed facts supply concept, area, product examples, customer groups and convenience emphasis. Features are explicitly hypothetical, not asserted offerings. No price, package size or time window is needed for a stated-preference item, so no abstention dependency arises.",
+        "construct_interpretation": "Stated preference for one experience feature, framed as hypothetical improvement to the café experience. Single forced choice yields a relative preference ranking proxy, not importance ratings or willingness to pay. Convenience emphasis is reflected in one option but not privileged.",
+        "response_options": [
+          "Faster service and shorter waiting time",
+          "Order-ahead or self-service pickup convenience",
+          "Comfortable seating and a quiet place to work or rest",
+          "A loyalty or repeat-visit reward programme",
+          "A wider choice of food items alongside the coffee",
+          "No additional experience feature would improve it"
+        ],
+        "response_codes": [
+          "FAST_SERVICE",
+          "ORDER_AHEAD",
+          "COMFORT_SEATING",
+          "LOYALTY",
+          "WIDER_FOOD",
+          "NONE"
+        ],
+        "routing": {
+          "FAST_SERVICE": "END",
+          "ORDER_AHEAD": "END",
+          "COMFORT_SEATING": "END",
+          "LOYALTY": "END",
+          "WIDER_FOOD": "END",
+          "NONE": "END"
+        },
+        "reference_period": "",
+        "measurement_description": "Single-choice item; respondent selects exactly one of six fixed options describing a hypothetical experience feature. Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD, NONE.",
+        "denominator_specification": "Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD and NONE are all in the denominator; no codes excluded.",
+        "limitations": "Hypothetical framing may inflate endorsement; forced single choice cannot capture feature combinations or intensity; options are researcher-proposed and not validated against actual café offerings; no price or cost trade-off is measured; results describe stated preference only, not demand or viability.",
+        "unresolved_assumptions": [
+          "Proposed features are plausible for a Selangor café but are not confirmed offerings",
+          "Respondents can meaningfully compare dissimilar features in one choice"
+        ],
+        "missing_business_facts": [],
+        "used_confirmed_facts": [
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "12"
+        ],
+        "abstention_code": null,
+        "fixed_measurement": {
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "response_format": "SINGLE_CHOICE",
+          "construct": "Stated preference for a hypothetical café experience feature",
+          "population": "Office workers and visitors in Selangor considering a café serving filter coffee (12 oz) and chicken puffs",
+          "reference_period": "",
+          "options": [
+            {
+              "code": "FAST_SERVICE",
+              "label": "Faster service and shorter waiting time",
+              "order": 0,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "ORDER_AHEAD",
+              "label": "Order-ahead or self-service pickup convenience",
+              "order": 1,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COMFORT_SEATING",
+              "label": "Comfortable seating and a quiet place to work or rest",
+              "order": 2,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "LOYALTY",
+              "label": "A loyalty or repeat-visit reward programme",
+              "order": 3,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "WIDER_FOOD",
+              "label": "A wider choice of food items alongside the coffee",
+              "order": 4,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "No additional experience feature would improve it",
+              "order": 5,
+              "lower": null,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "exclusive_codes": [],
+          "interpretation": "Share selecting each code indicates relative stated preference among hypothetical features; NONE captures no-improvement respondents. Not a measure of importance, willingness to pay or demand.",
+          "limitations": "Hypothetical framing; forced single choice; features researcher-proposed and unvalidated; no price trade-off; stated preference only, not viability.",
+          "unit": ""
+        }
+      },
+      "execution": {
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "max_tokens": 4000,
+        "identity_verified": true,
+        "http_status": 200,
+        "usage": {
+          "prompt_tokens": 4043,
+          "completion_tokens": 1044,
+          "total_tokens": 5087
+        },
+        "finish_reason": "stop",
+        "provider_reported_cost": null,
+        "cost_currency": null,
+        "schema_validation": "VALID",
+        "dispatched": true,
+        "dispatch_attempted": true,
+        "response_sha256": "a4f37c77ddf8f5e5c0d60c7077a3bd515b06c2c76bb0e1620b8cd96d1d4d5a0a",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "duration_seconds": 47.827
+      },
+      "persisted_question": {
+        "stem": "Thinking hypothetically about a café in Selangor serving filter coffee (12 oz) and chicken puffs to office workers and visitors, with convenience as a planned emphasis: which ONE of the following experience features, if offered, would most improve your café experience? Select one only.",
+        "options": [
+          {
+            "code": "FAST_SERVICE",
+            "label": "Faster service and shorter waiting time",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "ORDER_AHEAD",
+            "label": "Order-ahead or self-service pickup convenience",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "COMFORT_SEATING",
+            "label": "Comfortable seating and a quiet place to work or rest",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "LOYALTY",
+            "label": "A loyalty or repeat-visit reward programme",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "WIDER_FOOD",
+            "label": "A wider choice of food items alongside the coffee",
+            "exclusive": false,
+            "basis": null
+          },
+          {
+            "code": "NONE",
+            "label": "No additional experience feature would improve it",
+            "exclusive": false,
+            "basis": null
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "applicability": [],
+        "measurement_requirements": [],
+        "source_refs": [
+          "objective:O05",
+          "registry:619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+          "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+          "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+          "bcb:concept",
+          "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+          "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+          "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+          "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+        ],
+        "open_ended": false,
+        "legacy_candidate": {
+          "decision": "DRAFT",
+          "question": "Thinking hypothetically about a café in Selangor serving filter coffee (12 oz) and chicken puffs to office workers and visitors, with convenience as a planned emphasis: which ONE of the following experience features, if offered, would most improve your café experience? Select one only.",
+          "justification": "Objective O05 (stated preference for experience features) is measurable with a single-choice hypothetical item; confirmed facts supply concept, area, product examples, customer groups and convenience emphasis. Features are explicitly hypothetical, not asserted offerings. No price, package size or time window is needed for a stated-preference item, so no abstention dependency arises.",
+          "construct_interpretation": "Stated preference for one experience feature, framed as hypothetical improvement to the café experience. Single forced choice yields a relative preference ranking proxy, not importance ratings or willingness to pay. Convenience emphasis is reflected in one option but not privileged.",
+          "response_options": [
+            "Faster service and shorter waiting time",
+            "Order-ahead or self-service pickup convenience",
+            "Comfortable seating and a quiet place to work or rest",
+            "A loyalty or repeat-visit reward programme",
+            "A wider choice of food items alongside the coffee",
+            "No additional experience feature would improve it"
+          ],
+          "response_codes": [
+            "FAST_SERVICE",
+            "ORDER_AHEAD",
+            "COMFORT_SEATING",
+            "LOYALTY",
+            "WIDER_FOOD",
+            "NONE"
+          ],
+          "routing": {
+            "FAST_SERVICE": "END",
+            "ORDER_AHEAD": "END",
+            "COMFORT_SEATING": "END",
+            "LOYALTY": "END",
+            "WIDER_FOOD": "END",
+            "NONE": "END"
+          },
+          "reference_period": "",
+          "measurement_description": "Single-choice item; respondent selects exactly one of six fixed options describing a hypothetical experience feature. Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD, NONE.",
+          "denominator_specification": "Codes FAST_SERVICE, ORDER_AHEAD, COMFORT_SEATING, LOYALTY, WIDER_FOOD and NONE are all in the denominator; no codes excluded.",
+          "limitations": "Hypothetical framing may inflate endorsement; forced single choice cannot capture feature combinations or intensity; options are researcher-proposed and not validated against actual café offerings; no price or cost trade-off is measured; results describe stated preference only, not demand or viability.",
+          "unresolved_assumptions": [
+            "Proposed features are plausible for a Selangor café but are not confirmed offerings",
+            "Respondents can meaningfully compare dissimilar features in one choice"
+          ],
+          "missing_business_facts": [],
+          "used_confirmed_facts": [
+            "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+            "bcb:concept",
+            "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+            "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+            "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+            "12"
+          ],
+          "abstention_code": null,
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "SINGLE_CHOICE",
+            "construct": "Stated preference for a hypothetical café experience feature",
+            "population": "Office workers and visitors in Selangor considering a café serving filter coffee (12 oz) and chicken puffs",
+            "reference_period": "",
+            "options": [
+              {
+                "code": "FAST_SERVICE",
+                "label": "Faster service and shorter waiting time",
+                "order": 0,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "ORDER_AHEAD",
+                "label": "Order-ahead or self-service pickup convenience",
+                "order": 1,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "COMFORT_SEATING",
+                "label": "Comfortable seating and a quiet place to work or rest",
+                "order": 2,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "LOYALTY",
+                "label": "A loyalty or repeat-visit reward programme",
+                "order": 3,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "WIDER_FOOD",
+                "label": "A wider choice of food items alongside the coffee",
+                "order": 4,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE",
+                "label": "No additional experience feature would improve it",
+                "order": 5,
+                "lower": null,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 1,
+            "exclusive_codes": [],
+            "interpretation": "Share selecting each code indicates relative stated preference among hypothetical features; NONE captures no-improvement respondents. Not a measure of importance, willingness to pay or demand.",
+            "limitations": "Hypothetical framing; forced single choice; features researcher-proposed and unvalidated; no price trade-off; stated preference only, not viability.",
+            "unit": ""
+          }
+        },
+        "temp_key": "TMP_LEGACY_0FD46261B7F34B828D0094CEA25B69F9",
+        "objective_id": "O05",
+        "measurement_purpose": "Stated preference for a hypothetical café experience feature",
+        "rationale": "Objective O05 (stated preference for experience features) is measurable with a single-choice hypothetical item; confirmed facts supply concept, area, product examples, customer groups and convenience emphasis. Features are explicitly hypothetical, not asserted offerings. No price, package size or time window is needed for a stated-preference item, so no abstention dependency arises.",
+        "obligation": "OPTIONAL",
+        "limitations": [
+          "Hypothetical framing may inflate endorsement; forced single choice cannot capture feature combinations or intensity; options are researcher-proposed and not validated against actual café offerings; no price or cost trade-off is measured; results describe stated preference only, not demand or viability."
+        ],
+        "response_format": "SINGLE_CHOICE",
+        "measurement_rules": {
+          "construct": "Stated preference for a hypothetical café experience feature",
+          "population": "Office workers and visitors in Selangor considering a café serving filter coffee (12 oz) and chicken puffs",
+          "reference_period": "",
+          "denominator_codes": [
+            "FAST_SERVICE",
+            "ORDER_AHEAD",
+            "COMFORT_SEATING",
+            "LOYALTY",
+            "WIDER_FOOD",
+            "NONE"
+          ],
+          "non_substantive_codes": [],
+          "interpretation": "Share selecting each code indicates relative stated preference among hypothetical features; NONE captures no-improvement respondents. Not a measure of importance, willingness to pay or demand."
+        },
+        "question_purpose": "EXPLORATION",
+        "business_anchor": null
+      },
+      "completed_at": "2026-12-02T09:38:18.126703+00:00",
+      "total_seconds": 49.027,
+      "campaign_elapsed_seconds": 49.971
+    }
+  ],
+  "held": []
+}

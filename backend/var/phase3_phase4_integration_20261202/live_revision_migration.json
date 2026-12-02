@@ -1,0 +1,9 @@
+{
+  "migration": "migrations\\deferred\\20261202_03_live_question_revisions.sql",
+  "sha256": "deaf4ec9c8c2682ff1775d965bb053d23cc4843da264cae5c37882928d18bb44",
+  "owner_authorized": true,
+  "applied": true,
+  "database": "project1_pg18_migrated_tests",
+  "port": 5544,
+  "backfill": false
+}

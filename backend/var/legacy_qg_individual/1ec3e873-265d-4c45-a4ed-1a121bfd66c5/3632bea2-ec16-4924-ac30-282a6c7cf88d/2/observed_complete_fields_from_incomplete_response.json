@@ -1,0 +1,19 @@
+{
+  "decision": "DRAFT",
+  "question": "Thinking hypothetically about a planned cafÃ© in Selangor for office workers and visitors, with convenience as a planned emphasis: in which one of the following situations, if any, do you think a cafÃ© like this could be useful to you? Select one.",
+  "response_options": [
+    "As a convenient stop during the workday",
+    "For a social meeting with friends or colleagues",
+    "As a convenient stop while visiting the area",
+    "None of these situations"
+  ],
+  "response_codes": [
+    "WORKDAY",
+    "SOCIAL_MEETING",
+    "VISIT",
+    "NONE"
+  ],
+  "denominator_specification": "Codes WORKDAY, SOCIAL_MEETING, VISIT and NONE are all in the denominator; no codes are excluded.",
+  "construct_interpretation": "Exploratory item on whether the respondent identifies a closed, hypothetical occasion where the planned cafÃ© concept could be useful, and which one. It measures occasion relevance only; it does not measure frequency, intensity, actual demand, or willingness to pay.",
+  "limitations": "Hypothetical occasions are not confirmed offerings; the unresolved service format is deliberately not asserted; single choice may mask multiple occasions; NONE is substantive, not missing data; no inference on frequency, demand, price, or willingness to pay."
+}

@@ -149,6 +149,9 @@ class TokenHarbor:
         # credentials — only phases and sizes, so an unknown outcome can be
         # diagnosed without widening disclosure.
         self.telemetry: dict | None = None
+        # Explicit, server-local owner-requested evidence. Never includes request
+        # headers or credentials, and never goes to the application access log.
+        self.evidence_path = None
 
     def with_model(self, model: str):
         """A sibling adapter identical in every respect but the model identity.
@@ -275,7 +278,20 @@ class TokenHarbor:
                             time.monotonic() - started, 3)
                         telemetry['phase'] = 'reading_body'
                     self.last_execution.update(http_status=response.status_code, dispatched=True)
+                    if self.evidence_path is not None:
+                        from pathlib import Path
+                        Path(self.evidence_path).with_suffix('.http.json').write_text(json.dumps({
+                            'status':response.status_code,
+                            'request_id':response.headers.get('x-request-id') or response.headers.get('request-id')
+                        }),encoding='utf-8')
                     if response.status_code != 200:
+                        if self.evidence_path is not None:
+                            body=bytearray()
+                            for chunk in response.iter_bytes():
+                                remaining()
+                                body.extend(chunk)
+                                if len(body)>MAX_RESPONSE_BYTES:
+                                    raise WorkflowHeld('PROVIDER_RESPONSE_TOO_LARGE')
                         if response.status_code in {401, 403}:
                             raise WorkflowHeld('PROVIDER_CREDENTIALS_REJECTED')
                         if response.status_code == 429:
@@ -294,6 +310,9 @@ class TokenHarbor:
                     telemetry['body_seconds'] = round(time.monotonic() - started, 3)
                     telemetry['phase'] = 'parsing'
             remaining()
+            if self.evidence_path is not None:
+                from pathlib import Path
+                Path(self.evidence_path).write_bytes(bytes(body))
             envelope = strict_json(body.decode('utf-8'))
             if not isinstance(envelope,dict):
                 raise WorkflowHeld('PROVIDER_INVALID_STRUCTURED_RESPONSE')
@@ -384,6 +403,12 @@ class TokenHarbor:
         except (ValueError, TypeError, KeyError, IndexError):
             self.last_execution['failure_code']='PROVIDER_INVALID_STRUCTURED_RESPONSE'
             raise WorkflowHeld('PROVIDER_INVALID_STRUCTURED_RESPONSE') from None
+
+        finally:
+            if self.evidence_path is not None and 'body' in locals():
+                from pathlib import Path
+                # Preserve a partial response too; an interrupted call is never retried.
+                Path(self.evidence_path).write_bytes(bytes(body))
 
     def _check_identity(self, returned) -> dict:
         """Enforce model identity. Strict unless the narrow test exception is on.
@@ -547,6 +572,13 @@ class ModelRunner:
                                       request_hash, **attempt_kwargs,
                                       **spend_kwargs)
         self._execution_receipt = {'stage':stage, 'attempt_no':attempt,
+            # The run identity travels with the receipt. Without it the
+            # explanation store refuses every AI result with
+            # EXPLANATION_AI_RESULT_WITHOUT_RUN, because a model answer that
+            # cannot name the attempt that produced it is not traceable. The
+            # ledger knows the run -- it was reserved against it one line ago --
+            # so the omission was wiring, not policy.
+            'run_id': str(self.ledger.run_id),
             'prompt_version':prompt.version, 'prompt_sha256':prompt.fingerprint,
             'request_sha256':request_hash, 'receipt_recorded':False}
         try:

@@ -1,0 +1,14 @@
+{
+  "health": 200,
+  "routing_execution": 401,
+  "stage4_questions": {
+    "path": "/api/v1/m2/assessments/1ec3e873-265d-4c45-a4ed-1a121bfd66c5/qg-v7/questions",
+    "status": 401
+  },
+  "registered_pool_endpoints": [
+    "/api/v1/routing-design/assessments/{assessment_id}/confirmed-pool-input",
+    "/api/v1/routing-design/assessments/{assessment_id}/confirmed-pool-execution",
+    "/api/v1/routing-design/assessments/{assessment_id}/confirmed-pool-execution/consent",
+    "/api/v1/routing-design/assessments/{assessment_id}/confirmed-pool-execution/{authorization_id}"
+  ]
+}
