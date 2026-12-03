@@ -99,6 +99,10 @@ class _ProviderPanoramaTourSectionState
   String? _previousPanoramaPath;
   bool _unfinishedCapture = false;
   bool _candidateAwaitingConfirmation = false;
+
+  /// Server-reported lifecycle: none | in_progress | processing | failed |
+  /// awaiting_confirmation | confirmed | cancelled | unavailable | unknown.
+  String _backendState = 'unknown';
   FrameUploadQueueState? _queueState;
   bool _syncing = false;
   String? _syncError;
@@ -193,13 +197,21 @@ class _ProviderPanoramaTourSectionState
       }
     }
 
-    CanonicalPanorama? canonical;
+    // The backend is authoritative for the whole lifecycle. One read replaces
+    // the previous "active panorama then pending candidate" pair, which issued
+    // two guaranteed 404s for a property that had never been captured and made
+    // candidate discovery depend on this device's local cache.
+    final lifecycle = await ServiceLocator.panoramaViews.stateForProperty(pid);
+    CanonicalPanorama? canonical = lifecycle?.active;
     var lookupFailed = false;
-    try {
-      canonical = await ServiceLocator.panoramaViews.latestForProperty(pid);
-    } on Object catch (error) {
-      lookupFailed = true;
-      CaptureLog.log('Canonical panorama read failed for $pid: $error');
+    if (lifecycle == null) {
+      // Older backend: keep the previous single-read behaviour.
+      try {
+        canonical = await ServiceLocator.panoramaViews.latestForProperty(pid);
+      } on Object catch (error) {
+        lookupFailed = true;
+        CaptureLog.log('Canonical panorama read failed for $pid: $error');
+      }
     }
 
     // An unfinished replacement is newer than the tour it will replace.
@@ -232,9 +244,11 @@ class _ProviderPanoramaTourSectionState
     // keeps the probe, so genuine candidates are still discovered.
     final candidatePossible =
         lookupFailed || canonical == null || unconfirmedCache || cancelled;
-    var candidateAwaitingConfirmation = false;
+    var candidateAwaitingConfirmation =
+        lifecycle?.awaitingConfirmation ?? false;
     var candidateLookupFailed = false;
-    if (!widget.readOnly &&
+    if (lifecycle == null &&
+        !widget.readOnly &&
         widget.onReviewPending != null &&
         candidatePossible) {
       try {
@@ -258,6 +272,7 @@ class _ProviderPanoramaTourSectionState
       _unfinishedCapture = unfinished && !cancelled && !unconfirmedCache;
       _candidateLookupFailed = candidateLookupFailed;
       _candidateAwaitingConfirmation = candidateAwaitingConfirmation;
+      _backendState = lifecycle?.state ?? 'unknown';
       _canonical = canonical;
       _lookupFailed = lookupFailed;
       _draftTourId = tourId;
@@ -295,6 +310,12 @@ class _ProviderPanoramaTourSectionState
   String get _statusLabel {
     if (_candidateAwaitingConfirmation) return 'Awaiting confirmation';
     if (_syncing || (_queueState?.anyPending ?? false)) return 'Uploading';
+    // Server lifecycle wins over local inference: a property with no session
+    // must read "No 360° tour yet", never "Awaiting confirmation".
+    if (_backendState == 'failed') return 'Capture failed';
+    if (_backendState == 'processing') return 'Processing';
+    if (_backendState == 'in_progress') return 'Capture in progress';
+    if (_backendState == 'cancelled') return 'Capture cancelled';
     if (_unfinishedCapture) return 'Capture in progress';
     if (_localPanoramaPath != null &&
         _queueState?.panorama?.status == FrameUploadState.failedRetryable) {

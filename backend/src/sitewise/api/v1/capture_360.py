@@ -1744,6 +1744,36 @@ def retry_job(
     return _job_json(svc.retry_job(db, job_id=job_id))
 
 
+@router.get("/properties/{property_id}/panorama-state")
+def property_panorama_state(
+    property_id: int,
+    db: DbSession,
+    current: ProviderUser,
+) -> dict[str, Any]:
+    """Authoritative panorama lifecycle for one assigned property.
+
+    Answers 200 in every state, including "nothing captured yet", so the Agent
+    client never has to interpret a 404 as a lifecycle fact. Authorization is
+    the same assignment predicate the capture endpoints use.
+    """
+    assignment = agent_assignment(db, property_id, current)
+    active_id = assignment["panorama_id"]
+    state = svc.agent_panorama_state(
+        db,
+        property_id=property_id,
+        user_id=current.user_id,
+        active_panorama_id=active_id,
+    )
+    pending = state.pop("pending", None)
+    active = svc.latest_property_panorama(db, property_id)
+    return {
+        **state,
+        "activePanoramaId": str(active_id) if active_id is not None else None,
+        "activePanorama": _panorama_json(active) if active is not None else None,
+        "pendingPanorama": _panorama_json(pending) if pending is not None else None,
+    }
+
+
 @router.get("/properties/{property_id}/panorama")
 def property_panorama(
     property_id: int,

@@ -96,10 +96,79 @@ typedef PendingPanorama = ({
   String? activePanoramaId,
 });
 
+/// The backend's authoritative panorama lifecycle for one assigned property.
+///
+/// A 404 from the active endpoint only says "no active panorama". It does not
+/// say whether a capture is running, a job is processing, a candidate is
+/// awaiting confirmation, or nothing was ever captured. This single read
+/// answers that, so the client never infers state from a failed request or
+/// from local cache.
+class PanoramaLifecycle {
+  const PanoramaLifecycle({
+    required this.state,
+    this.active,
+    this.pending,
+    this.sessionId,
+    this.jobStatus,
+    this.jobError,
+  });
+
+  /// none | in_progress | processing | failed | awaiting_confirmation |
+  /// confirmed | cancelled | unavailable.
+  final String state;
+  final CanonicalPanorama? active;
+  final CanonicalPanorama? pending;
+  final String? sessionId;
+  final String? jobStatus;
+  final String? jobError;
+
+  bool get awaitingConfirmation =>
+      state == 'awaiting_confirmation' && pending != null;
+  bool get isActive =>
+      state == 'in_progress' || state == 'processing' || state == 'failed';
+  bool get neverCaptured => state == 'none';
+
+  static PanoramaLifecycle fromJson(Map<String, dynamic> json) {
+    CanonicalPanorama? parse(Object? value) {
+      if (value is! Map) return null;
+      final map = Map<String, dynamic>.from(value);
+      final panorama = CanonicalPanorama.fromJson(map);
+      return panorama.panoramaId.isEmpty ? null : panorama;
+    }
+
+    return PanoramaLifecycle(
+      state: '${json['state'] ?? 'none'}',
+      active: parse(json['activePanorama']),
+      pending: parse(json['pendingPanorama']),
+      sessionId: json['sessionId']?.toString(),
+      jobStatus: json['jobStatus']?.toString(),
+      jobError: json['jobError']?.toString(),
+    );
+  }
+}
+
 class ApiPanoramaViewerRepository {
   ApiPanoramaViewerRepository(this._client);
 
   final MobileApiClient _client;
+
+  /// The property's capture/panorama lifecycle in ONE authorized read.
+  ///
+  /// Returns null only when the backend does not expose the state endpoint
+  /// (older server) or the property is not assigned to this Agent; callers
+  /// then fall back to the legacy two-probe path.
+  Future<PanoramaLifecycle?> stateForProperty(int propertyId) async {
+    try {
+      final payload = await _client.get(
+        '/api/v1/360/properties/$propertyId/panorama-state',
+      );
+      return PanoramaLifecycle.fromJson(payload);
+    } on Object {
+      // Not assigned, older backend, or a transient failure: the caller falls
+      // back to the legacy probes. This read must never break the section.
+      return null;
+    }
+  }
 
   Future<PendingPanorama?> pendingForProperty(int propertyId) async {
     try {
