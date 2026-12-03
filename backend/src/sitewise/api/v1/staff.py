@@ -1724,14 +1724,57 @@ SELECT DISTINCT ON (p.property_id)
        p.property_id, p.panorama_id, p.verification_status, p.created_at
   FROM fyp.panoramas p
   JOIN fyp.capture_sessions cs ON cs.id = p.session_id
+  JOIN fyp.agent_listing_assignment a ON a.listing_id::text = p.property_id
  WHERE p.property_id = ANY(:ids)
    AND cs.property_id = p.property_id
    AND cs.owner_id = :uid
    AND cs.status = 'completed'
+   -- Only the ASSIGNMENT-PINNED canonical row is confirmed. Administrator
+   -- approval is a LATER, separate fact: demanding it here made a confirmed
+   -- Agent candidate read as "not captured" and blocked submission.
+   AND a.panorama_id = p.panorama_id
    AND p.verification_status IS DISTINCT FROM 'rejected'
    AND p.storage_path IS NOT NULL AND btrim(p.storage_path) <> ''
  ORDER BY p.property_id, p.created_at DESC
 """
+
+#: A pending row tells the card that a candidate exists without calling it
+#: confirmed. Used only for the honest "awaiting confirmation" state.
+_PENDING_PANORAMA_SQL = """
+SELECT DISTINCT ON (p.property_id)
+       p.property_id, p.panorama_id, p.verification_status
+  FROM fyp.panoramas p
+  JOIN fyp.capture_sessions cs ON cs.id = p.session_id
+ WHERE p.property_id = ANY(:ids)
+   AND cs.property_id = p.property_id
+   AND cs.owner_id = :uid
+   AND p.verification_status IS DISTINCT FROM 'rejected'
+ ORDER BY p.property_id, p.created_at DESC
+"""
+
+
+def _panorama_evidence_state(
+    row: dict, *, confirmed: bool, pending: bool, lookup_failed: bool,
+    session_statuses: set[str],
+) -> str:
+    """One honest state for the Agent's panorama evidence.
+
+    This is presentation vocabulary over records already read above; the
+    readiness verdict itself still comes only from
+    ``agent_submission_readiness``. Publication and preview retrieval are
+    separate facts and never turn an approved panorama into "not captured".
+    """
+    if lookup_failed:
+        return 'unknown'
+    if confirmed:
+        return 'confirmed'
+    if pending or row.get('panorama_id'):
+        return 'awaiting_confirmation'
+    if any(status in {'capturing', 'uploading', 'stitching', 'pending'} for status in session_statuses):
+        return 'capture_in_progress'
+    if 'completed' in session_statuses:
+        return 'processing'
+    return 'not_captured'
 
 
 def _enrich_agent_rows(session: Session, agent_user_id: str, listings: list[dict]) -> None:
@@ -1757,12 +1800,13 @@ def _enrich_agent_rows(session: Session, agent_user_id: str, listings: list[dict
         and r.get("workflow_status") in ("accepted", "needs_correction")
     ]
     panorama_by_property: dict[str, dict] = {}
+    pending_panorama: set[str] = set()
+    capture_states: dict[str, set[str]] = {}
+    panorama_lookup_failed = False
     if active:
+        params = {"ids": [str(i) for i in active], "uid": str(agent_user_id)}
         try:
-            for p in session.execute(
-                text(_PANORAMA_SQL),
-                {"ids": [str(i) for i in active], "uid": str(agent_user_id)},
-            ).mappings().all():
+            for p in session.execute(text(_PANORAMA_SQL), params).mappings().all():
                 created = p.get("created_at")
                 panorama_by_property[str(p["property_id"])] = {
                     "panorama_id": str(p["panorama_id"]),
@@ -1771,7 +1815,30 @@ def _enrich_agent_rows(session: Session, agent_user_id: str, listings: list[dict
                     if created is not None and hasattr(created, "isoformat") else None,
                 }
         except Exception:  # noqa: BLE001 - evidence display must not void the listing read
+            panorama_lookup_failed = True
             logger.warning("Panorama batch lookup failed; reporting without it.", exc_info=True)
+        try:
+            for p in session.execute(
+                text(_PENDING_PANORAMA_SQL), params
+            ).mappings().all():
+                pending_panorama.add(str(p["property_id"]))
+        except Exception:  # noqa: BLE001
+            panorama_lookup_failed = True
+            logger.warning("Pending panorama lookup failed.", exc_info=True)
+        try:
+            for row in session.execute(
+                text("""
+                    SELECT property_id, status
+                      FROM fyp.capture_sessions
+                     WHERE owner_id = :uid AND property_id = ANY(:ids)
+                """),
+                params,
+            ).mappings().all():
+                capture_states.setdefault(str(row["property_id"]), set()).add(
+                    str(row["status"])
+                )
+        except Exception:  # noqa: BLE001
+            logger.warning("Capture session lookup failed.", exc_info=True)
 
     for row in listings:
         if not row.get("property_exists"):
@@ -1788,6 +1855,14 @@ def _enrich_agent_rows(session: Session, agent_user_id: str, listings: list[dict
         row["panorama_verification_status"] = (
             confirmed["verification_status"] if confirmed else None
         )
+        pid = str(row["listing_id"])
+        row["panorama_evidence_state"] = _panorama_evidence_state(
+            row,
+            confirmed=confirmed is not None,
+            pending=pid in pending_panorama,
+            lookup_failed=panorama_lookup_failed,
+            session_statuses=capture_states.get(pid, set()),
+        )
         readiness = None
         if workflow in ("accepted", "needs_correction"):
             readiness = agent_submission_readiness(
@@ -1798,6 +1873,13 @@ def _enrich_agent_rows(session: Session, agent_user_id: str, listings: list[dict
                 confirmed["panorama_id"] if confirmed else None,
             )
             row["submission_readiness"] = readiness
+            # The readiness classifier already opened the private object.
+            # Use that authoritative result for the card too, instead of the
+            # cheap "registered + storage key" approximation from the list
+            # projection. No extra per-card storage request is introduced.
+            row["ownership_proof_uploaded"] = readiness.get(
+                "ownership_proof_uploaded"
+            )
         row["next_action"], row["next_action_owner"] = _next_agent_action(row, readiness)
 
 

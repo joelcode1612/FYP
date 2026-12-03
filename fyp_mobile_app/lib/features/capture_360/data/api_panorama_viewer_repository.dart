@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
 import 'package:shared_logic/shared_logic.dart';
 
 import 'package:fyp/core/di/mobile_api_client.dart';
@@ -88,10 +91,38 @@ class PublishedPanorama {
 /// (owner, assigned agent, administrator) — the client sends no identity of
 /// its own and never sees a storage key it could reuse: every viewing URL is
 /// minted fresh by the backend and expires.
+typedef PendingPanorama = ({
+  CanonicalPanorama panorama,
+  String? activePanoramaId,
+});
+
 class ApiPanoramaViewerRepository {
   ApiPanoramaViewerRepository(this._client);
 
   final MobileApiClient _client;
+
+  Future<PendingPanorama?> pendingForProperty(int propertyId) async {
+    try {
+      final payload = await _client.get(
+        '/api/v1/360/properties/$propertyId/panorama',
+        query: const {'pending_candidate': 'true'},
+      );
+      final panorama = CanonicalPanorama.fromJson(payload);
+      final activeId = payload['activePanoramaId'] as String?;
+      if (!payload.containsKey('activePanoramaId') ||
+          panorama.propertyId != propertyId ||
+          panorama.panoramaId.isEmpty ||
+          panorama.sessionId.isEmpty ||
+          panorama.panoramaId == activeId) {
+        throw const ResponseFormatFailure(
+          'The panorama response does not identify a pending capture for this property.',
+        );
+      }
+      return (panorama: panorama, activePanoramaId: activeId);
+    } on NotFoundFailure {
+      return null;
+    }
+  }
 
   /// The property's latest canonical panorama, `null` when the backend has
   /// none for this property yet (which is the honest "not captured" state —
@@ -140,9 +171,28 @@ class ApiPanoramaViewerRepository {
   Future<String> viewUrl(String panoramaId) async {
     final payload = await _client.get('/api/v1/360/panoramas/$panoramaId/view');
     final url = payload['viewUrl'];
-    if (url is String && url.isNotEmpty) return url;
+    if (payload['panoramaId'] == panoramaId &&
+        url is String &&
+        url.isNotEmpty) {
+      return url;
+    }
     throw const ResponseFormatFailure(
       'The Sitewise service stored the panorama but returned no viewing URL.',
     );
+  }
+
+  /// Read the existing object, reissuing an expired link once.
+  Future<Uint8List> previewBytes(String panoramaId) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final url = await viewUrl(panoramaId);
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+        return response.bodyBytes;
+      }
+      if (response.statusCode != 401 && response.statusCode != 403) break;
+    }
+    throw const ResponseFormatFailure('The panorama preview is unavailable.');
   }
 }

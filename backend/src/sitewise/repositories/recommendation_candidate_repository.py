@@ -46,7 +46,11 @@ Layer 1 provenance
 ``research_p_association_score`` is the ORIGINAL PU model's stored output for
 these exact 47-feature baseline vectors (verified byte-for-byte against live
 ``pu_model`` inference for MD-00510). It is a real research prediction, not a
-demonstration value. Live inference for arbitrary catalogue ids is impossible
+demonstration value, but it is NOT an Expanded64_v2 score: the search and
+generation paths overwrite it with live v2 inference and exclude a row whose
+v2 vector does not resolve, so this stored value never enters a v2 ranking.
+The values are retained unchanged pending the documented recalculation.
+Live inference for arbitrary catalogue ids is impossible
 from the current database because 8 of the 47 saved features (population rings,
 LandScan ambient population, WorldPop walk-reachable) are not stored as
 columns; the existing ``/ml/...`` endpoints remain the live-inference path and

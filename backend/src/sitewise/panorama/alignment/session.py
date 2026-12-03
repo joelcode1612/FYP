@@ -667,6 +667,20 @@ class IncrementalMatchResult:
         }
 
 
+def weak_verdict_pairs(
+    verdicts: list[tuple[int, MatchVerdict]],
+) -> list[tuple[int, MatchVerdict]]:
+    """The weak matches WITH the target that produced them.
+
+    Regression guard for "cannot unpack non-iterable MatchVerdict object": the
+    diagnostic at the ``match_new_frame`` call site iterates
+    ``for tid, v in weak[:2]``, so this collection must stay a list of pairs.
+    Rejected/failed verdicts are deliberately excluded — they are reported by
+    their own blockers, not as weak connections.
+    """
+    return [(tid, v) for tid, v in verdicts if v.state == STATE_WEAK]
+
+
 def match_new_frame(
     new_frame: FrameAlignmentInput,
     accepted: list[FrameAlignmentInput],
@@ -773,7 +787,11 @@ def match_new_frame(
     # and reporting "0% coverage" after the second photograph would train the
     # photographer to ignore the status.
     strong = [v for _t, v in verdicts if v.is_strong]
-    weak = [v for _t, v in verdicts if v.state == STATE_WEAK]
+    # Keep the (target_id, verdict) pair: the diagnostic below must name the
+    # TARGET that matched weakly, and MatchVerdict is not iterable, so dropping
+    # the id here made the consumer's `for tid, v in weak[:2]` unpacking raise
+    # "cannot unpack non-iterable MatchVerdict object".
+    weak = weak_verdict_pairs(verdicts)
     blockers: list[str] = []
     warnings: list[str] = []
     if new_features is None:

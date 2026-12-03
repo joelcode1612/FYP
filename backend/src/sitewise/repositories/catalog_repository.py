@@ -54,10 +54,26 @@ PROPERTY_SELECT = ", ".join(f"p.{c}" for c in PROPERTY_COLUMNS) + (
     ", rp.verification_status AS verification_status, "
     "rp.is_published AS is_published"
 )
+PUBLIC_CATALOGUE_SQL = """
+    SELECT id, title, address, city, state, postcode, rental_rm, size_sqft,
+           latitude, longitude, property_type, image_url, source_url,
+           NULL::double precision AS suitability_score, dataset_validation,
+           rental_property_id
+    FROM fyp.catalogue_properties
+    UNION ALL
+    SELECT id::text, name, COALESCE(address_formatted, address), city, state,
+           postcode, rental_price, COALESCE(size_sqft, built_up_sqft),
+           latitude, longitude, property_type, catalogue_image_url,
+           catalogue_source_url, NULL::double precision, NULL::text, id
+    FROM fyp.rental_properties
+    WHERE catalogue_id IS NULL AND is_published IS TRUE AND verification_status = 'approved'
+      AND NOT EXISTS (SELECT 1 FROM fyp.catalogue_properties c WHERE c.id = rental_properties.id::text)
+"""
 PROPERTY_FROM = (
-    "FROM fyp.catalogue_properties p "
+    f"FROM ({PUBLIC_CATALOGUE_SQL}) p "
     "LEFT JOIN fyp.rental_properties rp ON rp.id = p.rental_property_id"
 )
+
 
 # Curated allow-list of the ~140 jsonb keys. Only fields with a documented
 # meaning in the analysis pipeline are surfaced; the rest stay server-side.

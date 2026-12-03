@@ -56,7 +56,7 @@ def process_warm() -> bool:
 
 
 class ShapExplainer:
-    def __init__(self, loader: ModelLoader | None = None, model_name: str = "pu_model"):
+    def __init__(self, loader: ModelLoader | None = None, model_name: str = "Expanded64_v2"):
         self.loader = loader or ModelLoader()
         self.model_name = model_name
 

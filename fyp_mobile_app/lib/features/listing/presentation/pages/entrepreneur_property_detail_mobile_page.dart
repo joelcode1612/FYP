@@ -1,12 +1,17 @@
 // SITEWISE_PROPERTY_DETAIL_REFERENCE_UI_V1
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:fyp/core/di/property_evidence_providers.dart';
 import 'package:fyp/core/di/service_locator.dart';
+import 'package:fyp/features/recommendations/application/personalised_recommendations_providers.dart';
+import 'package:fyp/features/listing/presentation/widgets/entrepreneur_location_tabs.dart';
+import 'package:fyp/features/property_management/presentation/widgets/provider_panorama_tour_section.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/shared/presentation/widgets/sitewise_evidence_score.dart';
@@ -39,6 +44,15 @@ class EntrepreneurPropertyDetailMobilePage extends ConsumerStatefulWidget {
   final String propertyId;
   final String? resultId;
 
+  /// APPLIED recommendation search criteria, serialised by the results page.
+  /// Draft form values are never passed. Kept optional so Listing, Home and
+  /// Saved Properties callers that pass only an id remain valid.
+  final String? appliedFiltersJson;
+
+  /// Business type selected when the entrepreneur opened this property, when
+  /// the calling screen knows it. Never guessed from the general score.
+  final String? businessType;
+
   /// Opens the same detail presentation over the authenticated Agent
   /// assignment endpoint. Public Entrepreneur routes keep their published-only
   /// catalogue/explore reads.
@@ -53,6 +67,8 @@ class EntrepreneurPropertyDetailMobilePage extends ConsumerStatefulWidget {
     super.key,
     required this.propertyId,
     this.resultId,
+    this.appliedFiltersJson,
+    this.businessType,
     this.agentView = false,
     this.ownerPreview = false,
   });
@@ -141,13 +157,15 @@ class _EntrepreneurPropertyDetailMobilePageState
     // Android status bar to it: dark icons on white, not the dark-on-dark
     // icons the old black pill required.
     if (widget.agentView) {
-      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: Color(0xFFF7F9FC),
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ));
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(
+          statusBarColor: Colors.white,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Color(0xFFF7F9FC),
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+      );
     }
     // The load publishes synchronously; a kick from initState would modify
     // the provider while the widget tree is building.
@@ -342,6 +360,301 @@ class _EntrepreneurPropertyDetailMobilePageState
 
   int _referenceDetailTab = 0;
 
+  /// APPLIED criteria carried by the recommendation card. A malformed or
+  /// absent payload is an honest no-context state, never a guessed filter.
+  RecommendationSearchRequest? get _appliedFilters {
+    final raw = widget.appliedFiltersJson;
+    if (raw == null || raw.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic>
+          ? RecommendationSearchRequest.fromJson(decoded)
+          : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Secondary listing specifications, collapsed by default. Every row is an
+  /// existing field on [CommercialProperty]; an absent value stays absent and
+  /// an explicitly recorded zero/false is displayed as such.
+  Widget _entrepreneurListingDetails(CommercialProperty p) => Theme(
+    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+    child: ExpansionTile(
+      minTileHeight: 56,
+      initiallyExpanded: false,
+      leading: const Icon(
+        Icons.format_list_bulleted_outlined,
+        size: 20,
+        color: SitewiseColors.action,
+      ),
+      title: const Text(
+        'Listing specifications',
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: SitewiseM3.ink,
+        ),
+      ),
+      subtitle: const Text(
+        'Description, physical details and rental terms',
+        style: TextStyle(fontSize: 12, color: SitewiseColors.muted),
+      ),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      children: <Widget>[
+        if ((p.description ?? '').trim().isNotEmpty)
+          _specLine('Description', p.description!.trim()),
+        _specLine(
+          'Floor area',
+          p.sizeSqft > 0 ? '${p.sizeSqft.round()} sq ft' : 'Not provided',
+        ),
+        _specLine(
+          'Built-up area',
+          p.builtUpSqft == null || p.builtUpSqft! <= 0
+              ? 'Not provided'
+              : '${p.builtUpSqft!.round()} sq ft',
+        ),
+        _specLine(
+          'Land area',
+          p.landAreaSqft == null || p.landAreaSqft! <= 0
+              ? 'Not provided'
+              : '${p.landAreaSqft!.round()} sq ft',
+        ),
+        _specLine(
+          'Floor level',
+          (p.floorLevel ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.floorLevel!.trim(),
+        ),
+        _specLine(
+          'Frontage',
+          p.frontageFt == null || p.frontageFt! <= 0
+              ? 'Not provided'
+              : '${p.frontageFt!.round()} ft',
+        ),
+        _specLine(
+          'Depth',
+          p.depthFt == null || p.depthFt! <= 0
+              ? 'Not provided'
+              : '${p.depthFt!.round()} ft',
+        ),
+        _specLine(
+          'Unit position',
+          (p.unitPosition ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.unitPosition!.trim(),
+        ),
+        _specLine(
+          'Facing direction',
+          (p.facingDirection ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.facingDirection!.trim(),
+        ),
+        _specLine(
+          'Bathrooms',
+          p.bathrooms == null ? 'Not provided' : '${p.bathrooms}',
+        ),
+        _specLine(
+          'Furnishing',
+          (p.furnishing ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.furnishing!.trim(),
+        ),
+        _specLine(
+          'Tenure',
+          (p.tenure ?? '').trim().isEmpty ? 'Not provided' : p.tenure!.trim(),
+        ),
+        _specLine(
+          'Title type',
+          (p.titleType ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.titleType!.trim(),
+        ),
+        _specLine(
+          'Floor description',
+          (p.floorDescription ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.floorDescription!.trim(),
+        ),
+        _specLine(
+          'F&B suitability declared',
+          p.isFnbSuitable == null
+              ? 'Not provided'
+              : (p.isFnbSuitable! ? 'Yes' : 'No'),
+        ),
+        _specLine(
+          'Landlord F&B permission',
+          (p.landlordFnbPermission ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.landlordFnbPermission!.trim(),
+        ),
+        _specLine(
+          'Parking',
+          p.hasParking == null
+              ? 'Not provided'
+              : (p.hasParking! ? 'Yes' : 'No'),
+        ),
+        _specLine(
+          'Minimum rental period',
+          p.leaseDurationMonths == null
+              ? 'Not provided'
+              : '${p.leaseDurationMonths} months'
+                    '${p.leaseDurationNegotiable == true ? ' (negotiable)' : ''}',
+        ),
+        _specLine(
+          'Available from',
+          (p.availableFrom ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.availableFrom!.trim(),
+        ),
+        _specLine(
+          'Rental deposit',
+          p.rentalDepositMyr == null
+              ? 'Not provided'
+              : 'RM ${p.rentalDepositMyr!.toStringAsFixed(0)}',
+        ),
+        _specLine(
+          'Availability',
+          (p.availability ?? '').trim().isEmpty
+              ? 'Not provided'
+              : p.availability!.trim(),
+        ),
+      ],
+    ),
+  );
+
+  Widget _specLine(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: 132,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, color: SitewiseColors.muted),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: SitewiseM3.ink,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// Plain-language limitations, matching the web page's "Before you decide"
+  /// notes. Kept separate from the score so no model result is overstated.
+  Widget _entrepreneurMethodology() => const Padding(
+    padding: EdgeInsets.fromLTRB(4, 8, 4, 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          'Before you decide',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: SitewiseM3.ink,
+          ),
+        ),
+        SizedBox(height: 6),
+        Text(
+          'The location index is an uncalibrated research association, not '
+          'a probability of business success. SHAP contributions explain '
+          'that index; they are not proof of cause or of customer demand.',
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.45,
+            color: SitewiseColors.muted,
+          ),
+        ),
+        SizedBox(height: 6),
+        Text(
+          'Owner-declared F&B suitability is a listing statement, not '
+          'government licensing approval. Circular 500 m and 1 km figures '
+          'are straight-line catchments; DOSM district statistics describe '
+          'a wider geography.',
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.45,
+            color: SitewiseColors.muted,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// Entrepreneur-only location decision guide: map outside the tabs, then
+  /// the three web-aligned categories. Each data source keeps its own loading
+  /// state, so one failed secondary request cannot blank the property page.
+  Widget _entrepreneurLocationGuide(
+    CommercialProperty p,
+    EntrepreneurState model,
+  ) {
+    final evidenceAsync = ref.watch(propertyEvidenceProvider(p.id));
+    final explanationAsync = widget.resultId == null
+        ? null
+        : ref.watch(explanationProvider(widget.resultId!));
+    final analysis = model.analysisPropertyId == p.id ? model.analysis : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const MobileSectionHeader(
+          title: 'Surrounding area',
+          subtitle: 'The property’s recorded location.',
+        ),
+        const SizedBox(height: 10),
+        // The map component itself rejects invalid/absent coordinates and
+        // shows its honest unavailable state; no artificial pin is created.
+        SitewiseMapPanel(
+          pins: <MapPin>[
+            MapPin(
+              id: p.id,
+              label: p.title,
+              latitude: p.latitude,
+              longitude: p.longitude,
+              highlighted: true,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        const MobileSectionHeader(
+          title: 'Location decision guide',
+          subtitle: 'Match, score and surroundings.',
+        ),
+        const SizedBox(height: 12),
+        if (evidenceAsync.isLoading || (explanationAsync?.isLoading ?? false))
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          )
+        else
+          FutureBuilder<PropertyInsightsModel?>(
+            future: _insightsFuture,
+            builder: (context, snapshot) {
+              return EntrepreneurLocationTabs(
+                property: p,
+                insights: snapshot.data,
+                evidence: evidenceAsync.value,
+                analysis: analysis,
+                explanation: explanationAsync?.value,
+                appliedFilters: _appliedFilters,
+                businessType: widget.businessType,
+              );
+            },
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = ref.watch(appNotifierProvider);
@@ -354,43 +667,48 @@ class _EntrepreneurPropertyDetailMobilePageState
       backgroundColor: widget.agentView
           ? const Color(0xFFF7F9FC)
           : SitewiseColors.surface,
-      appBar: widget.agentView ? _modernAgentHeader() : AppBar(
-        backgroundColor: SitewiseColors.surface,
-        foregroundColor: SitewiseColors.ink,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: const BackButton(),
-        automaticallyImplyLeading: false,
-        centerTitle: false,
-        toolbarHeight: 78,
-        titleSpacing: 0,
-        title: const Padding(
-          padding: EdgeInsets.only(right: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Property details',
-                style: TextStyle(
-                  fontFamily: kFontFamily,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: SitewiseColors.ink,
+      appBar: widget.agentView
+          ? _modernAgentHeader()
+          : AppBar(
+              backgroundColor: SitewiseColors.surface,
+              foregroundColor: SitewiseColors.ink,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              leading: const BackButton(),
+              automaticallyImplyLeading: false,
+              centerTitle: false,
+              toolbarHeight: 78,
+              titleSpacing: 0,
+              title: const Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Property details',
+                      style: TextStyle(
+                        fontFamily: kFontFamily,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: SitewiseColors.ink,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'View property information and location insights.',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: SitewiseColors.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 3),
-              Text(
-                'View property information and location insights.',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, color: SitewiseColors.muted),
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
       body: SafeArea(
         top: false,
         child: FutureBuilder<_PropertyRecord?>(
@@ -463,41 +781,71 @@ class _EntrepreneurPropertyDetailMobilePageState
                         SizedBox(height: widget.agentView ? 24 : 18),
                         _keyFacts(p),
                         SizedBox(height: widget.agentView ? 24 : 16),
-                        // The Extra tab carries public Location Intelligence.
-                        // Before approval AND publication an Agent sees Basic
-                        // information only — the control is not rendered at all,
-                        // not rendered disabled.
-                        if (_showExtraTab) ...[
-                          _referenceTabs(),
-                          const SizedBox(height: 14),
-                        ],
-                        if (_referenceDetailTab == 0 || !_showExtraTab)
-                          _referenceBasic(p)
-                        else ...[
-                          const MobileSectionHeader(
-                            title: 'Location insights',
-                            subtitle: 'What surrounds this property.',
-                          ),
-                          const SizedBox(height: 12),
-                          _insights(p, model),
-                          if (!widget.agentView && p.hasTour) ...[
-                            const SizedBox(height: 16),
-                            SitewiseSecondaryButton(
-                              label: 'View 360° tour',
-                              icon: Icons.threesixty_rounded,
-                              onPressed: () =>
-                                  _open('/entrepreneur/tour', arguments: p.id),
-                            ),
+                        // Entrepreneur-only web-aligned presentation. Agent
+                        // and Owner previews keep their existing Basic/Extra
+                        // layout and workflow actions unchanged.
+                        if (!widget.agentView && !widget.ownerPreview) ...[
+                          _entrepreneurListingDetails(p),
+                          const SizedBox(height: 16),
+                          _entrepreneurLocationGuide(p, model),
+                          const SizedBox(height: 16),
+                          _entrepreneurMethodology(),
+                        ] else ...[
+                          // The Extra tab carries public Location Intelligence.
+                          // Before approval AND publication an Agent sees Basic
+                          // information only — the control is not rendered at all,
+                          // not rendered disabled.
+                          if (_showExtraTab) ...[
+                            _referenceTabs(),
+                            const SizedBox(height: 14),
                           ],
-                          if (!widget.agentView && !widget.ownerPreview) ...[
-                            const SizedBox(height: 16),
-                            const M3Banner(
-                              text:
-                                  'Evaluate this property for your own business. '
-                                  'Survey and location analysis are linked separately when available.',
+                          if (_referenceDetailTab == 0 || !_showExtraTab)
+                            _referenceBasic(p)
+                          else ...[
+                            const MobileSectionHeader(
+                              title: 'Location insights',
+                              subtitle: 'What surrounds this property.',
                             ),
-                            const SizedBox(height: 16),
-                            _actions(p, saved),
+                            const SizedBox(height: 12),
+                            _insights(p, model),
+                            if (widget.agentView) ...[
+                              // An assigned Agent may VIEW existing authorized
+                              // panorama evidence even on a read-only property.
+                              // The provider viewer re-checks authorization;
+                              // no capture callback is supplied, so viewing
+                              // cannot become recapture or editing.
+                              if (_agentListing?.hasViewablePanoramaEvidence ??
+                                  false) ...[
+                                const SizedBox(height: 16),
+                                ProviderPanoramaTourSection(
+                                  propertyId: int.tryParse(p.id) ?? 0,
+                                  readOnly: true,
+                                  onStartCapture: null,
+                                  beforeSync: null,
+                                  onSynced: null,
+                                ),
+                              ],
+                            ] else if (p.hasTour) ...[
+                              const SizedBox(height: 16),
+                              SitewiseSecondaryButton(
+                                label: 'View 360° tour',
+                                icon: Icons.threesixty_rounded,
+                                onPressed: () => _open(
+                                  '/entrepreneur/tour',
+                                  arguments: p.id,
+                                ),
+                              ),
+                            ],
+                            if (!widget.agentView && !widget.ownerPreview) ...[
+                              const SizedBox(height: 16),
+                              const M3Banner(
+                                text:
+                                    'Evaluate this property for your own business. '
+                                    'Survey and location analysis are linked separately when available.',
+                              ),
+                              const SizedBox(height: 16),
+                              _actions(p, saved),
+                            ],
                           ],
                         ],
                       ],
@@ -557,15 +905,20 @@ class _EntrepreneurPropertyDetailMobilePageState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: kFontFamily, fontSize: 18,
-                          fontWeight: FontWeight.w700, color: SitewiseM3.ink,
+                          fontFamily: kFontFamily,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: SitewiseM3.ink,
                         ),
                       ),
                     ),
                     const Padding(
                       padding: EdgeInsets.only(right: 12),
-                      child: Icon(Icons.home_work_outlined,
-                        color: SitewiseColors.action, size: 21),
+                      child: Icon(
+                        Icons.home_work_outlined,
+                        color: SitewiseColors.action,
+                        size: 21,
+                      ),
                     ),
                   ],
                 ),
@@ -582,8 +935,7 @@ class _EntrepreneurPropertyDetailMobilePageState
     borderRadius: BorderRadius.circular(14),
     border: Border.all(color: _agentLine),
     boxShadow: const [
-      BoxShadow(color: Color(0x080F172A), blurRadius: 10,
-        offset: Offset(0, 2)),
+      BoxShadow(color: Color(0x080F172A), blurRadius: 10, offset: Offset(0, 2)),
     ],
   );
 
@@ -604,7 +956,9 @@ class _EntrepreneurPropertyDetailMobilePageState
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
       color: widget.agentView ? _agentNav : null,
-      border: Border.all(color: widget.agentView ? _agentNav : SitewiseColors.border),
+      border: Border.all(
+        color: widget.agentView ? _agentNav : SitewiseColors.border,
+      ),
       borderRadius: BorderRadius.circular(widget.agentView ? 9999 : 26),
     ),
     child: Row(
@@ -616,7 +970,9 @@ class _EntrepreneurPropertyDetailMobilePageState
               selected: _referenceDetailTab == index,
               child: Material(
                 color: _referenceDetailTab == index
-                    ? (widget.agentView ? const Color(0xFF334155) : SitewiseColors.action)
+                    ? (widget.agentView
+                          ? const Color(0xFF334155)
+                          : SitewiseColors.action)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(24),
                 child: InkWell(
@@ -632,7 +988,9 @@ class _EntrepreneurPropertyDetailMobilePageState
                           fontWeight: FontWeight.w700,
                           color: _referenceDetailTab == index
                               ? Colors.white
-                              : (widget.agentView ? const Color(0xFFCBD5E1) : SitewiseColors.ink),
+                              : (widget.agentView
+                                    ? const Color(0xFFCBD5E1)
+                                    : SitewiseColors.ink),
                         ),
                       ),
                     ),
@@ -647,11 +1005,13 @@ class _EntrepreneurPropertyDetailMobilePageState
 
   Widget _referenceBasic(CommercialProperty p) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: widget.agentView ? _modernAgentCard() : BoxDecoration(
-      border: Border.all(color: SitewiseColors.border),
-      borderRadius: BorderRadius.circular(16),
-      color: SitewiseColors.surface,
-    ),
+    decoration: widget.agentView
+        ? _modernAgentCard()
+        : BoxDecoration(
+            border: Border.all(color: SitewiseColors.border),
+            borderRadius: BorderRadius.circular(16),
+            color: SitewiseColors.surface,
+          ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -824,12 +1184,13 @@ class _EntrepreneurPropertyDetailMobilePageState
       );
     }
     final listing = _agentListing!;
-    final reason = (listing.correctionNote ?? listing.rejectionReason ?? '').trim();
+    final reason = (listing.correctionNote ?? listing.rejectionReason ?? '')
+        .trim();
     // One concise read-only indicator for the state that blocks editing. The
     // lifecycle label and explanation above are the status; this is not a
     // second status badge.
-    final readOnly = workflow.lifecycle.awaitingOwnerEvidence &&
-        listing.isOwnerCreated;
+    final readOnly =
+        workflow.lifecycle.awaitingOwnerEvidence && listing.isOwnerCreated;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -845,8 +1206,11 @@ class _EntrepreneurPropertyDetailMobilePageState
                   color: agentLifecycleWash(workflow.lifecycle),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(agentLifecycleIcon(workflow.lifecycle),
-                  size: 20, color: agentLifecycleColor(workflow.lifecycle)),
+                child: Icon(
+                  agentLifecycleIcon(workflow.lifecycle),
+                  size: 20,
+                  color: agentLifecycleColor(workflow.lifecycle),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -927,7 +1291,8 @@ class _EntrepreneurPropertyDetailMobilePageState
       return const SizedBox.shrink();
     }
     final action = workflow?.action ?? AgentAction.none;
-    final blocked = workflow == null ||
+    final blocked =
+        workflow == null ||
         action == AgentAction.none ||
         action == AgentAction.viewProperty ||
         action == AgentAction.viewListing;
@@ -994,10 +1359,10 @@ class _EntrepreneurPropertyDetailMobilePageState
         ? null
         : _PanoramaChip(
             label: p.title,
-      onTap: () => _open(
-        '/entrepreneur/panorama',
-        arguments: {'url': panoramaUrl, 'title': p.title},
-      ),
+            onTap: () => _open(
+              '/entrepreneur/panorama',
+              arguments: {'url': panoramaUrl, 'title': p.title},
+            ),
           ),
   );
 
@@ -1214,35 +1579,52 @@ class _EntrepreneurPropertyDetailMobilePageState
 
   Widget _modernAgentFacts(CommercialProperty p) => LayoutBuilder(
     builder: (context, constraints) {
-      final twoColumns = constraints.maxWidth >= 220 &&
+      final twoColumns =
+          constraints.maxWidth >= 220 &&
           MediaQuery.textScalerOf(context).scale(15) <= 19;
-      final width = twoColumns ? (constraints.maxWidth - 20) / 2 : constraints.maxWidth;
+      final width = twoColumns
+          ? (constraints.maxWidth - 20) / 2
+          : constraints.maxWidth;
       final facts = <Widget>[
-        _Fact(label: 'Floor area', value: p.sizeSqft > 0
-            ? '${_referenceNumber(p.sizeSqft)} sq ft' : 'Not listed'),
+        _Fact(
+          label: 'Floor area',
+          value: p.sizeSqft > 0
+              ? '${_referenceNumber(p.sizeSqft)} sq ft'
+              : 'Not listed',
+        ),
         _Fact(label: 'Unit type', value: p.propertyType),
         _Fact(label: 'F&B approval', value: _fnbApproval(p)),
-        _Fact(label: 'Rental efficiency', value: p.rentalRm > 0 && p.sizeSqft > 0
-            ? 'RM${p.rentalPerSqft.toStringAsFixed(2)} / sq ft' : 'Not computable'),
+        _Fact(
+          label: 'Rental efficiency',
+          value: p.rentalRm > 0 && p.sizeSqft > 0
+              ? 'RM${p.rentalPerSqft.toStringAsFixed(2)} / sq ft'
+              : 'Not computable',
+        ),
         FutureBuilder<PropertyInsightsModel?>(
           future: _insightsFuture,
           builder: (context, snap) =>
               _Fact(label: '360° view', value: _tourState(p, snap)),
         ),
       ];
-      return Wrap(spacing: 20, runSpacing: 24, children: [
-        for (final fact in facts) SizedBox(width: width, child: fact),
-      ]);
+      return Wrap(
+        spacing: 20,
+        runSpacing: 24,
+        children: [
+          for (final fact in facts) SizedBox(width: width, child: fact),
+        ],
+      );
     },
   );
 
   Widget _keyFacts(CommercialProperty p) => Container(
     padding: EdgeInsets.all(widget.agentView ? 24 : 16),
-    decoration: widget.agentView ? _modernAgentCard() : BoxDecoration(
-      color: SitewiseColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: SitewiseColors.border),
-    ),
+    decoration: widget.agentView
+        ? _modernAgentCard()
+        : BoxDecoration(
+            color: SitewiseColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: SitewiseColors.border),
+          ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1270,74 +1652,71 @@ class _EntrepreneurPropertyDetailMobilePageState
           const SizedBox(height: 20),
           _modernAgentFacts(p),
         ] else ...[
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _Fact(
-                label: 'Floor area',
-                value: p.sizeSqft > 0
-                    ? '${_referenceNumber(p.sizeSqft)} sq ft'
-                    : 'Not listed',
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _Fact(
+                  label: 'Floor area',
+                  value: p.sizeSqft > 0
+                      ? '${_referenceNumber(p.sizeSqft)} sq ft'
+                      : 'Not listed',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _Fact(label: 'Unit type', value: p.propertyType),
-            ),
-            const SizedBox(width: 12),
-            // The owner-declared contractual answer wins when the listing
-            // records it; otherwise the listing's own suitability flag is
-            // used. Only when NEITHER is recorded is "Unknown" the honest
-            // answer. This previously printed a hardcoded "Unknown" for every
-            // property, so a recorded permission could never appear.
-            Expanded(
-              child: _Fact(
-                label: 'F&B approval',
-                value: _fnbApproval(p),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Fact(label: 'Unit type', value: p.propertyType),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _Fact(
-                label: 'Rental efficiency',
-                // Dividing a placeholder 0 rent or 0 size would print
-                // "RM 0.00 / sq ft" — the honest marker is "Not computable".
-                value: p.rentalRm > 0 && p.sizeSqft > 0
-                    ? 'RM${p.rentalPerSqft.toStringAsFixed(2)} / sq ft'
-                    : 'Not computable',
+              const SizedBox(width: 12),
+              // The owner-declared contractual answer wins when the listing
+              // records it; otherwise the listing's own suitability flag is
+              // used. Only when NEITHER is recorded is "Unknown" the honest
+              // answer. This previously printed a hardcoded "Unknown" for every
+              // property, so a recorded permission could never appear.
+              Expanded(
+                child: _Fact(label: 'F&B approval', value: _fnbApproval(p)),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _Fact(
-                label: 'Verification',
-                // The lifecycle the backend recorded, not a boolean. Printing
-                // "Unverified" for every non-approved state collapsed draft,
-                // pending review and rejected into one word and contradicted
-                // the listing's actual status.
-                value: p.verification.label,
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _Fact(
+                  label: 'Rental efficiency',
+                  // Dividing a placeholder 0 rent or 0 size would print
+                  // "RM 0.00 / sq ft" — the honest marker is "Not computable".
+                  value: p.rentalRm > 0 && p.sizeSqft > 0
+                      ? 'RM${p.rentalPerSqft.toStringAsFixed(2)} / sq ft'
+                      : 'Not computable',
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            // The same promise as the 360° chip on the media above, so the
-            // same evidence: a stitched research panorama and a
-            // device-captured tour are two sources of one 360° view, and
-            // reading `hasTour` alone printed "Not yet" while the chip
-            // below it opened a working viewer.
-            Expanded(
-              child: FutureBuilder<PropertyInsightsModel?>(
-                future: _insightsFuture,
-                builder: (context, snap) =>
-                    _Fact(label: '360° view', value: _tourState(p, snap)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _Fact(
+                  label: 'Verification',
+                  // The lifecycle the backend recorded, not a boolean. Printing
+                  // "Unverified" for every non-approved state collapsed draft,
+                  // pending review and rejected into one word and contradicted
+                  // the listing's actual status.
+                  value: p.verification.label,
+                ),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 12),
+              // The same promise as the 360° chip on the media above, so the
+              // same evidence: a stitched research panorama and a
+              // device-captured tour are two sources of one 360° view, and
+              // reading `hasTour` alone printed "Not yet" while the chip
+              // below it opened a working viewer.
+              Expanded(
+                child: FutureBuilder<PropertyInsightsModel?>(
+                  future: _insightsFuture,
+                  builder: (context, snap) =>
+                      _Fact(label: '360° view', value: _tourState(p, snap)),
+                ),
+              ),
+            ],
+          ),
         ],
         if (p.requirements.isNotEmpty) ...[
           const Divider(height: 26),

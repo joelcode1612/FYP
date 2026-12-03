@@ -1,8 +1,8 @@
 """Property-specific SHAP explanation for a persisted assessment.
 
-The explanation is produced by the SAME artifact the assessment scores with
-(``PU_model.joblib``, ``baseline_47``, bagged logistic regression) over the
-property's actual 47 resolved features. Nothing here is synthesised:
+The explanation is produced by the SAME artifact the assessment scores with —
+``Expanded64_v2.joblib``, the single active general location model — over the
+property's actual 64 resolved features. Nothing here is synthesised:
 
 * the subject features come from ``PropertyFeatureRepository`` with per-value
   provenance;
@@ -32,8 +32,7 @@ from sitewise.core.exceptions import AssessmentError, ModelUnavailableError
 from sitewise.db.models.ai_explanation import AiExplanation
 from sitewise.db.models.assessment import Assessment
 from sitewise.ml import shap_explainer as shap_explainer_module
-from sitewise.ml.model_loader import ModelLoader
-from sitewise.ml.property_features import FeatureResolutionError, PropertyFeatureRepository
+from sitewise.ml.model_loader import GENERAL_MODEL_NAME, GENERAL_MODEL_SHA256, GENERAL_MODEL_VERSION, ModelLoader
 from sitewise.ml.shap_explainer import ShapExplainer
 from sitewise.services.explanation_cache import (
     ExplanationIdentity,
@@ -191,114 +190,63 @@ class ExplanationService:
                 status_code=503,
             )
 
+        from sitewise.ml.pu_expanded import expanded_scores_many
+        from sitewise.services.property_insights_service import _background_path, _reference_background_rows
+
+        property_id = str(assessment.property_id)
+        vectors: dict[str, dict[str, Any]] = {}
         try:
-            loaded = ModelLoader().load_cached("pu_model")
+            loaded = ModelLoader().load_cached()
+            prediction = expanded_scores_many(self.analytics, [property_id], coverage_sink=vectors)[property_id]
         except ModelUnavailableError as exc:
+            raise AssessmentError(str(exc), code="model_unavailable", status_code=503) from exc
+        if not prediction.get("available") or property_id not in vectors:
             raise AssessmentError(
-                "The trained PU model artifact cannot be loaded, so no "
-                "explanation can be produced.",
-                code="model_unavailable",
-                status_code=503,
-            ) from exc
-
-        repo = PropertyFeatureRepository(self.analytics)
-        try:
-            bundle = repo.get(
-                assessment.property_id, loaded.feature_names, source="catalog"
-            )
-        except FeatureResolutionError as exc:
-            raise AssessmentError(
-                str(exc), code="features_unresolved", status_code=409
-            ) from exc
-
-        if bundle.missing_features:
-            raise AssessmentError(
-                "The property is missing "
-                f"{len(bundle.missing_features)} of {len(loaded.feature_names)} "
-                "model features, so an explanation cannot be computed.",
-                code="features_missing",
-                status_code=409,
+                prediction.get("reason") or "Expanded64 v2 features are unavailable.",
+                code="features_missing", status_code=409,
             )
 
-        background = repo.background(loaded.feature_names, limit=50)
-        if not background:
-            raise AssessmentError(
-                "The frozen reference rows are unavailable for the "
-                "SHAP background matrix. Synthetic background data is never "
-                "substituted.",
-                code="shap_background_missing",
-                status_code=409,
-            )
-
-        features: dict[str, float] = {
-            name: float(value)  # type: ignore[arg-type]
-            for name, value in bundle.values.items()
-            if value is not None
-        }
-
-        # -- persistent validated-explanation cache --------------------------
-        # Identity: property + artifact checksum + resolved feature digest +
-        # THIS background's row checksum (the assessment background is read
-        # from the analytics database, so its identity is the canonical row
-        # content, not a file). A changed background or feature row yields a
-        # different key and can never serve another assessment's numbers.
-        background_canonical = json.dumps(background, sort_keys=True, separators=(",", ":"))
-        from pathlib import Path as _Path
-
-        artifact_file = _Path(ModelLoader().artifacts_dir) / str(
-            loaded.meta.get("artifact_filename") or ""
-        )
+        vector = vectors[property_id]
+        features = vector["values"]
+        background_file = _background_path()
+        background = _reference_background_rows(loaded.feature_names, background_file)
+        background_sha256 = cached_file_sha256(background_file)
+        if not background or not background_sha256:
+            raise AssessmentError("Expanded64 v2 SHAP background is unavailable.",
+                                  code="shap_background_missing", status_code=409)
         identity = ExplanationIdentity(
-            property_id=str(assessment.property_id),
-            model_name="pu_model",
-            model_version=(loaded.meta.get("version") or loaded.meta.get("feature_set")),
-            artifact_sha256=cached_file_sha256(artifact_file),
+            property_id=property_id, model_name=loaded.name,
+            model_version=loaded.meta["model_variant"],
+            artifact_sha256=GENERAL_MODEL_SHA256,
             feature_digest=feature_digest(features),
-            background_sha256=hashlib.sha256(background_canonical.encode("utf-8")).hexdigest()[:16],
-            background_size=len(background),
+            background_sha256=background_sha256, background_size=len(background),
         )
-        cached_payload: dict[str, Any] | None = None
         if self.session is not None:
-            candidate = get_ready_raw(self.session, identity.cache_key())
-            if (
-                candidate is not None
-                and candidate.get("available") is True
-                and candidate.get("property_id") == str(assessment.property_id)
-            ):
-                cached_payload = candidate
-        if cached_payload is not None:
-            # Cache hit: the stored core is re-stamped with THIS assessment's
-            # id and re-persisted through the existing AiExplanation record, so
-            # the per-assessment read path is unchanged.
-            payload = {**cached_payload, "assessment_id": str(assessment.assessment_id)}
-            self._persist(assessment, payload)
-            return payload
-        if self.session is not None and not shap_explainer_module.process_warm():
-            # Freshly started process: the one-off SHAP compilation is still
-            # running off-path. Report truthfully instead of blocking.
-            raise AssessmentError(
-                "The SHAP explanation engine is still warming up in this "
-                "freshly started backend process; please retry in a few "
-                "seconds. The assessment itself is unaffected.",
-                code="shap_pending",
-                status_code=503,
-            )
-
+            cached = get_ready_raw(self.session, identity.cache_key())
+            if (cached and cached.get("artifact_sha256") == GENERAL_MODEL_SHA256
+                    and cached.get("model_version") == GENERAL_MODEL_VERSION
+                    and cached.get("additivity_ok") is True
+                    and abs(float(cached["output"]) - prediction["score"]) <= _ADDITIVITY_TOLERANCE):
+                payload = {**cached, "assessment_id": str(assessment.assessment_id)}
+                self._persist(assessment, payload)
+                return payload
+            if not shap_explainer_module.process_warm():
+                raise AssessmentError("SHAP is warming up. Retry shortly.",
+                                      code="shap_pending", status_code=503)
         try:
-            explained = ShapExplainer(loader=ModelLoader()).explain(
-                features, background=background
+            explained = ShapExplainer(model_name=loaded.name).explain(
+                features, background=background,
+                allowed_missing=frozenset(loaded.model.imputable_features),
             )
         except ModelUnavailableError as exc:
-            raise AssessmentError(
-                str(exc), code="shap_unavailable", status_code=503
-            ) from exc
+            raise AssessmentError(str(exc), code="shap_unavailable", status_code=503) from exc
 
         contributions: dict[str, float] = explained["contributions"]
         base_value = float(explained["baseline_association"])
         output = float(explained["positive_label_association"])
         reconstructed = base_value + sum(contributions.values())
 
-        if abs(reconstructed - output) > _ADDITIVITY_TOLERANCE:
+        if max(abs(reconstructed - output), abs(output - prediction["score"])) > _ADDITIVITY_TOLERANCE:
             raise AssessmentError(
                 "The SHAP contributions do not reconstruct the model output "
                 f"(base {base_value:.6f} + contributions {reconstructed:.6f} "
@@ -313,9 +261,9 @@ class ExplanationService:
             "assessment_id": str(assessment.assessment_id),
             "available": True,
             "model": explained.get("model"),
-            "model_version": (loaded.meta or {}).get("version")
-            or (loaded.meta or {}).get("feature_set"),
-            "feature_set": (loaded.meta or {}).get("feature_set"),
+            "model_version": GENERAL_MODEL_VERSION,
+            "artifact_sha256": GENERAL_MODEL_SHA256,
+            "feature_set": GENERAL_MODEL_NAME,
             "feature_count": len(loaded.feature_names),
             "explainer": explained.get("explainer"),
             "score_meaning": explained.get("score_meaning")
@@ -329,18 +277,18 @@ class ExplanationService:
             "contributions": contributions,
             # The exact resolved values the contributions were computed from,
             # so a read-only consumer never pairs them with re-measured data.
-            "values": dict(bundle.values),
+            "values": dict(features),
             "groups": group_contributions(contributions),
             "strongest_negative": [
-                {"feature": name, "contribution": value} for name, value in ranked[:5]
+                {"feature": name, "contribution": value} for name, value in [(name, value) for name, value in ranked if value < 0][:5]
             ],
             "strongest_positive": [
                 {"feature": name, "contribution": value}
-                for name, value in ranked[-5:][::-1]
+                for name, value in [(name, value) for name, value in reversed(ranked) if value > 0][:5]
             ],
-            "missing_features": list(bundle.missing_features),
-            "flags": bundle.flags,
-            "value_sources": bundle.value_sources,
+            "missing_features": prediction.get("missing_features", []),
+            "flags": vector["flags"],
+            "value_sources": vector["sources"],
         }
 
         self._persist(assessment, payload)
@@ -417,7 +365,11 @@ class ExplanationService:
                 content = json.loads(row.content)
             except (TypeError, ValueError):
                 continue
-            if content.get("assessment_id") == str(assessment.assessment_id):
+            if (content.get("assessment_id") == str(assessment.assessment_id)
+                    and content.get("property_id") == assessment.property_id
+                    and content.get("model") == GENERAL_MODEL_NAME
+                    and content.get("model_version") == GENERAL_MODEL_VERSION
+                    and content.get("artifact_sha256") == GENERAL_MODEL_SHA256):
                 return content, EXPLANATION_STORED
         return None, EXPLANATION_NOT_STORED
 

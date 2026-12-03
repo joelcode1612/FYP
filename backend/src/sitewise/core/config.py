@@ -428,50 +428,6 @@ class Settings(BaseSettings):
     # property instead of guessing.
     sitewise_age_raster_dir: str = ""
 
-    # --- Layer-1 PU model variant ------------------------------------------
-    # Which PU artifact the personalised recommender's Layer-1 score comes
-    # from. "legacy" (default) keeps the stored production
-    # research_p_association_score untouched. "experimental47" runs LIVE
-    # inference with the supplied experimental 47-feature bagged Histogram
-    # Gradient Boosting artifact for research properties whose full
-    # 47-feature vector resolves (DB + committed training bridge); everything
-    # else reports "47-feature inference unavailable" and is excluded from
-    # that experimental ranking. The two score families are NEVER mixed
-    # inside one ranking batch, and experimental scores are never written to
-    # the legacy score columns. Research/testing only: the experimental
-    # artifact is production_ready=false per its model card.
-    #
-    # "expanded64" (2026-11-15) is the same live-inference policy for the
-    # 64-feature expanded Logistic artifact (44 baseline features minus
-    # LandScan + 12 WorldPop age + 8 residential). Its 16 new measurements
-    # exist only in the committed training data (the analytics DB has no
-    # values for them), so only the 1,796 research subjects with a complete
-    # expanded bridge record can score; everything else reports the missing
-    # fields and is excluded. production_ready=false per its model card.
-    #
-    # DEFAULT CHANGED to "expanded64" by the 2026-11-15 category-aware
-    # integration. The retrained Stage-2 category model is defined over the
-    # SAME 54 features (the 64-feature contract minus the ten competitor
-    # counts), and the brief forbids mixing the original 47-feature stored
-    # scores with the new 64-feature scores in one ranking. Keeping "legacy"
-    # as the default would do exactly that. Coverage measured on the live
-    # catalogue: 896/955 properties resolve a complete 64-feature vector and
-    # 351 pass the unchanged strictly-greater-than-50 gate. "legacy" and
-    # "experimental47" remain selectable for comparison and audit.
-    # "operational25" is the SEPARATE 25-feature candidate selected explicitly.
-    # It is shadow-persisted by default; choosing it activates ONLY the Layer-1
-    # score source. Expanded64 artifacts stay on disk for rollback/research.
-    sitewise_pu_model_variant: str = "expanded64"
-
-    # --- Expanded64_v2 artifact opt-in (default OFF) -----------------------
-    # Empty keeps the validated original sitewise_pu_64_expanded artifact
-    # active. The retrained Expanded64_v2 artifact is integrated by the
-    # separate ML workstream; this setting only points the EXISTING engine at
-    # it once its validated file is present under backend/src/sitewise/ml/.
-    # Any other name is rejected at use time, so a typo cannot silently
-    # activate an unrelated artifact.
-    sitewise_expanded64_v2_model_name: str = ""
-
     # --- Optional device-panorama enhancement (default OFF) ----------------
     # When explicitly enabled, an administrator may run a CONSERVATIVE tonal
     # pass (bounded white balance + exposure normalization) over a completed
@@ -480,16 +436,6 @@ class Settings(BaseSettings):
     # is recorded in the panorama's coverage_report metadata. Enhancement
     # failure never destroys, blocks or replaces the valid original.
     sitewise_panorama_enhancement_enabled: bool = False
-
-    @property
-    def pu_model_variant(self) -> str:
-        variant = (self.sitewise_pu_model_variant or "legacy").strip().lower()
-        if variant not in {"legacy", "experimental47", "expanded64", "operational25"}:
-            raise ValueError(
-                "SITEWISE_PU_MODEL_VARIANT must be 'legacy', 'experimental47', "
-                f"'expanded64' or 'operational25', got {self.sitewise_pu_model_variant!r}"
-            )
-        return variant
 
     @property
     def cors_origin_list(self) -> list[str]:

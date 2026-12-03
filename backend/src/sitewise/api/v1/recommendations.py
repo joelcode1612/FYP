@@ -26,6 +26,7 @@ from sitewise.services.recommendation_search_service import (
     StaleRankingCursor,
 )
 from sitewise.services.recommendation_service import RecommendationService
+from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.services.recommendation_management_service import (
     ManagementLookupError, RecommendationManagementService, unavailable_management,
 )
@@ -61,9 +62,8 @@ class RecommendationSearchRequest(BaseModel):
     min_size_sqft: float | None = Field(default=None, ge=0, le=1_000_000)
     max_size_sqft: float | None = Field(default=None, ge=0, le=1_000_000)
     property_type: str | None = Field(default=None, max_length=120)
-    # City / District is the address prefix; the research catalogue's own
-    # city column is empty. Advanced fields are applied only when a verified
-    # measurement exists — NULL never matches a selection.
+    # City / Area uses recorded locality when available, otherwise city.
+    # Advanced fields require a recorded measurement; NULL never matches.
     city: str | None = Field(default=None, max_length=120)
     location_latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
     location_longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
@@ -215,6 +215,9 @@ def search_recommendations(
                 row['property_id']
             ) or dict(PANORAMA_UNAVAILABLE)
         return response
+    except ModelUnavailableError as exc:
+        raise HTTPException(status_code=503, detail={"code": "location_model_unavailable",
+                                                     "message": str(exc)}) from exc
     except StaleRankingCursor as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:

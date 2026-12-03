@@ -25,6 +25,13 @@ class InsightFactorModel {
   final String category;
   final String categoryLabel;
 
+  /// The measured value behind this contribution, plus its unit. Both are
+  /// intentionally nullable: SHAP can report a contribution for a feature the
+  /// provider could not measure, and that must not become a displayed zero.
+  final num? value;
+  final String unit;
+  final bool isDistance;
+
   const InsightFactorModel({
     required this.technical,
     required this.label,
@@ -33,17 +40,24 @@ class InsightFactorModel {
     required this.valueDisplay,
     required this.category,
     required this.categoryLabel,
+    this.value,
+    this.unit = '',
+    this.isDistance = false,
   });
 
-  factory InsightFactorModel.fromJson(Map<String, dynamic> json) => InsightFactorModel(
-    technical: '${json['technical'] ?? ''}',
-    label: '${json['label'] ?? json['technical'] ?? 'Unnamed factor'}',
-    contribution: (json['contribution'] as num?)?.toDouble() ?? 0,
-    direction: '${json['direction'] ?? 'neutral'}',
-    valueDisplay: '${json['value_display'] ?? 'not measured'}',
-    category: '${json['category'] ?? 'other'}',
-    categoryLabel: '${json['category_label'] ?? 'Other'}',
-  );
+  factory InsightFactorModel.fromJson(Map<String, dynamic> json) =>
+      InsightFactorModel(
+        technical: '${json['technical'] ?? ''}',
+        label: '${json['label'] ?? json['technical'] ?? 'Unnamed factor'}',
+        contribution: (json['contribution'] as num?)?.toDouble() ?? 0,
+        direction: '${json['direction'] ?? 'neutral'}',
+        valueDisplay: '${json['value_display'] ?? 'not measured'}',
+        category: '${json['category'] ?? 'other'}',
+        categoryLabel: '${json['category_label'] ?? 'Other'}',
+        value: json['value'] is num ? json['value'] as num : null,
+        unit: '${json['unit'] ?? ''}',
+        isDistance: json['is_distance'] == true,
+      );
 
   bool get increases => contribution > 0;
 }
@@ -72,20 +86,21 @@ class InsightCategoryModel {
     this.note,
   });
 
-  factory InsightCategoryModel.fromJson(Map<String, dynamic> json) => InsightCategoryModel(
-    key: '${json['key'] ?? ''}',
-    label: '${json['label'] ?? 'Category'}',
-    question: '${json['question'] ?? ''}',
-    why: '${json['why'] ?? ''}',
-    available: json['available'] == true,
-    contribution: (json['contribution'] as num?)?.toDouble() ?? 0,
-    featureCount: (json['feature_count'] as num?)?.toInt() ?? 0,
-    factors: [
-      for (final f in (json['factors'] as List? ?? const []))
-        if (f is Map<String, dynamic>) InsightFactorModel.fromJson(f),
-    ],
-    note: json['note']?.toString(),
-  );
+  factory InsightCategoryModel.fromJson(Map<String, dynamic> json) =>
+      InsightCategoryModel(
+        key: '${json['key'] ?? ''}',
+        label: '${json['label'] ?? 'Category'}',
+        question: '${json['question'] ?? ''}',
+        why: '${json['why'] ?? ''}',
+        available: json['available'] == true,
+        contribution: (json['contribution'] as num?)?.toDouble() ?? 0,
+        featureCount: (json['feature_count'] as num?)?.toInt() ?? 0,
+        factors: [
+          for (final f in (json['factors'] as List? ?? const []))
+            if (f is Map<String, dynamic>) InsightFactorModel.fromJson(f),
+        ],
+        note: json['note']?.toString(),
+      );
 }
 
 /// The Location Fit index, as produced by the backend.
@@ -106,14 +121,15 @@ class LocationScoreModel {
     required this.kindLabel,
   });
 
-  factory LocationScoreModel.fromJson(Map<String, dynamic> json) => LocationScoreModel(
-    label: '${json['label'] ?? 'Location Fit'}',
-    value: (json['value'] as num?)?.round() ?? 0,
-    scale: (json['scale'] as num?)?.round() ?? 100,
-    band: '${json['band'] ?? ''}',
-    meaning: '${json['meaning'] ?? ''}',
-    kindLabel: '${json['kind_label'] ?? 'Location similarity'}',
-  );
+  factory LocationScoreModel.fromJson(Map<String, dynamic> json) =>
+      LocationScoreModel(
+        label: '${json['label'] ?? 'Location Fit'}',
+        value: (json['value'] as num?)?.round() ?? 0,
+        scale: (json['scale'] as num?)?.round() ?? 100,
+        band: '${json['band'] ?? ''}',
+        meaning: '${json['meaning'] ?? ''}',
+        kindLabel: '${json['kind_label'] ?? 'Location similarity'}',
+      );
 }
 
 /// One selectable map layer. [mapped] false means counts only, no positions.
@@ -196,6 +212,23 @@ class PropertyInsightsModel {
   final String? modelVersion;
   final String? reasonMessage;
 
+  /// Explanation/provenance fields the web page already consumes. They are
+  /// additive so existing consumers of this model keep compiling unchanged.
+  final List<String> strongestSupporting;
+  final List<String> strongestLowering;
+  final String? explanationText;
+  final String? explanationBaseline;
+  final String? explanationOutput;
+  final bool? additivityOk;
+  final String? explainer;
+  final String? scoreSource;
+  final String? scoreSourceLabel;
+  final String? origin;
+  final String? featureCoverageNote;
+  final String? artifactSha256;
+  final bool? productionReady;
+  final String? requestedBusinessType;
+
   const PropertyInsightsModel({
     required this.propertyId,
     required this.score,
@@ -206,15 +239,32 @@ class PropertyInsightsModel {
     required this.modelName,
     required this.modelVersion,
     this.reasonMessage,
+    this.strongestSupporting = const [],
+    this.strongestLowering = const [],
+    this.explanationText,
+    this.explanationBaseline,
+    this.explanationOutput,
+    this.additivityOk,
+    this.explainer,
+    this.scoreSource,
+    this.scoreSourceLabel,
+    this.origin,
+    this.featureCoverageNote,
+    this.artifactSha256,
+    this.productionReady,
+    this.requestedBusinessType,
   });
 
   factory PropertyInsightsModel.fromJson(Map<String, dynamic> json) {
     final scoreJson = json['score'];
     final explanation = json['explanation'];
-    final explanationMap =
-        explanation is Map<String, dynamic> ? explanation : const <String, dynamic>{};
+    final explanationMap = explanation is Map<String, dynamic>
+        ? explanation
+        : const <String, dynamic>{};
     final model = json['model'];
-    final modelMap = model is Map<String, dynamic> ? model : const <String, dynamic>{};
+    final modelMap = model is Map<String, dynamic>
+        ? model
+        : const <String, dynamic>{};
     final map = json['map'];
     final panorama = json['panorama'];
     final reason = json['reason'];
@@ -246,10 +296,49 @@ class PropertyInsightsModel {
               url: null,
               reason: 'No completed 360° panorama is linked to this property.',
             ),
-      modelName: '${modelMap['layer1_model'] ?? modelMap['name'] ?? 'Unknown model'}',
-      modelVersion: modelMap['version']?.toString(),
-      reasonMessage:
-          reason is Map<String, dynamic> ? reason['message']?.toString() : null,
+      modelName:
+          '${modelMap['layer1_model'] ?? modelMap['name'] ?? 'Unknown model'}',
+      modelVersion: (modelMap['version'] ?? modelMap['model_variant'])
+          ?.toString(),
+      reasonMessage: reason is Map<String, dynamic>
+          ? reason['message']?.toString()
+          : null,
+      strongestSupporting: [
+        for (final value
+            in (explanationMap['strongest_supporting'] as List? ?? const []))
+          value.toString(),
+      ],
+      strongestLowering: [
+        for (final value
+            in (explanationMap['strongest_lowering'] as List? ?? const []))
+          value.toString(),
+      ],
+      explanationText: explanationMap['text']?.toString(),
+      explanationBaseline: explanationMap['base_value']?.toString(),
+      explanationOutput: explanationMap['output']?.toString(),
+      additivityOk: explanationMap['additivity_ok'] is bool
+          ? explanationMap['additivity_ok'] as bool
+          : null,
+      explainer: explanationMap['explainer']?.toString(),
+      scoreSource: scoreJson is Map<String, dynamic>
+          ? scoreJson['source']?.toString()
+          : null,
+      scoreSourceLabel: scoreJson is Map<String, dynamic>
+          ? scoreJson['source_label']?.toString()
+          : null,
+      origin: json['origin']?.toString(),
+      featureCoverageNote: json['feature_coverage'] is Map
+          ? (json['feature_coverage'] as Map)['note']?.toString()
+          : null,
+      artifactSha256:
+          modelMap['artifact_sha256']?.toString() ??
+          modelMap['sha256']?.toString(),
+      productionReady: modelMap['production_ready'] is bool
+          ? modelMap['production_ready'] as bool
+          : null,
+      requestedBusinessType: json['business_type'] is Map
+          ? (json['business_type'] as Map)['requested']?.toString()
+          : null,
     );
   }
 

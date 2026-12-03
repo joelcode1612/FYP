@@ -19,6 +19,7 @@ import 'package:fyp/features/capture_360/application/backend_capture_coordinator
     show BackendCaptureCoordinator, BackendHandoffStage;
 import 'package:fyp/features/capture_360/application/capture_panorama_generation_service.dart';
 import 'package:fyp/features/capture_360/application/frame_upload_queue.dart';
+import 'package:fyp/features/capture_360/data/api_panorama_viewer_repository.dart';
 import 'package:fyp/features/capture_360/data/repositories/sitewise_capture_repository.dart';
 import 'package:fyp/features/capture_360/data/screen_awake.dart';
 import 'package:fyp/features/capture_360/data/sphere/equirectangular_stitcher.dart';
@@ -66,11 +67,13 @@ class ArCaptureRequest {
     required this.propertyId,
     this.title,
     this.intent = CaptureIntent.resume,
+    this.allowCandidateChanges = true,
   });
 
   final String propertyId;
   final String? title;
   final CaptureIntent intent;
+  final bool allowCandidateChanges;
 }
 
 /// Guided 38-point 360° capture, driven by device rotation only.
@@ -208,6 +211,20 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
       return;
     }
     try {
+      final pending = await _candidateState();
+      if (!mounted) return;
+      if (pending != null) {
+        await _reviewCandidate(pending);
+        return;
+      }
+      if (widget.request.intent == CaptureIntent.reviewPending) {
+        setState(() {
+          _setupError =
+              'No panorama is awaiting confirmation for this property.';
+          _preparing = false;
+        });
+        return;
+      }
       // One unfinished capture per property. Reusing the draft is what makes
       // "resume" safe: a second tour for the same property would split the
       // saved frames across two records.
@@ -350,28 +367,22 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
           .length;
       final shouldResume = MobileConfig.usesLiveApi && present == count;
 
-      // ---- Recapture 360° Tour: an explicit request for a fresh,
-      // independent attempt. The previous attempt is rotated through
-      // [_startFreshCapture] (archived intact, never deleted); the active
-      // panorama reference and the original frames are not touched. An
-      // UNFINISHED attempt is offered back to the Agent first — resume it,
-      // or discard it explicitly before another attempt starts — and a
-      // completed attempt whose candidate is still awaiting acceptance is
-      // routed to the review instead of being archived away.
+      // A completed candidate was handled before opening any local station.
+      // Recapture preserves unfinished photographs unless explicitly discarded.
+      if (restoredSession?.status == CaptureSessionStatus.abandoned ||
+          (widget.request.intent == CaptureIntent.start &&
+              restoredSession?.backendPanoramaId != null)) {
+        if (mounted) await _startFreshCapture();
+        return;
+      }
       if (widget.request.intent == CaptureIntent.recapture) {
         final hasAttempt =
             isSphereEngine &&
             restoredSession != null &&
             restoredFrames.isNotEmpty;
         if (hasAttempt && restoredFrames.length >= count) {
-          final candidate = await _candidateState(tour.id, stationId);
-          if (!mounted) return;
-          if (!candidate.pending) {
-            await _startFreshCapture(resetTourDraft: true);
-            return;
-          }
-          // Candidate pending: fall through — the ready-resume path below
-          // reopens the candidate review for this station.
+          if (mounted) await _startFreshCapture(resetTourDraft: true);
+          return;
         } else if (hasAttempt) {
           if (!mounted) return;
           final discard = await showSitewiseConfirmDialog(
@@ -432,36 +443,6 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
             (!backendStitched ||
                 (restoredSession?.localPanoramaPath != null &&
                     File(restoredSession!.localPanoramaPath!).existsSync()))) {
-          // A completed, ready session with an unaccepted candidate reopens
-          // the interactive candidate review instead of returning to the
-          // inspection page — across app restarts, navigation away, and
-          // processing that finished while the app was closed. The verdict
-          // is read from FastAPI, not from local station state alone.
-          if (backendStitched) {
-            final propertyId = int.tryParse(widget.request.propertyId);
-            final candidate = await _candidateState(tour.id, stationId);
-            if (!mounted) return;
-            if (candidate.pending &&
-                candidate.sessionId != null &&
-                candidate.candidatePath != null &&
-                propertyId != null) {
-              await _reviewCandidate(
-                sessionId: candidate.sessionId!,
-                propertyId: propertyId,
-                candidatePath: candidate.candidatePath!,
-                candidatePanoramaId: candidate.candidateId!,
-              );
-              return;
-            }
-            if (candidate.pending) {
-              // A candidate awaits acceptance but cannot be reviewed
-              // directly (unreadable local record). The handoff handshake
-              // re-reads the authoritative backend state and opens the
-              // review from its ready outcome.
-              unawaited(_completeEnhanced());
-              return;
-            }
-          }
           _returnAfterCapture();
         } else {
           unawaited(_resumeDraftFlow(restoredFrames, restoredSession));
@@ -485,7 +466,9 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
       setState(() {
         _setupError = readableFailure(
           error,
-          fallback: 'The capture session could not be prepared.',
+          fallback: widget.request.intent == CaptureIntent.reviewPending
+              ? 'The pending panorama could not be checked.'
+              : 'The capture session could not be prepared.',
         );
         _setupCanStartFresh =
             error is IncompatibleCaptureSessionFailure &&
@@ -891,9 +874,7 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
       ];
       final assessment = assessSupplementNeed(
         aimDirections: aims,
-        alreadyCapturedTargetIds: {
-          for (final frame in frames) frame.targetId,
-        },
+        alreadyCapturedTargetIds: {for (final frame in frames) frame.targetId},
       );
       _supplementAssessment = assessment;
       return assessment.anyNeeded;
@@ -933,7 +914,8 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
       }
       return;
     }
-    final requested = _supplementAssessment?.requestedTargetIds ?? const <int>[];
+    final requested =
+        _supplementAssessment?.requestedTargetIds ?? const <int>[];
     if (requested.isEmpty) {
       await _continueAfterReview();
       return;
@@ -1100,22 +1082,16 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
                 _panoramaPath = outcome.localPath;
               });
             }
-            final propertyId = int.tryParse(widget.request.propertyId);
-            if (propertyId == null ||
-                outcome.localPath == null ||
-                outcome.localPath!.isEmpty ||
-                outcome.panoramaId == null ||
-                outcome.panoramaId!.isEmpty ||
-                outcome.sessionId == null ||
-                outcome.sessionId!.isEmpty) {
-              _returnAfterCapture();
-              return;
+            final pending = await _candidateState();
+            if (pending == null ||
+                pending.panorama.panoramaId != outcome.panoramaId ||
+                pending.panorama.sessionId != outcome.sessionId) {
+              throw StateError(
+                'The generated panorama is no longer awaiting confirmation.',
+              );
             }
             await _reviewCandidate(
-              sessionId: outcome.sessionId!,
-              propertyId: propertyId,
-              candidatePath: outcome.localPath!,
-              candidatePanoramaId: outcome.panoramaId!,
+              pending,
               qualityStatus: outcome.verificationStatus,
             );
             return;
@@ -1174,109 +1150,56 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
     }
   }
 
-  /// Resolves the candidate-review state for one station from the
-  /// authoritative sources: the candidate id comes from the durable queue
-  /// document, the active panorama id comes from FastAPI. `pending` is true
-  /// whenever a confirmed candidate is NOT the active panorama — including
-  /// when the active id could not be read, because reopening the review is
-  /// always the safe direction and never silently skips it. `sessionId` /
-  /// `candidatePath` are null when the candidate cannot be reviewed
-  /// directly, in which case the caller falls back to the handoff
-  /// handshake, which re-reads everything from the backend.
-  Future<
-    ({
-      bool pending,
-      String? candidateId,
-      String? sessionId,
-      String? candidatePath,
-    })
-  >
-  _candidateState(String tourId, String stationId) async {
-    const none = (
-      pending: false,
-      candidateId: null,
-      sessionId: null,
-      candidatePath: null,
-    );
-    if (!MobileConfig.usesLiveApi) return none;
-    String? candidateId;
-    try {
-      final state = await FrameUploadQueue.readState(
-        ServiceLocator.frameStore,
-        tourId,
-        stationId: stationId,
-      );
-      candidateId = state.panorama?.panoramaId;
-    } on Object catch (error) {
-      CaptureLog.log('Candidate queue state could not be read: $error');
-    }
-    if (candidateId == null || candidateId.isEmpty) return none;
+  /// The server resolves the pending attempt before capture setup touches
+  /// the local tour, station or upload queue.
+  Future<PendingPanorama?> _candidateState() async {
     final propertyId = int.tryParse(widget.request.propertyId);
-    final activeId = propertyId != null
-        ? await _activePanoramaId(propertyId)
-        : null;
-    if (activeId != null && activeId == candidateId) {
-      // The candidate was accepted; it IS the active panorama.
-      return none;
-    }
-    try {
-      final session = await _sessions?.getSession(stationId);
-      final sessionId = session?.backendSessionId;
-      final candidatePath = session?.localPanoramaPath;
-      if (sessionId != null &&
-          sessionId.isNotEmpty &&
-          candidatePath != null &&
-          candidatePath.isNotEmpty &&
-          await File(candidatePath).exists()) {
-        return (
-          pending: true,
-          candidateId: candidateId,
-          sessionId: sessionId,
-          candidatePath: candidatePath,
-        );
-      }
-    } on Object catch (error) {
-      CaptureLog.log('Candidate session record could not be read: $error');
-    }
-    return (
-      pending: true,
-      candidateId: candidateId,
-      sessionId: null,
-      candidatePath: null,
-    );
+    if (!MobileConfig.usesLiveApi || propertyId == null) return null;
+    return ServiceLocator.panoramaViews.pendingForProperty(propertyId);
   }
 
-  Future<String?> _activePanoramaId(int propertyId) async {
-    try {
-      final response = await ServiceLocator.apiClient.get(
-        '/api/v1/provider-flow/properties/$propertyId/inspection',
-      );
-      final data = response['data'];
-      if (data is Map && data['panorama_id'] is String) {
-        final id = (data['panorama_id'] as String).trim();
-        return id.isEmpty ? null : id;
-      }
-    } on Object catch (error) {
-      CaptureLog.log('Active panorama lookup failed: $error');
-    }
-    return null;
-  }
-
-  /// Shows the interactive candidate preview. Viewing never activates the
-  /// candidate; only the explicit Use this panorama action does. Advisory
-  /// quality warnings from the backend's stored verification are fetched
-  /// and displayed — they inform the Agent's manual recapture decision but
-  /// never gate the acceptance, and their absence never blocks the review.
-  Future<void> _reviewCandidate({
-    required String sessionId,
-    required int propertyId,
-    required String candidatePath,
-    required String candidatePanoramaId,
+  Future<void> _reviewCandidate(
+    PendingPanorama pending, {
     String? qualityStatus,
   }) async {
-    final sessions = _sessions;
-    if (sessions == null) return;
-    final activeId = await _activePanoramaId(propertyId);
+    final candidate = pending.panorama;
+    final sessionId = candidate.sessionId;
+    final activeId = pending.activePanoramaId;
+
+    // Local state is only a cache. Use it when both identities match the
+    // authorized backend result, even if the original frames are gone.
+    VirtualTour? tour;
+    String? stationId;
+    SitewiseSphereSessionStore? sessions;
+    String? candidatePath;
+    try {
+      final localTour = await ServiceLocator.tourRepo.latestInspectionCapture(
+        '${candidate.propertyId}',
+      );
+      if (localTour != null) {
+        final frameStore = ServiceLocator.frameStore;
+        final localStation = await SitewiseSphereSessionStore.stationIdForTour(
+          frameStore: frameStore,
+          tourId: localTour.id,
+        );
+        final store = SitewiseSphereSessionStore(
+          frameStore: frameStore,
+          tourId: localTour.id,
+          stationId: localStation,
+        );
+        final local = await store.getSession(localStation);
+        if (local != null && local.backendSessionId == sessionId) {
+          sessions = store;
+          stationId = localStation;
+          tour = localTour;
+          if (local.backendPanoramaId == candidate.panoramaId) {
+            candidatePath = local.localPanoramaPath;
+          }
+        }
+      }
+    } on Object catch (error) {
+      CaptureLog.log('Candidate cache could not be read: $error');
+    }
     // Advisory quality evidence (existing backend verification only — no
     // new thresholds): a pass is stated plainly, warnings are named so the
     // Agent can decide whether to recapture. A failed read is not evidence.
@@ -1293,75 +1216,83 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
             (panoramaQuality['warning_count'] as num?)?.toInt() ?? 0;
         final errors = (panoramaQuality['error_count'] as num?)?.toInt() ?? 0;
         qualityLine = verdict == 'pass' && warnings == 0 && errors == 0
-            ? 'Quality checks passed — no warnings.'
-            : 'Quality advisory: $verdict'
-                  '${warnings > 0 ? ' · $warnings warning(s)' : ''}'
-                  '${errors > 0 ? ' · $errors issue(s)' : ''} — you decide '
-                  'whether to recapture.';
+            ? null
+            // One advisory sentence, per the quality policy. The details stay
+            // in the stored report; the decision remains the Agent's.
+            : 'Visual review recommended. Please inspect the panorama before '
+                  'confirming.';
       }
     } on Object {
       // The quality read is advisory; its absence never blocks the review.
     }
     if (!mounted) return;
-    final accepted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => PanoramaCandidateReviewScreen(
-          candidatePath: candidatePath,
-          candidatePanoramaId: candidatePanoramaId,
-          sessionId: sessionId,
-          activePanoramaId: activeId,
-          qualityStatus: qualityLine ?? qualityStatus,
-          onConfirm: () async {
-            final coordinator = BackendCaptureCoordinator(
-              client: ServiceLocator.apiClient,
-              store: sessions,
-            );
-            await coordinator.acceptPanoramaCandidate(
-              sessionId: sessionId,
-              panoramaId: candidatePanoramaId,
-              expectedActivePanoramaId: activeId,
-            );
-            // Only after the backend committed the active reference does the
-            // local draft pointer move to the accepted file.
-            final tour = await ServiceLocator.tourRepo.tourById(_tourId ?? '');
-            if (tour != null) {
-              await ServiceLocator.tourRepo.updateTour(
-                tour.copyWith(
-                  panoramaPath: candidatePath,
-                  status: VirtualTourStatus.ready,
-                ),
-              );
-            }
-            await sessions.savePanorama(
-              sessionId: sessionId,
-              localPanoramaPath: candidatePath,
-              status: PanoramaGenerationStatus.ready,
-              error: null,
-            );
-          },
-          onCancel: () async {
-            final coordinator = BackendCaptureCoordinator(
-              client: ServiceLocator.apiClient,
-              store: sessions,
-            );
-            await coordinator.cancelCaptureSession(sessionId);
-            await _uploadQueue?.discardPanoramaCandidate();
-            await sessions.savePanorama(
-              sessionId: sessionId,
-              localPanoramaPath: null,
-              status: PanoramaGenerationStatus.failed,
-              error: 'Recapture cancelled',
-            );
-          },
-        ),
+    final reviewRoute = MaterialPageRoute<bool>(
+      builder: (_) => PanoramaCandidateReviewScreen(
+        candidatePath: candidatePath,
+        candidatePanoramaId: candidate.panoramaId,
+        loadPreview: ServiceLocator.panoramaViews.previewBytes,
+        activePanoramaId: activeId,
+        qualityStatus: qualityLine ?? qualityStatus,
+        onConfirm: !widget.request.allowCandidateChanges
+            ? null
+            : (previewPath) async {
+                await BackendCaptureCoordinator.acceptPanoramaCandidate(
+                  client: ServiceLocator.apiClient,
+                  sessionId: sessionId,
+                  panoramaId: candidate.panoramaId,
+                  expectedActivePanoramaId: activeId,
+                );
+                // FastAPI has committed the active reference. The local mirror is
+                // best effort so a cache failure cannot report a failed acceptance.
+                try {
+                  final localTour = tour;
+                  if (localTour != null) {
+                    await ServiceLocator.tourRepo.updateTour(
+                      localTour.copyWith(
+                        panoramaPath: previewPath,
+                        status: VirtualTourStatus.ready,
+                      ),
+                    );
+                  }
+                } on Object catch (error) {
+                  CaptureLog.log(
+                    'Accepted panorama cache could not be updated: $error',
+                  );
+                }
+              },
+        onCancel: !widget.request.allowCandidateChanges
+            ? null
+            : () async {
+                await BackendCaptureCoordinator.cancelCaptureSession(
+                  client: ServiceLocator.apiClient,
+                  sessionId: sessionId,
+                );
+                try {
+                  final localTour = tour;
+                  final localStation = stationId;
+                  if (localTour != null && localStation != null) {
+                    await sessions?.markSessionStatus(
+                      sessionId: localStation,
+                      status: CaptureSessionStatus.abandoned,
+                    );
+                    await FrameUploadQueue.forTour(
+                      frameStore: ServiceLocator.frameStore,
+                      tourId: localTour.id,
+                      stationId: localStation,
+                    ).discardPanoramaCandidate();
+                  }
+                } on Object catch (error) {
+                  CaptureLog.log(
+                    'Cancelled panorama cache could not be updated: $error',
+                  );
+                }
+              },
       ),
     );
-    if (!mounted) return;
-    // A back gesture also returns false: it leaves the candidate unconfirmed
-    // and preserved, but still returns to the inspection screen.
-    if (accepted == true || accepted == false) {
-      _returnAfterCapture();
-    }
+    await Navigator.of(context).push(reviewRoute);
+    // The capture route becomes current after the review transition finishes.
+    await reviewRoute.completed;
+    _returnAfterCapture();
   }
 
   Future<void> _onPanoramaReady(String panoramaPath) async {
@@ -1587,6 +1518,19 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
               const SizedBox(height: 12),
               Text(_setupError!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
+              if (widget.request.intent == CaptureIntent.reviewPending) ...[
+                SitewiseButton(
+                  label: 'Try again',
+                  onPressed: () {
+                    setState(() {
+                      _setupError = null;
+                      _preparing = true;
+                    });
+                    unawaited(_prepare());
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
               if (_setupCanStartFresh) ...[
                 SitewiseButton(
                   label: _freshStartInProgress
@@ -1763,7 +1707,10 @@ class _SupplementReviewScreen extends StatelessWidget {
                   const SizedBox(width: 6),
                   const Text(
                     'Coverage check',
-                    style: TextStyle(color: CaptureColors.mutedOnDark, fontSize: 15),
+                    style: TextStyle(
+                      color: CaptureColors.mutedOnDark,
+                      fontSize: 15,
+                    ),
                   ),
                 ],
               ),
@@ -1781,7 +1728,7 @@ class _SupplementReviewScreen extends StatelessWidget {
               Text(
                 assessment.anyNeeded
                     ? 'Additional ceiling or floor photographs are needed to '
-                        'complete your 360° panorama.'
+                          'complete your 360° panorama.'
                     : 'Coverage looks complete.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
@@ -2012,7 +1959,9 @@ class _ProcessingStatusScreen extends StatelessWidget {
                     message,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.78),
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.78,
+                      ),
                     ),
                   ),
                   if (!ready && !failed) ...[

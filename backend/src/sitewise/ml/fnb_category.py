@@ -58,6 +58,9 @@ from sitewise.ml.pu_expanded import merge_expanded_bridge_features
 #: artifact (``sitewise_fnb_category.joblib``) is preserved on disk and remains
 #: loadable by name for audit; this constant is the one the services use.
 CATEGORY_MODEL_NAME = "sitewise_fnb_category_v2"
+#: Application-facing name for the business-type model. The runtime artifact
+#: identity and metadata are unchanged.
+CATEGORY_MODEL_DESCRIPTIVE_NAME = "Business Type Prediction Model (BTPM)"
 
 #: The ten columns excluded from category training (self-inclusion leakage
 #: control). Resolved for context display only.
@@ -126,6 +129,8 @@ def _payload(
     ranked = sorted(scores.items(), key=lambda kv: -kv[1])
     payload: dict[str, Any] = {
         "available": True,
+        "model": CATEGORY_MODEL_NAME,
+        "descriptive_name": CATEGORY_MODEL_DESCRIPTIVE_NAME,
         "model_version": bundle.version,
         "model_kind": "research_only",
         "artifact": bundle.path.name,
@@ -454,6 +459,7 @@ def category_explanation(
     return {
         "available": True,
         "model": CATEGORY_MODEL_NAME,
+        "descriptive_name": CATEGORY_MODEL_DESCRIPTIVE_NAME,
         "model_version": explained["model_version"],
         "artifact_sha256": explained["artifact_sha256"],
         "explainer": explained["explainer"],

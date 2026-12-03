@@ -31,7 +31,6 @@ import pytest
 from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.ml.fnb_category import (
     CANONICAL_CATEGORIES,
-    CATEGORY_BACKGROUND_CSV,
     CATEGORY_MODEL_NAME,
     COMPETITOR_CONTEXT_FEATURES,
     category_explanation,
@@ -40,12 +39,13 @@ from sitewise.ml.fnb_category import (
     predict_categories,
     predict_categories_many,
 )
+from sitewise.ml.category_aware import CATEGORY_BACKGROUND_CSV
 from sitewise.ml.model_loader import ModelLoader
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PACKAGE = BACKEND_DIR / "ml_reference" / "fnb_category_pu_2026_11_15"
 DATASET = PACKAGE / "SiteWise_PU_1796_Expanded_Observed.csv"
-EXAMPLE = PACKAGE / "Example_MD-00510_Prediction.json"
+EXAMPLE = BACKEND_DIR / "ml_reference/category_aware_retrain_2026_11_15/Example_MD-00510_Model_Output.json"
 LABELS_XLSX = PACKAGE / "SiteWise_PU_1796_With_Known_Business_Types.xlsx"
 
 REFERENCE_SUBJECT = "MD-00510"
@@ -75,8 +75,8 @@ def _vector(row: dict[str, str], names: list[str]) -> dict[str, float | None]:
 
 def test_loader_reads_the_saved_54_feature_contract(loaded):
     assert len(loaded.feature_names) == 54
-    assert loaded.meta.get("version") == "fnb_category_pu_v1_20261115"
-    assert loaded.meta.get("selected_model") == "histboost_expanded54"
+    assert loaded.meta.get("version") == "category_recommender_v2_20261115"
+    assert loaded.meta.get("selected_model") == "histboost_54"
     assert loaded.meta.get("n_P") == 880 and loaded.meta.get("n_U") == 916
     assert list(loaded.model.classes_) == list(CANONICAL_CATEGORIES)
 
@@ -91,7 +91,7 @@ def test_competitor_counts_are_excluded_from_the_category_contract(loaded):
 
 
 def test_pu_contract_is_not_the_category_contract(loaded):
-    pu = ModelLoader().load("sitewise_pu_64_expanded")
+    pu = ModelLoader().load()
     assert len(pu.feature_names) == 64
     assert set(loaded.feature_names) < set(pu.feature_names)
     assert set(pu.feature_names) - set(loaded.feature_names) == set(
@@ -106,10 +106,7 @@ def test_inference_matches_the_package_example(rows):
     example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
     result = predict_categories(_vector(rows[REFERENCE_SUBJECT], category_feature_names()))
     assert result["available"] is True
-    expected = {
-        item["business_type"]: item["category_resemblance_score"]
-        for item in example["category_rankings_exploratory"]
-    }
+    expected = example["categories"]
     assert set(expected) == set(CANONICAL_CATEGORIES)
     for ranking in result["rankings"]:
         assert ranking["score"] == pytest.approx(

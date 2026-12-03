@@ -100,10 +100,20 @@ class ProviderListing {
 
   /// Ownership proof state, from the backend's readiness classifier.
   final bool? ownershipProofUploaded;
+
+  /// Document registered (active row + storage key), independently of whether
+  /// the private object could actually be opened.
+  final bool? ownershipProofRegistered;
   final String? ownershipSubmissionStatus;
 
   /// Whether a canonical, server-confirmed panorama exists for this agent.
   final bool? panoramaConfirmed;
+
+  /// Backend-classified evidence state: not_captured, capture_in_progress,
+  /// processing, awaiting_confirmation, confirmed, preview_unavailable,
+  /// unknown (lookup failed), or null (not reported). Null is never rendered
+  /// as "Not captured" by the UI.
+  final String? panoramaEvidenceState;
 
   /// The backend's own submission gate verdict.
   final bool? submissionReady;
@@ -172,8 +182,10 @@ class ProviderListing {
     this.inspectionChecksCompleted,
     this.inspectionChecksTotal,
     this.ownershipProofUploaded,
+    this.ownershipProofRegistered,
     this.ownershipSubmissionStatus,
     this.panoramaConfirmed,
+    this.panoramaEvidenceState,
     this.submissionReady,
     this.submissionBlockers = const [],
     this.nextAction,
@@ -186,6 +198,54 @@ class ProviderListing {
   });
 
   ProviderStage get stage => ProviderStage.fromWire(status);
+
+  /// One interpretation of photograph evidence, shared by task cards and
+  /// detail screens. Zero is a recorded fact; a null count is "not reported".
+  String get photoEvidenceLabel {
+    final count = photoCount;
+    if (count == 0) return 'Not uploaded';
+    if (count != null && count > 0) return 'Available · $count photos';
+    if ((imageUrl ?? '').trim().isNotEmpty) return 'Available';
+    return 'Not reported';
+  }
+
+  /// Document registered, available, submitted or unavailable — one shared
+  /// label so cards and verification cannot disagree.
+  String get ownershipEvidenceLabel {
+    if (ownershipProofUploaded == true) {
+      return switch (ownershipSubmissionStatus) {
+        'pending' || 'under_review' || 'verified' => 'Submitted',
+        _ => 'Uploaded',
+      };
+    }
+    if (ownershipProofUploaded == false && ownershipProofRegistered == true) {
+      return 'Document unavailable';
+    }
+    if (ownershipProofUploaded == false) return 'Not uploaded';
+    return 'Not reported';
+  }
+
+  /// One interpretation of the backend's panorama evidence state.
+  String get panoramaEvidenceLabel => switch (panoramaEvidenceState) {
+    'not_captured' => 'Not captured',
+    'capture_in_progress' => 'Capture in progress',
+    'processing' => 'Processing',
+    'awaiting_confirmation' => 'Awaiting confirmation',
+    'confirmed' => 'Confirmed',
+    'preview_unavailable' => 'Preview unavailable',
+    'unknown' => 'Unable to verify',
+    _ =>
+      (panoramaConfirmed == true)
+          ? 'Confirmed'
+          : panoramaConfirmed == false
+          ? 'Not captured'
+          : 'Not reported',
+  };
+
+  /// Whether an authorized viewer may be offered. Viewing is separate from
+  /// capture, recapture and submission rights.
+  bool get hasViewablePanoramaEvidence =>
+      panoramaEvidenceState == 'confirmed' || panoramaConfirmed == true;
 
   /// "Active" for the workspace: approved by an administrator AND actually
   /// live. An approved-but-unpublished row is not shown as active.
@@ -362,7 +422,8 @@ class ProviderListing {
     inspectionChecksTotal: row.inspectionChecksTotal,
     // A document record exists (the server re-checks readability at request
     // time). "missing_file" is the one status that explicitly says it does not.
-    ownershipProofUploaded: row.ownershipProofStatus != null &&
+    ownershipProofUploaded:
+        row.ownershipProofStatus != null &&
         row.ownershipProofStatus != 'missing_file',
     ownershipSubmissionStatus: row.ownershipReviewStatus,
     correctionNote: row.correctionReason,
@@ -418,8 +479,13 @@ class ProviderListing {
       inspectionChecksCompleted: row.inspectionChecksCompleted,
       inspectionChecksTotal: row.inspectionChecksTotal,
       ownershipProofUploaded: row.ownershipProofUploaded,
+      ownershipProofRegistered: row.ownershipProofRegistered,
       ownershipSubmissionStatus: row.ownershipSubmissionStatus,
       panoramaConfirmed: row.panoramaConfirmed,
+      panoramaEvidenceState: row.panoramaEvidenceState,
+      photoCount: raw['photo_count'] is num
+          ? (raw['photo_count'] as num).toInt()
+          : null,
       submissionReady: row.submissionReady,
       submissionBlockers: row.submissionBlockers,
       nextAction: row.nextAction,

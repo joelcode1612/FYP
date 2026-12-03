@@ -31,7 +31,8 @@ class ProviderListingDetailRoute extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final role = ref.watch(authNotifierProvider.select((state) => state.user?.role)) ??
+    final role =
+        ref.watch(authNotifierProvider.select((state) => state.user?.role)) ??
         ref.watch(appNotifierProvider.select((state) => state.role));
     if (role == AppRole.agent) {
       return EntrepreneurPropertyDetailMobilePage(
@@ -79,6 +80,10 @@ class _ProviderPropertyDetailMobilePageState
     _load();
   }
 
+  /// Bump the shared workspace revision so Home / Assigned Properties / task
+  /// cards re-read the accepted assignment instead of keeping stale evidence.
+  void _bumpRevision() => ServiceLocator.listingsRevision.value++;
+
   Future<void> _load() async {
     final role = ref.read(authNotifierProvider).user?.role ?? AppRole.owner;
     final request = _loadDetail(role);
@@ -115,8 +120,9 @@ class _ProviderPropertyDetailMobilePageState
     if (_selectedTab == 1) {
       // The operational rental-property id is the identifier this repository
       // resolves for public analysis; no catalogue substitution is invented.
-      _locationFuture ??=
-          ServiceLocator.recommendations.analysis('${listing.id}');
+      _locationFuture ??= ServiceLocator.recommendations.analysis(
+        '${listing.id}',
+      );
     }
   }
 
@@ -177,11 +183,13 @@ class _ProviderPropertyDetailMobilePageState
 
   Future<void> _previewOwnershipDocument(VerificationDocument document) async {
     try {
-      final bytes = await ServiceLocator.propertyVerification
-          .downloadDocument(document.documentId);
+      final bytes = await ServiceLocator.propertyVerification.downloadDocument(
+        document.documentId,
+      );
       if (!mounted) return;
       final name = document.originalFilename.toLowerCase();
-      final image = name.endsWith('.png') ||
+      final image =
+          name.endsWith('.png') ||
           name.endsWith('.jpg') ||
           name.endsWith('.jpeg') ||
           name.endsWith('.webp');
@@ -195,32 +203,30 @@ class _ProviderPropertyDetailMobilePageState
                 ? const Text('The stored file is empty.')
                 : image
                 ? Image.memory(Uint8List.fromList(bytes))
-                : Text(
-                    'Private document downloaded (${bytes.length} bytes).',
-                  ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
+                : Text('Private document downloaded (${bytes.length} bytes).'),
           ),
-        ],
-      ),
-    );
-  } catch (error) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          readableFailure(
-            error,
-            fallback: 'The ownership proof could not be opened.',
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            readableFailure(
+              error,
+              fallback: 'The ownership proof could not be opened.',
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
   }
-}
 
   Future<void> _requestChange() async {
     final rentController = TextEditingController();
@@ -302,7 +308,14 @@ class _ProviderPropertyDetailMobilePageState
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(readableFailure(error, fallback: 'Could not send the proposal. Please try again.'))),
+        SnackBar(
+          content: Text(
+            readableFailure(
+              error,
+              fallback: 'Could not send the proposal. Please try again.',
+            ),
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -328,6 +341,8 @@ class _ProviderPropertyDetailMobilePageState
                 ? snapshot.error
                 : null,
             onRetry: _load,
+            onSaved: _load,
+            onEdited: _bumpRevision,
           );
         },
       );
@@ -335,7 +350,9 @@ class _ProviderPropertyDetailMobilePageState
     return Scaffold(
       backgroundColor: providerCanvas,
       appBar: ProviderPageAppBar(
-        title: widget.inspectionFirst ? 'Property Verification' : 'Property Details',
+        title: widget.inspectionFirst
+            ? 'Property Verification'
+            : 'Property Details',
       ),
       body: RefreshIndicator(
         color: SitewiseColors.action,
@@ -355,7 +372,10 @@ class _ProviderPropertyDetailMobilePageState
                   else
                     ProviderMessage(
                       title: 'This listing could not be opened',
-                      body: readableFailure(error, fallback: 'Unable to open this listing.'),
+                      body: readableFailure(
+                        error,
+                        fallback: 'Unable to open this listing.',
+                      ),
                       onRetry: _load,
                     ),
                 ],
@@ -368,19 +388,35 @@ class _ProviderPropertyDetailMobilePageState
             _syncEligibility(listing);
             return providerContent(
               children: [
-                _propertyHero(listing, workflow: data.agent == null ? workflow : null),
+                _propertyHero(
+                  listing,
+                  workflow: data.agent == null ? workflow : null,
+                ),
                 _photoGallery(data),
                 if (data.agent != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: _section('Property management', [
                       _factRow('Property status', _listingStatus(listing)),
-                      _factRow('Photographs', listing.photoCount == null ? 'Count unavailable' : '${listing.photoCount} uploaded'),
-                      _factRow('Rental availability', data.agent!.facts?.availability ?? 'Not provided'),
+                      _factRow('Photographs', listing.photoEvidenceLabel),
+                      _factRow(
+                        'Rental availability',
+                        data.agent!.facts?.availability ?? 'Not provided',
+                      ),
                       _factRow('Inspection', listing.inspectionProgressDisplay),
-                      _factRow('Panorama', listing.panoramaConfirmed == true ? 'Confirmed' : 'Not confirmed'),
+                      _factRow('Panorama', listing.panoramaEvidenceLabel),
                       if (listing.lockedForEditing)
-                        const Row(children: [Icon(Icons.lock_outline, size: 18), SizedBox(width: 8), Expanded(child: Text('This property is read-only while protected by its current review or approval status.'))]),
+                        const Row(
+                          children: [
+                            Icon(Icons.lock_outline, size: 18),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'This property is read-only while protected by its current review or approval status.',
+                              ),
+                            ),
+                          ],
+                        ),
                     ]),
                   ),
                 const SizedBox(height: 12),
@@ -769,7 +805,10 @@ class _ProviderPropertyDetailMobilePageState
               ? 'No Agent request recorded'
               : switch (listing.assignmentStatus) {
                   'requested' => 'Requested · awaiting Agent response',
-                  'accepted' => workflow.lifecycle == OwnerLifecycle.inspecting ? workflow.displayLabel : 'Accepted',
+                  'accepted' =>
+                    workflow.lifecycle == OwnerLifecycle.inspecting
+                        ? workflow.displayLabel
+                        : 'Accepted',
                   'needs_correction' => 'Agent requested a correction',
                   'submitted' => 'Submitted for Administrator review',
                   'declined' => 'Declined',
@@ -827,10 +866,7 @@ class _ProviderPropertyDetailMobilePageState
       Padding(
         padding: const EdgeInsets.only(top: 12),
         child: _section('Publication', <Widget>[
-          _factRow(
-            'Status',
-            listing.isActive ? 'Published' : 'Not published',
-          ),
+          _factRow('Status', listing.isActive ? 'Published' : 'Not published'),
           _factRow('Lifecycle', workflow.displayLabel),
         ]),
       ),
@@ -841,7 +877,8 @@ class _ProviderPropertyDetailMobilePageState
   void _openWorkflow(ProviderListing listing, OwnerWorkflow workflow) {
     final screen = switch (workflow.action) {
       OwnerAction.requestAgent => OwnerWorkflowScreen.request,
-      OwnerAction.viewRequest || OwnerAction.viewProgress => OwnerWorkflowScreen.status,
+      OwnerAction.viewRequest ||
+      OwnerAction.viewProgress => OwnerWorkflowScreen.status,
       OwnerAction.viewFeedback => OwnerWorkflowScreen.feedback,
       OwnerAction.viewReason => OwnerWorkflowScreen.reason,
       OwnerAction.viewListing => OwnerWorkflowScreen.status,
@@ -868,85 +905,99 @@ class _ProviderPropertyDetailMobilePageState
         '${parsed.day.toString().padLeft(2, '0')}';
   }
 
-  Widget _propertyHero(ProviderListing listing, {OwnerWorkflow? workflow}) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: SitewiseM3.surface,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: SitewiseM3.line),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'PROPERTY OVERVIEW',
-          style: TextStyle(
-            fontFamily: kFontFamily,
-            color: SitewiseColors.action,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.1,
-          ),
+  Widget _propertyHero(ProviderListing listing, {OwnerWorkflow? workflow}) =>
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: SitewiseM3.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: SitewiseM3.line),
         ),
-        const SizedBox(height: 12),
-        Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                listing.displayTitle,
-                style: const TextStyle(
-                  fontFamily: kFontFamily,
-                  color: SitewiseM3.ink,
-                  fontSize: 25,
-                  fontWeight: FontWeight.w800,
-                  height: 1.18,
-                ),
+            const Text(
+              'PROPERTY OVERVIEW',
+              style: TextStyle(
+                fontFamily: kFontFamily,
+                color: SitewiseColors.action,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.1,
               ),
             ),
-            const SizedBox(width: 10),
-            if (workflow == null)
-              ProviderStatusPill(stage: listing.stage)
-            else
-              Flexible(child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: workflow.lifecycle.wash,
-                  borderRadius: BorderRadius.circular(10)),
-                child: Text(workflow.displayLabel, style: TextStyle(
-                  fontFamily: kFontFamily, fontSize: 14,
-                  fontWeight: FontWeight.w700, color: workflow.lifecycle.color)),
-              )),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(
-              Icons.location_on_outlined,
-              size: 18,
-              color: SitewiseM3.muted,
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    listing.displayTitle,
+                    style: const TextStyle(
+                      fontFamily: kFontFamily,
+                      color: SitewiseM3.ink,
+                      fontSize: 25,
+                      fontWeight: FontWeight.w800,
+                      height: 1.18,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                if (workflow == null)
+                  ProviderStatusPill(stage: listing.stage)
+                else
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: workflow.lifecycle.wash,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        workflow.displayLabel,
+                        style: TextStyle(
+                          fontFamily: kFontFamily,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: workflow.lifecycle.color,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                listing.address.isEmpty
-                    ? 'Address not provided'
-                    : listing.address,
-                style: const TextStyle(
-                  fontFamily: kFontFamily,
-                  fontSize: 14,
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  size: 18,
                   color: SitewiseM3.muted,
-                  height: 1.45,
                 ),
-              ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    listing.address.isEmpty
+                        ? 'Address not provided'
+                        : listing.address,
+                    style: const TextStyle(
+                      fontFamily: kFontFamily,
+                      fontSize: 14,
+                      color: SitewiseM3.muted,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-      ],
-    ),
-  );
+      );
 
   Widget _metricTile(String label, String value, IconData icon) => Container(
     constraints: const BoxConstraints(minHeight: 132),
@@ -987,28 +1038,6 @@ class _ProviderPropertyDetailMobilePageState
     ),
   );
 
-  Widget _propertyPhoto(String imageUrl) => ProviderCard(
-    title: 'Property photo',
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.network(
-        imageUrl,
-        width: double.infinity,
-        height: 186,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Container(
-          height: 140,
-          alignment: Alignment.center,
-          color: SitewiseM3.quiet,
-          child: const Text(
-            'Photo unavailable',
-            style: TextStyle(color: SitewiseM3.muted),
-          ),
-        ),
-      ),
-    ),
-  );
-
   Widget _photoGallery(_DetailData data) {
     final urls = <String>[
       if (data.owner != null) ...data.owner!.photos.map((photo) => photo.url),
@@ -1019,7 +1048,10 @@ class _ProviderPropertyDetailMobilePageState
     if (urls.isEmpty) {
       return const ProviderCard(
         title: 'Property photographs',
-        child: SizedBox(height: 120, child: Center(child: Text('No photographs are available yet.'))),
+        child: SizedBox(
+          height: 120,
+          child: Center(child: Text('No photographs are available yet.')),
+        ),
       );
     }
     return SizedBox(
@@ -1040,7 +1072,8 @@ class _ProviderPropertyDetailMobilePageState
   }
 
   String _listingStatus(ProviderListing listing) {
-    if (listing.isPublished && listing.stage == ProviderStage.approved) return 'Published';
+    if (listing.isPublished && listing.stage == ProviderStage.approved)
+      return 'Published';
     return switch (listing.stage) {
       ProviderStage.draft => 'Draft',
       ProviderStage.pending => 'Under Review',
@@ -1050,63 +1083,63 @@ class _ProviderPropertyDetailMobilePageState
     };
   }
 
-  Widget _propertyMap(
-    double lat,
-    double lon, {
-    required bool showRadius,
-  }) => ProviderCard(
-    title: 'Property location',
-    child: SizedBox(
-      height: 220,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: FlutterMap(
-          options: MapOptions(initialCenter: LatLng(lat, lon), initialZoom: 15),
-          children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.sitewise.app',
-            ),
-            // Catchment rings are public-analysis chrome. An unpublished
-            // property keeps its submitted-address map without implying a
-            // public measurement.
-            if (showRadius)
-              CircleLayer(
-                circles: [
-                  CircleMarker(
-                    point: LatLng(lat, lon),
-                    useRadiusInMeter: true,
-                    radius: _radiusMetres.toDouble(),
-                    color: SitewiseColors.action.withValues(alpha: .10),
-                    borderColor: SitewiseColors.action,
-                    borderStrokeWidth: 1,
-                  ),
-                ],
+  Widget _propertyMap(double lat, double lon, {required bool showRadius}) =>
+      ProviderCard(
+        title: 'Property location',
+        child: SizedBox(
+          height: 220,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: FlutterMap(
+              options: MapOptions(
+                initialCenter: LatLng(lat, lon),
+                initialZoom: 15,
               ),
-            MarkerLayer(
-              markers: [
-                Marker(
-                  point: LatLng(lat, lon),
-                  width: 48,
-                  height: 48,
-                  child: const Icon(
-                    Icons.location_on,
-                    color: SitewiseColors.action,
-                    size: 40,
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.sitewise.app',
+                ),
+                // Catchment rings are public-analysis chrome. An unpublished
+                // property keeps its submitted-address map without implying a
+                // public measurement.
+                if (showRadius)
+                  CircleLayer(
+                    circles: [
+                      CircleMarker(
+                        point: LatLng(lat, lon),
+                        useRadiusInMeter: true,
+                        radius: _radiusMetres.toDouble(),
+                        color: SitewiseColors.action.withValues(alpha: .10),
+                        borderColor: SitewiseColors.action,
+                        borderStrokeWidth: 1,
+                      ),
+                    ],
                   ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: LatLng(lat, lon),
+                      width: 48,
+                      height: 48,
+                      child: const Icon(
+                        Icons.location_on,
+                        color: SitewiseColors.action,
+                        size: 40,
+                      ),
+                    ),
+                  ],
+                ),
+                RichAttributionWidget(
+                  attributions: [
+                    TextSourceAttribution('© OpenStreetMap contributors'),
+                  ],
                 ),
               ],
             ),
-            RichAttributionWidget(
-              attributions: [
-                TextSourceAttribution('© OpenStreetMap contributors'),
-              ],
-            ),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _locationDashboard(LocationAnalysis analysis) {
     final score = analysis.measuredScore;

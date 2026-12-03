@@ -1,32 +1,25 @@
+from sqlalchemy import text
 from sqlmodel import Session
 
-from sitewise.core.exceptions import NotFoundError
-from sitewise.domain.suitability_engine import assess_premises
-from sitewise.repositories.fyp_property_repository import FypPropertyRepository
+from sitewise.core.exceptions import ModelUnavailableError, NotFoundError
+from sitewise.ml.pu_expanded import expanded_prediction
 
 
 class SuitabilityService:
-    def __init__(self, session: Session):
+    def __init__(self, session: Session, analytics: Session | None = None):
         self.session = session
-        self.properties = FypPropertyRepository(session)
+        self.analytics = analytics or session
 
     def assess(self, property_id: int, user_preferences: dict | None = None) -> dict:
-        """Assess one property, honestly reporting when scoring is unavailable.
-
-        Raises ``NotFoundError`` when the property itself does not exist, so
-        a missing property (404) is distinguishable from an unavailable model
-        (200 with ``available: false``). Existence is checked against the
-        canonical operational table ``fyp.rental_properties`` — the legacy
-        ``public.property`` table was retired by migration 0005.
-        """
-        if self.properties.owner_listing(property_id) is None:
-            raise NotFoundError("Property not found")
-        assessment = assess_premises(property_id, user_preferences)
-        return {
-            "property_id": assessment.property_id,
-            "available": assessment.available,
-            "score": assessment.score,
-            "reason": assessment.reason,
-            "components": assessment.components,
-            "prerequisites": list(assessment.prerequisites),
-        }
+        """Return the same general association score as the catalogue."""
+        row = self.session.execute(text("""
+            SELECT catalogue_id, is_published, verification_status
+            FROM fyp.rental_properties WHERE id = :id
+        """), {"id": property_id}).mappings().one_or_none()
+        if not row or not row["is_published"] or row["verification_status"] != "approved":
+            raise NotFoundError("Published property not found")
+        try:
+            prediction = expanded_prediction(self.analytics, str(row["catalogue_id"] or property_id))
+        except ModelUnavailableError as exc:
+            prediction = {"available": False, "score": None, "reason": str(exc)}
+        return {**prediction, "property_id": property_id, "components": {}, "prerequisites": []}

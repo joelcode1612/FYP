@@ -27,19 +27,19 @@ def feature_digest(values: dict[str, Any]) -> str:
     """Stable fingerprint of one property's resolved model-feature vector.
 
     Canonical across every consumer (property insights, recommendations, the
-    precompute CLI): keys sorted, floats rounded to 1e-6, None preserved.
+    precompute CLI): keys sorted, exact float values and missing markers preserved.
     A re-measured or corrected feature row therefore produces a different
     cache identity, which is what invalidates its stored explanation.
     """
     payload = json.dumps(
         {
-            name: (None if value is None else round(float(value), 6))
+            name: (None if value is None else float(value))
             for name, value in sorted(values.items())
         },
         separators=(",", ":"),
         sort_keys=True,
     )
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 #: (path, mtime_ns, size) -> sha256. Checksumming the artifact/background on

@@ -40,6 +40,7 @@ from sitewise.services.property_management_service import (
     resolve_listings,
     resolve_management,
 )
+from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.services.recommendation_generation_service import (
     RecommendationGenerationService,
 )
@@ -136,6 +137,9 @@ def generate_recommendations(
                 refresh=body.refresh,
             ),
         )
+    except ModelUnavailableError as exc:
+        raise HTTPException(status_code=503, detail={"code": "location_model_unavailable",
+                                                     "message": str(exc)}) from exc
     except Exception as exc:  # database / repository failure, not a bad request
         # Fail closed: never substitute demonstration results when the real
         # catalogue or the real PU score cannot be read.

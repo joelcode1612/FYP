@@ -88,12 +88,27 @@ class AgentAssignment {
     raw['ownership_proof_uploaded'],
     'ownership_proof_uploaded',
   );
+
+  /// Cheap batched flag: an ACTIVE ownership document with a storage key was
+  /// registered. For active assignments the backend overwrites
+  /// ``ownership_proof_uploaded`` with the authoritative readable result, so
+  /// the two together distinguish "registered" from "available".
+  bool? get ownershipProofRegistered {
+    final value = raw['ownership_proof_registered'];
+    return value is bool ? value : null;
+  }
+
   String? get ownershipSubmissionStatus => _optText(
     raw['ownership_submission_status'] ??
         _readinessValue('ownership_submission_status'),
   );
   bool? get panoramaConfirmed =>
       _readinessBool(raw['panorama_confirmed'], 'panorama_confirmed');
+
+  /// Backend-classified panorama evidence state for this assigned property.
+  /// Null when the payload predates the classifier — the UI then says
+  /// "Not reported" instead of inventing a state.
+  String? get panoramaEvidenceState => _optText(raw['panorama_evidence_state']);
   bool? get submissionReady {
     final direct = raw['submission_ready'];
     if (direct is bool) return direct;

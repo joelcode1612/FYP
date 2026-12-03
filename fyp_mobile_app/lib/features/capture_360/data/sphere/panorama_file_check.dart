@@ -55,6 +55,10 @@ class PanoramaFileCheck {
     } on FileSystemException {
       return PanoramaFileIssue.missing;
     }
+    return inspectBytes(bytes);
+  }
+
+  static PanoramaFileIssue inspectBytes(Uint8List bytes) {
     if (bytes.length < 4) return PanoramaFileIssue.tooSmall;
     // SOI: FF D8. Every JPEG begins with it, and no other format does.
     if (bytes[0] != 0xFF || bytes[1] != 0xD8) return PanoramaFileIssue.notJpeg;

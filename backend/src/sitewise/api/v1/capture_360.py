@@ -55,7 +55,7 @@ from sitewise.panorama.alignment import (
     match_new_frame,
     pairs_for_frame,
 )
-from sitewise.panorama import plan_compatibility
+from sitewise.panorama import plan_compatibility, stitcher
 from sitewise.panorama.sphere_math import Quat
 from sitewise.services import capture_alignment_service
 from sitewise.services import capture_session_service as svc
@@ -1505,8 +1505,14 @@ def accept_panorama_candidate(
         db, session_id=session_id, user_id=current.user_id, role=current.role
     )
     assignment = agent_assignment(db, int(record.property_id), current, writable=True)
+    if str(record.owner_id) != str(current.user_id):
+        raise NotFoundError("Capture session not found.")
     panorama = svc.get_panorama(db, panorama_id)
-    if panorama is None or panorama.session_id != session_id:
+    if (
+        panorama is None
+        or panorama.session_id != session_id
+        or panorama.property_id != record.property_id
+    ):
         raise NotFoundError("Candidate panorama not found for this capture.")
     if panorama.published_at is not None:
         raise ConflictError("A published panorama cannot be accepted as a draft.")
@@ -1545,18 +1551,39 @@ def accept_panorama_candidate(
     # block's coverage/seam verdicts) are NOT a gate: they are shown to the
     # Agent, who decides manually whether to recapture.
     report = panorama.coverage_report if isinstance(panorama.coverage_report, dict) else {}
-    if report.get("passed") is False:
+    coverage = report.get("coveragePercent")
+    coverage_single = (
+        coverage.get("single") if isinstance(coverage, dict) else None
+    )
+    # Mandatory technical minimums ONLY. Registration connectivity, seam
+    # blending and the advisory quality verdicts are evidence for the Agent's
+    # own visual decision — they are not acceptance gates.
+    if isinstance(coverage_single, (int, float)) and (
+        coverage_single < stitcher.COVERAGE_THRESHOLD * 100
+    ):
         raise ConflictError(
-            "The candidate's coverage verification failed "
-            f"({report.get('coveragePercent', {}).get('single', '?')}% covered); "
-            "it cannot replace the active panorama."
+            "Only "
+            f"{coverage_single:.1f}% of the panorama holds photographed "
+            "content; a materially incomplete capture cannot replace the "
+            "active panorama."
         )
+    width = int(report.get("panorama", {}).get("width") or 0) if isinstance(
+        report.get("panorama"), dict
+    ) else 0
+    height = int(report.get("panorama", {}).get("height") or 0) if isinstance(
+        report.get("panorama"), dict
+    ) else 0
     gap_filled = report.get("gapFilledPixels")
-    if isinstance(gap_filled, (int, float)) and gap_filled > 0:
+    if (
+        isinstance(gap_filled, (int, float))
+        and width > 0
+        and height > 0
+        and gap_filled > stitcher.MAX_SYNTHETIC_PIXEL_FRACTION * width * height
+    ):
         raise ConflictError(
-            "The candidate contains synthetically filled pixels with no "
-            "original photograph behind them; recapture the missing areas "
-            "instead of accepting it."
+            "More than 0.5% of the candidate is synthetically filled with no "
+            "photograph behind it; recapture the missing directions instead "
+            "of accepting it."
         )
     accepted, job_id = svc.accept_panorama_candidate(
         db,
@@ -1583,6 +1610,8 @@ def cancel_capture(
         db, session_id=session_id, user_id=current.user_id, role=current.role
     )
     agent_assignment(db, int(record.property_id), current, writable=True)
+    if str(record.owner_id) != str(current.user_id):
+        raise NotFoundError("Capture session not found.")
     cancelled = svc.cancel_capture_session(db, session_id=session_id)
     return _session_json(
         cancelled,
@@ -1613,6 +1642,22 @@ def view_panorama(
         user_id=current.user_id,
         role=current.role,
     )
+    if panorama.published_at is None:
+        assignment = db.execute(text("""
+            SELECT panorama_id FROM fyp.agent_listing_assignment
+             WHERE listing_id = :pid
+        """), {"pid": int(panorama.property_id)}).first()
+        if assignment is not None and str(assignment[0]) != str(panorama_id):
+            agent_assignment(db, int(panorama.property_id), current)
+            capture = svc.get_capture_session(db, panorama.session_id)
+            if (
+                capture is None
+                or capture.property_id != panorama.property_id
+                or str(capture.owner_id) != str(current.user_id)
+                or capture.status != "completed"
+                or panorama.verification_status == "rejected"
+            ):
+                raise NotFoundError("Candidate panorama not found.")
     storage_path = panorama.storage_path
     if version == "enhanced":
         enhancement = (panorama.coverage_report or {}).get("enhancement") or {}
@@ -1704,7 +1749,21 @@ def property_panorama(
     property_id: int,
     db: DbSession,
     current: ProviderUser,
+    pending_candidate: bool = False,
 ) -> dict[str, Any]:
+    if pending_candidate:
+        assignment = agent_assignment(db, property_id, current)
+        active_id = assignment["panorama_id"]
+        panorama = svc.pending_agent_panorama(
+            db, property_id=property_id, user_id=current.user_id,
+            active_panorama_id=active_id,
+        )
+        if panorama is None:
+            raise NotFoundError("No panorama is awaiting confirmation.")
+        return {
+            **_panorama_json(panorama),
+            "activePanoramaId": str(active_id) if active_id is not None else None,
+        }
     svc.ensure_property_access(
         db,
         property_id=property_id,

@@ -6,7 +6,6 @@ from sqlmodel import Session
 
 from sitewise.db.session import engine
 from sitewise.services.expanded64_enrichment import run_next
-from sitewise.services.operational25_enrichment import run_next as run_operational25
 
 logger = logging.getLogger(__name__)
 
@@ -19,8 +18,6 @@ def start() -> tuple[threading.Event, threading.Thread]:
             try:
                 with Session(engine) as session:
                     if run_next(session):
-                        continue
-                    if run_operational25(session):
                         continue
             except Exception as exc:
                 logger.warning("Expanded64 worker could not process its queue (%s)", type(exc).__name__)

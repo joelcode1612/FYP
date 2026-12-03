@@ -1495,23 +1495,6 @@ def retry_enrichment_category(
     four PostGIS categories to be recomputed.
     """
     _require_owned_listing(session, property_id, current)
-    if category == "operational25":
-        # Same durable queue, separate model: re-queue only this property and
-        # reuse its existing row on retry (no duplicate records).
-        from sitewise.services.operational25_enrichment import CATEGORY, enqueue, persisted
-
-        listing = session.execute(
-            text("SELECT latitude, longitude FROM fyp.rental_properties WHERE id=:id"),
-            {"id": property_id},
-        ).mappings().first()
-        if listing is None:
-            raise HTTPException(status_code=404, detail="Property not found.")
-        enqueue(session, property_id, force=True)
-        session.commit()
-        return {
-            "data": persisted(session, property_id, listing.latitude, listing.longitude),
-            "meta": {"property_id": property_id, "category": CATEGORY, "status": "queued"},
-        }
     service = PropertyEnrichmentService(session)
     try:
         summary = service.retry(property_id, category)

@@ -369,6 +369,12 @@ abstract final class AppRoutes {
           resultId: settings.arguments is Map
               ? (settings.arguments as Map)['resultId']?.toString()
               : null,
+          appliedFiltersJson: settings.arguments is Map
+              ? (settings.arguments as Map)['appliedFiltersJson']?.toString()
+              : null,
+          businessType: settings.arguments is Map
+              ? (settings.arguments as Map)['businessType']?.toString()
+              : null,
         ),
       ),
       '/entrepreneur/tour' => (

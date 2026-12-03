@@ -43,7 +43,15 @@ MIN_PIXEL_WEIGHT = 1e-4
 STANDARD_WIDTH = 2048
 HIGH_WIDTH = 4096
 ACCUMULATOR_BUDGET_BYTES = 176 * 1024 * 1024
-COVERAGE_THRESHOLD = 0.995
+#: Minimum photographed coverage of the equirect for a usable candidate.
+#: 99.5% rejected real indoor captures (ceiling/floor bands, blended edges)
+#: and forced needless recaptures. 95% still rejects materially incomplete
+#: spheres while tolerating minor interpolation and band-edge artifacts.
+COVERAGE_THRESHOLD = 0.95
+#: Synthetically filled pixels above this fraction of the panorama mean a
+#: photographed direction is genuinely missing; below it the fill is a
+#: rasterization artifact, not missing coverage.
+MAX_SYNTHETIC_PIXEL_FRACTION = 0.005
 VIEWPORT_GAP_THRESHOLD = 0.25
 
 _STITCHER_SHORT_SIDE_PX = 720
@@ -600,7 +608,7 @@ def stitch_equirectangular(
             "encode": -1,
             "total": int((time.monotonic() - started) * 1000),
         },
-        "thresholdPercent": 99.5,
+        "thresholdPercent": COVERAGE_THRESHOLD * 100,
         "passed": single >= COVERAGE_THRESHOLD,
         "coveragePercent": {
             "single": single * 100,

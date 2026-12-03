@@ -34,7 +34,7 @@ const Color _quietWash = Color(0xFFF3F5F8);
 
 const double _cardRadius = 12;
 const double _gutter = 16;
-const double _sectionGap = 12;
+const double _sectionGap = 16;
 
 /// The backend's ownership-evidence facts, as delivered by the existing
 /// verification status endpoint or the Agent's authorized inspection payload.
@@ -149,15 +149,16 @@ class PropertyVerificationProgressView extends StatelessWidget {
     return value.isEmpty
         ? listing.ownershipProofUploaded == false
         : value == 'missing' ||
-            value == 'unverified' ||
-            value == 'needs_correction';
+              value == 'unverified' ||
+              value == 'needs_correction';
   }
 
   String get _statusTitle {
     if (awaitingOwner) return 'Awaiting Owner Correction';
     return switch (_effectiveStatus.toLowerCase()) {
-      'submitted' || 'awaiting_review' || 'pending' =>
-        'Awaiting Administrator Review',
+      'submitted' ||
+      'awaiting_review' ||
+      'pending' => 'Awaiting Administrator Review',
       'requested' when _ownerEvidenceOutstanding => 'Awaiting Owner Evidence',
       'requested' => 'Awaiting Agent Response',
       'accepted' => 'Inspection in Progress',
@@ -200,15 +201,18 @@ class PropertyVerificationProgressView extends StatelessWidget {
       'approved' when published =>
         'The property was approved by the Administrator and is published to '
             'entrepreneurs.',
-      _ => 'This property is in the ${InspectionLifecycle.label(_effectiveStatus).toLowerCase()} state recorded by the backend.',
+      _ =>
+        'This property is in the ${InspectionLifecycle.label(_effectiveStatus).toLowerCase()} state recorded by the backend.',
     };
   }
 
   InspectionTone get _statusTone {
     if (awaitingOwner) return InspectionTone.danger;
     return switch (_effectiveStatus.toLowerCase()) {
-      'submitted' || 'awaiting_review' || 'pending' || 'requested' =>
-        InspectionTone.warning,
+      'submitted' ||
+      'awaiting_review' ||
+      'pending' ||
+      'requested' => InspectionTone.warning,
       'accepted' || 'approved' => InspectionTone.info,
       'needs_correction' || 'declined' => InspectionTone.danger,
       '' => InspectionTone.neutral,
@@ -273,8 +277,11 @@ class PropertyVerificationProgressView extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        const Icon(Icons.radio_button_unchecked,
-                            size: 16, color: _amber),
+                        const Icon(
+                          Icons.radio_button_unchecked,
+                          size: 16,
+                          color: _amber,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -302,11 +309,7 @@ class PropertyVerificationProgressView extends StatelessWidget {
         children: <Widget>[
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              width: 70,
-              height: 70,
-              child: _thumbnail(),
-            ),
+            child: SizedBox(width: 70, height: 70, child: _thumbnail()),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -331,8 +334,11 @@ class PropertyVerificationProgressView extends StatelessWidget {
                     children: <Widget>[
                       const Padding(
                         padding: EdgeInsets.only(top: 1),
-                        child: Icon(Icons.place_outlined,
-                            size: 14, color: _muted),
+                        child: Icon(
+                          Icons.place_outlined,
+                          size: 14,
+                          color: _muted,
+                        ),
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -364,10 +370,17 @@ class PropertyVerificationProgressView extends StatelessWidget {
                         color: _blue,
                       ),
                     ),
+                    if (listing.sizeDisplay.trim().isNotEmpty)
+                      Text(
+                        listing.sizeDisplay,
+                        style: const TextStyle(fontSize: 13, color: _muted),
+                      ),
                     if (type.isNotEmpty)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: _blueWash,
                           borderRadius: BorderRadius.circular(8),
@@ -414,14 +427,13 @@ class PropertyVerificationProgressView extends StatelessWidget {
   }
 
   Widget _statusPanel() {
-    final (Color wash, Color border, IconData icon) =
-        switch (_statusTone) {
-          InspectionTone.success => (_greenWash, _green, Icons.verified_rounded),
-          InspectionTone.info => (_blueWash, _blue, Icons.schedule_rounded),
-          InspectionTone.warning => (_amberWash, _amber, Icons.schedule_rounded),
-          InspectionTone.danger => (_redWash, _red, Icons.error_outline_rounded),
-          InspectionTone.neutral => (_quietWash, _line, Icons.info_outline),
-        };
+    final (Color wash, Color border, IconData icon) = switch (_statusTone) {
+      InspectionTone.success => (_greenWash, _green, Icons.verified_rounded),
+      InspectionTone.info => (_blueWash, _blue, Icons.schedule_rounded),
+      InspectionTone.warning => (_amberWash, _amber, Icons.schedule_rounded),
+      InspectionTone.danger => (_redWash, _red, Icons.error_outline_rounded),
+      InspectionTone.neutral => (_quietWash, _line, Icons.info_outline),
+    };
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -488,8 +500,10 @@ class PropertyVerificationProgressView extends StatelessWidget {
               ),
               if (total > 0)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: completed == total ? _greenWash : _blueWash,
                     borderRadius: BorderRadius.circular(8),
@@ -609,16 +623,16 @@ class PropertyVerificationProgressView extends StatelessWidget {
               description: i == 1 && raw == 'declined'
                   ? (declineReason ?? 'The Agent declined this request.')
                   : i == 4 && raw == 'approved' && !published
-                      ? 'The Administrator approved the property. Publication '
-                          'is recorded separately and has not happened yet.'
-                      : InspectionLifecycle.stageDescription(i),
+                  ? 'The Administrator approved the property. Publication '
+                        'is recorded separately and has not happened yet.'
+                  : InspectionLifecycle.stageDescription(i),
               state: i == failedStage
                   ? _Milestone.failed
                   : i < index
-                      ? _Milestone.done
-                      : i == index
-                          ? _Milestone.current
-                          : _Milestone.pending,
+                  ? _Milestone.done
+                  : i == index
+                  ? _Milestone.current
+                  : _Milestone.pending,
               timestamp: milestoneTimes[i],
               isLast: i == InspectionLifecycle.stageTitles.length - 1,
             ),
@@ -656,8 +670,9 @@ class PropertyVerificationProgressView extends StatelessWidget {
                     child: Container(
                       width: 2,
                       margin: const EdgeInsets.symmetric(vertical: 3),
-                      color:
-                          state == _Milestone.done ? _greenWash : const Color(0xFFE2E8F0),
+                      color: state == _Milestone.done
+                          ? _greenWash
+                          : const Color(0xFFE2E8F0),
                     ),
                   ),
               ],
@@ -751,23 +766,23 @@ class PropertyVerificationProgressView extends StatelessWidget {
     final label = status == 'verified'
         ? 'Verified'
         : status == 'rejected'
-            ? 'Rejected'
-            : status == 'information_requested'
-                ? 'Correction Required'
-                : submission == 'under_review'
-                    ? 'Under Review'
-                    : hasDocument
-                        ? 'Evidence Submitted'
-                        : 'Awaiting Owner Evidence';
+        ? 'Rejected'
+        : status == 'information_requested'
+        ? 'Correction Required'
+        : submission == 'under_review'
+        ? 'Under Review'
+        : hasDocument
+        ? 'Evidence Submitted'
+        : 'Awaiting Owner Evidence';
     final tone = status == 'verified'
         ? InspectionTone.success
         : status == 'rejected' || status == 'information_requested'
-            ? InspectionTone.danger
-            : submission == 'under_review'
-                ? InspectionTone.info
-                : hasDocument
-                    ? InspectionTone.warning
-                    : InspectionTone.neutral;
+        ? InspectionTone.danger
+        : submission == 'under_review'
+        ? InspectionTone.info
+        : hasDocument
+        ? InspectionTone.warning
+        : InspectionTone.neutral;
     final filename = (evidence?.filename ?? '').trim();
     final type = (evidence?.documentType ?? '').trim();
     final mime = (evidence?.mimeType ?? '').trim();
@@ -777,8 +792,11 @@ class PropertyVerificationProgressView extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(Icons.account_balance_outlined,
-                  size: 20, color: _blue),
+              const Icon(
+                Icons.account_balance_outlined,
+                size: 20,
+                color: _blue,
+              ),
               const SizedBox(width: 10),
               const Expanded(
                 child: Text(
@@ -793,6 +811,24 @@ class PropertyVerificationProgressView extends StatelessWidget {
               InspectionStatusPill(label: label, tone: tone),
             ],
           ),
+          if (!hasDocument) ...<Widget>[
+            const SizedBox(height: 10),
+            const Text(
+              'Ownership evidence required',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: _ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'The Property Owner has not submitted ownership documents. '
+              'Verification cannot continue until the required evidence is '
+              'provided.',
+              style: TextStyle(fontSize: 13, height: 1.45, color: _muted),
+            ),
+          ],
           const SizedBox(height: 12),
           if (hasDocument) ...<Widget>[
             Row(
@@ -849,8 +885,8 @@ class PropertyVerificationProgressView extends StatelessWidget {
             status.isEmpty
                 ? 'Not yet verified'
                 : status == 'verified'
-                    ? 'Verified'
-                    : status.replaceAll('_', ' '),
+                ? 'Verified'
+                : status.replaceAll('_', ' '),
           ),
           if (evidence?.confirmed == true)
             _fact('Agent review', 'Confirmed by the assigned Agent'),
@@ -859,11 +895,7 @@ class PropertyVerificationProgressView extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 evidence!.reason.trim(),
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: _red,
-                ),
+                style: const TextStyle(fontSize: 13, height: 1.4, color: _red),
               ),
             ),
           if (hasDocument && onViewOwnershipDocument != null) ...<Widget>[
@@ -885,21 +917,21 @@ class PropertyVerificationProgressView extends StatelessWidget {
   /// Used only if a caller has not supplied the existing panorama component.
   /// It states availability without inventing a preview image.
   Widget _panoramaUnavailableCard() => _card(
-        child: Row(
-          children: <Widget>[
-            const Icon(Icons.threesixty_outlined, size: 20, color: _blue),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                panoramaId == null
-                    ? 'No 360° panorama is available for this property.'
-                    : 'A 360° panorama is available for this property.',
-                style: const TextStyle(fontSize: 14, color: _ink),
-              ),
-            ),
-          ],
+    child: Row(
+      children: <Widget>[
+        const Icon(Icons.threesixty_outlined, size: 20, color: _blue),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            panoramaId == null
+                ? 'No 360° panorama is available for this property.'
+                : 'A 360° panorama is available for this property.',
+            style: const TextStyle(fontSize: 14, color: _ink),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _collapsed({
     required IconData icon,
@@ -933,34 +965,69 @@ class PropertyVerificationProgressView extends StatelessWidget {
   }
 
   List<Widget> _propertyInformation() => <Widget>[
-        _fact('Property', listing.displayTitle),
-        _fact('Address', listing.address.trim().isEmpty ? 'Not provided' : listing.address.trim()),
-        _fact('Monthly rent', listing.rentDisplay),
-        _fact('Floor space', listing.sizeDisplay),
-        _fact('Property type', (listing.propertyType ?? '').trim().isEmpty ? 'Not provided' : listing.propertyType!),
-        _fact('Photographs', listing.photoCount == null ? 'Not reported' : '${listing.photoCount}'),
-        _fact('Missing required fields', listing.missingRequiredFields.isEmpty ? 'None recorded' : listing.missingRequiredFields.join(', ')),
-      ];
+    _fact('Property', listing.displayTitle),
+    _fact(
+      'Address',
+      listing.address.trim().isEmpty ? 'Not provided' : listing.address.trim(),
+    ),
+    _fact('Monthly rent', listing.rentDisplay),
+    _fact('Floor space', listing.sizeDisplay),
+    _fact(
+      'Property type',
+      (listing.propertyType ?? '').trim().isEmpty
+          ? 'Not provided'
+          : listing.propertyType!,
+    ),
+    _fact(
+      'Photographs',
+      listing.photoCount == null ? 'Not reported' : '${listing.photoCount}',
+    ),
+    _fact(
+      'Missing required fields',
+      listing.missingRequiredFields.isEmpty
+          ? 'None recorded'
+          : listing.missingRequiredFields.join(', '),
+    ),
+  ];
 
   List<Widget> _assignmentInformation() => <Widget>[
-        _fact('Assigned Agent', (agentName ?? listing.agentName ?? '').trim().isEmpty ? 'Not named' : (agentName ?? listing.agentName)!.trim()),
-        _fact('Agency', (agency ?? '').trim().isEmpty ? 'Not provided' : agency!.trim()),
-        _fact('Assignment status', (assignmentStatus ?? listing.assignmentStatus ?? '').trim().isEmpty ? 'No assignment recorded' : (assignmentStatus ?? listing.assignmentStatus)!.trim()),
-        _fact('Requested', _formatOptional(listing.requestedAt)),
-        _fact('Agent responded', _formatOptional(listing.respondedAt)),
-        _fact('Inspection submitted', _formatOptional(listing.agentSubmittedAt)),
-        _fact('Checklist updated', _formatOptional(listing.inspectionUpdatedAt)),
-      ];
+    _fact(
+      'Assigned Agent',
+      (agentName ?? listing.agentName ?? '').trim().isEmpty
+          ? 'Not named'
+          : (agentName ?? listing.agentName)!.trim(),
+    ),
+    _fact(
+      'Agency',
+      (agency ?? '').trim().isEmpty ? 'Not provided' : agency!.trim(),
+    ),
+    _fact(
+      'Assignment status',
+      (assignmentStatus ?? listing.assignmentStatus ?? '').trim().isEmpty
+          ? 'No assignment recorded'
+          : (assignmentStatus ?? listing.assignmentStatus)!.trim(),
+    ),
+    _fact('Requested', _formatOptional(listing.requestedAt)),
+    _fact('Agent responded', _formatOptional(listing.respondedAt)),
+    _fact('Inspection submitted', _formatOptional(listing.agentSubmittedAt)),
+    _fact('Checklist updated', _formatOptional(listing.inspectionUpdatedAt)),
+  ];
 
   List<Widget> _verificationRequirements() => <Widget>[
-        _fact('Ownership evidence', _ownershipText()),
-        _fact('Panorama', panoramaId == null ? 'Not confirmed' : 'Confirmed'),
-        _fact('On-site checks', listing.inspectionProgressDisplay),
-        if ((ownershipCorrection ?? '').trim().isNotEmpty)
-          _fact('Ownership correction', ownershipCorrection!.trim()),
-        if (blockers.isNotEmpty)
-          _fact('Outstanding', blockers.join('; ')),
-      ];
+    _fact('Ownership evidence', _ownershipText()),
+    _fact('Panorama', panoramaId == null ? 'Not confirmed' : 'Confirmed'),
+    _fact('On-site checks', listing.inspectionProgressDisplay),
+    // Saved physical results from the authorized inspection response. An
+    // unchecked item is "Not confirmed", never a fabricated pass.
+    for (final check in checks.entries)
+      _fact(
+        checkLabels[check.key] ?? check.key,
+        check.value ? 'Confirmed' : 'Not confirmed',
+      ),
+    if ((ownershipCorrection ?? '').trim().isNotEmpty)
+      _fact('Ownership correction', ownershipCorrection!.trim()),
+    if (blockers.isNotEmpty) _fact('Outstanding', blockers.join('; ')),
+  ];
 
   String _ownershipText() {
     final status = (ownershipProofStatus ?? listing.ownershipProofStatus ?? '')
@@ -971,42 +1038,38 @@ class PropertyVerificationProgressView extends StatelessWidget {
   }
 
   Widget _fact(String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SizedBox(
-              width: 108,
-              child: Text(
-                label,
-                style: const TextStyle(fontSize: 13, color: _muted),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: _ink,
-                ),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: 108,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, color: _muted),
+          ),
         ),
-      );
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(fontSize: 13, height: 1.4, color: _ink),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _card({required Widget child}) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: SitewiseM3.surface,
-          border: Border.all(color: _line),
-          borderRadius: BorderRadius.circular(_cardRadius),
-        ),
-        child: child,
-      );
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: SitewiseM3.surface,
+      border: Border.all(color: _line),
+      borderRadius: BorderRadius.circular(_cardRadius),
+    ),
+    child: child,
+  );
 
   static String _formatOptional(String? value) {
     final text = (value ?? '').trim();
@@ -1033,64 +1096,64 @@ class PropertyVerificationProgressSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.fromLTRB(_gutter, 12, _gutter, 28),
-        children: <Widget>[
-          _block(height: 88),
-          const SizedBox(height: _sectionGap),
-          _block(height: 78),
-          const SizedBox(height: _sectionGap),
-          _block(height: 96),
-          const SizedBox(height: _sectionGap),
-          _block(height: 260),
-          const SizedBox(height: _sectionGap),
-          _block(height: 52),
-          const SizedBox(height: _sectionGap),
-          _block(height: 52),
-          const SizedBox(height: _sectionGap),
-          _block(height: 52),
-        ],
-      );
+    padding: const EdgeInsets.fromLTRB(_gutter, 12, _gutter, 28),
+    children: <Widget>[
+      _block(height: 88),
+      const SizedBox(height: _sectionGap),
+      _block(height: 78),
+      const SizedBox(height: _sectionGap),
+      _block(height: 96),
+      const SizedBox(height: _sectionGap),
+      _block(height: 260),
+      const SizedBox(height: _sectionGap),
+      _block(height: 52),
+      const SizedBox(height: _sectionGap),
+      _block(height: 52),
+      const SizedBox(height: _sectionGap),
+      _block(height: 52),
+    ],
+  );
 
   Widget _block({required double height}) => Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: SitewiseM3.surface,
-          border: Border.all(color: _line),
-          borderRadius: BorderRadius.circular(_cardRadius),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Container(
-                height: 12,
-                width: 140,
-                decoration: BoxDecoration(
-                  color: _quietWash,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                height: 10,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: _quietWash,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                height: 10,
-                width: 180,
-                decoration: BoxDecoration(
-                  color: _quietWash,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-            ],
+    height: height,
+    decoration: BoxDecoration(
+      color: SitewiseM3.surface,
+      border: Border.all(color: _line),
+      borderRadius: BorderRadius.circular(_cardRadius),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            height: 12,
+            width: 140,
+            decoration: BoxDecoration(
+              color: _quietWash,
+              borderRadius: BorderRadius.circular(6),
+            ),
           ),
-        ),
-      );
+          const SizedBox(height: 10),
+          Container(
+            height: 10,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: _quietWash,
+              borderRadius: BorderRadius.circular(5),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            height: 10,
+            width: 180,
+            decoration: BoxDecoration(
+              color: _quietWash,
+              borderRadius: BorderRadius.circular(5),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

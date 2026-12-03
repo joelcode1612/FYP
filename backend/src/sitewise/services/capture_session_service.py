@@ -29,7 +29,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
@@ -829,6 +829,40 @@ def fail_job(session: Session, *, job_id: uuid.UUID, message: str) -> None:
         session.add(record_session)
     session.add(job)
     session.commit()
+
+
+def pending_agent_panorama(
+    session: Session, *, property_id: int, user_id: Any,
+    active_panorama_id: Any,
+) -> Panorama | None:
+    """Find the Agent's latest completed replacement for the active tour."""
+    row = session.execute(text("""
+        SELECT p.*
+          FROM fyp.panoramas p
+          JOIN fyp.capture_sessions cs ON cs.id = p.session_id
+          LEFT JOIN fyp.panoramas active ON active.panorama_id = :active_id
+          LEFT JOIN fyp.capture_sessions active_cs ON active_cs.id = active.session_id
+         WHERE p.property_id = :pid AND cs.property_id = p.property_id
+           AND cs.owner_id = :uid AND cs.status = 'completed'
+           AND p.panorama_id IS DISTINCT FROM active.panorama_id
+           AND (active_cs.id IS NULL OR cs.created_at > active_cs.created_at)
+           AND p.published_at IS NULL
+           AND p.verification_status IS DISTINCT FROM 'rejected'
+           AND NULLIF(btrim(p.storage_path), '') IS NOT NULL
+           AND (cs.capture_mode NOT IN :backend_modes OR EXISTS (
+               SELECT 1 FROM fyp.panorama_jobs j
+                WHERE j.session_id = cs.id AND j.status = 'done'
+                  AND j.output_storage_path = p.storage_path
+           ))
+         ORDER BY cs.created_at DESC, p.created_at DESC, p.panorama_id DESC
+         LIMIT 1
+    """).bindparams(bindparam("backend_modes", expanding=True)), {
+        "pid": str(property_id),
+        "uid": str(user_id),
+        "active_id": active_panorama_id,
+        "backend_modes": sorted(BACKEND_STITCH_MODES),
+    }).mappings().first()
+    return Panorama.model_validate(dict(row)) if row is not None else None
 
 
 def latest_property_panorama(

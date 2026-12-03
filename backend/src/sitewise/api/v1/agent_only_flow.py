@@ -188,6 +188,60 @@ def _require_requestable_listing(prop: dict) -> None:
     # information. The completeness gate remains mandatory at Admin submit.
 
 
+def _submit_ownership_for_agent_request(
+    session: Session, property_id: int, user: Provider,
+) -> None:
+    """Record the Owner's ownership submission alongside the Agent request.
+
+    The Owner sends proof and the Agent request in ONE operation. Uploading a
+    readable document used to satisfy ``require_submitted_ownership_proof``
+    while leaving ``property_verification.ownership_status`` at
+    ``not_submitted``. The Agent's authoritative readiness classifier then
+    reported ``await_owner_proof`` forever, even though the document was
+    present and the assignment had been accepted.
+
+    This writes only the SUBMISSION state ("pending", never "verified"). The
+    assigned Agent still reviews and confirms the current document, and the
+    Administrator keeps the existing approval step.
+    """
+    existing = session.execute(text("""
+        SELECT ownership_status FROM fyp.property_verification
+         WHERE property_id=:pid
+    """), {'pid': int(property_id)}).scalar()
+    if existing is None:
+        session.execute(text("""
+            INSERT INTO fyp.property_verification
+              (verification_id, property_id, listing_status, ownership_status,
+               submitted_by, publication_eligible, version, created_at, updated_at)
+            VALUES (:vid, :pid, 'not_submitted', 'pending',
+                    :uid, FALSE, 1, now(), now())
+        """), {
+            'vid': uuid.uuid4(),
+            'pid': int(property_id),
+            'uid': str(user.user_id),
+        })
+    elif existing in ('not_submitted', 'rejected', 'information_requested'):
+        session.execute(text("""
+            UPDATE fyp.property_verification
+               SET ownership_status='pending', submitted_by=:uid,
+                   version=coalesce(version, 1) + 1, updated_at=now()
+             WHERE property_id=:pid
+        """), {'pid': int(property_id), 'uid': str(user.user_id)})
+    else:
+        # A live review or verified state is never downgraded by a repeat
+        # Agent request.
+        return
+    session.add(VerificationAudit(
+        property_id=int(property_id),
+        verification_id=_ownership_verification_id(session, property_id),
+        verification_type='ownership',
+        previous_status=existing or 'not_submitted',
+        new_status='pending',
+        action='ownership_submitted',
+        reason='Ownership proof submitted with the Agent request.',
+    ))
+
+
 @router.post('/properties/{property_id}/request-agent')
 def request_agent(property_id: int, payload: AgentRequest, session: Db, user: Provider) -> dict:
     _require_requestable_listing(_owner_property(session, property_id, user))
@@ -195,6 +249,7 @@ def request_agent(property_id: int, payload: AgentRequest, session: Db, user: Pr
     # Lock the listing before checking the assignment, matching the owner edit path.
     _require_requestable_listing(_owner_property(session, property_id, user, for_update=True))
     require_submitted_ownership_proof(session, property_id)
+    _submit_ownership_for_agent_request(session, property_id, user)
     primary_photo = session.execute(text("""
         SELECT 1
           FROM fyp.property_photos

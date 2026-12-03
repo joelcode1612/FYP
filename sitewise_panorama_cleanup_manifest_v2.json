@@ -1,0 +1,184 @@
+{
+  "version": 2,
+  "project": "https://lzdpjwmcjbhtkzkqudyt.supabase.co",
+  "bucket": "property-panoramas",
+  "database": [
+    "localhost",
+    5432,
+    "Final_Location_Analysis",
+    "postgres"
+  ],
+  "eligible": {},
+  "blocked": {
+    "d2dab63c-4b7d-5472-8f73-c9f0e685c64b": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 236214151
+    },
+    "d761757c-9751-51d9-8895-bd285de6b9f1": {
+      "reason": "Protected capture status: completed",
+      "files": 57,
+      "bytes": 189342304
+    },
+    "6f00b834-5caf-5605-b419-43b8f9f04d85": {
+      "reason": "Protected capture status: completed",
+      "files": 45,
+      "bytes": 157292047
+    },
+    "9b144308-a50e-57b3-af50-2feee8677801": {
+      "reason": "Referenced by panorama record (including pending/approved/published)",
+      "files": 45,
+      "bytes": 151973708
+    },
+    "3a2c73f5-dfb3-5f6f-bd8d-94adbf233b24": {
+      "reason": "Protected capture status: completed",
+      "files": 45,
+      "bytes": 150848886
+    },
+    "9735dab3-658c-58b4-a8cf-2d8619432c5c": {
+      "reason": "Protected capture status: completed",
+      "files": 45,
+      "bytes": 149069034
+    },
+    "9f69977b-58e4-5fa2-a390-f13645498b9d": {
+      "reason": "Protected capture status: completed",
+      "files": 45,
+      "bytes": 147846803
+    },
+    "cecbae74-d193-518e-bdfe-53b7ae71e717": {
+      "reason": "Referenced by panorama record (including pending/approved/published)",
+      "files": 45,
+      "bytes": 146638870
+    },
+    "412872e8-86f1-59c7-9a0c-327aba565808": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 141286905
+    },
+    "b2c7ce4a-1d97-51df-b4a7-c90ee1ea44e7": {
+      "reason": "Protected capture status: capturing",
+      "files": 42,
+      "bytes": 141146871
+    },
+    "ea5e4def-09fd-55aa-be5d-fb8c0c5d5994": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 130636168
+    },
+    "6c42a607-77b0-5ea1-81a5-1cc60251bf88": {
+      "reason": "Referenced by panorama record (including pending/approved/published)",
+      "files": 45,
+      "bytes": 130535431
+    },
+    "9957f8be-84e4-586e-bae2-bc193e027bff": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 128575026
+    },
+    "b19cfbdf-d7f7-57c0-8421-7430166d6ad9": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 127675869
+    },
+    "c3eba0b9-43c5-5ff8-a869-968a4074f76a": {
+      "reason": "Protected capture status: uploaded",
+      "files": 38,
+      "bytes": 127110468
+    },
+    "b07fd8fd-06df-5f34-a403-d1d2a10327de": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 125481576
+    },
+    "f78a22a4-4f57-5fb0-a472-3d1ab3c059f7": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 125386260
+    },
+    "b354208b-4847-5a61-b80d-00aefa327606": {
+      "reason": "Protected capture status: completed",
+      "files": 38,
+      "bytes": 122276904
+    },
+    "e52754be-a98c-5c3c-b677-9af9aa3ddba0": {
+      "reason": "Protected capture status: completed",
+      "files": 39,
+      "bytes": 122254032
+    },
+    "663b7e59-9355-599d-a353-da1249693dd5": {
+      "reason": "Protected capture status: capturing",
+      "files": 37,
+      "bytes": 120923034
+    },
+    "46e54dbd-2bbb-51a4-a45f-66a434c0476f": {
+      "reason": "Protected capture status: completed",
+      "files": 33,
+      "bytes": 108729908
+    },
+    "07f5cb65-e3fb-5617-98d3-ba0b6c292c87": {
+      "reason": "Protected capture status: capturing",
+      "files": 24,
+      "bytes": 66869802
+    },
+    "18c3b114-5feb-587c-ae38-61aea399a5f5": {
+      "reason": "Protected capture status: capturing",
+      "files": 23,
+      "bytes": 62523326
+    },
+    "c40a1f81-4a48-5d18-a727-17bc8c43bf33": {
+      "reason": "Protected capture status: capturing",
+      "files": 16,
+      "bytes": 51677817
+    },
+    "1099a807-e0d7-5fd9-8cde-b22105ffe0a3": {
+      "reason": "Protected capture status: completed",
+      "files": 15,
+      "bytes": 46131825
+    },
+    "48f68960-8e42-50ba-ba1b-3b25f238e1ac": {
+      "reason": "Protected capture status: capturing",
+      "files": 15,
+      "bytes": 39880517
+    },
+    "3badd970-9c9c-590a-a049-a5bfb16bee7b": {
+      "reason": "Protected capture status: capturing",
+      "files": 12,
+      "bytes": 38428116
+    },
+    "d14be96a-a80a-59d7-a3e7-13c6161b171d": {
+      "reason": "Protected capture status: capturing",
+      "files": 9,
+      "bytes": 30756255
+    },
+    "36b5f8b5-6039-5c6a-a849-09a1115de05f": {
+      "reason": "Protected capture status: completed",
+      "files": 57,
+      "bytes": 30102056
+    },
+    "6f635fc3-a73e-50cb-8dbe-3c07efcd2522": {
+      "reason": "Protected capture status: completed",
+      "files": 49,
+      "bytes": 22790407
+    },
+    "423dffcb-af97-5ae7-8723-833e39df5a29": {
+      "reason": "Protected capture status: completed",
+      "files": 45,
+      "bytes": 22221611
+    },
+    "be8b5216-589a-5959-9acd-da0b2ef6bb10": {
+      "reason": "Protected capture status: capturing",
+      "files": 3,
+      "bytes": 10684593
+    },
+    "def3f093-1146-5c0b-8efb-f4b7e52cf2c1": {
+      "reason": "Protected capture status: capturing",
+      "files": 2,
+      "bytes": 6432098
+    },
+    "86ba41a7-c936-59ee-b581-038d41cd7f1d": {
+      "reason": "Protected capture status: completed",
+      "files": 1,
+      "bytes": 554953
+    }
+  }
+}

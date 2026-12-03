@@ -65,7 +65,7 @@ def list_catalog_properties(
     repository keeps working unchanged. The bearer token is verified by the
     same ``CurrentUser`` dependency used by every other protected endpoint.
     """
-    total = int(session.execute(text("SELECT count(*) FROM fyp.catalogue_properties")).scalar_one())
+    total = int(session.execute(text(f"SELECT count(*) {PROPERTY_FROM}")).scalar_one())
     rows = (
         session.execute(
             text(
@@ -86,7 +86,7 @@ def list_catalog_properties(
 
 @router.get("/properties/count")
 def catalogue_count(session: AnalyticsSession, _user: CurrentUser) -> dict:
-    total = session.execute(text("SELECT count(*) FROM fyp.catalogue_properties")).scalar_one()
+    total = session.execute(text(f"SELECT count(*) {PROPERTY_FROM}")).scalar_one()
     return {"meta": {"total": int(total)}}
 
 

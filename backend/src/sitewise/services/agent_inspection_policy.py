@@ -346,11 +346,12 @@ def owner_evidence_edit_block(session: Session, property_id: int) -> str | None:
 
 
 def require_submitted_ownership_proof(session: Session, property_id: int) -> None:
-    """An upload and an Admin submission are different operations.
+    """Require a readable, active ownership document before an Agent request.
 
-    Ownership proof only has to be an uploaded, readable private file here.
-    Formal review is started later, by the assigned Agent, as part of the
-    complete verification package.
+    An upload and a submission are different operations: this guard checks the
+    readable file. ``/ownership/request-agent`` records the Owner's submission
+    state ("pending") in the same operation; formal review and confirmation
+    remain with the assigned Agent and the Administrator.
     """
     available, _ = ownership_proof_state(session, property_id)
     if not available:

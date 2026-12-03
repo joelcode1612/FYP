@@ -13,6 +13,8 @@ import 'package:fyp/core/utils/capture_log.dart';
 import 'package:fyp/features/capture_360/application/frame_upload_queue.dart';
 import 'package:fyp/features/capture_360/data/api_panorama_viewer_repository.dart';
 import 'package:fyp/features/capture_360/data/sphere/sitewise_sphere_session_store.dart';
+import 'package:fyp/features/capture_360/domain/sphere/sphere_capture_session.dart'
+    show CaptureSessionStatus;
 import 'package:fyp/features/capture_360/presentation/pages/ar_capture_mobile_page.dart'
     show CaptureIntent;
 import 'package:fyp/features/panorama_viewer/presentation/pages/panorama_fullscreen_page.dart';
@@ -21,8 +23,8 @@ import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 /// The **360° Property Tour** section of the authorized Agent property
 /// detail (spec §9).
 ///
-/// It answers the question "is there a panorama for THIS property?" from
-/// every honest source, in priority order:
+/// A pending candidate comes from FastAPI and has its own review action.
+/// The property preview uses the following sources in order:
 ///
 ///  1. the CANONICAL `fyp.panoramas` row through FastAPI — what SiteWise
 ///     actually holds, visible from any device;
@@ -30,7 +32,7 @@ import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 ///     not been confirmed (or has never run);
 ///  3. nothing — the **Start 360° Capture** action.
 ///
-/// A local-only draft is displayed ONLY on the device that holds it ("Saved
+/// A local-only draft is displayed only on the device that holds it ("Saved
 /// on this device"); on another device the canonical read answers 404 and
 /// the section never claims a panorama SiteWise has not received. Pending
 /// uploads are resumed here (idempotently) so reopening the property
@@ -41,6 +43,8 @@ class ProviderPanoramaTourSection extends StatefulWidget {
     super.key,
     required this.propertyId,
     required this.onStartCapture,
+    this.onReviewPending,
+    this.onRecapture,
     this.beforeSync,
     this.onSynced,
     this.captureHint,
@@ -48,6 +52,7 @@ class ProviderPanoramaTourSection extends StatefulWidget {
     this.title = '360° Property Tour',
     this.captureDate,
     this.assignedAgent,
+    this.captureRestrictionReason,
   });
 
   final int propertyId;
@@ -62,12 +67,16 @@ class ProviderPanoramaTourSection extends StatefulWidget {
   final String? captureDate;
   final String? assignedAgent;
 
-  /// Opens the capture flow with an explicit operation. The section derives
-  /// the intent from its own verified state so the operations are never
-  /// confused: a pending candidate opens its review, an unfinished attempt
-  /// resumes, a completed tour is recaptured as a fresh attempt, and a
-  /// property without a tour starts its first capture.
+  /// Why capture is currently unavailable. Supplied by the caller that knows
+  /// the authoritative workflow; shown instead of generic capture guidance.
+  final String? captureRestrictionReason;
+
   final ValueChanged<CaptureIntent>? onStartCapture;
+  final VoidCallback? onReviewPending;
+
+  /// Starts a FRESH independent attempt while an existing panorama or
+  /// unconfirmed candidate is retained. Never resumes the previous attempt.
+  final VoidCallback? onRecapture;
   final Future<bool> Function()? beforeSync;
   final Future<void> Function()? onSynced;
   final String? captureHint;
@@ -81,6 +90,8 @@ class _ProviderPanoramaTourSectionState
     extends State<ProviderPanoramaTourSection> {
   bool _loading = true;
   bool _lookupFailed = false;
+  bool _candidateLookupFailed = false;
+  int _loadRevision = 0;
   String? _draftTourId;
   String? _stationId;
   CanonicalPanorama? _canonical;
@@ -101,6 +112,12 @@ class _ProviderPanoramaTourSectionState
   @override
   void didUpdateWidget(ProviderPanoramaTourSection oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.propertyId != widget.propertyId ||
+        oldWidget.readOnly != widget.readOnly ||
+        (oldWidget.onReviewPending == null && widget.onReviewPending != null)) {
+      unawaited(_load());
+      return;
+    }
     if (oldWidget.beforeSync == null &&
         widget.beforeSync != null &&
         !_loading &&
@@ -115,6 +132,7 @@ class _ProviderPanoramaTourSectionState
     if (!mounted) return;
     setState(() => _loading = true);
     final pid = widget.propertyId;
+    final revision = ++_loadRevision;
 
     VirtualTour? tour;
     try {
@@ -152,15 +170,20 @@ class _ProviderPanoramaTourSectionState
       localPath = tourPath;
     }
     // ...then the capture session's own stitched record.
-    if (localPath == null && tour != null) {
+    String? cachedPanoramaId;
+    var cancelled = false;
+    if (tour != null) {
       try {
         final session = await SitewiseSphereSessionStore(
           frameStore: ServiceLocator.frameStore,
           tourId: tour.id,
           stationId: stationId,
         ).getSession(stationId ?? tour.id);
+        cachedPanoramaId = session?.backendPanoramaId;
+        cancelled = session?.status == CaptureSessionStatus.abandoned;
         final stitched = session?.localPanoramaPath;
-        if (stitched != null &&
+        if (localPath == null &&
+            stitched != null &&
             stitched.isNotEmpty &&
             await File(stitched).exists()) {
           localPath = stitched;
@@ -183,7 +206,7 @@ class _ProviderPanoramaTourSectionState
     // Keep the last saved file viewable without syncing it as the new attempt.
     String? previousPath;
     final unfinished = tour != null && tour.status != VirtualTourStatus.ready;
-    if (localPath == null && unfinished) {
+    if (unfinished && canonical == null) {
       try {
         final previous = await ServiceLocator.tourRepo
             .latestReadyInspectionCapture('$pid');
@@ -196,22 +219,44 @@ class _ProviderPanoramaTourSectionState
       }
     }
 
-    final candidateId = queueState?.panorama?.panoramaId;
-    final candidateAwaitingConfirmation =
-        queueState?.panoramaConfirmed == true &&
-        (canonical == null || candidateId != canonical.panoramaId);
-    if (candidateAwaitingConfirmation) {
-      // A generated candidate is visible only through the capture review. It
-      // must never replace the active canonical preview before the Agent
-      // explicitly accepts it.
+    final cachedId = cachedPanoramaId ?? queueState?.panorama?.panoramaId;
+    final unconfirmedCache = cachedId == null
+        ? queueState?.panoramaConfirmed == true
+        : cachedId != canonical?.panoramaId;
+
+    // A pending candidate can only exist when a completed replacement newer
+    // than the active tour exists server-side. When the canonical row is
+    // already pinned and this device holds no newer unconfirmed attempt, the
+    // probe cannot find anything and would only log a guaranteed 404 — skip
+    // it. An unknown canonical read (lookupFailed) or no canonical row at all
+    // keeps the probe, so genuine candidates are still discovered.
+    final candidatePossible =
+        lookupFailed || canonical == null || unconfirmedCache || cancelled;
+    var candidateAwaitingConfirmation = false;
+    var candidateLookupFailed = false;
+    if (!widget.readOnly &&
+        widget.onReviewPending != null &&
+        candidatePossible) {
+      try {
+        candidateAwaitingConfirmation =
+            await ServiceLocator.panoramaViews.pendingForProperty(pid) != null;
+      } on Object catch (error) {
+        candidateLookupFailed = true;
+        CaptureLog.log('Pending panorama lookup failed for $pid: $error');
+      }
+    }
+
+    if (candidateAwaitingConfirmation || unconfirmedCache || cancelled) {
+      // A cached candidate is never the property's active preview.
       localPath = null;
     }
-    if (!mounted) return;
+    if (!mounted || revision != _loadRevision) return;
     setState(() {
       _queueState = queueState;
       _localPanoramaPath = localPath;
       _previousPanoramaPath = previousPath;
-      _unfinishedCapture = unfinished;
+      _unfinishedCapture = unfinished && !cancelled && !unconfirmedCache;
+      _candidateLookupFailed = candidateLookupFailed;
       _candidateAwaitingConfirmation = candidateAwaitingConfirmation;
       _canonical = canonical;
       _lookupFailed = lookupFailed;
@@ -219,14 +264,18 @@ class _ProviderPanoramaTourSectionState
       _stationId = stationId;
       _loading = false;
     });
-    if (!_syncing &&
+    if (!candidateLookupFailed &&
+        !_syncing &&
         widget.beforeSync != null &&
         localPath != null &&
         queueState?.panoramaConfirmed != true) {
       unawaited(_syncDraft());
       return;
     }
-    if (tourId != null &&
+    if (!candidateAwaitingConfirmation &&
+        !candidateLookupFailed &&
+        !cancelled &&
+        tourId != null &&
         queueState != null &&
         ((widget.onStartCapture != null && !queueState.panoramaConfirmed) ||
             (queueState.panoramaConfirmed &&
@@ -244,38 +293,32 @@ class _ProviderPanoramaTourSectionState
   /// confirmed the canonical row; a local-only draft never claims cloud
   /// state.
   String get _statusLabel {
-    if (_syncing) return 'Syncing 360° tour';
-    if (_candidateAwaitingConfirmation) {
-      return _canonical != null
-          ? 'New panorama ready for review — current tour still active'
-          : 'New panorama ready for review';
+    if (_candidateAwaitingConfirmation) return 'Awaiting confirmation';
+    if (_syncing || (_queueState?.anyPending ?? false)) return 'Uploading';
+    if (_unfinishedCapture) return 'Capture in progress';
+    if (_localPanoramaPath != null &&
+        _queueState?.panorama?.status == FrameUploadState.failedRetryable) {
+      return 'Capture failed';
     }
-    if (_hasLocalDraft && _queueState?.panoramaConfirmed != true) {
-      return 'Saved on this device';
-    }
-    if (_previousPanoramaPath != null) return 'Saved on this device';
     if (_canonical != null) {
       final verification = _canonical!.verificationStatus;
+      // Administrator approval is separate from the Agent's confirmation.
       if (verification == 'approved' || _canonical!.publishedAt != null) {
-        return 'Saved to SiteWise';
+        return 'Approved';
       }
-      return 'Saved to SiteWise — Draft, not yet approved';
+      return 'Confirmed';
     }
-    if (_localPanoramaPath != null) {
-      if (_queueState != null &&
-          _queueState!.panorama != null &&
-          !_queueState!.panoramaConfirmed &&
-          _queueState!.panorama!.status == FrameUploadState.failedRetryable) {
-        return 'Saved on this device — sync needs a retry';
-      }
-      return 'Saved on this device';
-    }
+    if (_hasLocalDraft || _previousPanoramaPath != null) return 'Processing';
+    if (_localPanoramaPath != null) return 'Processing';
     if (_lookupFailed) return 'Tour status unavailable';
     return _draftTourId != null ? 'Capture draft' : 'No 360° tour yet';
   }
 
-  String? get _viewableLocalPath =>
-      _hasLocalDraft ? _localPanoramaPath : _previousPanoramaPath;
+  String? get _viewableLocalPath => _canonical != null
+      ? null
+      : _hasLocalDraft
+      ? _localPanoramaPath
+      : _previousPanoramaPath;
 
   bool get _hasPanorama => _canonical != null || _viewableLocalPath != null;
 
@@ -283,19 +326,27 @@ class _ProviderPanoramaTourSectionState
   /// each action always matches this intent, so "Recapture 360° tour" can
   /// never silently resume a completed attempt.
   CaptureIntent get _captureIntent {
-    if (_candidateAwaitingConfirmation) return CaptureIntent.reviewPending;
     if (_unfinishedCapture) return CaptureIntent.resume;
     return _hasPanorama ? CaptureIntent.recapture : CaptureIntent.start;
   }
 
   bool get _canOpenCapture =>
-      !widget.readOnly && !_syncing && widget.onStartCapture != null;
+      !widget.readOnly &&
+      !_syncing &&
+      !_candidateAwaitingConfirmation &&
+      !_candidateLookupFailed &&
+      widget.onStartCapture != null;
 
   Future<void> _syncDraft() async {
     final beforeSync = widget.beforeSync;
     final tourId = _draftTourId;
     final path = _localPanoramaPath;
-    if (_syncing || beforeSync == null || tourId == null || path == null) {
+    if (_syncing ||
+        _candidateAwaitingConfirmation ||
+        _candidateLookupFailed ||
+        beforeSync == null ||
+        tourId == null ||
+        path == null) {
       return;
     }
     setState(() {
@@ -305,7 +356,8 @@ class _ProviderPanoramaTourSectionState
     try {
       if (!await beforeSync() || !mounted) return;
       final frameStore = ServiceLocator.frameStore;
-      final stationId = _stationId ??
+      final stationId =
+          _stationId ??
           await SitewiseSphereSessionStore.stationIdForTour(
             frameStore: frameStore,
             tourId: tourId,
@@ -363,6 +415,7 @@ class _ProviderPanoramaTourSectionState
   }
 
   Color get _statusColor {
+    if (_candidateAwaitingConfirmation) return SitewiseColors.warning;
     if (_canonical != null) return SitewiseColors.success;
     if (_viewableLocalPath != null) return SitewiseColors.warning;
     return SitewiseM3.muted;
@@ -434,6 +487,31 @@ class _ProviderPanoramaTourSectionState
               ),
             ),
           if (!_loading) const SizedBox(height: 12),
+          if (!_loading && _candidateAwaitingConfirmation) ...[
+            const Text('Your panorama is ready for review.'),
+            const SizedBox(height: 8),
+            ProviderCardActions(
+              actions: [
+                ProviderCardAction(
+                  label: 'View panorama',
+                  icon: Icons.panorama_outlined,
+                  onPressed: widget.readOnly ? null : widget.onReviewPending,
+                  emphasis: ProviderCardActionEmphasis.primary,
+                ),
+                if (widget.onRecapture != null)
+                  ProviderCardAction(
+                    label: 'Recapture',
+                    icon: Icons.replay_outlined,
+                    onPressed: widget.onRecapture,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (!_loading && _candidateLookupFailed) ...[
+            const Text('Could not check for a panorama awaiting confirmation.'),
+            TextButton(onPressed: _load, child: const Text('Try again')),
+          ],
           if (_loading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
@@ -461,32 +539,29 @@ class _ProviderPanoramaTourSectionState
             ProviderCardActions(
               actions: [
                 ProviderCardAction(
-                  label: 'View 360° Panorama',
+                  label: 'View panorama',
                   icon: Icons.fullscreen_rounded,
                   onPressed: _openFullscreen,
                   emphasis: ProviderCardActionEmphasis.primary,
                 ),
-                if (_hasLocalDraft &&
-                    _queueState?.panoramaConfirmed != true &&
-                    widget.beforeSync != null)
+                // Upload/frame recovery stays automatic. It is not a separate
+                // user-facing capture operation.
+                if (_canOpenCapture || widget.onRecapture != null)
                   ProviderCardAction(
-                    label: _syncError == null ? 'Sync 360° tour' : 'Retry sync',
-                    icon: Icons.cloud_upload_outlined,
-                    onPressed: _syncing ? null : _syncDraft,
-                  ),
-                if (_canOpenCapture)
-                  ProviderCardAction(
-                    label: _candidateAwaitingConfirmation
-                        ? 'Review new panorama'
-                        : _unfinishedCapture
-                        ? 'Open 360° capture'
-                        : 'Recapture 360° tour',
+                    label: 'Recapture',
                     icon: Icons.replay_outlined,
-                    onPressed: () =>
-                        widget.onStartCapture?.call(_captureIntent),
+                    onPressed:
+                        widget.onRecapture ??
+                        () => widget.onStartCapture?.call(
+                          CaptureIntent.recapture,
+                        ),
                   ),
               ],
             ),
+          ] else if (_candidateAwaitingConfirmation ||
+              _candidateLookupFailed) ...[
+            if (_lookupFailed)
+              const Text('The existing panorama could not be checked.'),
           ] else if (_lookupFailed) ...[
             const SizedBox(height: 12),
             const Text('Could not check whether this property has a tour.'),
@@ -510,27 +585,38 @@ class _ProviderPanoramaTourSectionState
               ),
             ),
           ] else ...[
-            Text(
-              'Capture the adaptive 360° tour (44 directions) for this '
-              'property. The panorama is created on this device and saved as '
-              'a draft automatically.',
-              style: const TextStyle(
-                fontFamily: kFontFamily,
-                fontSize: 13,
-                color: SitewiseM3.muted,
-                height: 1.45,
+            if (_canOpenCapture)
+              const Text(
+                'Capture the adaptive 360° tour (44 directions) for this '
+                'property. The panorama is created on this device and saved '
+                'as a draft automatically.',
+                style: TextStyle(
+                  fontFamily: kFontFamily,
+                  fontSize: 13,
+                  color: SitewiseM3.muted,
+                  height: 1.45,
+                ),
+              )
+            else
+              Text(
+                widget.captureRestrictionReason ??
+                    '360° capture is not available for this property.',
+                style: const TextStyle(
+                  fontFamily: kFontFamily,
+                  fontSize: 13,
+                  color: SitewiseM3.muted,
+                  height: 1.45,
+                ),
               ),
-            ),
             const SizedBox(height: 12),
             ProviderCardActions(
               actions: [
                 if (_canOpenCapture)
                   ProviderCardAction(
-                    label: _candidateAwaitingConfirmation
-                        ? 'Review new panorama'
-                        : _unfinishedCapture
-                        ? 'Open 360° capture'
-                        : 'Start 360° capture',
+                    // One capture operation. An unfinished attempt is
+                    // resumed INTERNALLY via _captureIntent; no separate
+                    // "Resume" control is shown and no saved frames are lost.
+                    label: 'Capture',
                     icon: Icons.camera_alt_outlined,
                     onPressed: () =>
                         widget.onStartCapture?.call(_captureIntent),
