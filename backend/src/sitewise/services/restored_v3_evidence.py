@@ -14,10 +14,10 @@ def read_evidence(m2_session,assessment):
     links=m2_session.execute(text('SELECT marketplace_assessment_id FROM public.m2_assessment_links WHERE m2_assessment_id=:id AND user_id=:owner AND revoked_at IS NULL'),{'id':assessment['id'],'owner':assessment['owner_user_id']}).mappings().all()
     if len(links)!=1:raise M2ValidationError('Restored V3 requires one authorized active assessment binding.')
     with Session(marketplace_engine) as session:
-        row=session.execute(text('SELECT property_id FROM public.assessment WHERE assessment_id=:id AND user_id=:owner'),{'id':links[0]['marketplace_assessment_id'],'owner':assessment['owner_user_id']}).mappings().first()
+        row=session.execute(text('SELECT property_id FROM fyp.assessment WHERE assessment_id=:id AND user_id=:owner'),{'id':links[0]['marketplace_assessment_id'],'owner':assessment['owner_user_id']}).mappings().first()
         if row is None:raise M2ValidationError('The selected-property assessment is not owned by this account.')
         property_id=row['property_id']
-    if not property_id:return {'property':{},'peers':[],'state':'AUTHORIZED_NO_PROPERTY','source':'public.assessment'}
+    if not property_id:return {'property':{},'peers':[],'state':'AUTHORIZED_NO_PROPERTY','source':'fyp.assessment'}
     with Session(analytics_engine) as session:
         repository=CatalogRepository(session)
         evidence=repository.get_restored_v3_property_evidence(property_id)

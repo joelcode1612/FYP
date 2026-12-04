@@ -18,6 +18,7 @@ from sitewise.domain.m2_provenance import (
 from sitewise.project1.ai_processing_consent import not_granted as not_granted_consent
 from sitewise.project1.ai_processing_consent import not_granted_qg as not_granted_qg_consent
 from sitewise.services.instrument_authorization import instrument_is_usable
+from sitewise.services.active_m2_policy import is_active_m2_instrument
 from sitewise.services.ports.m2_repository_port import M2RepositoryPort
 
 
@@ -117,6 +118,9 @@ class ConfirmationService:
         if not instrument_is_usable(instrument):
             raise M2ConfirmationConflict('M2_INSTRUMENT_UNAUTHORIZED',
                 'An authorized instrument version is required before confirmation.')
+        if not is_active_m2_instrument(instrument):
+            raise M2ConfirmationConflict('LEGACY_M2_INSTRUMENT_RETIRED',
+                'Only Restored V3 supports new declaration reviews and confirmations.')
         answers = self.repo.get_latest_answers(assessment['id'], assessment['revision'])
         from sitewise.services.m2_service import M2Service
         projector=M2Service(self.repo)

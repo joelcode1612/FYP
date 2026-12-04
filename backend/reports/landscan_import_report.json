@@ -1,0 +1,96 @@
+{
+  "status": "IMPORTED_AND_VERIFIED",
+  "mode": "apply",
+  "created_at_utc": "2026-12-04T06:39:13.002751+00:00",
+  "database": {
+    "database_name": "Final_Location_Analysis",
+    "database_user": "postgres",
+    "server_address": "::1/128",
+    "server_port": 5432,
+    "subject_rows": 1849,
+    "p_count": 894,
+    "u_count": 955
+  },
+  "source": {
+    "folder": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\landscan_recovery_20261111",
+    "full_csv": "SiteWise_PU_47_Features_LandScan_Updated.csv",
+    "full_csv_rows": 1849,
+    "full_csv_sha256": "d771848d9c0dd760745ef012227d8892786b3737d5f3acb87e4a4754bc8b70fc",
+    "positive_csv": "SiteWise_P_LandScan_1000m_Recovered.csv",
+    "positive_csv_rows": 894,
+    "positive_csv_sha256": "64eea787b9ec163f1a19927db20cd4cf10764f7413164da4e0f99ec82aeb8015",
+    "audit_json": "LandScan_Recovery_Audit.json",
+    "audit_sha256": "5ade6e57b8a84667936b948d1820f926cbd13df9c5d0e8b909da6d236aff7158",
+    "audit_summary": {
+      "top_level_keys": [
+        "affected_record",
+        "calculation_methodology",
+        "downstream_notes",
+        "generated_at",
+        "nodata_coverage_statistics",
+        "original_value",
+        "outputs",
+        "raster_provenance",
+        "recovered_value",
+        "recovery_status",
+        "root_cause",
+        "unresolved_blocker",
+        "validation_results",
+        "verified"
+      ],
+      "sha256": "5ade6e57b8a84667936b948d1820f926cbd13df9c5d0e8b909da6d236aff7158",
+      "file_name": "LandScan_Recovery_Audit.json"
+    },
+    "recovery_script": "recover_landscan_1000m.py",
+    "recovery_script_sha256": "e7c8330d85285c3e85923a108697382dde35de1bd86d492ac86ddda64c0174be",
+    "subject_id_column": "subject_id",
+    "landscan_value_column": "landscan_ambient_pop_1000m"
+  },
+  "records": {
+    "total": 1849,
+    "positive_P": 894,
+    "unlabelled_U": 955,
+    "null_landscan_values": 1,
+    "numeric_landscan_values": 1848,
+    "existing_spatial_keys": 1849,
+    "new_spatial_keys_to_insert": 0,
+    "existing_value_conflict_count": 21,
+    "existing_value_conflicts": [
+      "('FNB_POSITIVE', '0x31da0bb70ecfdaad:0x4544ba73e60d6ff7'): existing value 8586.0 differs from recovered value 8432.0",
+      "('FNB_POSITIVE', '0x31da135cdbe9dedb:0x5a78b4ccdff2e7f3'): existing value 65172.0 differs from recovered value 96042.0",
+      "('FNB_POSITIVE', '0x31da13fb0004eaaf:0x11818112b8b66cc5'): existing value 79115.0 differs from recovered value 96042.0",
+      "('FNB_POSITIVE', '0x31da732bb31c74e1:0x9004caf66883375c'): existing value 6933.0 differs from recovered value 7788.0",
+      "('FNB_POSITIVE', '0x31da73843164b541:0x829d4976d4832215'): existing value 6475.0 differs from recovered value 8131.0",
+      "('FNB_POSITIVE', '0x31cc3760f53f33a3:0xcb21280343a20153'): existing value 81744.0 differs from recovered value 101586.0",
+      "('FNB_POSITIVE', '0x31cc49983faf3479:0xb2d733e7aef8bd9d'): existing value 19159.0 differs from recovered value 25889.0",
+      "('FNB_POSITIVE', '0x31cc4995b7a4159b:0x88f4a0e6ec079524'): existing value 49541.0 differs from recovered value 56311.0",
+      "('FNB_POSITIVE', '0x31cc37f6a7514bdf:0x148484ceca9cf821'): existing value 86702.0 differs from recovered value 105260.0",
+      "('FNB_POSITIVE', '0x31cc3720104618e9:0x61ffb5fdb1844d68'): existing value 81744.0 differs from recovered value 101586.0",
+      "('FNB_POSITIVE', '0x31cc377cdb165607:0x2423b67ac2aac6c1'): existing value 81977.0 differs from recovered value 101586.0",
+      "('FNB_POSITIVE', '0x31cc499656e29f37:0x60b6c3038b517008'): existing value 19159.0 differs from recovered value 23386.0",
+      "('FNB_POSITIVE', '0x31cc4943d641e76d:0xecc81371af90960d'): existing value 49541.0 differs from recovered value 56311.0",
+      "('FNB_POSITIVE', '0x304ac32e27604213:0x3287e04814bdb721'): existing value 30867.0 differs from recovered value 36782.0",
+      "('FNB_POSITIVE', '0x304ac5ee7e3f0bbf:0xddac9405671b3624'): existing value 29169.0 differs from recovered value 32157.0",
+      "('FNB_POSITIVE', '0x31cc4f1156f0bf51:0xee8d75ce16fdd87f'): existing value 28461.0 differs from recovered value 33449.0",
+      "('FNB_POSITIVE', '0x31cdadfed83acdab:0x49e5d20a0184e38c'): existing value 21551.0 differs from recovered value 31250.0",
+      "('FNB_POSITIVE', '0x31cdad8726fe6f87:0x543f21c400901e5'): existing value 4444.0 differs from recovered value 5168.0",
+      "('FNB_POSITIVE', '0x31cc4d279bfb2a37:0x56972d6b0e16b45f'): existing value 15547.0 differs from recovered value 25277.0",
+      "('FNB_POSITIVE', '0x31cc4bdb3a118a83:0x71c59f837be0f6e2'): existing value 71880.0 differs from recovered value 57550.0",
+      "('FNB_POSITIVE', '0x31cc49c848696b09:0xbd2ef3efb5e041a1'): existing value 42394.0 differs from recovered value 52915.0"
+    ]
+  },
+  "destinations": {
+    "json": "sitewise_analytics.subject_features.other_features.landscan_recovery_2026",
+    "spatial": "fyp_features.property_population_spatial.ambient_population_1km, fyp_features.property_population_spatial.landscan_source_year"
+  },
+  "writes_committed": true,
+  "write_counts": {
+    "subject_features_json_rows": 1849,
+    "property_population_spatial_rows": 1849
+  },
+  "verification": {
+    "json_namespace_rows": 1849,
+    "json_null_landscan_rows": 1,
+    "spatial_rows_verified": 1849
+  }
+}

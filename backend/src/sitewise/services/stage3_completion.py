@@ -519,7 +519,7 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
 
     Three privileges are involved and no single role holds all of them:
 
-    * ``public.assessment`` / ``public.m2_assessment_links`` - the application
+    * ``fyp.assessment`` / ``public.m2_assessment_links`` - the application
       role. The M2 runtime role deliberately has no ``SELECT`` here, so the
       caller passes ``assessment`` and ``link`` in.
     * ``public.m2_*`` - the M2 runtime role, which is ``cur``.
@@ -582,7 +582,7 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
     if assessment is None:
         rows = _rows(
             cur,
-            "select assessment_id, user_id, status from public.assessment "
+            "select assessment_id, user_id, status from fyp.assessment "
             "where assessment_id = %s",
             (marketplace_assessment_id,),
         )

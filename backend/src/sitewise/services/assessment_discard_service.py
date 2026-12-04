@@ -55,7 +55,7 @@ class AssessmentDiscardService:
         # Establish ownership before policy inspection. A completed retry uses
         # its owner-bound journal; an absent parent alone is never authority.
         with self.market.connect() as c:
-            owner = c.execute(text('SELECT user_id FROM public.assessment WHERE assessment_id=:id'),
+            owner = c.execute(text('SELECT user_id FROM fyp.assessment WHERE assessment_id=:id'),
                               {'id': str(assessment_id)}).scalar()
             if owner is None:
                 installed = c.execute(text("SELECT to_regclass('cp12.operations') IS NOT NULL")).scalar_one()

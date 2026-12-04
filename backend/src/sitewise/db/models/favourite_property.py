@@ -18,20 +18,19 @@ class FavouriteProperty(SQLModel, table=True):
     __tablename__ = "favorite_property"
     __table_args__ = (
         UniqueConstraint("user_id", "property_id", name="uq_favorite_property_user_property"),
-        # ``public``, not ``fyp``. The live table in the deployed application
-        # database is ``public.favorite_property``: 477 rows, ``favorite_id``
-        # uuid primary key, ``property_id`` varchar, and a foreign key to
-        # ``users.user_id`` -- exactly this model's shape.
+        # ``fyp``, not ``public``. The authoritative local database
+        # (``Final_Location_Analysis``) carries this table ONLY as
+        # ``fyp.favorite_property``: uuid ``favorite_id`` primary key, text
+        # ``property_id``, FK to ``public.users.user_id``, and the
+        # ``uq_favorite_property_user_property`` unique pair. There is no
+        # ``public.favorite_property``, so declaring ``public`` raised
+        # ``UndefinedTable`` on every read and ``GET /saved-properties/me``
+        # answered 500.
         #
-        # This was pinned to ``fyp``, where no such table exists, so every read
-        # raised ``UndefinedTable`` and ``GET /saved-properties/me`` answered
-        # 500. Because starting a *new* assessment requires the property to be
-        # on the caller's shortlist, that 500 also made "Create assessment"
-        # impossible for any property not already saved.
-        #
-        # ``fyp.favourite_properties`` is a different legacy table (bigint
-        # ``id``, 0 rows) and must not be substituted.
-        {"schema": "public", "info": {"externally_managed": True}},
+        # The canonical contract (``database_standardization/TABLE_MAPPING.csv``)
+        # moves this table to ``fyp``; only identity tables (``users``,
+        # ``user_tokens``) remain in ``public``.
+        {"schema": "fyp", "info": {"externally_managed": True}},
     )
 
     favorite_id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)

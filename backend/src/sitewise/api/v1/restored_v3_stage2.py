@@ -22,7 +22,7 @@ def switch(assessment_id:UUID,body:SwitchRequest,
     user:Annotated[AuthenticatedUser,Depends(require_entrepreneur)],session=Depends(get_m2_scoped_db)):
     try:
         with engine.connect() as main:
-            owned=main.execute(text('SELECT assessment_id FROM public.assessment WHERE assessment_id=:id AND user_id=:owner'),{'id':body.marketplace_assessment_id,'owner':user.user_id}).first()
+            owned=main.execute(text('SELECT assessment_id FROM fyp.assessment WHERE assessment_id=:id AND user_id=:owner'),{'id':body.marketplace_assessment_id,'owner':user.user_id}).first()
         if not owned:raise HTTPException(404,'Assessment not found.')
         bind_restricted_principal(session,user.user_id)
         repo=SqlModelM2Repository(session)

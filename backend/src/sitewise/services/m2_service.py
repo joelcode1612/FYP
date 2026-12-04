@@ -8,6 +8,7 @@ from sitewise.core.exceptions import ConflictError, NotFoundError
 from sitewise.modules.decision_engine.domain.m2_rules import validate_m2_answer, resolve_m2_items, derived_m2_selections
 from sitewise.domain.m2_provenance import pins_match
 from sitewise.services.instrument_authorization import instrument_is_usable
+from sitewise.services.active_m2_policy import is_active_m2_instrument
 from sitewise.services.ports.m2_repository_port import M2RepositoryPort
 
 
@@ -109,18 +110,12 @@ class M2Service:
         return {"instrument": instrument, "items": items}
 
     def create_assessment(self, instrument_id: UUID, actor_id: UUID) -> dict:
-        instrument = self.repo.get_instrument(instrument_id)
-        if instrument and instrument.get('code')=='M2V3_RESTORED':
-            raise ConflictError('Use the explicit versioned switch from an owned assessment to create Restored V3.')
-        if not instrument_is_usable(instrument):
-            raise ConflictError("No authorized M2 instrument version is available.")
-        try:
-            result = self.repo.create_assessment(instrument_id, actor_id)
-            self.repo.commit()
-            return result
-        except Exception:
-            self.repo.rollback()
-            raise
+        # The active workflow initializes through the owner-bound marketplace
+        # link. The version-switch route is the explicit historical transition.
+        raise ConflictError(
+            "Standalone M2 creation is retired. Initialize Restored V3 "
+            "through an owned marketplace assessment."
+        )
 
     def read_assessment(self, assessment_id: UUID, actor_id: UUID) -> dict:
         assessment = self.repo.get_assessment(assessment_id, actor_id)
@@ -228,8 +223,8 @@ class M2Service:
             if assessment["revision"] != expected_revision:
                 raise ConflictError("Assessment revision is stale; reload before saving.")
             instrument = self.repo.get_instrument(assessment['instrument_id'])
-            if not instrument_is_usable(instrument):
-                raise ConflictError('An authorized instrument version is required.')
+            if not is_active_m2_instrument(instrument):
+                raise ConflictError('Only authorized Restored V3 supports active answer editing.')
             item = self.repo.get_item(assessment["instrument_id"], item_key)
             if item is None:
                 raise NotFoundError("Item not found for this instrument version.")

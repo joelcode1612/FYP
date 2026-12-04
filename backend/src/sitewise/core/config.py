@@ -138,10 +138,9 @@ class Settings(BaseSettings):
     # This value is a safety check, not a separate deployment setting: an M2 URL
     # that points anywhere else is refused before a query is issued.
     m2_expected_database: str = 'Final_Location_Analysis'
-    # The authorized instrument in the current research database. New M2
-    # assessments bind to M2V2; existing links still report the instrument they
-    # were created with, so historical M2V1 records remain readable.
-    m2_default_instrument_code: str = 'M2V2'
+    # Optional deployment override. The active-instrument policy lives in
+    # services/active_m2_policy.py; this setting must never select a legacy form.
+    m2_default_instrument_code: str = ''
     # Disabled until a reviewed database identity migration is installed.
     # Key is a separately provisioned secret, never the database password.
     m2_protected_identity_enabled: bool = False

@@ -13,7 +13,7 @@ What this service deliberately does **not** do
   is not adoption: the caller must name the exact M2 record, ownership and
   instrument usability are verified first, and an existing link is never
   reassigned. Nothing is backfilled behind the caller's back.
-* It never spans both databases in one transaction. `public.assessment` lives in
+* It never spans both databases in one transaction. `fyp.assessment` lives in
   `Final_Location_Analysis`; `m2_assessments` and `m2_assessment_links` live in
   `Dss`. PostgreSQL cannot make that atomic, so the service is written for
   partial failure instead of pretending otherwise (see ``resolve``).
@@ -42,44 +42,26 @@ from sitewise.services.instrument_authorization import (
     authorization_reason, instrument_is_usable,
 )
 
-#: The **default** instrument code a marketplace assessment's M2 record is
-#: built on. Selected by code + the single audited usability gate, never by
-#: "most recent instrument".
-#:
-#: It remains ``M2V1`` so the production behaviour is byte-identical to before:
-#: an M2V1-bound link resolves exactly the one ``AUTHORIZED`` M2V1 row. The
-#: code is a *default*, not a hard pin — ``resolve`` accepts an explicit
-#: ``instrument_code`` so a marketplace assessment can be bound to its M2 V2
-#: record once that instrument is legitimately usable, while the refusal stays
-#: intact when it is not (see :meth:`AssessmentLinkService._instrument_id`).
-#:
-#: The effective default is read from ``settings.m2_default_instrument_code``,
-#: whose code default is this value. That lets the isolated PG18 E2E
-#: environment build new M2 records on M2V2 without a source edit, while an
-#: environment that never sets the setting keeps resolving M2V1 exactly as
-#: before. It selects a *default* only; the audited usability gate still
-#: decides whether the named code resolves to exactly one row.
-INSTRUMENT_CODE = "M2V1"
+from sitewise.services.active_m2_policy import (
+    ACTIVE_M2_CODE, VERSION, is_active_m2_instrument,
+)
+
+# Keep the public constant for existing callers; no legacy default.
+INSTRUMENT_CODE = ACTIVE_M2_CODE
 
 
 def default_instrument_code() -> str:
-    """The configured default instrument code, falling back to M2V1.
-
-    Purpose: one place that answers "which instrument does a *new* M2 record
-    use", so the answer can differ per environment without branching callers.
-
-    Reason: production and the isolated E2E environment must be able to
-    disagree about the default while running the same code. Hard-coding either
-    value would force the other to carry a patch.
-
-    Constraint: an empty or unset setting means M2V1, never "the newest
-    instrument". Choosing by recency would silently re-point production at a
-    candidate the first time anyone registered one.
-    """
+    """An optional deployment override may only select the active instrument."""
     from sitewise.core.config import settings
 
     configured = (getattr(settings, "m2_default_instrument_code", "") or "").strip()
-    return configured or INSTRUMENT_CODE
+    if configured and configured != ACTIVE_M2_CODE:
+        raise AssessmentLinkError(
+            "LEGACY_M2_INSTRUMENT_RETIRED",
+            "The configured M2 instrument is retired. Select Restored V3.",
+            status_code=409,
+        )
+    return ACTIVE_M2_CODE
 
 
 class AssessmentLinkError(Exception):
@@ -136,9 +118,7 @@ class AssessmentLinkService:
         from `Dss`, so an unauthorised caller cannot learn whether a link exists.
 
         ``instrument_code`` selects which instrument a **newly created** M2
-        record is built on, and defaults to the configured instrument code
-        (M2V1 unless the environment says otherwise), so the production
-        behaviour is unchanged. It is honoured only on creation; an existing
+        record is built on, and must resolve the authorized Restored V3 registration. It is honoured only on creation; an existing
         link reports the instrument its M2 record is actually bound to, read
         from the row rather than assumed from the request.
         """
@@ -250,6 +230,13 @@ class AssessmentLinkService:
                 status_code=409,
             )
 
+        # Existing historical bindings remain readable; new links must use V3.
+        if not is_active_m2_instrument(row):
+            raise AssessmentLinkError(
+                "LEGACY_M2_INSTRUMENT_RETIRED",
+                "Only authorized Restored V3 can be newly linked.",
+                status_code=409,
+            )
         instrument_id = UUID(str(row["instrument_id"]))
         try:
             with self._m2.begin() as conn:
@@ -312,7 +299,7 @@ class AssessmentLinkService:
             with self._marketplace.connect() as conn:
                 row = conn.execute(
                     text(
-                        "select user_id from public.assessment where assessment_id = :aid"
+                        "select user_id from fyp.assessment where assessment_id = :aid"
                     ),
                     {"aid": str(assessment_id)},
                 ).mappings().first()
@@ -454,7 +441,7 @@ class AssessmentLinkService:
                     """
                     select a.id, a.owner_user_id, a.revision, a.confirmed_revision,
                            a.instrument_id, v.code as instrument_code,
-                           v.approval_state
+                           v.version_tag, v.approval_state
                     from public.m2_assessments a
                     join public.m2_instrument_versions v on v.id = a.instrument_id
                     where a.id = :id
@@ -466,47 +453,29 @@ class AssessmentLinkService:
         return dict(row) if row is not None else None
 
     def _instrument_id(self, code: str | None = None) -> UUID:
-        """Resolve the single **usable** instrument row for ``code``.
-
-        Usability is decided by the one audited gate
-        (``instrument_authorization.instrument_is_usable``), never by comparing
-        ``approval_state`` here. That preserves the production premise exactly —
-        an ``AUTHORIZED`` instrument is usable — while letting the same code
-        resolve a ``PROPOSED_NOT_AUTHORIZED`` candidate *only* while an explicit
-        disposable-target synthetic scope is active. Against ``Dss`` on 5432 the
-        scope can never activate, so a not-yet-authorized candidate stays
-        unusable and the refusal below fires.
-        """
-        instrument_code = code or default_instrument_code()
-        with self._m2.connect() as conn:
-            rows = conn.execute(
-                text(
-                    """
-                    select id, code, approval_state
-                    from public.m2_instrument_versions
-                    where code = :code
-                    """
-                ),
-                {"code": instrument_code},
-            ).mappings().all()
-            conn.rollback()
-        usable = [row for row in rows if instrument_is_usable(dict(row))]
-        if len(usable) != 1:
-            # 0 => nothing usable; >1 => ambiguous. Both must refuse rather than
-            # guess which instrument the entrepreneur is answering. The reason
-            # is reported so a diagnostics caller can tell "no such code" from
-            # "candidate present, synthetic scope inactive".
-            reasons = sorted(authorization_reason(dict(row)) for row in rows)
+        """Resolve exactly one authorized Restored V3 registration."""
+        configured = default_instrument_code()
+        if code is not None and code != configured:
             raise AssessmentLinkError(
-                "INSTRUMENT_NOT_UNAMBIGUOUS",
-                f"Expected exactly one usable {instrument_code} instrument, "
-                f"found {len(usable)}."
-                + (f" States seen: {', '.join(reasons)}." if reasons else ""),
+                "LEGACY_M2_INSTRUMENT_RETIRED",
+                "Only Restored V3 can initialize a new assessment.",
+                status_code=409,
+            )
+        with self._m2.connect() as conn:
+            rows = conn.execute(text("""
+                SELECT id, code, version_tag, approval_state
+                FROM public.m2_instrument_versions
+                WHERE code = :code AND version_tag = :version
+            """), {"code": ACTIVE_M2_CODE, "version": VERSION}).mappings().all()
+            conn.rollback()
+        usable = [row for row in rows if is_active_m2_instrument(row)]
+        if len(usable) != 1:
+            raise AssessmentLinkError(
+                "RESTORED_V3_INSTRUMENT_UNAVAILABLE",
+                "Exactly one authorized Restored V3 registration is required.",
                 status_code=503,
             )
         return UUID(str(usable[0]["id"]))
-
-    # ---------------------------------------------------------------- create
 
     def _create_and_link(
         self, assessment_id: UUID, user_id: UUID, *, instrument_code: str | None = None
