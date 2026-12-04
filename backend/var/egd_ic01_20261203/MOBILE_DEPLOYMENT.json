@@ -1,0 +1,11 @@
+{
+  "device": "22c9eedb",
+  "package": "com.example.fyp",
+  "build": "debug",
+  "installation": "SUCCESS",
+  "replace_preserving_data": true,
+  "launched_activity": "com.example.fyp/.MainActivity",
+  "backend_forwarding": "tcp:8090 -> tcp:8090",
+  "manual_UI_acceptance": "NOT_RUN",
+  "apk_sha256": "7e1828511abd0255f95c05d1a43fd0fbf7ea2844f1460f0d43fc8861509faf4d"
+}

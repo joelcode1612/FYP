@@ -1,0 +1,2 @@
+﻿variant,status,question_count,mean_words,ready_coverage,hard_error_count,warning_count,duration_s,input_tokens,output_tokens,human_construct_25,human_grounding_20,human_wording_15,human_options_15,human_dedup_15,human_usefulness_10,human_notes
+P02,FAILED,,,,1,0,4.125,,,,,,,,,

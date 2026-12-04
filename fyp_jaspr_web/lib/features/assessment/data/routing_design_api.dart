@@ -108,7 +108,8 @@ class RoutingDesignSummary {
       }
       inForce++;
       final questionId = row['question_id'];
-      if (questionId is String && questionId.isNotEmpty) questions.add(questionId);
+      if (questionId is String && questionId.isNotEmpty)
+        questions.add(questionId);
     }
 
     final notInForce =
@@ -156,6 +157,8 @@ class AdaptiveDesign {
     required this.limitation,
     required this.testOnly,
     required this.notAppliedReason,
+    this.provenance = const {},
+    this.questionDetails = const [],
   });
 
   /// `FIXED_CORE` or `ADDITIONAL`. The two are never merged in the UI: the first
@@ -180,6 +183,9 @@ class AdaptiveDesign {
 
   /// Why this design is not in force. Empty when it is.
   final String notAppliedReason;
+  final Map<String, dynamic> provenance;
+  final List<Map<String, dynamic>> questionDetails;
+  bool get independent => kind == 'INDEPENDENT_QUESTION';
 
   bool get isFixedCore => kind == 'FIXED_CORE';
 
@@ -208,6 +214,12 @@ class AdaptiveDesign {
       limitation: (json['limitation'] as String?) ?? '',
       testOnly: json['test_only'] == true,
       notAppliedReason: (json['not_applied_reason'] as String?) ?? '',
+      provenance:
+          (json['provenance'] as Map?)?.cast<String, dynamic>() ?? const {},
+      questionDetails: [
+        for (final q in (json['question_details'] as List?) ?? [])
+          if (q is Map) q.cast<String, dynamic>(),
+      ],
     );
   }
 }
@@ -223,9 +235,51 @@ class ApiRoutingDesignRepository {
   final WebApiClient _client;
 
   static const String _base = '/api/v1/routing-design';
+  Future<void> confirmIndependent(
+    String assessmentId,
+    AdaptiveDesign design,
+    int revision,
+  ) async {
+    final id = design.provenance['candidate_id'];
+    if (design.provenance['candidate_status'] == 'CANDIDATE') {
+      await _client.post(
+        '$_base/assessments/$assessmentId/candidates/$id/review',
+        {'receipt': 'Owner reviewed LIVE independent question in Stage 5.'},
+      );
+    }
+    await _client.post(
+      '$_base/assessments/$assessmentId/candidates/$id/confirm-independent',
+      {
+        'expected_revision': revision,
+        'receipt':
+            'Owner adopted independent-question applicability in Stage 5.',
+        'test_only': false,
+      },
+    );
+  }
 
   Future<Map<String, dynamic>> candidates(String m2AssessmentId) =>
       _client.get('$_base/assessments/$m2AssessmentId/candidates');
+
+  Future<Map<String, dynamic>> executionContract(
+    String m2AssessmentId,
+    int revision,
+  ) => _client.get(
+    '$_base/assessments/$m2AssessmentId/execution-contract',
+    query: {'expected_revision': '$revision'},
+  );
+
+  Future<Map<String, dynamic>> adoptExecutionPolicy(
+    String m2AssessmentId,
+    int revision,
+    String manifestHash,
+  ) => _client.post('$_base/assessments/$m2AssessmentId/execution-policy/adopt', {
+    'expected_revision': revision,
+    'manifest_sha256': manifestHash,
+    'approve_evidence_catalogue': true,
+    'receipt':
+        'Owner explicitly approved the exact evidence mappings and execution policy in Stage 5.',
+  });
 
   Future<Map<String, dynamic>> rules(
     String m2AssessmentId, {
@@ -239,7 +293,9 @@ class ApiRoutingDesignRepository {
   /// because a card is a document, not a figure, and the report may show one
   /// while the other is unavailable.
   Future<List<AdaptiveDesign>> designs(String m2AssessmentId) async {
-    final payload = await _client.get('$_base/assessments/$m2AssessmentId/designs');
+    final payload = await _client.get(
+      '$_base/assessments/$m2AssessmentId/designs',
+    );
     return [
       for (final raw in (payload['designs'] as List?) ?? const [])
         if (raw is Map) AdaptiveDesign.fromJson(raw.cast<String, dynamic>()),

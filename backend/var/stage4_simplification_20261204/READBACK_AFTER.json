@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "m2_qg_v7_runs": 80,
+    "m2_qg_v7_questions": 28,
+    "m2_qg_v7_pool_decisions": 56,
+    "m2_qg_v7_execution_consents": 150
+  },
+  "unchanged": true,
+  "assets": {
+    "main.client.dart.js": {
+      "matches": true,
+      "sha256": "1c0dd5dcd83ffa511cf03cf58d9d3eabb4cfbbe58bd18cf5ad3c2f38cea8f391"
+    },
+    "sitewise_stage4_question_development.css": {
+      "matches": true,
+      "sha256": "8d114445e3abd708b769d51768bb0ca2329fa2d1b99539d16ae74b1824f2d626"
+    }
+  },
+  "development_policy": "S4-DEFERRED-RESEARCH-REVIEW/1",
+  "advisory_questions": 7,
+  "hard_blocked": 6
+}

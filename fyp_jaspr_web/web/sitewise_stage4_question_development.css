@@ -230,6 +230,8 @@
   font-weight: 700;
   margin: 20px 0 6px;
 }
+.s4d .qsource-pool { border-top: 2px solid var(--line); margin-top: 20px; padding-top: 14px; }
+.s4d .qsource-title { overflow-wrap: anywhere; }
 
 .s4d .question {
   border: 1px solid var(--line);
@@ -247,6 +249,35 @@
   align-items: flex-start;
 }
 .s4d .question .qbody { min-width: 0; }
+.s4d .question .qmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 10px 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.s4d .question .qmeta > span {
+  border: 1px solid #dbe2ea;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+.s4d .question .qapplicability { font-size: 13px; margin: 8px 0; color: var(--muted); }
+.s4d .question .qdetails p { font-size: 12px; overflow-wrap: anywhere; }
+.s4d .question .qfooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #dbe2ea;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.s4d .question .qselection { font-size: 12px; text-align: right; color: var(--muted); }
+.s4d .question .qfooter .use { min-height: 44px; cursor: pointer; }
+.s4d .question .qfooter .use input { margin: 0; }
 .s4d .question h4 { font-size: 16px; margin: 6px 0 2px; font-weight: 650; }
 .s4d .question small { font-size: 13px; }
 .s4d .question .qprov {
@@ -367,6 +398,8 @@
 }
 
 @media (max-width: 500px) {
+  .s4d .question .qfooter { align-items: flex-start; }
+  .s4d .question .qselection { flex: 1; padding-top: 10px; }
   .s4d .obj .suffix { font-size: 11px; }
   .s4d .obj small,
   .s4d .obj .desc { margin-left: 0; }
@@ -378,3 +411,52 @@
 @media (prefers-reduced-motion: reduce) {
   .s4d * { transition: none !important; }
 }
+
+/* Owner targeted Stage 4 simplification — scoped workflow and consent. */
+.s4d .workflow-checklist { display:grid; gap:10px; }
+.s4d .checklist-row { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:8px; align-items:start; padding:8px 0; border-bottom:1px solid var(--line); }
+.s4d .checklist-row small { font-size:11px; white-space:nowrap; }
+.s4d .completion-indicator { color:var(--muted); font-weight:700; text-align:center; }
+.s4d .checklist-row.complete .completion-indicator { color:var(--blue); }
+.s4d .checklist-row.active .completion-indicator { color:var(--blue); }
+.s4d .technical-details { margin:14px 0; border-top:1px solid var(--line); padding-top:12px; }
+.s4d .technical-details summary { cursor:pointer; font-weight:600; }
+.s4d .technical-details pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:280px; overflow:auto; font-size:12px; background:#f1f5f9; padding:12px; border-radius:8px; }
+.s4d .technical-details .rail-row { overflow-wrap:anywhere; }
+.s4d .consent-overlay { position:fixed; inset:0; z-index:2000; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
+.s4d .consent-dialog { background:#fff; color:#182438; border:1px solid var(--line); border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.25); width:min(660px,100%); max-height:90vh; overflow-y:auto; padding:24px; }
+.s4d .consent-dialog .rail-row { gap:18px; }
+.s4d .consent-dialog .rail-row strong { max-width:65%; text-align:right; overflow-wrap:anywhere; }
+.s4d .consent-check { display:flex; align-items:flex-start; gap:10px; margin:18px 0; font-weight:500; }
+.s4d .consent-check input { margin-top:5px; flex-shrink:0; }
+.s4d .consent-footer { display:flex; justify-content:space-between; gap:14px; padding-top:16px; border-top:1px solid var(--line); }
+@media(max-width:600px) { .s4d .consent-overlay { padding:10px; } .s4d .consent-dialog { padding:18px; max-height:94vh; } .s4d .checklist-row { grid-template-columns:20px minmax(0,1fr); } .s4d .checklist-row small { grid-column:2; } }
+
+.s4d .required-inputs-complete { color:#14734e; font-weight:600; }
+.s4d .missing-input { border-left:3px solid #d97706; padding-left:10px; margin:10px 0; }
+.s4d .missing-input small { display:block; }
+
+/* Generated question review cards — scoped redesign. */
+.s4d .question { padding:22px; border-radius:14px; }
+.s4d .question .qtop { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.s4d .question .qnumber { font-size:14px; color:#153b65; }
+.s4d .question .qformat { font-size:12px; color:var(--muted); }
+.s4d .question .qreview-status { margin-left:auto; border-radius:20px; padding:4px 10px; font-size:12px; font-weight:600; background:#f1f5f9; color:#475569; }
+.s4d .question .qreview-status.approved { background:#e8f0fe; color:#084bd4; }
+.s4d .question .qreview-status.rejected { background:#fff1f2; color:#9f1239; }
+.s4d .question .qbody h4 { font-size:19px; line-height:1.5; margin:0 0 12px; font-weight:650; }
+.s4d .question .qprov { font-size:12px; margin:8px 0; }
+.s4d .question .qintention { font-size:13px; margin:14px 0 8px; }
+.s4d .question .qintention.complete { color:#084bd4; }
+.s4d .question .qoptions { margin:10px 0; padding:12px 0; }
+.s4d .question .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.s4d .question .choice { display:flex; align-items:center; gap:9px; text-align:left; padding:12px; border-radius:9px; }
+.s4d .question .choice-mark { flex:0 0 18px; height:18px; width:18px; border:1.5px solid #94a3b8; color:#084bd4; line-height:15px; text-align:center; font-size:12px; }
+.s4d .question .choice-mark.radio { border-radius:50%; }
+.s4d .question .choice-mark.square { border-radius:3px; }
+.s4d .question .is-chosen .choice-mark { border-color:#084bd4; }
+.s4d .question .qreview-actions { display:flex; gap:10px; margin:16px 0; }
+.s4d .question .review-reject { background:transparent; border:1px solid #9f1239; color:#9f1239; }
+.s4d .question .qdetails { margin-top:14px; font-size:13px; overflow-wrap:anywhere; }
+.s4d .question .qfooter { margin-top:18px; padding-top:14px; }
+@media(max-width:640px) { .s4d .question { padding:16px; } .s4d .question .choices { grid-template-columns:minmax(0,1fr); } .s4d .question .qreview-actions { flex-wrap:wrap; } .s4d .question .qreview-actions button { flex:1; } }

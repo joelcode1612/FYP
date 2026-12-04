@@ -427,11 +427,24 @@ def designs(
             expected_fingerprint=wanted)
 
     try:
-        return design_cards.compose(
+        result=design_cards.compose(
             session, assessment_id=str(assessment_id),
             revision=assessment['revision'],
             context_id=str(context['context_id']) if context else None,
             is_current=is_current)
+        from sitewise.project1.qg_v7_store import read as question_read
+        from sitewise.db.m2_session import get_m2_engine
+        questions=question_read(get_m2_engine(),actor_id=user.user_id,assessment_id=assessment_id)['questions']
+        by_id={'v7:'+str(q['question_row_id']):q for q in questions}
+        dynamic=any(any(q in by_id for q in card['questions']) for card in result['designs'])
+        if dynamic:
+            result['designs']=[c for c in result['designs'] if c['kind']!='FIXED_CORE']
+            result['counts']['fixed_core']=0
+        for card in result['designs']:
+            card['question_details']=[{'question_id':qid,'wording':by_id[qid]['question_json']['stem'],
+                'options':by_id[qid]['question_json']['options'],'question_version':by_id[qid]['question_sha256']}
+                for qid in card['questions'] if qid in by_id]
+        return result
     except design_cards.CardRefused as exc:
         # A governed source that cannot be rendered without inventing something
         # is a refusal, not an empty card: an absent design must not be silent.
@@ -501,6 +514,19 @@ def adopt(
     if missing:
         raise _refused(missing)
 
+    # Reject unsupported whole-pool conditions before recording adoption. The
+    # current owner-bound pool is the fact/code authority, not candidate prose.
+    if str(binding.get('question_id') or '').startswith('v7:'):
+        from sitewise.services.confirmed_routing_policy import _pool
+        from sitewise.db.m2_session import get_m2_engine
+        from sitewise.project1.routing_design_contract import validate_design_candidate
+        try:
+            context,_=_pool(get_m2_engine(),user.user_id,assessment_id,body.expected_revision)
+            if candidate['context_digest']!=context.digest():
+                raise WorkflowHeld('RD_BINDING_CONFIRMED_POOL_STALE')
+            validate_design_candidate(candidate['payload'],context)
+        except WorkflowHeld as exc:
+            raise _held(exc) from None
     try:
         result = store.adopt(
             session, str(candidate_id),
@@ -635,3 +661,55 @@ def confirmed_pool_policy(assessment_id: UUID,expected_revision: int,user: Owner
     try:return assemble(session,get_m2_engine(),actor_id=user.user_id,
         assessment_id=assessment_id,expected_revision=expected_revision)
     except WorkflowHeld as exc:raise _held(exc) from None
+
+
+@router.get('/assessments/{assessment_id}/execution-contract')
+def execution_contract(assessment_id: UUID,expected_revision: int,user: Owner,
+                       session: AppSession,response: Response):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.confirmed_routing_policy import execution_contract_readiness
+    _owned_assessment(user,assessment_id);response.headers['Cache-Control']='no-store'
+    try:return execution_contract_readiness(session,get_m2_engine(),actor_id=user.user_id,
+        assessment_id=assessment_id,expected_revision=expected_revision)
+    except WorkflowHeld as exc:raise _held(exc) from None
+
+
+class ExecutionPolicyPreparation(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    expected_revision: int = Field(ge=0)
+    policy: dict
+    terminal_policies: list[dict] = Field(default_factory=list)
+    receipt: str = Field(min_length=8,max_length=200)
+
+
+class ExecutionPolicyAdoption(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    expected_revision: int = Field(ge=0)
+    manifest_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    approve_evidence_catalogue: bool = False
+    receipt: str = Field(min_length=8,max_length=200)
+
+
+@router.post('/assessments/{assessment_id}/execution-policy/prepare')
+def prepare_execution_policy(assessment_id: UUID,body: ExecutionPolicyPreparation,user: Owner,session: AppSession):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.confirmed_routing_policy import prepare_execution_policy as prepare
+    _owned_assessment(user,assessment_id)
+    try:
+        result=prepare(session,get_m2_engine(),actor_id=user.user_id,assessment_id=assessment_id,
+            expected_revision=body.expected_revision,policy=body.policy,terminal_policies=body.terminal_policies,receipt=body.receipt)
+        session.commit();return result
+    except WorkflowHeld as exc:session.rollback();raise _held(exc) from None
+
+
+@router.post('/assessments/{assessment_id}/execution-policy/adopt')
+def adopt_execution_policy(assessment_id: UUID,body: ExecutionPolicyAdoption,user: Owner,session: AppSession):
+    from sitewise.db.m2_session import get_m2_engine
+    from sitewise.services.confirmed_routing_policy import adopt_execution_policy as adopt
+    _owned_assessment(user,assessment_id)
+    try:
+        result=adopt(session,get_m2_engine(),actor_id=user.user_id,assessment_id=assessment_id,
+            expected_revision=body.expected_revision,manifest_sha256=body.manifest_sha256,
+            approve_evidence_catalogue=body.approve_evidence_catalogue,receipt=body.receipt)
+        session.commit();return result
+    except WorkflowHeld as exc:session.rollback();raise _held(exc) from None

@@ -20,7 +20,7 @@ from typing import Iterable, Mapping
 
 from sitewise.project1.objective_registry import REGISTRY_VERSION as LEGACY_REGISTRY_VERSION
 
-CONTRACT = 'sitewise-objective-identity/1'
+CONTRACT = 'sitewise-objective-identity/2'
 
 _CATALOGUE_PATH = (
     Path(__file__).resolve().parents[1]
@@ -34,6 +34,8 @@ _PERMANENT = tuple(
     obj for obj in _CATALOGUE['objectives'] if obj.get('scope') == 'Permanent'
 )
 CANONICAL_IDS: tuple[str, ...] = tuple(str(obj['id']) for obj in _PERMANENT)
+ADDITIONAL_IDS: tuple[str, ...] = tuple(str(obj['id']) for obj in _CATALOGUE['objectives']
+                                      if str(obj.get('id','')).startswith('AO'))
 LEGACY_IDS: tuple[str, ...] = tuple(f'O{i}' for i in range(1, 7))
 
 LEGACY_TO_CANONICAL: dict[str, str] = dict(zip(LEGACY_IDS, CANONICAL_IDS))
@@ -62,13 +64,30 @@ def canonical(value: object) -> str:
     raw = str(value or '').strip()
     if not raw:
         raise ObjectiveIdentityError('UNKNOWN_OBJECTIVE_IDENTITY', 'empty value')
-    if raw in CANONICAL_IDS:
+    if raw in CANONICAL_IDS or raw in ADDITIONAL_IDS:
         return raw
     if raw in LEGACY_TO_CANONICAL:
         return LEGACY_TO_CANONICAL[raw]
     if ADDITIONAL_IDENTITY.match(raw):
         return raw
     raise ObjectiveIdentityError('UNKNOWN_OBJECTIVE_IDENTITY', raw)
+
+
+def catalogue_identity(value: object) -> str:
+    """Identity for new questions; a proposal reference is provenance only.
+
+    ``canonical`` still reads historical proposal identities without rewriting
+    them. New generation/selection uses the predefined catalogue boundary.
+    """
+    resolved=canonical(value)
+    if resolved not in CANONICAL_IDS and resolved not in ADDITIONAL_IDS:
+        raise ObjectiveIdentityError('OBJECTIVE_CATALOGUE_MAPPING_REQUIRED',resolved)
+    return resolved
+
+
+def additional_definitions() -> dict[str, dict]:
+    return {str(obj['id']):dict(obj) for obj in _CATALOGUE['objectives']
+            if str(obj['id']) in ADDITIONAL_IDS}
 
 
 def legacy(value: object) -> str | None:
@@ -109,8 +128,8 @@ def validate_definitions(definitions: Mapping[str, Mapping]) -> bool:
 validate_definitions(permanent_definitions())
 
 __all__ = [
-    'ADDITIONAL_IDENTITY', 'CANONICAL_IDS', 'CANONICAL_TO_LEGACY',
+    'ADDITIONAL_IDENTITY', 'ADDITIONAL_IDS', 'CANONICAL_IDS', 'CANONICAL_TO_LEGACY',
     'CONTRACT', 'LEGACY_IDS', 'LEGACY_TO_CANONICAL', 'REGISTRY_VERSION', 'SOURCE_SHA256',
     'ObjectiveIdentityError', 'canonical', 'canonical_set', 'legacy',
-    'permanent_definitions', 'validate_definitions',
+    'permanent_definitions', 'additional_definitions', 'catalogue_identity', 'validate_definitions',
 ]

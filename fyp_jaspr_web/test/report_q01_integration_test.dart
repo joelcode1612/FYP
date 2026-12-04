@@ -93,8 +93,8 @@ void main() {
         findsOneComponent,
       );
 
-      // Deterministic interpretation and the exclusive alternatives.
-      expect(find.text('Deterministic interpretation'), findsOneComponent);
+      // Rule-based explanation and the exclusive alternatives.
+      expect(find.text('Rule-based explanation'), findsOneComponent);
       expect(find.textContaining('Registry template VD-Q01-APPROVED'), findsOneComponent);
       expect(find.textContaining('Rarely 3'), findsOneComponent);
 
@@ -116,7 +116,7 @@ void main() {
       expect(find.text('I live in this area'), findsNothing);
       // The section is still there, in its held state.
       expect(find.text('Customer Questionnaire Findings'), findsNComponents(2));
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
     });
 
     testComponents('the demonstration does not make R03 renderable', (tester) {
@@ -125,9 +125,9 @@ void main() {
       // R03 has no admitted spec, so it keeps its held state even though a
       // chart is on screen in the same section. A demonstration must never be
       // read as an admission.
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
       expect(
-        find.textContaining('an empty chart would read as a measured zero'),
+        find.textContaining('Missing results are not treated as zero responses'),
         findsOneComponent,
       );
     });
@@ -142,7 +142,7 @@ void main() {
 
       // `chartSpec` requires `isReportAdmissible`; a synthetic preview is not,
       // so R03 stays held. The Q01 demonstration still renders separately.
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
       expect(find.textContaining('Q01 · Area connection'), findsOneComponent);
     });
 
@@ -151,7 +151,7 @@ void main() {
         _report(chartSpec: ChartSpecModel.fromJson(conformanceChartPayload())),
       );
 
-      expect(find.text('R03 · Concept intent distribution — held'), findsNothing);
+      expect(find.text('Concept interest — results unavailable'), findsNothing);
       expect(find.text('Share of V'), findsOneComponent);
     });
 

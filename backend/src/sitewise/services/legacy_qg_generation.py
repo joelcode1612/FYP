@@ -6,6 +6,7 @@ No V7 Output/coverage validator is invoked and no fallback bank is sent to AI.
 """
 import json
 import re
+from dataclasses import dataclass
 from types import SimpleNamespace
 from time import perf_counter
 from sitewise.project1.contracts import WorkflowHeld, digest
@@ -19,10 +20,26 @@ from sitewise.project1 import qg_attempt, qg_v7_store, provider
 from sitewise.core import config
 
 PROMPT_KEY='QG_FIXED_OPTION_COMPACT'  # Minimal registry/purpose amendment of the proven QG_FIXED_OPTION.
-SERVICE_VERSION='LEGACY-QG-INDIVIDUAL-COMPACT/3'
+SERVICE_VERSION='LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5'
 MAX_CONCURRENCY=10
 from threading import BoundedSemaphore
 _PROVIDER_SLOTS=BoundedSemaphore(MAX_CONCURRENCY)
+
+@dataclass(frozen=True)
+class AdditionalObjectiveDefinition:
+    """The catalogue definition of an approved additional objective.
+
+    Mirrors ``objective_registry.FixedObjective`` so the per-request payload is
+    built by the same code path, while stating that the objective is not one of
+    the six mandatory registry entries.
+    """
+    objective_id: str
+    name: str
+    construct: str
+    report_section: str | None
+    mapping_blocker: str | None = None
+    mandatory: bool = False
+
 
 class LegacySource:
     def __init__(self, binding, policy, objectives, payload, facts):
@@ -37,20 +54,59 @@ def build_input(engine, *, actor_id, assessment_id, objective_ids, requested_cou
     if len(objective_ids)!=1 or requested_count!=1:
         raise WorkflowHeld('LEGACY_QG_INDIVIDUAL_REQUEST_REQUIRED')
     oid=objective_ids[0]
+    from sitewise.project1.objective_identity import catalogue_identity,ObjectiveIdentityError
+    try:
+        oid=catalogue_identity(oid)
+    except ObjectiveIdentityError as exc:
+        raise WorkflowHeld(exc.code) from None
     context=load_confirmed_context(engine,actor_id=actor_id,assessment_id=assessment_id)
     with engine.connect() as conn:
         _bind(conn,actor_id)
+        # An approval taken at an earlier revision is revalidated against this
+        # confirmation's packet by the input assembly; passing it through keeps
+        # the authority resolver from demanding a second approval.
+        from sitewise.project1.qg_v7_input import (_is_restored_v3,
+            _restored_justifications)
+        carried={}
+        if _is_restored_v3(context['packet']):
+            carried={o:str(r['decision_id']) for o,r in _restored_justifications(
+                conn,assessment_id=assessment_id,packet=context['packet']).items()}
         authority=_authority(conn,assessment_id=assessment_id,confirmation_id=context['confirmation_id'],
-                             revision=context['revision'],objective_id=oid)
+                             revision=context['revision'],objective_id=oid,
+                             restored_decisions=carried)
     from sitewise.project1.objective_registry import get
-    if oid not in ('O01','O02','O03','O04','O05','O06'):
-        raise WorkflowHeld('LEGACY_QG_ADDITIONAL_OBJECTIVE_COMPATIBILITY_NOT_ESTABLISHED')
-    definition=get('O'+str(int(oid[1:])))
     packet=dict(context['packet']);packet['packet_hash']=context['context_packet_hash']
+    if oid in ('O01','O02','O03','O04','O05','O06'):
+        definition=get('O'+str(int(oid[1:])))
+        authority_ref='registry:'+authority['registry_authority_id']
+    else:
+        # An approved additional objective. Its authority is the owner's
+        # Restored V3 justification decision for this confirmation, and its
+        # definition is the published catalogue entry -- not a BDJ proposal,
+        # which cannot exist for a deterministic assessment.
+        from sitewise.project1.qg_v7_input import _restored_catalogue
+        from sitewise.services.restored_v3_explanation import PLAIN_OBJECTIVES
+        entry=_restored_catalogue().get(oid)
+        if entry is None or not authority.get('decision_id'):
+            raise WorkflowHeld('LEGACY_QG_ADDITIONAL_OBJECTIVE_COMPATIBILITY_NOT_ESTABLISHED')
+        plain=PLAIN_OBJECTIVES.get(oid)
+        definition=AdditionalObjectiveDefinition(objective_id=oid,
+            name=str(entry.get('name') or oid),
+            construct=str(entry.get('definition') or (plain[1] if plain else None) or entry.get('name')),
+            report_section=None)
+        authority_ref='decision:'+str(authority['decision_id'])
+        from sitewise.project1.qg_v7_input import build_input as canonical_input
+        canonical,_=canonical_input(engine,actor_id=actor_id,assessment_id=assessment_id,bank='customer')
+        admitted=next((o for o in canonical.objectives if o.objective_id==oid),None)
+        if admitted is None or not admitted.eligible():
+            raise WorkflowHeld('LEGACY_QG_ADDITIONAL_OBJECTIVE_COMPATIBILITY_NOT_ESTABLISHED')
     facts=facts_from_objective(packet,objective_id=oid,objective_text=definition.construct,
-                              authority_ref='registry:'+authority['registry_authority_id'])
-    offer,refs,_=offer_from_packet(packet)
+                              authority_ref=authority_ref)
+    offer,refs,offer_facts=offer_from_packet(packet)
     projection=confirmed_facts(packet,offer_refs=refs)
+    for fact in offer_facts:
+        if not any((f.source_ref,f.value)==(fact.source_ref,fact.value) for f in projection):
+            projection.append(fact)
     from sitewise.project1.qg_contract import _numbers,_currency
     factual_text='\n'.join(f.value for f in projection)
     facts=facts.model_copy(update={
@@ -68,18 +124,46 @@ def build_input(engine, *, actor_id, assessment_id, objective_ids, requested_cou
     payload['business_conflicts']=data_conflicts(packet,offer)
     payload['business_uncertainties']={'confirmed_uncertainty':packet.get('confirmed_uncertainty')}
     ready=True  # Measurement holds are resolved per question purpose below.
+    # Purpose-specific readiness, computed by the same rule the canonical
+    # objectives route reports. The planner uses it to order the defined intents
+    # by what this confirmation actually authorizes (O03 exploration).
+    from sitewise.project1.qg_v7_input import _exploration_readiness
+    explore=bool(_exploration_readiness(packet,offer).get(oid,False))
     objective=SimpleNamespace(objective_id=oid,measurement_basis='PROPOSED_NOT_CONFIRMED',
-        approved_measurement=None,measurement_ready=ready,exact_offer_required=oid=='O03',eligible=lambda:True)
+        approved_measurement=None,measurement_ready=ready,exploration_ready=explore,
+        exact_offer_required=oid=='O03',eligible=lambda:True)
+    if oid not in ('O01','O02','O03','O04','O05','O06'):
+        objective=admitted
     binding=Binding(assessment_id=str(assessment_id),confirmation_id=context['confirmation_id'],
         revision=context['revision'],bcb_fingerprint=context['context_packet_hash'],
         instrument_id=str(context['instrument']['id']),instrument_version=str(context['instrument']['version_tag']),
         bank_fingerprint=digest([]))
     source=LegacySource(binding,SimpleNamespace(selected_objective_ids=[oid],requested_count=requested_count),[objective],payload,facts)
     payload.update(maximum_questions=1,selected_objective_ids=[oid])
+    source.bcb_packet=packet
+    from dataclasses import asdict, dataclass
+    source.objective_definition=asdict(definition)
+    if oid.startswith('AO'):
+        source.objective_definition['catalogue']=entry
     source.facts_by_objective={oid:facts}
+    previous=qg_v7_store.read(engine,actor_id=actor_id,assessment_id=assessment_id)
+    live_runs={str(r['run_id']) for r in previous['runs'] if r['execution_mode']=='LIVE'}
+    source.prior_question_measurements=[]
+    for row in previous['questions']:
+        if str(row['run_id']) not in live_runs or row['state']=='REJECTED' or row.get('superseded_by'):continue
+        body=row['question_json'];rules=body.get('measurement_rules') or {}
+        source.prior_question_measurements.append({'question_id':'v7:'+str(row['question_row_id']),
+            'question_version':row['question_sha256'],'objective_id':row['objective_id'],
+            'question_purpose':body.get('question_purpose'),'stem':body['stem'],
+            'construct':rules.get('construct'),'population':rules.get('population'),
+            'response_labels':[o['label'] for o in body.get('options',[])]})
     source.offer=offer
     return source,{'confirmation_id':context['confirmation_id'],'context_id':context['context_id'],
         'revision':context['revision'],'assessment_id':str(assessment_id),'bcb_fingerprint':context['context_packet_hash'],
+        # Carried so every later authority check in the same request uses the
+        # decision this builder already revalidated, instead of falling back to
+        # the BDJ admission lookup.
+        'restored_decisions':carried,
         'input_version':SERVICE_VERSION}
 
 
@@ -87,7 +171,7 @@ def build_input(engine, *, actor_id, assessment_id, objective_ids, requested_cou
 # Server-owned request intents distinguish repeated requests for one objective.
 # They are draft measurement aims, never additions to the confirmed BCB.
 INTENTS={
- 'O01': [('VALIDATION','Interest in the confirmed concept; do not resolve contradictory service declarations.'),
+ 'O01': [('VALIDATION','General concept interest grounded in the confirmed concept, without assuming unstated service formats.'),
          ('EXPLORATION','Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option.')],
  'O02': [('VALIDATION','Preference among confirmed products, including neither/no preference where appropriate.'),
          ('EXPLORATION','Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings.')],
@@ -96,9 +180,16 @@ INTENTS={
  'O05': [('VALIDATION','Importance of the confirmed convenience emphasis.'),
          ('EXPLORATION','Hypothetical experience improvement preferences relevant to this concept; clearly distinguish suggested features.')],
  'O06': [('VALIDATION','Self-reported interest within the intended customer groups; intended groups are not verified respondent segments.'),
-         ('EXPLORATION','Segment-identification support item: ask the respondent to self-identify their relationship to the study area (office worker, visitor, both, neither, or prefer not to say). Use mutually exclusive readable options. This supplies self-reported membership for later linkage to an independently answered interest item; it does not itself measure interest, verify external membership, or establish a segment finding. Disclose this support role and the need for same-session linkage.')],
+         ('EXPLORATION','Segment-identification support item: use the declared customer segment (semantic_attributes.customer_segments) to ask self-reported membership, with a meaningful non-membership and prefer-not-to-say option. Do not replace Students with office workers or visitors. Use mutually exclusive readable options. This supplies self-reported membership for later linkage to an independently answered interest item; it does not itself measure interest, verify external membership, or establish a segment finding. Disclose this support role and the need for same-session linkage.')],
  'O03': [('VALIDATION','Exact-offer price acceptability; withhold if mandatory terms are missing.'),
-         ('EXPLORATION','Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.')]
+         ('EXPLORATION','Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.')],
+ # Approved additional objectives. Wording follows the restored catalogue's
+ # published definition and boundary; these are measured only when the
+ # confirmation's own engine marks them ready and relevant, and the owner has
+ # approved the justification for this revision.
+ 'AO01': [('VALIDATION','Stated choice of this business over the alternative the respondent normally uses, including a genuine no-alternative and unsure option. Intended choice only: not sales, competitor strength or market share.')],
+ 'AO02': [('VALIDATION','Stated likelihood of stopping to buy during a trip the respondent already makes, with an option for trips that do not pass the location. Disclose that journey screening is required.')],
+ 'AO03': [('VALIDATION','Perceived difficulty reaching the confirmed location: neutral barrier options without suggesting a cause, and a no-difficulty option. Report perceived barriers only, never verified physical obstacles or causal effects.')]
 }
 
 
@@ -106,24 +197,38 @@ def scope_request_input(source, objective_id, purpose):
     """Project current BCB facts once; scope uncertainty to this measurement."""
     full=source.payload
     facts=full['confirmed_bcb_projection']
-    keys={
-      'O01':('bcb:concept','M2V2-13','M2V2-01','M2V2-04','M2V2-06','M2V2-07'),
-      'O02':('bcb:concept','M2V2-13','M2V2-01','M2V2-04'),
-      'O03':('bcb:concept','M2V2-13','M2V2-14','M2V2-01'),
-      'O04':('bcb:concept','M2V2-02','M2V2-15','M2V2-04','M2V2-07'),
-      'O05':('bcb:concept','M2V2-13','M2V2-06','M2V2-04','M2V2-01'),
-      'O06':('bcb:concept','M2V2-13','M2V2-04','M2V2-07','M2V2-01')
-    }[objective_id]
+    restored = any(str(f.get('source_ref','')).startswith('bcb:restored_v3@')
+                   or str(f.get('source_ref','')).startswith('bcb:F')
+                   for f in facts)
+    if restored:
+        # Restored V3 cites its confirmed inputs as `bcb:<item>@<revision>` and
+        # `bcb:restored_v3@<snapshot>`; the per-objective scoping below is
+        # written for the v1 `M2V2-*` vocabulary and would filter every fact
+        # out. The engine's own readiness verdict already decided which
+        # objectives are measurable, so the prompt receives the whole confirmed
+        # business context — each fact still names its own answer revision.
+        keys=None
+    else:
+        keys={
+          'O01':('bcb:concept','M2V2-13','M2V2-01','M2V2-04','M2V2-06','M2V2-07'),
+          'O02':('bcb:concept','M2V2-13','M2V2-01','M2V2-04'),
+          'O03':('bcb:concept','M2V2-13','M2V2-14','M2V2-01'),
+          'O04':('bcb:concept','M2V2-02','M2V2-15','M2V2-04','M2V2-07'),
+          'O05':('bcb:concept','M2V2-13','M2V2-06','M2V2-04','M2V2-01'),
+          'O06':('bcb:concept','M2V2-13','M2V2-04','M2V2-07','M2V2-01')
+        }.get(objective_id)
     projected=[];seen=set()
     for fact in facts:
         ref=fact['source_ref']
-        if not any(k in ref for k in keys) or ref in seen: continue
+        if keys is not None and not any(k in ref for k in keys): continue
+        identity=(ref,fact['value'])
+        if identity in seen: continue
         item=dict(fact)
         if ref=='bcb:concept':
             # Exact confirmed concept anchor; the long narrative repeated the
             # individual product/group/format/emphasis facts below it.
             item['value']=item['value'].split(' with a ',1)[0]
-        projected.append(item);seen.add(ref)
+        projected.append(item);seen.add(identity)
     uncertainties=[]
     for conflict in full['business_conflicts']:
         if objective_id not in conflict.get('affected_objective_ids',[]): continue
@@ -141,14 +246,68 @@ def scope_request_input(source, objective_id, purpose):
           'context_hash':source.binding.bcb_fingerprint,'facts':projected,
           'confirmed_numbers':sorted(_numbers(values)),'confirmed_currency':sorted(_currency(values))},
       'applicable_uncertainties':uncertainties}
+    if objective_id=='O03':
+        source.payload['exact_offer']={
+            key:(getattr(source.offer,key).model_dump() if getattr(source.offer,key) else None)
+            for key in ('product','portion','price','service','charges')}
+        source.payload['pricing_measurement_boundary']=(
+            'VALIDATION evaluates only the complete confirmed exact offer. '
+            'EXPLORATION may measure pricing-information needs or uncertainty; '
+            'it does not fulfil exact-price acceptability, willingness to pay, or optimal price.')
+    packet=getattr(source,'bcb_packet',{})
+    if restored:
+        r=packet.get('restored_v3') or {};details=r.get('details') or {};prop=r.get('property') or {}
+        source.payload['semantic_attributes']={
+            'concept_type':(r.get('fixed') or {}).get('F2'),
+            'customer_segments':(r.get('fixed') or {}).get('F3'),
+            'spending_band_not_exact_offer':(r.get('fixed') or {}).get('F4'),
+            'product_categories':details.get('products',[]),
+            'service_fulfilment_formats':details.get('services',[]),
+            'customer_facing_features':details.get('features',[]),
+            'ordering_capabilities':[v for v in details.get('features',[]) if v=='Advance ordering'],
+            'customer_occasion':details.get('occasion'),
+            'expected_customer_travel_mode':(r.get('adaptive') or {}).get('A5'),
+            'selected_property':{k:prop.get(k) for k in ('id','address','state','dataset_validation')},
+        }
+        source.payload['objective_definition']={
+            'registry':getattr(source,'objective_definition',{}),
+            'confirmed_bcb':next((o for o in packet.get('objective_definitions',[]) if o.get('id')==objective_id),{})}
+        source.payload['measurement_readiness']=next((o for o in packet.get('measurement_readiness',[]) if o.get('id')==objective_id),{})
+        source.payload['measurement_readiness_semantics']='ready describes stimulus readiness; can/coverage is not generation permission. Execution authorization is enforced by the backend.'
+        source.payload['relevant_deterministic_findings']=[f for f in packet.get('deterministic_findings',[]) if f.get('map')==objective_id]
+        source.payload['attribute_boundaries']={
+            'travel_mode':'Walking is expected customer travel, never walk-in service, dine-in, ordering or collection.',
+            'service_fulfilment':'Only values in service_fulfilment_formats are confirmed formats; other modes must be explicitly hypothetical.',
+            'product_categories':'Category labels are not named exact products or approved menu items.',
+            'features':'Advance ordering does not declare an online/app channel. Quick collection is a feature, not travel mode.',
+            'property_location':'A property address is not independent approval of a study-area or customer catchment definition.'}
+    source.payload['prior_question_measurements']=getattr(source,'prior_question_measurements',[])
+    source.payload['prior_question_reference_policy']='Duplicate references only: never approved business facts, confirmed measurement coverage, or authority to invent an offering.'
     # Rebuild the input fingerprint for the actual transmitted projection.
-    source.payload['source_fingerprint']=digest(source.payload['confirmed_facts'])
+    source.payload['source_fingerprint']=digest(source.payload)
     source.payload['response_schema_sha256']=digest(CompactFixedOptionCandidate.model_json_schema())
+
+
+def validate_attribute_roles(candidate,source):
+    """A travel answer cannot license an undeclared confirmed service format."""
+    packet=getattr(source,'bcb_packet',{})
+    if packet.get('context_version')!='BCB-RESTORED-V3/1' or getattr(source,'question_purpose',None)!='VALIDATION':return
+    declared=' '.join(((packet.get('restored_v3') or {}).get('details') or {}).get('services') or []).casefold()
+    stem=candidate.question.casefold()
+    for mode in ('walk-in','dine-in'):
+        if re.search(mode.replace('-','[- ]?'),stem) and not re.search(mode.replace('-','[- ]?'),declared):
+            raise WorkflowHeld('QG_UNDECLARED_FULFILMENT_MODE')
 
 
 def request_hold(source, objective_id, purpose):
     """Block only the measurement that requires unresolved confirmed stimulus."""
     conflicts=source.payload.get('business_conflicts',[])
+    if objective_id not in ('O01','O02','O03','O04','O05','O06'):
+        objective=next((o for o in source.objectives if o.objective_id==objective_id),None)
+        if objective is None or not objective.eligible():
+            return 'ADDITIONAL_OBJECTIVE_NOT_AUTHORIZED'
+        if not objective.ready_for(purpose):
+            return 'ADDITIONAL_OBJECTIVE_MEASUREMENT_NOT_READY'
     if purpose=='VALIDATION' and objective_id=='O04' and any(c['code']=='SERVICE_MODEL_NOT_OFFERED' for c in conflicts):
         return 'SERVICE_MODEL_CONFLICT'
     if purpose=='VALIDATION' and objective_id=='O03' and source.offer.missing():
@@ -158,7 +317,7 @@ def request_hold(source, objective_id, purpose):
 
 def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,question_counts=None,request_purposes=None):
     ids=list(dict.fromkeys(objective_ids))
-    if not ids or type(quantity) is not int or not 1<=quantity<=20 or any(o not in INTENTS for o in ids):
+    if not ids or type(quantity) is not int or not 1<=quantity<=20:
         raise WorkflowHeld('LEGACY_QG_INVALID_REQUEST_PLAN')
     counts=question_counts or {o:quantity//len(ids)+(i<quantity%len(ids)) for i,o in enumerate(ids)}
     if set(counts)-set(ids) or sum(counts.values())!=quantity or any(type(n) is not int or n<0 for n in counts.values()):
@@ -166,20 +325,44 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
     if request_purposes is not None:
         if set(request_purposes)!=set(ids) or sum(map(len,request_purposes.values()))!=quantity:
             raise WorkflowHeld('LEGACY_QG_INVALID_REQUEST_PLAN')
-        if any(len(v)!=len(set(v)) or any(p not in ('VALIDATION','EXPLORATION') for p in v) for v in request_purposes.values()):
+        if any(any(p not in ('VALIDATION','EXPLORATION') for p in v) for v in request_purposes.values()):
             raise WorkflowHeld('LEGACY_QG_INVALID_REQUEST_PLAN')
     requests,held=[],[]
     number=0
     for oid in ids:
-        ordinals=([i for i,(purpose,_) in enumerate(INTENTS[oid]) if purpose in request_purposes[oid]]
-                  if request_purposes is not None else range(counts.get(oid,0)))
-        for ordinal in ordinals:
+        probe,_=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,objective_ids=[oid])
+        intents = INTENTS.get(oid) or [
+            ('VALIDATION', 'Measure the admitted objective as defined: '+probe.facts.objective_text)]
+        if request_purposes is not None:
+            plan=[(purpose, next((intent for p,intent in intents if p==purpose),
+                    'Explore relevant uncertainty within the admitted objective: '+probe.facts.objective_text))
+                  for purpose in request_purposes[oid]]
+        else:
+            wanted=list(range(counts.get(oid,0)))
+            # The caller named no purpose, so the first defined intent used to
+            # win by position. For an objective with a separate exploration
+            # construct (O03), that meant asking for the exact-offer validation
+            # even when the declaration only supports exploration, and the
+            # request was held for a purpose nobody had chosen. Order the
+            # defined intents by what the confirmed declaration authorizes, then
+            # take the requested number; a purpose that is still held keeps its
+            # own hold entry rather than being silently replaced.
+            probe,_=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,objective_ids=[oid])
+            explore_ok=any(getattr(o,'objective_id',None)==oid and getattr(o,'exploration_ready',False)
+                           for o in (getattr(probe,'objectives',None) or ()))
+            if explore_ok:
+                authorized=sorted(range(len(intents)),
+                    key=lambda i:(request_hold(probe,oid,intents[i][0]) is not None,i))
+                ordinals=authorized
+            else:
+                ordinals=list(range(len(intents)))
+            plan=[intents[ordinals[i % len(ordinals)]] for i in wanted]
+        for ordinal,(purpose,intent) in enumerate(plan):
             number+=1
-            if ordinal>=len(INTENTS[oid]):
-                held.append({'request_number':number,'objective_id':oid,'reason':'DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED'})
-                continue
             source,p=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,objective_ids=[oid])
-            purpose,intent=INTENTS[oid][ordinal]
+            if ordinal >= len(intents):
+                intent += (' Develop a distinct, nonredundant measurement within this construct and purpose; '
+                    'do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains.')
             reason=request_hold(source,oid,purpose)
             if reason:
                 held.append({'request_number':number,'objective_id':oid,'purpose':purpose,
@@ -247,6 +430,10 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     from uuid import uuid4
     from sitewise.services.qg_v7_generation import _authority,_bind,ALLOWED_MODELS
     from sitewise.services import qg_v7_execution as permissions
+    from sitewise.services.qg_generation_status import read as execution_status
+    previous=execution_status(engine,actor_id=actor_id,assessment_id=assessment_id,
+        confirmation_id=confirmation_id,context_id=context_id)
+    if previous['unresolved']:raise WorkflowHeld('QG_EXECUTION_UNRESOLVED_CHECK_STATUS')
     requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
                                   objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes)
     if not requests: raise WorkflowHeld('LEGACY_QG_NO_EXECUTABLE_REQUESTS')
@@ -268,7 +455,8 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             messages=prompt.messages(source.payload,CompactFixedOptionCandidate.model_json_schema())
             payload=adapter.prepare_payload(messages,CompactFixedOptionCandidate)
             authority=_authority(conn,assessment_id=assessment_id,confirmation_id=confirmation_id,
-                                 revision=p['revision'],objective_id=info['objective_id'])
+                                 revision=p['revision'],objective_id=info['objective_id'],
+                                 restored_decisions=p.get('restored_decisions'))
             auth=permissions.issue(_TransactionEngine(conn),actor_id=actor_id,source=source,provenance=p,
                 authority=authority,model=model,consent_id=consent_id if len(requests)==1 else None,
                 objective_id=info['objective_id'])
@@ -278,6 +466,10 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
     root.mkdir(parents=True,exist_ok=False)
     def save(path,value):
         path.write_text(json.dumps(value,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+    plan={'campaign_id':campaign_id,'assessment_id':str(assessment_id),'confirmation_id':str(confirmation_id),
+        'context_id':str(context_id),'requested_count':quantity,'held':held,
+        'requests':[{**info,'authorization_id':auth['authorization_id']} for _,_,info,_,_,_,auth in prepared]}
+    save(root/'plan.json',plan)
     results=[];all_questions=[];persisted=[]
     def execute_one(item):
         source,p,info,adapter,messages,payload,auth=item
@@ -289,6 +481,7 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             'run_id':None,'validation_result':'NOT_RUN','cloud_attempted':False}
         directory=root/str(info['request_number']);directory.mkdir()
         save(directory/'request.json',{'messages':messages,'input':source.payload,'payload':payload})
+        save(directory/'started.json',record)
         adapter.evidence_path=directory/'provider_response.json'
         raw=None;question=None;provider_started=None
         try:
@@ -312,6 +505,7 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
                 candidate=validate_fixed_candidate(raw,source.facts,
                     supported_formats=frozenset({'SINGLE_CHOICE','BINARY_CHOICE','ORDERED_SCALE','NUMERIC_RANGE_OPTIONS','MULTIPLE_CHOICE'}),
                     approved_population=None,period_required=False,population_basis='PROPOSED_NOT_CONFIRMED')
+                if candidate.decision=='DRAFT':validate_attribute_roles(candidate,source)
                 if candidate.decision=='ABSTAIN_NEEDS_REVIEW':
                     record.update(validation_result='ABSTAINED',reason=candidate.abstention_code or 'MISSING_BUSINESS_FACTS',candidate=candidate.model_dump(mode='json',by_alias=True))
                 else:
@@ -346,9 +540,10 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
                 written=qg_v7_store.persist(engine,actor_id=actor_id,source=source,output=output,receipt=receipt,
                     authorization_id=auth['authorization_id'],execution=execution)
                 record.update(run_id=written['run_id'],persisted_question_ids=written['questions_created'])
-                record['persisted_question']=question.model_dump(mode='json') if question else None
+                record['already_existed_question_ids']=written.get('questions_already_existed',[])
+                record['persisted_question']=question.model_dump(mode='json') if question and written['questions_created'] else None
             except WorkflowHeld as exc:
-                if str(exc)=='QG_DUPLICATE_EXISTING_QUESTION':
+                if str(exc) in ('QG_DUPLICATE_EXISTING_QUESTION','QG_DUPLICATE_MEASUREMENT'):
                     record.update(validation_result='REJECTED',reason=str(exc))
                     output.generated_questions=[]
                     receipt.update(validation_result='REJECTED',reason=str(exc))
@@ -382,6 +577,7 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
         'execution':{'execution_mode':'LIVE','model_requested':model,'sequential':False,'maximum_concurrency':min(MAX_CONCURRENCY,permissions.execution_limits()['maximum_concurrency'],len(prepared)),'automatic_retries':False,
             'total_seconds':round(perf_counter()-campaign_start,3),'dispatches':sum(r['cloud_attempted'] for r in results)},
         'fielding_authorized':False}
+    summary['accounting']=campaign_accounting(quantity,held,results,plan['requests'],finished=True)
     summary['performance']=performance(results,wall_seconds=summary['execution']['total_seconds'])
     summary['artifacts_directory']=str(root)
     save(root/'summary.json',summary)
@@ -423,3 +619,40 @@ def performance(results, *, wall_seconds):
         'time_to_first_persisted_question_seconds':min((r['campaign_elapsed_seconds'] for r in results if r['persisted_question_ids']),default=None),
         'validated_questions_per_minute':round(sum(r['validation_result']=='VALID' for r in results)*60/wall_seconds,3) if persisted and wall_seconds else None,
         'tokens_per_persisted_question':round(tokens('total_tokens')/persisted,3) if persisted else None}
+
+
+def campaign_accounting(requested, held, results, requests=None, *, finished=False):
+    """One exclusive outcome per requested slot; persistence is receipt-based."""
+    held_by={int(r['request_number']):r for r in held}
+    done={int(r['request_number']):r for r in results}
+    planned={int(r['request_number']):r for r in requests or []}
+    outcomes=[]
+    for number in range(1,requested+1):
+        r=done.get(number)
+        if number in held_by: category='HELD_BEFORE_DISPATCH'; detail=held_by[number]
+        elif r:
+            detail=r; reason=str(r.get('reason',''))
+            if r.get('persistence_error'):category='PERSISTENCE_FAILED'
+            elif r.get('persisted_question_ids'):category='SUCCESSFULLY_PERSISTED'
+            elif r.get('already_existed_question_ids'):category='ALREADY_EXISTED'
+            elif 'DUPLICATE' in reason:category='DUPLICATE_REJECTED'
+            elif r.get('validation_result')=='ABSTAINED':category='ABSTAINED'
+            elif r.get('validation_result')=='REJECTED':category='VALIDATION_REJECTED'
+            elif r.get('validation_result')=='EXECUTION_FAILED':category='PROVIDER_EXECUTION_FAILED' if r.get('cloud_attempted') else 'CANCELLED_OR_INTERRUPTED'
+            else:category='PERSISTENCE_FAILED'
+        else:
+            detail=planned.get(number,{})
+            category='CANCELLED_OR_INTERRUPTED' if finished else ('RUNNING' if detail.get('started_at') else 'PENDING')
+        outcomes.append({'request_number':number,'outcome':category,'objective_id':detail.get('objective_id'),
+            'purpose':detail.get('purpose'),'reason':detail.get('reason') or detail.get('persistence_error'),
+            'authorization_id':detail.get('authorization_id'),'question_ids':detail.get('persisted_question_ids',[])})
+    counts={c:sum(r['outcome']==c for r in outcomes) for c in (
+        'HELD_BEFORE_DISPATCH','PENDING','RUNNING','SUCCESSFULLY_PERSISTED','ALREADY_EXISTED',
+        'PROVIDER_EXECUTION_FAILED','VALIDATION_REJECTED','DUPLICATE_REJECTED','ABSTAINED','PERSISTENCE_FAILED','CANCELLED_OR_INTERRUPTED')}
+    executable=requested-counts['HELD_BEFORE_DISPATCH']
+    terminal=executable-counts['PENDING']-counts['RUNNING']
+    persisted=sum(len(r['question_ids']) for r in outcomes if r['outcome']=='SUCCESSFULLY_PERSISTED')
+    return {'requested_count':requested,'planned_executable':executable,'terminal_executable':terminal,
+        'persisted_count':persisted,'shortfall':max(0,requested-persisted),'outcomes':outcomes,'outcome_counts':counts,
+        'execution_percent':round(100*terminal/executable) if executable else 100,
+        'yield_percent':round(100*persisted/requested) if requested else 0}

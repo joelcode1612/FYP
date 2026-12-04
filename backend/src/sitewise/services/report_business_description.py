@@ -167,6 +167,15 @@ class ReportBusinessDescriptionService:
         description = packet.get('business_description') or {}
         sections = description.get('sections') or {}
         rows = [_row(key, heading, sections.get(key)) for key, heading in SECTIONS]
+        if isinstance(packet.get('restored_v3'), dict):
+            from sitewise.project1.qg_v7_input import _restored_facts
+            # Reuse the existing source-bound BCB projection; no draft answers,
+            # price inference or property address promoted to a study area.
+            rows = [{'key': 'restored_attribute_' + str(index),
+                     'label': fact.value.partition(': ')[0], 'present': True,
+                     'text': fact.value.partition(': ')[2], 'code': None,
+                     'source': {'source_ref': fact.source_ref}}
+                    for index, fact in enumerate(_restored_facts(packet))]
         concept = packet.get('concept') or {}
         uncertainty = packet.get('confirmed_uncertainty')
 

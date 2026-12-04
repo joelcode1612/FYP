@@ -20,8 +20,9 @@ class CustomerQuestionnaireService:
         release=unit.release(rid)
         if release is None: raise CqRefused('CQ_MANIFEST_NOT_FOUND',404)
         manifest,policy=release['manifest_json'],release['policy_json']
+        from sitewise.services.dynamic_cq_release import is_dynamic,SOURCE_HASH
         if (digest(manifest)!=release['manifest_hash'] or digest(policy)!=release['policy_hash']
-                or manifest['source_hash']!=SOURCE_SHA or manifest['policy_hash']!=release['policy_hash']):
+                or manifest['source_hash']!=(SOURCE_HASH if is_dynamic(manifest) else SOURCE_SHA) or manifest['policy_hash']!=release['policy_hash']):
             raise CqRefused('CQ_MANIFEST_INTEGRITY_INVALID',503)
         verify_release(manifest,policy,self.contract,self.reference)
         bank=unit.bank(manifest['bank_version'])
@@ -44,7 +45,7 @@ class CustomerQuestionnaireService:
         # scope may not proceed on a notice whose disclosures are still unapproved
         # (OD-08). This is refused at the single release choke point so no caller --
         # manifest, invitations, start, consent -- can route around it.
-        consent_notice.require_approved(consent_notice.build_notice(self.contract,scope=grant.scope))
+        consent_notice.require_approved((grant.measurement_context or {}).get('consent_notice') or consent_notice.build_notice(self.contract,scope=grant.scope))
         return release,manifest,policy,grant
 
     def manifest(self,rid,actor):
@@ -87,12 +88,14 @@ class CustomerQuestionnaireService:
 
     def invitations(self,actor):
         with self.store.open(actor) as unit:
-            result=[];held=False
+            result=[];held=False;holds=[]
             for row in unit.invitations(actor):
                 try: release,m,_,grant=self._release(unit,row['release_id'],actor,'participate')
-                except CqRefused: held=True;continue
+                except CqRefused as exc:
+                    held=True;holds.append({'code':exc.code});continue
                 result.append({'campaign_id':row['id'],'release_id':row['release_id'],
-                    'manifest_hash':release['manifest_hash'],'title':m['title'],
+                    'manifest_hash':release['manifest_hash'],
+                    'title':f"{m['title']} ({len(m['questions'])} questions)",
                     'session_id':row['session_id'],'execution_scope':grant.scope,
                     'production_fielding_authorized':grant.production_fielding_authorized})
             return {'contract_version':'cq-invitations/1','state':'ready' if result else 'held' if held else 'empty',
@@ -100,7 +103,8 @@ class CustomerQuestionnaireService:
                 # Additive: says the runtime IS enabled but the authority refused
                 # this respondent, which is the opposite cause from the
                 # route-level CQ_RUNTIME_DISABLED.
-                'reason':'AUTHORIZATION_DENIED' if held and not result else None,
+                'reason':holds[0]['code'] if held and not result else 'NO_INVITATION_FOR_ACCOUNT' if not result else None,
+                'availability_blockers':list({h['code']:h for h in holds}.values()),
                 'invitations':result}
 
     def start(self,cid,manifest_hash,locale,actor):
@@ -114,7 +118,9 @@ class CustomerQuestionnaireService:
             if session['locale']!=locale: raise CqRefused('CQ_SESSION_ALREADY_PINNED_TO_LOCALE')
             if g.measurement_context is not None:
                 context=dict(g.measurement_context)
-                if (g.scope!='ISOLATED_TEST' or context.get('source_class')!='SYNTHETIC_FIXTURE'
+                trusted_source=(g.scope=='ISOLATED_TEST' and context.get('source_class')=='SYNTHETIC_FIXTURE') or (
+                    g.scope=='PRODUCTION' and g.production_fielding_authorized and context.get('source_class')=='ADOPTED')
+                if (not trusted_source
                     or context.get('research_mode') not in {'COGNITIVE_PRETEST','CUSTOMER_DEMAND_SURVEY','DEVELOPER_PREVIEW'}
                     or context.get('eligibility') not in {'ELIGIBLE','INELIGIBLE','UNRESOLVED'}
                     or not context.get('qualification_version') or not context.get('receipt')):
@@ -154,8 +160,10 @@ class CustomerQuestionnaireService:
 
     def _view(self,unit,s,release,m,p,g):
         latest=unit.latest(s['id'])
-        rows,effective=route(m,p,latest,unit.exposure_map(s['id']),self.reference)
+        from sitewise.services.dynamic_cq_release import is_dynamic,seed_route
+        rows,effective=seed_route(m) if is_dynamic(m) else route(m,p,latest,unit.exposure_map(s['id']),self.reference)
         rows,effective=self._transition_route(release,m,p,g,latest,rows,effective)
+        adaptive=next((r['egd_execution'] for r in rows if 'egd_execution' in r),None)
         if s['state']=='WITHDRAWN':
             rows=[{**r,'verdict':'NOT_SHOWN','reason':'CONSENT_WITHDRAWN','state':'NOT_SHOWN','event_id':None,'value':None} for r in rows]
             effective={}
@@ -164,11 +172,17 @@ class CustomerQuestionnaireService:
         screen=next((r for r in rows if r['question_id']=='Q01'),{})
         from sitewise.domain.customer_questionnaire import q01_screen
         a1=effective.get('Q01',{})
-        disposition=q01_screen(m['questions'][0]['validation'],a1.get('state','SKIPPED'),a1.get('value'))
+        disposition=('ELIGIBLE' if g.scope=='PRODUCTION' and g.production_fielding_authorized else 'UNRESOLVED') if is_dynamic(m) else q01_screen(m['questions'][0]['validation'],a1.get('state','SKIPPED'),a1.get('value'))
         used={k for q in m['questions'] if q['id'] in m['authorized_question_ids'] for k in q['stimulus_dependencies']}
         exposure=unit.exposure_map(s['id'])
         stimulus=next((k for k in m['stimulus_order'] if k in used and k not in exposure),None) if can_act and disposition=='ELIGIBLE' else None
         receipt=unit.receipt(s['id'])
+        # latest() retains the insertion order of first answered questions
+        # while updating their latest revision. Navigation must follow actual
+        # adaptive delivery, not the manifest's display order. Filter out
+        # invalidated evidence; this field changes no routing or receipt hash.
+        current_answered={r['slot_id'] for r in rows if r.get('event_id') and r['verdict']=='SHOWN'}
+        answered_order=[qid for qid in latest if qid in current_answered]
         if receipt:
             body=dict(receipt['payload_json']);claimed=body.pop('receipt_hash',None)
             if (claimed!=receipt['receipt_hash'] or digest(body)!=claimed or body['session_id']!=str(s['id'])
@@ -181,13 +195,17 @@ class CustomerQuestionnaireService:
             'manifest':m,'execution_scope':g.scope,'production_fielding_authorized':g.production_fielding_authorized,
             'revision':s['revision'],'status':'PAUSED' if s['state']=='ACTIVE' and s.get('_paused') else s['state'],'consented':s['consented'],
             'lifecycle_version':'cq-lifecycle/1','render_ack_version':'cq-render/1',
-            'locale':s['locale'],'routing':rows,'next_slot_id':next_slot if stimulus is None else None,
-            'next_stimulus_kind':stimulus,'can_submit':can_act and next_slot is None and stimulus is None,
+            'locale':s['locale'],'routing':rows,'answered_question_order':answered_order,
+            'next_slot_id':next_slot if stimulus is None else None,
+            'next_stimulus_kind':stimulus,'can_submit':can_act and next_slot is None and stimulus is None
+                and (adaptive is None or adaptive['can_submit']),
             'screen_disposition':disposition,'receipt':receipt['payload_json'] if receipt else None,
             # Additive sibling of the manifest, never part of it: inserting a key into
             # `m` would break digest(manifest)==release['manifest_hash'].
             'consent_notice':(consent_notice.synthetic_notice(m,locale=s['locale']) if g.scope=='ISOLATED_TEST'
-                else consent_notice.build_notice(self.contract,scope=g.scope))}
+                else (g.measurement_context or {}).get('consent_notice') or consent_notice.build_notice(self.contract,scope=g.scope)),
+            'effective_consent_version':((g.measurement_context or {}).get('consent_notice') or {}).get('notice_hash',m['consent_version']),
+            **({'adaptive_execution':adaptive} if adaptive else {})}
 
     def read(self,sid,actor):
         with self.store.open(actor) as unit:
@@ -207,6 +225,9 @@ class CustomerQuestionnaireService:
             if set(base)!=identities: raise TransitionRefused('AR_RELEASE_QUESTION_SET_MISMATCH')
             if not any(r['verdict']=='SHOWN' for r in base.values()):
                 return rows,effective  # Existing screen/stimulus authority still governs.
+            from sitewise.project1.routing_design_engine import ReadySetTransitionDesign
+            if isinstance(design,ReadySetTransitionDesign):
+                return CustomerQuestionnaireService._ready_set_route(release,manifest,grant,latest,rows,effective,design)
             accepted=[];contexts={};resolved={};execution=None
             # Replay only effective answers whose presentation context still
             # matches the pinned policy and earlier accepted answer versions.
@@ -245,6 +266,55 @@ class CustomerQuestionnaireService:
         except (TransitionRefused,KeyError,TypeError) as exc:
             raise CqRefused(str(exc) if isinstance(exc,TransitionRefused) else 'AR_RELEASE_TRANSITION_BINDING_INVALID',503) from None
 
+    @staticmethod
+    def _ready_set_route(release,manifest,grant,latest,rows,effective,design):
+        """Normal CQ adapter for the approved versioned interpreter branch.
+
+        Existing transactions, render acknowledgements and answer events remain
+        authoritative. Nothing here creates an answer, receipt or approval.
+        """
+        from sitewise.project1.routing_design_engine import (ready_set_dependencies,ready_set_answer_context,
+            _ready_condition_state,RecordedTransitionAnswer,execute_release_transitions,TransitionRefused)
+        questions={q.question_id:q for q in design.questions};parents=ready_set_dependencies(design)
+        base={r['question_id']:r for r in rows if r['question_id'] in questions}
+        rules={r.question_id:r for r in design.ready_set_policy.question_rules}
+        for rule in rules.values():
+            for kind,version in rule.stimulus_versions:
+                if (manifest.get('stimuli',{}).get(kind) or {}).get('version')!=version:
+                    raise TransitionRefused('AR_EGD_STIMULUS_BINDING_INVALID')
+        contexts={q:ready_set_answer_context(design,manifest,q,latest) for q in questions}
+        accepted={};resolved={};skipped=set();pending=set(questions);done=set()
+        while pending:
+            ready=sorted(q for q in pending if parents[q]<=done)
+            if not ready:raise TransitionRefused('AR_CIRCULAR_DEPENDENCY')
+            for qid in ready:
+                applicable=_ready_condition_state(questions[qid].applicability,accepted,questions,skipped)
+                if applicable is False:skipped.add(qid)
+                prior=latest.get(qid)
+                if (prior and base[qid]['verdict']=='SHOWN' and applicable is True
+                    and parents[qid]<=set(accepted)|skipped and prior['context_digest']==contexts[qid]):
+                    value=prior['value_json'];codes=tuple(value if isinstance(value,list) else [value]) if value is not None else ()
+                    accepted[qid]=RecordedTransitionAnswer(qid,codes,str(prior['id']));resolved[qid]=prior
+                pending.remove(qid);done.add(qid)
+        execution=execute_release_transitions(design,grant=grant,release=release,
+            answers=tuple(accepted[q] for q in sorted(accepted)),
+            blocked_questions=tuple(sorted(q for q in questions if base[q]['verdict']!='SHOWN')))
+        next_id=execution['next_question_id'];out=[]
+        effective={q:v for q,v in effective.items() if q not in questions}
+        for row in rows:
+            qid=row['question_id']
+            if qid not in questions:out.append(row);continue
+            prior=resolved.get(qid);shown=base[qid]['verdict']=='SHOWN' and (prior is not None or qid==next_id)
+            updated={**row,'verdict':'SHOWN' if shown else 'NOT_SHOWN',
+                'reason':('AR_RESOLVED' if prior else 'AR_AWAITING_ANSWER') if shown else 'AR_EGD_'+execution['eligibility'][qid],
+                'state':prior['state'] if prior else 'PENDING' if shown else 'NOT_SHOWN',
+                'event_id':str(prior['id']) if prior else None,'value':prior['value_json'] if prior else None,
+                'context_digest':contexts[qid],'transition_execution_digest':execution['execution_digest']}
+            if not any('egd_execution' in r for r in out):updated['egd_execution']=execution
+            out.append(updated)
+            if prior:effective[qid]={'state':prior['state'],'value':prior['value_json'],'event_id':str(prior['id'])}
+        return out,effective
+
     def consent(self,sid,actor,*,revision,manifest_hash,request_id,consented,version):
         with self.store.open(actor) as unit:
             s,release,m,p,g=self._load(unit,sid,actor,True)
@@ -254,7 +324,7 @@ class CustomerQuestionnaireService:
                 if retry['request_hash']!=body: raise CqRefused('CQ_IDEMPOTENCY_CONFLICT')
                 return self._view(unit,s,release,m,p,g)
             self._active(s,revision,manifest_hash,release,False)
-            if version!=m['consent_version']: raise CqRefused('CQ_CONSENT_VERSION_INVALID')
+            if version!=((g.measurement_context or {}).get('consent_notice') or {}).get('notice_hash',m['consent_version']): raise CqRefused('CQ_CONSENT_VERSION_INVALID')
             unit.insert_consent(id=uuid4(),session_id=sid,revision=revision+1,request_id=request_id,
                 request_hash=body,consented=consented,version=version)
             unit.update_session(sid,revision,consented=consented,consent_version=version,
@@ -353,6 +423,8 @@ class CustomerQuestionnaireService:
                 'answer_revision':revision,'submitted_revision':revision+1,'decision_hash':decision['decision_hash'],
                 'disposition':result['screen_disposition'],'effective_answers':result['routing'],
                 'execution_scope':g.scope,'production_fielding_authorized':g.production_fielding_authorized}
+            if result.get('adaptive_execution'):
+                payload['adaptive_execution']=result['adaptive_execution']
             payload['receipt_hash']=digest(payload)
             unit.insert_receipt(id=UUID(payload['receipt_id']),session_id=sid,request_id=request_id,
                 request_hash=digest([revision,manifest_hash]),revision=revision+1,

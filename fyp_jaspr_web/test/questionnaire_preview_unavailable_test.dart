@@ -178,7 +178,7 @@ void main() {
     // control's caption says so, and the service was never asked.
     // §9 vocabulary: with no document there is no readiness answer yet, so
     // the card says it is still reading rather than claiming a verdict.
-    expect(find.text('Reading readiness…'), findsOneComponent);
+    expect(find.text('Checking publication requirements…'), findsOneComponent);
     expect(
       find.text('Unavailable until a composed questionnaire is retrieved.'),
       findsOneComponent,
@@ -217,6 +217,6 @@ void main() {
     expect(find.text('How often do you visit a café?'), findsNothing);
     // §9 vocabulary: with no document there is no readiness answer yet, so
     // the card says it is still reading rather than claiming a verdict.
-    expect(find.text('Reading readiness…'), findsOneComponent);
+    expect(find.text('Checking publication requirements…'), findsOneComponent);
   });
 }

@@ -1,0 +1,161 @@
+[
+  {
+    "objective_id": "O01",
+    "name": "Concept Interest",
+    "construct": "Stated interest in the confirmed business concept",
+    "version": "P1-OBJECTIVE-REGISTRY-1.0",
+    "relevance": "RELEVANT",
+    "justification_decision": "PERMANENT",
+    "objective_authorized": true,
+    "separately_authorized": false,
+    "applicability_revalidated": true,
+    "measurement_ready": true,
+    "exact_offer_required": false,
+    "exploration_ready": false,
+    "exploration_requirements": [],
+    "measurement_requirements": [
+      "stated_interest_in_confirmed_concept"
+    ],
+    "source_refs": [
+      "registry:P1-OBJECTIVE-REGISTRY-1.0",
+      "bcb:concept"
+    ],
+    "bp_findings": [],
+    "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O01",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED",
+    "approved_measurement": null
+  },
+  {
+    "objective_id": "O02",
+    "name": "Product Preference",
+    "construct": "Stated preference among the specified products",
+    "version": "P1-OBJECTIVE-REGISTRY-1.0",
+    "relevance": "RELEVANT",
+    "justification_decision": "PERMANENT",
+    "objective_authorized": true,
+    "separately_authorized": false,
+    "applicability_revalidated": true,
+    "measurement_ready": true,
+    "exact_offer_required": false,
+    "exploration_ready": false,
+    "exploration_requirements": [],
+    "measurement_requirements": [
+      "stated_preference_among_specified_products"
+    ],
+    "source_refs": [
+      "registry:P1-OBJECTIVE-REGISTRY-1.0",
+      "bcb:concept"
+    ],
+    "bp_findings": [],
+    "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O02",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED",
+    "approved_measurement": null
+  },
+  {
+    "objective_id": "O03",
+    "name": "Price Acceptability",
+    "construct": "Stated acceptability of an exact specified priced offer",
+    "version": "P1-OBJECTIVE-REGISTRY-1.0",
+    "relevance": "RELEVANT",
+    "justification_decision": "PERMANENT",
+    "objective_authorized": true,
+    "separately_authorized": false,
+    "applicability_revalidated": true,
+    "measurement_ready": false,
+    "exact_offer_required": true,
+    "exploration_ready": true,
+    "exploration_requirements": [
+      "pricing_information_preferences"
+    ],
+    "measurement_requirements": [
+      "stated_acceptability_of_exact_priced_offer",
+      "exact_offer_terms_complete"
+    ],
+    "source_refs": [
+      "registry:P1-OBJECTIVE-REGISTRY-1.0",
+      "bcb:concept"
+    ],
+    "bp_findings": [],
+    "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O03",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED",
+    "approved_measurement": null
+  },
+  {
+    "objective_id": "O04",
+    "name": "Service Preference",
+    "construct": "Stated preference among the allowed service modes",
+    "version": "P1-OBJECTIVE-REGISTRY-1.0",
+    "relevance": "RELEVANT",
+    "justification_decision": "PERMANENT",
+    "objective_authorized": true,
+    "separately_authorized": false,
+    "applicability_revalidated": true,
+    "measurement_ready": true,
+    "exact_offer_required": false,
+    "exploration_ready": false,
+    "exploration_requirements": [],
+    "measurement_requirements": [
+      "stated_preference_among_allowed_service_modes"
+    ],
+    "source_refs": [
+      "registry:P1-OBJECTIVE-REGISTRY-1.0",
+      "bcb:concept"
+    ],
+    "bp_findings": [],
+    "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O04",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED",
+    "approved_measurement": null
+  },
+  {
+    "objective_id": "O05",
+    "name": "Experience Preference",
+    "construct": "Stated preference for experience features",
+    "version": "P1-OBJECTIVE-REGISTRY-1.0",
+    "relevance": "RELEVANT",
+    "justification_decision": "PERMANENT",
+    "objective_authorized": true,
+    "separately_authorized": false,
+    "applicability_revalidated": true,
+    "measurement_ready": true,
+    "exact_offer_required": false,
+    "exploration_ready": false,
+    "exploration_requirements": [],
+    "measurement_requirements": [
+      "stated_preference_for_experience_features"
+    ],
+    "source_refs": [
+      "registry:P1-OBJECTIVE-REGISTRY-1.0",
+      "bcb:concept"
+    ],
+    "bp_findings": [],
+    "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O05",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED",
+    "approved_measurement": null
+  },
+  {
+    "objective_id": "O06",
+    "name": "Segment Interest",
+    "construct": "Interest reported by a verified respondent segment",
+    "version": "P1-OBJECTIVE-REGISTRY-1.0",
+    "relevance": "RELEVANT",
+    "justification_decision": "PERMANENT",
+    "objective_authorized": true,
+    "separately_authorized": false,
+    "applicability_revalidated": true,
+    "measurement_ready": true,
+    "exact_offer_required": false,
+    "exploration_ready": false,
+    "exploration_requirements": [],
+    "measurement_requirements": [
+      "interest_reported_by_verified_segment"
+    ],
+    "source_refs": [
+      "registry:P1-OBJECTIVE-REGISTRY-1.0",
+      "bcb:concept"
+    ],
+    "bp_findings": [],
+    "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O06",
+    "measurement_basis": "PROPOSED_NOT_CONFIRMED",
+    "approved_measurement": null
+  }
+]

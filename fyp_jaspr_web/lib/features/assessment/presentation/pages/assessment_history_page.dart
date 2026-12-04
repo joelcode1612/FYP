@@ -1,3 +1,4 @@
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:shared_logic/shared_logic.dart';
@@ -32,6 +33,22 @@ class AssessmentHistoryPage extends StatefulComponent {
 
 class _AssessmentHistoryPageState extends State<AssessmentHistoryPage> {
   static const _api = AssessmentApi();
+  void _assessmentChanged() {
+    if (mounted) _reload(_offset);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AssessmentChangeBus.instance.attachAll(_assessmentChanged);
+  }
+
+  @override
+  void dispose() {
+    AssessmentChangeBus.instance.detachAll(_assessmentChanged);
+    super.dispose();
+  }
+
   static const _pageSize = 50;
 
   late Future<ApiResult<AssessmentHistory>> _future = _load(0);

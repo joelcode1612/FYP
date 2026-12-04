@@ -3,7 +3,9 @@ import json
 from uuid import UUID
 
 from sitewise.core.exceptions import ConflictError, NotFoundError
-from sitewise.modules.decision_engine.domain.m2_rules import resolve_m2_items, validate_m2_answer
+from sitewise.modules.decision_engine.domain.m2_rules import (
+    M2ValidationError, resolve_m2_items, validate_m2_answer,
+)
 from sitewise.project1.contracts import digest
 from sitewise.project1.m2v2_projection import M2V2_VERSION
 
@@ -84,7 +86,15 @@ class M2SourceProjection:
                     raise ConflictError('M2 answer versions could not be verified.')
                 if item['answer_kind'] == 'ACTION' or item['lifecycle'] != 'ACTIVE':
                     continue
-                validate_m2_answer(resolved_map.get(key, item), answer['answer_state'], answer['value_json'])
+                try:
+                    validate_m2_answer(resolved_map.get(key, item), answer['answer_state'], answer['value_json'])
+                except M2ValidationError as exc:
+                    # Name the item and the instrument the owner must open. The
+                    # registered-option rule itself is unchanged.
+                    raise exc.with_context(
+                        item_key=key,
+                        instrument_version=instrument['version_tag'],
+                    ) from exc
                 declarations.append({
                     'item_key': key, 'question': item['question_text'],
                     'item_version_id': str(item['id']), 'definition_digest': digest({

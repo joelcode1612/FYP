@@ -332,7 +332,7 @@ SELECT r.id, r.question_id, r.objective_id, r.question_version, r.conditions,
 
 _REVIEW_CANDIDATES = text("""
 SELECT id, question_id, objective_id, payload, semantic_state, status, call_id,
-       source AS evidence_source
+       source AS evidence_source, pretest_evidence, assessment_revision
   FROM project1.routing_design_candidates
  WHERE assessment_id = CAST(:assessment_id AS uuid)
    AND status IN ('CANDIDATE', 'UNDER_REVIEW')
@@ -486,29 +486,36 @@ def additional_designs(session, *, assessment_id: str, revision: int,
     for row in session.execute(_REVIEW_CANDIDATES,
                                {'assessment_id': assessment_id}).mappings().all():
         payload = _payload_text(row['payload'])
+        independent=payload.get('abstention_code')=='INDEPENDENT_QUESTION'
+        if row['assessment_revision']!=revision:continue
+        confirmed=False
+        if independent:
+            confirmed=bool(session.execute(text("SELECT 1 FROM project1.routing_design_events WHERE candidate_id=:id AND detail->>'independent_question_confirmed'='true' LIMIT 1"),{'id':row['id']}).scalar())
         cards.append(DesignCard(
             design_id=f'candidate:{row["id"]}',
-            kind=ADDITIONAL,
-            applied=False,
-            title=(payload.get('design_title') or '').strip(),
+            kind='INDEPENDENT_QUESTION' if independent else ADDITIONAL,
+            applied=confirmed,
+            title=('Independent question' if independent else payload.get('design_title') or '').strip(),
             objectives=_objectives_for_design(payload, row['objective_id']),
             # A proposed candidate may not have declared related questions in its
             # payload; the question it routes is still the governed fact, so it is
             # used rather than leaving the field empty.
             questions=tuple(payload.get('related_questions')
                             or ([row['question_id']] if row['question_id'] else [])),
-            rule=_rule_sentence(payload.get('cause_conditions'),
+            rule=('Ask independently; no answer-based condition or skip.' if independent else _rule_sentence(payload.get('cause_conditions'),
                                 payload.get('logical_operator') or 'ALL',
                                 (payload.get('routing_effects') or [{}])[0].get('effect', ''),
-                                row['question_id'] or ''),
-            contribution=(payload.get('research_contribution') or '').strip(),
-            limitation=(payload.get('research_limitation') or '').strip(),
+                                row['question_id'] or '')),
+            contribution=(payload.get('abstention_reason') if independent else payload.get('research_contribution') or '').strip(),
+            limitation=('Sampling eligibility remains separate; independence does not establish student membership or fielding authority.' if independent else payload.get('research_limitation') or '').strip(),
             evidence_class=evidence_class(row['evidence_source'], test_only=False),
-            not_applied_reason=_candidate_reason(row['evidence_source']),
+            not_applied_reason=('' if confirmed else 'LIVE routing proposal awaiting owner confirmation of independence.' if independent else _candidate_reason(row['evidence_source'])),
             provenance={'source': 'persisted routing-design record',
                         'evidence_source': row['evidence_source'],
                         'candidate_status': row['status'],
-                        'semantic_state': row['semantic_state']},
+                        'semantic_state': row['semantic_state'],
+                        'candidate_id':str(row['id']),
+                        'transition_design':(row['pretest_evidence'] or {}).get('transition_design')},
         ))
     return cards
 

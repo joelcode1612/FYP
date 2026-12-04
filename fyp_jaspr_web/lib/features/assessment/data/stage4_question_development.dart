@@ -78,6 +78,9 @@ final class Stage4Objective {
     required this.measurementReady,
     required this.existingQuestions,
     this.proposalId,
+    this.validationReady = false,
+    this.explorationReady = false,
+    this.validationHoldReason = '',
     this.holdReason = '',
     this.eligibilityRead = false,
   });
@@ -119,6 +122,23 @@ final class Stage4Objective {
   /// owners, and a single flag would name neither.
   final bool measurementReady;
 
+  /// Whether the server authorizes the **validation** construct (`VALIDATION`).
+  ///
+  /// Read from `validation_ready`, falling back to `measurement_ready` so an
+  /// older server payload keeps its meaning. Validation and exploration are
+  /// distinct: O03 can be exploratory while its exact-offer validation is held.
+  final bool validationReady;
+
+  /// Whether the server authorizes an **exploration** construct for this
+  /// objective. True only where the server says so; never inferred from the
+  /// presence of business facts on this side.
+  final bool explorationReady;
+
+  /// The server's reason the validation construct is unavailable, when it is.
+  /// Separate from [holdReason] because the objective may still be usable for
+  /// exploration; the gap explains what an exact offer would add.
+  final String validationHoldReason;
+
   /// Questions already persisted for this objective. A count from the candidate
   /// read, not from a second endpoint.
   final int existingQuestions;
@@ -134,10 +154,30 @@ final class Stage4Objective {
   /// The tick-box is offered for every objective that could still join a batch.
   bool get selectable => generatable;
 
+  /// Which purposes the server authorized, in the reader's words.
+  ///
+  /// Presentation only: it describes the server's two booleans and never grants
+  /// a purpose the payload did not name.
+  String get readinessLabel {
+    if (validationReady && explorationReady) {
+      return 'Ready for validation and exploration';
+    }
+    if (explorationReady) return 'Ready for exploration';
+    if (validationReady) return 'Ready for validation';
+    return 'More information required';
+  }
+
+  /// True when only the exploration construct is available — the case where the
+  /// exact-price validation gap is worth explaining rather than just naming.
+  bool get explorationOnly => explorationReady && !validationReady;
+
   Stage4Objective copyWith({
     bool? generatable,
     bool? measurementReady,
+    bool? validationReady,
+    bool? explorationReady,
     bool? eligibilityRead,
+    String? validationHoldReason,
     String? holdReason,
     int? existingQuestions,
   }) => Stage4Objective(
@@ -149,7 +189,10 @@ final class Stage4Objective {
     approved: approved,
     generatable: generatable ?? this.generatable,
     measurementReady: measurementReady ?? this.measurementReady,
+    validationReady: validationReady ?? this.validationReady,
+    explorationReady: explorationReady ?? this.explorationReady,
     existingQuestions: existingQuestions ?? this.existingQuestions,
+    validationHoldReason: validationHoldReason ?? this.validationHoldReason,
     holdReason: holdReason ?? this.holdReason,
     eligibilityRead: eligibilityRead ?? this.eligibilityRead,
   );
@@ -303,6 +346,11 @@ Stage4ObjectiveSet buildStage4ObjectiveSet({
       approved: approved,
       generatable: generatable,
       measurementReady: measurementReady,
+      // The legacy eligibility report has one readiness notion, so it is the
+      // validation verdict. No exploration purpose is claimed here: this
+      // transport never reported one.
+      validationReady: measurementReady,
+      explorationReady: false,
       existingQuestions: candidatesRead
           ? (candidatesByObjective[resolvedId] ?? 0)
           : 0,

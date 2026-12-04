@@ -34,6 +34,15 @@ dynamic _freeze(Object? value) => value is Map<String, dynamic>
 /// Versioned CQ wire contract. Eligibility and next-question decisions belong
 /// exclusively to FastAPI. Isolated test authority is rejected by default.
 class CqSession {
+  /// Read-only navigation through server delivery order and effective answers.
+  /// Does not choose the next question or confer answer/routing authority.
+  static String? previousDeliveredQuestion(List delivered,List<Map<String,dynamic>> routing,String current){
+    final effective={for(final row in routing) if(row['verdict']=='SHOWN' && row['event_id']!=null) row['slot_id']};
+    final order=delivered.whereType<String>().where(effective.contains).toSet().toList();
+    final index=order.indexOf(current);
+    if(index==0)return null;
+    return index>0 ? order[index-1] : order.lastOrNull;
+  }
   final Map<String, dynamic> data;
   CqSession._(this.data);
   static final _uuid = RegExp(
@@ -83,7 +92,19 @@ class CqSession {
     // `BASELINE` could never parse a release the server had just verified --
     // every entrepreneur-specific questionnaire failed here as a
     // FormatException before a single question was shown.
-    if (m['contract_version'] != 'cq-manifest/1' ||
+    final dynamicPool = m['contract_version'] == 'cq-dynamic-manifest/1';
+    final syntheticBinding = m['synthetic_test'];
+    final authorizedSyntheticDynamic =
+        allowIsolatedTesting &&
+        d['execution_scope'] == 'ISOLATED_TEST' &&
+        d['production_fielding_authorized'] == false &&
+        d['synthetic_execution'] == true &&
+        d['origin'] == 'SYNTHETIC_TEST' &&
+        d['real_reportable'] == false &&
+        _uuid.hasMatch(d['synthetic_run_id'] as String? ?? '') &&
+        syntheticBinding is Map &&
+        syntheticBinding['run_id'] == d['synthetic_run_id'];
+    if ((!dynamicPool && m['contract_version'] != 'cq-manifest/1') ||
         !['BASELINE', 'ENTREPRENEUR_SPECIFIC'].contains(m['lane']) ||
         !['C0', 'C1'].contains(m['mode']) ||
         [
@@ -112,11 +133,20 @@ class CqSession {
     // therefore be validated as one of those two shapes -- never accepted
     // merely because the list is longer.
     if (policy != null && !extended ||
-        questions.length < 13 ||
+        (!dynamicPool && questions.length < 13) ||
+        (dynamicPool &&
+            (questions.isEmpty ||
+                (d['execution_scope'] != 'PRODUCTION' &&
+                    !authorizedSyntheticDynamic) ||
+                m['lane'] != 'ENTREPRENEUR_SPECIFIC')) ||
         (extended && questions.length != 14))
       throw const FormatException('Incomplete CQ instrument.');
     final slots = <String>{};
-    final fixedCount = extended ? questions.length : 13;
+    final fixedCount = dynamicPool
+        ? 0
+        : extended
+        ? questions.length
+        : 13;
     for (var i = 0; i < fixedCount; i++) {
       final q = questions[i], id = 'Q${(i + 1).toString().padLeft(2, '0')}';
       if (q['id'] != id ||
@@ -159,7 +189,7 @@ class CqSession {
     // codebook, and that the runtime is authorized to route it -- an extra
     // question is not admitted by position alone.
     if (!extended) {
-      for (var i = 13; i < questions.length; i++) {
+      for (var i = dynamicPool ? 0 : 13; i < questions.length; i++) {
         final q = questions[i];
         final id = q['id'];
         final wording = (q['wording'] as Map)[d['locale']];
@@ -168,10 +198,15 @@ class CqSession {
         final features = q['feature_ids'];
         if (q['section'] != 'B_ADDITIONAL' ||
             id is! String ||
-            !_uuid.hasMatch(id) ||
+            !(dynamicPool
+                ? id.startsWith('v7:') && _uuid.hasMatch(id.substring(3))
+                : _uuid.hasMatch(id)) ||
             slots.contains(id) ||
             q['version'] is! String ||
             (q['version'] as String).isEmpty ||
+            (dynamicPool &&
+                (!_hash.hasMatch(q['version'] as String) ||
+                    q['measurement_specification'] is! Map)) ||
             q['required_for_answer'] is! bool ||
             q['required_for_presentation'] is! bool ||
             wording is! String ||
@@ -192,8 +227,10 @@ class CqSession {
         // is pinned to the governed screen, and an additional question may not
         // claim a governed feature bank it cannot have.
         if (deps is! List ||
-            deps.length != 1 ||
-            deps.first != 'Q01' ||
+            (dynamicPool
+                ? deps.isNotEmpty
+                : deps.length != 1 || deps.first != 'Q01') ||
+            (dynamicPool && gate != 'ADOPTED_TRANSITION_DESIGN') ||
             gate is! String ||
             gate.isEmpty ||
             features is! List ||
@@ -225,6 +262,25 @@ class CqSession {
       throw const FormatException('Invalid server routing decision.');
     }
     final next = d['next_slot_id'];
+    final adaptive = d['adaptive_execution'];
+    if (adaptive != null &&
+        (adaptive is! Map ||
+            adaptive['execution_mode'] != 'EGD_CS_READY_SET/1' ||
+            adaptive['version'] != 'ar-transition-egd/1' ||
+            ![
+              'AWAITING_ANSWER',
+              'HOLD_BLOCKED',
+              'EVIDENCE_INSUFFICIENT',
+              'POLICY_INCOMPLETE',
+              'NORMAL_COMPLETE',
+              'EARLY_COMPLETE',
+              'SCREEN_OUT',
+            ].contains(adaptive['status']) ||
+            adaptive['can_submit'] is! bool ||
+            (d['can_submit'] == true && adaptive['can_submit'] != true) ||
+            (next != null && adaptive['next_question_id'] != next))) {
+      throw const FormatException('Invalid server adaptive execution outcome.');
+    }
     if (next != null &&
         !rows.any(
           (r) =>
@@ -290,7 +346,7 @@ class CqSession {
       (data['routing'] as List).cast<Map<String, dynamic>>();
   Map<String, dynamic> question(String slot) => (manifest['questions'] as List)
       .cast<Map<String, dynamic>>()
-      .firstWhere((q) => q['id'] == slot.split(':').first);
+      .firstWhere((q) => q['id'] == (slot.startsWith('Q10:') ? 'Q10' : slot));
   Map<String, dynamic> get version => {
     'expected_revision': revision,
     'manifest_hash': manifestHash,

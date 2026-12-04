@@ -123,7 +123,7 @@ def _receipt_metadata(provider) -> dict:
 class TokenHarbor:
     def __init__(self, key: SecretStr, *, enabled=False, structured_mode='json_schema',
                  timeout=30, transport=None, identity_exception=False, model=MODEL,
-                 endpoint=None, max_tokens: int | None = None):
+                 endpoint=None, max_tokens: int | None = None, max_input_bytes: int = MAX_INPUT_BYTES):
         self._key = key
         self.enabled, self.mode = enabled, structured_mode
         #: Explicit output ceiling for this adapter, or ``None`` to use the
@@ -131,6 +131,9 @@ class TokenHarbor:
         #: dispatcher reads it from the authorization artifact, and
         #: ``prepare_payload`` refuses anything above ``MAX_OUTPUT_TOKENS_CEILING``.
         self.max_tokens = max_tokens
+        if not 1 <= max_input_bytes <= 4_000_000:
+            raise WorkflowHeld('PROVIDER_INPUT_CEILING_INVALID')
+        self.max_input_bytes = max_input_bytes
         # Defaults to the adopted endpoint. An override exists for the standalone
         # diagnostic script, which may point at an equivalent OpenAI-compatible
         # host; it must be HTTPS, and the default keeps production identical.
@@ -166,7 +169,7 @@ class TokenHarbor:
                            transport=self.transport,
                            identity_exception=self.identity_exception,
                            model=model, endpoint=self.endpoint,
-                           max_tokens=self.max_tokens)
+                           max_tokens=self.max_tokens,max_input_bytes=self.max_input_bytes)
 
     def with_max_tokens(self, max_tokens: int | None):
         """A sibling adapter with an explicit output ceiling.
@@ -183,7 +186,7 @@ class TokenHarbor:
                            transport=self.transport,
                            identity_exception=self.identity_exception,
                            model=self.model, endpoint=self.endpoint,
-                           max_tokens=max_tokens)
+                           max_tokens=max_tokens,max_input_bytes=self.max_input_bytes)
 
     def effective_max_tokens(self) -> int | None:
         """The ceiling this adapter will actually send, override or default."""
@@ -217,7 +220,7 @@ class TokenHarbor:
         payload = {'model': self.model, 'messages': messages, 'temperature': 0,
                    'max_tokens': max_tokens, 'stream': False,
                    'response_format': response_format}
-        if len(json.dumps(payload).encode()) > MAX_INPUT_BYTES:
+        if len(json.dumps(payload).encode()) > self.max_input_bytes:
             raise WorkflowHeld('PROVIDER_INPUT_TOO_LARGE')
         return payload
 

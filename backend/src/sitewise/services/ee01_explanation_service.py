@@ -98,13 +98,16 @@ class Ee01ExplanationService:
                  execution_service=None, store=None, dispatch=None,
                  execution_authorized: bool = False,
                  authorized_prompt_version: str | None = None,
-                 report_sections: tuple[str, ...] = ()):
+                 report_sections: tuple[str, ...] = (),
+                 technical_interpretation: bool = False):
         self.ee01 = ee01
         # Validation-only seam retained for existing offline tests. It is not a
         # provider client and cannot persist model prose: only `dispatch` is a
         # governed execution seam with ledger metadata.
         self.candidate_source = candidate_source
-        self.execution_service = execution_service or ExplanationExecutionService()
+        self.technical_interpretation=bool(technical_interpretation)
+        from sitewise.project1.explanation_technical import PROMPT_VERSION as TECHNICAL_PROMPT
+        self.execution_service = execution_service or (ExplanationExecutionService(prompt_version=authorized_prompt_version or TECHNICAL_PROMPT) if self.technical_interpretation else ExplanationExecutionService())
         self.store = store
         self.dispatch = dispatch
         self.execution_authorized = bool(execution_authorized)
@@ -128,7 +131,7 @@ class Ee01ExplanationService:
             'total_units': int(snapshot.get('q') or 0) + int(counts.get('excluded') or 0),
         }
 
-    def _question_block(self, snapshot: dict, *, question_id: str | None = None) -> dict | None:
+    def _question_block(self, snapshot: dict, *, question_id: str | None = None, registry=None) -> dict | None:
         """Resolve the snapshot to a Q01–Q13 item and decide its evidence state.
 
         Returns ``None`` when the item cannot be resolved, in which case the caller
@@ -136,7 +139,7 @@ class Ee01ExplanationService:
         registry supplies the item's gate and routing resolution; the counts come
         from the stored snapshot, never from the caller.
         """
-        registry = load_registry()
+        registry = registry or load_registry()
         slot_id = snapshot.get('slot_id')
         if question_id and slot_id and not slot_id.startswith('Q10:'):
             # A caller-supplied item that disagrees with the snapshot's own slot
@@ -151,6 +154,8 @@ class Ee01ExplanationService:
         gate, state = decide_state(entry, **counts)
         return {
             'question_id': entry.question_id,
+            **({'question_version':snapshot['question_version']}
+               if str(slot_id or '').startswith('v7:') else {}),
             'resolution_basis': basis,
             'instrument_gate': gate,
             'evidence_state': state,
@@ -162,6 +167,8 @@ class Ee01ExplanationService:
             'registry_version': registry.registry_version,
             'registry_sha256': registry.sha256,
             'counts': counts,
+            'response_labels': dict(entry.labels),
+            'display_order': list(entry.codes),
         }
 
     @staticmethod
@@ -211,7 +218,20 @@ class Ee01ExplanationService:
                 'routing_version': metadata.get('routing_version', ''),
                 'consent_version': metadata.get('consent_version', ''),
             },
-            'approved_response_labels': [],
+            'approved_response_labels': dict((question or {}).get('response_labels') or {}),
+            # Diagnostic aggregates are evidence of test execution, not adopted
+            # scientific claims. Keep this separate from authorized_claims.
+            'diagnostic_evidence': {
+                'origin': metadata.get('origin','UNKNOWN'),
+                'real_reportable': False,
+                'interpretation_authorized': bool(findings),
+                'counts': Ee01ExplanationService._counts(snapshot),
+                'option_counts': [
+                    {'code':cell['code'],'count':cell.get('x')}
+                    for cell in snapshot.get('cells',[]) if cell.get('code')
+                ],
+                'limitation': 'Diagnostic aggregates do not authorize customer-demand findings or production report admission.',
+            },
             'measurement_definitions': {
                 'rule': metadata.get('rule', ''),
                 'selection': metadata.get('selection', ''),
@@ -235,9 +255,10 @@ class Ee01ExplanationService:
             'source_fingerprint': snapshot['fingerprint'],
         }
 
-    def explain(self, actor: UUID, assessment_id: UUID, campaign_id: UUID,
-                snapshot_id: UUID, *, task_mode: str, claim_ids: list[str],
-                context_hash: str, question_id: str | None = None) -> dict:
+    def prepare(self, actor: UUID, assessment_id: UUID, campaign_id: UUID,
+                snapshot_id: UUID, *, task_mode: str, context_hash: str,
+                question_id: str | None = None):
+        """Build the exact server-bound input without dispatch or persistence."""
         readback = self.ee01.report_readback(actor, assessment_id, campaign_id, snapshot_id)
         if readback['context_hash'] != context_hash:
             raise CqRefused('EXPLANATION_CONTEXT_HASH_MISMATCH', 409)
@@ -257,8 +278,33 @@ class Ee01ExplanationService:
             raise CqRefused('EXPLANATION_FINDING_NOT_AUTHORIZED', 503)
 
         snapshot = self.ee01.read(actor, assessment_id, campaign_id, snapshot_id)
-        question = self._question_block(snapshot, question_id=question_id)
+        from sitewise.services.explanation_registry_binding import for_snapshot
+        registry=(for_snapshot(self.ee01,actor=actor,assessment_id=assessment_id,
+            campaign_id=campaign_id,snapshot_id=snapshot_id,snapshot=snapshot)
+            if str(snapshot.get('slot_id') or '').startswith('v7:') else load_registry())
+        question = self._question_block(snapshot, question_id=question_id,registry=registry)
         packet = self._packet(task_mode, context, snapshot, context_hash, question)
+        if self.technical_interpretation:
+            from sitewise.project1.explanation_technical import bind
+            if (snapshot.get('metadata_json') or {}).get('origin')!='SYNTHETIC_TEST':
+                raise CqRefused('EXPLANATION_TECHNICAL_SYNTHETIC_SOURCE_REQUIRED',403)
+            chart=self.ee01.dynamic_chart(actor,assessment_id,campaign_id,snapshot_id)
+            packet=bind(packet,chart)
+        return readback,registry,question,packet
+
+    def explain(self, actor: UUID, assessment_id: UUID, campaign_id: UUID,
+                snapshot_id: UUID, *, task_mode: str, claim_ids: list[str],
+                context_hash: str, question_id: str | None = None) -> dict:
+        from sitewise.project1.explanation_technical import SUPPORTED_PROMPTS
+        if self.technical_interpretation and (not self.execution_authorized or self.dispatch is None
+                or self.authorized_prompt_version not in SUPPORTED_PROMPTS):
+            raise CqRefused('EXPLANATION_TECHNICAL_EXECUTION_CONSENT_REQUIRED',403)
+        readback,registry,question,packet=self.prepare(actor,assessment_id,campaign_id,snapshot_id,
+            task_mode=task_mode,context_hash=context_hash,question_id=question_id)
+        findings=packet['authorized_claims']
+        if self.technical_interpretation:
+            findings=[{'claim_id':packet['technical_interpretation']['claim_id'],
+                'question_id':question['question_id'],'authorized':True,'scope':'SYNTHETIC_TECHNICAL_ONLY'}]
         permitted = {f['claim_id'] for f in findings}
         if not set(claim_ids) <= permitted:
             raise CqRefused('EXPLANATION_CLAIM_NOT_AUTHORIZED', 409)
@@ -269,20 +315,26 @@ class Ee01ExplanationService:
             if not wanted or finding['claim_id'] in wanted:
                 selected.append(finding)
 
-        registry = load_registry()
-        baseline, baseline_producer = self._template(packet, selected)
+        if self.technical_interpretation:
+            from sitewise.project1.explanation_technical import baseline as technical_baseline
+            baseline=technical_baseline(packet)
+            baseline_producer='EE01-EXPLANATION-TECHNICAL-VALIDATION-BASELINE'
+        else:
+            baseline, baseline_producer = self._template(packet, selected,registry=registry)
         # Only the deterministic registry renderer may draw on the pinned
         # registry's own vocabulary. The model path stays on the strict guard.
         registry_literals = (registry.literals
                              if baseline_producer == QUESTION_TEMPLATE_PRODUCER else None)
         allowed_numbers = _numbers_in(packet)
         own_tokens = self._own_tokens(packet, question)
+        if self.technical_interpretation:own_tokens |= set(packet['approved_response_labels'])
         if baseline_producer == QUESTION_TEMPLATE_PRODUCER:
             # Registry-rendered prose is authoritative vocabulary. Its response
             # labels are not foreign item codes.
             own_tokens |= narrative_codes(baseline)
         effective = (question['effective_state'] if question
                      else 'VALID_APPROVED')
+        if self.technical_interpretation:effective='TECHNICAL_TEST_AUTHORIZED'
         authority_markers = no_authority()
 
         # The baseline itself is governed even when no provider attempt occurs.
@@ -291,7 +343,8 @@ class Ee01ExplanationService:
             effective_state=effective, allowed_claim_ids=permitted,
             allowed_numbers=allowed_numbers, own_tokens=own_tokens,
             registry_literals=registry_literals,
-            authority_markers=authority_markers)
+            authority_markers=authority_markers,
+            prompt_version=self.execution_service.prompt_version)
         self._fail_on_invalid(baseline_findings)
 
         execution = self.execution_service.execute(
@@ -307,6 +360,8 @@ class Ee01ExplanationService:
         if not execution.validation:
             execution.validation = baseline_findings
         output = execution.candidate or baseline
+        if self.technical_interpretation and (execution.outcome!=AI_VALIDATED or output.origin!='LLM'):
+            raise WorkflowHeld(execution.rejection_code or 'EXPLANATION_TECHNICAL_LLM_RESULT_REQUIRED')
         llm_execution = self._llm_label(execution.outcome)
         producer = (EXTERNAL_PRODUCER if execution.outcome == AI_VALIDATED
                     else baseline_producer)
@@ -451,12 +506,12 @@ class Ee01ExplanationService:
         return output, 'NOT_ATTEMPTED', producer
 
     @classmethod
-    def _template(cls, packet: dict, selected: list[dict]) -> tuple[ExplanationOutput, str]:
+    def _template(cls, packet: dict, selected: list[dict],registry=None) -> tuple[ExplanationOutput, str]:
         """Render the deterministic candidate, and name which template produced it."""
         missing = list(packet['report_admission_references'])
         question = packet.get('question')
         if question:
-            rendered = cls._question_template(packet, question, selected, missing)
+            rendered = cls._question_template(packet, question, selected, missing,registry=registry)
             if rendered is not None:
                 return rendered, QUESTION_TEMPLATE_PRODUCER
         if not selected:
@@ -481,7 +536,7 @@ class Ee01ExplanationService:
 
     @staticmethod
     def _question_template(packet: dict, question: dict, selected: list[dict],
-                           missing: list[str]) -> ExplanationOutput | None:
+                           missing: list[str],registry=None) -> ExplanationOutput | None:
         """Registry-backed rendering for a resolved Q01–Q13 item.
 
         Returns ``None`` only when the item resolved but the registry cannot render
@@ -489,7 +544,7 @@ class Ee01ExplanationService:
         state with no authorized finding for the item is not such a case: the
         measurement exists but may not be interpreted, so it holds.
         """
-        registry = load_registry()
+        registry = registry or load_registry()
         entry = registry.question(question['question_id'])
         if entry is None:
             return None

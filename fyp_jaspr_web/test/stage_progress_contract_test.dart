@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart' show DomElement;
 import 'package:jaspr_test/jaspr_test.dart';
@@ -21,6 +23,29 @@ const _keys = [
   'ai_explanation',
   'assessment_report',
 ];
+
+/// Finds a package stylesheet whether the runner starts at the workspace root
+/// or inside `fyp_jaspr_web`. `Platform.script` is no help here: the test runner
+/// compiles this file into a temporary bootstrap outside the repository.
+File _webAsset(String name) {
+  var directory = Directory.current;
+  while (true) {
+    for (final candidate in [
+      File('${directory.path}${Platform.pathSeparator}'
+          'fyp_jaspr_web${Platform.pathSeparator}web${Platform.pathSeparator}$name'),
+      File('${directory.path}${Platform.pathSeparator}'
+          'web${Platform.pathSeparator}$name'),
+    ]) {
+      if (candidate.existsSync()) return candidate;
+    }
+    final parent = directory.parent;
+    if (parent.path == directory.path) break;
+    directory = parent;
+  }
+  throw StateError(
+    'Could not find web/$name from ${Directory.current.path}',
+  );
+}
 
 /// A server-shaped record: `progress_percent` is what the backend computed, and
 /// each stage carries the contract's own `state` and `reason`.
@@ -466,8 +491,8 @@ void main() {
     test('a blocker names a stage the way the stepper names it', () {
       // "Complete the location evidence stage first." was live copy: the wire
       // key `location_evidence` with its underscores turned into spaces. The
-      // stepper calls that step "Business review and research goals", so the
-      // sentence sent the reader looking for a step that does not exist.
+      // stepper calls that step "Research Objectives", so the sentence sent the
+      // reader looking for a step that does not exist.
       //
       // A de-spaced key is only allowed when it is also the label.
       final labels = {
@@ -503,7 +528,7 @@ void main() {
         );
         expect(
           stageDisplayLabel('location_evidence', 'ignored'),
-          'Business review and research goals',
+          'Research Objectives',
         );
       },
     );
@@ -902,6 +927,177 @@ void main() {
       expect(
         const AssessmentFailure(status: 503, message: '').isRetryable,
         isTrue,
+      );
+    });
+  });
+
+  group('the shared indicator paints only persisted completion blue', () {
+    test('completed circles and connectors use the blue action token', () {
+      // The journey owns the colour for every stage. The M2 panel used to
+      // override it with :has(), and the compact sheet used to force the green
+      // success token with !important; either one made stages 3–5 disagree
+      // with the handover the reader had already seen at stage 2.
+      final journey = _webAsset('assessment-workflow.css')
+          .readAsStringSync()
+          .replaceAll('\r\n', '\n');
+      final compact = _webAsset('sitewise_assessment_compact_responsive_v2.css')
+          .readAsStringSync()
+          .replaceAll('\r\n', '\n');
+      final m2 = _webAsset('m2_workspace_layout.css')
+          .readAsStringSync()
+          .replaceAll('\r\n', '\n');
+
+      final connector = RegExp(
+        r'\.sw-assessment-journey__step--complete::before\s*\{([^}]*)\}',
+      ).firstMatch(journey);
+      expect(connector, isNotNull, reason: 'no completed connector rule');
+      expect(connector!.group(1), contains('var(--asw-action,#1744bf)'));
+      expect(connector.group(1), isNot(contains('--asw-success')));
+
+      final circle = RegExp(
+        r'\.sw-assessment-journey__step--complete\s+'
+        r'\.sw-assessment-journey__circle\s*\{([^}]*)\}',
+      ).firstMatch(journey);
+      expect(circle, isNotNull, reason: 'no completed circle rule');
+      expect(circle!.group(1), contains('var(--asw-action,#1744bf)'));
+      expect(circle.group(1), isNot(contains('--asw-success')));
+
+      final forced = compact
+          .split('\n')
+          .where(
+            (cssLine) =>
+                cssLine.contains('__step--complete') &&
+                (cssLine.contains('::after') || cssLine.contains('__circle')),
+          )
+          .toList();
+      expect(forced, isNotEmpty, reason: 'compact connector rules disappeared');
+      for (final cssLine in forced) {
+        expect(
+          cssLine,
+          contains('var(--asw-action,#1744bf)'),
+          reason: cssLine,
+        );
+        expect(cssLine, isNot(contains('--asw-success')), reason: cssLine);
+      }
+      // No view-local override may reintroduce a second completion colour.
+      expect(m2, isNot(contains('.sw-assessment-journey__step--complete')));
+    });
+
+    Finder completedSteps() => find.byElementPredicate(
+      (element) =>
+          element is DomElement &&
+          (element.component.classes ?? '')
+              .split(' ')
+              .contains('sw-assessment-journey__step--complete'),
+      description: 'steps marked COMPLETE by the persisted record',
+    );
+
+    testComponents('each completion advances circle and connector together', (
+      tester,
+    ) async {
+      // Stage 3→4, 4→5 and Stage 5's own success are the same transition in
+      // the shared component: one more COMPLETE stage from the backend, one
+      // more filled blue circle and one more blue connector. Nothing here is
+      // inferred from the selected checkpoint.
+      for (final (before, after, label) in const [
+        (2, 3, 'Stage 3 completion'),
+        (3, 4, 'Stage 4 completion'),
+        (4, 5, 'Stage 5 completion'),
+      ]) {
+        tester.pumpComponent(
+          AssessmentJourneyStepper(
+            record: recordWith(completed: before),
+            busy: false,
+            governedWorkflow: true,
+            onOpenStage: (_) {},
+          ),
+        );
+        await tester.pump();
+        expect(completedSteps(), findsNComponents(before), reason: label);
+        expect(find.text('✓'), findsNComponents(before), reason: label);
+
+        tester.pumpComponent(
+          AssessmentJourneyStepper(
+            record: recordWith(completed: after),
+            busy: false,
+            governedWorkflow: true,
+            onOpenStage: (_) {},
+          ),
+        );
+        await tester.pump();
+        expect(completedSteps(), findsNComponents(after), reason: label);
+        expect(find.text('✓'), findsNComponents(after), reason: label);
+      }
+    });
+
+    testComponents('backward navigation and a restored read keep completion', (
+      tester,
+    ) async {
+      final restored = recordWith(completed: 4);
+      for (final selected in [
+        'select_property',
+        'location_evidence',
+        'ai_explanation',
+        'assessment_report',
+      ]) {
+        // A fresh pump stands in for a restored session: the only input is the
+        // record re-read from the server, never where the reader navigated.
+        tester.pumpComponent(
+          AssessmentJourneyStepper(
+            record: restored,
+            busy: false,
+            governedWorkflow: true,
+            selectedStageKey: selected,
+            onOpenStage: (_) {},
+          ),
+        );
+        await tester.pump();
+        expect(completedSteps(), findsNComponents(4), reason: selected);
+        expect(find.text('✓'), findsNComponents(4), reason: selected);
+      }
+    });
+
+    testComponents('a refused submission never paints a blue completed step', (
+      tester,
+    ) async {
+      final unchanged = recordWith(
+        completed: 2,
+        stageState: const {
+          'location_evidence': (
+            state: 'BLOCKED',
+            reason: 'STAGE_3_CONTRACT_PREDICATES_UNSATISFIED',
+          ),
+        },
+      );
+      tester.pumpComponent(
+        AssessmentJourneyStepper(
+          record: unchanged,
+          busy: false,
+          governedWorkflow: true,
+          workflowReadiness: const {
+            'stage_3': {'enterable': true},
+          },
+          selectedStageKey: 'location_evidence',
+          onOpenStage: (_) {},
+        ),
+      );
+      await tester.pump();
+
+      expect(completedSteps(), findsNComponents(2));
+      expect(find.text('✓'), findsNComponents(2));
+      expect(
+        find.byElementPredicate(
+          (element) =>
+              element is DomElement &&
+              (element.component.attributes?['aria-label'] ?? '').contains(
+                'Step 3:',
+              ) &&
+              (element.component.attributes?['aria-label'] ?? '').endsWith(
+                '— Blocked',
+              ),
+          description: 'the failed Stage 3 control still reports Blocked',
+        ),
+        findsOneComponent,
       );
     });
   });

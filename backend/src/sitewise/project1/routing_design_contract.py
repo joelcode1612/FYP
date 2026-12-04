@@ -427,6 +427,39 @@ class ConfirmedPoolRoutingResponse(RoutingDesignResponse):
     abstentions: list[AbstainCandidate] = Field(default_factory=list, max_length=100)
 
 
+def confirmed_code_facts(context: DesignContext) -> dict:
+    """Only actual version-bound question-option facts the pool compiler accepts."""
+    supported={}
+    for q in context.questions:
+        token='Q_'+q.question_id.replace('v7:','').replace('-','').upper()
+        for index,_code in enumerate(q.codes):
+            fid=token+'_C'+str(index);spec=context.facts.get(fid)
+            if (spec and spec.fact_id==fid and spec.kind=='BOOLEAN'
+                    and spec.question_id==q.question_id):supported[fid]=spec
+    return supported
+
+
+def pool_compiler_defects(raw: dict, context: DesignContext) -> list[dict]:
+    """Same supported subset at provider parsing, admission and compilation."""
+    defects=[]
+    def add(field):defects.append({'code':'AR_CONDITION_NOT_COMPILABLE','field':field,
+        'detail':'Whole-pool execution supports ALL / ADMIT / IS_TRUE on exact option facts only',
+        'kind':'SEMANTIC'})
+    if not isinstance(raw,dict):
+        add('candidate');return defects
+    if raw.get('logical_operator','ALL')!='ALL':add('logical_operator')
+    facts=confirmed_code_facts(context)
+    for c in raw.get('cause_conditions') or []:
+        if (not isinstance(c,dict) or c.get('fact') not in facts or c.get('operator')!='IS_TRUE'
+            or c.get('values',[])!=[] or c.get('source_ref')!='GOVERNED:'+str(c.get('fact'))):add('cause_conditions')
+    effects=raw.get('routing_effects') or []
+    if len(effects)!=1 or any(not isinstance(e,dict) or e.get('effect')!='ADMIT' for e in effects):add('routing_effects')
+    if len(raw.get('related_questions') or [])!=1:add('related_questions')
+    elif len(effects)==1 and isinstance(effects[0],dict) and effects[0].get('question_id')!=raw['related_questions'][0]:
+        add('routing_effects')
+    return defects
+
+
 class BoundResponseSchema:
     """A per-context view of ``RoutingDesignResponse`` for the provider payload.
 
@@ -438,20 +471,51 @@ class BoundResponseSchema:
 
     __name__ = 'RoutingDesignResponse'
 
-    def __init__(self, context: DesignContext):
+    def __init__(self, context: DesignContext, *, executable_pool: bool = True):
+        self._context=context
+        self._executable_pool=executable_pool and any(q.origin=='CONFIRMED' for q in context.questions)
         self._model = (ConfirmedPoolRoutingResponse
                        if any(q.origin == 'CONFIRMED' for q in context.questions)
                        else RoutingDesignResponse)
         self._schema = _bind_fact_vocabulary(
             self._model.model_json_schema(), context)
         self._schema = _bind_compiler_scope(self._schema)
-        self.fact_ids = tuple(sorted(context.facts))
+        if any(q.origin == 'CONFIRMED' for q in context.questions):
+            ids=sorted(q.question_id for q in context.questions)
+            for definition in self._schema.get('$defs',{}).values():
+                props=definition.get('properties',{})
+                if 'question_id' in props:props['question_id']['enum']=ids
+                if 'related_questions' in props:
+                    props['related_questions']['items']={'type':'string','enum':ids}
+                    if 'abstention_code' in props:
+                        props['related_questions'].update(minItems=1,maxItems=1)
+        if self._executable_pool:
+            allowed=sorted(confirmed_code_facts(context))
+            for definition in self._schema.get('$defs',{}).values():
+                props=definition.get('properties',{})
+                if 'fact' in props:
+                    props['fact']['enum']=allowed
+                    props['operator']={'type':'string','const':'IS_TRUE'}
+                    props['values'].update(maxItems=0)
+                    props['source_ref']['enum']=['GOVERNED:'+f for f in allowed]
+                if 'logical_operator' in props:
+                    props['logical_operator']={'type':'string','const':'ALL','default':'ALL'}
+                    props['related_questions'].update(minItems=1,maxItems=1)
+                    props['routing_effects'].update(minItems=1,maxItems=1)
+                if 'effect' in props:props['effect']={'type':'string','const':'ADMIT'}
+            if not allowed:self._schema['properties']['proposals']['maxItems']=0
+        self.fact_ids = tuple(sorted(confirmed_code_facts(context) if self._executable_pool else context.facts))
 
     def model_json_schema(self) -> dict:
         return copy.deepcopy(self._schema)
 
     def model_validate(self, parsed):
-        return self._model.model_validate(parsed)
+        result=self._model.model_validate(parsed)
+        if self._executable_pool:
+            for proposal in result.proposals:
+                defects=pool_compiler_defects(proposal.model_dump(),self._context)
+                if defects:raise WorkflowHeld(defects[0]['code'])
+        return result
 
 
 def _bind_compiler_scope(schema: dict) -> dict:
@@ -767,9 +831,22 @@ def inspect_candidate(raw: dict, context: DesignContext,
                             'field': 'cause_conditions',
                             'detail': 'an abstention must not carry a rule',
                             'kind': 'STRUCTURAL'})
+        # Abstentions used to return before the question identity checks below.
+        # They carry routing dispositions too and must name authoritative IDs.
+        for question_id in read.related_questions:
+            if not context.has_question(question_id):
+                defects.append({'code':'RD_UNKNOWN_QUESTION','field':'related_questions',
+                    'detail':question_id,'kind':'SEMANTIC'})
+        if (any(q.origin=='CONFIRMED' for q in context.questions)
+            and len(read.related_questions)!=1):
+            defects.append({'code':'AR_QUESTION_DISPOSITION_CONFLICT','field':'related_questions',
+                'detail':'Exactly one confirmed question per abstention is required','kind':'SEMANTIC'})
         return {'candidate_id': read.candidate_id, 'decision': read.kind,
                 'defects': defects, 'admissible': not defects,
                 'semantics': None, 'read': read}
+
+    if any(q.origin=='CONFIRMED' for q in context.questions):
+        defects.extend(pool_compiler_defects(raw,context))
 
     # -- presentation -------------------------------------------------------
     for name in ('design_title', 'research_contribution', 'research_limitation'):

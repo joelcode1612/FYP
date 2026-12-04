@@ -140,7 +140,8 @@ def source_from_confirmed_question(item: dict) -> QuestionSource:
     if substantive & non or substantive|non!=set(codes):
         raise ChartRefused('CHART_CODEBOOK_PARTITION_INVALID',422)
     question={'id':item['candidate_id'],'version':digest(body),'stem':body['stem'],
-        'construct':body['measurement_rules']['construct'],'type':types[fmt],
+        'construct':'V7_MEASUREMENT_'+digest(body['measurement_rules'])[:24],
+        'construct_label':body['measurement_rules']['construct'],'type':types[fmt],
         'response_format':fmt,'codes':codes,'option_to_state_map':{
             code:'ANSWERED_SUBSTANTIVE' if code in substantive else 'ANSWERED_NON_SUBSTANTIVE' for code in codes},
         'validation':{'substantive_codes':[code for code in codes if code in substantive],

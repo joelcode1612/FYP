@@ -1,0 +1,12 @@
+.............F..                                                         [100%]
+================================== FAILURES ===================================
+______ test_historical_prompt_instruction_and_registration_remain_exact _______
+tests\project1\test_ic01_pool_subset.py:82: in test_historical_prompt_instruction_and_registration_remain_exact
+    assert hashlib.sha256(old.encode()).hexdigest()=='4aa8c5ed838236b982d519deb1dd5ae55289fa404d67a2a71286e1008da00435'
+E   AssertionError: assert '96155b612a21...2254372c6418e' == '4aa8c5ed8382...6e1008da00435'
+E     
+E     - 4aa8c5ed838236b982d519deb1dd5ae55289fa404d67a2a71286e1008da00435
+E     + 96155b612a214868fd40a024fc05c30b78984908f9fe7e43e872254372c6418e
+=========================== short test summary info ===========================
+FAILED tests/project1/test_ic01_pool_subset.py::test_historical_prompt_instruction_and_registration_remain_exact
+1 failed, 15 passed in 1.34s

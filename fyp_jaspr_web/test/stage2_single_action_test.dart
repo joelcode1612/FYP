@@ -20,6 +20,10 @@ class Stage2StateClient extends fixture.SaveClient {
   /// `1` = confirmed at the saved revision.
   int? confirmedAt;
 
+  /// Restored V3 adds a persisted-context verification read. Tests that only
+  /// exercise the Continue branch can turn it off so no BCB fixture is needed.
+  bool restoredV3 = true;
+
   @override
   Future<Map<String, dynamic>> get(
     String path, {
@@ -63,8 +67,10 @@ class Stage2StateClient extends fixture.SaveClient {
     }
     final body = await super.get(path, query: query);
     if (path.endsWith('/${fixture.mid}')) {
-      (body['instrument'] as Map)['version_tag'] =
-          'M2V3-RESTORED-06c074e10dc6';
+      if (restoredV3) {
+        (body['instrument'] as Map)['version_tag'] =
+            'M2V3-RESTORED-06c074e10dc6';
+      }
       final source = Map<String, dynamic>.from(
         (body['items'] as List).single as Map,
       );
@@ -116,44 +122,45 @@ void main() {
     onSubmittedToStage3: onContinue,
   );
 
-  testComponents('never confirmed offers Confirm Business Declaration', (
+  testComponents('never confirmed offers Submit & Continue to Stage 3', (
     tester,
   ) async {
     client.confirmedAt = null;
     tester.pumpComponent(panel(() {}));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Confirm Business Declaration'), findsOneComponent);
-    expect(find.text('Reconfirm Business Declaration'), findsNothing);
-    expect(find.text('Continue to Research Objectives'), findsNothing);
+    expect(find.text('Submit & Continue to Stage 3'), findsOneComponent);
+    expect(find.text('Reconfirm & Continue to Stage 3'), findsNothing);
+    expect(find.text('Continue to Stage 3'), findsNothing);
   });
 
   testComponents(
-    'a confirmation from an earlier revision offers Reconfirm Business Declaration',
+    'a confirmation from an earlier revision offers Reconfirm & Continue to Stage 3',
     (tester) async {
       client.confirmedAt = 0;
       tester.pumpComponent(panel(() {}));
       await tester.pump();
       await tester.pump();
-      expect(find.text('Reconfirm Business Declaration'), findsOneComponent);
-      expect(find.text('Confirm Business Declaration'), findsNothing);
-      expect(find.text('Continue to Research Objectives'), findsNothing);
+      expect(find.text('Reconfirm & Continue to Stage 3'), findsOneComponent);
+      expect(find.text('Submit & Continue to Stage 3'), findsNothing);
+      expect(find.text('Continue to Stage 3'), findsNothing);
     },
   );
 
   testComponents(
-    'a current confirmation offers Continue, and pressing it writes nothing',
+    'a current confirmation offers Continue, opens Stage 3 and writes nothing',
     (tester) async {
       client.confirmedAt = 1;
+      client.restoredV3 = false;
       var continued = false;
       tester.pumpComponent(panel(() => continued = true));
       await tester.pump();
       await tester.pump();
-      expect(find.text('Continue to Research Objectives'), findsOneComponent);
+      expect(find.text('Continue to Stage 3'), findsOneComponent);
       final before = client.calls.length;
       await tester.click(
         find.ancestor(
-          of: find.text('Continue to Research Objectives'),
+          of: find.text('Continue to Stage 3'),
           matching: find.tag('button'),
         ),
       );
@@ -167,7 +174,7 @@ void main() {
             .where((call) => call.startsWith('POST ') || call.contains('PUT ')),
         isEmpty,
       );
-      expect(continued, isFalse);
+      expect(continued, isTrue);
     },
   );
 
@@ -178,13 +185,13 @@ void main() {
       tester.pumpComponent(panel(() {}));
       await tester.pump();
       await tester.pump();
-      expect(find.text('Continue to Research Objectives'), findsOneComponent);
+      expect(find.text('Continue to Stage 3'), findsOneComponent);
       (find.byType(textarea).evaluate().first.component as textarea).onInput!(
         'B',
       );
       await tester.pump();
-      expect(find.text('Reconfirm Business Declaration'), findsOneComponent);
-      expect(find.text('Continue to Research Objectives'), findsNothing);
+      expect(find.text('Reconfirm & Continue to Stage 3'), findsOneComponent);
+      expect(find.text('Continue to Stage 3'), findsNothing);
     },
   );
 }

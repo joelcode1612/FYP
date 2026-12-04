@@ -257,7 +257,8 @@ class RoutingDesignDispatcher:
                 timeout=self.authorization.get('timeout_seconds')
                         or settings.tokenharbor_timeout_seconds,
                 identity_exception=settings.tokenharbor_model_identity_exception,
-                max_tokens=self.authorization.get('max_tokens'))
+                max_tokens=self.authorization.get('max_tokens'),
+                max_input_bytes=self.authorization.get('maximum_input_bytes',64_000))
         return self._provider
 
     # -- authority ---------------------------------------------------------

@@ -15,6 +15,8 @@ Map<String, dynamic> finding({
   required String decision,
   required bool reviewable,
   required bool canDecide,
+  String applicability = 'NO_DECISION',
+  bool hasReceipt = false,
 }) {
   return {
     'id': id,
@@ -29,6 +31,8 @@ Map<String, dynamic> finding({
     'decision': decision,
     'reviewable': reviewable,
     'can_decide': canDecide,
+    'decision_applicability': applicability,
+    if (hasReceipt) 'decision_receipt': {'decision_id': 'receipt-$id'},
     'objective_definition': {
       'id': objectiveId,
       'name': scope == 'Permanent' ? 'Price Acceptability' : 'Switching Intention',
@@ -86,7 +90,36 @@ Map<String, dynamic> reviewFixture({String status = 'READY'}) => {
       canDecide: false,
     ),
   ],
-  'objectives': const [],
+  // The rendered component groups findings through the backend presentation
+  // block. Supplying it here keeps this fixture aligned with the exact-
+  // explanation contract: three suggested findings and one permanent finding
+  // bound to O03, not four loose cards.
+  'objectives': [
+    {
+      'id': 'O03',
+      'name': 'Price Acceptability',
+      'scope': 'Permanent',
+      'definition': 'Defined concept, occasion and alternatives',
+      'needs': 'Defined concept, occasion and alternatives',
+      'ready': false,
+    },
+  ],
+  'presentation': {
+    'metrics': {'permanent': 1, 'suggested': 3, 'total': 4},
+    'permanent_objectives': [
+      {
+        'id': 'O03',
+        'related_finding_id': 'BP04',
+        'plain': 'Defined concept, occasion and alternatives',
+        'needs': 'Defined concept, occasion and alternatives',
+        'ready': false,
+      },
+    ],
+    'suggested_groups': [
+      {'id': 'G1', 'finding_ids': ['BP01', 'BP02', 'BP03']},
+    ],
+    'future_objectives': const [],
+  },
   'routing': [
     {
       'id': 'A1',
@@ -101,9 +134,42 @@ Map<String, dynamic> reviewFixture({String status = 'READY'}) => {
   ],
 };
 
+/// A BP05-shaped review with one finding, so decision assertions cannot be
+/// satisfied by another card's control.
+Map<String, dynamic> bp05Review(Map<String, dynamic> bp05) {
+  final base = reviewFixture();
+  return {
+    ...base,
+    'findings': [bp05],
+    'presentation': {
+      ...(base['presentation'] as Map),
+      'permanent_objectives': const [],
+      'suggested_groups': [
+        {'id': 'G1', 'finding_ids': ['BP05']},
+      ],
+      'metrics': {'permanent': 0, 'suggested': 1, 'total': 1},
+    },
+  };
+}
+
+Finder decisionRecord() => find.byElementPredicate(
+      (e) =>
+          e is DomElement &&
+          (e.component.classes ?? '').split(' ').contains('rv3-decision-record'),
+    );
+
+Finder approveButton() =>
+    find.ancestor(of: find.text('✓ Approve objective'), matching: find.tag('button'));
+
+Finder rejectButton() =>
+    find.ancestor(of: find.text('Reject'), matching: find.tag('button'));
+
 void main() {
   testComponents('reference card hierarchy uses authoritative labels', (tester) {
-    tester.pumpComponent(RestoredV3DiagnosisView(initial: reviewFixture()));
+    tester.pumpComponent(RestoredV3DiagnosisView(
+        initial: reviewFixture(),
+        marketplaceAssessmentId: 'marketplace',
+      ));
     expect(css('rv3-finding-card'), findsNComponents(4));
     expect(find.text('Suggested additional objective: AO01 — Switching Intention'),
         findsNComponents(3));
@@ -111,11 +177,14 @@ void main() {
       find.text('Covered in principle by permanent objective: O03 — Price Acceptability'),
       findsOneComponent,
     );
-    expect(find.textContaining('Why a possible additional objective?'),
-        findsNComponents(3));
-    expect(find.text('Coverage review: '), findsNComponents(4));
-    expect(find.text('Routing audit'), findsNComponents(4));
-    expect(css('rv3-divider'), findsNComponents(8));
+    // The exact-explanation rewrite replaced the old prototype headings with
+    // source-labelled sections. Every finding must still carry the same four
+    // explanatory parts; only their authoritative wording changed.
+    expect(find.text('Why this matters to your business'), findsNComponents(4));
+    expect(find.text('Research objective: '), findsNComponents(4));
+    expect(find.text('Why this research topic? '), findsNComponents(4));
+    expect(find.text('Ready for survey review? '), findsNComponents(4));
+    expect(find.text('Technical research details'), findsNComponents(4));
     expect(css('rv3-audit'), findsNComponents(4));
     final openAudits = find.byElementPredicate(
       (e) =>
@@ -129,11 +198,14 @@ void main() {
   testComponents('eligible, approved, rejected and mandatory decisions stay governed', (
     tester,
   ) async {
-    tester.pumpComponent(RestoredV3DiagnosisView(initial: reviewFixture()));
+    tester.pumpComponent(RestoredV3DiagnosisView(
+        initial: reviewFixture(),
+        marketplaceAssessmentId: 'marketplace',
+      ));
     final approve = find.text('✓ Approve objective');
-    expect(approve, findsNComponents(3));
-    // Only the pending additional finding is actionable; all other controls are
-    // disabled by the backend authorization flags.
+    expect(approve, findsOneComponent);
+    // Only the pending additional finding is actionable. Recorded decisions
+    // no longer render a disabled approve/reject pair at all.
     expect(
       find.byElementPredicate(
         (e) =>
@@ -143,15 +215,169 @@ void main() {
       ),
       findsNComponents(2),
     );
-    expect(find.text('Reject'), findsNComponents(3));
+    expect(find.text('Reject'), findsOneComponent);
   });
 
   testComponents('held review does not render diagnosis findings', (tester) {
     tester.pumpComponent(
-      RestoredV3DiagnosisView(initial: reviewFixture(status: 'HELD')),
+      RestoredV3DiagnosisView(
+        initial: reviewFixture(status: 'HELD'),
+        marketplaceAssessmentId: 'marketplace',
+      ),
     );
     expect(find.text('Restored V3 confirmation required'), findsOneComponent);
     expect(css('rv3-finding-card'), findsNothing);
     expect(find.text('Routing audit'), findsNothing);
+  });
+
+  for (final (state, expected) in const [
+    ('CURRENT', 'Decision recorded: Approved — CURRENT.'),
+    ('REVALIDATED', 'Decision retained: Approved — REVALIDATED.'),
+    (
+      'REVALIDATION_REQUIRED',
+      'Historical decision: Approved — REVALIDATION_REQUIRED. No reversal is accepted.',
+    ),
+  ]) {
+    testComponents('$state shows the recorded decision and no controls', (
+      tester,
+    ) {
+      tester.pumpComponent(RestoredV3DiagnosisView(
+        initial: bp05Review(finding(
+          id: 'BP05',
+          status: 'Information gap',
+          scope: 'Initial candidate',
+          objectiveId: 'AO03',
+          decision: 'APPROVED',
+          reviewable: true,
+          canDecide: false,
+          applicability: state,
+          hasReceipt: true,
+        )),
+        marketplaceAssessmentId: 'marketplace',
+      ));
+      expect(find.text(expected), findsOneComponent);
+      expect(decisionRecord(), findsOneComponent);
+      expect(approveButton(), findsNothing);
+      expect(rejectButton(), findsNothing);
+    });
+  }
+
+  testComponents('V3_DECISION_ALREADY_FINAL reconciles from GET, not a retry', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final finalized = bp05Review(finding(
+      id: 'BP05',
+      status: 'Information gap',
+      scope: 'Initial candidate',
+      objectiveId: 'AO03',
+      decision: 'APPROVED',
+      reviewable: true,
+      canDecide: false,
+      applicability: 'CURRENT',
+      hasReceipt: true,
+    ));
+    final pending = bp05Review(finding(
+      id: 'BP05',
+      status: 'Information gap',
+      scope: 'Initial candidate',
+      objectiveId: 'AO03',
+      decision: 'PENDING',
+      reviewable: true,
+      canDecide: true,
+    ));
+    Future<Map<String, dynamic>> request(
+      String path, {
+      String method = 'GET',
+      Map<String, dynamic>? body,
+    }) async {
+      calls.add('$method ${path.split('/').last}');
+      if (method == 'POST') {
+        return {
+          'ok': false,
+          'status': 409,
+          'code': 'V3_DECISION_ALREADY_FINAL',
+          'message': 'V3 decision already final',
+        };
+      }
+      return {'ok': true, 'body': finalized};
+    }
+
+    var hostRefreshes = 0;
+    tester.pumpComponent(RestoredV3DiagnosisView(
+      initial: pending,
+      marketplaceAssessmentId: 'marketplace',
+      request: request,
+      onReviewReconciled: () => hostRefreshes++,
+    ));
+    await tester.pump();
+    await tester.click(approveButton().first);
+    await tester.pump();
+    await tester.pump();
+
+    expect(calls.where((c) => c.startsWith('POST')).length, 1);
+    expect(calls.where((c) => c.startsWith('GET')).length, 1);
+    expect(
+      find.text('Decision recorded: Approved — CURRENT.'),
+      findsOneComponent,
+    );
+    expect(approveButton(), findsNothing);
+    expect(find.textContaining('already recorded'), findsOneComponent);
+    expect(hostRefreshes, 1);
+  });
+
+  testComponents('rapid repeated clicks cannot post a second decision', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    final finalized = bp05Review(finding(
+      id: 'BP05',
+      status: 'Information gap',
+      scope: 'Initial candidate',
+      objectiveId: 'AO03',
+      decision: 'APPROVED',
+      reviewable: true,
+      canDecide: false,
+      applicability: 'CURRENT',
+      hasReceipt: true,
+    ));
+    Future<Map<String, dynamic>> request(
+      String path, {
+      String method = 'GET',
+      Map<String, dynamic>? body,
+    }) async {
+      calls.add('$method ${path.split('/').last}');
+      if (method == 'POST') {
+        return {'ok': true, 'body': {'receipt': {'decision_id': 'receipt-1'}}};
+      }
+      return {'ok': true, 'body': finalized};
+    }
+
+    tester.pumpComponent(RestoredV3DiagnosisView(
+      initial: bp05Review(finding(
+        id: 'BP05',
+        status: 'Information gap',
+        scope: 'Initial candidate',
+        objectiveId: 'AO03',
+        decision: 'PENDING',
+        reviewable: true,
+        canDecide: true,
+      )),
+      marketplaceAssessmentId: 'marketplace',
+      request: request,
+    ));
+    await tester.pump();
+    // Two clicks before the first frame is pumped: only the first may post.
+    tester.click(approveButton().first, pump: false);
+    tester.click(approveButton().first, pump: false);
+    await tester.pump();
+    await tester.pump();
+
+    expect(calls.where((c) => c.startsWith('POST')).length, 1);
+    expect(
+      find.text('Decision recorded: Approved — CURRENT.'),
+      findsOneComponent,
+    );
+    expect(approveButton(), findsNothing);
   });
 }

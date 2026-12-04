@@ -1,0 +1,723 @@
+{
+  "version": "egd-cs-policy/1",
+  "selection_policy_id": "EGD24-MANDATORY-STABLE-ID/1",
+  "stopping_policy_id": "EGD24-NO-UNAUTHORIZED-EARLY-STOP/1",
+  "catalogue_id": "EGD24-REV51-BOUNDED-EVIDENCE",
+  "catalogue_version": "1",
+  "catalogue_digest": "9439222f9e39ce0b1d959934dc7338feb47547872632666fc9bfb459a781d99e",
+  "catalogue_approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC",
+  "requirements": [
+    {
+      "requirement_id": "O01.ITEM.b528e4c7",
+      "construct": "Stated hypothetical occasion usefulness of the planned cafÃ© concept (exploratory; not purchase intent or demand).",
+      "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status is a sampling/registry verification requirement, not assumed by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O01.ITEM.b33a12a0",
+      "construct": "Stated interest in the confirmed cafÃ© concept (Alma, Bukit Mertajam; students; below RM10 per customer).",
+      "population": "Students identified as the confirmed target customers; membership verified at sampling stage.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O06.ITEM.4ce6bf30",
+      "construct": "Self-reported interest in visiting a described student-oriented cafÃ© concept priced below RM10 per customer near Pusat Perniagaan Alma.",
+      "population": "Students in the vicinity of Pusat Perniagaan Alma, Bukit Mertajam, Penang; segment membership verified at sampling.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O01.ITEM.b9f0eedb",
+      "construct": "Stated interest in the confirmed student-oriented cafÃ© concept at the confirmed Alma location with a below-RM10 per-customer price band.",
+      "population": "Students, as the confirmed target customers, aware of the Pusat Perniagaan Alma area; membership verification deferred to sampling.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O01.ITEM.cc7c8927",
+      "construct": "Most likely hypothetical occasion for visiting the confirmed cafÃ© concept (stated interest, exploration).",
+      "population": "Students identified as target customers of the confirmed cafÃ© concept near Alma, Penang.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O06.ITEM.fdd4b1b6",
+      "construct": "Self-reported relationship to the study area (segment-identification support item)",
+      "population": "Respondents in the verified respondent segment for the Alma, Penang cafÃ© study",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O06.ITEM.0f767905",
+      "construct": "Self-reported interest in a student-oriented cafÃ© concept at the stated location within the stated price band.",
+      "population": "Students identified as the intended target customer group; membership is verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O02.ITEM.44241339",
+      "construct": "Stated single most-preferred broad planned product category for the confirmed cafÃ© concept; categories only, not named menu items, purchase intent or demand.",
+      "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student/segment membership is verified at sampling, not by this item.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O05.ITEM.c880e755",
+      "construct": "Stated preference for one explicitly hypothetical social-visit activity or atmosphere feature for a student-oriented cafÃ© concept (exploratory; not satisfaction, purchase intent or demand).",
+      "population": "Students identified as the target customer group for the planned cafÃ© near Pusat Perniagaan Alma, Bukit Mertajam, Penang; individual student eligibility is verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O02.ITEM.2b114100",
+      "construct": "Stated preference among the planned cafÃ© product categories, framed as hypothetical suggestions rather than confirmed offerings; single choice.",
+      "population": "Students identified as the target customer group for the planned cafÃ© in Alma, Penang; student status and segment membership are verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O01.ITEM.94d18123",
+      "construct": "Stated interest in using the confirmed cafÃ© concept for takeaway or delivery (Alma, Penang; students; below RM10 per customer; advance ordering and quick collection).",
+      "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status and area familiarity are sampling/registry verification requirements, not assumed by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O04.ITEM.24bfb5d4",
+      "construct": "Stated preference between the confirmed service fulfilment formats (delivery and takeaway) for a hypothetical social visit at the planned student-oriented cafÃ©, with an explicit no-preference option.",
+      "population": "Students identified as the target customer group for the planned cafÃ© in Alma, Penang; individual student status is verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O02.ITEM.994e05f0",
+      "construct": "Stated consideration set across the four confirmed planned product categories (which categories would be acceptable to order, not which is most preferred) for the planned student-oriented cafÃ© in Alma, Penang.",
+      "population": "Students identified as the target customer group for the planned cafÃ© in the Alma / Bukit Mertajam area, Penang; individual student status and segment membership are verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O04.ITEM.632d1281",
+      "construct": "Stated preference among the confirmed service fulfilment formats (delivery, takeaway) for the planned student-oriented cafÃ©, with a neutral no-preference option.",
+      "population": "Students identified as the target customer group for the planned cafÃ© in Alma, Penang; individual student status is verified at sampling, not by this item.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O06.ITEM.42374237",
+      "construct": "Occasion-anchored stated interest in the planned student-oriented cafÃ© concept for a social visit with friends or classmates (Alma, Penang; spending band below RM10 per customer).",
+      "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status is verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O06.ITEM.ac2e0b21",
+      "construct": "Self-reported current student segment membership (segment-identification support item; not a measure of cafÃ© interest or verified external membership).",
+      "population": "Respondents to the Alma/Bukit Mertajam, Penang cafÃ© study; this support item records self-reported student status only, not verified eligibility.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O02.SOCIAL_CATEGORY_PREFERENCE",
+      "construct": "Single most-preferred planned product category for a hypothetical social visit",
+      "population": "Study respondents; student membership self-reported and not externally verified",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O04.ITEM.2b99c938",
+      "construct": "Stated prioritisation preference between the two confirmed service fulfilment modes (delivery, takeaway) for a hypothetical student-oriented cafÃ©; not actual channel use, satisfaction or demand.",
+      "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status and segment membership are verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O05.ITEM.97588e61",
+      "construct": "Stated relative preference between the two confirmed customer-facing experience features (advance ordering versus quick collection) for the planned student-oriented cafÃ© in Alma, Penang; a pairwise feature preference, not feature importance across invented features.",
+      "population": "Students identified as the target customer group of the planned cafÃ© in Alma, Penang; individual student status and segment membership are verified at sampling, not asserted by this item.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O06.ITEM.758df7f1",
+      "construct": "Occasion-anchored stated interest in the confirmed student-oriented cafÃ© concept for a social visit with friends or classmates (Alma, Penang; spending band below RM10 per customer).",
+      "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status is verified at sampling, not by this item.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O01.ITEM.297484c7",
+      "construct": "Stated interest in visiting the confirmed cafÃ© concept (Alma, Penang; students; below RM10 per customer).",
+      "population": "Students identified as the confirmed target customer group for the planned cafÃ© in Alma, Penang; individual student status is verified at sampling, not by this item.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O06.ITEM.f0d440a7",
+      "construct": "Self-reported current student segment membership scoped to the Alma / Bukit Mertajam study area (segment-identification support item; not a measure of cafÃ© interest).",
+      "population": "Respondents to the Alma / Bukit Mertajam, Penang cafÃ© study; the item records self-reported student status and area scope only, not verified enrolment or registry eligibility.",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O01.ITEM.15bbdf1f",
+      "construct": "Stated hypothetical occasion usefulness of the planned student-oriented cafÃ© concept (exploratory; not purchase intent, demand or actual visits).",
+      "population": "Students identified as the confirmed target customer group for the planned cafÃ© in Alma, Penang; individual student status and area familiarity are verified at sampling, not by this item.",
+      "mandatory": false,
+      "applicability": [],
+      "unavailable_reason": "",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O03.UNRESOLVED_ORIGINAL_OBLIGATION",
+      "construct": "Exact named-product price acceptability",
+      "population": "Study respondents",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "No complete exact offer in confirmed BCB",
+      "evidence_role": "RESEARCH"
+    },
+    {
+      "requirement_id": "O05.UNRESOLVED_ORIGINAL_OBLIGATION",
+      "construct": "Importance of proposed customer-facing features",
+      "population": "Study respondents",
+      "mandatory": true,
+      "applicability": [],
+      "unavailable_reason": "Available items measure relative preference and hypothetical appeal, not feature importance",
+      "evidence_role": "RESEARCH"
+    }
+  ],
+  "mappings": [
+    {
+      "question_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "requirement_id": "O01.ITEM.b528e4c7",
+      "substantive_codes": [
+        "BCS",
+        "STU",
+        "FRD",
+        "AFT",
+        "COM",
+        "NON"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "requirement_id": "O01.ITEM.b33a12a0",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "NAND",
+        "SI_NA",
+        "NI"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "requirement_id": "O06.ITEM.4ce6bf30",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "NAND",
+        "NI",
+        "VNI"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "requirement_id": "O01.ITEM.b9f0eedb",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "N",
+        "SU",
+        "VU"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "requirement_id": "O01.ITEM.cc7c8927",
+      "substantive_codes": [
+        "STU",
+        "BREAK",
+        "GROUP",
+        "SOLO",
+        "TAKE",
+        "NONE"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "requirement_id": "O06.ITEM.fdd4b1b6",
+      "substantive_codes": [
+        "WORK",
+        "VISIT",
+        "BOTH",
+        "NEITHER"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "requirement_id": "O06.ITEM.0f767905",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "NI",
+        "VNI",
+        "DNK"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:44241339-71e4-546c-8c24-9fbd4a3c8fdf",
+      "requirement_id": "O02.ITEM.44241339",
+      "substantive_codes": [
+        "OTH_BEV",
+        "BREAD_PAST",
+        "BRK_LIGHT",
+        "OTH_FOOD",
+        "NO_PREF"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:c880e755-6762-547e-b787-3b0bd65d9745",
+      "requirement_id": "O05.ITEM.c880e755",
+      "substantive_codes": [
+        "GAMES",
+        "CONVO",
+        "ACTIVITY",
+        "NOTICE",
+        "PHOTO",
+        "NONE"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+      "requirement_id": "O02.ITEM.2b114100",
+      "substantive_codes": [
+        "BEV",
+        "BAKE",
+        "BREAKFAST",
+        "OTHER_FOOD"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:94d18123-0d9e-57fa-83fd-1dc6e79e7b1a",
+      "requirement_id": "O01.ITEM.94d18123",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "N",
+        "SU",
+        "NU"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:24bfb5d4-7555-546c-93d0-4b5632598edf",
+      "requirement_id": "O04.ITEM.24bfb5d4",
+      "substantive_codes": [
+        "DELIVERY",
+        "TAKEAWAY",
+        "NO_PREFERENCE"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:994e05f0-c304-51cf-9da4-085a8ebfc50c",
+      "requirement_id": "O02.ITEM.994e05f0",
+      "substantive_codes": [
+        "BEV",
+        "BREAD_PASTRY",
+        "BREAKFAST_LIGHT",
+        "OTHER_FD",
+        "NONE"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:632d1281-0f24-547c-a67e-44f1a82482c0",
+      "requirement_id": "O04.ITEM.632d1281",
+      "substantive_codes": [
+        "DEL",
+        "TAKE",
+        "NOPREF"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+      "requirement_id": "O06.ITEM.42374237",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "N",
+        "SU",
+        "NU",
+        "NS"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:ac2e0b21-9bf7-5ec4-bdd7-9d4df779ceed",
+      "requirement_id": "O06.ITEM.ac2e0b21",
+      "substantive_codes": [
+        "YES_STUDENT",
+        "NO_NOT_STUDENT"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:ea1f7d26-224e-5e68-92ed-2ab6c2e67e76",
+      "requirement_id": "O02.SOCIAL_CATEGORY_PREFERENCE",
+      "substantive_codes": [
+        "OTHER_BEVERAGES",
+        "BREAD_AND_PASTRIES",
+        "BREAKFAST_LIGHT_MEALS",
+        "OTHER_FOOD_OR_DRINK"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+      "requirement_id": "O02.SOCIAL_CATEGORY_PREFERENCE",
+      "substantive_codes": [
+        "OTHER_BEVERAGES",
+        "BREAD_AND_PASTRIES",
+        "BREAKFAST_AND_LIGHT_MEALS",
+        "OTHER_FOOD_OR_DRINK"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+      "requirement_id": "O04.ITEM.2b99c938",
+      "substantive_codes": [
+        "PRIORITISE_DELIVERY",
+        "PRIORITISE_TAKEAWAY",
+        "NO_PREFERENCE"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:97588e61-ef1d-562d-a805-d1fe8cbe45c9",
+      "requirement_id": "O05.ITEM.97588e61",
+      "substantive_codes": [
+        "AO",
+        "QC",
+        "BOTH",
+        "NEITHER"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+      "requirement_id": "O06.ITEM.758df7f1",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "NN",
+        "SU",
+        "VU"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:297484c7-426f-55bd-b37a-2dfe4fb8ff10",
+      "requirement_id": "O01.ITEM.297484c7",
+      "substantive_codes": [
+        "VI",
+        "SI",
+        "NN",
+        "SU",
+        "VU"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+      "requirement_id": "O06.ITEM.f0d440a7",
+      "substantive_codes": [
+        "STUDENT_ALMA",
+        "STUDENT_ELSEWHERE",
+        "NOT_STUDENT"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    },
+    {
+      "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+      "requirement_id": "O01.ITEM.15bbdf1f",
+      "substantive_codes": [
+        "SOC",
+        "SOLO",
+        "STUDY",
+        "COLLECT",
+        "DELIV",
+        "NONE"
+      ],
+      "approval_ref": "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC"
+    }
+  ],
+  "question_rules": [
+    {
+      "question_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:44241339-71e4-546c-8c24-9fbd4a3c8fdf",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:c880e755-6762-547e-b787-3b0bd65d9745",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:94d18123-0d9e-57fa-83fd-1dc6e79e7b1a",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:24bfb5d4-7555-546c-93d0-4b5632598edf",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:994e05f0-c304-51cf-9da4-085a8ebfc50c",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:632d1281-0f24-547c-a67e-44f1a82482c0",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:ac2e0b21-9bf7-5ec4-bdd7-9d4df779ceed",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:ea1f7d26-224e-5e68-92ed-2ab6c2e67e76",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:97588e61-ef1d-562d-a805-d1fe8cbe45c9",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:297484c7-426f-55bd-b37a-2dfe4fb8ff10",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+      "item_obligation": "ASK_WHEN_APPLICABLE",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    },
+    {
+      "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+      "item_obligation": "EVIDENCE_ONLY",
+      "priority": null,
+      "stimulus_versions": [],
+      "availability": "AVAILABLE",
+      "unavailable_reason": ""
+    }
+  ],
+  "hard_dependencies": [],
+  "priority_mode": "DISABLED",
+  "equivalence_approval_refs": [
+    [
+      "O02.SOCIAL_CATEGORY_PREFERENCE",
+      "OWNER-20261204-EGD24-A-D-BOUNDED-SYNTHETIC-O02-BOUNDED-ALTERNATIVE"
+    ]
+  ],
+  "alternative_attempt_policy_refs": [],
+  "evidence_completion_policy_id": "",
+  "allow_supplementary_omission": false,
+  "allow_incomplete_submission": true,
+  "group_policy_id": "",
+  "burden_policy_id": ""
+}

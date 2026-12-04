@@ -121,6 +121,18 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
 
     if (s != null) {
       final locale = s.data['locale'] as String;
+      if (syntheticFlow && s.data['adaptive_execution'] is Map &&
+          (s.data['adaptive_execution'] as Map)['status'] ==
+              'EVIDENCE_INSUFFICIENT' &&
+          s.data['can_submit'] == true) {
+        children.add(
+          const CqNotice(
+            message:
+                'Your answers can be submitted as an incomplete research collection. Submission does not mean all required evidence was obtained.',
+            tone: CqNoticeTone.warning,
+          ),
+        );
+      }
       final synthetic = s.data['synthetic_execution'] == true;
       final terminalSynthetic =
           synthetic &&
@@ -164,8 +176,10 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (s.data['lifecycle_status'] == 'COMPLETED')
-                  const Text(
-                    'You have completed this questionnaire.',
+                  Text(
+                    syntheticFlow && (s.data['adaptive_execution'] as Map?)?['status']=='EVIDENCE_INSUFFICIENT'
+                        ? 'Questionnaire collection is submitted. Required research evidence remains incomplete.'
+                        : 'You have completed this questionnaire.',
                     key: Key('cq-completed'),
                   ),
                 const Text(
@@ -233,8 +247,8 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
                 _CqConsentDisclosure(
                   session: s,
                   locale: locale,
-                  fallbackText: (s.manifest['consent_text'] as Map)[locale]
-                      as String,
+                  fallbackText:
+                      (s.manifest['consent_text'] as Map)[locale] as String,
                 ),
                 const SizedBox(height: 24),
                 CqFullWidthAction(
@@ -336,7 +350,7 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        p['slot_id'] as String,
+                        syntheticFlow ? p['slot_id'] as String : 'Question',
                         key: const Key('cq-slot'),
                         style: const TextStyle(
                           color: CqUiColors.blue,
@@ -483,6 +497,18 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
                 ),
               ],
             ),
+          ),
+        );
+      } else if (s.data['adaptive_execution'] is Map) {
+        final execution = s.data['adaptive_execution'] as Map;
+        children.add(
+          CqNotice(
+            message: !syntheticFlow
+                ? 'Your saved answers are retained. The research team needs to review this questionnaire before you can continue.'
+                : execution['status'] == 'EVIDENCE_INSUFFICIENT'
+                ? 'Your saved answers are retained. Required research evidence remains incomplete; this questionnaire cannot yet be submitted.'
+                : 'Your saved answers are retained. The questionnaire is waiting for a required condition or configuration to be resolved.',
+            tone: CqNoticeTone.warning,
           ),
         );
       }

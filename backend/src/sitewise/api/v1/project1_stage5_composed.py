@@ -156,6 +156,8 @@ def composed_questionnaire(
         priced_offer=declarations['priced_offer'],
     )
 
+    if pool['questions'] and all(q.get('v7_question') for q in pool['questions']):
+        return composition.compose_confirmed_dynamic(pool,revision=expected_revision,confirmation_id=confirmation_id)
     try:
         populated = PreviewQuestionCatalogue.load().populate(values)
     except PreviewCatalogueError as exc:

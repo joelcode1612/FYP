@@ -166,7 +166,7 @@ def read_explanation(assessment_id: UUID, campaign_id: UUID, snapshot_id: UUID,
                      response: Response, context_hash: str | None = None,
                      official: bool = False):
     response.headers['Cache-Control'] = 'no-store'
-    if not 1 <= len(question_id) <= 16:
+    if not (1 <= len(question_id) <= 16 or re.fullmatch(r'v7:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',question_id)):
         raise HTTPException(422, detail={'code': 'EXPLANATION_QUESTION_ID_INVALID'},
                             headers={'Cache-Control': 'no-store'})
     if context_hash is not None and not re.fullmatch(r'[0-9a-f]{64}', context_hash):

@@ -1,0 +1,1713 @@
+{
+  "contract_version": "question-charts/1",
+  "dynamic_question_binding": {
+    "status": "READ",
+    "released_question_count": 11,
+    "release_id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+    "manifest_hash": "f42e19f0e034406a3b1509a7aa391907041258ddc6bebb40fa231d285243931c",
+    "reason_code": null,
+    "fielding_authorized": false
+  },
+  "assessment_id": "bd70d7c6-cc80-4f95-98f5-f71b08d2f6f2",
+  "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+  "binding": {
+    "status": "READ",
+    "reason_code": null
+  },
+  "preview": {
+    "enabled": true,
+    "reason_code": null
+  },
+  "selection_policy": "LATEST_CUTOFF_PER_SLOT_THEN_SNAPSHOT_ID/1",
+  "admission": {
+    "status": "HELD",
+    "real_reportable": false
+  },
+  "explanation": {
+    "module_enabled": true,
+    "reason_code": null,
+    "message": null
+  },
+  "questions": [
+    {
+      "question_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "question_version": "a16641bcf519b35c95e2bee4ed499779a3d867a69c0376d10dd1c5d5f963b3d3",
+      "title": "Thinking hypothetically about a planned café in Alma, Penang, with a price band per customer below RM10, which one of the following occasions, if any, would you most likely find such a café useful for? Select one.",
+      "research_objective": "O01",
+      "objective_id": "O01",
+      "construct_id": "V7_MEASUREMENT_8b399c1a42f5ad807b870f12",
+      "question_purpose": "EXPLORATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "57e5f792-0e72-44ba-8840-8550c518a9ea",
+        "question_version": "a16641bcf519b35c95e2bee4ed499779a3d867a69c0376d10dd1c5d5f963b3d3"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:57e5f792-0e72-44ba-8840-8550c518a9ea:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "8c75ff3520b6e5655ba404c5d9afcd02c12d52421883ad2a0d15766d73b1dc42",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+        "construct_id": "V7_MEASUREMENT_8b399c1a42f5ad807b870f12",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "a16641bcf519b35c95e2bee4ed499779a3d867a69c0376d10dd1c5d5f963b3d3",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:24Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Thinking hypothetically about a planned café in Alma, Penang, with a price band per customer below RM10, which one of the following occasions, if any, would you most likely find such a café useful fo…",
+        "question_text": "Thinking hypothetically about a planned café in Alma, Penang, with a price band per customer below RM10, which one of the following occasions, if any, would you most likely find such a café useful for? Select one.",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "BCS",
+            "label": "Between classes or short study breaks",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "16.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "STU",
+            "label": "During an individual study or coursework session",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "16.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FRD",
+            "label": "When meeting friends or classmates",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "16.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "AFT",
+            "label": "After classes before heading home",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "16.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "COM",
+            "label": "While waiting for transport or commuting",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "16.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NON",
+            "label": "No occasion among these",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "16.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "AFT",
+          "BCS",
+          "COM",
+          "FRD",
+          "NON",
+          "STU"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "question_version": "d8106ccc26083a099b3622adebe96dac9d3cb328730a722a0f4bdabe7b946a8f",
+      "title": "Thinking about a hypothetical café near Pusat Perniagaan Alma, Bukit Mertajam that targets students and keeps spending below RM10 per customer, which one service mode would you most prefer if you visited? Please choose one.",
+      "research_objective": "O04",
+      "objective_id": "O04",
+      "construct_id": "V7_MEASUREMENT_935ad4a99b11be52bf016464",
+      "question_purpose": "EXPLORATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "c3c4f529-668d-43e6-90e7-05e6ffb29aea",
+        "question_version": "d8106ccc26083a099b3622adebe96dac9d3cb328730a722a0f4bdabe7b946a8f"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:c3c4f529-668d-43e6-90e7-05e6ffb29aea:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "c4396ed8b6ac237b26ff43f08cdfd0b0d21dd66fb58248deaf3bad9ada085d7c",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+        "construct_id": "V7_MEASUREMENT_935ad4a99b11be52bf016464",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "d8106ccc26083a099b3622adebe96dac9d3cb328730a722a0f4bdabe7b946a8f",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:27.749000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195 at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Thinking about a hypothetical café near Pusat Perniagaan Alma, Bukit Mertajam that targets students and keeps spending below RM10 per customer, which one service mode would you most prefer if you vis…",
+        "question_text": "Thinking about a hypothetical café near Pusat Perniagaan Alma, Bukit Mertajam that targets students and keeps spending below RM10 per customer, which one service mode would you most prefer if you visited? Please choose one.",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "DINE_IN",
+            "label": "Dine in at the café",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 13,
+            "percentage": "21.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "TAKEAWAY",
+            "label": "Take away to eat elsewhere",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 14,
+            "percentage": "23.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "DELIVERY",
+            "label": "Delivery to my location",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 14,
+            "percentage": "23.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "label": "No preference among these",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 19,
+            "percentage": "31.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "NO_PREFERENCE"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "question_version": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243",
+      "title": "Using the confirmed concept (a café at Pusat Perniagaan Alma, Bukit Mertajam, second-floor shop lot, targeting students, price band below RM10 per customer), how interested would you be in visiting such a café?",
+      "research_objective": "O01",
+      "objective_id": "O01",
+      "construct_id": "V7_MEASUREMENT_1a7e5a17696fdd300470b415",
+      "question_purpose": "VALIDATION",
+      "response_kind": "ORDINAL",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "9a57cd59-cc9f-476b-a8a5-7bee8502271c",
+        "question_version": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:9a57cd59-cc9f-476b-a8a5-7bee8502271c:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "9fa1b62192ab6c43c4ac1811587dfad19d679307fd07f90454d9b947f4dc2124",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+        "construct_id": "V7_MEASUREMENT_1a7e5a17696fdd300470b415",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:32.262000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:b33a12a0-3727-5fd6-af75-77e669564d08 at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Using the confirmed concept (a café at Pusat Perniagaan Alma, Bukit Mertajam, second-floor shop lot, targeting students, price band below RM10 per customer), how interested would you be in visiting s…",
+        "question_text": "Using the confirmed concept (a café at Pusat Perniagaan Alma, Bukit Mertajam, second-floor shop lot, targeting students, price band below RM10 per customer), how interested would you be in visiting such a café?",
+        "response_kind": "ORDINAL",
+        "options": [
+          {
+            "code": "VI",
+            "label": "Very interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 17,
+            "percentage": "28.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SI",
+            "label": "Somewhat interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 17,
+            "percentage": "28.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NAND",
+            "label": "Neither interested nor uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 3,
+            "percentage": "5.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SI_NA",
+            "label": "Somewhat uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 15,
+            "percentage": "25.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NI",
+            "label": "Not at all interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 8,
+            "percentage": "13.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "SI",
+          "VI"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "question_version": "830f8472b3b68d236fc423343c928d900d7ba4229a2cdf3c2102c7de4f28bb5a",
+      "title": "Thinking about a café near Pusat Perniagaan Alma, Bukit Mertajam that serves students with prices below RM10 per customer, how interested would you be in visiting such a café?",
+      "research_objective": "O06",
+      "objective_id": "O06",
+      "construct_id": "V7_MEASUREMENT_069d133ac1686e9441b858ea",
+      "question_purpose": "VALIDATION",
+      "response_kind": "ORDINAL",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "7a1c0272-3f95-4470-a4f0-6e999675d2ed",
+        "question_version": "830f8472b3b68d236fc423343c928d900d7ba4229a2cdf3c2102c7de4f28bb5a"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:7a1c0272-3f95-4470-a4f0-6e999675d2ed:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "d4d4ea0f6819cd9619d317c6d6998355bc93dc9f6e8ad413654bc2e7afce1861",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+        "construct_id": "V7_MEASUREMENT_069d133ac1686e9441b858ea",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "830f8472b3b68d236fc423343c928d900d7ba4229a2cdf3c2102c7de4f28bb5a",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:35.586000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 58
+        },
+        "denominator_scope": "V = substantive answers to v7:4ce6bf30-c414-562c-a23c-46ca329515f3 at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Thinking about a café near Pusat Perniagaan Alma, Bukit Mertajam that serves students with prices below RM10 per customer, how interested would you be in visiting such a café?",
+        "question_text": "Thinking about a café near Pusat Perniagaan Alma, Bukit Mertajam that serves students with prices below RM10 per customer, how interested would you be in visiting such a café?",
+        "response_kind": "ORDINAL",
+        "options": [
+          {
+            "code": "VI",
+            "label": "Very interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 17,
+            "percentage": "29.3103",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SI",
+            "label": "Somewhat interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 17,
+            "percentage": "29.3103",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NAND",
+            "label": "Neither interested nor uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 2,
+            "percentage": "3.4483",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NI",
+            "label": "Somewhat uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 14,
+            "percentage": "24.1379",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "VNI",
+            "label": "Very uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 8,
+            "percentage": "13.7931",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "SI",
+          "VI"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 58
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "question_version": "d14782fc664ca9077313dfd4ff3bbab62bef7e86ee1e031c84a2ac4cd5d59e49",
+      "title": "Thinking hypothetically about a student-oriented café near Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experience features, if offered, would most improve your café experience? Please choose the single option that best applies.",
+      "research_objective": "O05",
+      "objective_id": "O05",
+      "construct_id": "V7_MEASUREMENT_8f98f4c0ecdbf6f88e20eefb",
+      "question_purpose": "EXPLORATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "c5cb8a52-120b-4922-b321-603a4c97b2ca",
+        "question_version": "d14782fc664ca9077313dfd4ff3bbab62bef7e86ee1e031c84a2ac4cd5d59e49"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:c5cb8a52-120b-4922-b321-603a4c97b2ca:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "a981147a05299c38906100a8ba4cb5500f006cc5f64be69c1a6bcc08479398d3",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+        "construct_id": "V7_MEASUREMENT_8f98f4c0ecdbf6f88e20eefb",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "d14782fc664ca9077313dfd4ff3bbab62bef7e86ee1e031c84a2ac4cd5d59e49",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:40.440000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7 at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Thinking hypothetically about a student-oriented café near Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experien…",
+        "question_text": "Thinking hypothetically about a student-oriented café near Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experience features, if offered, would most improve your café experience? Please choose the single option that best applies.",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "FEAT_WIFI",
+            "label": "Reliable free Wi-Fi",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 7,
+            "percentage": "11.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FEAT_SEATING",
+            "label": "Comfortable seating for groups",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 7,
+            "percentage": "11.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FEAT_STUDY",
+            "label": "Study-friendly tables and power points",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 6,
+            "percentage": "10.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FEAT_MENU",
+            "label": "Wider budget menu below RM10",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 6,
+            "percentage": "10.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FEAT_SPEED",
+            "label": "Faster order and service speed",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 7,
+            "percentage": "11.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FEAT_LOYALTY",
+            "label": "Student loyalty or stamp card",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 7,
+            "percentage": "11.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FEAT_QUIET",
+            "label": "Quieter, calmer atmosphere",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 7,
+            "percentage": "11.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FEAT_NONE",
+            "label": "None of these would improve my experience",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 13,
+            "percentage": "21.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "FEAT_NONE"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "BOUND",
+        "reason_code": null,
+        "message": null,
+        "context_hash": "a981147a05299c38906100a8ba4cb5500f006cc5f64be69c1a6bcc08479398d3",
+        "result_id": "a3bc2634-3ecf-5e5e-b76c-634e64545203",
+        "registry_version": "v7-explanation-registry/1/021faacb8029f3772942e3556c994f57",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "execution_kind": "AI_ATTEMPTED",
+        "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+        "validation_status": "valid",
+        "candidate": {
+          "origin": "LLM",
+          "headline": "Synthetic technical test explanation for feature-choice measurements",
+          "observation_interpretation": "Supplied persisted measurements:\nQ=60; S=60; A=60; V=60\nFEAT_WIFI=7/60; percentage=11.6667\nFEAT_SEATING=7/60; percentage=11.6667\nFEAT_STUDY=6/60; percentage=10.0000\nFEAT_MENU=6/60; percentage=10.0000\nFEAT_SPEED=7/60; percentage=11.6667\nFEAT_LOYALTY=7/60; percentage=11.6667\nFEAT_QUIET=7/60; percentage=11.6667\nFEAT_NONE=13/60; percentage=21.6667\nHighest codes: FEAT_NONE\nLowest codes: FEAT_STUDY, FEAT_MENU",
+          "research_interpretation": "The persisted measurement demonstrates that the synthetic feature-choice question can be explained from stored counts, labels, denominators and saved percentage strings. The response pattern exercises option coverage, including categories with shared counts and a no-improvement category. This supports technical review of data flow and measurement/explanation consistency only.",
+          "planning_implication": "Technical planning should preserve persisted option counts, labels, denominators and saved percentage strings without recalculation. Validation coverage should include display-order preservation, shared-count handling and exact limitation propagation.",
+          "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+          "summary": "The synthetic technical evidence is explainable through persisted measurements. Shared counts and supplied code arrays are preserved, and production interpretation remains out of scope.",
+          "insufficient_evidence": false,
+          "missing_evidence_references": [],
+          "report_sections": [
+            "R12"
+          ]
+        }
+      }
+    },
+    {
+      "question_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "question_version": "f050151f2acc4ebd49622144d6f01031761119a984801d4015538880f2c37ebd",
+      "title": "Thinking about a student-oriented café near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience features to you? Select one answer per feature is not possible here, so instead: which ONE of these convenience features would matter MOST to you?",
+      "research_objective": "O05",
+      "objective_id": "O05",
+      "construct_id": "V7_MEASUREMENT_534fd6d91c37ff2ccaca7a97",
+      "question_purpose": "VALIDATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "211f9411-1000-410b-99ee-6ef54e0e353d",
+        "question_version": "f050151f2acc4ebd49622144d6f01031761119a984801d4015538880f2c37ebd"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:211f9411-1000-410b-99ee-6ef54e0e353d:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "3182e59fd7bef8072e72f93953b2c71121eb6f494295d8936bad5b2cc6ce9308",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+        "construct_id": "V7_MEASUREMENT_534fd6d91c37ff2ccaca7a97",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "f050151f2acc4ebd49622144d6f01031761119a984801d4015538880f2c37ebd",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:45.074000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:7d89fe57-0047-550a-942e-24dfbab0592a at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Thinking about a student-oriented café near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience fe…",
+        "question_text": "Thinking about a student-oriented café near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience features to you? Select one answer per feature is not possible here, so instead: which ONE of these convenience features would matter MOST to you?",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "NEAR_CAMPUS",
+            "label": "Being close to campus/study area",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 8,
+            "percentage": "13.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "FAST_SERVICE",
+            "label": "Fast service so I don't wait long",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 8,
+            "percentage": "13.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "LONG_HOURS",
+            "label": "Long opening hours for studying or late visits",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 8,
+            "percentage": "13.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SEATING",
+            "label": "Comfortable seating to sit and study",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 7,
+            "percentage": "11.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "WIFI_STUDY",
+            "label": "Reliable Wi-Fi for study use",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 7,
+            "percentage": "11.6667",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "TAKEAWAY_SPEED",
+            "label": "Quick takeaway for walk-in customers",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 8,
+            "percentage": "13.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NONE_MATTER",
+            "label": "None of these matter much to me",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 14,
+            "percentage": "23.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "NONE_MATTER"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "question_version": "bc0428c9cacd534caff2346213254f0de2d1890ace168cc857072d1e4d217caa",
+      "title": "Assuming each of the following service modes were available at a student-oriented café in the Alma area of Penang, which one would you most prefer? (This describes a hypothetical café; none of these modes is confirmed to be offered.)",
+      "research_objective": "O04",
+      "objective_id": "O04",
+      "construct_id": "V7_MEASUREMENT_69a5b07375a4529d1a3d00ec",
+      "question_purpose": "EXPLORATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "8df76985-fa40-4fd7-b730-1e26cec7e89d",
+        "question_version": "bc0428c9cacd534caff2346213254f0de2d1890ace168cc857072d1e4d217caa"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:8df76985-fa40-4fd7-b730-1e26cec7e89d:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "820fbf6e00fab61511459637baada5e538af1eee8bb019f25c2364564e436cfb",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+        "construct_id": "V7_MEASUREMENT_69a5b07375a4529d1a3d00ec",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "bc0428c9cacd534caff2346213254f0de2d1890ace168cc857072d1e4d217caa",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:51.433000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:a7cbab8c-9771-51d5-bc3e-95322293436f at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Assuming each of the following service modes were available at a student-oriented café in the Alma area of Penang, which one would you most prefer? (This describes a hypothetical café; none of these…",
+        "question_text": "Assuming each of the following service modes were available at a student-oriented café in the Alma area of Penang, which one would you most prefer? (This describes a hypothetical café; none of these modes is confirmed to be offered.)",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "DINE_IN",
+            "label": "Sit in at the café (dine-in)",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 18,
+            "percentage": "30.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "TAKEAWAY",
+            "label": "Buy and take away to eat elsewhere",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 18,
+            "percentage": "30.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "label": "No preference between these, or would not use either",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 24,
+            "percentage": "40.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "NO_PREFERENCE"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "question_version": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9",
+      "title": "How interested would you be in a student-oriented café at Pusat Perniagaan Alma, Bukit Mertajam (second-floor shop lot), with per-customer spending below RM10?",
+      "research_objective": "O01",
+      "objective_id": "O01",
+      "construct_id": "V7_MEASUREMENT_873111ce045aef823f93e4b5",
+      "question_purpose": "VALIDATION",
+      "response_kind": "ORDINAL",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "6903a09d-ac49-4f41-89a1-8951c9fb1ac7",
+        "question_version": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:6903a09d-ac49-4f41-89a1-8951c9fb1ac7:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "f953756a6df9767714b3d0bac0f660e698c09b873c11e8b9f9778fa3db25e51f",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+        "construct_id": "V7_MEASUREMENT_873111ce045aef823f93e4b5",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:24:56.658000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:b9f0eedb-492f-5776-87c6-1a75c85482f5 at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "How interested would you be in a student-oriented café at Pusat Perniagaan Alma, Bukit Mertajam (second-floor shop lot), with per-customer spending below RM10?",
+        "question_text": "How interested would you be in a student-oriented café at Pusat Perniagaan Alma, Bukit Mertajam (second-floor shop lot), with per-customer spending below RM10?",
+        "response_kind": "ORDINAL",
+        "options": [
+          {
+            "code": "VI",
+            "label": "Very interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 17,
+            "percentage": "28.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SI",
+            "label": "Somewhat interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 17,
+            "percentage": "28.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "N",
+            "label": "Neither interested nor uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 3,
+            "percentage": "5.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SU",
+            "label": "Somewhat uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 15,
+            "percentage": "25.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "VU",
+            "label": "Very uninterested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 8,
+            "percentage": "13.3333",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "SI",
+          "VI"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "question_version": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494",
+      "title": "Thinking about a café near Pusat Perniagaan Alma, Bukit Mertajam (Alma, Penang) with a price band below RM10 per customer, which of the following occasions would be the most likely reason you would visit? Please select one.",
+      "research_objective": "O01",
+      "objective_id": "O01",
+      "construct_id": "V7_MEASUREMENT_5dd3ed9a46514037675ce908",
+      "question_purpose": "EXPLORATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "2156eea0-8089-483a-858a-1ca65b745fd7",
+        "question_version": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:2156eea0-8089-483a-858a-1ca65b745fd7:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "88e3dab15ebd443132ef67b7d80ee14cc7c051843e8a14292710280c64819698",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+        "construct_id": "V7_MEASUREMENT_5dd3ed9a46514037675ce908",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:25:03.310000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 60
+        },
+        "denominator_scope": "V = substantive answers to v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Thinking about a café near Pusat Perniagaan Alma, Bukit Mertajam (Alma, Penang) with a price band below RM10 per customer, which of the following occasions would be the most likely reason you would v…",
+        "question_text": "Thinking about a café near Pusat Perniagaan Alma, Bukit Mertajam (Alma, Penang) with a price band below RM10 per customer, which of the following occasions would be the most likely reason you would visit? Please select one.",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "STU",
+            "label": "Studying or doing coursework",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 9,
+            "percentage": "15.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "BREAK",
+            "label": "A short break between classes or study sessions",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 9,
+            "percentage": "15.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "GROUP",
+            "label": "Meeting friends or a study group",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 9,
+            "percentage": "15.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SOLO",
+            "label": "A quiet solo break alone",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 9,
+            "percentage": "15.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "TAKE",
+            "label": "Grabbing something to take away",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 9,
+            "percentage": "15.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NONE",
+            "label": "None of these occasions",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 15,
+            "percentage": "25.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "NONE"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 60
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "question_version": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+      "title": "Which best describes your relationship to the Pusat Perniagaan Alma / Bukit Mertajam area in Penang?",
+      "research_objective": "O06",
+      "objective_id": "O06",
+      "construct_id": "V7_MEASUREMENT_7f5079a9af81592792553f33",
+      "question_purpose": "EXPLORATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "9e8c8579-e1c4-47c4-bcd5-1a21f0b55780",
+        "question_version": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:9e8c8579-e1c4-47c4-bcd5-1a21f0b55780:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "4d59629b433664468828bf6c994d8e43fd3087531ee5fbda2ac9bcf179e2af64",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+        "construct_id": "V7_MEASUREMENT_7f5079a9af81592792553f33",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:25:09.711000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 49
+        },
+        "denominator_scope": "V = substantive answers to v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5 at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "Which best describes your relationship to the Pusat Perniagaan Alma / Bukit Mertajam area in Penang?",
+        "question_text": "Which best describes your relationship to the Pusat Perniagaan Alma / Bukit Mertajam area in Penang?",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "WORK",
+            "label": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 11,
+            "percentage": "22.4490",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "VISIT",
+            "label": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 11,
+            "percentage": "22.4490",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "BOTH",
+            "label": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 11,
+            "percentage": "22.4490",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NEITHER",
+            "label": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 16,
+            "percentage": "32.6531",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "NEITHER"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 49
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    },
+    {
+      "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "question_version": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+      "title": "How interested would you be in a student-oriented café at Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer?",
+      "research_objective": "O06",
+      "objective_id": "O06",
+      "construct_id": "V7_MEASUREMENT_8aceb658a63a36c9a1d83d48",
+      "question_purpose": "VALIDATION",
+      "response_kind": "SINGLE_SELECT",
+      "report_sections": [
+        "R12"
+      ],
+      "chart_supported": true,
+      "state": "MEASURED",
+      "reason_code": "SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE",
+      "snapshot": {
+        "snapshot_id": "5425cde5-f867-4564-bc1c-7750195e4abc",
+        "question_version": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c"
+      },
+      "spec": {
+        "schema_version": "chart-spec/1",
+        "chart_id": "chart:5425cde5-f867-4564-bc1c-7750195e4abc:R12",
+        "chart_type": "HORIZONTAL_BAR",
+        "source_provenance": "SYNTHETIC_TEST",
+        "evidence_context_hash": "46f395d1e9ba2e6a7e2b42f0a855bcd9ac46d42e924a787b0addea8cb3ed3669",
+        "campaign_id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+        "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+        "construct_id": "V7_MEASUREMENT_8aceb658a63a36c9a1d83d48",
+        "report_sections": [
+          "R12"
+        ],
+        "question_version": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+        "option_bank_version": "dynamic-881dc6db5a7a847b944d4e36e9a377933186724ead4676b9",
+        "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "concept_version": "2813fd83666151f30af0ce45bcee8da307eef4857f1b180cc0be45d49cb09073",
+        "cohort_scope": "DEVELOPER_PREVIEW / qualification AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1",
+        "cutoff": "2026-12-03T05:25:15.710000Z",
+        "measurement": {
+          "I": "UNKNOWN_NOT_ENUMERABLE",
+          "Q": 60,
+          "S": 60,
+          "A": 60,
+          "V": 50
+        },
+        "denominator_scope": "V = substantive answers to v7:0f767905-a193-5735-8b98-a08188c4a0f3 at this version and stimulus",
+        "limitation": "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.",
+        "title": "How interested would you be in a student-oriented café at Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer?",
+        "question_text": "How interested would you be in a student-oriented café at Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer?",
+        "response_kind": "SINGLE_SELECT",
+        "options": [
+          {
+            "code": "VI",
+            "label": "Very interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "20.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "SI",
+            "label": "Somewhat interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "20.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "NI",
+            "label": "Neutral",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "20.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "VNI",
+            "label": "Not very interested",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "20.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          },
+          {
+            "code": "DNK",
+            "label": "Don't know",
+            "label_source": "CONTRACT_OPTION_BANK_DRAFT",
+            "ordinal_value": null,
+            "count": 10,
+            "percentage": "20.0000",
+            "percentage_status": "SYNTHETIC_PREVIEW_ESTIMABLE"
+          }
+        ],
+        "derived_lines": [],
+        "highest_options": [
+          "DNK",
+          "NI",
+          "SI",
+          "VI",
+          "VNI"
+        ],
+        "limitations": [
+          "SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility."
+        ],
+        "render_state": "SYNTHETIC_PREVIEW_ONLY",
+        "admission": {
+          "status": "HELD",
+          "authority": "AUTHORITY_UNVERIFIED",
+          "gates": [
+            "A10_ADAPTER_UNVERIFIED",
+            "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+            "REPORT_ADMISSION_REQUIRED",
+            "SYNTHETIC_DATA_NOT_REPORTABLE"
+          ],
+          "real_reportable": false
+        }
+      },
+      "denominator": {
+        "q": 60,
+        "s": 60,
+        "a": 60,
+        "v": 50
+      },
+      "admission": {
+        "status": "HELD",
+        "authority": "AUTHORITY_UNVERIFIED",
+        "gates": [
+          "A10_ADAPTER_UNVERIFIED",
+          "EXPLANATION_TEMPLATE_AUTHORITY_UNVERIFIED",
+          "REPORT_ADMISSION_REQUIRED",
+          "SYNTHETIC_DATA_NOT_REPORTABLE"
+        ],
+        "real_reportable": false
+      },
+      "coverage_limitation": "Question-version evidence only; no objective-level aggregation is inferred.",
+      "explanation": {
+        "state": "NO_RESULT",
+        "reason_code": "EXPLANATION_RESULT_NOT_FOUND",
+        "message": null,
+        "context_hash": null,
+        "result_id": null,
+        "registry_version": null,
+        "model_returned": null,
+        "execution_kind": null,
+        "interpretation_scope": null,
+        "validation_status": null,
+        "candidate": null
+      }
+    }
+  ]
+}

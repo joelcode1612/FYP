@@ -132,21 +132,21 @@ void main() {
       expect(find.text('Q05 · explanation'), findsNothing);
       expect(find.textContaining('Findings for Q05 are withheld'), findsNothing);
       // The held state is still the section's own notice.
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
     });
 
     testComponents('renders a withheld explanation beneath the held notice', (tester) {
       tester.pumpComponent(_view(explanation: ExplanationPanel.fromJson(withheldEnvelope())));
 
       expect(find.text('Q05 · explanation'), findsOneComponent);
-      expect(find.text('Explanation withheld'), findsOneComponent);
+      expect(find.text('Explanation unavailable'), findsOneComponent);
       expect(find.textContaining('Findings for Q05 are withheld'), findsOneComponent);
       expect(
         find.textContaining('No planning implication follows from a measurement'),
         findsOneComponent,
       );
       // It sits beside the held R03 notice, never replacing it.
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
     });
 
     testComponents('renders nothing for a substantive unadmitted explanation', (tester) {
@@ -156,7 +156,7 @@ void main() {
       // No card, no caveat, no warning: a warning would still confirm the
       // measurement exists.
       expect(find.text('Q05 · explanation'), findsNothing);
-      expect(find.text('Explanation withheld'), findsNothing);
+      expect(find.text('Explanation unavailable'), findsNothing);
       expect(find.textContaining('Findings for Q05 are withheld'), findsNothing);
     });
   });
@@ -194,7 +194,7 @@ void main() {
         findsOneComponent,
       );
       // The withheld card's own labels must not appear: no item was withheld.
-      expect(find.text('Explanation withheld'), findsNothing);
+      expect(find.text('Explanation unavailable'), findsNothing);
       expect(find.text('Admitted'), findsNothing);
     });
   });

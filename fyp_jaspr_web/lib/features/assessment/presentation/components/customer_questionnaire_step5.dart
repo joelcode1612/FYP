@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
 import 'dart:math';
 
 import 'package:jaspr/dom.dart';
@@ -136,11 +138,253 @@ class _CustomerQuestionnaireStep5State
   // The resolved M2 assessment id, which is what the publication routes take.
   // Kept so the publish control does not have to re-resolve the link.
   String? _m2Id;
+  int? _confirmedDesignRevision;
+  Future<void> _confirmIndependent(AdaptiveDesign design) async {
+    final id = _m2Id;
+    final revision = _confirmedDesignRevision;
+    if (id == null || revision == null) return;
+    try {
+      await AppLocator.routingDesign.confirmIndependent(id, design, revision);
+      if (!mounted) return;
+      await _loadDesigns(id, _loadRequest);
+      _announce('stage5-independent-adopted');
+      await _load();
+    } catch (error) {
+      if (mounted) setState(() => _designsNote = 'Adoption refused: $error');
+    }
+  }
 
   // The server's own answer to "what would publishing do", read as the
   // publication principal. Null means "not asked yet", which is different from
   // "asked and refused" and is never rendered as the latter.
   PublicationReport? _publication;
+  Map<String, dynamic>? _fielding;
+  bool _fieldingAcknowledged = false, _fieldingBusy = false;
+  String? _fieldingError;
+  String _privacyDraftText = '{}';
+  String? _privacyDraftNote;
+  Future<void> _privacyDraft({bool save = false}) async {
+    final id = _m2Id, cid = _publication?.campaignId;
+    if (id == null || cid == null) return;
+    try {
+      final r = await WebAuth.requestDetailed(
+        '/api/v1/cq/assessments/$id/campaigns/$cid/privacy-draft',
+        method: save ? 'POST' : 'GET',
+        body: save ? {'terms': jsonDecode(_privacyDraftText)} : null,
+      );
+      if (!mounted) return;
+      setState(() {
+        if (r['ok'] == true) {
+          _privacyDraftText = const JsonEncoder.withIndent(
+            '  ',
+          ).convert((r['body'] as Map)['terms']);
+          _privacyDraftNote =
+              'Proposed terms saved. Pending institutional approval; response collection is not authorized.';
+        } else {
+          _privacyDraftNote = 'Draft operation refused: ${r['code']}';
+        }
+      });
+      if (save) await _loadFielding();
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => _privacyDraftNote =
+              'Enter valid JSON policy terms. Draft was not saved.',
+        );
+    }
+  }
+
+  Future<void> _loadFielding() async {
+    final id = _m2Id, cid = _publication?.campaignId;
+    if (id == null || cid == null) return;
+    await _privacyDraft();
+    final r = await const Stage5FieldingApi().read(id, cid);
+    if (!mounted || id != _m2Id || cid != _publication?.campaignId) return;
+    setState(() {
+      _fielding = r.ok ? r.value : null;
+      _fieldingAcknowledged = false;
+      _fieldingError = r.ok
+          ? null
+          : '${r.failure?.code}: ${r.failure?.message}';
+    });
+  }
+
+  Future<void> _decideFielding(bool authorize) async {
+    final id = _m2Id, report = _publication;
+    if (id == null || report?.campaignId == null || _fieldingBusy) return;
+    if (authorize &&
+        (!_fieldingAcknowledged ||
+            _fielding?['fielding_ready_for_owner_approval'] != true))
+      return;
+    setState(() {
+      _fieldingBusy = true;
+      _fieldingError = null;
+    });
+    try {
+      final r = await const Stage5FieldingApi().decide(
+        id,
+        report!.campaignId!,
+        manifestHash: report.manifestHash,
+        noticeHash:
+            (_fielding?['privacy_notice'] as Map?)?['notice_hash'] as String?,
+        authorize: authorize,
+      );
+      if (!mounted) return;
+      if (!r.ok) {
+        setState(
+          () => _fieldingError = '${r.failure?.code}: ${r.failure?.message}',
+        );
+        return;
+      }
+      await _loadFielding();
+      _announce(
+        authorize ? 'stage5-fielding-authorized' : 'stage5-fielding-revoked',
+      );
+    } finally {
+      if (mounted) setState(() => _fieldingBusy = false);
+    }
+  }
+
+  Component _fieldingPanel() {
+    final notice = (_fielding?['privacy_notice'] as Map?) ?? const {};
+    final disclosures = (notice['disclosures'] as List?) ?? const [];
+    final enabled = _fielding?['fielding_authorized'] == true;
+    final ready = _fielding?['fielding_ready_for_owner_approval'] == true;
+    final revoked =
+        (_fielding?['latest_fielding_decision'] as Map?)?['action'] == 'REVOKE';
+    return section(classes: 'cq-detail-box', [
+      h3([Component.text('Customer participation authorization')]),
+      details([
+        summary([
+          Component.text(
+            'Configure proposed OD-08 privacy and retention terms',
+          ),
+        ]),
+        p([
+          Component.text(
+            'Draft only — pending institutional approval. Edit the policy fields below. No decision reference or institutional approval is granted by saving.',
+          ),
+        ]),
+        textarea(
+          attributes: {
+            'rows': '18',
+            'aria-label': 'Proposed privacy policy terms',
+          },
+          events: events(
+            onInput: (value) => _privacyDraftText = value?.toString() ?? '',
+          ),
+          [Component.text(_privacyDraftText)],
+        ),
+        button(
+          attributes: {'type': 'button'},
+          events: events(onClick: () => _privacyDraft(save: true)),
+          [Component.text('Save proposed policy terms')],
+        ),
+        if (_privacyDraftNote != null) p([Component.text(_privacyDraftNote!)]),
+        p([
+          Component.text(
+            'Collection duration is separate from retention. Optional collection_duration and collection_duration_unit (DAYS or MONTHS) must be explicitly supplied; no duration is inferred.',
+          ),
+        ]),
+      ]),
+      p([
+        Component.text(
+          _publication?.campaignId == null
+              ? 'A published campaign is required.'
+              : enabled
+              ? 'Response collection enabled'
+              : revoked
+              ? 'Customer collection revoked. The published release is preserved.'
+              : 'Response collection blocked',
+        ),
+      ]),
+      if (_fieldingError != null)
+        p(classes: 'cq-code', [Component.text(_fieldingError!)]),
+      details([
+        summary([Component.text('Review privacy and consent notice')]),
+        p([
+          Component.text(
+            'Notice status: ${notice['approval_state'] ?? 'Not loaded'}. Policy version: ${notice['notice_hash'] ?? 'Unavailable'}',
+          ),
+        ]),
+        for (final d in disclosures) ...[
+          h4([Component.text('${d['id']} — ${d['status']}')]),
+          p([
+            Component.text(
+              '${d['statement'] ?? 'Authorized wording is required.'}',
+            ),
+          ]),
+        ],
+        p([
+          Component.text(
+            'Retention must be configured and authorized by the privacy authority. This control does not author retention terms or approve the notice.',
+          ),
+        ]),
+      ]),
+      for (final code in (_fielding?['fielding_blockers'] as List?) ?? [])
+        p(classes: 'cq-code', [Component.text('$code')]),
+      if (!enabled) ...[
+        label([
+          input(
+            type: InputType.checkbox,
+            attributes: {
+              if (_fieldingAcknowledged) 'checked': '',
+              if (!ready || _fieldingBusy) 'disabled': '',
+            },
+            events: events(
+              onChange: (_) => setState(
+                () => _fieldingAcknowledged = !_fieldingAcknowledged,
+              ),
+            ),
+          ),
+          Component.text(
+            'I approve releasing this exact questionnaire to eligible customers under the displayed authorized privacy and consent policy.',
+          ),
+        ]),
+        button(
+          attributes: {
+            'type': 'button',
+            if (!ready || !_fieldingAcknowledged || _fieldingBusy)
+              'disabled': '',
+          },
+          events: events(onClick: () => _decideFielding(true)),
+          [Component.text('Approve & Enable Customer Collection')],
+        ),
+        if (!ready)
+          p(classes: 'cq-code', [
+            Component.text(
+              'Cannot enable collection: ${((_fielding?['fielding_blockers'] as List?) ?? ['Readiness not loaded']).join(', ')}. '
+              'OD-08 requires authorized privacy wording, retention period and withdrawal/deletion rules from the designated privacy authority. '
+              'Publishing or checking this box cannot approve those terms.',
+            ),
+          ])
+        else if (!_fieldingAcknowledged)
+          p([
+            Component.text(
+              'Check the owner approval box to enable this action.',
+            ),
+          ]),
+        if (_fieldingBusy)
+          p([Component.text('An authorization request is in progress.')]),
+      ],
+      if (enabled)
+        button(
+          attributes: {'type': 'button', if (_fieldingBusy) 'disabled': ''},
+          events: events(onClick: () => _decideFielding(false)),
+          [Component.text('Revoke Customer Collection')],
+        ),
+      button(
+        attributes: {'type': 'button', if (_fieldingBusy) 'disabled': ''},
+        events: events(onClick: _loadFielding),
+        [Component.text('Refresh authorization status')],
+      ),
+      p([
+        Component.text(
+          'Respondents must give their own consent before answering. Approval to collect responses does not authorize customer response analysis or report inclusion.',
+        ),
+      ]),
+    ]);
+  }
 
   /// True while a publish request is in flight.
   bool _publishing = false;
@@ -232,6 +476,74 @@ class _CustomerQuestionnaireStep5State
     }
   }
 
+  Map<String, dynamic>? _executionContract;
+  String? _executionContractError;
+  bool _executionApproval = false;
+  bool _executionSaving = false;
+
+  Future<void> _adoptExecutionPolicy() async {
+    final draft = _executionContract?['prepared_policy'];
+    final revision = _confirmedDesignRevision;
+    final id = _m2Id;
+    if (!_executionApproval ||
+        _executionSaving ||
+        draft is! Map ||
+        revision == null ||
+        id == null)
+      return;
+    setState(() => _executionSaving = true);
+    try {
+      await AppLocator.routingDesign.adoptExecutionPolicy(
+        id,
+        revision,
+        draft['manifest_sha256'] as String,
+      );
+      _announce('execution_policy_adopted');
+      await _load();
+    } on Object catch (error) {
+      if (mounted)
+        setState(
+          () => _executionContractError =
+              'Execution policy was not adopted: $error',
+        );
+    } finally {
+      if (mounted)
+        setState(() {
+          _executionSaving = false;
+          _executionApproval = false;
+        });
+    }
+  }
+
+  Future<void> _loadExecutionContract(
+    String m2Id,
+    int revision,
+    int request,
+  ) async {
+    try {
+      final status = await AppLocator.routingDesign.executionContract(
+        m2Id,
+        revision,
+      );
+      if (!mounted || request != _loadRequest) return;
+      setState(() {
+        if ((_executionContract?['prepared_policy']
+                as Map?)?['manifest_sha256'] !=
+            (status['prepared_policy'] as Map?)?['manifest_sha256'])
+          _executionApproval = false;
+        _executionContract = status;
+        _executionContractError = null;
+      });
+    } on Object catch (error) {
+      if (!mounted || request != _loadRequest) return;
+      setState(() {
+        _executionContract = null;
+        _executionContractError =
+            'Execution policy status could not be read: $error';
+      });
+    }
+  }
+
   // -- collection (authoritative target, progress, lifecycle) ----------------
   //
   // Read from the server, never computed here. `_candidateTarget` above is now a
@@ -311,6 +623,9 @@ class _CustomerQuestionnaireStep5State
       // another assessment's heading.
       _m2Id = null;
       _publication = null;
+      _fielding = null;
+      _fieldingAcknowledged = false;
+      _fieldingError = null;
       _publishNote = null;
       _publishCode = null;
       // Same reasoning for the collection: a target and a progress count belong
@@ -349,6 +664,7 @@ class _CustomerQuestionnaireStep5State
       final draft = await AppLocator.m2.read(m2Id);
       if (!mounted || request != _loadRequest) return;
       _m2Id = m2Id;
+      _confirmedDesignRevision = draft.revision;
 
       // Collection state is INDEPENDENT of the composed document. A campaign can
       // be open, ended or absent while composition is stale, blocked or failed,
@@ -366,6 +682,9 @@ class _CustomerQuestionnaireStep5State
       // The design cards are a third independent read. They are the section the
       // report is actually about, so they must not wait on composition either.
       unawaited(_loadDesigns(m2Id, request));
+      _executionContract = null;
+      _executionContractError = null;
+      unawaited(_loadExecutionContract(m2Id, draft.revision, request));
 
       final confirmation = await AppLocator.m2.currentConfirmation(m2Id);
       if (!mounted || request != _loadRequest) return;
@@ -553,12 +872,11 @@ class _CustomerQuestionnaireStep5State
   /// this page's job, and publishing still does not start fielding.
   String _headerLine(ComposedQuestionnaire? document) {
     if (document == null) {
-      return 'The composed wording is shown here once it is retrieved. Nothing '
-          'is published until it is retrieved.';
+      return 'Your questionnaire will appear here once it has loaded.';
     }
-    return '${document.totalCount} questions composed for revision '
-        '${document.assessmentRevision}. Publishing this page fixes the '
-        'instrument; it does not start fielding or collect answers.';
+    return 'Your questionnaire contains ${document.totalCount} questions. '
+        'Publishing finalizes this version but does not start collecting '
+        'responses.';
   }
 
   /// The five composition facts, as one strip beside the document they describe.
@@ -582,7 +900,8 @@ class _CustomerQuestionnaireStep5State
     final admitted = document?.admittedObjectiveCount ?? 0;
     final covered = mapped.length < admitted ? admitted : mapped.length;
 
-    final approved = (document?.approvedFixedCoreCount ?? 0) +
+    final approved =
+        (document?.approvedFixedCoreCount ?? 0) +
         (document?.approvedAdditionalCount ?? 0);
     final total = document?.totalCount ?? 0;
 
@@ -696,12 +1015,9 @@ class _CustomerQuestionnaireStep5State
     span([
       Component.text(
         document == null
-            ? 'Composition is not authorisation. No questionnaire is displayed, '
-                  'and nothing is published or fielded.'
-            : 'Composition is not authorisation. Showing ${document.totalCount} '
-                  'composed item(s) at revision ${document.assessmentRevision} does '
-                  'not permit fielding, and no customer answer is collected or '
-                  'stored by this page.',
+            ? 'The questionnaire preview is not available yet.'
+            : 'This is a questionnaire preview. No customer responses are '
+                  'collected here.',
       ),
     ]),
   ]);
@@ -741,6 +1057,7 @@ class _CustomerQuestionnaireStep5State
         ];
       case _Phase.blocked:
         return [
+          ..._designSection(),
           div(classes: 'cqr-pad', [
             _notice(
               title: 'Questionnaire not available for this assessment',
@@ -752,6 +1069,7 @@ class _CustomerQuestionnaireStep5State
         ];
       case _Phase.failed:
         return [
+          ..._designSection(),
           div(classes: 'cqr-pad', [
             _notice(
               title: 'The questionnaire could not be loaded',
@@ -844,8 +1162,114 @@ class _CustomerQuestionnaireStep5State
     return [
       _sectionHead('Adaptive questionnaire design', '${_designs.length}', note),
       div(classes: 'cqr-pad', [
-        AdaptiveDesignCards(designs: _designs, note: _designsNote),
+        if (_executionContract != null) ...[
+          p([
+            Component.text(
+              _executionContract!['confirmed_question_count'] == 0
+                  ? 'This revision has no confirmed question pool. Published releases retain their own questionnaire and adopted policy; they have not been changed.'
+                  : _executionContract!['ready_set_policy_adopted'] == true
+                  ? 'An EGD-CS execution policy is adopted for future compilation. Published releases retain their own pinned policy.'
+                  : 'The current design retains its adopted traversal. EGD-CS selection is implemented; activation awaits approved evidence mappings and adoption of the exact execution policy.',
+            ),
+          ]),
+          if ((_executionContract!['blockers'] as List?)?.isNotEmpty == true)
+            ul([
+              for (final reason in _executionContract!['blockers'] as List)
+                li([Component.text('$reason')]),
+            ]),
+        ],
+        if (_executionContractError != null)
+          p([Component.text(_executionContractError!)]),
+        ..._executionPolicyReview(),
+        AdaptiveDesignCards(
+          designs: _designs,
+          note: _designsNote,
+          onConfirmIndependent: _confirmIndependent,
+        ),
       ]),
+    ];
+  }
+
+  List<Component> _executionPolicyReview() {
+    final draft = _executionContract?['prepared_policy'];
+    if (draft is! Map || draft['manifest'] is! Map) return const [];
+    final manifest = draft['manifest'] as Map;
+    final policy = manifest['policy'] as Map;
+    return [
+      h4([Component.text('Review evidence requirements and EGD-CS policy')]),
+      p([
+        Component.text(
+          'This is a scientific mapping and execution-policy decision. It does not publish a questionnaire, enable customer collection, or change a historical release.',
+        ),
+      ]),
+      for (final requirement in (policy['requirements'] as List))
+        p([
+          Component.text(
+            '${requirement['construct']} · ${requirement['population']} · ${requirement['mandatory'] == true ? 'Mandatory evidence' : 'Supplementary evidence'}',
+          ),
+        ]),
+      for (final question
+          in (_executionContract!['question_bindings'] as List)) ...[
+        p([
+          strong([Component.text('${question['question_text']}')]),
+        ]),
+        for (final mapping in (policy['mappings'] as List).where(
+          (m) => m['question_id'] == question['question_id'],
+        ))
+          p([
+            Component.text(
+              'Requirement ${mapping['requirement_id']} · substantive response codes: ${(mapping['substantive_codes'] as List).join(', ')}',
+            ),
+          ]),
+      ],
+      p([
+        Component.text(
+          'Approval reference: ${policy['catalogue_approval_ref']}. Ranking: mandatory evidence first, ${policy['priority_mode']}, stable question identity. Group exits and burden budgets remain disabled.',
+        ),
+      ]),
+      p([Component.text('Exact review: ${draft['manifest_sha256']}')]),
+      details([
+        summary([
+          Component.text(
+            'Complete question, evidence and stopping policy for review',
+          ),
+        ]),
+        pre([
+          Component.text(
+            const JsonEncoder.withIndent('  ').convert({
+              'question_versions': manifest['question_versions'],
+              'policy': policy,
+              'terminal_policies': manifest['terminal_policies'],
+              'compiled_design_digest': manifest['compiled_design_digest'],
+            }),
+          ),
+        ]),
+      ]),
+      label([
+        input(
+          type: InputType.checkbox,
+          checked: _executionApproval,
+          disabled: _executionSaving,
+          events: events(
+            onChange: (_) =>
+                setState(() => _executionApproval = !_executionApproval),
+          ),
+        ),
+        Component.text(
+          ' I have reviewed and explicitly approve these exact evidence mappings and execution policy.',
+        ),
+      ]),
+      button(
+        disabled: !_executionApproval || _executionSaving || component.busy,
+        events: events(onClick: _adoptExecutionPolicy),
+        [
+          Component.text(
+            _executionSaving
+                ? 'Saving approval…'
+                : 'Approve evidence mappings & adopt EGD-CS',
+          ),
+        ],
+      ),
     ];
   }
 
@@ -885,14 +1309,11 @@ class _CustomerQuestionnaireStep5State
       // Saying so is not a limitation of this redesign — it is what the server
       // records, and inventing an audience would be a false claim.
       div(classes: 'cq-detail-box', [
-        h4([Component.text('Per-respondent routing is not recorded')]),
+        h4([Component.text('Questionnaire flow not available')]),
         p([
           Component.text(
-            'This document records which questions exist, not which customer '
-            'would be shown them. It carries no applicability, audience or '
-            'branch condition, so none is displayed — and because nothing here '
-            'is authorised for fielding, no respondent routing exists to '
-            'describe yet.',
+            'This preview does not show which questions each customer will '
+            'receive.',
           ),
         ]),
       ]),
@@ -917,19 +1338,15 @@ class _CustomerQuestionnaireStep5State
         ]),
 
       div(classes: 'cq-detail-box', [
-        h4([Component.text('Business context this was composed against')]),
+        h4([Component.text('Business details used')]),
         p([
           Component.text(
             _contextStatus == 'PERSISTED' && _contextSourceCurrent
-                ? 'A persisted business context is current for this confirmation '
-                      '(${_short(_contextId)}). It is the declaration the '
-                      'questions describe; it is not a routing rule.'
-                : 'No current persisted business context was resolved for this '
-                      'confirmation (status '
-                      '${_pretty(_contextStatus).toLowerCase()}'
-                      '${_contextError == null ? '' : '; $_contextError'}). The '
-                      'composed document is still shown, because composition is '
-                      'gated on the confirmation, not on the context.',
+                ? 'This questionnaire uses your current confirmed business '
+                      'details (saved version ${_short(_contextId)}).'
+                : 'We could not verify the business details associated with '
+                      'this questionnaire'
+                      '${_contextError == null ? '.' : ' (details: $_contextError).'}',
           ),
         ]),
       ]),
@@ -962,11 +1379,12 @@ class _CustomerQuestionnaireStep5State
     final tone = design.testOnly || !inForce ? 'is-pending' : 'is-good';
     return div(classes: 'cq-detail-box', [
       div(classes: 'split', [
-        h3([Component.text(design.title.isEmpty ? design.designId : design.title)]),
+        h3([
+          Component.text(design.title.isEmpty ? design.designId : design.title),
+        ]),
         span(classes: 'cq-status $tone', [Component.text(label)]),
       ]),
-      if (design.rule.trim().isNotEmpty)
-        p([Component.text(design.rule)]),
+      if (design.rule.trim().isNotEmpty) p([Component.text(design.rule)]),
       if (design.questions.isNotEmpty)
         div(classes: 'cq-route-flow', [
           for (final question in design.questions) ...[
@@ -1037,8 +1455,7 @@ class _CustomerQuestionnaireStep5State
               tr([
                 td([
                   strong([Component.text(row.id)]),
-                  if (row.label.isNotEmpty)
-                    Component.text(' — ${row.label}'),
+                  if (row.label.isNotEmpty) Component.text(' — ${row.label}'),
                 ]),
                 td([
                   Component.text(
@@ -1189,7 +1606,7 @@ class _CustomerQuestionnaireStep5State
         good: document.additionalCount > 0,
       ),
       if (document.excludedCount > 0)
-        _statusItem('${document.excludedCount} candidate(s) excluded'),
+        _statusItem('${document.excludedCount} questions excluded'),
       if (document.blockingRequirements.isNotEmpty)
         _statusItem(
           '${document.blockingRequirements.length} blocking requirement(s)',
@@ -1223,12 +1640,12 @@ class _CustomerQuestionnaireStep5State
       _sectionHead(
         'Core questions',
         '${items.length}',
-        'Q01–Q13 · governed · not editable here',
+        'Fixed questions · View only',
       ),
       if (items.isEmpty)
         div(classes: 'cqr-pad', [
           div(classes: 'cq-blocked', [
-            strong([Component.text('The governed core is empty')]),
+            strong([Component.text('No fixed questions available')]),
             p([
               Component.text(
                 'The composition service returned no fixed-core question, which is '
@@ -1310,7 +1727,7 @@ class _CustomerQuestionnaireStep5State
       p([
         Component.text(
           'Review controls: ${item.reviewControls} · '
-          'Authority to activate: '
+          'Permission to use: '
           '${_pretty(item.authorityToActivate ?? 'NOT_RECORDED')}',
         ),
       ]),
@@ -1326,8 +1743,9 @@ class _CustomerQuestionnaireStep5State
         ]),
       p([
         Component.text(
-          'Fielding authorised: ${item.fieldingAuthorized ? 'yes' : 'no'} · '
-          'Publication authorised: '
+          'Response collection authorized: '
+          '${item.fieldingAuthorized ? 'yes' : 'no'} · '
+          'Publication authorized: '
           '${item.publicationAuthorized ? 'yes' : 'no'}',
         ),
       ]),
@@ -1406,8 +1824,8 @@ class _CustomerQuestionnaireStep5State
         span([Component.text(item.ownerIntendedOption!)]),
         small([
           Component.text(
-            'Entrepreneur-only metadata. This is not a customer answer, is never '
-            'preselected for a respondent, and is not read by any measurement.',
+            'Your expected answer is for your reference only. It will not be '
+            'preselected for customers or counted as a response.',
           ),
         ]),
       ]),
@@ -1421,12 +1839,12 @@ class _CustomerQuestionnaireStep5State
         div(classes: 'cqr-block cqr-block--clear', [
           h4(classes: 'cqr-block__h', [
             Icon('check_circle', size: 'sm'),
-            Component.text('What is still missing'),
+            Component.text('Questionnaire requirements'),
           ]),
           p(classes: 'cqr-block__d', [
             Component.text(
-              'The document reports no blocking requirement and no excluded '
-              'candidate.',
+              'No outstanding requirements or excluded questions in this '
+              'preview.',
             ),
           ]),
         ]),
@@ -1439,7 +1857,7 @@ class _CustomerQuestionnaireStep5State
       div(classes: 'cqr-block', [
         h4(classes: 'cqr-block__h', [
           Icon('report_problem', size: 'sm'),
-          Component.text('What is still missing'),
+          Component.text('Questionnaire requirements'),
         ]),
         for (final requirement in blocking)
           div(classes: 'cqr-block__item', [
@@ -1460,7 +1878,7 @@ class _CustomerQuestionnaireStep5State
           ]),
         if (exclusions.isNotEmpty) ...[
           div(classes: 'cqr-block__h cqr-block__h--sub', [
-            Component.text('Excluded candidates (${exclusions.length})'),
+            Component.text('Excluded questions (${exclusions.length})'),
             // The rejected questions are shown by default — an owner who reads
             // "2 candidates excluded" needs to know *which* questions they
             // declined — and this control is how the list is put away again.
@@ -1481,7 +1899,7 @@ class _CustomerQuestionnaireStep5State
               div(classes: 'cqr-block__item', [
                 div(classes: 'cqr-block__t', [
                   Component.text(
-                    'Candidate ${_short(exclusion.candidateId)} · '
+                    'Question ${_short(exclusion.candidateId)} · '
                     '${exclusion.label}',
                   ),
                   span(classes: 'cqr-block__code', [
@@ -1498,7 +1916,7 @@ class _CustomerQuestionnaireStep5State
                   [
                     Component.text(
                       exclusion.question.isEmpty
-                          ? 'No wording was recorded for this candidate.'
+                          ? 'No wording was recorded for this question.'
                           : exclusion.question,
                     ),
                   ],
@@ -1530,9 +1948,17 @@ class _CustomerQuestionnaireStep5State
     final document = _document;
     return aside(
       classes: 'cqr-rail',
-      attributes: const {'aria-label': 'Publication readiness'},
+      attributes: const {'aria-label': 'Publication requirements'},
       [
-        AdaptiveRoutingCard(summary: _routing, note: _routingNote),
+        AdaptiveRoutingCard(
+          summary: _routing,
+          note: _routingNote,
+          independentCount: _designs.where((d) => d.independent).length,
+          confirmedIndependentCount: _designs
+              .where((d) => d.independent && d.applied)
+              .length,
+        ),
+        _fieldingPanel(),
         // Collection planning is its own card, as in the reference. The figure
         // is persisted through Stage5CollectionPort; it is not a publication
         // gate and never grants one.
@@ -1596,7 +2022,7 @@ class _CustomerQuestionnaireStep5State
     }
     return details(classes: 'cqr-ready', [
       summary(classes: 'cqr-ready__summary', [
-        Component.text('Publication readiness'),
+        Component.text('Publication requirements'),
         span(classes: 'cqr-ready__count', [
           Component.text(
             '${readiness.requirements.where((r) => r.blocking).length} '
@@ -1641,17 +2067,22 @@ class _CustomerQuestionnaireStep5State
     if (_publishing) return 'Publishing…';
     final report = _publication;
     if (report == null) {
-      if (_publishCode == null) return 'Reading readiness…';
+      if (_publishCode == null) return 'Checking publication requirements…';
       return switch (_publishBlock) {
         PublicationBlock.unavailable => 'Service unavailable',
         PublicationBlock.unauthenticated => 'Sign in again',
         PublicationBlock.ownership => 'Not your assessment',
         PublicationBlock.stalePreview => 'Changed since preview',
         PublicationBlock.document => 'Publication blocked',
-        PublicationBlock.unknown => 'Reading readiness…',
+        PublicationBlock.unknown => 'Checking publication requirements…',
       };
     }
-    if (report.isAlreadyPublished) return 'Already published';
+    if (report.isAlreadyPublished) {
+      final revoked =
+          (_fielding?['latest_fielding_decision'] as Map?)?['action'] ==
+          'REVOKE';
+      return revoked ? 'Published · collection revoked' : 'Published';
+    }
     if (report.receiptVerified) return 'Published';
     if (report.isPublishable) return 'Ready to publish';
     return 'Publication blocked';
@@ -1678,14 +2109,12 @@ class _CustomerQuestionnaireStep5State
       PublicationBlock.unavailable => 'the publication service',
       PublicationBlock.unauthenticated => 'your sign-in',
       PublicationBlock.ownership => 'assessment ownership',
-      PublicationBlock.stalePreview => 'the revision you previewed',
+      PublicationBlock.stalePreview => 'your previewed questionnaire version',
       PublicationBlock.document => 'this questionnaire',
       PublicationBlock.unknown => 'publication',
     };
     return details(classes: 'cqr-ready cqr-ready--code', [
-      summary(classes: 'cqr-ready__summary', [
-        Component.text('More details'),
-      ]),
+      summary(classes: 'cqr-ready__summary', [Component.text('More details')]),
       if (_publishCode != null)
         div(classes: 'cqr-ready__row', [
           span(classes: 'cqr-ready__status', [Component.text('Code')]),
@@ -1701,9 +2130,7 @@ class _CustomerQuestionnaireStep5State
       // to. Nothing is summarised into a count: "1 blocker" is not actionable.
       for (final blocker in blockers)
         div(classes: 'cqr-ready__row', [
-          span(classes: 'cqr-ready__status', [
-            Component.text(blocker.code),
-          ]),
+          span(classes: 'cqr-ready__status', [Component.text(blocker.code)]),
           div(classes: 'cqr-ready__copy', [
             if ((blocker.message ?? '').isNotEmpty)
               span([Component.text(blocker.message!)]),
@@ -1764,7 +2191,7 @@ class _CustomerQuestionnaireStep5State
     final report = _publication;
     if (report == null) {
       return _publishCode == null
-          ? 'Reading publication readiness…'
+          ? 'Checking publication requirements…'
           : _publishCaptionForCode(_publishCode!);
     }
 
@@ -1777,11 +2204,10 @@ class _CustomerQuestionnaireStep5State
       final stamp = document.publicationReadiness.testOnly
           ? ' It is the TEST ONLY release, not a production instrument.'
           : '';
-      return 'Questionnaire already published as release '
-          '${_short(report.releaseId)} '
+      return 'This questionnaire version has already been published '
           '(${report.authorizedCount} of ${report.questionCount} questions '
-          'authorised). Publishing again writes nothing — the release is keyed '
-          'by manifest hash.$stamp${_fieldingNote(report)}';
+          'authorized). Publishing it again will not create a duplicate.'
+          '$stamp${_fieldingNote(report)}';
     }
     // Success is claimed on the persisted receipt only. A 200 that carries no
     // release id, no manifest digest or no assignment count is not evidence
@@ -1789,15 +2215,15 @@ class _CustomerQuestionnaireStep5State
     // than as a publication (Stage 5 §9).
     if (report.isPublished) {
       if (!report.receiptVerified) {
-        return 'The publication request was accepted, but the response carried '
-            'no release receipt (release id, manifest digest and assignment '
-            'count). Treat this as unconfirmed and reload before retrying.';
+        return 'Publication could not be verified. Refresh the page before '
+            'trying again.';
       }
-      return 'Questionnaire published successfully as release '
-          '${_short(report.releaseId)} '
-          '(${report.authorizedCount} of ${report.questionCount} questions '
-          'authorised, ${report.assignments} assignments written).'
-          '${_fieldingNote(report)}';
+      final stamp = document.publicationReadiness.testOnly
+          ? ' This is a TEST ONLY release.'
+          : '';
+      return 'Questionnaire published successfully with '
+          '${report.authorizedCount} authorized questions.'
+          '$stamp${_fieldingNote(report)}';
     }
 
     // Genuinely blocked by the server. The document verdict is true here as
@@ -1818,9 +2244,9 @@ class _CustomerQuestionnaireStep5State
         ...serverReasons,
         if (serverReasons.isEmpty && !document.isPublishable)
           'the document is not publishable — nothing in it is scientifically '
-              'accepted or authorised for fielding',
+              'accepted or approved for collecting customer responses',
         if (serverReasons.isEmpty && report.authorizedCount < 1)
-          'no question survived authorisation, so the release would be empty',
+          'no question was authorized, so the release would be empty',
         if (serverReasons.isEmpty &&
             report.state != 'PREVIEW' &&
             report.state != 'ALREADY_PUBLISHED')
@@ -1837,8 +2263,8 @@ class _CustomerQuestionnaireStep5State
     if (document.publicationReadiness.testOnly) {
       return 'TEST ONLY: publishing creates a test release stamped '
           '"${document.publicationReadiness.testReleaseMarker ?? 'TEST ONLY'}". '
-          'It is not scientifically accepted and not authorised for '
-          'unrestricted fielding.${_documentCompletionNote(document)}';
+          'It is not scientifically accepted and not authorized for '
+          'collecting customer responses.${_documentCompletionNote(document)}';
     }
     return 'Ready to publish.${_documentCompletionNote(document)}';
   }
@@ -1862,11 +2288,10 @@ class _CustomerQuestionnaireStep5State
             '($code).',
       PublicationBlock.stalePreview =>
         'Publication blocked: the questionnaire changed since it was previewed '
-            '($code). Reload the readiness check.',
+            '($code). Check publication requirements again.',
       PublicationBlock.document =>
         'Publication blocked: the server refused this questionnaire ($code).',
-      PublicationBlock.unknown =>
-        'Reading publication readiness…',
+      PublicationBlock.unknown => 'Checking publication requirements…',
     };
   }
 
@@ -1877,10 +2302,10 @@ class _CustomerQuestionnaireStep5State
   /// "published but not servable" rather than as a bare success.
   String _fieldingNote(PublicationReport report) {
     if (report.productionFieldingAuthorized && report.runtimeActivated) {
-      return ' Customer fielding is authorised.';
+      return ' Response collection authorized.';
     }
-    return ' Not authorised for production fielding: the instrument is '
-        'published, but no respondent can be served it.';
+    return ' The questionnaire is published, but customers cannot answer it '
+        'yet.';
   }
 
   /// Document completion, reported beside the publication decision and never
@@ -1888,17 +2313,14 @@ class _CustomerQuestionnaireStep5State
   String _documentCompletionNote(ComposedQuestionnaire document) {
     final blocking = document.blockingRequirements;
     if (blocking.isNotEmpty) {
-      final codes = blocking.take(4).map((requirement) => requirement.code);
-      final remainder = blocking.length > 4
-          ? ' and ${blocking.length - 4} more'
-          : '';
-      return ' Separately, the document still reports ${blocking.length} '
-          'blocking requirement${blocking.length == 1 ? '' : 's'} '
-          '(${codes.join(', ')}$remainder); publishing does not resolve them.';
+      return blocking.length == 1
+          ? ' 1 questionnaire requirement remains unresolved. Publishing does '
+                'not complete this requirement.'
+          : ' ${blocking.length} questionnaire requirements remain unresolved. '
+                'Publishing does not complete these requirements.';
     }
     if (!document.isPublishable) {
-      return ' Separately, the document carries no production publication '
-          'authority, so this release is a test release only.';
+      return ' This questionnaire is for testing only.';
     }
     return '';
   }
@@ -1947,7 +2369,7 @@ class _CustomerQuestionnaireStep5State
           'max': '$_candidateMax',
           'step': '1',
           'value': '$_candidateDraft',
-          'aria-label': 'Candidate target',
+          'aria-label': 'Potential participants to invite',
         },
         events: events<String>(
           onInput: (value) => setState(() {
@@ -1963,7 +2385,8 @@ class _CustomerQuestionnaireStep5State
               'type': 'button',
               'aria-label': 'Set draft target to $preset',
               'aria-pressed': (_candidateDraft == preset).toString(),
-              if (_collectionBusy || _collection?.isEnded == true) 'disabled': '',
+              if (_collectionBusy || _collection?.isEnded == true)
+                'disabled': '',
             },
             events: events(
               onClick: (_collectionBusy || _collection?.isEnded == true)
@@ -1982,7 +2405,7 @@ class _CustomerQuestionnaireStep5State
             'max': '$_candidateMax',
             'step': '1',
             'value': '$_candidateDraft',
-            'aria-label': 'Candidate target, exact number',
+            'aria-label': 'Potential participants to invite, exact number',
           },
           events: events<String>(
             onInput: (value) => setState(() {
@@ -1990,7 +2413,7 @@ class _CustomerQuestionnaireStep5State
             }),
           ),
         ),
-        span(classes: 'cq-candidate__unit', [Component.text('candidates')]),
+        span(classes: 'cq-candidate__unit', [Component.text('people')]),
         button(
           classes: 'cq-candidate__set',
           attributes: {
@@ -2014,7 +2437,7 @@ class _CustomerQuestionnaireStep5State
             Component.text('Draft · not set')
           else ...[
             strong([Component.text('$committed')]),
-            Component.text(' candidates to invite'),
+            Component.text(' people to invite'),
           ],
         ]),
       ]),
@@ -2050,8 +2473,9 @@ class _CustomerQuestionnaireStep5State
         _publishNote = result.ok
             ? null
             : (result.failure?.message ??
-                  'Publication readiness could not be read.');
+                  'Publication requirements could not be checked.');
       });
+      await _loadFielding();
     } on Object catch (error) {
       if (!mounted || request != _loadRequest) return;
       setState(() {
@@ -2059,7 +2483,7 @@ class _CustomerQuestionnaireStep5State
         _publishCode = null;
         _publishStatus = null;
         _publishBlock = PublicationBlock.unknown;
-        _publishNote = 'Publication readiness could not be read: $error';
+        _publishNote = 'Publication requirements could not be checked: $error';
       });
     }
   }

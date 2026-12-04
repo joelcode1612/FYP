@@ -1354,3 +1354,89 @@
   .s3e .rv3-finding-card .rv3-route-table th,
   .s3e .rv3-finding-card .rv3-route-table td { padding: 8px 4px; }
 }
+
+/* ---- Exact reference explanation layer (Stage 3 only) -------------------
+   These are scoped equivalents of the reference `.insight-explanation`,
+   `.insight-source`, `.permanent-card`, `.result-summary` and `.metrics`
+   blocks. They sit on the existing `.rv3-*` card, so no global selector and
+   no second scroll container is introduced. */
+.s3e .rv3-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.s3e .rv3-metric {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 12px;
+  min-width: 0;
+  background: #fff;
+}
+.s3e .rv3-metric small { color: #475569; font-size: 13px; line-height: 1.4; }
+.s3e .rv3-metric strong { display: block; font-size: 22px; color: #182438; }
+.s3e .rv3-result-summary {
+  margin: 20px 0;
+  border-top: 1px solid #cbd5e1;
+  padding-top: 16px;
+}
+.s3e .rv3-result-summary h3 { font-size: 18px; margin: 8px 0 12px; color: #182438; }
+.s3e .rv3-result-summary p { font-size: 16px; line-height: 1.5; margin: 10px 0; }
+.s3e .rv3-muted { color: #475569; }
+.s3e .rv3-finding-card .rv3-insight-explanation {
+  padding: 16px 18px;
+  margin: 18px 0;
+  background: #f0f5fa;
+  border-left: 3px solid #153b65;
+}
+.s3e .rv3-finding-card .rv3-insight-explanation h4 {
+  font-size: 17px;
+  margin: 0 0 12px;
+  color: #153b65;
+  letter-spacing: normal;
+}
+.s3e .rv3-finding-card .rv3-insight-explanation p {
+  margin: 0 0 12px;
+  line-height: 1.65;
+  font-size: 16px;
+}
+.s3e .rv3-finding-card .rv3-insight-explanation p:last-child { margin-bottom: 0; }
+.s3e .rv3-finding-card .rv3-insight-explanation p + p { margin-top: 12px; }
+.s3e .rv3-finding-card .rv3-insight-source h4 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+  color: #182438;
+}
+.s3e .rv3-finding-card .rv3-insight-source p {
+  margin: 4px 0 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.s3e .rv3-finding-card .rv3-insight-source .rv3-route-table th { width: 48%; }
+.s3e .rv3-finding-card .rv3-coverage-note {
+  border-top: 1px solid #dbe2ea;
+  padding-top: 10px;
+  margin-top: 14px;
+}
+.s3e .rv3-finding-card .rv3-note {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+.s3e .rv3-finding-card.rv3-permanent-card {
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.s3e .rv3-finding-card.rv3-permanent-card h3 {
+  font-size: 18px;
+  margin: 8px 0 12px;
+}
+.s3e .rv3-finding-card.rv3-permanent-card p { margin: 6px 0; }
+@media(max-width:600px) {
+  .s3e .rv3-result-summary { margin: 14px 0; padding-top: 12px; }
+  .s3e .rv3-metrics { gap: 8px; }
+  .s3e .rv3-metric { padding: 10px; }
+  .s3e .rv3-finding-card .rv3-insight-explanation { padding: 14px; margin: 14px 0; }
+  .s3e .rv3-finding-card.rv3-permanent-card { padding: 14px; }
+}

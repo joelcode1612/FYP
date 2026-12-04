@@ -1,0 +1,27 @@
+{
+  "contract_version": "egd-execution-readiness/1",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "revision": 51,
+  "confirmed_question_count": 0,
+  "context_digest": null,
+  "pool_confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+  "supported_modes": [
+    "LEGACY_TRAVERSAL/1",
+    "EGD_CS_READY_SET/1"
+  ],
+  "future_compilation_mode": "LEGACY_TRAVERSAL/1",
+  "ready_set_policy_adopted": false,
+  "historical_releases_changed": false,
+  "blockers": [
+    "RD_CONFIRMED_POOL_EMPTY",
+    "AR_EGD_APPROVED_EVIDENCE_CATALOGUE_REQUIRED",
+    "AR_EGD_EXACT_RELEASE_EXECUTION_POLICY_ADOPTION_REQUIRED"
+  ],
+  "groups_enabled": false,
+  "burden_budget_enabled": false,
+  "question_bindings": [],
+  "prepared_policy": null,
+  "cloud_execution_required": false,
+  "publication_authorized": false,
+  "persisted_egd_policy_events": 0
+}

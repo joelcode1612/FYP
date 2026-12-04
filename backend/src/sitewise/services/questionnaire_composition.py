@@ -325,7 +325,16 @@ def load_declarations(session, *, assessment_id, revision: int,
             concept_version = concept.get('version')
         concept_version = concept_version or context['concept_version']
 
+    restored=((context or {}).get('packet_json') or {}).get('restored_v3') or {}
+    # Keep property context distinct from an explicitly declared study area;
+    # F4 is a spending band, never an exact priced offer.
     return {
+        'confirmed_restored_v3':{'property':restored.get('property'),
+            'concept':(restored.get('fixed') or {}).get('F2'),
+            'price_band':(restored.get('fixed') or {}).get('F4'),
+            'products':(restored.get('details') or {}).get('products'),
+            'services':(restored.get('details') or {}).get('services'),
+            'declared_offer_details':restored.get('details')},
         'study_area': study_area,
         'priced_offer': priced_offer,
         'concept_version': concept_version,
@@ -349,6 +358,24 @@ def _options(candidate: Mapping) -> list[dict]:
             'order_source': row.get('order_source'),
         })
     return out
+
+
+def compose_confirmed_dynamic(pool,*,revision,confirmation_id):
+    """Exact confirmed dynamic pool; no historical fixed-slot obligations."""
+    items=[build_additional_item(q,order=i) for i,q in enumerate(pool['questions'])]
+    return {'contract_version':'sitewise-composed-questionnaire/1',
+        'assessment_id':pool['assessment_id'],'assessment_revision':revision,
+        'confirmation_id':str(confirmation_id),'composition_status':'VALID',
+        'population_status':'POPULATED','additional_status':'AVAILABLE',
+        'sections':[{'key':SECTION_ADDITIONAL,'title':'Confirmed questionnaire',
+                     'review_controls':'PER_ITEM','item_count':len(items),'items':items}],
+        'items':items,'counts':{'fixed_core':0,'additional':len(items),'approved_additional':len(items)},
+        'unresolved_requirements':[],'excluded_candidates':[],
+        'admitted_objective_count':len({q['objective_id'] for q in pool['questions']}),
+        'validation':{'status':'VALID','errors':[]},
+        'publication_readiness':{'ready':False,'fielding_authorized':False,
+            'blockers':[{'code':'USE_CURRENT_PUBLICATION_AUTHORITY','detail':'Publication and fielding are separate owner decisions.'}]},
+        'fielding_authorized':False,'publication_authorized':False}
 
 
 def status_verdicts(candidate: Mapping) -> tuple[bool, str | None, str | None]:

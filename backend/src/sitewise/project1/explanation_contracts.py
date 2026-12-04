@@ -114,6 +114,14 @@ def normalise(text: str) -> str:
     return re.sub(r'[^a-z0-9]+', ' ', folded.lower()).strip()
 
 
+class MeasurementCheck(StrictModel):
+    code: str
+    label: str
+    count: int = Field(ge=0,strict=True)
+    denominator: int = Field(ge=0,strict=True)
+    percentage: str | None
+
+
 class ExplanationOutput(StrictModel):
     """The V1.0 prompt output contract plus the CP-07 provenance discriminator."""
     schema_version: str = Field(pattern=r'^ee01-explanation/1$')
@@ -132,6 +140,11 @@ class ExplanationOutput(StrictModel):
     # Provenance. Defaults to the template so an unattributed candidate never
     # claims model origin by omission.
     origin: Literal['DETERMINISTIC_TEMPLATE', 'LLM'] = 'DETERMINISTIC_TEMPLATE'
+    # Optional for historical outputs; mandatory/validated for scoped technical calls.
+    measurement_checks: list[MeasurementCheck] = Field(default_factory=list,max_length=100)
+    highest_codes: list[str] = Field(default_factory=list,max_length=100)
+    lowest_codes: list[str] = Field(default_factory=list,max_length=100)
+
 
 
 def insufficient_evidence_output(*, context_id: str, snapshot_id: str,

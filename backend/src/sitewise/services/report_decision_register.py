@@ -230,6 +230,7 @@ def _counts(register: dict) -> dict:
 
 def load_decision_register(
     session: Any, *, actor_id: Any, m2_assessment_id: str | None,
+    restored_sources: dict | None = None,
 ) -> dict:
     """Read the decision chain for one M2 assessment at its confirmed revision.
 
@@ -237,6 +238,8 @@ def load_decision_register(
     state: a report may not claim a decision exists because a query failed, and
     may not claim none exists either.
     """
+    if restored_sources is not None:
+        return restored_sources['decisions']
     if not m2_assessment_id:
         return _register(
             STATE_NO_LINK, STATE_NO_LINK,

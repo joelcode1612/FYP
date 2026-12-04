@@ -1,0 +1,279 @@
+{
+  "manifest": {
+    "contract_version": "qg-v7-execution-consent/1",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "calls": [
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "2569103b0d13405e9755dd67f1ff3db291174b194666b11f32bcdf372627ae75",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "c6f89cc52d662e92fe62a7e43de5c7d564b223ff629c0cfbce4bd1a6ccf76477",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "238c7af86d86ccd44d3a2e32d6da3c4de1cb0d05c17fab60f4f29864daa7f638",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "34cf79d16347700f12a7109287b33e94ae6ee7e19734a7bdec6828d227a75f55",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "3ae9daa7216e9eb6d79747a0a685a493960a01c335e33671f774695d3949a4cf",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O01",
+        "registry_authority_id": "980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+        "input_sha256": "10806d85f0349c44cbf1b889254064260c0009aceb30edccddcb4b567ff82920",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O02",
+        "registry_authority_id": "6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "input_sha256": "decfbef8cb458b27b5349b7c06b20bd786d51eb5023197c5e6bb404429964ca9",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O02",
+        "registry_authority_id": "6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "input_sha256": "f75b1b809dff035a1b6346e314defd0322442367c06663b188c15804e8fe006b",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O02",
+        "registry_authority_id": "6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "input_sha256": "b5324407d95d1ef77ed00e1b9dc8460eaa11c3b1e058dabe44a556cffc71a1c2",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O02",
+        "registry_authority_id": "6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "input_sha256": "a4f67b4ff8d39fbba9b1730e4825494e2fe0a7be62d99f156c59619ccdc9097d",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      },
+      {
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+        "revision": 51,
+        "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+        "bcb_fingerprint": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+        "objective_id": "O02",
+        "registry_authority_id": "6b42160497c8df87a7d9af454b25df4321083035a4ff86771ae1a9ab1f440a0a",
+        "input_sha256": "29bb165d864b491a2f60345d8b3974091c8625c7bced2b50fecb02a4d2f6ac09",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+        "model": "deepseek-v4.1-flash-1017",
+        "quantity": 1
+      }
+    ],
+    "held": [],
+    "data_shared": [
+      "objective_relevant_confirmed_bcb_projection",
+      "research_objective_definitions",
+      "legacy_candidate_measurement_contract",
+      "individual_measurement_intent",
+      "source_refs_and_binding_metadata",
+      "measurement_applicable_uncertainties"
+    ],
+    "entire_context_packet": false,
+    "execution_limits": {
+      "maximum_output_tokens": 4000,
+      "maximum_input_bytes": 64000,
+      "timeout_seconds": 90,
+      "maximum_concurrency": 10,
+      "automatic_retries": false
+    },
+    "spending_limit_enforced": false,
+    "maximum_cost": null,
+    "authorization_bindings_are_per_objective": true,
+    "max_calls": 11,
+    "requests": [
+      {
+        "request_number": 1,
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "measurement_intent": "General concept interest grounded in the confirmed concept, without assuming unstated service formats."
+      },
+      {
+        "request_number": 2,
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option."
+      },
+      {
+        "request_number": 3,
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "measurement_intent": "General concept interest grounded in the confirmed concept, without assuming unstated service formats. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 4,
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 5,
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "measurement_intent": "General concept interest grounded in the confirmed concept, without assuming unstated service formats. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 6,
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 7,
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate."
+      },
+      {
+        "request_number": 8,
+        "objective_id": "O02",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings."
+      },
+      {
+        "request_number": 9,
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 10,
+        "objective_id": "O02",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 11,
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      }
+    ],
+    "execution_mode": "CONCURRENT_INDIVIDUAL",
+    "maximum_concurrency": 10,
+    "selected_objective_ids": [
+      "O01",
+      "O02"
+    ],
+    "maximum_questions": 11,
+    "requested_question_count": 11,
+    "maximum_questions_per_call": 1,
+    "max_attempts_per_call": 1,
+    "automatic_retries": false,
+    "fielding_authorized": false,
+    "question_approval": false
+  },
+  "manifest_sha256": "2476ef81ea5ec263fc906831275d88b31f09229c3f889091b8785a90f5ed3dc4",
+  "schema_adopted": true,
+  "ready_for_consent": true
+}

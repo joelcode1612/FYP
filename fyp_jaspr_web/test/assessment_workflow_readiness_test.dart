@@ -259,7 +259,7 @@ void main() {
     await tester.pump();
     expect(find.text('4 / 5'), findsOneComponent);
     expect(find.text('✓'), findsNComponents(4));
-    expect(find.text('Business review and research goals'), findsOneComponent);
+    expect(find.text('Research Objectives'), findsOneComponent);
   });
 
   testComponents('unavailable readiness blocks entry but does not erase persisted progress', (tester) async {

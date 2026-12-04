@@ -1,0 +1,1157 @@
+{
+  "verification_scope": "Owner-bound database read and actual route-handler evaluation; not browser/authenticated HTTP acceptance",
+  "target": {
+    "database": "project1_pg18_migrated_tests",
+    "port": 5544
+  },
+  "revision": 51,
+  "counts": {
+    "m2_qg_v7_questions": 28,
+    "m2_qg_v7_runs": 83
+  },
+  "records": {
+    "m2_bdj_objective_proposals": [],
+    "m2_bdj_objective_admissions": [],
+    "m2_restored_v3_justification_decisions": [
+      {
+        "decision_id": "0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+        "assessment_revision": 44,
+        "finding_key": "BP05",
+        "objective_id": "AO03",
+        "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "context_id": "aca7ae52-8956-5904-9202-3bfa49d1acf0",
+        "rules_source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "justification_sha256": "15568c875009e9b1ac5a51c89c823aa01f24ca34f6ef865a64dbd38418905fe7",
+        "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+        "decision": "APPROVED",
+        "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "decided_at": "2026-12-03 02:48:29.260237+08:00"
+      },
+      {
+        "decision_id": "06bf349d-69d6-42e4-a5d1-0d06765893e5",
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "b0ae06ba-846d-4cdb-903e-298518eb950b",
+        "assessment_revision": 21,
+        "finding_key": "BP05",
+        "objective_id": "AO03",
+        "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "context_id": "faf81a43-d62a-5b2a-ba9d-3046666a2e9c",
+        "rules_source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "justification_sha256": "c496af817e877d409b1e7d97146654e44507f9215d83e88d0ee09f0a2ef9a15c",
+        "context_packet_hash": "f070eeefb34236d3355f22edda67c200877a18574f594c90535f1a8b10bc6c03",
+        "decision": "APPROVED",
+        "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "decided_at": "2026-12-01 19:35:39.652662+08:00"
+      },
+      {
+        "decision_id": "f551ee1c-6694-4f27-8596-44ae8f75ac8b",
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "b2fffe21-d77a-4cd5-b54a-c475eee8dd66",
+        "assessment_revision": 37,
+        "finding_key": "BP05",
+        "objective_id": "AO03",
+        "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "context_id": "3983b3c5-0a29-58e1-aafe-3b4f0491dd93",
+        "rules_source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "justification_sha256": "15568c875009e9b1ac5a51c89c823aa01f24ca34f6ef865a64dbd38418905fe7",
+        "context_packet_hash": "90ded668a30fb0a4c644216c7819c61b95620fb312e9427b63effd5a6102b47d",
+        "decision": "APPROVED",
+        "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "decided_at": "2026-12-02 18:25:01.052272+08:00"
+      },
+      {
+        "decision_id": "117c0082-4837-4eeb-9f2c-b7dd18dd0a8d",
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "bef01150-432b-478f-8d30-758690fe9312",
+        "assessment_revision": 40,
+        "finding_key": "BP05",
+        "objective_id": "AO03",
+        "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "context_id": "50c80a24-cbc4-5a99-935b-374ca28d12e0",
+        "rules_source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "justification_sha256": "15568c875009e9b1ac5a51c89c823aa01f24ca34f6ef865a64dbd38418905fe7",
+        "context_packet_hash": "24d4e6d9e12396c94cbc0c104c867e154e2c889a51fd1cdeb2d919b6302c6f37",
+        "decision": "APPROVED",
+        "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "decided_at": "2026-12-02 23:35:48.987045+08:00"
+      },
+      {
+        "decision_id": "b9642654-791f-4618-a4e7-786e2d0b2334",
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "e62ee370-c4fe-4aa7-9fad-595d532e1260",
+        "assessment_revision": 27,
+        "finding_key": "BP05",
+        "objective_id": "AO03",
+        "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "context_id": "ad1f03ef-805f-5529-9ace-d6c0ed318352",
+        "rules_source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "justification_sha256": "e4378547615c0b22ca7b5de9ce1cd8c6792d0d6905f397be3a3f315a1330535b",
+        "context_packet_hash": "210b0ad81e038779dc548c0d55a5b64992ccb1a1a5df1017fced2d2d16a8a35c",
+        "decision": "APPROVED",
+        "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "decided_at": "2026-12-02 00:57:10.285049+08:00"
+      }
+    ]
+  },
+  "storage_constraints": [
+    {
+      "conname": "m2_qg_v7_questions_assessment_revision_check",
+      "definition": "CHECK ((assessment_revision >= 0))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_decision_complete",
+      "definition": "CHECK ((((state = 'UNDER_REVIEW'::text) AND (decided_by IS NULL) AND (decided_at IS NULL)) OR ((state <> 'UNDER_REVIEW'::text) AND (decided_by IS NOT NULL) AND (decided_at IS NOT NULL))))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_objective_id_check",
+      "definition": "CHECK ((objective_id ~ '^(O0[1-6]|AO0[1-7])$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_question_sha256_check",
+      "definition": "CHECK ((question_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_state_check",
+      "definition": "CHECK ((state = ANY (ARRAY['UNDER_REVIEW'::text, 'APPROVED'::text, 'REJECTED'::text])))"
+    },
+    {
+      "conname": "m2_qg_v7_questions_temp_key_check",
+      "definition": "CHECK ((temp_key ~ '^TMP_[A-Z0-9_]{1,48}$'::text))"
+    }
+  ],
+  "authority_constraints": [
+    {
+      "table_name": "m2_bdj_objective_admissions",
+      "conname": "m2_bdj_objective_admissions_confirmation_revision_check",
+      "definition": "CHECK ((confirmation_revision >= 0))"
+    },
+    {
+      "table_name": "m2_bdj_objective_admissions",
+      "conname": "m2_bdj_objective_admissions_decision_check",
+      "definition": "CHECK (((decision)::text = 'WORTH_RESEARCHING'::text))"
+    },
+    {
+      "table_name": "m2_bdj_objective_admissions",
+      "conname": "m2_bdj_objective_admissions_proposal_hash_check",
+      "definition": "CHECK ((proposal_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_assessment_revision_check",
+      "definition": "CHECK ((assessment_revision >= 0))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_source_fingerprint_check",
+      "definition": "CHECK ((source_fingerprint ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_context_packet_hash_check",
+      "definition": "CHECK ((context_packet_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_objective_id_check",
+      "definition": "CHECK ((length(btrim((objective_id)::text)) > 0))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_prompt_sha256_check",
+      "definition": "CHECK ((prompt_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "ck_qg_auth_expiry",
+      "definition": "CHECK ((expires_at > issued_at))"
+    },
+    {
+      "table_name": "m2_bdj_objective_admissions",
+      "conname": "m2_bdj_objective_admissions_objective_id_check",
+      "definition": "CHECK (((objective_id IS NULL) OR ((objective_id)::text = ANY ((ARRAY['O1'::character varying, 'O2'::character varying, 'O3'::character varying, 'O4'::character varying, 'O5'::character varying, 'O6'::character varying])::text[]))))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_purpose_check",
+      "definition": "CHECK (((purpose)::text = 'SYNTHETIC_QG_RESEARCH_EVALUATION'::text))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_scope_check",
+      "definition": "CHECK (((scope)::text = 'QG_FIXED_OPTION_CANDIDATE'::text))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_consent_digest_check",
+      "definition": "CHECK (((consent_digest IS NULL) OR (consent_digest ~ '^[0-9a-f]{64}$'::text)))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_consent_pair_check",
+      "definition": "CHECK (((consent_version IS NULL) = (consent_digest IS NULL)))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_authority_declared",
+      "definition": "CHECK (((objective_decision_id IS NULL) OR ((objective_kind IS NOT NULL) AND (measurement_basis IS NOT NULL))))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_objective_kind_check",
+      "definition": "CHECK (((objective_kind IS NULL) OR ((objective_kind)::text = ANY ((ARRAY['MANDATORY_REGISTRY_OBJECTIVE'::character varying, 'ADDITIONAL_ASSESSMENT_OBJECTIVE'::character varying])::text[]))))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_measurement_basis_check",
+      "definition": "CHECK (((measurement_basis IS NULL) OR ((measurement_id IS NOT NULL) = ((measurement_basis)::text = 'APPROVED_SPECIFICATION'::text))))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_assessment_revision_check",
+      "definition": "CHECK ((assessment_revision >= 1))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_context_packet_hash_check",
+      "definition": "CHECK ((context_packet_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_objective_id_check",
+      "definition": "CHECK ((objective_id = ANY (ARRAY['O01'::text, 'O02'::text, 'O03'::text, 'O04'::text, 'O05'::text, 'O06'::text])))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_registry_authority_id_check",
+      "definition": "CHECK ((registry_authority_id ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_input_sha256_check",
+      "definition": "CHECK ((input_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_prompt_sha256_check",
+      "definition": "CHECK ((prompt_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_quantity_check",
+      "definition": "CHECK (((quantity >= 1) AND (quantity <= 20)))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_manifest_sha256_check",
+      "definition": "CHECK ((manifest_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_consent_digest_check",
+      "definition": "CHECK ((consent_digest ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_consent_block_check",
+      "definition": "CHECK ((jsonb_typeof(consent_block) = 'object'::text))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_check",
+      "definition": "CHECK ((expires_at > granted_at))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_consent_block_check1",
+      "definition": "CHECK (((consent_block @> '{\"granted\": true, \"max_attempts\": 1, \"contract_version\": \"qg-v7-execution-consent/1\", \"automatic_retries\": false}'::jsonb) IS TRUE))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_check1",
+      "definition": "CHECK ((((consent_block ->> 'granted_by'::text) = (owner_user_id)::text) IS TRUE))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_check2",
+      "definition": "CHECK ((((consent_block ->> 'consent_digest'::text) = consent_digest) IS TRUE))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_check3",
+      "definition": "CHECK ((((consent_block ->> 'manifest_sha256'::text) = manifest_sha256) IS TRUE))"
+    },
+    {
+      "table_name": "m2_qg_v7_execution_consents",
+      "conname": "m2_qg_v7_execution_consents_check4",
+      "definition": "CHECK ((((consent_block -> 'call'::text) = jsonb_build_object('assessment_id', (assessment_id)::text, 'confirmation_id', (confirmation_id)::text, 'revision', assessment_revision, 'context_id', (context_id)::text, 'bcb_fingerprint', context_packet_hash, 'objective_id', objective_id, 'registry_authority_id', registry_authority_id, 'input_sha256', input_sha256, 'prompt_version', prompt_version, 'prompt_sha256', prompt_sha256, 'model', model, 'endpoint', endpoint, 'quantity', quantity)) IS TRUE))"
+    },
+    {
+      "table_name": "m2_qg_authorizations",
+      "conname": "m2_qg_authorizations_authority_present",
+      "definition": "CHECK ((((v7_consent_id IS NULL) AND ((objective_admission_id IS NOT NULL) OR (objective_decision_id IS NOT NULL))) OR ((v7_consent_id IS NOT NULL) AND (objective_admission_id IS NULL) AND (objective_decision_id IS NULL) AND (objective_kind IS NOT NULL) AND ((objective_kind)::text = 'MANDATORY_REGISTRY_OBJECTIVE'::text) AND (measurement_basis IS NOT NULL) AND ((measurement_basis)::text = ANY ((ARRAY['PROPOSED_NOT_CONFIRMED'::character varying, 'APPROVED_SPECIFICATION'::character varying])::text[])) AND ((objective_id)::text = ANY ((ARRAY['O01'::character varying, 'O02'::character varying, 'O03'::character varying, 'O04'::character varying, 'O05'::character varying, 'O06'::character varying])::text[])) AND (consent_version IS NOT NULL) AND (consent_digest IS NOT NULL))))"
+    }
+  ],
+  "consent_identity_columns": [
+    {
+      "column_name": "objective_id",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "column_name": "registry_authority_id",
+      "is_nullable": "NO",
+      "data_type": "text"
+    }
+  ],
+  "canonical_objectives_response": {
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+    "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+    "revision": 51,
+    "objectives": [
+      {
+        "objective_id": "O01",
+        "name": "Concept Interest",
+        "construct": "Stated interest in the confirmed business concept",
+        "requirements": [
+          "stated_interest_in_confirmed_concept"
+        ],
+        "authorized": true,
+        "execution_ready": true,
+        "execution_blockers": [],
+        "execution_hold_reason": null,
+        "approved": true,
+        "revalidated": true,
+        "measurement_ready": true,
+        "validation_ready": true,
+        "exploration_ready": true,
+        "exploration_requirements": [],
+        "ready_purposes": [
+          "VALIDATION",
+          "EXPLORATION"
+        ],
+        "readiness_policy": "qg-v7-purpose-readiness-1",
+        "validation_hold_reason": null,
+        "hold_reason": null,
+        "exact_offer_required": false,
+        "eligible": true,
+        "execution_consent_required": true,
+        "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O01",
+        "approval_provenance": {}
+      },
+      {
+        "objective_id": "O02",
+        "name": "Product Preference",
+        "construct": "Stated preference among the specified products",
+        "requirements": [
+          "stated_preference_among_specified_products"
+        ],
+        "authorized": true,
+        "execution_ready": true,
+        "execution_blockers": [],
+        "execution_hold_reason": null,
+        "approved": true,
+        "revalidated": true,
+        "measurement_ready": true,
+        "validation_ready": true,
+        "exploration_ready": true,
+        "exploration_requirements": [],
+        "ready_purposes": [
+          "VALIDATION",
+          "EXPLORATION"
+        ],
+        "readiness_policy": "qg-v7-purpose-readiness-1",
+        "validation_hold_reason": null,
+        "hold_reason": null,
+        "exact_offer_required": false,
+        "eligible": true,
+        "execution_consent_required": true,
+        "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O02",
+        "approval_provenance": {}
+      },
+      {
+        "objective_id": "O03",
+        "name": "Price Acceptability",
+        "construct": "Stated acceptability of an exact specified priced offer",
+        "requirements": [
+          "stated_acceptability_of_exact_priced_offer",
+          "exact_offer_terms_complete"
+        ],
+        "authorized": true,
+        "execution_ready": true,
+        "execution_blockers": [],
+        "execution_hold_reason": null,
+        "approved": true,
+        "revalidated": true,
+        "measurement_ready": false,
+        "validation_ready": false,
+        "exploration_ready": true,
+        "exploration_requirements": [
+          "pricing_information_preferences"
+        ],
+        "ready_purposes": [
+          "EXPLORATION"
+        ],
+        "readiness_policy": "qg-v7-purpose-readiness-1",
+        "validation_hold_reason": "PERMANENT — hold measurement: Exact offer incomplete: Product name, Quantity / portion, Total price (RM), Service format, Charge condition. Declare these in Stage 2.",
+        "hold_reason": null,
+        "exact_offer_required": true,
+        "eligible": true,
+        "execution_consent_required": true,
+        "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O03",
+        "approval_provenance": {}
+      },
+      {
+        "objective_id": "O04",
+        "name": "Service Preference",
+        "construct": "Stated preference among the allowed service modes",
+        "requirements": [
+          "stated_preference_among_allowed_service_modes"
+        ],
+        "authorized": true,
+        "execution_ready": true,
+        "execution_blockers": [],
+        "execution_hold_reason": null,
+        "approved": true,
+        "revalidated": true,
+        "measurement_ready": true,
+        "validation_ready": true,
+        "exploration_ready": true,
+        "exploration_requirements": [],
+        "ready_purposes": [
+          "VALIDATION",
+          "EXPLORATION"
+        ],
+        "readiness_policy": "qg-v7-purpose-readiness-1",
+        "validation_hold_reason": null,
+        "hold_reason": null,
+        "exact_offer_required": false,
+        "eligible": true,
+        "execution_consent_required": true,
+        "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O04",
+        "approval_provenance": {}
+      },
+      {
+        "objective_id": "O05",
+        "name": "Experience Preference",
+        "construct": "Stated preference for experience features",
+        "requirements": [
+          "stated_preference_for_experience_features"
+        ],
+        "authorized": true,
+        "execution_ready": true,
+        "execution_blockers": [],
+        "execution_hold_reason": null,
+        "approved": true,
+        "revalidated": true,
+        "measurement_ready": true,
+        "validation_ready": true,
+        "exploration_ready": true,
+        "exploration_requirements": [],
+        "ready_purposes": [
+          "VALIDATION",
+          "EXPLORATION"
+        ],
+        "readiness_policy": "qg-v7-purpose-readiness-1",
+        "validation_hold_reason": null,
+        "hold_reason": null,
+        "exact_offer_required": false,
+        "eligible": true,
+        "execution_consent_required": true,
+        "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O05",
+        "approval_provenance": {}
+      },
+      {
+        "objective_id": "O06",
+        "name": "Segment Interest",
+        "construct": "Interest reported by a verified respondent segment",
+        "requirements": [
+          "interest_reported_by_verified_segment"
+        ],
+        "authorized": true,
+        "execution_ready": true,
+        "execution_blockers": [],
+        "execution_hold_reason": null,
+        "approved": true,
+        "revalidated": true,
+        "measurement_ready": true,
+        "validation_ready": true,
+        "exploration_ready": true,
+        "exploration_requirements": [],
+        "ready_purposes": [
+          "VALIDATION",
+          "EXPLORATION"
+        ],
+        "readiness_policy": "qg-v7-purpose-readiness-1",
+        "validation_hold_reason": null,
+        "hold_reason": null,
+        "exact_offer_required": false,
+        "eligible": true,
+        "execution_consent_required": true,
+        "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O06",
+        "approval_provenance": {}
+      },
+      {
+        "objective_id": "AO03",
+        "name": "Accessibility Barriers",
+        "construct": "Perceived location-related obstacles that might discourage visiting.",
+        "requirements": [
+          "stated_response_to_additional_objective"
+        ],
+        "authorized": true,
+        "execution_ready": false,
+        "execution_blockers": [
+          "QG_ADDITIONAL_EXECUTION_CONSENT_SCHEMA_UNSUPPORTED",
+          "QG_ADDITIONAL_EXECUTION_AUTHORITY_SCHEMA_UNSUPPORTED"
+        ],
+        "execution_hold_reason": "Additional-objective generation requires support in the existing consent and authorization database contract.",
+        "approved": true,
+        "revalidated": true,
+        "measurement_ready": true,
+        "validation_ready": true,
+        "exploration_ready": false,
+        "exploration_requirements": [],
+        "ready_purposes": [
+          "VALIDATION"
+        ],
+        "readiness_policy": "qg-v7-purpose-readiness-1",
+        "validation_hold_reason": null,
+        "hold_reason": null,
+        "exact_offer_required": false,
+        "eligible": true,
+        "execution_consent_required": true,
+        "decision_ref": "decision:0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+        "approval_provenance": {
+          "policy": "RESTORED-OBJECTIVE-APPLICABILITY/AO03-1",
+          "applicable": true,
+          "decision_id": "0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+          "original_revision": 44,
+          "original_confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+          "reason": "SAME_LOCATION_AND_ACCESSIBILITY_CONSTRUCT_REMAINS_RELEVANT",
+          "changed_context_fields": [
+            "A5",
+            "A6"
+          ],
+          "question_revalidation_required_separately": true
+        }
+      }
+    ],
+    "data_conflicts": []
+  },
+  "stage3_resolution": {
+    "contract_version": "sitewise-objective-resolution/2",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "revision": 51,
+    "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+    "source_fingerprint": null,
+    "declaration_readable": true,
+    "declined": false,
+    "fixed": [
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "FIXED",
+        "name": "Concept Interest",
+        "construct": "Stated likelihood of visiting the proposed concept.",
+        "topic_code": "CONCEPT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O01",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R03",
+        "mapping_blocker": null,
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O02",
+        "legacy_objective_id": "O2",
+        "kind": "FIXED",
+        "name": "Product Preference",
+        "construct": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+        "topic_code": "PRODUCT_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O02",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R04",
+        "mapping_blocker": null,
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O03",
+        "legacy_objective_id": "O3",
+        "kind": "FIXED",
+        "name": "Price Acceptability",
+        "construct": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+        "topic_code": "PRICE_ACCEPTABILITY",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O03",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R05",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "STIMULUS_PENDING",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": {
+          "status": "PERMANENT — hold measurement",
+          "reason": "Exact offer incomplete: Product name, Quantity / portion, Total price (RM), Service format, Charge condition. Declare these in Stage 2."
+        }
+      },
+      {
+        "objective_id": "O04",
+        "legacy_objective_id": "O4",
+        "kind": "FIXED",
+        "name": "Service Preference",
+        "construct": "Preference among specified service fulfillment formats.",
+        "topic_code": "SERVICE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O04",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O05",
+        "legacy_objective_id": "O5",
+        "kind": "FIXED",
+        "name": "Experience Preference",
+        "construct": "Importance of proposed customer-facing features.",
+        "topic_code": "EXPERIENCE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O05",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R07",
+        "mapping_blocker": null,
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O06",
+        "legacy_objective_id": "O6",
+        "kind": "FIXED",
+        "name": "Segment Interest",
+        "construct": "Compare concept interest across meaningful respondent segments.",
+        "topic_code": "SEGMENT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O06",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "NO_CONFIRMED_CANDIDATE_QUESTION_AND_REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      }
+    ],
+    "additional": [
+      {
+        "objective_id": "AO03",
+        "qg_identity": "AO03",
+        "kind": "ADDITIONAL",
+        "name": "Accessibility Barriers",
+        "construct": "Perceived location-related obstacles that might discourage visiting.",
+        "mandatory": false,
+        "disposition": "ADMITTED",
+        "decision": "APPROVED",
+        "in_scope": true,
+        "scope": "ADDITIONAL",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_eligible": true,
+        "decision_ref": "decision:0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "generation_measurement_ready": true,
+        "report_section": null,
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      }
+    ],
+    "objectives": [
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "FIXED",
+        "name": "Concept Interest",
+        "construct": "Stated likelihood of visiting the proposed concept.",
+        "topic_code": "CONCEPT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O01",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R03",
+        "mapping_blocker": null,
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O02",
+        "legacy_objective_id": "O2",
+        "kind": "FIXED",
+        "name": "Product Preference",
+        "construct": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+        "topic_code": "PRODUCT_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O02",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R04",
+        "mapping_blocker": null,
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O03",
+        "legacy_objective_id": "O3",
+        "kind": "FIXED",
+        "name": "Price Acceptability",
+        "construct": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+        "topic_code": "PRICE_ACCEPTABILITY",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O03",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R05",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "STIMULUS_PENDING",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": {
+          "status": "PERMANENT — hold measurement",
+          "reason": "Exact offer incomplete: Product name, Quantity / portion, Total price (RM), Service format, Charge condition. Declare these in Stage 2."
+        }
+      },
+      {
+        "objective_id": "O04",
+        "legacy_objective_id": "O4",
+        "kind": "FIXED",
+        "name": "Service Preference",
+        "construct": "Preference among specified service fulfillment formats.",
+        "topic_code": "SERVICE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O04",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O05",
+        "legacy_objective_id": "O5",
+        "kind": "FIXED",
+        "name": "Experience Preference",
+        "construct": "Importance of proposed customer-facing features.",
+        "topic_code": "EXPERIENCE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O05",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R07",
+        "mapping_blocker": null,
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O06",
+        "legacy_objective_id": "O6",
+        "kind": "FIXED",
+        "name": "Segment Interest",
+        "construct": "Compare concept interest across meaningful respondent segments.",
+        "topic_code": "SEGMENT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O06",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "NO_CONFIRMED_CANDIDATE_QUESTION_AND_REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": true,
+        "measurement_state": "STIMULUS_READY",
+        "selection_basis": "PERMANENT_REGISTRY_SCOPE",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "scientifically_approved": false,
+        "engine_hold": null
+      },
+      {
+        "objective_id": "AO03",
+        "qg_identity": "AO03",
+        "kind": "ADDITIONAL",
+        "name": "Accessibility Barriers",
+        "construct": "Perceived location-related obstacles that might discourage visiting.",
+        "mandatory": false,
+        "disposition": "ADMITTED",
+        "decision": "APPROVED",
+        "in_scope": true,
+        "scope": "ADDITIONAL",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_eligible": true,
+        "decision_ref": "decision:0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+        "measurement_readiness_basis": "CONFIRMED_BCB_ENGINE",
+        "generation_measurement_ready": true,
+        "report_section": null,
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      }
+    ],
+    "counts": {
+      "fixed_total": 6,
+      "fixed_selected": 6,
+      "additional_admitted": 1,
+      "questionnaire_eligible": 7,
+      "other_evidence": 0,
+      "unresolved": 0,
+      "out_of_scope": 0,
+      "measurement_ready": 5
+    }
+  },
+  "current_justification_hashes": {
+    "BP05": "c496af817e877d409b1e7d97146654e44507f9215d83e88d0ee09f0a2ef9a15c",
+    "BP06": "7eec9796528a48f5905d5ad47126cbd44b14e7bb6361339f112cc2ba8ff2f289"
+  },
+  "plan": {
+    "requested": 11,
+    "prepared": 11,
+    "held": [],
+    "requests": [
+      {
+        "request_number": 1,
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "measurement_intent": "General concept interest grounded in the confirmed concept, without assuming unstated service formats."
+      },
+      {
+        "request_number": 2,
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option."
+      },
+      {
+        "request_number": 3,
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "measurement_intent": "General concept interest grounded in the confirmed concept, without assuming unstated service formats. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 4,
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 5,
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "measurement_intent": "General concept interest grounded in the confirmed concept, without assuming unstated service formats. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 6,
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 7,
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate."
+      },
+      {
+        "request_number": 8,
+        "objective_id": "O02",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings."
+      },
+      {
+        "request_number": 9,
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 10,
+        "objective_id": "O02",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Hypothetical additional product preferences relevant to the concept; clearly identify them as suggestions, not offerings. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      },
+      {
+        "request_number": 11,
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Preference among confirmed products, including neither/no preference where appropriate. Develop a distinct, nonredundant measurement within this construct and purpose; do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains."
+      }
+    ]
+  },
+  "o03": {
+    "registry": {
+      "objective_id": "O03",
+      "name": "Price Acceptability",
+      "construct": "Stated acceptability of an exact specified priced offer",
+      "version": "P1-OBJECTIVE-REGISTRY-1.0",
+      "relevance": "RELEVANT",
+      "justification_decision": "PERMANENT",
+      "objective_authorized": true,
+      "separately_authorized": false,
+      "applicability_revalidated": true,
+      "measurement_ready": false,
+      "exact_offer_required": true,
+      "exploration_ready": true,
+      "exploration_requirements": [
+        "pricing_information_preferences"
+      ],
+      "measurement_requirements": [
+        "stated_acceptability_of_exact_priced_offer",
+        "exact_offer_terms_complete"
+      ],
+      "source_refs": [
+        "registry:P1-OBJECTIVE-REGISTRY-1.0",
+        "bcb:concept"
+      ],
+      "bp_findings": [],
+      "decision_ref": "registry:P1-OBJECTIVE-REGISTRY-1.0:O03",
+      "measurement_basis": "PROPOSED_NOT_CONFIRMED",
+      "approved_measurement": null,
+      "authorization_provenance": {}
+    },
+    "details": {
+      "exact": false,
+      "features": [
+        "Advance ordering",
+        "Quick collection"
+      ],
+      "occasion": "Social visit",
+      "products": [
+        "Other beverages",
+        "Bread and pastries",
+        "Breakfast and light meals",
+        "Other food or drink"
+      ],
+      "services": [
+        "Delivery",
+        "Takeaway"
+      ]
+    },
+    "offer": {
+      "product": null,
+      "portion": null,
+      "price": null,
+      "service": null,
+      "charges": null
+    },
+    "source_refs": {},
+    "missing": [
+      "product",
+      "portion",
+      "price",
+      "service",
+      "charges"
+    ]
+  },
+  "stage3_ao03_readback": [
+    {
+      "id": "BP05",
+      "title": "Customer access needs checking",
+      "status": "Potential risk",
+      "ev": [
+        [
+          "Transit walking distance",
+          "1,111.9 m"
+        ],
+        [
+          "Screening threshold",
+          "500 m (proposed)"
+        ],
+        [
+          "F5 — site inspection",
+          "Not reported"
+        ],
+        [
+          "A5 — travel method",
+          "Public transport"
+        ]
+      ],
+      "obj": "Identify perceived location-related barriers to visiting.",
+      "method": "Customer survey + separate site inspection",
+      "map": "AO03",
+      "evidence_text": "Recorded walking distance to public transport: 1,111.9m. Site inspection was not reported. Expected customer travel mode: Public transport.",
+      "coverage_explanation": "O04 measures preferred fulfilment and O05 the importance of proposed features. Neither definition alone establishes perceived barriers to reaching a particular location. Audit actual existing access questions before adding another objective.",
+      "objective_definition": {
+        "id": "AO03",
+        "name": "Accessibility Barriers",
+        "scope": "Initial candidate",
+        "definition": "Perceived location-related obstacles that might discourage visiting.",
+        "overlap": "Q01–Q03, Q10, Q12",
+        "ref": [
+          "R8",
+          "R2"
+        ],
+        "needs": "Defined location and physical visits; neutral barrier options",
+        "boundary": "Not verified physical obstacles or causal effects.",
+        "status": "COVERAGE REVIEW REQUIRED",
+        "ready": true,
+        "relevant": true,
+        "reason": "Access screening + physical service; perceived barriers, not verified obstacles.",
+        "gap": "uncertain",
+        "can": false
+      },
+      "reviewable": true,
+      "justification_sha256": "c496af817e877d409b1e7d97146654e44507f9215d83e88d0ee09f0a2ef9a15c",
+      "decision": "APPROVED",
+      "decision_receipt": {
+        "decision_id": "0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+        "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+        "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+        "assessment_revision": 44,
+        "finding_key": "BP05",
+        "objective_id": "AO03",
+        "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "context_id": "aca7ae52-8956-5904-9202-3bfa49d1acf0",
+        "rules_source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "justification_sha256": "15568c875009e9b1ac5a51c89c823aa01f24ca34f6ef865a64dbd38418905fe7",
+        "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+        "decision": "APPROVED",
+        "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+        "decided_at": "2026-12-03 02:48:29.260237+08:00"
+      },
+      "can_decide": false,
+      "decision_applicability": "REVALIDATED",
+      "current_association": {
+        "policy": "RESTORED-OBJECTIVE-APPLICABILITY/AO03-1",
+        "applicable": true,
+        "decision_id": "0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+        "original_revision": 44,
+        "original_confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+        "reason": "SAME_LOCATION_AND_ACCESSIBILITY_CONSTRUCT_REMAINS_RELEVANT",
+        "changed_context_fields": [
+          "A5",
+          "A6"
+        ],
+        "question_revalidation_required_separately": true
+      }
+    }
+  ]
+}

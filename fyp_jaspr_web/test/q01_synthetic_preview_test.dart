@@ -267,7 +267,7 @@ void main() {
 
       // The chart parses and draws in isolation, but the report will not accept
       // it: `isReportAdmissible` is false, so the section stays held.
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
       expect(find.text(ChartSpecView.syntheticPreviewBannerText), findsNothing);
       expect(find.text('Share of V'), findsNothing);
     });
@@ -277,7 +277,7 @@ void main() {
         _report(chartSpec: ChartSpecModel.fromJson(conformanceChartPayload())),
       );
       expect(find.text('Share of V'), findsOneComponent);
-      expect(find.text('R03 · Concept intent distribution — held'), findsNothing);
+      expect(find.text('Concept interest — results unavailable'), findsNothing);
     });
   });
 
@@ -312,7 +312,7 @@ void main() {
       expect(find.text('37.5%'), findsComponents);
       expect(find.text('30%'), findsComponents);
       // Counts are disclosed, so no cell says withheld.
-      expect(find.text('withheld'), findsNothing);
+      expect(find.text('not shown'), findsNothing);
       // A held line is still advertised as held.
       expect(find.text('Not report-admissible'), findsOneComponent);
       expect(find.text(ChartSpecView.demoModeLabel), findsOneComponent);
@@ -339,8 +339,8 @@ void main() {
       tester.pumpComponent(ChartSpecView(spec: _held()));
 
       expect(find.text(ChartSpecView.syntheticPreviewBannerText), findsNothing);
-      expect(find.text('Findings withheld'), findsOneComponent);
-      expect(find.text('withheld'), findsComponents);
+      expect(find.text('Results unavailable'), findsOneComponent);
+      expect(find.text('not shown'), findsComponents);
       expect(find.text('37.5%'), findsNothing);
     });
 

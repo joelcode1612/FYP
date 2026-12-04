@@ -48,6 +48,7 @@ from uuid import UUID
 
 from sitewise.core.exceptions import ConflictError, NotFoundError
 from sitewise.modules.decision_engine.domain.m2_rules import (
+    M2ValidationError,
     resolve_m2_items,
     validate_m2_answer,
 )
@@ -395,7 +396,13 @@ def build_packet(*, assessment: dict, instrument: dict | None, items: list,
             answer_revision = answer['assessment_revision']
             resolved = resolved_map.get(key, item)
             if resolved.get('applicable') is not False:
-                validate_m2_answer(resolved, state, value)
+                try:
+                    validate_m2_answer(resolved, state, value)
+                except M2ValidationError as exc:
+                    raise exc.with_context(
+                        item_key=key,
+                        instrument_version=instrument['version_tag'],
+                    ) from exc
 
         meanings = response_meanings(item, item_map)
         declarations.append({

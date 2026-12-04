@@ -1,0 +1,11 @@
+Analyzing routing_design_api.dart, customer_questionnaire_step5.dart, customer_questionnaire.dart, cq_session_page.dart...
+
+   info - fyp_jaspr_web\lib\features\assessment\data\routing_design_api.dart:112:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - fyp_jaspr_web\lib\features\assessment\presentation\components\customer_questionnaire_step5.dart:190:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - fyp_jaspr_web\lib\features\assessment\presentation\components\customer_questionnaire_step5.dart:218:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - fyp_jaspr_web\lib\features\assessment\presentation\components\customer_questionnaire_step5.dart:493:7 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - fyp_jaspr_web\lib\features\assessment\presentation\components\customer_questionnaire_step5.dart:505:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - fyp_jaspr_web\lib\features\assessment\presentation\components\customer_questionnaire_step5.dart:511:9 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - fyp_jaspr_web\lib\features\assessment\presentation\components\customer_questionnaire_step5.dart:533:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+7 issues found.

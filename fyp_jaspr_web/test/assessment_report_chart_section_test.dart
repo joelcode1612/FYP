@@ -59,13 +59,13 @@ void main() {
     testComponents('renders the held state when no chart spec is admitted', (tester) {
       tester.pumpComponent(_view());
 
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
       expect(
-        find.textContaining('an empty chart would read as a measured zero'),
+        find.textContaining('Missing results are not treated as zero responses'),
         findsOneComponent,
       );
       expect(
-        find.textContaining('no report-admission adapter is adopted'),
+        find.textContaining('not yet approved for inclusion in the report'),
         findsOneComponent,
       );
       // No chart shell at all: not even an empty frame.
@@ -81,7 +81,7 @@ void main() {
       expect(find.text('Stated first-three-month interest'), findsOneComponent);
       expect(find.text('Share of V'), findsOneComponent);
       expect(find.text('Limitations'), findsOneComponent);
-      expect(find.text('R03 · Concept intent distribution — held'), findsNothing);
+      expect(find.text('Concept interest — results unavailable'), findsNothing);
     });
 
     testComponents('refuses a held spec and keeps the section in its held state', (tester) {
@@ -91,7 +91,7 @@ void main() {
 
       // A caller cannot smuggle a withheld measurement into the report: the
       // spec parses, but isReportAdmissible is false, so the chart is not drawn.
-      expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
+      expect(find.text('Concept interest — results unavailable'), findsOneComponent);
       expect(find.text('Stated first-three-month interest'), findsNothing);
       expect(find.text('Share of V'), findsNothing);
     });

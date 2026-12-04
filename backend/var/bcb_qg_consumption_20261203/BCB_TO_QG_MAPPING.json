@@ -1,0 +1,87 @@
+[
+  {
+    "source_path": "restored_v3.fixed.F1",
+    "qg_destination": "Business stage",
+    "provenance": "Per-answer revision"
+  },
+  {
+    "source_path": "restored_v3.fixed.F2",
+    "qg_destination": "Confirmed concept / concept_type",
+    "provenance": "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7"
+  },
+  {
+    "source_path": "restored_v3.fixed.F3",
+    "qg_destination": "customer_segments",
+    "provenance": "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1"
+  },
+  {
+    "source_path": "restored_v3.fixed.F4",
+    "qg_destination": "spending_band_not_exact_offer",
+    "provenance": "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94"
+  },
+  {
+    "source_path": "restored_v3.fixed.F5",
+    "qg_destination": "Self-reported preparations, list preserved before source lookup",
+    "provenance": "Per-answer revision"
+  },
+  {
+    "source_path": "restored_v3.details.products",
+    "qg_destination": "product_categories; Planned product categories",
+    "provenance": "bcb:V3_DETAILS@64900b2b-dbcf-4f17-bd32-2281efdbf167"
+  },
+  {
+    "source_path": "restored_v3.details.services",
+    "qg_destination": "service_fulfilment_formats",
+    "provenance": "bcb:V3_DETAILS@64900b2b-dbcf-4f17-bd32-2281efdbf167"
+  },
+  {
+    "source_path": "restored_v3.details.features",
+    "qg_destination": "customer_facing_features; explicit ordering_capabilities subset",
+    "provenance": "bcb:V3_DETAILS@64900b2b-dbcf-4f17-bd32-2281efdbf167"
+  },
+  {
+    "source_path": "restored_v3.details.occasion",
+    "qg_destination": "customer_occasion",
+    "provenance": "bcb:V3_DETAILS@64900b2b-dbcf-4f17-bd32-2281efdbf167"
+  },
+  {
+    "source_path": "restored_v3.details.exact/product/portion/price/fulfil/charges",
+    "qg_destination": "Exact Offer only when exact is true; otherwise absent",
+    "provenance": "V3_DETAILS revision, never F4 spending band"
+  },
+  {
+    "source_path": "restored_v3.adaptive.A5",
+    "qg_destination": "expected_customer_travel_mode; never service format",
+    "provenance": "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7"
+  },
+  {
+    "source_path": "restored_v3.adaptive.A6",
+    "qg_destination": "Reported basis for spending range",
+    "provenance": "Per-answer revision"
+  },
+  {
+    "source_path": "restored_v3.property",
+    "qg_destination": "Separate property identity/coarse location/quality; no entire catalogue",
+    "provenance": "Frozen confirmation snapshot digest"
+  },
+  {
+    "source_path": "measurement_readiness",
+    "qg_destination": "Selected objective stimulus readiness; can is not an execution permission",
+    "provenance": "Existing frozen BCB"
+  },
+  {
+    "source_path": "objective_definitions",
+    "qg_destination": "Selected frozen definition + existing permanent registry definition",
+    "provenance": "Existing BCB and registry-bound authorization"
+  },
+  {
+    "source_path": "deterministic_findings",
+    "qg_destination": "Only selected-objective findings; no unapproved additional objectives auto-executed",
+    "provenance": "Existing frozen BCB"
+  },
+  {
+    "source_path": "source_references.answer_revisions",
+    "qg_destination": "Match original typed values and exact V3_DETAILS revision before display formatting",
+    "provenance": "Existing frozen BCB"
+  }
+]

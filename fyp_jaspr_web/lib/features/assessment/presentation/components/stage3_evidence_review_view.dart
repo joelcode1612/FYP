@@ -57,7 +57,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           ]),
           p(classes: 'asw-stephead__desc', [
             Component.text(
-              'Understand why a topic may need research. Review its evidence, proposed method and missing requirements before considering an objective.',
+              'Review the suggested research topics and why they may be useful for your business.',
             ),
           ]),
         ]),
@@ -70,7 +70,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
               attributes: const {'role': 'status'},
               [
                 Component.text(
-                  'Reading confirmed declarations and available property evidence…',
+                  'Loading your business and property information…',
                 ),
               ],
             );
@@ -80,20 +80,27 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
               data == null ||
               data.assessmentId != component.assessmentId) {
             return div(classes: 's3e-card', [
-              h3([Component.text('Research evidence could not be verified')]),
+              h3([Component.text('Unable to verify your research information')]),
               p(
                 attributes: const {'role': 'alert'},
                 [
                   Component.text(
-                    '${snapshot.error ?? 'Assessment source mismatch. No evidence was substituted.'}',
+                    '${snapshot.error ?? 'The saved information could not be matched to this assessment.'}',
                   ),
                 ],
               ),
-              ActionButton('Retry evidence review', onClick: _reload),
+              ActionButton('Try again', onClick: _reload),
             ]);
           }
           if (data.restoredReview != null)
-            return RestoredV3DiagnosisView(initial: data.restoredReview!);
+            return RestoredV3DiagnosisView(
+              initial: data.restoredReview!,
+              marketplaceAssessmentId: component.assessmentId,
+              // A reconciled 409 or saved decision also refreshes the host's
+              // review payload. No browser reload, and navigation/back keeps
+              // the authoritative decision returned by the backend.
+              onReviewReconciled: _reload,
+            );
           return _review(data);
         },
       ),
@@ -127,7 +134,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           h3([Component.text('Six permanent objectives')]),
           p(classes: 's3e-muted', [
             Component.text(
-              'Always included and non-removable. Inclusion does not establish measurement validity or readiness.',
+              'These six objectives are always included. Some may require more business information before questions can be generated.',
             ),
           ]),
           div(classes: 's3e-fixed', [
@@ -147,7 +154,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           h3([Component.text('Reasons to investigate')]),
           p([
             Component.text(
-              'These are proposed research topics, not diagnosed business failures. Evidence is read from this assessment; absent measurements remain unavailable.',
+              'These suggested topics identify areas worth researching. They do not establish that your business will fail.',
             ),
           ]),
           label(
@@ -173,7 +180,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           ]),
           p(classes: 's3e-notice', [
             Component.text(
-              'Catalogue selection cannot yet be saved in this application. Candidate controls remain unavailable; existing confirmed objectives are preserved below.',
+              'Additional research objectives cannot currently be selected. Your saved objectives remain unchanged.',
             ),
           ]),
         ]),
@@ -185,7 +192,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
             [
               Component.text(
                 _savedOnly && saved == null
-                    ? 'Saved objectives could not be verified. Retry the evidence review.'
+                    ? 'Unable to verify your saved research objectives. Please try again.'
                     : 'No objectives match this view.',
               ),
             ],
@@ -216,7 +223,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
               ]),
               p([Component.text('${row['exact_text']}')]),
               details([
-                summary([Component.text('View saved decision provenance')]),
+                summary([Component.text('View decision history')]),
                 p([
                   Component.text(
                     'Objective ${row['id']} · source revision ${data.confirmedDraft?.revision ?? 'unavailable'}',
@@ -253,20 +260,20 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           p(classes: data.contextCurrent ? 's3e-included' : 's3e-muted', [
             Component.text(
               data.contextCurrent
-                  ? 'Current persisted context verified'
-                  : 'Current persisted context not verified',
+                  ? 'Saved business details verified'
+                  : 'Saved business details not verified',
             ),
           ]),
           p([
             Component.text(
               data.confirmedDraft == null
-                  ? 'Current M2 confirmation is required.'
-                  : 'Confirmed M2 revision ${data.confirmedDraft!.revision}',
+                  ? 'Confirmation of your business details is required.'
+                  : 'Confirmed business details',
             ),
           ]),
           p(classes: 's3e-muted', [
             Component.text(
-              'Location measurements are external evidence. Displaying them here does not add them to the confirmed business context.',
+              'Location information is provided separately from your confirmed business details.',
             ),
           ]),
           h4([Component.text('Selection confirmation')]),
@@ -279,11 +286,11 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           ]),
           p(classes: 's3e-muted', [
             Component.text(
-              'New catalogue selection is unavailable. Selected objectives and research readiness are separate.',
+              'Additional research objective selection is currently unavailable.',
             ),
           ]),
           ActionButton(
-            'Refresh evidence',
+            'Refresh information',
             variant: 'secondary',
             onClick: _reload,
           ),
@@ -335,14 +342,14 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
         ('Supporting research', sources),
         (
           'Arrangement terms',
-          'Specific comparable terms must be verified before measurement',
+          'Confirm the comparable offer details before researching price acceptance.',
         ),
       ],
       (
         'Research relevance',
         'Potential relevance for owner review; not automatically established',
       ),
-      ('Measurement readiness', candidate.prerequisite),
+      ('Research availability', candidate.prerequisite),
     ];
     return article(
       classes: 's3e-card s3e-concern',
@@ -379,11 +386,11 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
         ]),
         p(classes: 's3e-muted', [
           Component.text(
-            'Related additional candidate: ${candidate.id} — ${candidate.label}',
+            'Related proposed research objective: ${candidate.label}',
           ),
         ]),
         details(classes: 's3e-audit', [
-          summary([Component.text('Routing audit — evidence and readiness')]),
+          summary([Component.text('More details')]),
           table([
             thead([
               tr([
@@ -401,7 +408,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           ]),
           p(classes: 's3e-muted', [
             Component.text(
-              'Audit explains the displayed evidence; it does not execute questionnaire routing.',
+              'These details explain why the research topic was suggested.',
             ),
           ]),
           p(classes: 's3e-provenance', [
@@ -428,7 +435,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           Component.text(
             candidate.id == 'AO07'
                 ? 'AO07 is disabled backlog'
-                : 'Include ${candidate.label} — catalogue selection unavailable',
+                : '${candidate.label} — selection unavailable',
           ),
         ]),
       ],

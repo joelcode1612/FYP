@@ -42,6 +42,14 @@ def from_packet(packet: dict | None) -> dict:
     """
     if not isinstance(packet, dict):
         return {}
+    if packet.get('context_version')=='BCB-RESTORED-V3/1':
+        r=packet.get('restored_v3') or {};d=r.get('details') or {};out={}
+        for field,key in (('products','product_categories'),('services','service_modes'),('features','experience_features')):
+            if d.get(field):out[key]=d[field]
+        if d.get('exact') is True:
+            for field,key in (('product','product_name'),('portion','size_description'),('price','price_myr'),('fulfil','exact_service_mode'),('charges','mandatory_charges')):
+                if d.get(field) not in (None,'',[],{}):out[key]=d[field]
+        return out
     answers = packet.get('m2_answers')
     if not isinstance(answers, list):
         return {}

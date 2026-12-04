@@ -11,6 +11,7 @@ from uuid import uuid4
 from sqlalchemy import text
 from sitewise.services.business_context_v1 import source_hash
 from sitewise.services.persisted_business_context_service import PersistedBusinessContextService
+from sitewise.services import restored_v3_explanation as explanations
 from sitewise.repositories.m2_context_bindings import bind_restricted_principal
 
 SOURCE_SHA='06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81'
@@ -18,6 +19,45 @@ VERSION='M2V3-RESTORED-'+SOURCE_SHA[:12]
 ENGINE=Path(__file__).parents[1]/'modules/decision_engine/domain/restored_v3_engine.cjs'
 CATALOGUE=json.loads(ENGINE.with_name('restored_v3_objectives.json').read_text(encoding='utf-8'))
 CATALOGUE_VERSION='restored-v3-source/'+SOURCE_SHA
+
+def decision_state(card, old, *, confirmation_id, context_packet_hash, association=None):
+    """How an existing decision applies to this review of *this* packet.
+
+    ``unchanged`` is the preservation test: same objective, same rules source,
+    same catalogue version and the same justification hash. When it holds, the
+    owner's decision stands at the new confirmation and is reported as
+    ``REVALIDATED`` (or ``CURRENT`` when it was taken against this very
+    projection). When the justification changed, the old decision is retained
+    and reported as ``REVALIDATION_REQUIRED``: it no longer describes what was
+    approved, but ``decide()`` still refuses every second write on this
+    finding. The GET therefore exposes the recorded decision and
+    ``can_decide=False`` in that case too, so the UI cannot offer a reversal
+    that the POST would answer with ``V3_DECISION_ALREADY_FINAL``.
+    """
+    unchanged = bool(old and old['rules_source_sha256'] == SOURCE_SHA
+                     and old['justification_sha256'] == card['justification_sha256']
+                     and old['objective_id'] == card['map']
+                     and old['objective_catalogue_version'] == CATALOGUE_VERSION)
+    same_projection = bool(unchanged
+                           and old['confirmation_id'] == confirmation_id
+                           and old['context_packet_hash'] == context_packet_hash)
+    if unchanged or (association and association.get('applicable')):
+        applicability = 'CURRENT' if same_projection else 'REVALIDATED'
+    elif old:
+        applicability = 'REVALIDATION_REQUIRED'
+    else:
+        applicability = 'NO_DECISION'
+    return {
+        # Every existing receipt is final at the decision route. The recorded
+        # decision is shown in all three applicability states; only its
+        # applicability decides whether Stage 4 may consume it.
+        'decision': old['decision'] if old else 'PENDING',
+        'decision_receipt': old,
+        'can_decide': bool(card.get('reviewable')) and old is None,
+        'decision_applicability': applicability,
+        'current_association':association,
+    }
+
 
 class ReviewRefused(Exception):
     def __init__(self, code, status=409): self.code,self.status=code,status
@@ -48,15 +88,19 @@ def projection(inputs):
 class RestoredV3Review:
     def __init__(self,session): self.session=session
 
-    def _read(self,assessment_id,actor_id):
+    def _read(self,assessment_id,actor_id,*,lock=True):
         bind_restricted_principal(self.session,actor_id)
-        assessment=self.session.execute(text('SELECT a.*,i.code,i.version_tag,i.approval_state FROM public.m2_assessments a JOIN public.m2_instrument_versions i ON i.id=a.instrument_id WHERE a.id=:id AND a.owner_user_id=:owner FOR UPDATE OF a'),{'id':assessment_id,'owner':actor_id}).mappings().first()
+        assessment=self.session.execute(text('SELECT a.*,i.code,i.version_tag,i.approval_state FROM public.m2_assessments a JOIN public.m2_instrument_versions i ON i.id=a.instrument_id WHERE a.id=:id AND a.owner_user_id=:owner'+(' FOR UPDATE OF a' if lock else '')),{'id':assessment_id,'owner':actor_id}).mappings().first()
         if not assessment: raise ReviewRefused('ASSESSMENT_NOT_FOUND',404)
         history=[dict(r) for r in self.session.execute(text('SELECT * FROM public.m2_restored_v3_justification_decisions WHERE assessment_id=:id ORDER BY decided_at,decision_id'),{'id':assessment_id}).mappings()]
         base={'contract_version':'restored-v3-review/1','assessment_id':str(assessment_id),
             'assessment_revision':assessment['revision'],'history':history,'findings':[],
             'objectives':[{**o,'ready':None,'status':'Readiness not verified'} for o in CATALOGUE['objectives']],
             'history_available':True,'qg_execution_authorized':False}
+        # Presentation fields are additive. They are attached after the
+        # authoritative cards are hashed, so justification_sha256 and every
+        # existing decision field remain byte-for-byte unchanged.
+        base=explanations.attach(base,confirmation_id=None,context_packet_hash=None)
         if assessment['code']!='M2V3_RESTORED' or assessment['version_tag']!=VERSION or assessment['approval_state']!='AUTHORIZED':
             return {**base,'status':'HELD','code':'RESTORED_V3_INSTRUMENT_REQUIRED'}
         if assessment['revision']!=assessment['confirmed_revision']:
@@ -85,15 +129,26 @@ class RestoredV3Review:
         if source_hash(evaluate_reference(inputs)['findings'])!=source_hash(packet.get('deterministic_findings')):
             raise ReviewRefused('V3_FINDINGS_SOURCE_MISMATCH')
         for card in result['findings']:
-            old=next((r for r in history if r['confirmation_id']==confirmation['id'] and r['finding_key']==card['id']),None)
-            matches=bool(old and old['rules_source_sha256']==SOURCE_SHA and old['justification_sha256']==card['justification_sha256'] and old['context_packet_hash']==context['packet_hash'] and old['objective_id']==card['map'] and old['objective_catalogue_version']==CATALOGUE_VERSION)
-            card['decision']=old['decision'] if matches else 'PENDING'
-            card['decision_receipt']=old
-            card['can_decide']=card['reviewable'] and old is None
-            card['decision_applicability']='CURRENT' if matches else 'REVALIDATION_REQUIRED' if old else 'NO_DECISION'
-        return {**base,**result,'status':'READY','confirmation_id':str(confirmation['id']),
+            # The newest decision for this finding and objective, at *any*
+            # revision. An approval is preserved across a re-confirmation and
+            # revalidated against the current packet; it is only demanded again
+            # when the justification itself changed (rules, catalogue, wording
+            # or evidence), which is the one case where the old decision no
+            # longer describes what the owner approved.
+            old=next((r for r in reversed(history)
+                      if r['finding_key']==card['id'] and r['objective_id']==card['map']),None)
+            association=None
+            if old and old['objective_id']=='AO03' and old['justification_sha256']!=card['justification_sha256']:
+                from sitewise.services.restored_objective_applicability import revalidate_ao03
+                association=revalidate_ao03(self.session,old,packet)
+            card.update(decision_state(card, old,
+                confirmation_id=confirmation['id'],
+                context_packet_hash=context['packet_hash'],association=association))
+        ready={**base,**result,'status':'READY','confirmation_id':str(confirmation['id']),
             'context_packet_hash':context['packet_hash'],'context_id':str(context['context_id']),
             'confirmed_bcb':packet,'objective_catalogue_version':CATALOGUE_VERSION}
+        return explanations.attach(ready,confirmation_id=str(confirmation['id']),
+            context_packet_hash=context['packet_hash'])
 
     def read(self,assessment_id,actor_id):
         try: return self._read(assessment_id,actor_id)
@@ -123,6 +178,8 @@ class RestoredV3Review:
 
     def qg_preparation(self,assessment_id,actor_id):
         review=self.read(assessment_id,actor_id)
-        return {**review,'approved_justifications':[f for f in review['findings'] if f.get('decision')=='APPROVED' and f.get('decision_applicability')=='CURRENT'],
+        return {**review,'approved_justifications':[f for f in review['findings']
+                if f.get('decision')=='APPROVED'
+                and f.get('decision_applicability') in ('CURRENT','REVALIDATED')],
             'actual_questionnaire_coverage':'NOT_EVALUATED','illustrative_items_are_approved':False,
             'owner_approval_establishes_measurement_readiness':False,'qg_execution_authorized':False}

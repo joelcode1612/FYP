@@ -70,9 +70,12 @@ class M2WorkflowPanel extends StatefulComponent {
   final String propertyId;
   final void Function()? onDeclarationChanged;
 
-  /// Called only after Restored V3 has a current confirmation and a verified
-  /// persisted business context. The host owns navigation, so the panel never
-  /// leaves Stage 3 on a receipt or on a merely PENDING context.
+  /// Called only after the whole Stage 2 sequence succeeds: answers saved,
+  /// confirmation current, BCB verified and the host's readiness guard passed.
+  ///
+  /// The panel never navigates itself and never calls this on a write receipt
+  /// alone. The host owns navigation and re-checks readiness before opening
+  /// Stage 3, so a failed confirmation or a held BCB leaves the owner here.
   final void Function()? onSubmittedToStage3;
 
   /// Reports the loaded instrument so the host can retire its older
@@ -1064,9 +1067,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6' &&
           key == 'V3_DETAILS' &&
           name == 'services') {
-        _editorComposite[key]!.remove('fulfil');
-        _editorComposite[key]!.remove('features');
-        _editorComposite[key]!['exact'] = 'NO';
+        _editorComposite[key] =
+            reconcileV3OfferAfterServiceChange(_editorComposite[key]!);
       }
       _touched.add(key);
       // Editing a field IS an answer. Without this an item that had been
@@ -1462,9 +1464,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         _decisions = {};
         _worksheet = null;
         notice = preserved.isEmpty
-            ? 'Saved $key. Server revision is now ${updated.revision}.'
-            : 'Saved $key. ${preserved.length} other unsaved edit(s) were kept. '
-                  'Server revision is now ${updated.revision}.';
+            ? 'Answer saved successfully.'
+            : 'Answer saved successfully. ${preserved.length} other unsaved '
+                  'edit(s) were kept.';
       });
       // A stored answer is a new revision, so the M2V2 concept preview (when
       // present) must follow it. Restored V3 has no concept-preview endpoint.
@@ -1538,9 +1540,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       setState(() {
         _confirmation = result;
         notice =
-            'Confirmation recorded. The snapshot states '
-            'qj_handoff_authorized = false: confirmation is a research input, '
-            'not a QJ authorization.';
+            'Business details confirmed. Question generation is a separate step.';
       });
       _announce('m2-declaration-confirmed');
     } catch (_) {
@@ -1568,9 +1568,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         403 || 404 =>
           'This assessment is unavailable to your account. Reopen an assessment you own.',
         409 =>
-          'The saved revision or confirmation state changed. Reload saved declarations before retrying.',
+          'Your saved answers or confirmation status have changed. Refresh and review them before trying again.',
         422 =>
-          'A declaration does not match the current questionnaire conditions. Review and save it again.',
+          'One or more answers no longer match the current questions. Review and save them again.',
         _ =>
           failure is NetworkFailure
               ? 'The connection failed. The save outcome is unverified; reload saved confirmation before retrying.'
@@ -1728,7 +1728,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (_dirtyCount() != 0 || _reviewedRevision != draft.revision) {
       setState(
         () => error =
-            'Unsaved changes remain. Save and verify the current M2 revision before confirming.',
+            'You have unsaved changes. Save your answers before submitting.',
       );
       return;
     }
@@ -1978,7 +1978,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       if (confirmation['assessment_id'] != draft.id ||
           confirmation['assessment_revision'] != draft.revision) {
         throw const FormatException(
-          'The confirmation is not bound to this assessment revision.',
+          'We could not verify confirmation of your latest answers. Review them before trying again.',
         );
       }
       Map<String, dynamic>? verified;
@@ -1996,8 +1996,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         _reviewedRevision = null;
         busy = false;
         notice = verified != null
-            ? 'Business context ${verified['context_id']} is persisted and '
-                  'current. Opening Stage 3.'
+            ? 'Your business details have been saved successfully. '
+                  'Opening Stage 3.'
             : 'Business declaration confirmed at revision ${draft.revision}. '
                   'Opening Stage 3.';
       });
@@ -2054,8 +2054,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         }
         busy = false;
         notice = verified != null
-            ? 'Business context ${verified['context_id']} is persisted and '
-                  'current. Opening Stage 3.'
+            ? 'Your business details have been saved successfully. '
+                  'Opening Stage 3.'
             : 'Declaration confirmed at revision ${draft.revision}. '
                   'Opening Stage 3.';
       });
@@ -2177,7 +2177,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           data['confirmation_id'] != confirmationId ||
           data['assessment_revision'] != draft.revision) {
         throw const FormatException(
-          'The persisted business context failed its Restored V3 binding checks.',
+          'We could not verify your saved business details. Please refresh and try again.',
         );
       }
     } on AppFailure catch (failure) {
@@ -2242,7 +2242,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             'The page could not reach the service, so it does not know whether '
             'the confirmation was written. Your saved answers are kept. Reload '
             'before pressing again: the declaration may already be confirmed, '
-            'and this page will then show "Continue to Research Objectives".';
+            'and this page will then show "Continue to Stage 3".';
       } else if (failure is ResponseFormatFailure) {
         message =
             'The service answered with something this page could not verify, '
@@ -2807,8 +2807,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         p(classes: 'asw-sample__text', [Component.text(line)]),
       p(classes: 'asw-sample__note', [
         Component.text(
-          'Synthetic example from a sample café scenario. It is not your '
-          'declaration, not customer evidence, and it is never saved.',
+          'Example only. This information will not be saved as your answer or '
+          'used as customer evidence.',
         ),
       ]),
     ],
@@ -2877,17 +2877,34 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           values['exact'] != 'YES')
         return const Component.fragment([]);
       if (field['ui_checkbox'] == true)
-        return label([
-          input<bool>(
-            type: InputType.checkbox,
-            checked: value == 'YES',
-            disabled: disabled,
-            events: events(
-              onChange: (_) =>
-                  _setComposite(item, name, value == 'YES' ? 'NO' : 'YES'),
+        return div(classes: 'm2-exact-offer', [
+          label([
+            input<bool>(
+              type: InputType.checkbox,
+              checked: value == 'YES',
+              disabled: disabled,
+              events: events(
+                onChange: (_) =>
+                    _setComposite(item, name, value == 'YES' ? 'NO' : 'YES'),
+              ),
             ),
-          ),
-          Component.text(fieldLabel),
+            Component.text(fieldLabel),
+          ]),
+          if (name == 'exact')
+            p(classes: 'small asw-muted', [
+              Component.text(
+                value == 'YES'
+                    ? 'Complete offer terms enable exact-price acceptability '
+                          'research (O03 validation). Enter the product, '
+                          'quantity, price, service format and charge condition; '
+                          'a spending range such as F4 is not an exact offer.'
+                    : 'Pricing exploration (O03) remains available without an '
+                          'exact offer: questions can ask which price and '
+                          'charge information customers need before judging '
+                          'value. Tick this only if you have decided a specific '
+                          'priced offer.',
+              ),
+            ]),
         ]);
     }
     // A single-choice field stores one String; a multi-choice field stores a
@@ -2949,6 +2966,20 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         attributes: {if (singleInput) 'for': id},
         [Component.text(required ? '$fieldLabel *' : fieldLabel)],
       ),
+      // The charge condition is the term owners most often leave ambiguous.
+      // Naming the difference here keeps "I have not decided" from reading as
+      // "no extra charge" — only the explicit declaration completes the offer.
+      if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6' &&
+          key == 'V3_DETAILS' &&
+          name == 'charges')
+        p(classes: 'small asw-muted', [
+          Component.text(
+            '“All charges included” declares the charge condition and completes '
+            'the offer. “Additional charges not yet specified” and “Not '
+            'decided” are honest answers, but the total price is still open, '
+            'so exact-price validation stays held.',
+          ),
+        ]),
       if (type == 'ENUM' || type == 'MULTI')
         for (final code in _compositeChoices(field))
           choice(code, type == 'MULTI')
@@ -3635,7 +3666,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           ]),
           p(classes: 'small asw-muted', [
             Component.text(
-              'Questionnaire ${_instrumentVersion ?? '—'} · saved revision ${draft.revision}',
+              'Saved business details.',
             ),
           ]),
           div(classes: 'actions-row', [
@@ -3799,7 +3830,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           _saveBar(),
           p(classes: 'small asw-muted', [
             Component.text(
-              'Saving a draft does not confirm it. Research readiness is checked separately.',
+              'You can save your answers and return later. Submit your answers when you are ready to continue.',
             ),
           ]),
         ],
@@ -3828,9 +3859,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       h3([Component.text('Draft concept preview')]),
       p(classes: 'small asw-muted', [
         Component.text(
-          'A deterministic projection of the answers saved at revision '
-          '${draft.revision}, built from the same fields the confirmed '
-          'business context uses. Reading it writes nothing.',
+          'Business summary based on your saved answers. '
+          'Reading it writes nothing.',
         ),
       ]),
       if (_conceptPreviewLoading && preview == null)
@@ -3958,7 +3988,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final confirmed = _m2StatusLabel() == 'Confirmed';
     return section(classes: 'panel asw-inline', [
       h2([Component.text('Business declaration review')]),
-      p([Component.text('Saved M2 revision ${draft.revision}')]),
+      p([Component.text('Saved business details (revision ${draft.revision})')]),
       if (_confirmation != null)
         p([
           Component.text(
@@ -4048,9 +4078,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final blocked = busy || _autoSaveInFlight;
     return ActionButton(
       switch (action) {
-        _Stage2Action.confirm => 'Confirm Business Declaration',
-        _Stage2Action.reconfirm => 'Reconfirm Business Declaration',
-        _Stage2Action.continueToObjectives => 'Continue to Research Objectives',
+        _Stage2Action.confirm => 'Submit & Continue to Stage 3',
+        _Stage2Action.reconfirm => 'Reconfirm & Continue to Stage 3',
+        _Stage2Action.continueToObjectives => 'Continue to Stage 3',
       },
       icon: action == _Stage2Action.continueToObjectives ? 'verified' : null,
       onClick: blocked
@@ -4191,7 +4221,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         if (failure is AppFailure) {
           final code = failure.backendCode;
           final guidance = code == 'REVISION_CONFLICT'
-              ? 'Reload the current assessment revision.'
+              ? 'Refresh your assessment.'
               : failure.userMessage;
           failureMessages.add('$guidance${code == null ? '' : ' ($code)'}');
         } else {
@@ -4277,6 +4307,35 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       ),
     ]),
   ]);
+}
+
+/// Reconcile a Restored V3 `V3_DETAILS` answer after the service formats change.
+///
+/// Of all the offer fields only `fulfil` can become incompatible: the frozen
+/// engine requires it to be one of the declared `services`. Features are
+/// independent context, and product / portion / price / charges remain valid
+/// while a compatible service format still exists. Clearing the whole offer on
+/// every service tick silently destroyed answers the owner had just entered
+/// and left O03 permanently held.
+///
+/// When `fulfil` really is invalidated the offer can no longer satisfy
+/// `exactReady()`, so `exact` returns to NO and must be re-declared; we never
+/// guess a replacement service format. The input map is never mutated.
+Map<String, dynamic> reconcileV3OfferAfterServiceChange(
+  Map<String, dynamic> values,
+) {
+  final chosen = values['services'];
+  final fulfil = values['fulfil'];
+  final stillValid = fulfil is String &&
+      fulfil.isNotEmpty &&
+      chosen is List &&
+      chosen.map((e) => '$e').contains(fulfil);
+  if (fulfil is String && !stillValid) {
+    final next = Map<String, dynamic>.from(values)..remove('fulfil');
+    next['exact'] = 'NO';
+    return next;
+  }
+  return values;
 }
 
 /// What the single Stage 2 primary action will do when pressed.

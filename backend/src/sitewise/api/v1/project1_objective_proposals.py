@@ -312,6 +312,57 @@ def _server_revision_facts(session, user, assessment_id) -> dict:
         return {}
 
 
+def _derive_bcb_confirmation_status(
+    *, context_packet: dict, context_confirmation: dict,
+    authoritative_id: str, authoritative_digest: str,
+    expected_revision: int, source_confirmed: bool, assessment: dict | None,
+) -> str | None:
+    """Derive ``CURRENT_CONFIRMED`` for a restored-V3 BCB packet.
+
+    ``BCB-RESTORED-V3/1`` wrote its confirmation binding as ``{id, digest,
+    revision}`` without the ``status`` field the other builder writes. That is a
+    contract shape, not a claim that the confirmation is stale: the packet was
+    hashed and signed in that shape, so rewriting it would break its fingerprint
+    and every confirmation snapshot built from it.
+
+    This function never infers status from the packet's own content. It derives
+    it only when all of the following agree with the authoritative source:
+
+    * the packet is the restored-V3 contract and carries no explicit status;
+    * the M2 source projection says the declaration is confirmed;
+    * the packet's confirmation id and digest equal the revision-scoped
+      confirmation the projection was built from;
+    * the packet's revision equals the requested revision; and
+    * the assessment's current revision **and** confirmed revision both equal
+      that same revision — so a moved, superseded or unconfirmed assessment is
+      refused rather than being waved through.
+
+    An explicit status is never overridden; a contradictory one stays a failure.
+    """
+    from sitewise.services.restored_v3_context import (
+        CONTEXT_VERSION as RESTORED_CONTEXT_VERSION,
+    )
+
+    if context_packet.get('context_version') != RESTORED_CONTEXT_VERSION:
+        return None
+    if 'status' in context_confirmation:
+        return None
+    if source_confirmed is not True:
+        return None
+    if str(context_confirmation.get('id') or '') != authoritative_id:
+        return None
+    if str(context_confirmation.get('digest') or '') != authoritative_digest:
+        return None
+    if not _same_revision(context_confirmation.get('revision'), expected_revision):
+        return None
+    if assessment is None:
+        return None
+    if (assessment.get('revision') != expected_revision or
+            assessment.get('confirmed_revision') != expected_revision):
+        return None
+    return 'CURRENT_CONFIRMED'
+
+
 def _require_objective_contract() -> None:
     """Gate a *writing* act on the objective output contract.
 
@@ -390,17 +441,35 @@ def _current_inputs(*, assessment_id: UUID, payload: ProposalRequest,
         # none of which is wrong. The M2 source route already answers this
         # condition with 422 / ``M2_DECLARATION_INVALID`` (``m2_route``), so the
         # same vocabulary is used here rather than a new code.
+        #
+        # The projector attaches the item key and instrument version at the
+        # validation site. Neither changes which answers are accepted; they only
+        # let the response say which saved record an owner must inspect.
+        reason = getattr(exc, 'reason', 'M2_ANSWER_VALIDATION_FAILED')
+        item = getattr(exc, 'item_key', None)
+        version = getattr(exc, 'instrument_version', None)
         _log_conflict('M2_DECLARATION_INVALID',
                       assessment_id=assessment_id,
                       expected_revision=payload.expected_revision,
                       context_id=payload.context_id,
-                      reason='SAVED_ANSWER_NOT_A_REGISTERED_OPTION',
-                      detail=str(exc))
+                      reason=reason, item_id=item,
+                      instrument_version=version, detail=str(exc))
+        message = ('A saved declaration is invalid for the current questionnaire '
+                   'conditions. Review and save it again.')
+        if item and version:
+            message = (
+                f'The saved answer for question {item} is not one of the options '
+                f'registered in instrument version {version}. Re-saving the '
+                'declaration cannot repair a stored option list; the registered '
+                'version must be corrected first.'
+            )
+        extra = {'reason': reason}
+        if item:
+            extra['item_id'] = item
+        if version:
+            extra['instrument_version'] = version
         raise _refused(
-            'M2_DECLARATION_INVALID', 422,
-            'A saved declaration is invalid for the current questionnaire '
-            'conditions. Review and save it again.',
-            reason='SAVED_ANSWER_NOT_A_REGISTERED_OPTION') from None
+            'M2_DECLARATION_INVALID', 422, message, **extra) from None
     except Exception:
         facts = _server_revision_facts(session, user, assessment_id)
         _log_conflict('BDJ_OBJECTIVE_SOURCE_UNAVAILABLE',
@@ -585,11 +654,32 @@ def _current_inputs(*, assessment_id: UUID, payload: ProposalRequest,
         'digest': stored_digest,
         'status': 'CURRENT_CONFIRMED',
     }
+    # Restored-V3 packets omit `status` by contract. Derive it from the
+    # authoritative confirmation and the assessment's current revision rather
+    # than rewriting a historical packet. Every other contract keeps its
+    # stored status, and an explicit status is never replaced.
+    derived_status = None
+    if 'status' not in context_confirmation:
+        from sitewise.repositories.m2_repository import SqlModelM2Repository
+        try:
+            current_assessment = SqlModelM2Repository(session).get_assessment(
+                assessment_id, user.user_id)
+        except Exception:  # noqa: BLE001 - the binding check refuses below
+            current_assessment = None
+        derived_status = _derive_bcb_confirmation_status(
+            context_packet=context_packet,
+            context_confirmation=context_confirmation,
+            authoritative_id=stored_confirmation,
+            authoritative_digest=stored_digest,
+            expected_revision=payload.expected_revision,
+            source_confirmed=packet.get('confirmed') is True,
+            assessment=current_assessment,
+        )
     binding_observed_full = {
         'id': str(context_confirmation.get('id')),
         'revision': context_confirmation.get('revision'),
         'digest': str(context_confirmation.get('digest')),
-        'status': context_confirmation.get('status'),
+        'status': derived_status or context_confirmation.get('status'),
     }
     # Compared on the full values, never on the shortened form used for
     # reporting: a digest that differs only after the twelfth character is still

@@ -107,6 +107,18 @@ class Objective(StrictModel):
     applicability_revalidated: bool
     measurement_ready: bool
     exact_offer_required: bool
+    #: Purpose-specific readiness, policy ``qg-v7-purpose-readiness-1``.
+    #:
+    #: VALIDATION and EXPLORATION are distinct measurement intents. A single
+    #: boolean conflated them, which held O03 entirely whenever its exact-offer
+    #: stimulus was absent even though a pricing-exploration construct was
+    #: legitimately available. Defaults keep historical inputs readable and mean
+    #: "no separate exploration construct".
+    exploration_ready: bool = False
+    #: Requirements an EXPLORATION question may claim on this objective. Never
+    #: a substitute for ``measurement_requirements``: a question that claims one
+    #: of these can never discharge the exact-offer obligation.
+    exploration_requirements: list[str] = Field(default_factory=list)
     measurement_requirements: list[str] = Field(min_length=1)
     source_refs: list[str] = Field(min_length=1)
     bp_findings: list[str]
@@ -114,6 +126,7 @@ class Objective(StrictModel):
     # Optional additions keep historical V7 inputs readable.
     measurement_basis: Literal['PROPOSED_NOT_CONFIRMED', 'APPROVED_SPECIFICATION'] = 'PROPOSED_NOT_CONFIRMED'
     approved_measurement: dict | None = None
+    authorization_provenance: dict = Field(default_factory=dict)
 
     def eligible(self) -> bool:
         return (self.relevance == 'RELEVANT' and self.objective_authorized
@@ -122,6 +135,18 @@ class Objective(StrictModel):
                      or (self.objective_id not in PERMANENT and self.justification_decision == 'APPROVED'
                          and bool(self.decision_ref)))
                 and (self.objective_id not in BACKLOG or self.separately_authorized))
+
+    def ready_for(self, purpose: str | None) -> bool:
+        """Whether the stimulus for *this purpose* exists.
+
+        ``None`` is a historical question that declared no purpose; it keeps the
+        validation verdict it was drafted under. An EXPLORATION question is
+        judged only by the exploration construct, so a missing exact offer
+        cannot block it — and its presence cannot unblock validation.
+        """
+        if purpose == 'EXPLORATION':
+            return self.exploration_ready
+        return self.measurement_ready
 
 
 class Policy(StrictModel):
@@ -349,11 +374,24 @@ def validate_output(source: Input, output: Output) -> Output:
         check(not any(not f['negated'] for f in prohibited_claim_findings(q.stem + ' ' + rules.interpretation)), 'PROHIBITED_CLAIM')
         check(not any(u.objective_id == q.objective_id and u.reason in ('REFUSED', 'SKIPPED', 'POLICY_HOLD', 'UNCERTAIN')
                       for u in output.unresolved_requirements), 'UNRESOLVED_HOLD')
-        check(o.measurement_ready and coverage[q.objective_id].status in ('PARTIAL', 'ABSENT'), 'GENERATION_READINESS')
-        check(not o.exact_offer_required or not source.offer.missing(), 'EXACT_OFFER_MISSING')
-        if o.exact_offer_required:
+        check(o.ready_for(q.question_purpose) and coverage[q.objective_id].status in ('PARTIAL', 'ABSENT'), 'GENERATION_READINESS')
+        # The exact-offer obligation binds the VALIDATION construct only. An
+        # EXPLORATION question is explicitly about what cannot yet be stated as
+        # a confirmed offer, so it must not be required to quote one.
+        check(not o.exact_offer_required or q.question_purpose == 'EXPLORATION'
+              or not source.offer.missing(), 'EXACT_OFFER_MISSING')
+        if o.exact_offer_required and q.question_purpose != 'EXPLORATION':
             check(all(getattr(source.offer, k).value in q.stem for k in type(source.offer).model_fields), 'EXACT_OFFER_TERMS')
-        check(set(q.measurement_requirements) <= set(coverage[q.objective_id].missing_requirements)
+        allowed_requirements = set(coverage[q.objective_id].missing_requirements)
+        if q.question_purpose == 'EXPLORATION' and o.exact_offer_required:
+            # Exploration may claim only its own construct. It can never claim a
+            # validation requirement, which is what stops an exploratory pricing
+            # question from being read as stated price acceptability.
+            check(bool(o.exploration_requirements)
+                  and set(q.measurement_requirements) <= set(o.exploration_requirements),
+                  'EXPLORATION_REQUIREMENT_SCOPE')
+            allowed_requirements |= set(o.exploration_requirements)
+        check(set(q.measurement_requirements) <= allowed_requirements
               and bool(q.measurement_requirements), 'MEASUREMENT_SCOPE')
         check(q.obligation in source.policy.allowed_obligations, 'OBLIGATION_POLICY')
         check(q.obligation != 'CONDITIONAL_REQUIRED' or bool(q.applicability), 'CONDITIONAL_PREREQUISITE')
@@ -370,7 +408,14 @@ def validate_output(source: Input, output: Output) -> Output:
         available[q.temp_key] = q
     for key, o in scope.items():
         if o.exact_offer_required and source.offer.missing():
-            check(any(u.objective_id == key and u.reason == 'MISSING_STIMULUS' for u in output.unresolved_requirements), 'STIMULUS_ABSTENTION')
+            # The held construct must be reported, never silently dropped. An
+            # exploration-only draft does not have to abstain from its own,
+            # separately authorized construct, so the requirement binds only a
+            # validation attempt on this objective.
+            if any(q.objective_id == key and q.question_purpose != 'EXPLORATION'
+                   for q in output.generated_questions):
+                check(any(u.objective_id == key and u.reason == 'MISSING_STIMULUS'
+                          for u in output.unresolved_requirements), 'STIMULUS_ABSTENTION')
     return output
 
 
@@ -413,8 +458,11 @@ def validate_question_grounding(source: Input, question: GeneratedQuestion, obje
     if q.question_purpose=='EXPLORATION':
         require(any(word in q.stem.casefold() for word in ('hypothetical','potential','possible','suggest')), 'EXPLORATION_FRAMING_REQUIRED')
         require(not any(word in q.stem.casefold() for word in ('we offer','we sell','our menu includes','now available')), 'EXPLORATION_AS_CONFIRMED_OFFER')
-        # An exploration cannot discharge the exact-offer obligation.
-        require(not objective.exact_offer_required, 'EXPLORATION_EXACT_OFFER_SCOPE')
+        # An exploration cannot discharge the exact-offer obligation, so it is
+        # allowed only where the objective declares a separate exploration
+        # construct — never as a way to draft around a missing offer.
+        require(not objective.exact_offer_required or objective.exploration_ready,
+                'EXPLORATION_EXACT_OFFER_SCOPE')
         require('hypothetical' in q.measurement_rules.interpretation.casefold(), 'EXPLORATION_INTERPRETATION_REQUIRED')
 
 

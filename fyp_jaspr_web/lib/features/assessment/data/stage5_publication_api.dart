@@ -206,6 +206,55 @@ class PublicationBlocker {
 /// One model for both, because the publish response is the preview plus what it
 /// wrote: the same fields, the same meaning, plus `releaseState` and
 /// `assignments` when a write happened.
+class Stage5FieldingApi {
+  const Stage5FieldingApi();
+  Future<ApiResult<Map<String, dynamic>>> read(
+    String assessmentId,
+    String campaignId,
+  ) => _send(assessmentId, campaignId);
+  Future<ApiResult<Map<String, dynamic>>> decide(
+    String assessmentId,
+    String campaignId, {
+    required String manifestHash,
+    required bool authorize,
+    String? noticeHash,
+  }) => _send(
+    assessmentId,
+    campaignId,
+    body: {
+      'scope': 'FIELDING',
+      'action': authorize ? 'AUTHORIZE' : 'REVOKE',
+      'expected_manifest_hash': manifestHash,
+      if (authorize) 'expected_notice_hash': noticeHash,
+      'receipt': authorize
+          ? 'Owner explicitly approved customer participation in Stage 5 under the displayed authorized privacy policy.'
+          : 'Owner explicitly revoked customer participation in Stage 5.',
+    },
+  );
+  Future<ApiResult<Map<String, dynamic>>> _send(
+    String assessmentId,
+    String campaignId, {
+    Map<String, dynamic>? body,
+  }) async {
+    final r = await WebAuth.requestDetailed(
+      '/api/v1/cq/assessments/$assessmentId/campaigns/$campaignId/authority',
+      method: body == null ? 'GET' : 'POST',
+      body: body,
+    );
+    if (r['ok'] == true && r['body'] is Map<String, dynamic>)
+      return ApiResult.success(r['body'] as Map<String, dynamic>);
+    return ApiResult.error(
+      AssessmentFailure(
+        status: r['status'] as int?,
+        code: r['code'] as String?,
+        message:
+            r['message'] as String? ??
+            'Customer participation authority could not be read.',
+      ),
+    );
+  }
+}
+
 class PublicationReport {
   const PublicationReport({
     required this.state,
@@ -442,7 +491,8 @@ final class Stage5PublicationApi implements Stage5PublicationPort {
       return ApiResult<PublicationReport>.error(
         const AssessmentFailure(
           code: 'unexpected_response',
-          message: 'The server returned a publication report this page cannot '
+          message:
+              'The server returned a publication report this page cannot '
               'read.',
         ),
       );

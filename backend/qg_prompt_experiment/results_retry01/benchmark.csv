@@ -1,0 +1,2 @@
+﻿variant,profile,status,coverage_gate,question_count,mean_words,ready_coverage,hard_error_count,warning_count,duration_s,provider_s,local_validation_s,seconds_per_question,input_tokens,output_tokens,total_tokens,reasoning_tokens,visible_content_chars,reasoning_text_chars,tokens_per_question,max_tokens,output_utilization_pct,finish_reason,requested_model,returned_model,payload_hash,errors
+P02,original,FAILED,NOT_MET,,,,1,0,4.125,,,,,,,,,,,8000,,,deepseek-v4.1-flash-1017,,424ec450b7cc2adf575106153373bd6cd03b8a91049152b45b14b18c3503301d,HTTPError: HTTP Error 401: Unauthorized

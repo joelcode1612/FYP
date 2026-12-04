@@ -36,6 +36,7 @@ message embeds raw source, provider or exception text, matching the
 ``WorkflowHeld`` convention in :mod:`sitewise.project1.contracts`.
 """
 from __future__ import annotations
+from dataclasses import dataclass
 
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
@@ -253,7 +254,7 @@ class ChartSpec(StrictModel):
     #: is about this chart" would be a claim rather than a check.
     evidence_context_hash: str = Field(pattern=r'^[0-9a-f]{64}$')
     campaign_id: str = Field(min_length=1, max_length=64)
-    question_id: str = Field(min_length=1, max_length=32)
+    question_id: str = Field(min_length=1, max_length=64)
     construct_id: str = Field(min_length=1, max_length=64)
     report_sections: list[str] = Field(min_length=1, max_length=6)
     question_version: str = Field(min_length=1, max_length=64)
@@ -456,11 +457,23 @@ def _require(condition: bool, code: str, status: int = 422) -> None:
         raise ChartRefused(code, status)
 
 
+@dataclass(frozen=True)
+class ProductionMeasurementProof:
+    snapshot_id: str
+    fingerprint: str
+    question_id: str
+    question_version: str
+    measurement_event_id: str
+    mapping_event_id: str
+    report_sections: tuple[str,...]
+
+
 def from_ee01(snapshot: dict, readback: dict, question: dict, *, title: str,
               limitation: str | None = None,
               labels: dict[str, str] | None = None,
               render_state_override: RenderState | None = None,
-              denominator_scope: str | None = None) -> ChartSpec:
+              denominator_scope: str | None = None,
+              production_proof: ProductionMeasurementProof | None = None) -> ChartSpec:
     """Map a verified synthetic EE-01 snapshot into ``chart-spec/1``.
 
     Every check below is a refusal, not a repair. A missing denominator, a
@@ -511,14 +524,28 @@ def from_ee01(snapshot: dict, readback: dict, question: dict, *, title: str,
 
     # Synthetic separation: a PRODUCTION snapshot has no verified measurement
     # authority, so it cannot be charted at all yet.
-    _require(snapshot.get('scope') == 'ISOLATED_TEST',
-             'CHART_MEASUREMENT_AUTHORITY_UNVERIFIED', 503)
+    production=snapshot.get('scope')=='PRODUCTION'
+    metadata = snapshot.get('metadata_json') or {}
+    if production:
+        p=production_proof
+        _require(isinstance(p,ProductionMeasurementProof),'CHART_MEASUREMENT_AUTHORITY_UNVERIFIED',503)
+        _require(isinstance(p,ProductionMeasurementProof) and p.snapshot_id==str(snapshot.get('id'))
+            and p.fingerprint==snapshot.get('fingerprint') and p.question_id==question.get('id')
+            and p.question_version==snapshot.get('question_version')
+            and p.measurement_event_id==metadata.get('measurement_authority_event_id')
+            and bool(p.mapping_event_id) and tuple(question.get('report_sections') or [])==p.report_sections
+            and metadata.get('measurement_authority')=='AUTHORIZED'
+            and render_state_override!='SYNTHETIC_PREVIEW_ONLY',
+            'CHART_PRODUCTION_AUTHORITY_BINDING_INVALID',503)
+    else:
+        _require(snapshot.get('scope') == 'ISOLATED_TEST',
+                 'CHART_MEASUREMENT_AUTHORITY_UNVERIFIED', 503)
     _require(context.get('authority') == 'AUTHORITY_UNVERIFIED',
              'CHART_ADMISSION_AUTHORITY_UNEXPECTED', 503)
 
-    metadata = snapshot.get('metadata_json') or {}
-    _require(metadata.get('origin') == 'SYNTHETIC_TEST',
-             'CHART_SYNTHETIC_ORIGIN_MISSING', 503)
+    if not production:
+        _require(metadata.get('origin') == 'SYNTHETIC_TEST',
+                 'CHART_SYNTHETIC_ORIGIN_MISSING', 503)
 
     V = int(snapshot.get('v') or 0)
     Q = int(snapshot.get('q') or 0)
@@ -575,7 +602,7 @@ def from_ee01(snapshot: dict, readback: dict, question: dict, *, title: str,
         options.append(ChartOption(
             code=code,
             label=label or None,
-            label_source=('CONTRACT_OPTION_BANK_DRAFT' if label else 'CODE_FALLBACK'),
+            label_source=('CONTRACT_OPTION_BANK' if production and label else 'CONTRACT_OPTION_BANK_DRAFT' if label else 'CODE_FALLBACK'),
             ordinal_value=int(ordinal_meaning[code]) if code in ordinal_meaning else None,
             count=count,
             percentage=percent_of(count, V) if discloses_counts else None,
@@ -636,7 +663,7 @@ def from_ee01(snapshot: dict, readback: dict, question: dict, *, title: str,
         schema_version=SCHEMA_VERSION,
         chart_id=f"chart:{snapshot.get('id')}:{sections[0]}",
         chart_type='HORIZONTAL_BAR',
-        source_provenance=str(metadata.get('origin') or 'SYNTHETIC_FIXTURE'),
+        source_provenance=str(metadata.get('origin') or ('ADOPTED_DYNAMIC_CUSTOMER_EVIDENCE' if production else 'SYNTHETIC_FIXTURE')),
         evidence_context_hash=str(readback.get('context_hash')),
         campaign_id=str(snapshot.get('campaign_id')),
         question_id=str(question.get('id')),
@@ -654,7 +681,8 @@ def from_ee01(snapshot: dict, readback: dict, question: dict, *, title: str,
                            f'V = substantive answers to {question.get("id")} '
                            f'at this version and stimulus'),
         limitation=limitation_text.strip(),
-        title=title,
+        # Display titles are bounded; the complete source stem remains in question_text.
+        title=(title if len(title) <= 200 else title[:199].rstrip() + '…'),
         question_text=str(question.get('stem') or ''),
         response_kind=response_kind,
         options=options,

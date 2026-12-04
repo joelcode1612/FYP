@@ -206,11 +206,11 @@ void main() {
         _report(measurementChart: MeasurementChartPreview.fromFixture()),
       );
 
-      expect(find.textContaining('measurement readback'), findsNothing);
-      expect(find.text('Findings withheld'), findsNothing);
+      expect(find.textContaining('measurement preview'), findsNothing);
+      expect(find.text('Results unavailable'), findsNothing);
       // R03 keeps its held state, and the section is still whole.
       expect(
-        find.text('R03 · Concept intent distribution — held'),
+        find.text('Concept interest — results unavailable'),
         findsOneComponent,
       );
       expect(find.text('Customer Questionnaire Findings'), findsNComponents(2));
@@ -224,9 +224,9 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('measurement readback'), findsOneComponent);
+      expect(find.textContaining('measurement preview'), findsOneComponent);
       // Twice by design: the card's provenance pill and the chart's own notice.
-      expect(find.text('Findings withheld'), findsNComponents(2));
+      expect(find.text('Results unavailable'), findsNComponents(2));
       // The funnel is printed from the persisted snapshot, and the counts in
       // the chart body stay withheld. "V = 24" appears twice by design: the
       // chart's denominator note and the report's funnel sentence.
@@ -234,7 +234,7 @@ void main() {
       expect(find.text('28'), findsNothing);
       // R03 itself is still held: a readback is not an admission.
       expect(
-        find.text('R03 · Concept intent distribution — held'),
+        find.text('Concept interest — results unavailable'),
         findsOneComponent,
       );
     });
@@ -242,9 +242,9 @@ void main() {
     testComponents('renders nothing when no readback is supplied', (tester) {
       tester.pumpComponent(_report());
 
-      expect(find.textContaining('measurement readback'), findsNothing);
+      expect(find.textContaining('measurement preview'), findsNothing);
       expect(
-        find.text('R03 · Concept intent distribution — held'),
+        find.text('Concept interest — results unavailable'),
         findsOneComponent,
       );
     });
@@ -347,7 +347,7 @@ void main() {
       tester.pumpComponent(_report(businessDescription: held));
 
       expect(find.textContaining('BCB_SOMETHING_NEW'), findsOneComponent);
-      expect(find.textContaining('does not recognise'), findsOneComponent);
+      expect(find.textContaining('unrecognised state'), findsOneComponent);
     });
 
     testComponents(

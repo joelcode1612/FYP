@@ -216,6 +216,9 @@ class QuestionChartExplanation {
     required this.summary,
     required this.insufficientEvidence,
     required this.missingEvidenceReferences,
+    this.modelReturned,
+    this.executionKind,
+    this.interpretationScope,
   });
 
   final QuestionExplanationState state;
@@ -225,6 +228,9 @@ class QuestionChartExplanation {
   final String? resultId;
   final String? registryVersion;
   final String? validationStatus;
+  final String? modelReturned;
+  final String? executionKind;
+  final String? interpretationScope;
 
   final String? headline;
   final String? observation;
@@ -266,6 +272,9 @@ class QuestionChartExplanation {
       resultId: text(raw['result_id']),
       registryVersion: text(raw['registry_version']),
       validationStatus: text(raw['validation_status']),
+      modelReturned: text(raw['model_returned']),
+      executionKind: text(raw['execution_kind']),
+      interpretationScope: text(raw['interpretation_scope']),
       headline: candidate is Map ? text(candidate['headline']) : null,
       observation:
           candidate is Map ? text(candidate['observation_interpretation']) : null,
@@ -303,6 +312,7 @@ class QuestionChartRow {
     required this.spec,
     required this.specRefusalCode,
     required this.explanation,
+    this.offlineExplanation=const {},
   });
 
   final String questionId;
@@ -345,6 +355,7 @@ class QuestionChartRow {
   /// send one (an older payload). Null is rendered as "not reported by the
   /// server" rather than as "no explanation exists".
   final QuestionChartExplanation? explanation;
+  final Map<String,dynamic> offlineExplanation;
 
   /// Whether this row may be drawn as a chart.
   ///
@@ -507,6 +518,7 @@ class QuestionChartRow {
       spec: spec,
       specRefusalCode: refusal,
       explanation: QuestionChartExplanation.tryParse(raw['explanation']),
+      offlineExplanation:raw['offline_explanation'] is Map ? Map<String,dynamic>.from(raw['offline_explanation'] as Map) : const {},
     );
   }
 }
@@ -525,6 +537,9 @@ class QuestionCharts {
     required this.explanationModuleEnabled,
     required this.explanationMessage,
     required this.questions,
+    this.researchLimitations = const [],
+    this.objectiveExplanations = const {},
+    this.technicalSummary=const {},
   });
 
   final String contractVersion;
@@ -548,6 +563,9 @@ class QuestionCharts {
   final String? explanationMessage;
 
   final List<QuestionChartRow> questions;
+  final Map<String,dynamic> objectiveExplanations;
+  final Map<String,dynamic> technicalSummary;
+  final List<String> researchLimitations;
 
   List<QuestionChartRow> get drawable =>
       questions.where((row) => row.isDrawable).toList(growable: false);
@@ -615,6 +633,12 @@ class QuestionCharts {
       questions: [
         for (final entry in rawQuestions) ?QuestionChartRow.tryParse(entry),
       ],
+      researchLimitations: [
+        for (final item in raw['research_limitations'] as List? ?? const []) '$item',
+      ],
+      objectiveExplanations: raw['objective_explanations'] is Map
+          ? Map<String,dynamic>.from(raw['objective_explanations'] as Map) : const {},
+      technicalSummary:raw['technical_summary'] is Map ? Map<String,dynamic>.from(raw['technical_summary'] as Map) : const {},
     );
   }
 }

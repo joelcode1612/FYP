@@ -1,0 +1,300 @@
+{
+  "questions": [
+    {
+      "id": "Q1",
+      "objective_id": "O01",
+      "purpose": "VALIDATION",
+      "construct": "Stated likelihood of visiting the proposed café concept",
+      "stem": "How likely are you to visit this café for a social visit?",
+      "response_format": "ORDERED_SCALE",
+      "options": [
+        {
+          "code": "VL",
+          "label": "Very likely",
+          "exclusive": false
+        },
+        {
+          "code": "SL",
+          "label": "Somewhat likely",
+          "exclusive": false
+        },
+        {
+          "code": "N",
+          "label": "Neither likely nor unlikely",
+          "exclusive": false
+        },
+        {
+          "code": "SU",
+          "label": "Somewhat unlikely",
+          "exclusive": false
+        },
+        {
+          "code": "VU",
+          "label": "Very unlikely",
+          "exclusive": false
+        },
+        {
+          "code": "DK",
+          "label": "Don't know",
+          "exclusive": false
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "denominator_codes": [
+        "VL",
+        "SL",
+        "N",
+        "SU",
+        "VU"
+      ],
+      "non_substantive_codes": [
+        "DK"
+      ],
+      "interpretation": "Higher likelihood indicates greater stated concept interest; not a prediction of actual visits.",
+      "limitations": "Stated likelihood only; no actual visit behaviour observed.",
+      "source_refs": [
+        "F_CONCEPT",
+        "F_OCCASION"
+      ],
+      "decision_use": "Gauge overall concept interest for the proposed café."
+    },
+    {
+      "id": "Q2",
+      "objective_id": "O02",
+      "purpose": "EXPLORATION",
+      "construct": "Interest in proposed menu categories",
+      "stem": "Which of these menu categories would you be interested in?",
+      "response_format": "MULTI_SELECT",
+      "options": [
+        {
+          "code": "BEV",
+          "label": "Other beverages",
+          "exclusive": false
+        },
+        {
+          "code": "BAK",
+          "label": "Bread and pastries",
+          "exclusive": false
+        },
+        {
+          "code": "BRK",
+          "label": "Breakfast and light meals",
+          "exclusive": false
+        },
+        {
+          "code": "OTH",
+          "label": "Other food or drink",
+          "exclusive": false
+        },
+        {
+          "code": "NONE",
+          "label": "None of these",
+          "exclusive": true
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 4,
+      "denominator_codes": [
+        "BEV",
+        "BAK",
+        "BRK",
+        "OTH"
+      ],
+      "non_substantive_codes": [
+        "NONE"
+      ],
+      "interpretation": "Selection indicates stated interest in that menu category; not a purchase commitment.",
+      "limitations": "No comparative ranking or price context; categories only.",
+      "source_refs": [
+        "F_PRODUCTS"
+      ],
+      "decision_use": "Identify which planned menu categories attract interest."
+    },
+    {
+      "id": "Q3",
+      "objective_id": "O04",
+      "purpose": "EXPLORATION",
+      "construct": "Preference among specified service fulfillment formats",
+      "stem": "How would you prefer to receive your order?",
+      "response_format": "SINGLE_CHOICE",
+      "options": [
+        {
+          "code": "TAKE",
+          "label": "Takeaway",
+          "exclusive": false
+        },
+        {
+          "code": "DEL",
+          "label": "Delivery",
+          "exclusive": false
+        },
+        {
+          "code": "NO_PREF",
+          "label": "No preference",
+          "exclusive": false
+        },
+        {
+          "code": "NEITHER",
+          "label": "Neither",
+          "exclusive": false
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "denominator_codes": [
+        "TAKE",
+        "DEL"
+      ],
+      "non_substantive_codes": [
+        "NO_PREF",
+        "NEITHER"
+      ],
+      "interpretation": "Selection indicates preferred fulfillment format; not actual channel use.",
+      "limitations": "Only two formats offered; no price or fee context.",
+      "source_refs": [
+        "F_SERVICES"
+      ],
+      "decision_use": "Inform which fulfillment format to prioritise."
+    },
+    {
+      "id": "Q4",
+      "objective_id": "O05",
+      "purpose": "EXPLORATION",
+      "construct": "Importance of proposed customer-facing features",
+      "stem": "How important is advance ordering with quick collection to you?",
+      "response_format": "ORDERED_SCALE",
+      "options": [
+        {
+          "code": "VI",
+          "label": "Very important",
+          "exclusive": false
+        },
+        {
+          "code": "SI",
+          "label": "Somewhat important",
+          "exclusive": false
+        },
+        {
+          "code": "NI",
+          "label": "Not important",
+          "exclusive": false
+        },
+        {
+          "code": "DK",
+          "label": "Don't know",
+          "exclusive": false
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "denominator_codes": [
+        "VI",
+        "SI",
+        "NI"
+      ],
+      "non_substantive_codes": [
+        "DK"
+      ],
+      "interpretation": "Higher importance indicates greater value placed on advance ordering and quick collection.",
+      "limitations": "Single combined feature; does not separate the two features.",
+      "source_refs": [
+        "F_FEATURES"
+      ],
+      "decision_use": "Assess importance of the planned ordering and collection features."
+    },
+    {
+      "id": "Q5",
+      "objective_id": "O06",
+      "purpose": "EXPLORATION",
+      "construct": "Student segment classifier for comparing concept interest",
+      "stem": "Are you currently a student?",
+      "response_format": "SINGLE_CHOICE",
+      "options": [
+        {
+          "code": "YES",
+          "label": "Yes",
+          "exclusive": false
+        },
+        {
+          "code": "NO",
+          "label": "No",
+          "exclusive": false
+        },
+        {
+          "code": "REF",
+          "label": "Prefer not to say",
+          "exclusive": false
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "denominator_codes": [
+        "YES",
+        "NO"
+      ],
+      "non_substantive_codes": [
+        "REF"
+      ],
+      "interpretation": "Identifies students for comparison of concept interest; linkage to Q1 is unverified.",
+      "limitations": "Classifier alone is insufficient; segment linkage pending verification.",
+      "source_refs": [
+        "F_SEGMENT"
+      ],
+      "decision_use": "Enable comparison of concept interest between students and non-students."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "O01",
+      "status": "COVERED",
+      "question_ids": [
+        "Q1"
+      ],
+      "reason": "Stated likelihood question measures concept interest."
+    },
+    {
+      "id": "O02",
+      "status": "COVERED",
+      "question_ids": [
+        "Q2"
+      ],
+      "reason": "Multi-select captures interest across planned menu categories."
+    },
+    {
+      "id": "O03",
+      "status": "HELD",
+      "question_ids": [],
+      "reason": "No complete exact priced offer available."
+    },
+    {
+      "id": "O04",
+      "status": "COVERED",
+      "question_ids": [
+        "Q3"
+      ],
+      "reason": "Single choice captures preference among specified formats."
+    },
+    {
+      "id": "O05",
+      "status": "COVERED",
+      "question_ids": [
+        "Q4"
+      ],
+      "reason": "Importance rating covers proposed customer-facing features."
+    },
+    {
+      "id": "O06",
+      "status": "GAP",
+      "question_ids": [
+        "Q5"
+      ],
+      "reason": "Classifier drafted but segment linkage to concept interest is unverified."
+    }
+  ],
+  "segment_linkage": {
+    "classifier_question_id": "Q5",
+    "concept_question_id": "Q1",
+    "status": "PROPOSED_UNVERIFIED"
+  }
+}

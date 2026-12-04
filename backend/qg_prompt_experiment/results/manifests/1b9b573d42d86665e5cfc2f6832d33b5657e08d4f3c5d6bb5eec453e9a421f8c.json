@@ -1,0 +1,44 @@
+{
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "model": "deepseek-v4.1-flash-1017",
+  "fixture_hash": "ae1e93f0987fde491b067b371ebe7aeae38fa5ad892f4cb0da5e000e0cfbebf2",
+  "payload_hashes": {
+    "P03": "b92347491380b9c1c1a2ab88f04f768bc0ed3e949fc249fb1ef70db89de3248d",
+    "P04": "71a2c4127e72d1a7ae8415e625e82f068bb84d10e69c91e20d270660b355c39b",
+    "P05": "b01ff1089b2f68a14d15c0112ef3d597e9cfd718e63acae5d95fd8c6594e71b7",
+    "P06": "e0d9c35f508dccd7509b73e019a44367e58ba8c5c1be66d505c32d6691cc0f6f",
+    "P07": "f060d2235c9fc1eebe61f930acfa29cfae5145ec7de18eef85b864dc0f4abbc3",
+    "P08": "933daf8526b747e66833e42f722d631b864a777c3a22635af8706c99aff16ce0",
+    "P09": "9982f34a24df6148352798785822f24b4599fa1676a09e5af5b2ffdd07e05182",
+    "P10": "9c9f562d0f1d6339c73a33537bb14761571c9827b3ae82db24d2ef3f21ede5a8"
+  },
+  "bytes": {
+    "P03": 7026,
+    "P04": 7014,
+    "P05": 7003,
+    "P06": 6992,
+    "P07": 7014,
+    "P08": 7042,
+    "P09": 7089,
+    "P10": 7087
+  },
+  "calls": 8,
+  "max_output_tokens_total": 64000,
+  "timeout_seconds": 120,
+  "retries": 0,
+  "cost": "Unknown; verify provider pricing/quota before consenting",
+  "scope": "Standalone synthetic research only",
+  "benchmark_version": "2",
+  "profile": "original",
+  "continue_on_output_failure": true,
+  "variant_order": [
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10"
+  ]
+}

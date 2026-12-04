@@ -267,7 +267,7 @@ void main() {
         ChartSpecView(spec: ChartSpecModel.fromJson(heldChartPayload())),
       );
 
-      expect(find.text('Findings withheld'), findsOneComponent);
+      expect(find.text('Results unavailable'), findsOneComponent);
       expect(find.text('Not report-admissible'), findsOneComponent);
       // The option labels still appear in the accessible table, but the counts
       // are withheld rather than partially published.
@@ -275,7 +275,7 @@ void main() {
       expect(find.text('28%'), findsNothing);
       // Five options contribute a count cell and a share cell; the derived
       // aggregate contributes one more.
-      expect(find.text('withheld'), findsNComponents(11));
+      expect(find.text('not shown'), findsNComponents(11));
       expect(find.text('Limitations'), findsOneComponent);
     });
 

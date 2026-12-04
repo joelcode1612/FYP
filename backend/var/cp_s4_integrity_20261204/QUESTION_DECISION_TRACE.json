@@ -1,0 +1,306 @@
+[
+  {
+    "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+    "source_revision": 44,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": {
+      "event_no": 20,
+      "event_id": "ffc2849d-42ea-4a79-8cfd-fb222cb28907",
+      "question_row_id": "4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+      "question_sha256": "830f8472b3b68d236fc423343c928d900d7ba4229a2cdf3c2102c7de4f28bb5a",
+      "action": "CONFIRM",
+      "expected_option_codes": [
+        "VI"
+      ],
+      "rationale": "Owner requested CONFIRM in Stage 4.",
+      "recorded_at": "2026-12-03 06:15:08.355739+08:00"
+    }
+  },
+  {
+    "question_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+    "source_revision": 44,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+    ],
+    "compatibility": {
+      "status": "REVIEW_REQUIRED",
+      "reasons": [
+        "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    "last_decision": {
+      "event_no": 16,
+      "event_id": "d51740c2-c43a-4027-ab47-f721a974d9ad",
+      "question_row_id": "4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+      "question_sha256": "d14782fc664ca9077313dfd4ff3bbab62bef7e86ee1e031c84a2ac4cd5d59e49",
+      "action": "CONFIRM",
+      "expected_option_codes": [
+        "FEAT_SEATING"
+      ],
+      "rationale": "Owner requested CONFIRM in Stage 4.",
+      "recorded_at": "2026-12-03 06:14:30.599886+08:00"
+    }
+  },
+  {
+    "question_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+    "source_revision": 44,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+    ],
+    "compatibility": {
+      "status": "REVIEW_REQUIRED",
+      "reasons": [
+        "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking"
+      ]
+    },
+    "last_decision": {
+      "event_no": 18,
+      "event_id": "cdbaf412-99fc-4152-97e2-1c18683ea250",
+      "question_row_id": "7d89fe57-0047-550a-942e-24dfbab0592a",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+      "question_sha256": "f050151f2acc4ebd49622144d6f01031761119a984801d4015538880f2c37ebd",
+      "action": "CONFIRM",
+      "expected_option_codes": [
+        "FAST_SERVICE"
+      ],
+      "rationale": "Owner requested CONFIRM in Stage 4.",
+      "recorded_at": "2026-12-03 06:15:06.931303+08:00"
+    }
+  },
+  {
+    "question_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+    "source_revision": 44,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+    ],
+    "compatibility": {
+      "status": "REVIEW_REQUIRED",
+      "reasons": [
+        "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    "last_decision": {
+      "event_no": 13,
+      "event_id": "8c896e6d-4171-4585-917e-2030d7c85359",
+      "question_row_id": "a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+      "question_sha256": "bc0428c9cacd534caff2346213254f0de2d1890ace168cc857072d1e4d217caa",
+      "action": "CONFIRM",
+      "expected_option_codes": [
+        "DINE_IN"
+      ],
+      "rationale": "Owner requested CONFIRM in Stage 4.",
+      "recorded_at": "2026-12-03 06:10:50.948095+08:00"
+    }
+  },
+  {
+    "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+    "source_revision": 44,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+    ],
+    "compatibility": {
+      "status": "REVIEW_REQUIRED",
+      "reasons": [
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    "last_decision": {
+      "event_no": 22,
+      "event_id": "f61f077d-2643-4bf5-bcc4-b384538d3a69",
+      "question_row_id": "fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+      "question_sha256": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+      "action": "CONFIRM",
+      "expected_option_codes": [
+        "WORK"
+      ],
+      "rationale": "Owner explicitly selected all eleven questions and supplied WORK / VI intended responses in chat on 3 December 2026.",
+      "recorded_at": "2026-12-03 06:20:09.696873+08:00"
+    }
+  },
+  {
+    "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+    "source_revision": 44,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": {
+      "event_no": 24,
+      "event_id": "d0fbd3cc-3bf4-4515-8e0e-918b6bd1ef2a",
+      "question_row_id": "0f767905-a193-5735-8b98-a08188c4a0f3",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+      "question_sha256": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+      "action": "CONFIRM",
+      "expected_option_codes": [
+        "VI"
+      ],
+      "rationale": "Owner explicitly selected all eleven questions and supplied WORK / VI intended responses in chat on 3 December 2026.",
+      "recorded_at": "2026-12-03 06:20:10.147867+08:00"
+    }
+  },
+  {
+    "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:ac2e0b21-9bf7-5ec4-bdd7-9d4df779ceed",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "NOT_APPROVED"
+    ],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "NOT_APPROVED"
+    ],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:97588e61-ef1d-562d-a805-d1fe8cbe45c9",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "NOT_APPROVED"
+    ],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "NOT_APPROVED"
+    ],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:297484c7-426f-55bd-b37a-2dfe4fb8ff10",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [
+      "NOT_APPROVED"
+    ],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  },
+  {
+    "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+    "source_revision": 51,
+    "selected_current": false,
+    "confirmed_current": false,
+    "blockers": [],
+    "compatibility": {
+      "status": "COMPATIBLE",
+      "reasons": []
+    },
+    "last_decision": null
+  }
+]

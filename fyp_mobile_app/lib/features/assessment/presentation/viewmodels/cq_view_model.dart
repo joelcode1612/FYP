@@ -270,6 +270,10 @@ class CqViewModel extends ChangeNotifier {
   String? get previousAnsweredSlot {
     final s = session, current = session?.presentation?['slot_id'];
     if (s == null || current == null) return null;
+    final delivered=s.data['answered_question_order'];
+    if(delivered is List){
+      return CqSession.previousDeliveredQuestion(delivered,s.routing,current as String);
+    }
     final index = s.routing.indexWhere((r) => r['slot_id'] == current);
     for (var i = index - 1; i >= 0; i--) {
       final r = s.routing[i];

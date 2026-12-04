@@ -1233,6 +1233,11 @@ final class AssessmentApi {
     },
   );
 
+  Future<ApiResult<Map<String,dynamic>>> objectiveExplanationPreview(String assessmentId) => _call(
+    '/api/v1/assessments/${Uri.encodeComponent(assessmentId)}/objective-explanations/preview',
+    parse: (json) => json,
+  );
+
   /// RP-13: the confirmed business description bound to this assessment.
   ///
   /// Read-only and additive. The backend answers with an explicit state when

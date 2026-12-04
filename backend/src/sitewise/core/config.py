@@ -323,6 +323,7 @@ class Settings(BaseSettings):
     #: historical 4,000; the isolated test environment opts into 12,000. A
     #: value above MAX_TOKENHARBOR_MAX_TOKENS is refused, never clamped.
     tokenharbor_max_tokens: int = 4000
+    ar_max_input_bytes: int = Field(default=4_000_000,ge=1,le=4_000_000)
     #: The most one authorised QG attempt may be allowed to cost. Declared here
     #: rather than left implicit in an operator artifact, because a ceiling that
     #: no dispatch path reads is a comment, not a limit.

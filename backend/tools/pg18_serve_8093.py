@@ -101,6 +101,12 @@ def main() -> int:
     args = parser.parse_args()
 
     applied = load_environment(ENV_FILE)
+    # PG target configuration must not replace the application's current
+    # identity-provider credentials with stale credentials from this snapshot.
+    from dotenv import dotenv_values
+    for key,value in dotenv_values(BACKEND / '.env').items():
+        if key.startswith('SUPABASE_') and value:
+            os.environ[key]=value
     print(f'[pg18-serve] env: {applied} entries from {ENV_FILE.name}', flush=True)
 
     # One shared guard, not a third private copy.

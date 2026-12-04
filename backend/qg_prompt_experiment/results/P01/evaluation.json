@@ -1,0 +1,14 @@
+{
+  "hard_errors": [],
+  "warnings": [
+    "Q5: 5 words, inspect stimulus necessity"
+  ],
+  "question_count": 5,
+  "mean_words": 10.8,
+  "ready_coverage": 4,
+  "scope_note": "Mechanical checks only; semantic quality and production validator compatibility require independent review.",
+  "status": "MECHANICAL_PASS",
+  "duration_s": 51.5,
+  "input_tokens": 1432,
+  "output_tokens": 1418
+}

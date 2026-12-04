@@ -352,7 +352,11 @@ class SyntheticExplanationDisclosure:
             raise WorkflowHeld('DISCLOSURE_AUTHORIZATION_INVALID')
         if stage != 'EXPLANATION' or a.stage != stage:
             raise WorkflowHeld('DISCLOSURE_STAGE_NOT_AUTHORIZED')
-        if a.prompt_version != EXPLANATION_PROMPT_VERSION:
+        from sitewise.project1.explanation_technical import enabled,SUPPORTED_PROMPTS
+        expected=a.prompt_version if enabled(packet) and a.prompt_version in SUPPORTED_PROMPTS else EXPLANATION_PROMPT_VERSION
+        from sitewise.project1.objective_explanation import enabled as objective_enabled,PROMPT_VERSION as OBJECTIVE_PROMPT
+        if objective_enabled(packet) and a.prompt_version==OBJECTIVE_PROMPT:expected=OBJECTIVE_PROMPT
+        if a.prompt_version != expected:
             # An authorization for an older prompt cannot authorize a call that
             # would send a different system message.
             raise WorkflowHeld('DISCLOSURE_PROMPT_VERSION_NOT_AUTHORIZED')

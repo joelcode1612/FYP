@@ -220,7 +220,7 @@ void main() {
   Finder action(String label) =>
       find.ancestor(of: find.text(label), matching: find.tag('button'));
 
-  testComponents('Restored V3 confirmation reaches Stage 3 in one action', (
+  testComponents('Restored V3 confirmation completes Stage 2 and opens Stage 3', (
     tester,
   ) async {
     var navigated = 0;
@@ -235,13 +235,16 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    await tester.click(action('Confirm Business Declaration'));
+    await tester.click(action('Submit & Continue to Stage 3'));
     await tester.pump();
     await tester.pump();
+    // Navigation is the last step of the sequence, after the confirmation and
+    // the persisted business context have both been verified.
     expect(navigated, 1);
+    expect(find.text('Continue to Stage 3'), findsOneComponent);
     expect(backend.confirmPosts, 1);
     // The order is part of the contract: review, then confirm, then status,
-    // then the packet read. Navigation happens only after the packet verified.
+    // then the packet read. Nothing navigates on a receipt.
     expect(backend.calls.where((c) => c.startsWith('POST ')).toList(), [
       'POST /api/v1/m2/assessments/${fixture.mid}/review',
       'POST /api/v1/m2/assessments/${fixture.mid}/confirm',
@@ -256,7 +259,10 @@ void main() {
       backend.calls.any((c) => c.contains('/business-contexts/$ctxId')),
       isTrue,
     );
-    expect(find.textContaining('is persisted and current'), findsOneComponent);
+    expect(
+      find.textContaining('Your business details have been saved successfully.'),
+      findsOneComponent,
+    );
   });
 
   testComponents('a second press cannot write a second confirmation', (
@@ -273,12 +279,12 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    await tester.click(action('Confirm Business Declaration'));
+    await tester.click(action('Submit & Continue to Stage 3'));
     await tester.pump();
     await tester.pump();
     expect(backend.confirmPosts, 1);
     // Confirmed and current: the action is now a write-free Continue.
-    await tester.click(action('Continue to Research Objectives'));
+    await tester.click(action('Continue to Stage 3'));
     await tester.pump();
     await tester.pump();
     expect(backend.confirmPosts, 1);

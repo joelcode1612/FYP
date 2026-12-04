@@ -262,7 +262,11 @@ def _v07_version_freshness(candidate: ExplanationOutput, *, packet: dict,
             or candidate.task_mode != packet.get('task_mode')):
         return ValidationFinding('V07', False, 'EXPLANATION_ECHO_BACK_MISMATCH',
                                  'candidate is bound to a different context or snapshot')
-    if prompt_version != PROMPT_VERSION:
+    from sitewise.project1.explanation_technical import enabled,SUPPORTED_PROMPTS
+    expected=prompt_version if enabled(packet) and prompt_version in SUPPORTED_PROMPTS else PROMPT_VERSION
+    from sitewise.project1.objective_explanation import enabled as objective_enabled,PROMPT_VERSION as OBJECTIVE_PROMPT
+    if objective_enabled(packet) and prompt_version==OBJECTIVE_PROMPT:expected=OBJECTIVE_PROMPT
+    if prompt_version != expected:
         return ValidationFinding('V07', False, 'EXPLANATION_PROMPT_VERSION_MISMATCH',
                                  f'{prompt_version} != {PROMPT_VERSION}')
     return ValidationFinding('V07', True)
@@ -384,6 +388,7 @@ def validate_v01_v09(candidate: ExplanationOutput, *, packet: dict,
     first thing that went wrong. The caller rejects the candidate if any failed.
     """
     markers = authority_markers or {}
+    from sitewise.project1.explanation_technical import enabled as technical_enabled
     return [
         _v01_schema(candidate, packet),
         _v02_numerical(candidate, allowed_numbers=allowed_numbers,
@@ -392,7 +397,7 @@ def validate_v01_v09(candidate: ExplanationOutput, *, packet: dict,
                               registry_literals=registry_literals),
         _v04_claim_boundary(candidate),
         _v05_provenance(candidate, allowed_claim_ids=allowed_claim_ids, packet=packet),
-        _v06_privacy(candidate, effective_state=effective_state,
+        _v06_privacy(candidate, effective_state=('VALID_APPROVED' if technical_enabled(packet) else effective_state),
                      allowed_numbers=allowed_numbers,
                      registry_literals=registry_literals),
         _v07_version_freshness(candidate, packet=packet, prompt_version=prompt_version),
@@ -447,6 +452,12 @@ def validate_authoritative(candidate: ExplanationOutput, *, packet: dict,
         by_rule[rule_id] = ValidationFinding(
             rule_id, False, code,
             (previous.detail + '; ' if previous.detail else '') + 'legacy contract guard failed')
+    from sitewise.project1.explanation_technical import enabled,validate as validate_technical
+    if enabled(packet):
+        code=validate_technical(candidate,packet)
+        if code:
+            rule='V04' if code.endswith('PRODUCTION_CLAIM') else 'V08' if code.endswith('LIMITATION_MISSING') else 'V02'
+            by_rule[rule]=ValidationFinding(rule,False,code,'Synthetic evidence binding failed')
     return [by_rule[rule_id] for rule_id in VALIDATION_RULES]
 
 

@@ -1,0 +1,51 @@
+{
+  "STU": [
+    "During an individual study or coursework session",
+    "Studying or doing coursework"
+  ],
+  "NI": [
+    "Neutral",
+    "Not at all interested",
+    "Somewhat uninterested"
+  ],
+  "VNI": [
+    "Not very interested",
+    "Very uninterested"
+  ],
+  "VU": [
+    "Not at all interested",
+    "Very uninterested"
+  ],
+  "SOLO": [
+    "A quiet solo break",
+    "A quiet solo break alone"
+  ],
+  "TAKE": [
+    "Grabbing something to take away",
+    "Takeaway to eat elsewhere"
+  ],
+  "NONE": [
+    "No occasion among these",
+    "No preference among these categories",
+    "None of these categories",
+    "None of these occasions",
+    "None of these would improve a social visit for me"
+  ],
+  "BOTH": [
+    "Both would improve my experience about equally",
+    "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area"
+  ],
+  "NEITHER": [
+    "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+    "Neither of these would improve my experience"
+  ],
+  "NS": [
+    "Not sure",
+    "Prefer not to say"
+  ],
+  "NO_PREFERENCE": [
+    "No preference among these categories",
+    "No preference between the two",
+    "No preference between these"
+  ]
+}

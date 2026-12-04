@@ -1,0 +1,24 @@
+{
+  "database": "project1_pg18_migrated_tests",
+  "port": 5544,
+  "releases": [
+    {
+      "id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+      "manifest_hash": "a3a46a52b285af3cd66c1b1b06457e93f6f04bb1bd4a78b90d20f1747866c53e",
+      "policy_hash": "772f8ab213dafea74c6c9a8612abebf00dc272c52d60bc60e9655c582a9f8e4b",
+      "source_class": "ADOPTED"
+    },
+    {
+      "id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+      "manifest_hash": "f42e19f0e034406a3b1509a7aa391907041258ddc6bebb40fa231d285243931c",
+      "policy_hash": "772f8ab213dafea74c6c9a8612abebf00dc272c52d60bc60e9655c582a9f8e4b",
+      "source_class": "SYNTHETIC_FIXTURE"
+    }
+  ],
+  "synthetic_session_states": [
+    {
+      "state": "SUBMITTED",
+      "n": 60
+    }
+  ]
+}

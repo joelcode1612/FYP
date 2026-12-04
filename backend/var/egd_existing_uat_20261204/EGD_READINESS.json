@@ -1,0 +1,3498 @@
+{
+  "contract_version": "egd-execution-readiness/1",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "revision": 51,
+  "confirmed_question_count": 28,
+  "context_digest": "28303474b3e2daed8ddc543062f5e38ffc2fb9a5dd461e52b2db3d6b71775cea",
+  "pool_confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+  "supported_modes": [
+    "LEGACY_TRAVERSAL/1",
+    "EGD_CS_READY_SET/1"
+  ],
+  "future_compilation_mode": "LEGACY_TRAVERSAL/1",
+  "ready_set_policy_adopted": false,
+  "historical_releases_changed": false,
+  "blockers": [
+    "AR_EGD_APPROVED_EVIDENCE_CATALOGUE_REQUIRED",
+    "AR_EGD_EXACT_RELEASE_EXECUTION_POLICY_ADOPTION_REQUIRED"
+  ],
+  "groups_enabled": false,
+  "burden_budget_enabled": false,
+  "question_bindings": [
+    {
+      "question_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "version": "a16641bcf519b35c95e2bee4ed499779a3d867a69c0376d10dd1c5d5f963b3d3",
+      "question_text": "Thinking hypothetically about a planned caf\u00e9 in Alma, Penang, with a price band per customer below RM10, which one of the following occasions, if any, would you most likely find such a caf\u00e9 useful for? Select one.",
+      "objective_ids": [
+        "O01"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated hypothetical occasion usefulness of the planned caf\u00e9 concept (exploratory; not purchase intent or demand).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status is a sampling/registry verification requirement, not assumed by this item.",
+          "interpretation": "Selecting an occasion indicates only that the respondent reports the planned caf\u00e9 concept would be useful on that occasion; NON indicates no listed occasion. It is not a claim that the caf\u00e9 exists, will operate then, or that the respondent will buy. Display order is not a ranking; exactly one code is selected.",
+          "reference_period": "",
+          "denominator_codes": [
+            "BCS",
+            "STU",
+            "FRD",
+            "AFT",
+            "COM",
+            "NON"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "BCS",
+              "label": "Between classes or short study breaks",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "STU",
+              "label": "During an individual study or coursework session",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FRD",
+              "label": "When meeting friends or classmates",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "AFT",
+              "label": "After classes before heading home",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COM",
+              "label": "While waiting for transport or commuting",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NON",
+              "label": "No occasion among these",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated hypothetical occasion usefulness of the planned caf\u00e9 concept (exploratory; not purchase intent or demand).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status is a sampling/registry verification requirement, not assumed by this item.",
+          "limitations": "Hypothetical occasion selection is exploratory; it does not measure purchase intent, frequency, willingness to pay, or demand. Listed occasions are not confirmed operating periods and may not cover all student routines. Location is specific to Alma, Penang. No reference period is needed because the item is hypothetical rather than retrospective. Single-choice format forces one occasion, so mixed or context-dependent usefulness is not captured.",
+          "interpretation": "Selecting an occasion indicates only that the respondent reports the planned caf\u00e9 concept would be useful on that occasion; NON indicates no listed occasion. It is not a claim that the caf\u00e9 exists, will operate then, or that the respondent will buy. Display order is not a ranking; exactly one code is selected.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "BCS",
+            "basis": null,
+            "label": "Between classes or short study breaks",
+            "exclusive": false
+          },
+          {
+            "code": "STU",
+            "basis": null,
+            "label": "During an individual study or coursework session",
+            "exclusive": false
+          },
+          {
+            "code": "FRD",
+            "basis": null,
+            "label": "When meeting friends or classmates",
+            "exclusive": false
+          },
+          {
+            "code": "AFT",
+            "basis": null,
+            "label": "After classes before heading home",
+            "exclusive": false
+          },
+          {
+            "code": "COM",
+            "basis": null,
+            "label": "While waiting for transport or commuting",
+            "exclusive": false
+          },
+          {
+            "code": "NON",
+            "basis": null,
+            "label": "No occasion among these",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "version": "d8106ccc26083a099b3622adebe96dac9d3cb328730a722a0f4bdabe7b946a8f",
+      "question_text": "Thinking about a hypothetical caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam that targets students and keeps spending below RM10 per customer, which one service mode would you most prefer if you visited? Please choose one.",
+      "objective_ids": [
+        "O04"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated preference among explicitly hypothetical service modes for the planned caf\u00e9 concept",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam",
+          "interpretation": "Share of respondents choosing each hypothetical service mode; NO_PREFERENCE captures indifference. Results describe stated preference only, not actual behaviour, demand or satisfaction with an existing service.",
+          "reference_period": "",
+          "denominator_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "DELIVERY",
+            "NO_PREFERENCE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "DINE_IN",
+              "label": "Dine in at the caf\u00e9",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAKEAWAY",
+              "label": "Take away to eat elsewhere",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DELIVERY",
+              "label": "Delivery to my location",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated preference among explicitly hypothetical service modes for the planned caf\u00e9 concept",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam",
+          "limitations": "Modes are hypothetical and not confirmed offerings; delivery feasibility, fees and availability are unverified. Single-choice forces one mode and cannot capture combined usage. Student membership is verified at sampling. No price, product or location claims are measured.",
+          "interpretation": "Share of respondents choosing each hypothetical service mode; NO_PREFERENCE captures indifference. Results describe stated preference only, not actual behaviour, demand or satisfaction with an existing service.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "DINE_IN",
+            "basis": null,
+            "label": "Dine in at the caf\u00e9",
+            "exclusive": false
+          },
+          {
+            "code": "TAKEAWAY",
+            "basis": null,
+            "label": "Take away to eat elsewhere",
+            "exclusive": false
+          },
+          {
+            "code": "DELIVERY",
+            "basis": null,
+            "label": "Delivery to my location",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference among these",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "version": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243",
+      "question_text": "Using the confirmed concept (a caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam, second-floor shop lot, targeting students, price band below RM10 per customer), how interested would you be in visiting such a caf\u00e9?",
+      "objective_ids": [
+        "O01"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated interest in the confirmed caf\u00e9 concept (Alma, Bukit Mertajam; students; below RM10 per customer).",
+          "population": "Students identified as the confirmed target customers; membership verified at sampling stage.",
+          "interpretation": "Higher codes indicate lower stated interest; VI is the strongest positive response. Measures stated interest only, not purchase intent, demand or willingness to pay.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NAND",
+            "SI_NA",
+            "NI"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NAND",
+              "label": "Neither interested nor uninterested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI_NA",
+              "label": "Somewhat uninterested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NI",
+              "label": "Not at all interested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated interest in the confirmed caf\u00e9 concept (Alma, Bukit Mertajam; students; below RM10 per customer).",
+          "population": "Students identified as the confirmed target customers; membership verified at sampling stage.",
+          "limitations": "Self-reported hypothetical interest; no behavioral or revenue inference. Contradictory service declarations (walking) are not addressed. Student segment membership is verified later, not by this item. Price band below RM10 is context, not a tested price.",
+          "interpretation": "Higher codes indicate lower stated interest; VI is the strongest positive response. Measures stated interest only, not purchase intent, demand or willingness to pay.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NAND",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SI_NA",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "NI",
+            "basis": null,
+            "label": "Not at all interested",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "version": "830f8472b3b68d236fc423343c928d900d7ba4229a2cdf3c2102c7de4f28bb5a",
+      "question_text": "Thinking about a caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam that serves students with prices below RM10 per customer, how interested would you be in visiting such a caf\u00e9?",
+      "objective_ids": [
+        "O06"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Self-reported interest in visiting a described student-oriented caf\u00e9 concept priced below RM10 per customer near Pusat Perniagaan Alma.",
+          "population": "Students in the vicinity of Pusat Perniagaan Alma, Bukit Mertajam, Penang; segment membership verified at sampling.",
+          "interpretation": "Higher codes toward VI indicate greater stated interest in the described caf\u00e9 concept; DK captures no formed view. The item measures stated interest only, not demand, willingness to pay or actual visits.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NAND",
+            "NI",
+            "VNI"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ]
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NAND",
+              "label": "Neither interested nor uninterested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NI",
+              "label": "Somewhat uninterested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VNI",
+              "label": "Very uninterested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DK",
+              "label": "Don't know / not sure",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Self-reported interest in visiting a described student-oriented caf\u00e9 concept priced below RM10 per customer near Pusat Perniagaan Alma.",
+          "population": "Students in the vicinity of Pusat Perniagaan Alma, Bukit Mertajam, Penang; segment membership verified at sampling.",
+          "limitations": "Hypothetical concept framing may inflate or depress stated interest. Students are an intended group, not a verified respondent segment. No price points, menu items or time window are specified, so results cannot support revenue or demand inference. Single-item scale, no behavioral validation.",
+          "interpretation": "Higher codes toward VI indicate greater stated interest in the described caf\u00e9 concept; DK captures no formed view. The item measures stated interest only, not demand, willingness to pay or actual visits.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NAND",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "NI",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "VNI",
+            "basis": null,
+            "label": "Very uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "DK",
+            "basis": null,
+            "label": "Don't know / not sure",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "version": "d14782fc664ca9077313dfd4ff3bbab62bef7e86ee1e031c84a2ac4cd5d59e49",
+      "question_text": "Thinking hypothetically about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experience features, if offered, would most improve your caf\u00e9 experience? Please choose the single option that best applies.",
+      "objective_ids": [
+        "O05"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated preference for hypothetical caf\u00e9 experience features among students, single most-preferred feature.",
+          "population": "Students who are potential customers of a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, Penang.",
+          "interpretation": "Each respondent selects exactly one hypothetical feature they believe would most improve their caf\u00e9 experience. Results indicate relative stated preference among listed features, not confirmed demand, willingness to pay or actual offering. FEAT_NONE captures no-improvement responses.",
+          "reference_period": "",
+          "denominator_codes": [
+            "FEAT_WIFI",
+            "FEAT_SEATING",
+            "FEAT_STUDY",
+            "FEAT_MENU",
+            "FEAT_SPEED",
+            "FEAT_LOYALTY",
+            "FEAT_QUIET",
+            "FEAT_NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "FEAT_WIFI",
+              "label": "Reliable free Wi-Fi",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FEAT_SEATING",
+              "label": "Comfortable seating for groups",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FEAT_STUDY",
+              "label": "Study-friendly tables and power points",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FEAT_MENU",
+              "label": "Wider budget menu below RM10",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FEAT_SPEED",
+              "label": "Faster order and service speed",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FEAT_LOYALTY",
+              "label": "Student loyalty or stamp card",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FEAT_QUIET",
+              "label": "Quieter, calmer atmosphere",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FEAT_NONE",
+              "label": "None of these would improve my experience",
+              "lower": null,
+              "order": 7,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated preference for hypothetical caf\u00e9 experience features among students, single most-preferred feature.",
+          "population": "Students who are potential customers of a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, Penang.",
+          "limitations": "Features are hypothetical and not confirmed offerings; no prices, package sizes or product specifics are asserted beyond the stated below-RM10 band. Single-choice forces relative ranking and cannot capture intensity or combinations. Student status is self-declared; membership verification is a later sampling step. No reference period applies to stated preference.",
+          "interpretation": "Each respondent selects exactly one hypothetical feature they believe would most improve their caf\u00e9 experience. Results indicate relative stated preference among listed features, not confirmed demand, willingness to pay or actual offering. FEAT_NONE captures no-improvement responses.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "FEAT_WIFI",
+            "basis": null,
+            "label": "Reliable free Wi-Fi",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_SEATING",
+            "basis": null,
+            "label": "Comfortable seating for groups",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_STUDY",
+            "basis": null,
+            "label": "Study-friendly tables and power points",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_MENU",
+            "basis": null,
+            "label": "Wider budget menu below RM10",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_SPEED",
+            "basis": null,
+            "label": "Faster order and service speed",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_LOYALTY",
+            "basis": null,
+            "label": "Student loyalty or stamp card",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_QUIET",
+            "basis": null,
+            "label": "Quieter, calmer atmosphere",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_NONE",
+            "basis": null,
+            "label": "None of these would improve my experience",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "version": "f050151f2acc4ebd49622144d6f01031761119a984801d4015538880f2c37ebd",
+      "question_text": "Thinking about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience features to you? Select one answer per feature is not possible here, so instead: which ONE of these convenience features would matter MOST to you?",
+      "objective_ids": [
+        "O05"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated importance of convenience experience features for a student-oriented caf\u00e9 concept.",
+          "population": "Students identified as target customers of the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam.",
+          "interpretation": "Each respondent picks the single convenience feature most important to them, yielding a preference share across grounded convenience attributes. NONE_MATTER captures low salience. Results describe stated preference, not observed behaviour or demand.",
+          "reference_period": "",
+          "denominator_codes": [
+            "NEAR_CAMPUS",
+            "FAST_SERVICE",
+            "LONG_HOURS",
+            "SEATING",
+            "WIFI_STUDY",
+            "TAKEAWAY_SPEED",
+            "NONE_MATTER"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "NEAR_CAMPUS",
+              "label": "Being close to campus/study area",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "FAST_SERVICE",
+              "label": "Fast service so I don't wait long",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "LONG_HOURS",
+              "label": "Long opening hours for studying or late visits",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SEATING",
+              "label": "Comfortable seating to sit and study",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "WIFI_STUDY",
+              "label": "Reliable Wi-Fi for study use",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAKEAWAY_SPEED",
+              "label": "Quick takeaway for walk-in customers",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE_MATTER",
+              "label": "None of these matter much to me",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated importance of convenience experience features for a student-oriented caf\u00e9 concept.",
+          "population": "Students identified as target customers of the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam.",
+          "limitations": "Hypothetical features; no menu, price points or opening hours are confirmed, so options are generic convenience attributes. Single forced choice cannot express relative importance across multiple features. Walk-in service and below-RM10 band are context only. Student membership verification is a later sampling requirement. Not evidence of demand, profit or viability.",
+          "interpretation": "Each respondent picks the single convenience feature most important to them, yielding a preference share across grounded convenience attributes. NONE_MATTER captures low salience. Results describe stated preference, not observed behaviour or demand.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "NEAR_CAMPUS",
+            "basis": null,
+            "label": "Being close to campus/study area",
+            "exclusive": false
+          },
+          {
+            "code": "FAST_SERVICE",
+            "basis": null,
+            "label": "Fast service so I don't wait long",
+            "exclusive": false
+          },
+          {
+            "code": "LONG_HOURS",
+            "basis": null,
+            "label": "Long opening hours for studying or late visits",
+            "exclusive": false
+          },
+          {
+            "code": "SEATING",
+            "basis": null,
+            "label": "Comfortable seating to sit and study",
+            "exclusive": false
+          },
+          {
+            "code": "WIFI_STUDY",
+            "basis": null,
+            "label": "Reliable Wi-Fi for study use",
+            "exclusive": false
+          },
+          {
+            "code": "TAKEAWAY_SPEED",
+            "basis": null,
+            "label": "Quick takeaway for walk-in customers",
+            "exclusive": false
+          },
+          {
+            "code": "NONE_MATTER",
+            "basis": null,
+            "label": "None of these matter much to me",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "version": "bc0428c9cacd534caff2346213254f0de2d1890ace168cc857072d1e4d217caa",
+      "question_text": "Assuming each of the following service modes were available at a student-oriented caf\u00e9 in the Alma area of Penang, which one would you most prefer? (This describes a hypothetical caf\u00e9; none of these modes is confirmed to be offered.)",
+      "objective_ids": [
+        "O04"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated preference, on an explicitly hypothetical basis, for one service mode (dine-in, takeaway, or no preference) for a planned student-oriented caf\u00e9.",
+          "population": "Students, the confirmed target customer segment for the planned caf\u00e9 in Alma, Penang; individual segment eligibility and sampling frame to be verified and reported at sampling, not asserted by this item.",
+          "interpretation": "Reports the distribution of stated preference across hypothetical modes, not observed behaviour, demand or satisfaction with any existing service. DINE_IN and TAKEAWAY shares indicate relative stated pull between two research-suggested modes only; they do not confirm either mode is offered, feasible or profitable at the premises. NO_PREFERENCE covers both genuine indifference and rejection of either mode, so it must not be read as intent to visit; it is kept in the denominator to avoid a forced distribution.",
+          "reference_period": "",
+          "denominator_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "NO_PREFERENCE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "DINE_IN",
+              "label": "Sit in at the caf\u00e9 (dine-in)",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAKEAWAY",
+              "label": "Buy and take away to eat elsewhere",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference between these, or would not use either",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated preference, on an explicitly hypothetical basis, for one service mode (dine-in, takeaway, or no preference) for a planned student-oriented caf\u00e9.",
+          "population": "Students, the confirmed target customer segment for the planned caf\u00e9 in Alma, Penang; individual segment eligibility and sampling frame to be verified and reported at sampling, not asserted by this item.",
+          "limitations": "Both named modes are hypothetical; the sources do not confirm dine-in or takeaway is provided, and no price, menu, package size or format is invoked or tested. The item cannot separate indifference from rejection within NO_PREFERENCE, cannot order intensity, and is not a segment-interest or willingness-to-pay measure. It assumes respondents can imagine a caf\u00e9 that does not yet exist and that hypothetical preference approximates real mode choice weakly at best. Ambiguity in the confirmed service decision ('Walking') means the mode list may be incomplete. Segment eligibility and location are not verified; non-student answers must be flagged or excluded at analysis using declared codes, which this draft does not yet define.",
+          "interpretation": "Reports the distribution of stated preference across hypothetical modes, not observed behaviour, demand or satisfaction with any existing service. DINE_IN and TAKEAWAY shares indicate relative stated pull between two research-suggested modes only; they do not confirm either mode is offered, feasible or profitable at the premises. NO_PREFERENCE covers both genuine indifference and rejection of either mode, so it must not be read as intent to visit; it is kept in the denominator to avoid a forced distribution.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "DINE_IN",
+            "basis": null,
+            "label": "Sit in at the caf\u00e9 (dine-in)",
+            "exclusive": false
+          },
+          {
+            "code": "TAKEAWAY",
+            "basis": null,
+            "label": "Buy and take away to eat elsewhere",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference between these, or would not use either",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "version": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9",
+      "question_text": "How interested would you be in a student-oriented caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam (second-floor shop lot), with per-customer spending below RM10?",
+      "objective_ids": [
+        "O01"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated interest in the confirmed student-oriented caf\u00e9 concept at the confirmed Alma location with a below-RM10 per-customer price band.",
+          "population": "Students, as the confirmed target customers, aware of the Pusat Perniagaan Alma area; membership verification deferred to sampling.",
+          "interpretation": "Higher codes indicate lower stated interest. VI/SI are positive interest; N is neutral; SU/VU are negative. Measures stated interest only, not purchase intent, demand or profitability.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "N",
+              "label": "Neither interested nor uninterested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat uninterested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VU",
+              "label": "Very uninterested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated interest in the confirmed student-oriented caf\u00e9 concept at the confirmed Alma location with a below-RM10 per-customer price band.",
+          "population": "Students, as the confirmed target customers, aware of the Pusat Perniagaan Alma area; membership verification deferred to sampling.",
+          "limitations": "Hypothetical concept description; no menu, product or service format specified. Service-format conflict (walking) unresolved and not referenced. Student membership not verified at item level. Stated interest is not a demand or revenue estimate.",
+          "interpretation": "Higher codes indicate lower stated interest. VI/SI are positive interest; N is neutral; SU/VU are negative. Measures stated interest only, not purchase intent, demand or profitability.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "N",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SU",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "VU",
+            "basis": null,
+            "label": "Very uninterested",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "version": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494",
+      "question_text": "Thinking about a caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam (Alma, Penang) with a price band below RM10 per customer, which of the following occasions would be the most likely reason you would visit? Please select one.",
+      "objective_ids": [
+        "O01"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Most likely hypothetical occasion for visiting the confirmed caf\u00e9 concept (stated interest, exploration).",
+          "population": "Students identified as target customers of the confirmed caf\u00e9 concept near Alma, Penang.",
+          "interpretation": "Identifies which hypothetical occasion respondents say is most likely; NONE captures no-occasion respondents. Occasions are illustrative, not confirmed menu or service offerings.",
+          "reference_period": "",
+          "denominator_codes": [
+            "STU",
+            "BREAK",
+            "GROUP",
+            "SOLO",
+            "TAKE",
+            "NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "STU",
+              "label": "Studying or doing coursework",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAK",
+              "label": "A short break between classes or study sessions",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "GROUP",
+              "label": "Meeting friends or a study group",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOLO",
+              "label": "A quiet solo break alone",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAKE",
+              "label": "Grabbing something to take away",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "None of these occasions",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Most likely hypothetical occasion for visiting the confirmed caf\u00e9 concept (stated interest, exploration).",
+          "population": "Students identified as target customers of the confirmed caf\u00e9 concept near Alma, Penang.",
+          "limitations": "Hypothetical occasions only; no prices, products or service formats asserted. Single choice forces one occasion. Student membership not verified at item stage. No reference period needed for a stated-likelihood occasion item.",
+          "interpretation": "Identifies which hypothetical occasion respondents say is most likely; NONE captures no-occasion respondents. Occasions are illustrative, not confirmed menu or service offerings.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "STU",
+            "basis": null,
+            "label": "Studying or doing coursework",
+            "exclusive": false
+          },
+          {
+            "code": "BREAK",
+            "basis": null,
+            "label": "A short break between classes or study sessions",
+            "exclusive": false
+          },
+          {
+            "code": "GROUP",
+            "basis": null,
+            "label": "Meeting friends or a study group",
+            "exclusive": false
+          },
+          {
+            "code": "SOLO",
+            "basis": null,
+            "label": "A quiet solo break alone",
+            "exclusive": false
+          },
+          {
+            "code": "TAKE",
+            "basis": null,
+            "label": "Grabbing something to take away",
+            "exclusive": false
+          },
+          {
+            "code": "NONE",
+            "basis": null,
+            "label": "None of these occasions",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "version": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+      "question_text": "Which best describes your relationship to the Pusat Perniagaan Alma / Bukit Mertajam area in Penang?",
+      "objective_ids": [
+        "O06"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Self-reported relationship to the study area (segment-identification support item)",
+          "population": "Respondents in the verified respondent segment for the Alma, Penang caf\u00e9 study",
+          "interpretation": "Each respondent selects one mutually exclusive self-description of their relationship to the confirmed study area. This supports later linkage to an independently answered interest item; it does not measure interest, verify external membership, or establish a segment finding.",
+          "reference_period": "",
+          "denominator_codes": [
+            "WORK",
+            "VISIT",
+            "BOTH",
+            "NEITHER"
+          ],
+          "non_substantive_codes": [
+            "PNS"
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "WORK",
+              "label": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VISIT",
+              "label": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BOTH",
+              "label": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER",
+              "label": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PNS",
+              "label": "Prefer not to say",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Self-reported relationship to the study area (segment-identification support item)",
+          "population": "Respondents in the verified respondent segment for the Alma, Penang caf\u00e9 study",
+          "limitations": "Self-reported only; membership is not externally verified. Requires same-session linkage to the interest item. Area boundary follows the confirmed location and may not match respondents' own definitions. PNS is excluded from the denominator.",
+          "interpretation": "Each respondent selects one mutually exclusive self-description of their relationship to the confirmed study area. This supports later linkage to an independently answered interest item; it does not measure interest, verify external membership, or establish a segment finding.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "WORK",
+            "basis": null,
+            "label": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "VISIT",
+            "basis": null,
+            "label": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+            "exclusive": false
+          },
+          {
+            "code": "BOTH",
+            "basis": null,
+            "label": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "NEITHER",
+            "basis": null,
+            "label": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "PNS",
+            "basis": null,
+            "label": "Prefer not to say",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "version": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+      "question_text": "How interested would you be in a student-oriented caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer?",
+      "objective_ids": [
+        "O06"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Self-reported interest in a student-oriented caf\u00e9 concept at the stated location within the stated price band.",
+          "population": "Students identified as the intended target customer group; membership is verified at sampling, not by this item.",
+          "interpretation": "Each respondent selects one interest level for the described caf\u00e9 concept. VI and SI indicate positive stated interest; VNI indicates negative stated interest; NI is neutral; DNK and NS are non-substantive. Results describe stated interest among the sampled student group only and do not establish demand, willingness to pay or segment verification.",
+          "reference_period": "Not applicable; interest is reported at time of response.",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NI",
+            "VNI",
+            "DNK"
+          ],
+          "non_substantive_codes": [
+            "NS"
+          ]
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NI",
+              "label": "Neutral",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VNI",
+              "label": "Not very interested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DNK",
+              "label": "Don't know",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NS",
+              "label": "Prefer not to say",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Self-reported interest in a student-oriented caf\u00e9 concept at the stated location within the stated price band.",
+          "population": "Students identified as the intended target customer group; membership is verified at sampling, not by this item.",
+          "limitations": "Concept is hypothetical and described only by location, student orientation and a below-RM10 per-customer band; no menu, format details or opening period are asserted. Student membership is not verified by this item. Stated interest may not predict actual visits. No demand, profit or price threshold is inferred.",
+          "interpretation": "Each respondent selects one interest level for the described caf\u00e9 concept. VI and SI indicate positive stated interest; VNI indicates negative stated interest; NI is neutral; DNK and NS are non-substantive. Results describe stated interest among the sampled student group only and do not establish demand, willingness to pay or segment verification.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable; interest is reported at time of response."
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NI",
+            "basis": null,
+            "label": "Neutral",
+            "exclusive": false
+          },
+          {
+            "code": "VNI",
+            "basis": null,
+            "label": "Not very interested",
+            "exclusive": false
+          },
+          {
+            "code": "DNK",
+            "basis": null,
+            "label": "Don't know",
+            "exclusive": false
+          },
+          {
+            "code": "NS",
+            "basis": null,
+            "label": "Prefer not to say",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:44241339-71e4-546c-8c24-9fbd4a3c8fdf",
+      "version": "d6fcf003c05e8bfdfee8d30fdb78bdec231ed132924c4b691684dcdc909a270c",
+      "question_text": "Thinking about a caf\u00e9 in Alma, Penang, for students with spending below RM10 per customer, which one of these planned product categories would you most prefer? Select one.",
+      "objective_ids": [
+        "O02"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated single most-preferred broad planned product category for the confirmed caf\u00e9 concept; categories only, not named menu items, purchase intent or demand.",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student/segment membership is verified at sampling, not by this item.",
+          "interpretation": "A single selection indicates stated relative preference among broad planned product categories under the stated concept context. The no-preference code is substantive and retained. This does not measure purchase, demand, willingness to pay, actual menu choice or category interest intensity.",
+          "reference_period": "Not time-bound; asks stated preference at the time of survey.",
+          "denominator_codes": [
+            "OTH_BEV",
+            "BREAD_PAST",
+            "BRK_LIGHT",
+            "OTH_FOOD",
+            "NO_PREF"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "OTH_BEV",
+              "label": "Other beverages",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAD_PAST",
+              "label": "Bread and pastries",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BRK_LIGHT",
+              "label": "Breakfast and light meals",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTH_FOOD",
+              "label": "Other food or drink",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREF",
+              "label": "No preference among these",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated single most-preferred broad planned product category for the confirmed caf\u00e9 concept; categories only, not named menu items, purchase intent or demand.",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student/segment membership is verified at sampling, not by this item.",
+          "limitations": "Category labels are broad and may overlap; no named menu items, exact prices or products are asserted. Student membership is verified later. Below RM10 is a spending band, not an exact offer. Results are stated preference only, not observed purchases or demand.",
+          "interpretation": "A single selection indicates stated relative preference among broad planned product categories under the stated concept context. The no-preference code is substantive and retained. This does not measure purchase, demand, willingness to pay, actual menu choice or category interest intensity.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not time-bound; asks stated preference at the time of survey."
+        },
+        "options": [
+          {
+            "code": "OTH_BEV",
+            "basis": null,
+            "label": "Other beverages",
+            "exclusive": false
+          },
+          {
+            "code": "BREAD_PAST",
+            "basis": null,
+            "label": "Bread and pastries",
+            "exclusive": false
+          },
+          {
+            "code": "BRK_LIGHT",
+            "basis": null,
+            "label": "Breakfast and light meals",
+            "exclusive": false
+          },
+          {
+            "code": "OTH_FOOD",
+            "basis": null,
+            "label": "Other food or drink",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREF",
+            "basis": null,
+            "label": "No preference among these",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:c880e755-6762-547e-b787-3b0bd65d9745",
+      "version": "aa2403cbaae618867ba0d50c7470479fab027864f6bfe63cdebe00072bb2b47f",
+      "question_text": "Thinking hypothetically about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, for a social visit, which ONE of these proposed features would most improve your experience? Select one.",
+      "objective_ids": [
+        "O05"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated preference for one explicitly hypothetical social-visit activity or atmosphere feature for a student-oriented caf\u00e9 concept (exploratory; not satisfaction, purchase intent or demand).",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, Penang; individual student eligibility is verified at sampling, not by this item.",
+          "interpretation": "Selection indicates relative stated appeal among proposed social-visit features in a hypothetical student-oriented caf\u00e9. It is not observed satisfaction, confirmed feature availability, demand or willingness to pay. NONE is a substantive response, not missing data.",
+          "reference_period": "",
+          "denominator_codes": [
+            "GAMES",
+            "CONVO",
+            "ACTIVITY",
+            "NOTICE",
+            "PHOTO",
+            "NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "GAMES",
+              "label": "Board or card games available to borrow during a social visit",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CONVO",
+              "label": "A dedicated conversation corner for small groups",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "ACTIVITY",
+              "label": "Simple shared table activities, such as cards or conversation prompts",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOTICE",
+              "label": "A community noticeboard for student group meetups",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PHOTO",
+              "label": "A casual photo spot for group visits",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "None of these would improve a social visit for me",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated preference for one explicitly hypothetical social-visit activity or atmosphere feature for a student-oriented caf\u00e9 concept (exploratory; not satisfaction, purchase intent or demand).",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, Penang; individual student eligibility is verified at sampling, not by this item.",
+          "limitations": "Features are hypothetical suggestions, not confirmed offerings. Single choice captures only the most preferred feature and not ratings or importance across all features. Student membership is verified later. Social-visit results may not generalize to other occasions. This item does not measure price, products, service formats or demand.",
+          "interpretation": "Selection indicates relative stated appeal among proposed social-visit features in a hypothetical student-oriented caf\u00e9. It is not observed satisfaction, confirmed feature availability, demand or willingness to pay. NONE is a substantive response, not missing data.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "GAMES",
+            "basis": null,
+            "label": "Board or card games available to borrow during a social visit",
+            "exclusive": false
+          },
+          {
+            "code": "CONVO",
+            "basis": null,
+            "label": "A dedicated conversation corner for small groups",
+            "exclusive": false
+          },
+          {
+            "code": "ACTIVITY",
+            "basis": null,
+            "label": "Simple shared table activities, such as cards or conversation prompts",
+            "exclusive": false
+          },
+          {
+            "code": "NOTICE",
+            "basis": null,
+            "label": "A community noticeboard for student group meetups",
+            "exclusive": false
+          },
+          {
+            "code": "PHOTO",
+            "basis": null,
+            "label": "A casual photo spot for group visits",
+            "exclusive": false
+          },
+          {
+            "code": "NONE",
+            "basis": null,
+            "label": "None of these would improve a social visit for me",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+      "version": "0b472f85e2d28f836667e499c662736676377870599c01a510f5db13a334a3e4",
+      "question_text": "Thinking hypothetically about a student-oriented caf\u00e9 in Alma, Penang with a spending band below RM10 per customer, which of these product categories would you most prefer? These are suggestions, not confirmed menu items. Select one.",
+      "objective_ids": [
+        "O02"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated preference among the planned caf\u00e9 product categories, framed as hypothetical suggestions rather than confirmed offerings; single choice.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma, Penang; student status and segment membership are verified at sampling, not by this item.",
+          "interpretation": "BEV, BAKE, BREAKFAST, or OTHER_FOOD indicates the respondent's single most-preferred broad category under a hypothetical framing. NONE indicates no preference among the listed categories. Results describe stated category preference only; they are not purchase intent, demand, or evidence that items will be offered.",
+          "reference_period": "Not applicable; no time window is required for this stated-preference item.",
+          "denominator_codes": [
+            "BEV",
+            "BAKE",
+            "BREAKFAST",
+            "OTHER_FOOD"
+          ],
+          "non_substantive_codes": [
+            "NONE"
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "BEV",
+              "label": "Other beverages",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BAKE",
+              "label": "Bread and pastries",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAKFAST",
+              "label": "Breakfast and light meals",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTHER_FOOD",
+              "label": "Other food or drink",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "No preference among these categories",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated preference among the planned caf\u00e9 product categories, framed as hypothetical suggestions rather than confirmed offerings; single choice.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma, Penang; student status and segment membership are verified at sampling, not by this item.",
+          "limitations": "Broad category labels are not named products and may overlap, especially OTHER_FOOD. No exact prices, package sizes, or service formats are specified; the below-RM10 band is context, not an offer. Preference is hypothetical and may not predict choice. Student segment membership is a sampling verification requirement.",
+          "interpretation": "BEV, BAKE, BREAKFAST, or OTHER_FOOD indicates the respondent's single most-preferred broad category under a hypothetical framing. NONE indicates no preference among the listed categories. Results describe stated category preference only; they are not purchase intent, demand, or evidence that items will be offered.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable; no time window is required for this stated-preference item."
+        },
+        "options": [
+          {
+            "code": "BEV",
+            "basis": null,
+            "label": "Other beverages",
+            "exclusive": false
+          },
+          {
+            "code": "BAKE",
+            "basis": null,
+            "label": "Bread and pastries",
+            "exclusive": false
+          },
+          {
+            "code": "BREAKFAST",
+            "basis": null,
+            "label": "Breakfast and light meals",
+            "exclusive": false
+          },
+          {
+            "code": "OTHER_FOOD",
+            "basis": null,
+            "label": "Other food or drink",
+            "exclusive": false
+          },
+          {
+            "code": "NONE",
+            "basis": null,
+            "label": "No preference among these categories",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:94d18123-0d9e-57fa-83fd-1dc6e79e7b1a",
+      "version": "6449dd40d197c023d0d251d79e63daed799ed16f3a578ea32fb878f6a5383a47",
+      "question_text": "A caf\u00e9 in Alma, Penang, for students, with spending below RM10 per customer, takeaway and delivery, advance ordering and quick collection. How interested would you be in using it for takeaway or delivery?",
+      "objective_ids": [
+        "O01"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated interest in using the confirmed caf\u00e9 concept for takeaway or delivery (Alma, Penang; students; below RM10 per customer; advance ordering and quick collection).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status and area familiarity are sampling/registry verification requirements, not assumed by this item.",
+          "interpretation": "Codes VI, SI, N, SU and NU form a five-point ordered interest scale; VI is highest stated interest and NU lowest. The construct is self-reported interest in takeaway or delivery use, not actual purchase, demand, dine-in, or preference between takeaway and delivery. No time window is measured.",
+          "reference_period": "Not applicable; general stated interest, no time window specified.",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "N",
+            "SU",
+            "NU"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "N",
+              "label": "Neither interested nor uninterested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat uninterested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NU",
+              "label": "Not at all interested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated interest in using the confirmed caf\u00e9 concept for takeaway or delivery (Alma, Penang; students; below RM10 per customer; advance ordering and quick collection).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status and area familiarity are sampling/registry verification requirements, not assumed by this item.",
+          "limitations": "Stimulus uses only confirmed concept, location, student segment, spending band, takeaway/delivery and features; no named menu items, exact prices, online/app channel, or dine-in is asserted. Student membership and area relevance are verified at sampling. 'Using it for takeaway or delivery' is not preference between those formats, and stated interest is not a forecast.",
+          "interpretation": "Codes VI, SI, N, SU and NU form a five-point ordered interest scale; VI is highest stated interest and NU lowest. The construct is self-reported interest in takeaway or delivery use, not actual purchase, demand, dine-in, or preference between takeaway and delivery. No time window is measured.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable; general stated interest, no time window specified."
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "N",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SU",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "NU",
+            "basis": null,
+            "label": "Not at all interested",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:24bfb5d4-7555-546c-93d0-4b5632598edf",
+      "version": "a74fbc9be522b6c16b811f5c74a063fab95167167f879014b3b71434eddad22c",
+      "question_text": "For a hypothetical social visit to a student-oriented caf\u00e9 in Alma, Penang (spending below RM10 per customer), which service mode would you most prefer if delivery and takeaway were available? Select one.",
+      "objective_ids": [
+        "O04"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated preference between the confirmed service fulfilment formats (delivery and takeaway) for a hypothetical social visit at the planned student-oriented caf\u00e9, with an explicit no-preference option.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma, Penang; individual student status is verified at sampling, not by this item.",
+          "interpretation": "Measures stated preference among the confirmed service fulfilment formats (Delivery and Takeaway) for a hypothetical social visit, with an explicit no-preference option. It is not actual channel use, satisfaction, or demand. Population is students as the confirmed target segment; membership is verified at sampling. The occasion is narrowed to the confirmed social visit. No dine-in option is proposed because it is not a confirmed format. Single-choice fixed options with codes DELIVERY, TAKEAWAY and NO_PREFERENCE.",
+          "reference_period": "Not applicable; hypothetical stated preference, no time window.",
+          "denominator_codes": [
+            "DELIVERY",
+            "TAKEAWAY",
+            "NO_PREFERENCE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "DELIVERY",
+              "label": "Delivery to my location",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAKEAWAY",
+              "label": "Takeaway to eat elsewhere",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference between these",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated preference between the confirmed service fulfilment formats (delivery and takeaway) for a hypothetical social visit at the planned student-oriented caf\u00e9, with an explicit no-preference option.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma, Penang; individual student status is verified at sampling, not by this item.",
+          "limitations": "Stated preference only; not observed behaviour or demand. Delivery and takeaway are planned formats, not existing services. Student status is not verified by this item. The below-RM10 spending band is not an exact priced offer. Social-visit framing may not generalise to other occasions. No dine-in or other modes are measured, so their preference cannot be estimated.",
+          "interpretation": "Measures stated preference among the confirmed service fulfilment formats (Delivery and Takeaway) for a hypothetical social visit, with an explicit no-preference option. It is not actual channel use, satisfaction, or demand. Population is students as the confirmed target segment; membership is verified at sampling. The occasion is narrowed to the confirmed social visit. No dine-in option is proposed because it is not a confirmed format. Single-choice fixed options with codes DELIVERY, TAKEAWAY and NO_PREFERENCE.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable; hypothetical stated preference, no time window."
+        },
+        "options": [
+          {
+            "code": "DELIVERY",
+            "basis": null,
+            "label": "Delivery to my location",
+            "exclusive": false
+          },
+          {
+            "code": "TAKEAWAY",
+            "basis": null,
+            "label": "Takeaway to eat elsewhere",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference between these",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:994e05f0-c304-51cf-9da4-085a8ebfc50c",
+      "version": "4ff01016b038cb5d5d9e4c7edd600393c85c5501b4f4f92f39f0901ce6b0256e",
+      "question_text": "Which of these planned product categories would you consider ordering at a caf\u00e9 in Alma, Penang, for students, with spending below RM10 per customer? Select all that apply. These are planned categories, not a confirmed menu.",
+      "objective_ids": [
+        "O02"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated consideration set across the four confirmed planned product categories (which categories would be acceptable to order, not which is most preferred) for the planned student-oriented caf\u00e9 in Alma, Penang.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in the Alma / Bukit Mertajam area, Penang; individual student status and segment membership are verified at sampling, not by this item.",
+          "interpretation": "Each selected category code indicates that the respondent would consider ordering from that broad planned category; the number of categories selected indicates breadth of consideration. Code NONE indicates no category would be considered. Results are category consideration shares within the stated student segment, not purchases, ranking, or preference intensity, and categories are not mutually exclusive.",
+          "reference_period": "Not applicable: no time window is required for stated category consideration.",
+          "denominator_codes": [
+            "BEV",
+            "BREAD_PASTRY",
+            "BREAKFAST_LIGHT",
+            "OTHER_FD",
+            "NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "BEV",
+              "label": "Other beverages",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAD_PASTRY",
+              "label": "Bread and pastries",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAKFAST_LIGHT",
+              "label": "Breakfast and light meals",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTHER_FD",
+              "label": "Other food or drink",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "None of these categories",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated consideration set across the four confirmed planned product categories (which categories would be acceptable to order, not which is most preferred) for the planned student-oriented caf\u00e9 in Alma, Penang.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in the Alma / Bukit Mertajam area, Penang; individual student status and segment membership are verified at sampling, not by this item.",
+          "limitations": "Labels are the confirmed broad planned categories only, not named menu items, prices or availability. Multi-select allows breadth to be overstated and does not yield a ranked order. Category consideration is not purchase intent, demand or profitability. Earlier single-choice O02 items measured a most-preferred category and remain the reference for that different response meaning. Location and spending band are context only; the property listing title is not the business concept. Segment membership is verified later at sampling.",
+          "interpretation": "Each selected category code indicates that the respondent would consider ordering from that broad planned category; the number of categories selected indicates breadth of consideration. Code NONE indicates no category would be considered. Results are category consideration shares within the stated student segment, not purchases, ranking, or preference intensity, and categories are not mutually exclusive.",
+          "max_selections": 4,
+          "min_selections": 1,
+          "exclusive_codes": [
+            "NONE"
+          ],
+          "response_format": "MULTIPLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable: no time window is required for stated category consideration."
+        },
+        "options": [
+          {
+            "code": "BEV",
+            "basis": null,
+            "label": "Other beverages",
+            "exclusive": false
+          },
+          {
+            "code": "BREAD_PASTRY",
+            "basis": null,
+            "label": "Bread and pastries",
+            "exclusive": false
+          },
+          {
+            "code": "BREAKFAST_LIGHT",
+            "basis": null,
+            "label": "Breakfast and light meals",
+            "exclusive": false
+          },
+          {
+            "code": "OTHER_FD",
+            "basis": null,
+            "label": "Other food or drink",
+            "exclusive": false
+          },
+          {
+            "code": "NONE",
+            "basis": null,
+            "label": "None of these categories",
+            "exclusive": true
+          }
+        ],
+        "selection_limits": [
+          1,
+          4
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:632d1281-0f24-547c-a67e-44f1a82482c0",
+      "version": "4612dcb01a99d6b8cd536ec4405a4017f6043f9d6774e914f107fdf2523c6043",
+      "question_text": "Thinking about a caf\u00e9 in Alma, Penang, aimed at students with spending below RM10 per customer, which one of these service modes would you most prefer? Select one.",
+      "objective_ids": [
+        "O04"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated preference among the confirmed service fulfilment formats (delivery, takeaway) for the planned student-oriented caf\u00e9, with a neutral no-preference option.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma, Penang; individual student status is verified at sampling, not by this item.",
+          "interpretation": "Measures stated preference among the two confirmed fulfilment formats only. Dine-in and other modes are excluded because they are not confirmed formats; walking is expected travel mode, not a service format. NOPREF captures genuine indifference and is reported separately from format preference.",
+          "reference_period": "",
+          "denominator_codes": [
+            "DEL",
+            "TAKE",
+            "NOPREF"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "DEL",
+              "label": "Delivery to my location",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAKE",
+              "label": "Takeaway to eat elsewhere",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOPREF",
+              "label": "No preference between these",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated preference among the confirmed service fulfilment formats (delivery, takeaway) for the planned student-oriented caf\u00e9, with a neutral no-preference option.",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma, Penang; individual student status is verified at sampling, not by this item.",
+          "limitations": "No price, delivery fee, delivery radius or minimum order is specified, so preference is not conditioned on cost or availability. Delivery feasibility to respondents' locations is unverified. Results reflect stated preference, not actual channel use or demand.",
+          "interpretation": "Measures stated preference among the two confirmed fulfilment formats only. Dine-in and other modes are excluded because they are not confirmed formats; walking is expected travel mode, not a service format. NOPREF captures genuine indifference and is reported separately from format preference.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "DEL",
+            "basis": null,
+            "label": "Delivery to my location",
+            "exclusive": false
+          },
+          {
+            "code": "TAKE",
+            "basis": null,
+            "label": "Takeaway to eat elsewhere",
+            "exclusive": false
+          },
+          {
+            "code": "NOPREF",
+            "basis": null,
+            "label": "No preference between these",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+      "version": "fd920885dda23a58929aaaca0a2404862df0a666eac89a491e44442d9556ff99",
+      "question_text": "Thinking about a social visit with friends or classmates, how interested would you be in a planned caf\u00e9 in Alma, Penang, aimed at students with spending below RM10 per customer? Select one.",
+      "objective_ids": [
+        "O06"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Occasion-anchored stated interest in the planned student-oriented caf\u00e9 concept for a social visit with friends or classmates (Alma, Penang; spending band below RM10 per customer).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status is verified at sampling, not by this item.",
+          "interpretation": "Measures strength of stated interest in the confirmed concept under one confirmed occasion (social visit with friends or classmates), for the confirmed student target group, at the confirmed Alma location and below-RM10 spending band. Deliberate narrowing: prior O06 entries measured general concept interest; this item differs in measurement context by anchoring to the confirmed occasion. Interest is not purchase intent, demand, satisfaction or a verified segment estimate; comparing interest across segments requires the separate classifier item and verified membership. NS is deliberately available so unsure respondents are not forced onto the interest scale.",
+          "reference_period": "None required; stated interest at time of response, not tied to a time window.",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "N",
+            "SU",
+            "NU",
+            "NS"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "N",
+              "label": "Neither interested nor uninterested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat uninterested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NU",
+              "label": "Not at all interested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NS",
+              "label": "Not sure",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Occasion-anchored stated interest in the planned student-oriented caf\u00e9 concept for a social visit with friends or classmates (Alma, Penang; spending band below RM10 per customer).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status is verified at sampling, not by this item.",
+          "limitations": "Hypothetical concept; no offering exists yet, so responses are stated interest only. Student segment membership, area familiarity and any segment split are unverified here and must be established at sampling. Occasion anchoring reduces direct comparability with general concept-interest items and may prime social use over solo use. The second-floor shop lot, takeaway and delivery formats, advance ordering and quick collection are not described in the stem, so responses should not be read as feature or format evaluation. Public transport as expected travel mode is not referenced. No reference period implies results are not a forecast. Single item, no reliability estimate; not an approval, publication or viability claim.",
+          "interpretation": "Measures strength of stated interest in the confirmed concept under one confirmed occasion (social visit with friends or classmates), for the confirmed student target group, at the confirmed Alma location and below-RM10 spending band. Deliberate narrowing: prior O06 entries measured general concept interest; this item differs in measurement context by anchoring to the confirmed occasion. Interest is not purchase intent, demand, satisfaction or a verified segment estimate; comparing interest across segments requires the separate classifier item and verified membership. NS is deliberately available so unsure respondents are not forced onto the interest scale.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "None required; stated interest at time of response, not tied to a time window."
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "N",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SU",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "NU",
+            "basis": null,
+            "label": "Not at all interested",
+            "exclusive": false
+          },
+          {
+            "code": "NS",
+            "basis": null,
+            "label": "Not sure",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:ac2e0b21-9bf7-5ec4-bdd7-9d4df779ceed",
+      "version": "43776238c500d91872becccb4db76989ac8eeb818afb4713886e2bc792228130",
+      "question_text": "Are you currently a student? Select one.",
+      "objective_ids": [
+        "O06"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Self-reported current student segment membership (segment-identification support item; not a measure of caf\u00e9 interest or verified external membership).",
+          "population": "Respondents to the Alma/Bukit Mertajam, Penang caf\u00e9 study; this support item records self-reported student status only, not verified eligibility.",
+          "interpretation": "YES_STUDENT indicates self-reported current student membership; NO_NOT_STUDENT indicates self-reported non-membership; PREFER_NOT_SAY indicates declined response. This item is a segment-identification support measure only and must be linked same-session to an independently answered interest item; it is not an interest, demand or verified-membership finding.",
+          "reference_period": "Current status at the time of survey.",
+          "denominator_codes": [
+            "YES_STUDENT",
+            "NO_NOT_STUDENT"
+          ],
+          "non_substantive_codes": [
+            "PREFER_NOT_SAY"
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "YES_STUDENT",
+              "label": "Yes, I am currently a student",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_NOT_STUDENT",
+              "label": "No, I am not currently a student",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_SAY",
+              "label": "Prefer not to say",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Self-reported current student segment membership (segment-identification support item; not a measure of caf\u00e9 interest or verified external membership).",
+          "population": "Respondents to the Alma/Bukit Mertajam, Penang caf\u00e9 study; this support item records self-reported student status only, not verified eligibility.",
+          "limitations": "Self-report only; does not verify enrolment, institution, study-area presence or eligibility. 'Student' is undefined and may be interpreted differently. It does not measure interest or demand. Same-session linkage to the interest item is required. PREFER_NOT_SAY is non-response for shares. No confirmed caf\u00e9 offering is referenced by this support item.",
+          "interpretation": "YES_STUDENT indicates self-reported current student membership; NO_NOT_STUDENT indicates self-reported non-membership; PREFER_NOT_SAY indicates declined response. This item is a segment-identification support measure only and must be linked same-session to an independently answered interest item; it is not an interest, demand or verified-membership finding.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Current status at the time of survey."
+        },
+        "options": [
+          {
+            "code": "YES_STUDENT",
+            "basis": null,
+            "label": "Yes, I am currently a student",
+            "exclusive": false
+          },
+          {
+            "code": "NO_NOT_STUDENT",
+            "basis": null,
+            "label": "No, I am not currently a student",
+            "exclusive": false
+          },
+          {
+            "code": "PREFER_NOT_SAY",
+            "basis": null,
+            "label": "Prefer not to say",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:ea1f7d26-224e-5e68-92ed-2ab6c2e67e76",
+      "version": "d0644a9e63b4aee02bc6745a28d73e633e239be6f6108b5da558542646b192a9",
+      "question_text": "For a social visit with friends or classmates at a caf\u00e9 in Alma, Penang (students, spending below RM10), which one planned product category would you most prefer? Select one. These are planned categories, not a confirmed menu.",
+      "objective_ids": [
+        "O02"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated single most-preferred planned product category, anchored to a social visit with friends or classmates, at the planned student-oriented caf\u00e9 in Alma, Penang (spending band below RM10 per customer). Categories only; not named menu items, purchase intent, demand or satisfaction.",
+          "population": "Students identified as the confirmed target customer group for the planned caf\u00e9 in the Alma / Bukit Mertajam area, Penang; individual student status and segment membership are verified at sampling, not by this item.",
+          "interpretation": "Responses record which one confirmed planned product category a respondent says they would most prefer for the confirmed social-visit occasion. Each of the four category codes is a category-level preference; NO_PREFERENCE means no category named is preferred and is not a category choice. Because selection is forced to one option, single-code values describe stated preference only, not assortment adequacy, purchase intent, demand or price acceptance.",
+          "reference_period": "Not applicable: single stated-preference judgement with no recall window required.",
+          "denominator_codes": [
+            "OTHER_BEVERAGES",
+            "BREAD_AND_PASTRIES",
+            "BREAKFAST_LIGHT_MEALS",
+            "OTHER_FOOD_OR_DRINK"
+          ],
+          "non_substantive_codes": [
+            "NO_PREFERENCE"
+          ]
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "OTHER_BEVERAGES",
+              "label": "Other beverages",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAD_AND_PASTRIES",
+              "label": "Bread and pastries",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAKFAST_LIGHT_MEALS",
+              "label": "Breakfast and light meals",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTHER_FOOD_OR_DRINK",
+              "label": "Other food or drink",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these categories",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated single most-preferred planned product category, anchored to a social visit with friends or classmates, at the planned student-oriented caf\u00e9 in Alma, Penang (spending band below RM10 per customer). Categories only; not named menu items, purchase intent, demand or satisfaction.",
+          "population": "Students identified as the confirmed target customer group for the planned caf\u00e9 in the Alma / Bukit Mertajam area, Penang; individual student status and segment membership are verified at sampling, not by this item.",
+          "limitations": "Stated preference, not observed purchase or demand; the spending band below RM10 is a band, not an exact offer, and no price is attached to any category. Categories are broad planned categories, not named or approved menu items, so results cannot support item-level decisions. Occasion anchoring narrows interpretation to the social-visit context and is not comparable to unanchored category items. Forced single choice cannot show breadth of acceptable categories. Student membership is a sampling-stage verification requirement, not established by this item. Alma, Penang is the confirmed area; no catchment or study-area definition is asserted.",
+          "interpretation": "Responses record which one confirmed planned product category a respondent says they would most prefer for the confirmed social-visit occasion. Each of the four category codes is a category-level preference; NO_PREFERENCE means no category named is preferred and is not a category choice. Because selection is forced to one option, single-code values describe stated preference only, not assortment adequacy, purchase intent, demand or price acceptance.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable: single stated-preference judgement with no recall window required."
+        },
+        "options": [
+          {
+            "code": "OTHER_BEVERAGES",
+            "basis": null,
+            "label": "Other beverages",
+            "exclusive": false
+          },
+          {
+            "code": "BREAD_AND_PASTRIES",
+            "basis": null,
+            "label": "Bread and pastries",
+            "exclusive": false
+          },
+          {
+            "code": "BREAKFAST_LIGHT_MEALS",
+            "basis": null,
+            "label": "Breakfast and light meals",
+            "exclusive": false
+          },
+          {
+            "code": "OTHER_FOOD_OR_DRINK",
+            "basis": null,
+            "label": "Other food or drink",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference among these categories",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+      "version": "7ba7d148227659b2a811af8668cd231355c1e953225c54f77efecddce3c42501",
+      "question_text": "Thinking hypothetically about a social visit with friends or classmates at a student-oriented caf\u00e9 in Alma, Penang (spending below RM10 per customer), which one of these planned product categories would you most prefer? Select one.",
+      "objective_ids": [
+        "O02"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Occasion-anchored stated preference among the confirmed planned product categories for a hypothetical student-oriented caf\u00e9, single most-preferred category during a social visit (not purchase intent, demand or a named menu item).",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma / Bukit Mertajam, Penang; individual student status and segment membership are sampling and registry verification requirements, not assumed or measured by this item.",
+          "interpretation": "A selected category code records the single planned product category the respondent says they would most prefer for a hypothetical social visit, given the stated spending band. Codes are category labels only; they do not identify a named item, an order, a price, or a confirmed offering. NO_PREFERENCE records that no single category is preferred and is not counted as a category preference. Results describe relative stated preference within the four-category set for this anchored occasion only, and cannot be read as purchase intent, willingness to pay, demand or forecast. Differences from the unanchored O02 items are attributable to the occasion anchor and are not a replication.",
+          "reference_period": "None required: hypothetical stated preference, not a recall or usage window.",
+          "denominator_codes": [
+            "OTHER_BEVERAGES",
+            "BREAD_AND_PASTRIES",
+            "BREAKFAST_AND_LIGHT_MEALS",
+            "OTHER_FOOD_OR_DRINK"
+          ],
+          "non_substantive_codes": [
+            "NO_PREFERENCE"
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "OTHER_BEVERAGES",
+              "label": "Other beverages",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAD_AND_PASTRIES",
+              "label": "Bread and pastries",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAKFAST_AND_LIGHT_MEALS",
+              "label": "Breakfast and light meals",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTHER_FOOD_OR_DRINK",
+              "label": "Other food or drink",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these categories",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Occasion-anchored stated preference among the confirmed planned product categories for a hypothetical student-oriented caf\u00e9, single most-preferred category during a social visit (not purchase intent, demand or a named menu item).",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 in Alma / Bukit Mertajam, Penang; individual student status and segment membership are sampling and registry verification requirements, not assumed or measured by this item.",
+          "limitations": "Category labels are broad and not approved menu items, so within-category variation is invisible and 'Other' labels may be interpreted unevenly. The occasion anchor (social visit) narrows the construct; findings do not generalise to other occasions such as solo study or takeaway. Hypothetical framing may invite speculative answers, and stated preference is not observed choice, willingness to pay or demand. Single choice suppresses multi-category interest, which the prior consideration-set item probes instead. Spending band below RM10 is a stated band, not an exact priced offer. No coverage claim or approval is implied.",
+          "interpretation": "A selected category code records the single planned product category the respondent says they would most prefer for a hypothetical social visit, given the stated spending band. Codes are category labels only; they do not identify a named item, an order, a price, or a confirmed offering. NO_PREFERENCE records that no single category is preferred and is not counted as a category preference. Results describe relative stated preference within the four-category set for this anchored occasion only, and cannot be read as purchase intent, willingness to pay, demand or forecast. Differences from the unanchored O02 items are attributable to the occasion anchor and are not a replication.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "None required: hypothetical stated preference, not a recall or usage window."
+        },
+        "options": [
+          {
+            "code": "OTHER_BEVERAGES",
+            "basis": null,
+            "label": "Other beverages",
+            "exclusive": false
+          },
+          {
+            "code": "BREAD_AND_PASTRIES",
+            "basis": null,
+            "label": "Bread and pastries",
+            "exclusive": false
+          },
+          {
+            "code": "BREAKFAST_AND_LIGHT_MEALS",
+            "basis": null,
+            "label": "Breakfast and light meals",
+            "exclusive": false
+          },
+          {
+            "code": "OTHER_FOOD_OR_DRINK",
+            "basis": null,
+            "label": "Other food or drink",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference among these categories",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+      "version": "bc44ad749b9c1b98b7ea8e028934029875c9f1b8f43f5551d984605811cd70de",
+      "question_text": "Thinking hypothetically about a caf\u00e9 for students in Alma, Penang (below RM10 per customer), if it could offer only one of its confirmed service modes, which would you prefer it to prioritise? Select one.",
+      "objective_ids": [
+        "O04"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated prioritisation preference between the two confirmed service fulfilment modes (delivery, takeaway) for a hypothetical student-oriented caf\u00e9; not actual channel use, satisfaction or demand.",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status and segment membership are verified at sampling, not by this item.",
+          "interpretation": "Single-choice record of which confirmed service mode a respondent would have the caf\u00e9 prioritise if only one could be emphasised. PRIORITISE_DELIVERY and PRIORITISE_TAKEAWAY indicate a directional preference between the confirmed formats; NO_PREFERENCE indicates no directional preference and is not treated as refusal. This is a deliberate narrowing from prior O04 items that asked personal use preference: the response meaning here is relative allocation priority, which is why the stem imposes a single-mode constraint. The item does not measure usage, willingness to pay, satisfaction, purchase intent or demand, and it cannot be read as evidence that either mode is offered in practice.",
+          "reference_period": "None required; stated preference is not time-bound.",
+          "denominator_codes": [
+            "PRIORITISE_DELIVERY",
+            "PRIORITISE_TAKEAWAY",
+            "NO_PREFERENCE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "PRIORITISE_DELIVERY",
+              "label": "Prioritise delivery",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PRIORITISE_TAKEAWAY",
+              "label": "Prioritise takeaway",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference between the two",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated prioritisation preference between the two confirmed service fulfilment modes (delivery, takeaway) for a hypothetical student-oriented caf\u00e9; not actual channel use, satisfaction or demand.",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status and segment membership are verified at sampling, not by this item.",
+          "limitations": "Exploratory stated preference only; the forced single-format framing is a hypothetical constraint and may overstate directional preference relative to an unconstrained choice. Both modes are confirmed formats but confirming a format does not confirm operational feasibility, pricing, coverage or volume. Ranks, amounts and reasons are not captured. Students are the confirmed target customers, but awareness of the Alma location and student membership are verified at sampling, not by this item. Results are not projections of demand, revenue or actual channel use, and no report mapping is established for O04.",
+          "interpretation": "Single-choice record of which confirmed service mode a respondent would have the caf\u00e9 prioritise if only one could be emphasised. PRIORITISE_DELIVERY and PRIORITISE_TAKEAWAY indicate a directional preference between the confirmed formats; NO_PREFERENCE indicates no directional preference and is not treated as refusal. This is a deliberate narrowing from prior O04 items that asked personal use preference: the response meaning here is relative allocation priority, which is why the stem imposes a single-mode constraint. The item does not measure usage, willingness to pay, satisfaction, purchase intent or demand, and it cannot be read as evidence that either mode is offered in practice.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "None required; stated preference is not time-bound."
+        },
+        "options": [
+          {
+            "code": "PRIORITISE_DELIVERY",
+            "basis": null,
+            "label": "Prioritise delivery",
+            "exclusive": false
+          },
+          {
+            "code": "PRIORITISE_TAKEAWAY",
+            "basis": null,
+            "label": "Prioritise takeaway",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference between the two",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:97588e61-ef1d-562d-a805-d1fe8cbe45c9",
+      "version": "3b20b5e274b472f7e46fc486f87d8811f8fa8926f54ac2bfe47d5afde6350251",
+      "question_text": "A planned caf\u00e9 in Alma, Penang, for students with spending below RM10 per customer, would offer advance ordering and quick collection. Which of these two would improve your caf\u00e9 experience more? Select one.",
+      "objective_ids": [
+        "O05"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated relative preference between the two confirmed customer-facing experience features (advance ordering versus quick collection) for the planned student-oriented caf\u00e9 in Alma, Penang; a pairwise feature preference, not feature importance across invented features.",
+          "population": "Students identified as the target customer group of the planned caf\u00e9 in Alma, Penang; individual student status and segment membership are verified at sampling, not asserted by this item.",
+          "interpretation": "AO and QC compare the two confirmed features directly; BOTH and NEITHER absorb indifference. A larger AO share indicates relatively stronger stated preference for ordering in advance; a larger QC share indicates relatively stronger preference for short-wait collection. Results describe relative stated preference within this pair only; they are not feature importance overall, willingness to pay, demand, satisfaction or purchase intent. Report the full four-code distribution and item non-response separately.",
+          "reference_period": "Not applicable; stated preference recorded at time of response, with no recall window.",
+          "denominator_codes": [
+            "AO",
+            "QC",
+            "BOTH",
+            "NEITHER"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "AO",
+              "label": "Advance ordering \u2014 placing my order before I arrive",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "QC",
+              "label": "Quick collection \u2014 collecting my order with little waiting",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BOTH",
+              "label": "Both would improve my experience about equally",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither of these would improve my experience",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated relative preference between the two confirmed customer-facing experience features (advance ordering versus quick collection) for the planned student-oriented caf\u00e9 in Alma, Penang; a pairwise feature preference, not feature importance across invented features.",
+          "population": "Students identified as the target customer group of the planned caf\u00e9 in Alma, Penang; individual student status and segment membership are verified at sampling, not asserted by this item.",
+          "limitations": "A two-feature choice cannot show importance against unlisted or bundled features. No channel, price, timing, menu item or fulfilment format is specified; respondents may interpret 'advance ordering' differently because no channel is confirmed. Single-choice self-report under hypothetical framing. Segment membership and area familiarity are sampling-stage verification requirements. Wording and labels require cognitive pretesting before any use; this is a proposal only.",
+          "interpretation": "AO and QC compare the two confirmed features directly; BOTH and NEITHER absorb indifference. A larger AO share indicates relatively stronger stated preference for ordering in advance; a larger QC share indicates relatively stronger preference for short-wait collection. Results describe relative stated preference within this pair only; they are not feature importance overall, willingness to pay, demand, satisfaction or purchase intent. Report the full four-code distribution and item non-response separately.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable; stated preference recorded at time of response, with no recall window."
+        },
+        "options": [
+          {
+            "code": "AO",
+            "basis": null,
+            "label": "Advance ordering \u2014 placing my order before I arrive",
+            "exclusive": false
+          },
+          {
+            "code": "QC",
+            "basis": null,
+            "label": "Quick collection \u2014 collecting my order with little waiting",
+            "exclusive": false
+          },
+          {
+            "code": "BOTH",
+            "basis": null,
+            "label": "Both would improve my experience about equally",
+            "exclusive": false
+          },
+          {
+            "code": "NEITHER",
+            "basis": null,
+            "label": "Neither of these would improve my experience",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+      "version": "516823e936a4e585526ce4c23002b882afadfc25a5f4a739b5a3f5e3116ec751",
+      "question_text": "Thinking about a caf\u00e9 in Alma, Penang, aimed at students with spending below RM10 per customer, how interested would you be in visiting it for a social visit with friends or classmates? Select one.",
+      "objective_ids": [
+        "O06"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Occasion-anchored stated interest in the confirmed student-oriented caf\u00e9 concept for a social visit with friends or classmates (Alma, Penang; spending band below RM10 per customer).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status is verified at sampling, not by this item.",
+          "interpretation": "Records self-reported interest in visiting the confirmed caf\u00e9 concept for a social visit with friends or classmates. Higher codes indicate greater stated interest; NS captures genuine uncertainty. Not purchase intent, demand, satisfaction or verified segment membership.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NN",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "NS"
+          ]
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NN",
+              "label": "Neither interested nor uninterested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat uninterested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VU",
+              "label": "Not at all interested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NS",
+              "label": "Not sure",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Occasion-anchored stated interest in the confirmed student-oriented caf\u00e9 concept for a social visit with friends or classmates (Alma, Penang; spending band below RM10 per customer).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang, identified as the confirmed target customer group; individual student status is verified at sampling, not by this item.",
+          "limitations": "Stated interest only; no behavioural or demand inference. Occasion is fixed to social visit, so other occasions are not measured. Student segment membership and area familiarity are verified at sampling. Concept is described by category and price band, not named menu items or exact prices.",
+          "interpretation": "Records self-reported interest in visiting the confirmed caf\u00e9 concept for a social visit with friends or classmates. Higher codes indicate greater stated interest; NS captures genuine uncertainty. Not purchase intent, demand, satisfaction or verified segment membership.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NN",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SU",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "VU",
+            "basis": null,
+            "label": "Not at all interested",
+            "exclusive": false
+          },
+          {
+            "code": "NS",
+            "basis": null,
+            "label": "Not sure",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:297484c7-426f-55bd-b37a-2dfe4fb8ff10",
+      "version": "f3bcaa37e8aece5decdd7147c84438af637c5a212879adc39f7ea7808ef811fb",
+      "question_text": "Thinking about the confirmed caf\u00e9 concept in Alma, Penang \u2014 a second-floor shop lot targeting students, with per-customer spending below RM10 \u2014 how interested would you be in visiting it? Select one.",
+      "objective_ids": [
+        "O01"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated interest in visiting the confirmed caf\u00e9 concept (Alma, Penang; students; below RM10 per customer).",
+          "population": "Students identified as the confirmed target customer group for the planned caf\u00e9 in Alma, Penang; individual student status is verified at sampling, not by this item.",
+          "interpretation": "Single-choice stated interest in visiting the confirmed concept, not purchase intent, demand or actual visits. Construct narrowed to visiting interest to avoid overlap with prior occasion and service-mode items. DK is a non-substantive response reported separately.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NN",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ]
+        },
+        "question_purpose": "VALIDATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NN",
+              "label": "Neither interested nor uninterested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat uninterested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VU",
+              "label": "Very uninterested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DK",
+              "label": "Don't know / not sure",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated interest in visiting the confirmed caf\u00e9 concept (Alma, Penang; students; below RM10 per customer).",
+          "population": "Students identified as the confirmed target customer group for the planned caf\u00e9 in Alma, Penang; individual student status is verified at sampling, not by this item.",
+          "limitations": "Stated interest only; no price, menu or service format is asserted. Second-floor location and student segment are described, not verified per respondent. No reference period applies. Results are not demand forecasts and do not establish viability.",
+          "interpretation": "Single-choice stated interest in visiting the confirmed concept, not purchase intent, demand or actual visits. Construct narrowed to visiting interest to avoid overlap with prior occasion and service-mode items. DK is a non-substantive response reported separately.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NN",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SU",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "VU",
+            "basis": null,
+            "label": "Very uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "DK",
+            "basis": null,
+            "label": "Don't know / not sure",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+      "version": "81b21eb62cfbf5223be146581b97878c416d6ce27a555ee177558d77d72d5b3e",
+      "question_text": "Are you currently a student in the Alma / Bukit Mertajam area, Penang? Select one.",
+      "objective_ids": [
+        "O06"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Self-reported current student segment membership scoped to the Alma / Bukit Mertajam study area (segment-identification support item; not a measure of caf\u00e9 interest).",
+          "population": "Respondents to the Alma / Bukit Mertajam, Penang caf\u00e9 study; the item records self-reported student status and area scope only, not verified enrolment or registry eligibility.",
+          "interpretation": "Code STUDENT_ALMA identifies respondents who self-report membership in the declared target segment (students in the confirmed Alma, Penang location) for later linkage to an independently answered interest item. STUDENT_ELSEWHERE and NOT_STUDENT fall outside the declared segment for that linkage but stay in the denominator. PREFER_NOT_TO_SAY is reported separately and never assigned to a segment. No answer is treated as an interest observation.",
+          "reference_period": "Status at the time of the survey",
+          "denominator_codes": [
+            "STUDENT_ALMA",
+            "STUDENT_ELSEWHERE",
+            "NOT_STUDENT"
+          ],
+          "non_substantive_codes": [
+            "PREFER_NOT_TO_SAY"
+          ]
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "STUDENT_ALMA",
+              "label": "Yes, I am currently a student in the Alma / Bukit Mertajam area",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "STUDENT_ELSEWHERE",
+              "label": "Yes, I am currently a student, but not in the Alma / Bukit Mertajam area",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOT_STUDENT",
+              "label": "No, I am not currently a student",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_SAY",
+              "label": "Prefer not to say",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Self-reported current student segment membership scoped to the Alma / Bukit Mertajam study area (segment-identification support item; not a measure of caf\u00e9 interest).",
+          "population": "Respondents to the Alma / Bukit Mertajam, Penang caf\u00e9 study; the item records self-reported student status and area scope only, not verified enrolment or registry eligibility.",
+          "limitations": "Self-report only; enrolment and area residence are not verified, so segment membership remains unverified until sampling checks. The item measures classification, not interest, preference or demand, and must be fielded in the same session as any interest item to be linkable. Area scope relies on respondent recognition of Alma / Bukit Mertajam without a drawn boundary. Options assume a single current enrolment. The construct is narrowed from plain student status by adding area scope; if the previously banked student-status item is retained unchanged, both should not be reported as separate findings.",
+          "interpretation": "Code STUDENT_ALMA identifies respondents who self-report membership in the declared target segment (students in the confirmed Alma, Penang location) for later linkage to an independently answered interest item. STUDENT_ELSEWHERE and NOT_STUDENT fall outside the declared segment for that linkage but stay in the denominator. PREFER_NOT_TO_SAY is reported separately and never assigned to a segment. No answer is treated as an interest observation.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Status at the time of the survey"
+        },
+        "options": [
+          {
+            "code": "STUDENT_ALMA",
+            "basis": null,
+            "label": "Yes, I am currently a student in the Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "STUDENT_ELSEWHERE",
+            "basis": null,
+            "label": "Yes, I am currently a student, but not in the Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "NOT_STUDENT",
+            "basis": null,
+            "label": "No, I am not currently a student",
+            "exclusive": false
+          },
+          {
+            "code": "PREFER_NOT_TO_SAY",
+            "basis": null,
+            "label": "Prefer not to say",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    },
+    {
+      "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+      "version": "4c2f229012eaf10d714a38fc4b40870c302566253dce7cb84bd954a5ca8345bb",
+      "question_text": "Thinking hypothetically about a planned student-oriented caf\u00e9 in Alma, Penang, with a spending band below RM10 per customer, which one of the following would you most likely find such a caf\u00e9 useful for? Select one.",
+      "objective_ids": [
+        "O01"
+      ],
+      "measurement_specification": {
+        "rules": {
+          "construct": "Stated hypothetical occasion usefulness of the planned student-oriented caf\u00e9 concept (exploratory; not purchase intent, demand or actual visits).",
+          "population": "Students identified as the confirmed target customer group for the planned caf\u00e9 in Alma, Penang; individual student status and area familiarity are verified at sampling, not by this item.",
+          "interpretation": "Single most-useful hypothetical occasion for the planned caf\u00e9. SOC reflects the confirmed intended occasion; COLLECT and DELIV reflect confirmed customer-facing features and fulfilment formats framed as hypothetical uses, not confirmed offerings. NONE captures no occasion among the listed alternatives. Results describe stated hypothetical usefulness only, not demand, frequency or willingness to pay.",
+          "reference_period": "",
+          "denominator_codes": [
+            "SOC",
+            "SOLO",
+            "STUDY",
+            "COLLECT",
+            "DELIV",
+            "NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "question_purpose": "EXPLORATION",
+        "obligation": "OPTIONAL",
+        "legacy_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "SOC",
+              "label": "A social visit with friends or classmates",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOLO",
+              "label": "A quiet solo break",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "STUDY",
+              "label": "Studying or doing coursework",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "COLLECT",
+              "label": "Quick collection of an advance order",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DELIV",
+              "label": "Having an order delivered to my location",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "No occasion among these",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated hypothetical occasion usefulness of the planned student-oriented caf\u00e9 concept (exploratory; not purchase intent, demand or actual visits).",
+          "population": "Students identified as the confirmed target customer group for the planned caf\u00e9 in Alma, Penang; individual student status and area familiarity are verified at sampling, not by this item.",
+          "limitations": "Exploratory and hypothetical; no named menu items, prices or opening hours are described, so responses cannot be read as purchase intent. Option set is not exhaustive of all possible occasions. Student segment membership is verified at sampling. Alma location is a property address, not an approved catchment.",
+          "interpretation": "Single most-useful hypothetical occasion for the planned caf\u00e9. SOC reflects the confirmed intended occasion; COLLECT and DELIV reflect confirmed customer-facing features and fulfilment formats framed as hypothetical uses, not confirmed offerings. NONE captures no occasion among the listed alternatives. Results describe stated hypothetical usefulness only, not demand, frequency or willingness to pay.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "options": [
+          {
+            "code": "SOC",
+            "basis": null,
+            "label": "A social visit with friends or classmates",
+            "exclusive": false
+          },
+          {
+            "code": "SOLO",
+            "basis": null,
+            "label": "A quiet solo break",
+            "exclusive": false
+          },
+          {
+            "code": "STUDY",
+            "basis": null,
+            "label": "Studying or doing coursework",
+            "exclusive": false
+          },
+          {
+            "code": "COLLECT",
+            "basis": null,
+            "label": "Quick collection of an advance order",
+            "exclusive": false
+          },
+          {
+            "code": "DELIV",
+            "basis": null,
+            "label": "Having an order delivered to my location",
+            "exclusive": false
+          },
+          {
+            "code": "NONE",
+            "basis": null,
+            "label": "No occasion among these",
+            "exclusive": false
+          }
+        ],
+        "selection_limits": [
+          1,
+          1
+        ]
+      },
+      "evidence_mapping_status": "PENDING_SCIENTIFIC_REVIEW"
+    }
+  ],
+  "prepared_policy": null,
+  "cloud_execution_required": false,
+  "publication_authorized": false
+}

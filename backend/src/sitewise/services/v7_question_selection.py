@@ -8,6 +8,10 @@ from sitewise.project1.qg_v7_store import _bind
 from sitewise.services import question_provenance
 
 TABLE = 'public.m2_qg_v7_pool_decisions'
+# Owner CP-S4 simplification: advisory until final research review. No publication authority.
+DEFERRED_RESEARCH_RULES=frozenset({'OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE',
+    'QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED','OBJECTIVE_NOT_ELIGIBLE'})
+DEVELOPMENT_POLICY='S4-DEFERRED-RESEARCH-REVIEW/1'
 
 def adopted(conn):
     return conn.execute(text("SELECT to_regclass(:t)"), {'t': TABLE}).scalar() is not None
@@ -48,15 +52,45 @@ def requirements(conn, *, actor_id, assessment_id):
     resolved = objective_resolution.resolve_from_records(records)
     return {str(o['qg_identity']):o['evidence_requirement'] for o in resolved['objectives']}
 
-def reasons(row, source, provenance, conn=None, requirement=None):
+def compatibility(row, source, provenance, conn=None):
+    if str(row['bcb_fingerprint']) == str(provenance['bcb_fingerprint']):
+        return {'status':'COMPATIBLE','reasons':[]}
+    if conn is None:
+        return {'status':'REVIEW_REQUIRED','reasons':['Original source evidence is unavailable for comparison.']}
+    from sitewise.project1.qg_v7_input import _restored_facts
+    packet=conn.execute(text('SELECT packet_json FROM public.m2_business_contexts '
+        'WHERE assessment_id=:a AND owner_user_id=:u AND packet_hash=:h '
+        "AND lifecycle_status='PERSISTED' ORDER BY created_at DESC LIMIT 1"),
+        {'a':str(row['assessment_id']),'u':str(row['owner_user_id']),'h':row['bcb_fingerprint']}).scalar_one_or_none()
+    if not packet or not packet.get('restored_v3'):
+        return {'status':'REVIEW_REQUIRED','reasons':['Original source-bound business attributes cannot be resolved; review their measurement dependencies.']}
+    body=row['question_json']; legacy=body.get('legacy_candidate') or {}
+    refs=legacy.get('used_confirmed_facts') or body.get('source_refs') or []
+    original=_restored_facts(packet)
+    current_values={f.value for f in source.confirmed_bcb}
+    referenced=[f for f in original if f.source_ref in refs]
+    if not referenced:
+        return {'status':'REVIEW_REQUIRED','reasons':['The original question has no resolvable factual dependency mapping.']}
+    changed=[f.value for f in referenced if f.value not in current_values]
+    objective=next((o for o in source.objectives if o.objective_id==row['objective_id']),None)
+    if objective and not objective.ready_for(body.get('question_purpose')):
+        changed.append('Required measurement stimulus is not ready for this question purpose.')
+    return {'status':'REVIEW_REQUIRED' if changed else 'COMPATIBLE',
+        'reasons':['Original cited premise requires review against the current context: '+v for v in changed]}
+
+
+def _all_reasons(row, source, provenance, conn=None, requirement=None, *, confirmation=True):
     out=[]
     if row.get('superseded_by_question_id'):out.append('QUESTION_VERSION_SUPERSEDED')
     if requirement != "QUESTIONNAIRE": out.append("OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE")
     if question_provenance.eligibility(row) != 'ELIGIBLE': out.append('PROVENANCE_NOT_ELIGIBLE')
     if row['state'] != 'APPROVED': out.append('NOT_APPROVED')
-    if str(row['bcb_fingerprint']) != str(provenance['bcb_fingerprint']): out.append('NEEDS_REVALIDATION')
+    if confirmation and compatibility(row,source,provenance,conn)['status']!='COMPATIBLE':
+        out.append('QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED')
     objective=next((o for o in source.objectives if o.objective_id==row['objective_id']),None)
-    if objective is None or not objective.eligible(): out.append('OBJECTIVE_NOT_ELIGIBLE')
+    if objective is None: out.append('UNKNOWN_OBJECTIVE_IDENTITY')
+    elif not objective.objective_authorized: out.append('OBJECTIVE_NOT_AUTHORIZED')
+    if objective is not None and not objective.eligible(): out.append('OBJECTIVE_NOT_ELIGIBLE')
     if conn is not None:
         from sitewise.services.qg_v7_generation import _authority
         try:
@@ -72,8 +106,22 @@ def reasons(row, source, provenance, conn=None, requirement=None):
     if not (row['receipt_json'] or {}).get('validation'): out.append('VALIDATION_RECEIPT_MISSING')
     return out
 
+def reasons(row,source,provenance,conn=None,requirement=None,*,confirmation=True):
+    return [r for r in _all_reasons(row,source,provenance,conn,requirement,confirmation=confirmation)
+            if r not in DEFERRED_RESEARCH_RULES]
+
+def advisory_reasons(row,source,provenance,conn=None,requirement=None):
+    return [r for r in _all_reasons(row,source,provenance,conn,requirement)
+            if r in DEFERRED_RESEARCH_RULES]
+
+
 def project(row, event, source, provenance, conn=None, requirement=None):
-    blocked=reasons(row,source,provenance,conn,requirement)
+    all_reasons=_all_reasons(row,source,provenance,conn,requirement)
+    blocked=[r for r in all_reasons if r not in DEFERRED_RESEARCH_RULES]
+    selectable=list(blocked)
+    compatible=compatibility(row,source,provenance,conn)
+    advisory=[r for r in all_reasons if r in DEFERRED_RESEARCH_RULES]
+    compatible={**compatible,'advisory_only':bool(advisory),'deferred_rules':advisory,'policy':DEVELOPMENT_POLICY}
     body=row['question_json']
     bound=bool(event and event['assessment_revision']==provenance['revision']
         and str(event['confirmation_id'])==str(provenance['confirmation_id'])
@@ -113,9 +161,14 @@ def project(row, event, source, provenance, conn=None, requirement=None):
         'provenance_status':'SOURCE_BOUND' if 'VALIDATION_RECEIPT_MISSING' not in blocked else 'UNVERIFIED', 'semantic_status':'UNDER_REVIEW',
         'review':{'decision':'APPROVE_FOR_REVIEW' if row['state']=='APPROVED' else row['state'],
                   'reviewed':row['state']!='UNDER_REVIEW',
-                  'expected_option_codes':event['expected_option_codes'] if bound else []},
+                  'expected_option_codes':event['expected_option_codes'] if event and event['question_sha256']==row['question_sha256'] else []},
         'selected':bool(selected), 'selection_confirmed':bool(confirmed),
-        'eligible_for_selection':not blocked, 'selection_blockers':blocked,
+        'source_pool_id':'bcb:'+str(row['bcb_fingerprint']),
+        'source_bcb_fingerprint':row['bcb_fingerprint'],
+        'compatibility':compatible,
+        'confirmation_blockers':blocked, 'research_advisories':advisory,
+        'development_only':bool(advisory),'publication_authorized':False,
+        'eligible_for_selection':not selectable, 'selection_blockers':selectable,
         'fielding_authorized':False, 'scientifically_accepted':False}
 
 def read(engine, *, actor_id, assessment_id):
@@ -126,7 +179,8 @@ def read(engine, *, actor_id, assessment_id):
         req=requirements(conn,actor_id=actor_id,assessment_id=assessment_id)
         candidates=[project(r,es.get(str(r['question_row_id'])),source,p,conn,req.get(r['objective_id']))
                     for r in rows(conn,actor_id=actor_id,assessment_id=assessment_id)]
-        return {'schema_adopted':adopted(conn), 'revision':p['revision'],
+        return {'pool_fingerprint':pool_fingerprint(es,p), 'bcb_fingerprint':p['bcb_fingerprint'],
+                'development_policy':DEVELOPMENT_POLICY,'schema_adopted':adopted(conn), 'revision':p['revision'],
                 'confirmation_id':p['confirmation_id'],
                 'candidates':[c for c in candidates if not c.get('superseded_by_question_id')
                               and not question_provenance.is_test_double(c)],
@@ -152,7 +206,8 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
                   if str(r['question_row_id'])==str(row_id)),None)
         if row is None: raise WorkflowHeld('V7_QUESTION_NOT_FOUND')
         req=requirements(conn,actor_id=actor_id,assessment_id=assessment_id)
-        if action!='DESELECT' and reasons(row,source,p,conn,req.get(row['objective_id'])): raise WorkflowHeld('V7_QUESTION_NOT_ELIGIBLE')
+        if action!='DESELECT' and reasons(row,source,p,conn,req.get(row['objective_id']),confirmation=action=='CONFIRM'):
+            raise WorkflowHeld('V7_QUESTION_NOT_ELIGIBLE: '+ '; '.join(compatibility(row,source,p,conn)['reasons']))
         codes=list(dict.fromkeys(expected_option_codes))
         body=GeneratedQuestion.model_validate(row['question_json'])
         if action!='DESELECT' and (not codes or not set(codes)<= {o.code for o in body.options}
@@ -160,6 +215,20 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
             or (len(codes)>1 and any(o.exclusive and o.code in codes for o in body.options))):
             raise WorkflowHeld('V7_OWNER_INTENTION_REQUIRED')
         previous=events(conn,assessment_id).get(str(row_id))
+        if action=='CONFIRM':
+            import re
+            normalize=lambda value: re.sub(r'\s+',' ',str(value).casefold()).strip()
+            signature=lambda question: (normalize(question['stem']),
+                tuple((option['code'],normalize(option['label'])) for option in question['options']))
+            for other in rows(conn,actor_id=actor_id,assessment_id=assessment_id):
+                if str(other['question_row_id'])==str(row_id):continue
+                other_event=events(conn,assessment_id).get(str(other['question_row_id']))
+                if (other_event and other_event['action']=='CONFIRM'
+                    and other_event['assessment_revision']==expected_revision
+                    and str(other_event['confirmation_id'])==str(confirmation_id)
+                    and other_event['context_packet_hash']==p['bcb_fingerprint']
+                    and signature(other['question_json'])==signature(row['question_json'])):
+                    raise WorkflowHeld('V7_DUPLICATE_CONFIRMED_QUESTION')
         if action=='CONFIRM' and (not previous or previous['action'] not in ('SELECT','CONFIRM')
             or previous['assessment_revision']!=expected_revision
             or str(previous['confirmation_id'])!=str(confirmation_id)
@@ -175,4 +244,74 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
            'c':str(confirmation_id),'r':expected_revision,'h':p['bcb_fingerprint'],
            's':row['question_sha256'],'action':action,'codes':json.dumps(codes),'why':rationale})
     return {'event_id':event_id,'question_id':'v7:'+str(row_id),'action':action,
+            'fielding_authorized':False,'scientifically_accepted':False}
+
+
+def pool_fingerprint(es,p):
+    return digest(sorted((qid,str(e['event_id'])) for qid,e in es.items()
+        if e['action']=='CONFIRM' and e['assessment_revision']==p['revision']
+        and str(e['confirmation_id'])==str(p['confirmation_id']) and e['context_packet_hash']==p['bcb_fingerprint']))
+
+
+def confirm_pool(engine,*,actor_id,assessment_id,confirmation_id,expected_revision,
+                 expected_bcb_fingerprint,expected_pool_fingerprint,questions):
+    """Validate a complete replacement before any append; one transaction."""
+    import json,re
+    source,p=current(engine,actor_id=actor_id,assessment_id=assessment_id)
+    if (p['revision']!=expected_revision or str(p['confirmation_id'])!=str(confirmation_id)
+        or p['bcb_fingerprint']!=expected_bcb_fingerprint):raise WorkflowHeld('V7_SELECTION_CONTEXT_STALE')
+    with engine.begin() as conn:
+        _bind(conn,actor_id)
+        a=conn.execute(text('SELECT revision,confirmed_revision FROM public.m2_assessments WHERE id=:a AND owner_user_id=:u FOR UPDATE'),
+            {'a':str(assessment_id),'u':str(actor_id)}).mappings().first()
+        if not a or a['revision']!=expected_revision or a['confirmed_revision']!=expected_revision:raise WorkflowHeld('V7_SELECTION_CONTEXT_STALE')
+        if not adopted(conn):raise WorkflowHeld('V7_SELECTION_SCHEMA_NOT_ADOPTED')
+        es=events(conn,assessment_id)
+        if pool_fingerprint(es,p)!=expected_pool_fingerprint:raise WorkflowHeld('V7_CONFIRMED_POOL_CHANGED')
+        records={str(r['question_row_id']):r for r in rows(conn,actor_id=actor_id,assessment_id=assessment_id)}
+        req=requirements(conn,actor_id=actor_id,assessment_id=assessment_id)
+        proposed={};blockers=[];signatures={}
+        for item in questions:
+            qid=str(item['question_id']).removeprefix('v7:');codes=item['expected_option_codes'];row=records.get(qid)
+            codes=list(dict.fromkeys(codes));problems=[]
+            if qid in proposed:problems.append('DUPLICATE_QUESTION_ID')
+            if row is None:problems.append('V7_QUESTION_NOT_FOUND')
+            else:
+                problems.extend(reasons(row,source,p,conn,req.get(row['objective_id'])))
+                body=GeneratedQuestion.model_validate(row['question_json'])
+                if (not codes or not set(codes)<={o.code for o in body.options} or not body.min_selections<=len(codes)<=body.max_selections
+                    or len(codes)>1 and any(o.exclusive and o.code in codes for o in body.options)):problems.append('V7_OWNER_INTENTION_REQUIRED')
+                normalize=lambda v:re.sub(r'\s+',' ',str(v).casefold()).strip()
+                signature=(normalize(body.stem),tuple((o.code,normalize(o.label)) for o in body.options))
+                if signature in signatures:problems.append('V7_DUPLICATE_CONFIRMED_QUESTION')
+                signatures[signature]=qid
+            proposed[qid]=codes
+            if problems:blockers.append({'question_id':'v7:'+qid,'codes':problems,
+                'reasons':compatibility(row,source,p,conn)['reasons'] if row else ['Question not found.']})
+        if blockers:
+            exc=WorkflowHeld('V7_POOL_VALIDATION_FAILED');exc.detail={'blockers':blockers,'requested_count':len(questions),
+                'compatible_count':len(questions)-len(blockers),'unresolved_count':len(blockers),'previous_pool_preserved':True,
+                'message':'; '.join(b['question_id']+': '+', '.join(b['codes'])+' '+ '; '.join(b['reasons']) for b in blockers)}
+            raise exc
+        for qid in set(proposed)|set(es):
+            row=records.get(qid)
+            if not row:continue
+            previous=es.get(qid)
+            bound=previous and previous['assessment_revision']==expected_revision and str(previous['confirmation_id'])==str(confirmation_id) and previous['context_packet_hash']==p['bcb_fingerprint']
+            if qid in proposed:
+                action='CONFIRM';codes=proposed[qid]
+                if bound and previous['action']=='CONFIRM' and set(previous['expected_option_codes'])==set(codes):continue
+            elif bound and previous['action'] in ('SELECT','CONFIRM'):action='DESELECT';codes=previous['expected_option_codes']
+            else:continue
+            conn.execute(text("""INSERT INTO public.m2_qg_v7_pool_decisions
+                (event_id,question_row_id,assessment_id,owner_user_id,confirmation_id,assessment_revision,
+                 context_packet_hash,question_sha256,action,expected_option_codes,rationale)
+                VALUES (:e,:q,:a,:u,:c,:r,:h,:s,:action,CAST(:codes AS jsonb),:why)"""),
+                {'e':str(uuid4()),'q':qid,'a':str(assessment_id),'u':str(actor_id),'c':str(confirmation_id),
+                 'r':expected_revision,'h':p['bcb_fingerprint'],'s':row['question_sha256'],'action':action,
+                 'codes':json.dumps(codes),'why':'Owner-confirmed atomic Stage 4 development selection; '+DEVELOPMENT_POLICY+'. No scientific or publication authority.'})
+        return {'requested_count':len(questions),'compatible_count':len(questions),'confirmed_count':len(questions),
+            'unresolved_count':0,'question_ids':['v7:'+qid for qid in proposed],
+            'pool_fingerprint':pool_fingerprint(events(conn,assessment_id),p),
+            'development_policy':DEVELOPMENT_POLICY,'publication_authorized':False,
             'fielding_authorized':False,'scientifically_accepted':False}

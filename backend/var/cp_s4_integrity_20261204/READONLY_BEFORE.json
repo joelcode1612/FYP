@@ -1,0 +1,706 @@
+{
+  "assessment": {
+    "revision": 51,
+    "confirmed_revision": 51
+  },
+  "counts": {
+    "m2_qg_v7_runs": 80,
+    "m2_qg_v7_questions": 28,
+    "m2_qg_v7_pool_decisions": 56
+  },
+  "candidates": [
+    {
+      "id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "selected": true,
+      "confirmed": false,
+      "blockers": [
+        "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+      ],
+      "compatibility": {
+        "status": "REVIEW_REQUIRED",
+        "reasons": [
+          "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+        ]
+      },
+      "event_action": "SELECT"
+    },
+    {
+      "id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "selected": true,
+      "confirmed": false,
+      "blockers": [
+        "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+      ],
+      "compatibility": {
+        "status": "REVIEW_REQUIRED",
+        "reasons": [
+          "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+          "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+        ]
+      },
+      "event_action": "SELECT"
+    },
+    {
+      "id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+      ],
+      "compatibility": {
+        "status": "REVIEW_REQUIRED",
+        "reasons": [
+          "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+          "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+        ]
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+      ],
+      "compatibility": {
+        "status": "REVIEW_REQUIRED",
+        "reasons": [
+          "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking"
+        ]
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+      ],
+      "compatibility": {
+        "status": "REVIEW_REQUIRED",
+        "reasons": [
+          "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+          "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+        ]
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "selected": true,
+      "confirmed": false,
+      "blockers": [
+        "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+      ],
+      "compatibility": {
+        "status": "REVIEW_REQUIRED",
+        "reasons": [
+          "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+        ]
+      },
+      "event_action": "SELECT"
+    },
+    {
+      "id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED"
+      ],
+      "compatibility": {
+        "status": "REVIEW_REQUIRED",
+        "reasons": [
+          "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+        ]
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:44241339-71e4-546c-8c24-9fbd4a3c8fdf",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:c880e755-6762-547e-b787-3b0bd65d9745",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:94d18123-0d9e-57fa-83fd-1dc6e79e7b1a",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:24bfb5d4-7555-546c-93d0-4b5632598edf",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:994e05f0-c304-51cf-9da4-085a8ebfc50c",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:632d1281-0f24-547c-a67e-44f1a82482c0",
+      "selected": true,
+      "confirmed": true,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": "CONFIRM"
+    },
+    {
+      "id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:ac2e0b21-9bf7-5ec4-bdd7-9d4df779ceed",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:ea1f7d26-224e-5e68-92ed-2ab6c2e67e76",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "NOT_APPROVED"
+      ],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "NOT_APPROVED"
+      ],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "NOT_APPROVED"
+      ],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:97588e61-ef1d-562d-a805-d1fe8cbe45c9",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "NOT_APPROVED"
+      ],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "NOT_APPROVED"
+      ],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:297484c7-426f-55bd-b37a-2dfe4fb8ff10",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [
+        "NOT_APPROVED"
+      ],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    },
+    {
+      "id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+      "selected": false,
+      "confirmed": false,
+      "blockers": [],
+      "compatibility": {
+        "status": "COMPATIBLE",
+        "reasons": []
+      },
+      "event_action": null
+    }
+  ],
+  "status": {
+    "status": "COMPLETED_WITH_ERRORS",
+    "unresolved": false,
+    "reserved_attempts": 11,
+    "processing_confirmed": false,
+    "status_basis": "OWNER_BOUND_CAMPAIGN_AND_COMMITTED_ROWS",
+    "persisted_questions": 8,
+    "attempts": [
+      {
+        "authorization_id": "18735b96-c71e-4fce-acdc-a507627bce80",
+        "objective_id": "O06",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:21.373085+08:00",
+        "run_id": "7f736b43-19f7-5bc3-8237-506dcba1c965",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "5077f2f2-d907-4259-b62d-6707911cd9a4",
+        "objective_id": "O05",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:21.852109+08:00",
+        "run_id": "ddb4afcd-011d-5f3f-b32b-d745ca8f19fa",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "529c7a3d-4167-401a-acf5-6a7f841448c1",
+        "objective_id": "O04",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:21.616634+08:00",
+        "run_id": "7e4d7ad0-b3f0-5034-b88c-4cdadc630cbc",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "6c45e3a2-85f0-4720-8460-0ec4034336ae",
+        "objective_id": "O02",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:20.185897+08:00",
+        "run_id": "c6dded53-6968-569b-be57-7e3aa80d96c4",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "6dcc2f70-6cbd-4f83-b4f0-d1f083f97fbc",
+        "objective_id": "O01",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:19.963435+08:00",
+        "run_id": "91a9970b-c30b-5f10-8cc5-4efdad0b5e78",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "74efe037-9133-40fd-9eff-9d36bfd5ad1d",
+        "objective_id": "O02",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:20.654013+08:00",
+        "run_id": "1026bb69-0acd-5729-808e-443c0aa7186d",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "8c96a38b-8243-4a0c-825f-4456c2fab8cb",
+        "objective_id": "O06",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:40.654894+08:00",
+        "run_id": "0f6b10e4-c1a7-5366-9b70-80cadb0e4f03",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "9b271a38-10b2-4b16-82d8-d7274df3ac37",
+        "objective_id": "O04",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:20.884150+08:00",
+        "run_id": "162380f5-71c6-5351-9f55-f3ea99ca98a4",
+        "result": "REJECTED",
+        "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "a134e3d2-c513-4d62-bb47-e7d60ac668b4",
+        "objective_id": "O05",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:22.126059+08:00",
+        "run_id": "c945bece-4270-5e93-bd1a-12ba0cb8d282",
+        "result": "EXECUTION_FAILED",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "b22ce096-137e-4fc9-8b17-4a26d494aac5",
+        "objective_id": "O01",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:20.435684+08:00",
+        "run_id": "4bb71286-3f13-523f-b0b2-b80df30847c1",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "cb5d45e7-e503-481b-bc33-759340fe48ac",
+        "objective_id": "O03",
+        "issued_at": "2026-12-04 02:15:19.319174+08:00",
+        "consumed_at": "2026-12-04 02:15:21.136745+08:00",
+        "run_id": "2a34ff88-069a-55a7-907f-23050f754e9a",
+        "result": "REJECTED",
+        "reason": "QG_ABSTENTION_WITHOUT_MISSING_FACTS",
+        "question_count": 0
+      }
+    ],
+    "automatic_retry_allowed": false,
+    "campaign_id": "94c200bd-80ec-4a4b-b108-062a39cb8baf",
+    "accounting": {
+      "requested_count": 20,
+      "planned_executable": 11,
+      "terminal_executable": 11,
+      "persisted_count": 8,
+      "shortfall": 12,
+      "outcomes": [
+        {
+          "request_number": 1,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "b22ce096-137e-4fc9-8b17-4a26d494aac5",
+          "question_ids": [
+            "297484c7-426f-55bd-b37a-2dfe4fb8ff10"
+          ]
+        },
+        {
+          "request_number": 2,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O01",
+          "purpose": "EXPLORATION",
+          "reason": null,
+          "authorization_id": "6dcc2f70-6cbd-4f83-b4f0-d1f083f97fbc",
+          "question_ids": [
+            "15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53"
+          ]
+        },
+        {
+          "request_number": 3,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O01",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 4,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O01",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 5,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O02",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "6c45e3a2-85f0-4720-8460-0ec4034336ae",
+          "question_ids": [
+            "ea1f7d26-224e-5e68-92ed-2ab6c2e67e76"
+          ]
+        },
+        {
+          "request_number": 6,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "reason": null,
+          "authorization_id": "74efe037-9133-40fd-9eff-9d36bfd5ad1d",
+          "question_ids": [
+            "e0e50f4d-022d-5a86-a74c-182f68641380"
+          ]
+        },
+        {
+          "request_number": 7,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O02",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 8,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O02",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 9,
+          "outcome": "VALIDATION_REJECTED",
+          "objective_id": "O03",
+          "purpose": "EXPLORATION",
+          "reason": "QG_ABSTENTION_WITHOUT_MISSING_FACTS",
+          "authorization_id": "cb5d45e7-e503-481b-bc33-759340fe48ac",
+          "question_ids": []
+        },
+        {
+          "request_number": 10,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O03",
+          "purpose": "VALIDATION",
+          "reason": "MISSING_EXACT_OFFER_TERMS",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 11,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O03",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 12,
+          "outcome": "VALIDATION_REJECTED",
+          "objective_id": "O04",
+          "purpose": "VALIDATION",
+          "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+          "authorization_id": "9b271a38-10b2-4b16-82d8-d7274df3ac37",
+          "question_ids": []
+        },
+        {
+          "request_number": 13,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "reason": null,
+          "authorization_id": "529c7a3d-4167-401a-acf5-6a7f841448c1",
+          "question_ids": [
+            "2b99c938-b289-5af4-93f9-7400004f9dbf"
+          ]
+        },
+        {
+          "request_number": 14,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O04",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 15,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O05",
+          "purpose": "VALIDATION",
+          "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+          "authorization_id": "a134e3d2-c513-4d62-bb47-e7d60ac668b4",
+          "question_ids": []
+        },
+        {
+          "request_number": 16,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "reason": null,
+          "authorization_id": "5077f2f2-d907-4259-b62d-6707911cd9a4",
+          "question_ids": [
+            "97588e61-ef1d-562d-a805-d1fe8cbe45c9"
+          ]
+        },
+        {
+          "request_number": 17,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O05",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        },
+        {
+          "request_number": 18,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O06",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "18735b96-c71e-4fce-acdc-a507627bce80",
+          "question_ids": [
+            "758df7f1-4bf1-53f2-a6c0-8763d47b1162"
+          ]
+        },
+        {
+          "request_number": 19,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "reason": null,
+          "authorization_id": "8c96a38b-8243-4a0c-825f-4456c2fab8cb",
+          "question_ids": [
+            "f0d440a7-5912-5da9-9d06-9c30b873639b"
+          ]
+        },
+        {
+          "request_number": 20,
+          "outcome": "HELD_BEFORE_DISPATCH",
+          "objective_id": "O06",
+          "purpose": null,
+          "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+          "authorization_id": null,
+          "question_ids": []
+        }
+      ],
+      "outcome_counts": {
+        "HELD_BEFORE_DISPATCH": 9,
+        "PENDING": 0,
+        "RUNNING": 0,
+        "SUCCESSFULLY_PERSISTED": 8,
+        "ALREADY_EXISTED": 0,
+        "PROVIDER_EXECUTION_FAILED": 1,
+        "VALIDATION_REJECTED": 2,
+        "DUPLICATE_REJECTED": 0,
+        "ABSTAINED": 0,
+        "PERSISTENCE_FAILED": 0,
+        "CANCELLED_OR_INTERRUPTED": 0
+      },
+      "execution_percent": 100,
+      "yield_percent": 40
+    }
+  }
+}

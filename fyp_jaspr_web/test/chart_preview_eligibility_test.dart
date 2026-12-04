@@ -242,9 +242,9 @@ void main() {
       expect(find.textContaining('never presented'), findsOneComponent);
       expect(find.textContaining('approved stimulus'), findsOneComponent);
       // The hold is still the report's own statement, above the diagnostic.
-      expect(find.text('R03 · Concept intent distribution — held'),
+      expect(find.text('Concept interest — results unavailable'),
           findsOneComponent);
-      expect(find.text('Findings withheld'), findsOneComponent);
+      expect(find.text('Results unavailable'), findsOneComponent);
     });
 
     testComponents('renders no preview section at all when the gate is closed',

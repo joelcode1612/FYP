@@ -1,3 +1,4 @@
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
 import 'package:shared_logic/shared_logic.dart';
@@ -34,6 +35,21 @@ class AssessmentReportSelectorView extends StatefulComponent {
 class _AssessmentReportSelectorViewState
     extends State<AssessmentReportSelectorView> {
   static const _api = AssessmentApi();
+  void _assessmentChanged() {
+    if (mounted) _reload();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AssessmentChangeBus.instance.attachAll(_assessmentChanged);
+  }
+
+  @override
+  void dispose() {
+    AssessmentChangeBus.instance.detachAll(_assessmentChanged);
+    super.dispose();
+  }
 
   late Future<ApiResult<AssessmentHistory>> _future = _api.history();
 

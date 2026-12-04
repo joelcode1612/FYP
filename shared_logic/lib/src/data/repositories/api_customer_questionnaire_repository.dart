@@ -132,7 +132,7 @@ class ApiCustomerQuestionnaireRepository {
       mutate(s, 'consent', {
         'request_id': requestId,
         'consented': true,
-        'consent_version': s.manifest['consent_version'],
+        'consent_version': s.data['effective_consent_version'] ?? s.manifest['consent_version'],
       });
   Future<CqSession> deliverStimulus(CqSession s, String kind) =>
       mutate(s, 'stimuli', {'kind': kind});

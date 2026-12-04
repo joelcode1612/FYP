@@ -78,7 +78,7 @@ class ExplanationPromptBinding:
 
     @property
     def fingerprint(self) -> str:
-        return explanation_prompt.prompt_fingerprint(self.entry)
+        return explanation_prompt.prompt_fingerprint(self.entry,prompt_version=self.version)
 
     def messages(self, source: dict, schema: dict) -> list[dict]:
         """Render the registered messages for one evidence packet.
@@ -114,7 +114,9 @@ class ExplanationDispatch:
 
     def __call__(self, packet: dict) -> ExplanationOutput:
         self.calls += 1
-        return self.runner(STAGE, packet, ExplanationOutput, prompt_key=STAGE,
+        from sitewise.project1.explanation_technical import output_type,PROMPT_VERSION as TECHNICAL_PROMPT
+        type_=(output_type(packet) if getattr(getattr(self.runner,'prompts',{}).get(STAGE),'version',None)==TECHNICAL_PROMPT else ExplanationOutput)
+        return self.runner(STAGE, packet, type_, prompt_key=STAGE,
                            attempt_slot=self.attempt_slot)
 
     @property

@@ -1,0 +1,24 @@
+{
+  "hard_errors": [],
+  "warnings": [
+    "Q5: 5 words, inspect stimulus necessity"
+  ],
+  "question_count": 5,
+  "mean_words": 9.0,
+  "ready_coverage": 4,
+  "scope_note": "Mechanical checks only; semantic quality and production validator compatibility require independent review.",
+  "status": "MECHANICAL_PASS",
+  "input_tokens": 1449,
+  "output_tokens": 1325,
+  "total_tokens": 2774,
+  "reasoning_tokens": null,
+  "finish_reason": "stop",
+  "returned_model": "deepseek-v4.1-flash-1017",
+  "visible_content_chars": 5274,
+  "reasoning_text_chars": null,
+  "duration_s": 53.797,
+  "provider_s": 53.781,
+  "local_validation_s": 0.0,
+  "profile": "original",
+  "max_tokens": 8000
+}

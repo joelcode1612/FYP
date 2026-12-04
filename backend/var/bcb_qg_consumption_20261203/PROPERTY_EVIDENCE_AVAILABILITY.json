@@ -1,0 +1,1044 @@
+{
+  "database": {
+    "name": "project1_pg18_migrated_tests",
+    "port": 5544
+  },
+  "catalogue_core": {
+    "id": "MD-04816",
+    "state": "Pulau Pinang",
+    "city": "",
+    "postcode": "",
+    "suitability_score": null,
+    "dataset_validation": "PU_RESEARCH_ONLY_NOT_VERIFIED"
+  },
+  "source_data_keys": [
+    "rating",
+    "address",
+    "website",
+    "district",
+    "latitude",
+    "pop_500m",
+    "longitude",
+    "pop_1000m",
+    "pop_2000m",
+    "pop_3000m",
+    "score_type",
+    "state_dosm",
+    "subject_id",
+    "image_url_1",
+    "image_url_2",
+    "image_url_3",
+    "image_url_4",
+    "image_url_5",
+    "image_url_6",
+    "image_url_7",
+    "image_url_8",
+    "image_url_9",
+    "image_source",
+    "image_status",
+    "image_url_10",
+    "image_url_11",
+    "image_url_12",
+    "model_method",
+    "review_count",
+    "sample_class",
+    "subject_name",
+    "property_type",
+    "import_version",
+    "nearest_cafe_m",
+    "analysis_status",
+    "cafe_count_500m",
+    "google_place_id",
+    "property_tenure",
+    "cafe_count_1000m",
+    "cafe_count_2000m",
+    "cafe_count_3000m",
+    "malls_count_500m",
+    "normalized_state",
+    "office_pois_500m",
+    "retail_pois_500m",
+    "score_provenance",
+    "subject_category",
+    "coordinate_source",
+    "gallery_row_count",
+    "malls_count_1000m",
+    "model_feature_set",
+    "nearest_fnb_3rd_m",
+    "nearest_fnb_5th_m",
+    "office_pois_1000m",
+    "primary_image_url",
+    "property_depth_ft",
+    "retail_pois_1000m",
+    "valid_image_count",
+    "coordinate_quality",
+    "demand_join_status",
+    "excel_gallery_rows",
+    "reference_coverage",
+    "schools_count_500m",
+    "feature_snapshot_at",
+    "nearest_fast_food_m",
+    "pop_density_1km_km2",
+    "schools_count_1000m",
+    "district_income_year",
+    "fast_food_count_500m",
+    "fnb_competitors_500m",
+    "hospitals_count_500m",
+    "nearest_major_road_m",
+    "nearest_restaurant_m",
+    "nearest_transit_mode",
+    "other_fnb_count_500m",
+    "property_floor_level",
+    "property_frontage_ft",
+    "property_join_status",
+    "canonical_property_id",
+    "data_completeness_pct",
+    "fast_food_count_1000m",
+    "fast_food_count_2000m",
+    "fast_food_count_3000m",
+    "fnb_category_verified",
+    "fnb_competitors_1000m",
+    "fnb_competitors_2000m",
+    "fnb_competitors_3000m",
+    "hospitals_count_1000m",
+    "inventory_snapshot_at",
+    "landscan_quality_flag",
+    "nearest_competitor_id",
+    "other_fnb_count_1000m",
+    "other_fnb_count_2000m",
+    "other_fnb_count_3000m",
+    "restaurant_count_500m",
+    "self_exclusion_status",
+    "demand_feature_version",
+    "fnb_operating_verified",
+    "image_rows_with_no_url",
+    "nearest_transit_walk_m",
+    "population_join_status",
+    "property_built_up_sqft",
+    "property_unit_position",
+    "restaurant_count_1000m",
+    "restaurant_count_2000m",
+    "restaurant_count_3000m",
+    "competitor_density_500m",
+    "demand_coordinate_match",
+    "nearest_competitor_name",
+    "population_district_key",
+    "prediction_match_status",
+    "property_land_area_sqft",
+    "supermarkets_count_500m",
+    "unclassified_count_500m",
+    "competitor_density_1000m",
+    "operating_status_subject",
+    "property_source_platform",
+    "supermarkets_count_1000m",
+    "unclassified_count_1000m",
+    "unclassified_count_2000m",
+    "unclassified_count_3000m",
+    "accessibility_join_status",
+    "excel_score_and_image_row",
+    "landscan_ambient_pop_500m",
+    "property_coordinate_match",
+    "property_facing_direction",
+    "property_property_address",
+    "accessibility_needs_review",
+    "district_income_median_myr",
+    "landscan_ambient_pop_1000m",
+    "landscan_ambient_pop_2000m",
+    "landscan_ambient_pop_3000m",
+    "landscan_coverage_500m_pct",
+    "property_source_listing_id",
+    "worldpop_coverage_500m_pct",
+    "worldpop_processing_status",
+    "accessibility_quality_flags",
+    "district_income_join_status",
+    "landscan_coverage_1000m_pct",
+    "landscan_coverage_2000m_pct",
+    "landscan_coverage_3000m_pct",
+    "nearest_competitor_category",
+    "population_coordinate_match",
+    "property_monthly_rental_myr",
+    "property_source_listing_url",
+    "worldpop_coverage_1000m_pct",
+    "worldpop_coverage_2000m_pct",
+    "worldpop_coverage_3000m_pct",
+    "district_income_match_method",
+    "property_availability_status",
+    "research_p_association_score",
+    "restricted_google_data_in_pu",
+    "demand_source_coverage_status",
+    "landscan_ml_training_eligible",
+    "nearest_competitor_distance_m",
+    "accessibility_coordinate_match",
+    "accessibility_processing_status",
+    "road_length_density_500m_km_km2",
+    "universities_colleges_count_500m",
+    "nearest_bakery_dessert_beverage_m",
+    "universities_colleges_count_1000m",
+    "bakery_dessert_beverage_count_500m",
+    "road_intersection_density_500m_km2",
+    "bakery_dessert_beverage_count_1000m",
+    "bakery_dessert_beverage_count_2000m",
+    "bakery_dessert_beverage_count_3000m",
+    "population_coordinate_evidence_status",
+    "osm_walkway_length_density_500m_km_km2",
+    "property_latitude_column_was_langitude",
+    "property_rental_psf_myr_per_sqft_month"
+  ],
+  "relevant_source_data": {
+    "district": "Seberang Perai Tengah",
+    "score_type": "UNCALIBRATED_PvU_RESEARCH_ASSOCIATION_NOT_SUCCESS_PROBABILITY",
+    "score_provenance": {
+      "type": "UNCALIBRATED_PvU_RESEARCH_ASSOCIATION_NOT_SUCCESS_PROBABILITY",
+      "score": 0.7391822184306477,
+      "feature_set": "baseline_47",
+      "model_method": "logistic",
+      "is_success_probability": false,
+      "is_business_suitability_score": false
+    },
+    "nearest_fnb_3rd_m": 211.7,
+    "nearest_fnb_5th_m": 464.1,
+    "feature_snapshot_at": "2026-11-03",
+    "district_income_year": "2022-01-01",
+    "fnb_competitors_500m": 5,
+    "nearest_major_road_m": 120.1080993652827,
+    "nearest_transit_mode": "BUS",
+    "other_fnb_count_500m": 0,
+    "fnb_category_verified": null,
+    "fnb_competitors_1000m": 8,
+    "fnb_competitors_2000m": 73,
+    "fnb_competitors_3000m": 139,
+    "inventory_snapshot_at": 46310.18975694444,
+    "nearest_competitor_id": "OSMC-18469",
+    "other_fnb_count_1000m": 0,
+    "other_fnb_count_2000m": 9,
+    "other_fnb_count_3000m": 20,
+    "fnb_operating_verified": null,
+    "nearest_transit_walk_m": 1111.901645188882,
+    "population_join_status": "MATCHED",
+    "competitor_density_500m": 6.37,
+    "nearest_competitor_name": "KFC",
+    "population_district_key": "Seberang Perai Tengah",
+    "competitor_density_1000m": 2.55,
+    "excel_score_and_image_row": {
+      "district": "Seberang Perai Tengah",
+      "score_type": "UNCALIBRATED_PvU_RESEARCH_ASSOCIATION_NOT_SUCCESS_PROBABILITY",
+      "image_url_1": "https://cdn.rnudah.com/images/plain/49c88350022f70891a3c478b054620ad-3004822070734261086.jpg",
+      "image_url_2": "https://cdn.rnudah.com/images/plain/11c49074f1e4914daff212a2a279f409-3004822069173357552.jpg",
+      "image_url_3": "https://cdn.rnudah.com/images/plain/050b518b625b3f17b685fb31da22a8e7-3004822068821199710.jpg",
+      "image_url_4": "https://cdn.rnudah.com/images/plain/b734ed7f8ec698733bbd90cd8fde1753-3004822068737018864.jpg",
+      "image_url_5": "https://cdn.rnudah.com/images/plain/a8f5f256d796688ac39c5079eb2a2e94-3004822068838042462.jpg",
+      "image_url_6": "https://cdn.rnudah.com/images/plain/3077dcd8ea757f526246d2a094910d67-3004822069291092830.jpg",
+      "image_url_7": "https://cdn.rnudah.com/images/plain/ae1ea44882f90feebdde4825156b2f17-3004822069844806494.jpg",
+      "image_url_8": "https://cdn.rnudah.com/images/plain/3b7e299d25e9cecb997954cf7303f658-3004822069307640816.jpg",
+      "image_url_9": "https://cdn.rnudah.com/images/plain/4804f4d0aa19899193f8e1d1ab539063-3004822069579709900.jpg",
+      "image_status": "IMAGE AVAILABLE",
+      "image_url_10": "https://cdn.rnudah.com/images/plain/6490d1c0153055d8c6bbdc654189527a-3004822070331476830.jpg",
+      "image_url_11": "https://cdn.rnudah.com/images/plain/5dc8d455680ea7db91c186c07f2ac047-3004822069643250672.jpg",
+      "image_url_12": "https://cdn.rnudah.com/images/plain/ed45e370a3fc7b7b0a292baa77165ee7-3004822069878426462.jpg",
+      "model_method": "logistic",
+      "subject_name": "Pusat Perniagaan Almaï½œBukit Mertajam Corner Second Floor Shop lot Rent",
+      "normalized_state": "pulau pinang",
+      "model_feature_set": "baseline_47",
+      "primary_image_url": "https://cdn.rnudah.com/images/plain/49c88350022f70891a3c478b054620ad-3004822070734261086.jpg",
+      "valid_image_count": 12,
+      "fnb_competitors_500m": 5,
+      "canonical_property_id": "MD-04816",
+      "fnb_competitors_1000m": 8,
+      "property_built_up_sqft": 2460,
+      "prediction_match_status": "MATCHED",
+      "property_property_address": "Alma, Penang",
+      "property_monthly_rental_myr": 900,
+      "property_availability_status": "UNKNOWN_NOT_VERIFIED",
+      "research_p_association_score": 0.7391822184306477
+    },
+    "district_income_median_myr": 6220,
+    "district_income_join_status": "MATCHED",
+    "nearest_competitor_category": "FAST_FOOD",
+    "population_coordinate_match": "MATCH",
+    "district_income_match_method": "EXACT_OR_DOCUMENTED_NAME_ALIAS",
+    "research_p_association_score": 0.7391822184306477,
+    "nearest_competitor_distance_m": 62,
+    "road_length_density_500m_km_km2": 17.18319492449371,
+    "road_intersection_density_500m_km2": 91.67324722093171,
+    "population_coordinate_evidence_status": "PLATFORM_PAGE_VERIFIED",
+    "osm_walkway_length_density_500m_km_km2": 0
+  },
+  "cohort_counts": [
+    {
+      "state": "Selangor",
+      "property_type": "Retail space",
+      "n": 1,
+      "measured": 1
+    },
+    {
+      "state": "Pulau Pinang",
+      "property_type": "Shop lot",
+      "n": 1,
+      "measured": 1
+    },
+    {
+      "state": "FIXTURE",
+      "property_type": "TEST ONLY (fixture)",
+      "n": 4,
+      "measured": 0
+    },
+    {
+      "state": "Johor",
+      "property_type": "Shop lot",
+      "n": 2,
+      "measured": 2
+    },
+    {
+      "state": "W.P. Kuala Lumpur",
+      "property_type": "Retail space",
+      "n": 2,
+      "measured": 2
+    },
+    {
+      "state": "Johor",
+      "property_type": "Shophouse / Shop-office",
+      "n": 2,
+      "measured": 2
+    }
+  ],
+  "current_evidence": {
+    "property": {
+      "id": "MD-04816",
+      "title": "Pusat Perniagaan Almaï½œBukit Mertajam Corner Second Floor Shop lot Rent",
+      "address": "Alma, Penang",
+      "city": "",
+      "state": "Pulau Pinang",
+      "postcode": "",
+      "rental_rm": 900.0,
+      "size_sqft": 2460.0,
+      "latitude": 5.3513423,
+      "longitude": 100.4602481,
+      "property_type": "Shop lot",
+      "image_url": "https://cdn.rnudah.com/images/plain/49c88350022f70891a3c478b054620ad-3004822070734261086.jpg",
+      "source_url": "https://www.mudah.my/pusat-perniagaan-alma-bukit-mertajam-corner-second-floor-shop-lot-rent-115947613.htm",
+      "suitability_score": null,
+      "dataset_validation": "PU_RESEARCH_ONLY_NOT_VERIFIED",
+      "fnb_competitors_500m": 5.0,
+      "nearest_transit_walk_m": 1111.901645188882
+    },
+    "source": "fyp.catalogue_properties.source_data",
+    "field_mapping": {
+      "fnb_competitors_500m": "source_data.fnb_competitors_500m",
+      "nearest_transit_walk_m": "source_data.nearest_transit_walk_m"
+    },
+    "feature_snapshot_at": "2026-11-03",
+    "inventory_snapshot_at": 46310.18975694444,
+    "availability": "UNKNOWN_NOT_VERIFIED",
+    "limitation": "Recorded catalogue evidence; neither current inventory nor independently verified business demand."
+  },
+  "tables": [
+    {
+      "table_schema": "fyp",
+      "table_name": "property_feature_freshness"
+    },
+    {
+      "table_schema": "fyp",
+      "table_name": "property_features"
+    },
+    {
+      "table_schema": "fyp",
+      "table_name": "property_geospatial_features"
+    },
+    {
+      "table_schema": "fyp",
+      "table_name": "property_listing_verification"
+    },
+    {
+      "table_schema": "fyp_features",
+      "table_name": "property_population_spatial"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "property_feature"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "property_geospatial_feature"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "property_verification"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "verification_audit"
+    },
+    {
+      "table_schema": "public",
+      "table_name": "verification_document"
+    }
+  ],
+  "related_table_matches": [
+    {
+      "table": "fyp.property_listing_verification",
+      "columns": [
+        {
+          "column_name": "property_id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "reviewer_user_id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "verification_method",
+          "data_type": "text"
+        },
+        {
+          "column_name": "evidence_reference",
+          "data_type": "text"
+        },
+        {
+          "column_name": "review_notes",
+          "data_type": "text"
+        },
+        {
+          "column_name": "reviewed_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone"
+        }
+      ],
+      "id_columns": [
+        "property_id"
+      ],
+      "selected_property_matches": 0
+    },
+    {
+      "table": "fyp.property_features",
+      "columns": [
+        {
+          "column_name": "id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "property_id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "suitable_for",
+          "data_type": "text"
+        },
+        {
+          "column_name": "nearby_landmarks",
+          "data_type": "text"
+        },
+        {
+          "column_name": "amenities",
+          "data_type": "jsonb"
+        },
+        {
+          "column_name": "remarks",
+          "data_type": "text"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone"
+        }
+      ],
+      "id_columns": [
+        "property_id"
+      ],
+      "selected_property_matches": 0
+    },
+    {
+      "table": "fyp.property_geospatial_features",
+      "columns": [
+        {
+          "column_name": "id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "property_id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "population_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "population_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "population_level",
+          "data_type": "character varying"
+        },
+        {
+          "column_name": "competitor_count_500m",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "competitor_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "demand_generator_count_500m",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "demand_generator_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "accessibility_road_km_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "accessibility_score",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "nearest_major_road_m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "district_name",
+          "data_type": "character varying"
+        },
+        {
+          "column_name": "state_name",
+          "data_type": "character varying"
+        },
+        {
+          "column_name": "income_median",
+          "data_type": "numeric"
+        },
+        {
+          "column_name": "income_mean",
+          "data_type": "numeric"
+        },
+        {
+          "column_name": "market_segment",
+          "data_type": "character varying"
+        },
+        {
+          "column_name": "overall_location_score",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "last_calculated_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "parking_facilities_500m",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "parking_facilities_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "nearest_parking_m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "transit_stops_500m",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "transit_stops_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "coordinate_hash",
+          "data_type": "text"
+        },
+        {
+          "column_name": "enrichment_status",
+          "data_type": "text"
+        },
+        {
+          "column_name": "enrichment_provenance",
+          "data_type": "jsonb"
+        },
+        {
+          "column_name": "pop_age_0_14_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_15_24_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_25_34_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_35_49_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_50_64_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_65_plus_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_0_14_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_15_24_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_25_34_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_35_49_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_50_64_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_65_plus_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "share_age_15_34_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "share_age_15_34_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "age_coverage_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "age_coverage_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "age_data_source",
+          "data_type": "text"
+        },
+        {
+          "column_name": "age_data_year",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "age_data_status",
+          "data_type": "text"
+        }
+      ],
+      "id_columns": [
+        "property_id"
+      ],
+      "selected_property_matches": 0
+    },
+    {
+      "table": "fyp.property_feature_freshness",
+      "columns": [
+        {
+          "column_name": "property_id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "refresh_status",
+          "data_type": "text"
+        },
+        {
+          "column_name": "calculation_version",
+          "data_type": "text"
+        },
+        {
+          "column_name": "features_calculated_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "last_refresh_attempt_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "last_successful_refresh_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "source_release",
+          "data_type": "text"
+        },
+        {
+          "column_name": "competitor_source",
+          "data_type": "text"
+        },
+        {
+          "column_name": "last_error",
+          "data_type": "text"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone"
+        }
+      ],
+      "id_columns": [
+        "property_id"
+      ],
+      "selected_property_matches": 0
+    },
+    {
+      "table": "fyp_features.property_population_spatial",
+      "columns": [
+        {
+          "column_name": "source_record_type",
+          "data_type": "text"
+        },
+        {
+          "column_name": "source_record_id",
+          "data_type": "text"
+        },
+        {
+          "column_name": "original_identifier",
+          "data_type": "text"
+        },
+        {
+          "column_name": "latitude",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "longitude",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "state",
+          "data_type": "text"
+        },
+        {
+          "column_name": "gadm_state_code",
+          "data_type": "text"
+        },
+        {
+          "column_name": "gadm_state_name",
+          "data_type": "text"
+        },
+        {
+          "column_name": "gadm_admin2_code",
+          "data_type": "text"
+        },
+        {
+          "column_name": "gadm_admin2_name",
+          "data_type": "text"
+        },
+        {
+          "column_name": "dosm_district_key",
+          "data_type": "text"
+        },
+        {
+          "column_name": "geography_match_status",
+          "data_type": "text"
+        },
+        {
+          "column_name": "pop_ring_0_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_ring_500_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_ring_1km_3km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_total_200m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_total_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_total_3km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_density_km2",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_density_500m_km2",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_density_3km_km2",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_core_share_500m_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_growth_5yr",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "ambient_population_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "ambient_to_resident_ratio_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_0_14_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_15_24_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_25_34_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_35_54_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_55_64_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pop_age_65plus_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pct_age_20_34_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pct_age_15_64_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "pct_age_18_35",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "residential_building_count_500m",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "residential_building_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "residential_building_density_500m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "residential_floor_area_500m_m2",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "residential_landuse_share_500m_pct",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "estimated_households_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "office_floor_area_500m_m2",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "schools_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "malls_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "dist_nearest_mall_m",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "universities_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "hospitals_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "office_poi_count_500m",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "workplace_poi_density_1km",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "population_source",
+          "data_type": "text"
+        },
+        {
+          "column_name": "population_source_year",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "landscan_source_year",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "population_raster_coverage_pct",
+          "data_type": "double precision"
+        },
+        {
+          "column_name": "population_quality_flag",
+          "data_type": "text"
+        },
+        {
+          "column_name": "local_age_raster_status",
+          "data_type": "text"
+        },
+        {
+          "column_name": "building_use_quality_flag",
+          "data_type": "text"
+        },
+        {
+          "column_name": "source_snapshot_id",
+          "data_type": "text"
+        }
+      ],
+      "id_columns": [
+        "source_record_id"
+      ],
+      "selected_property_matches": 1
+    },
+    {
+      "table": "public.property_verification",
+      "columns": [
+        {
+          "column_name": "verification_id",
+          "data_type": "uuid"
+        },
+        {
+          "column_name": "property_id",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "listing_status",
+          "data_type": "character varying"
+        },
+        {
+          "column_name": "ownership_status",
+          "data_type": "character varying"
+        },
+        {
+          "column_name": "submitted_by",
+          "data_type": "uuid"
+        },
+        {
+          "column_name": "reviewed_by",
+          "data_type": "uuid"
+        },
+        {
+          "column_name": "publication_eligible",
+          "data_type": "boolean"
+        },
+        {
+          "column_name": "latest_note",
+          "data_type": "character varying"
+        },
+        {
+          "column_name": "version",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone"
+        }
+      ],
+      "id_columns": [
+        "property_id"
+      ],
+      "selected_property_matches": 0
+    },
+    {
+      "table": "public.property_geospatial_feature",
+      "columns": [
+        {
+          "column_name": "geo_feature_id",
+          "data_type": "uuid"
+        },
+        {
+          "column_name": "property_id",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "population_500m",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "population_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "competitor_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "demand_generator_count_1km",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "accessibility_score",
+          "data_type": "numeric"
+        },
+        {
+          "column_name": "competitor_score",
+          "data_type": "numeric"
+        },
+        {
+          "column_name": "demand_generator_score",
+          "data_type": "numeric"
+        },
+        {
+          "column_name": "socioeconomic_score",
+          "data_type": "numeric"
+        },
+        {
+          "column_name": "overall_location_score",
+          "data_type": "numeric"
+        },
+        {
+          "column_name": "last_calculated_date",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone"
+        }
+      ],
+      "id_columns": [
+        "property_id"
+      ],
+      "selected_property_matches": 0
+    }
+  ]
+}

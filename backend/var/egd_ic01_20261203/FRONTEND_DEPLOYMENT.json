@@ -1,0 +1,8 @@
+{
+  "http_status": 200,
+  "built_sha256": "891d2a96957e1a3892a6ad77224b5c3e7dba1fe527c5f461e5fae4a2850d7865",
+  "served_sha256": "891d2a96957e1a3892a6ad77224b5c3e7dba1fe527c5f461e5fae4a2850d7865",
+  "exact_bundle_match": true,
+  "execution_contract_present": true,
+  "approval_control_present": true
+}
