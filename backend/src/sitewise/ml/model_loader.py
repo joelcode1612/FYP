@@ -23,7 +23,7 @@ GENERAL_SCORE_MEANING = (
     "Uncalibrated association with observed F&B locations in the positive-unlabelled "
     "research sample. It does not estimate business success."
 )
-_RUNTIME_MODELS = frozenset({GENERAL_MODEL_NAME, "sitewise_fnb_category_v2", "recommender_v3"})
+_RUNTIME_MODELS = frozenset({GENERAL_MODEL_NAME, "recommender_v3"})
 GENERAL_MODEL_SHA256 = "03873dd73242fa4b40ed76861d3376397d957152661a2baef8599d48a188a7b4"
 # Retired artifacts are NOT part of this repository. They are preserved in the
 # external SiteWise_Research_Archive/historical_models/ directory, which the

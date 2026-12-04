@@ -10,7 +10,7 @@ import 'package:sitewise_jaspr_web/features/authentication/data/auth_browser.dar
 import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/business_match_panel.dart';
 import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/business_concept_panel.dart';
 import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/combined_media_gallery.dart';
-import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/compact_location_explanation.dart';
+import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/grouped_location_explanation.dart';
 import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/district_demographics_panel.dart';
 import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/location_fit_score.dart';
 import 'package:sitewise_jaspr_web/features/listing/presentation/components/property_detail/location_measurements_panel.dart';
@@ -783,12 +783,13 @@ class _DetailState extends State<_Detail> {
 
   /// Tab 2 — why the area scored as it did.
   ///
-  /// The reading order is fixed: the score with one short explanation, the
-  /// compact four-factor explanation of what moved it, then a single closing
-  /// disclaimer. The full factor list, the "show all" toggle, the technical
-  /// SHAP details and the topic-by-topic breakdown were removed from this tab;
-  /// the underlying insights payload, the SHAP calculation and the
-  /// business-type explanation in tab 1 are untouched.
+  /// The reading order is fixed: the full-width score overview (circular
+  /// indicator, the score's own interpretation, model and coverage badges,
+  /// and the research meaning of the score), then the grouped explanation —
+  /// the category contribution list on the left, the interactive category
+  /// detail on the right — and the research limitation note. All category
+  /// grouping, SHAP values and validation come from the insights payload;
+  /// the tab is presentation only.
   Component _scoreTab() {
     final future = component.insightsFuture;
     return _tabPanel('score', [
@@ -815,13 +816,7 @@ class _DetailState extends State<_Detail> {
                     );
             return div(classes: 'sw-pd__insights', [
               LocationFitScore(insights: insights),
-              CompactLocationExplanation(insights: insights),
-              p(classes: 'sw-pd__footnote', [
-                Component.text(
-                  'This score measures location similarity. It does not '
-                      'predict sales, customer numbers or business success.',
-                ),
-              ]),
+              GroupedLocationExplanation(insights: insights),
             ]);
           },
         ),

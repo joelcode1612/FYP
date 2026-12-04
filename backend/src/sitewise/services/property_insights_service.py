@@ -86,7 +86,11 @@ FEATURE_LABELS: dict[str, str] = {
     "nearest_transit_walk_m": "Distance to the nearest public transport",
     "nearest_major_road_m": "Distance to the nearest major road",
     "road_intersection_density_500m_km2": "Road junctions nearby",
-    "road_length_density_500m_km_km2": "Road coverage within 500 m",
+    # 2026-12-03 presentation-label fix (grouped explanation redesign): the
+    # unit of these features is km of road per km2 of surrounding area, i.e.
+    # a road-network DENSITY, not a coverage/area share. Display wording
+    # only — the feature, its value and the model are untouched.
+    "road_length_density_500m_km_km2": "Road network density within 500 m",
     "osm_walkway_length_density_500m_km_km2": "Walking paths within 500 m",
     "landscan_ambient_pop_1000m": "Ambient population within 1 km",
     "landscan_ambient_pop_2000m": "Ambient population within 2 km",
@@ -95,7 +99,7 @@ FEATURE_LABELS: dict[str, str] = {
     "transit_stops_1km_walk": "Public transport stops within a 1 km walk",
     "weekday_transit_routes_1km_walk": "Transit routes within a 1 km walk",
     "weekday_departures_500m_walk_am": "Morning departures within a 500 m walk",
-    "road_length_density_1km_km_km2": "Road coverage within 1 km",
+    "road_length_density_1km_km_km2": "Road network density within 1 km",
     "walk_isochrone_area_10min_km2": "Area reachable on foot in 10 minutes",
     "worldpop_walk_reachable_10min": "People reachable on foot in 10 minutes",
     "drive_isochrone_area_10min_km2": "Area reachable by car in 10 minutes",
@@ -162,6 +166,12 @@ for _name in FEATURE_LABELS:
         _FEATURE_UNITS[_name] = "buildings"
     elif _name.startswith("residential_building_density_"):
         _FEATURE_UNITS[_name] = "buildings/km²"
+    elif _name.startswith("road_intersection_density_"):
+        # 2026-12-03 presentation-unit fix (grouped explanation redesign):
+        # this feature counts junctions per km2, but the generic ``_km2``
+        # suffix rule rendered it as an area ("32 km²"). Display unit only —
+        # the feature, its value and the model are untouched.
+        _FEATURE_UNITS[_name] = "junctions/km²"
     elif _name.startswith("residential_footprint_coverage_") or _name.startswith(
         "residential_landuse_coverage_"
     ):
@@ -429,7 +439,7 @@ SCORE_MEANING = (
 
 _SHAP_BACKGROUND_64_CSV = (
     Path(__file__).resolve().parents[3] / "ml_reference"
-    / "category_aware_retrain_2026_11_15" / "SHAP_Background_PU_64.csv"
+    / "glsm_shared" / "SHAP_Background_PU_64.csv"
 )
 
 

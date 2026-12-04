@@ -54,6 +54,9 @@ String parentShellRoute(String route) {
     // highlights Add rather than Home; a property is opened from Listings.
     // Performance is a Dashboard shortcut, not a tab, so Home stays selected.
     '/provider/add-property': '/provider/add-property',
+    // Editing an existing property is opened from Listings / Property
+    // Verification; highlight the listing tab, never the Owner-only Add slot.
+    '/provider/edit-property': '/provider/listings',
     '/provider/property-detail': '/provider/listings',
     '/provider/inspection': '/provider/listings',
     '/provider/requests': '/provider/requests',
@@ -245,6 +248,45 @@ abstract final class AppRoutes {
           // Resume a saved draft: arguments = fyp.rental_properties id.
           initialDraftId: settings.arguments as String?,
         ),
+      ),
+      // Agent edit of an assigned property: the SAME form, but creation is
+      // still Owner-only at this path. A missing/invalid id is refused here —
+      // it must never degrade into Add Property mode. Backend assignment and
+      // field-level policy remain the final authority.
+      '/provider/edit-property' => (
+        RouteAccess.workspace,
+        () {
+          final id = int.tryParse(settings.arguments?.toString().trim() ?? '');
+          if (id == null || id <= 0) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Edit Property')),
+              body: Center(
+                child: Builder(
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.error_outline, size: 40),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'A valid property ID is required to edit a property.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Back'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+          return SitewiseAddPropertyMobilePage(initialDraftId: '$id');
+        },
       ),
       '/provider/property-detail' => (
         RouteAccess.workspace,

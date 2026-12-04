@@ -178,7 +178,7 @@ class _TasksBody extends StatelessWidget {
       ),
       children: [
         const Text(
-          'Property Verification',
+          'Verification',
           style: TextStyle(
             fontFamily: kFontFamily,
             fontSize: 26,
@@ -189,7 +189,7 @@ class _TasksBody extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Review assigned properties, check evidence and track approval progress.',
+          'Review evidence and track property approvals.',
           style: TextStyle(
             fontFamily: kFontFamily,
             fontSize: 16,
@@ -200,7 +200,12 @@ class _TasksBody extends StatelessWidget {
         const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 600 ? 4 : 2;
+            final columns = constraints.maxWidth >= 720
+                ? 4
+                : constraints.maxWidth >= 300 &&
+                        MediaQuery.textScalerOf(context).scale(14) <= 20
+                    ? 2
+                    : 1;
             final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
             return Wrap(
               spacing: 8,
@@ -242,48 +247,72 @@ class _TasksBody extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 14),
-        Semantics(
-          label: 'Verification filters',
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (final value in _TaskFilter.values)
-                ChoiceChip(
-                  label: Text(
-                    '${value.label} (${_items(value).length})',
-                    style: TextStyle(
-                      fontFamily: kFontFamily,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: filter == value ? Colors.white : SitewiseM3.ink,
-                    ),
-                  ),
-                  selected: filter == value,
-                  onSelected: (_) => onFilterChanged(value),
-                  showCheckmark: false,
-                  selectedColor: SitewiseColors.action,
-                  backgroundColor: SitewiseM3.surface,
-                  side: BorderSide(
-                    color: filter == value
-                        ? SitewiseColors.action
-                        : SitewiseM3.line,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  visualDensity: VisualDensity.standard,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 10,
-                  ),
-                ),
-            ],
+        const SizedBox(height: 16),
+        const Text(
+          'Filter by status',
+          style: TextStyle(
+            fontFamily: kFontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: SitewiseM3.ink,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 6),
+        Semantics(
+          label: 'Verification filters',
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            constraints: const BoxConstraints(minHeight: 48),
+            decoration: BoxDecoration(
+              color: SitewiseM3.surface,
+              border: Border.all(color: SitewiseM3.line),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.filter_list_rounded,
+                    size: 20, color: SitewiseColors.action),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<_TaskFilter>(
+                      value: filter,
+                      isExpanded: true,
+                      itemHeight: null,
+                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                          color: SitewiseM3.ink),
+                      style: const TextStyle(
+                        fontFamily: kFontFamily,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: SitewiseM3.ink,
+                      ),
+                      items: [
+                        for (final value in _TaskFilter.values)
+                          DropdownMenuItem<_TaskFilter>(
+                            value: value,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  '${value == _TaskFilter.all ? 'All properties' : value.label} (${_items(value).length})',
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) onFilterChanged(value);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         if (visible.isEmpty)
           ProviderMessage(
             icon: Icons.fact_check_outlined,
@@ -327,6 +356,7 @@ class _TasksBody extends StatelessWidget {
   }
 }
 
+// SITEWISE_VERIFICATION_OVERVIEW_COMPACT_V1
 class _SummaryTile extends StatelessWidget {
   const _SummaryTile({
     required this.width,
@@ -346,49 +376,53 @@ class _SummaryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: width,
-    padding: const EdgeInsets.all(12),
+    padding: const EdgeInsets.all(10),
+    constraints: const BoxConstraints(minHeight: 76),
     decoration: BoxDecoration(
       color: SitewiseM3.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       border: Border.all(color: SitewiseM3.line),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: wash,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, size: 20, color: tone),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: wash,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(icon, size: 19, color: tone),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
                 '$value',
                 style: const TextStyle(
                   fontFamily: kFontFamily,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 22,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
                   color: SitewiseM3.ink,
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: const TextStyle(
-            fontFamily: kFontFamily,
-            fontSize: 14,
-            height: 1.3,
-            color: SitewiseM3.ink,
-            fontWeight: FontWeight.w600,
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: kFontFamily,
+                  fontSize: 14,
+                  height: 1.25,
+                  color: SitewiseM3.ink,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ],

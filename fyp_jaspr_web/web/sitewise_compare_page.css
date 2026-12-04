@@ -1,0 +1,425 @@
+/* SITEWISE_COMPARE_PAGE_V1
+   Entrepreneur Compare only. Every selector is scoped through
+   `.app-shell--entrepreneur .cmp`; no shared listing card, recommendation,
+   admin or navigation rule is touched.
+
+   The page's previous CSS lived in styles.css and used
+   `grid-template-columns: minmax(140px, 1.1fr) repeat(auto-fit, ...)`, which
+   is invalid CSS: auto-fit cannot be combined with other tracks. Browsers
+   discarded the declaration, so every comparison row collapsed to one
+   column. This sheet replaces that layout with a valid, aligned grid and
+   keeps the typography at 16px or above. */
+.app-shell--entrepreneur .cmp {
+  --cmp-text: #1e293b;
+  --cmp-ink: #0b0f19;
+  --cmp-muted: #475569;
+  --cmp-blue: #1e40af;
+  --cmp-blue-deep: #1e3a8a;
+  --cmp-band: #eaf1fe;
+  --cmp-border: #dbe4f0;
+  --cmp-green: #14532d;
+  --cmp-green-wash: #f0fdf4;
+  --cmp-amber: #78350f;
+  --cmp-amber-wash: #fffbeb;
+  --cmp-label: 190px;
+  --cmp-col: 240px;
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--cmp-text);
+  font-family: var(--font-body, "Archivo", system-ui, sans-serif);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.app-shell--entrepreneur .cmp *,
+.app-shell--entrepreneur .cmp *::before,
+.app-shell--entrepreneur .cmp *::after { box-sizing: border-box; }
+
+.app-shell--entrepreneur .cmp__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.app-shell--entrepreneur .cmp__count {
+  color: var(--cmp-muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+.app-shell--entrepreneur .cmp__stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.app-shell--entrepreneur .cmp__loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--cmp-muted);
+  font-size: 16px;
+}
+
+/* One horizontal scroll region: header, bands and rows move together. */
+.app-shell--entrepreneur .cmp__scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--cmp-border);
+  border-radius: 12px;
+  background: #fff;
+}
+.app-shell--entrepreneur .cmp__scroll:focus-visible {
+  outline: 3px solid var(--action, #1d4ed8);
+  outline-offset: 2px;
+}
+.app-shell--entrepreneur .cmp__board {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  min-width: calc(var(--cmp-label) + var(--cmp-count, 2) * var(--cmp-col));
+}
+.app-shell--entrepreneur .cmp .cmp__head,
+.app-shell--entrepreneur .cmp .cmp__row {
+  display: grid;
+  grid-template-columns: var(--cmp-label) repeat(var(--cmp-count, 2), minmax(var(--cmp-col), 1fr));
+  gap: 0;
+  align-items: stretch;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--cmp-border);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.app-shell--entrepreneur .cmp .cmp__head { border-top: 0; }
+
+/* Sticky first column keeps a measurement label visible while scrolling. */
+.app-shell--entrepreneur .cmp .cmp__head-label,
+.app-shell--entrepreneur .cmp .cmp__row-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-right: 1px solid var(--cmp-border);
+  background: #f8fafc;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app-shell--entrepreneur .cmp .cmp__head-label small {
+  color: var(--cmp-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.app-shell--entrepreneur .cmp .cmp__unit {
+  display: block;
+  color: var(--cmp-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Property identity columns. */
+.app-shell--entrepreneur .cmp .cmp__head-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px 16px;
+  border-right: 1px solid var(--cmp-border);
+}
+.app-shell--entrepreneur .cmp .cmp__head-cell:last-child,
+.app-shell--entrepreneur .cmp .cmp__row-cell:last-child { border-right: 0; }
+.app-shell--entrepreneur .cmp .cmp__photo {
+  display: block;
+  width: 100%;
+  height: 132px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #eef2f7;
+}
+.app-shell--entrepreneur .cmp .cmp__photo--missing {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  text-align: center;
+}
+.app-shell--entrepreneur .cmp .cmp__head-cell h3 {
+  margin: 0;
+  color: var(--cmp-ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.app-shell--entrepreneur .cmp .cmp__location {
+  margin: 0;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app-shell--entrepreneur .cmp .cmp__rent-label {
+  color: var(--cmp-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.app-shell--entrepreneur .cmp .cmp__rent {
+  color: var(--cmp-blue);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell--entrepreneur .cmp .cmp__meta {
+  margin: 0;
+  color: var(--cmp-muted);
+  font-size: 16px;
+}
+
+/* Status text carries an explicit explanation; colour is never the only cue. */
+.app-shell--entrepreneur .cmp .cmp__status {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.app-shell--entrepreneur .cmp .cmp__status--favour {
+  color: var(--cmp-green);
+  border-color: #bbf7d0;
+  background: var(--cmp-green-wash);
+}
+.app-shell--entrepreneur .cmp .cmp__status--warn {
+  color: var(--cmp-amber);
+  border-color: #fde68a;
+  background: var(--cmp-amber-wash);
+}
+.app-shell--entrepreneur .cmp .cmp__status--neutral {
+  color: var(--cmp-muted);
+  border-color: var(--cmp-border);
+  background: #f4f7fb;
+}
+
+/* Light-blue category bands, no oversized heading or card stack. */
+.app-shell--entrepreneur .cmp .cmp__section {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--cmp-border);
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.app-shell--entrepreneur .cmp .cmp__section > h2 {
+  margin: 0;
+  padding: 11px 14px;
+  border-bottom: 1px solid #cfe0fb;
+  background: var(--cmp-band);
+  color: var(--cmp-blue-deep);
+  font-family: var(--font-display, "Archivo", system-ui, sans-serif);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.app-shell--entrepreneur .cmp .cmp__section > p {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.app-shell--entrepreneur .cmp .cmp__subsection { min-width: 0; padding: 0; }
+.app-shell--entrepreneur .cmp .cmp__subsection > h3 {
+  margin: 0;
+  padding: 11px 14px 2px;
+  color: var(--cmp-ink);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.app-shell--entrepreneur .cmp .cmp__subsection > p {
+  margin: 0;
+  padding: 6px 14px;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.app-shell--entrepreneur .cmp .cmp__evidence {
+  min-width: 0;
+  padding: 4px 14px 10px;
+}
+.app-shell--entrepreneur .cmp .cmp__insight {
+  padding: 8px 0;
+  border-top: 1px solid #edf2f8;
+}
+.app-shell--entrepreneur .cmp .cmp__insight strong {
+  display: block;
+  color: var(--cmp-ink);
+  font-size: 16px;
+  font-weight: 750;
+}
+.app-shell--entrepreneur .cmp .cmp__insight ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+.app-shell--entrepreneur .cmp .cmp__insight li,
+.app-shell--entrepreneur .cmp .cmp__evidence p {
+  margin: 3px 0;
+  color: var(--cmp-text);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.app-shell--entrepreneur .cmp .cmp__tradeoff {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid #edf2f8;
+  color: var(--cmp-text);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Measurement rows. */
+.app-shell--entrepreneur .cmp .cmp__row-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 11px 14px;
+  border-right: 1px solid var(--cmp-border);
+}
+.app-shell--entrepreneur .cmp .cmp__mobile-title { display: none; }
+.app-shell--entrepreneur .cmp .cmp__value {
+  color: var(--cmp-ink);
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.app-shell--entrepreneur .cmp .cmp__value.is-unavailable {
+  color: var(--cmp-muted);
+  font-weight: 600;
+}
+.app-shell--entrepreneur .cmp .cmp__value.is-favourable,
+.app-shell--entrepreneur .cmp .cmp__cell-note.is-favourable {
+  color: var(--cmp-green);
+}
+.app-shell--entrepreneur .cmp .cmp__cell-note {
+  margin: 0;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.app-shell--entrepreneur .cmp .cmp__hint {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid #edf2f8;
+  background: #f8fafc;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.app-shell--entrepreneur .cmp .cmp__section > .cmp__row { border-top: 0; }
+.app-shell--entrepreneur .cmp .cmp__row--context .cmp__row-label,
+.app-shell--entrepreneur .cmp .cmp__row--context .cmp__row-cell {
+  background: #f8fafc;
+}
+.app-shell--entrepreneur .cmp .cmp__row--actions .cmp__row-cell { padding-block: 12px; }
+.app-shell--entrepreneur .cmp .cmp__action-pair {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Notes and page-level actions. */
+.app-shell--entrepreneur .cmp .cmp__notes {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--cmp-border);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.app-shell--entrepreneur .cmp .cmp__notes p {
+  margin: 0 0 6px;
+  color: var(--cmp-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.app-shell--entrepreneur .cmp .cmp__notes p:last-child { margin-bottom: 0; }
+.app-shell--entrepreneur .cmp .cmp__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.app-shell--entrepreneur .cmp :is(a, button) {
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.app-shell--entrepreneur .cmp :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--action, #1d4ed8);
+  outline-offset: 2px;
+}
+
+/* Tablet and phone: keep one shared horizontal scroll region rather than
+   collapsing the table into unaligned cards. */
+@media (max-width: 900px) {
+  .app-shell--entrepreneur .cmp {
+    --cmp-label: 150px;
+    --cmp-col: 210px;
+  }
+}
+@media (max-width: 640px) {
+  .app-shell--entrepreneur .cmp {
+    --cmp-label: 128px;
+    --cmp-col: 190px;
+  }
+  .app-shell--entrepreneur .cmp .cmp__mobile-title {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--cmp-muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .app-shell--entrepreneur .cmp .cmp__head-cell { padding-inline: 10px; }
+  .app-shell--entrepreneur .cmp .cmp__photo { height: 108px; }
+  .app-shell--entrepreneur .cmp .cmp__rent { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell--entrepreneur .cmp * { transition: none !important; }
+}
+/* === END SITEWISE_COMPARE_PAGE_V1 === */

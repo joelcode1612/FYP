@@ -157,7 +157,7 @@ enum AgentAction {
     arrangeAccess => 'Arrange Access',
     viewStatus => 'View Status',
     startInspection => 'Start Inspection',
-    continueInspection => 'Continue Inspection',
+    continueInspection => 'Continue Verification',
     reviewCorrection => 'Review Correction',
     viewProcessingStatus => 'View Processing Status',
     reviewInspection => 'Review Inspection',

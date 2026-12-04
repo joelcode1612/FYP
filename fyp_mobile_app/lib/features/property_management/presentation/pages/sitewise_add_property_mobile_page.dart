@@ -165,6 +165,20 @@ final addPropertyLeaveGuardProvider =
 ///
 /// Leaving an unsaved new form — by back navigation or by the Provider dock —
 /// asks for confirmation before the in-memory form is discarded.
+
+/// Pure change decision for the Agent correction save path.
+///
+/// Property text, a queued replacement photo (gallery OR camera) and a legacy
+/// selected photo are all real edits. Photo selection never requires an
+/// unrelated text field to change; the queue is the authoritative pending
+/// state shown as "ready to upload".
+bool agentPropertyHasChanges({
+  required Map<String, dynamic> patch,
+  required bool hasQueuedPhoto,
+  required bool hasSelectedPhoto,
+}) =>
+    patch.isNotEmpty || hasQueuedPhoto || hasSelectedPhoto;
+
 class SitewiseAddPropertyMobilePage extends ConsumerStatefulWidget {
   /// Resume an existing draft (`fyp.rental_properties.id`) from
   /// My listings. Null starts a blank form.
@@ -1447,7 +1461,13 @@ class _SitewiseAddPropertyMobilePageState
     if (confirmation != null && _confirmationCurrent) {
       patch['address_confirmation_token'] = confirmation;
     }
-    if (patch.isEmpty && _selectedPropertyPhoto == null) {
+    // Photo selection always lands in _ownerPhotoQueue (gallery AND camera).
+    // A queued replacement is a real change even when no text field differs.
+    if (!agentPropertyHasChanges(
+      patch: patch,
+      hasQueuedPhoto: _ownerPhotoQueue.isNotEmpty,
+      hasSelectedPhoto: _selectedPropertyPhoto != null,
+    )) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('There are no property changes to save.')),
       );
@@ -1468,6 +1488,11 @@ class _SitewiseAddPropertyMobilePageState
         if (!mounted) return;
         _applyListing(saved);
       }
+      // Persist the queued gallery/camera photo(s) against the SAME property
+      // id. The queue keeps any item whose upload fails, so a retry can reuse
+      // the local selection instead of losing it.
+      await _uploadOwnerPhotoQueue();
+      if (!mounted) return;
       if (!await _uploadSelectedPropertyPhoto() || !mounted) return;
       ServiceLocator.listingsRevision.value++;
       ScaffoldMessenger.of(
@@ -1966,7 +1991,9 @@ class _SitewiseAddPropertyMobilePageState
   /// that opened it, and a cold deep link falls back to the original route
   /// replacement so the workspace is never stacked twice.
   Future<void> _onDockNavigate(String route) async {
-    if (route == '/provider/add-property') return;
+    if (route == '/provider/add-property' || route == '/provider/edit-property') {
+      return;
+    }
     if (!await _confirmDiscardIfUnsaved() || !mounted) return;
     final scope = ProviderTabScope.maybeOf(context);
     if (scope != null && scope.handlesRoute(route)) {
@@ -2316,26 +2343,25 @@ class _SitewiseAddPropertyMobilePageState
           _buildInfoNotice(message, tone: AddPropertyNoticeTone.error),
         ],
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: <Widget>[
-            OutlinedButton.icon(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final buttonStyle = OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              foregroundColor: _ink,
+              side: const BorderSide(color: Color(0xFFDCE2EC)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
+              ),
+            );
+            final takePhoto = OutlinedButton.icon(
               onPressed: busy ? null : _takeOwnerPhoto,
               icon: const Icon(Icons.camera_alt_outlined, size: 18),
               label: Text(
                 queued.isEmpty && saved.isEmpty ? 'Take photo' : 'Replace photo',
               ),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                foregroundColor: _ink,
-                side: const BorderSide(color: Color(0xFFDCE2EC)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(11),
-                ),
-              ),
-            ),
-            OutlinedButton.icon(
+              style: buttonStyle,
+            );
+            final choosePhoto = OutlinedButton.icon(
               onPressed: busy ? null : _pickOwnerGalleryPhotos,
               icon: const Icon(Icons.photo_library_outlined, size: 18),
               label: Text(
@@ -2343,27 +2369,30 @@ class _SitewiseAddPropertyMobilePageState
                     ? 'Choose photo'
                     : 'Choose another',
               ),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                foregroundColor: _ink,
-                side: const BorderSide(color: Color(0xFFDCE2EC)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(11),
-                ),
-              ),
-            ),
-          ],
+              style: buttonStyle,
+            );
+            // Two equal-width actions side by side where they fit; otherwise
+            // keep the existing wrapping behaviour on narrow screens.
+            if (constraints.maxWidth >= 320) {
+              return Row(
+                children: <Widget>[
+                  Expanded(child: takePhoto),
+                  const SizedBox(width: 8),
+                  Expanded(child: choosePhoto),
+                ],
+              );
+            }
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[takePhoto, choosePhoto],
+            );
+          },
         ),
-        const SizedBox(height: 14),
-        _buildInfoNotice(
-          'JPG, PNG or WebP · up to 8 MB. The draft is saved before upload so '
-          'the photo remains linked if the connection drops.',
-        ),
-        const SizedBox(height: 10),
-        _buildInfoNotice(
-          'Use a clear daytime photo. Avoid personal documents, faces and '
-          'vehicle number plates.',
-          tone: AddPropertyNoticeTone.warning,
+        const SizedBox(height: 12),
+        const Text(
+          'JPG, PNG or WebP · Maximum 8 MB',
+          style: TextStyle(color: _muted, fontSize: 11.5, height: 1.4),
         ),
       ],
     );
@@ -4212,8 +4241,7 @@ class _SitewiseAddPropertyMobilePageState
         _buildInfoNotice(
           _isAgentEdit
               ? 'Agent corrections are limited to the server-approved editable '
-                    'fields. Ownership and inspection requests remain with the '
-                    'Owner.'
+                    'fields.'
               : 'Review the details and confirmed map location. The property '
                     'stays unpublished while the Agent completes the inspection '
                     'and the Administrator reviews it.',
