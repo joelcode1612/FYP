@@ -1,0 +1,118 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4586,
+      "completion_tokens": 3949,
+      "total_tokens": 8535
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "c03ea510c78b4a33fea5f7823d678043a9fab856b411ba7593bc46f79e0d7603",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "69a6f0fe-c0f0-4a22-93e6-d1a6f279e69a",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "52646e02611e54287740f5c962b58b1e56d3e7ebe048094b4a232190f054c6a3",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "eef5541eb690987149a36154f600f11d0d61ddff54af17565f5a3c1a1302d812"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4586,
+      "completion_tokens": 3949,
+      "total_tokens": 8535
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "c03ea510c78b4a33fea5f7823d678043a9fab856b411ba7593bc46f79e0d7603"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "2abcebbfe50868e1215e070ce7c5ee116a4de934c6c5445611cea02c79734b85",
+    "snapshot_id": "d9e54352-96b4-4314-8b04-779c8f07e50c",
+    "used_claim_ids": [
+      "TECH:d9e54352-96b4-4314-8b04-779c8f07e50c"
+    ],
+    "headline": "Synthetic technical test supports measurement consistency for the categorical item.",
+    "observation_interpretation": "Technical funnel check: Q=60; S=60; A=60; V=60. Option echo: OTH_BEV=12/60; percentage=20.0000; BREAD_PAST=12/60; percentage=20.0000; BRK_LIGHT=12/60; percentage=20.0000; OTH_FOOD=12/60; percentage=20.0000; NO_PREF=12/60; percentage=20.0000. Highest codes: OTH_BEV, BREAD_PAST, BRK_LIGHT, OTH_FOOD, NO_PREF. Lowest codes: OTH_BEV, BREAD_PAST, BRK_LIGHT, OTH_FOOD, NO_PREF. The saved option records are internally uniform, and the tie group is preserved in the supplied code lists.",
+    "research_interpretation": "This synthetic item provides technical coverage of the categorical response path and confirms that option labels, counts, denominators and saved percentages can be echoed without transformation. It does not support substantive interpretation about preferences, demand or viability.",
+    "planning_implication": "For technical planning, the measurement path can proceed to explanation consistency checks and data-flow validation. Business planning inference should not be drawn from these simulated records.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The item is authorized only for synthetic technical interpretation; diagnostic aggregates and response distributions remain non-reportable.",
+    "summary": "The synthetic technical evidence is suitable for verifying option echo, funnel representation and preservation of ties in the explanation output. It is not suitable for customer-demand, market-preference or financial conclusions.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "OTH_BEV",
+        "label": "Other beverages",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "BREAD_PAST",
+        "label": "Bread and pastries",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "BRK_LIGHT",
+        "label": "Breakfast and light meals",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "OTH_FOOD",
+        "label": "Other food or drink",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "NO_PREF",
+        "label": "No preference among these",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      }
+    ],
+    "highest_codes": [
+      "OTH_BEV",
+      "BREAD_PAST",
+      "BRK_LIGHT",
+      "OTH_FOOD",
+      "NO_PREF"
+    ],
+    "lowest_codes": [
+      "OTH_BEV",
+      "BREAD_PAST",
+      "BRK_LIGHT",
+      "OTH_FOOD",
+      "NO_PREF"
+    ]
+  }
+}

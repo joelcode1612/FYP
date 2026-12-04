@@ -14,6 +14,8 @@ import 'package:fyp/core/config/mobile_config.dart';
 import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/features/property_management/presentation/widgets/address_preview_panel.dart';
+import 'package:fyp/features/property_management/presentation/widgets/add_property_form_kit.dart';
+import 'package:fyp/features/property_management/presentation/widgets/inspection_request_ui.dart';
 import 'package:fyp/shared/presentation/layouts/mobile_app_shell.dart';
 import 'package:fyp/core/routing/mobile_navigation.dart';
 import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
@@ -163,6 +165,20 @@ final addPropertyLeaveGuardProvider =
 ///
 /// Leaving an unsaved new form — by back navigation or by the Provider dock —
 /// asks for confirmation before the in-memory form is discarded.
+
+/// Pure change decision for the Agent correction save path.
+///
+/// Property text, a queued replacement photo (gallery OR camera) and a legacy
+/// selected photo are all real edits. Photo selection never requires an
+/// unrelated text field to change; the queue is the authoritative pending
+/// state shown as "ready to upload".
+bool agentPropertyHasChanges({
+  required Map<String, dynamic> patch,
+  required bool hasQueuedPhoto,
+  required bool hasSelectedPhoto,
+}) =>
+    patch.isNotEmpty || hasQueuedPhoto || hasSelectedPhoto;
+
 class SitewiseAddPropertyMobilePage extends ConsumerStatefulWidget {
   /// Resume an existing draft (`fyp.rental_properties.id`) from
   /// My listings. Null starts a blank form.
@@ -188,21 +204,39 @@ class _SitewiseAddPropertyMobilePageState
   static const Color _border = SitewiseM3.line;
   static const Color _errorInk = Color(0xFFB42318);
   static const Color _errorBorder = Color(0xFFE7A6A0);
+  static const Color _green = SitewiseColors.success;
 
-  static const List<String> _stepNames = <String>[
+  // Owner runs five steps; the Agent correction path runs four and has no
+  // ownership or inspection step. The titles mirror the approved design and
+  // describe the existing content of each step.
+  static const List<String> _ownerStepNames = <String>[
     'Property details',
     'Location & extras',
     'Property photo',
-    'Ownership evidence',
-    'Review & request Agent',
+    'Ownership & review',
+    'Request Agent',
   ];
 
-  static const List<String> _stepDescriptions = <String>[
+  static const List<String> _agentStepNames = <String>[
+    'Property details',
+    'Location & extras',
+    'Property photo',
+    'Review & save',
+  ];
+
+  static const List<String> _ownerStepDescriptions = <String>[
     'Enter the basic details of your commercial unit.',
-    'Add the address and any optional property details.',
-    'Add clear interior and exterior photos of the property.',
-    'Upload readable ownership or authorisation proof for the Agent to review.',
-    'Review the complete package and request an Agent inspection.',
+    'Add the address, rental terms and optional property details.',
+    'Add a clear photo that shows the property and its frontage.',
+    'Upload ownership proof and review the complete listing package.',
+    'Choose an Agent and request an inspection of the property.',
+  ];
+
+  static const List<String> _agentStepDescriptions = <String>[
+    'Update the listing facts returned by the Owner.',
+    'Review the rental terms and the verified address.',
+    'Replace the cover photograph when it is not usable.',
+    'Review your changes before saving the corrected listing.',
   ];
 
   // The one Agent/Owner Add Property form offers only two property types.
@@ -303,6 +337,9 @@ class _SitewiseAddPropertyMobilePageState
   final List<Map<String, dynamic>> _savedOwnerPhotos = [];
   final Map<String, dynamic> _agentChoices = {};
   XFile? _ownershipProofFile;
+
+  /// Real size of the picked document, shown only when it is known.
+  int? _ownershipProofBytes;
   String? _ownershipDocumentId;
   String? _ownershipUploadedName;
   String? _ownershipUploadStatus;
@@ -457,7 +494,19 @@ class _SitewiseAddPropertyMobilePageState
           ),
         ],
       );
-      if (file != null && mounted) setState(() => _ownershipProofFile = file);
+      if (file != null && mounted) {
+        int? size;
+        try {
+          size = await file.length();
+        } on Object {
+          size = null;
+        }
+        if (!mounted) return;
+        setState(() {
+          _ownershipProofFile = file;
+          _ownershipProofBytes = size;
+        });
+      }
     } catch (e) {
       if (mounted)
         setState(
@@ -726,10 +775,6 @@ class _SitewiseAddPropertyMobilePageState
       );
       return;
     }
-    setState(() {
-      _submittingToAgent = true;
-      _submissionError = null;
-    });
     final id = _draftId!;
     try {
       final existingResponse = await ServiceLocator.apiClient.get(
@@ -754,6 +799,22 @@ class _SitewiseAddPropertyMobilePageState
         );
         return;
       }
+      // Approved design: the request is only sent after an explicit
+      // confirmation. The sheet never replaces the real submission path.
+      if (!mounted) return;
+      final decision = await InspectionConfirmSheet.show(
+        context,
+        title: 'Send inspection request?',
+        message:
+            'The selected Agent will receive the listing package and ownership '
+            'evidence. The property will not be published.',
+        confirmLabel: 'Send request',
+      );
+      if (decision == null || !decision.confirmed || !mounted) return;
+      setState(() {
+        _submittingToAgent = true;
+        _submissionError = null;
+      });
       if (!await _saveOwnerDraft()) return;
       await _uploadOwnerPhotoQueue();
       // Step 4 uploads proof as its own operation. The Agent request never
@@ -819,6 +880,11 @@ class _SitewiseAddPropertyMobilePageState
   /// form is guarded on every exit; a saved form is not.
   bool _savedInSession = false;
 
+  /// Set only when a server-backed save returned successfully. Presentation
+  /// only: it drives the draft banner and the header status, and is cleared as
+  /// soon as the form is edited again.
+  DateTime? _draftSavedAt;
+
   late final Future<bool> Function() _leaveGuard = _confirmDiscardIfUnsaved;
 
   /// Read during initState (reading is safe there); kept so the deferred
@@ -875,7 +941,11 @@ class _SitewiseAddPropertyMobilePageState
   bool get _isAgentEdit =>
       _draftId != null &&
       ref.read(authNotifierProvider).user?.role == AppRole.agent;
-  int get _stepCount => _isAgentEdit ? 4 : _stepNames.length;
+  List<String> get _stepNames =>
+      _isAgentEdit ? _agentStepNames : _ownerStepNames;
+  List<String> get _stepDescriptions =>
+      _isAgentEdit ? _agentStepDescriptions : _ownerStepDescriptions;
+  int get _stepCount => _stepNames.length;
 
   static const Set<String> _agentEditableFields = {
     'name',
@@ -1391,7 +1461,13 @@ class _SitewiseAddPropertyMobilePageState
     if (confirmation != null && _confirmationCurrent) {
       patch['address_confirmation_token'] = confirmation;
     }
-    if (patch.isEmpty && _selectedPropertyPhoto == null) {
+    // Photo selection always lands in _ownerPhotoQueue (gallery AND camera).
+    // A queued replacement is a real change even when no text field differs.
+    if (!agentPropertyHasChanges(
+      patch: patch,
+      hasQueuedPhoto: _ownerPhotoQueue.isNotEmpty,
+      hasSelectedPhoto: _selectedPropertyPhoto != null,
+    )) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('There are no property changes to save.')),
       );
@@ -1412,6 +1488,11 @@ class _SitewiseAddPropertyMobilePageState
         if (!mounted) return;
         _applyListing(saved);
       }
+      // Persist the queued gallery/camera photo(s) against the SAME property
+      // id. The queue keeps any item whose upload fails, so a retry can reuse
+      // the local selection instead of losing it.
+      await _uploadOwnerPhotoQueue();
+      if (!mounted) return;
       if (!await _uploadSelectedPropertyPhoto() || !mounted) return;
       ServiceLocator.listingsRevision.value++;
       ScaffoldMessenger.of(
@@ -1501,6 +1582,7 @@ class _SitewiseAddPropertyMobilePageState
         _draftId = saved.id;
         _draftBaseline = fields;
         _serverStatus = saved.verificationStatus;
+        _draftSavedAt = DateTime.now();
         if (savedAddressKey == _currentAddressKey) _recordSavedAddress(saved);
       });
       return true;
@@ -1773,9 +1855,13 @@ class _SitewiseAddPropertyMobilePageState
 
   void _onTextChanged(String _) {
     // TextField updates itself through its controller. Rebuilding the whole
-    // page on every character causes unnecessary keyboard/input jank.
-    if (_validationMessage == null) return;
-    setState(() => _validationMessage = null);
+    // page on every character causes unnecessary keyboard/input jank, so this
+    // only rebuilds when there is something to clear.
+    if (_validationMessage == null && _draftSavedAt == null) return;
+    setState(() {
+      _validationMessage = null;
+      _draftSavedAt = null;
+    });
   }
 
   /// Ask before abandoning a brand-new, unsaved registration. A saved
@@ -1905,7 +1991,9 @@ class _SitewiseAddPropertyMobilePageState
   /// that opened it, and a cold deep link falls back to the original route
   /// replacement so the workspace is never stacked twice.
   Future<void> _onDockNavigate(String route) async {
-    if (route == '/provider/add-property') return;
+    if (route == '/provider/add-property' || route == '/provider/edit-property') {
+      return;
+    }
     if (!await _confirmDiscardIfUnsaved() || !mounted) return;
     final scope = ProviderTabScope.maybeOf(context);
     if (scope != null && scope.handlesRoute(route)) {
@@ -1957,59 +2045,87 @@ class _SitewiseAddPropertyMobilePageState
             // way back to the other tabs.
             showBack: false,
             body: SafeArea(
-              child: RefreshIndicator(
-                onRefresh: _refreshExistingDraft,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  // Let the user drag to dismiss the keyboard without forcing
-                  // the entire provider wizard through extra input rebuilds.
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 28),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 620),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          const SizedBox(height: 8),
-                          _buildPageHeading(),
-                          const SizedBox(height: 12),
-                          _buildStepper(),
-                          const SizedBox(height: 16),
-                          if (_loadingDraft && !_refreshingDraft)
-                            const Center(child: CircularProgressIndicator())
-                          else if (_draftLoadFailed)
-                            OutlinedButton(
-                              onPressed: () {
-                                final id = widget.initialDraftId;
-                                if (id == null) {
-                                  unawaited(_recoverCreation());
-                                } else {
-                                  unawaited(_resumeDraft(id));
-                                }
-                              },
-                              child: const Text('Retry loading draft'),
-                            )
-                          else
-                            _buildMainCard(),
-                          if (_serverError != null) ...<Widget>[
-                            const SizedBox(height: 14),
-                            _buildServerBanner(_serverError!, success: false),
-                          ],
-                          if (_rejectionReason != null &&
-                              _serverStatus == 'rejected') ...<Widget>[
-                            const SizedBox(height: 14),
-                            _buildServerBanner(
-                              'Administrator requested corrections: $_rejectionReason',
-                              success: false,
+              // The shell's dock already owns the bottom inset; the pinned
+              // action bar must sit directly above it without a gap.
+              bottom: false,
+              child: Column(
+                children: <Widget>[
+                  _buildPageHeading(),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: _refreshExistingDraft,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        // Let the user drag to dismiss the keyboard without
+                        // forcing the entire provider wizard through extra
+                        // input rebuilds.
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.fromLTRB(14, 2, 14, 22),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 620),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: <Widget>[
+                                _buildStepper(),
+                                const SizedBox(height: 14),
+                                if (_loadingDraft && !_refreshingDraft)
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 30),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  )
+                                else if (_draftLoadFailed)
+                                  OutlinedButton(
+                                    onPressed: () {
+                                      final id = widget.initialDraftId;
+                                      if (id == null) {
+                                        unawaited(_recoverCreation());
+                                      } else {
+                                        unawaited(_resumeDraft(id));
+                                      }
+                                    },
+                                    child: const Text('Retry loading draft'),
+                                  )
+                                else ...<Widget>[
+                                  AddPropertyPageIntro(
+                                    title: _stepNames[_currentStepIndex],
+                                    subtitle:
+                                        _stepDescriptions[_currentStepIndex],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  if (_draftSavedAt != null) ...<Widget>[
+                                    _buildDraftSavedBanner(),
+                                    const SizedBox(height: 10),
+                                  ],
+                                  _buildMainCard(),
+                                ],
+                                if (_serverError != null) ...<Widget>[
+                                  const SizedBox(height: 14),
+                                  _buildServerBanner(
+                                    _serverError!,
+                                    success: false,
+                                  ),
+                                ],
+                                if (_rejectionReason != null &&
+                                    _serverStatus == 'rejected') ...<Widget>[
+                                  const SizedBox(height: 14),
+                                  _buildServerBanner(
+                                    'Administrator requested corrections: $_rejectionReason',
+                                    success: false,
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
-                        ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                  if (!_submissionComplete) _buildActionBar(),
+                ],
               ),
             ),
           );
@@ -2033,273 +2149,122 @@ class _SitewiseAddPropertyMobilePageState
     );
   }
 
+  int get _currentStepIndex => _step.clamp(1, _stepCount) - 1;
+
+  /// The real draft state, never a placeholder: it only reads `saved` after a
+  /// server-backed save returned successfully in this session.
+  String get _draftStatusLabel {
+    if (_saveInFlight || _saving) return 'Saving…';
+    if (_draftSavedAt != null) return 'Draft saved';
+    return 'Not saved yet';
+  }
+
+  AddPropertyStatusTone get _draftStatusTone {
+    if (_saveInFlight || _saving) return AddPropertyStatusTone.busy;
+    if (_draftSavedAt != null) return AddPropertyStatusTone.saved;
+    return AddPropertyStatusTone.neutral;
+  }
+
   Widget _buildPageHeading() {
-    final isEditing = _draftId != null;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        IconButton(
-          tooltip: _step > 1 && _step < 5 ? 'Previous step' : 'My properties',
-          onPressed: _saving
-              ? null
-              : _step > 1 && _step < 5
-              ? _goBack
-              : _goToListings,
-          icon: const Icon(Icons.arrow_back_rounded, color: _ink),
-          style: IconButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            side: const BorderSide(color: _border),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            isEditing ? 'Edit property' : 'Add property',
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 23,
-              height: 1.2,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-            ),
-          ),
-        ),
-      ],
+    final editing = _draftId != null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: AddPropertyHeader(
+        overline: _isAgentEdit ? 'AGENT EDIT' : 'SITEWISE PROVIDER',
+        title: editing ? 'Edit property' : 'Add property',
+        onBack: _saving
+            ? null
+            : _step > 1 && _step < _stepCount
+            ? _goBack
+            : _goToListings,
+        trailingLabel: _isAgentEdit ? 'Save changes' : 'Save draft',
+        trailingBusy: _saveInFlight || _saving,
+        onTrailing: _saving || _saveInFlight || !_editable
+            ? null
+            : _isAgentEdit
+            ? _saveProperty
+            : _saveDraft,
+      ),
     );
   }
 
+  Widget _buildDraftSavedBanner() {
+    final savedAt = _draftSavedAt;
+    final id = _draftId;
+    return AddPropertyDraftBanner(
+      label: 'Draft saved',
+      reference: id == null || id.length < 8
+          ? null
+          : id.substring(0, 8).toUpperCase(),
+      timestamp: savedAt == null ? null : _relativeSavedLabel(savedAt),
+    );
+  }
+
+  String _relativeSavedLabel(DateTime savedAt) {
+    final delta = DateTime.now().difference(savedAt);
+    if (delta.inMinutes < 1) return 'just now';
+    if (delta.inMinutes < 60) return '${delta.inMinutes} min ago';
+    return '${delta.inHours} h ago';
+  }
+
   Widget _buildStepper() {
-    final step = _step.clamp(1, _stepCount).toInt();
-    return Semantics(
-      label: 'Step $step of $_stepCount: ${_stepNames[step - 1]}',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            'STEP $step OF $_stepCount',
-            style: const TextStyle(
-              color: _brandStrong,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.7,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: List<Widget>.generate(_stepCount, (index) {
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: index == _stepCount - 1 ? 0 : 5,
-                  ),
-                  child: Container(
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: index < step - 1
-                          ? const Color(0xFF9DB8EC)
-                          : index == step - 1
-                          ? _brand
-                          : _border,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-              );
-            }),
-          ),
-        ],
-      ),
+    return AddPropertyStepProgress(
+      step: _step.clamp(1, _stepCount),
+      total: _stepCount,
+      statusLabel: _draftStatusLabel,
+      statusTone: _draftStatusTone,
     );
   }
 
   Widget _buildMainCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: _border),
-        borderRadius: BorderRadius.circular(17),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (_step <= _stepCount && !_submissionComplete) ...<Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 19, 18, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    _stepNames[_step - 1],
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    _stepDescriptions[_step - 1],
-                    style: const TextStyle(
-                      color: _muted,
-                      fontSize: 14,
-                      height: 1.45,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1, color: Color(0xFFEBEFF5)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-              child: _buildCurrentStepContent(),
-            ),
-            if (_validationMessage != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                child: _buildValidationMessage(_validationMessage!),
-              ),
-            const Divider(height: 1, color: Color(0xFFEBEFF5)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      'Step $_step of $_stepCount',
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (_step > 1) ...<Widget>[
-                    OutlinedButton(
-                      onPressed: _goBack,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _ink,
-                        side: const BorderSide(color: _border),
-                        minimumSize: const Size(74, 46),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                      ),
-                      child: const Text('Back'),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  // Agents can save from any form section without completing
-                  // the rest of the listing or inspection.
-                  if (_isAgentEdit) ...[
-                    Flexible(
-                      child: FilledButton(
-                        onPressed:
-                            !_editable ||
-                                _photoPicking ||
-                                _saving ||
-                                _saveInFlight
-                            ? null
-                            : _saveProperty,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _brand,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 46),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                        ),
-                        child: const Text(
-                          'Save changes',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                    if (_step < 4) ...[
-                      const SizedBox(width: 6),
-                      OutlinedButton(
-                        onPressed: _photoPicking || _saving || _saveInFlight
-                            ? null
-                            : _goNext,
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 46),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                        ),
-                        child: const Text('Next'),
-                      ),
-                    ],
-                  ] else if (_step == 4) ...<Widget>[
-                    Flexible(
-                      child: OutlinedButton(
-                        onPressed: !_editable || _saving || _saveInFlight
-                            ? null
-                            : _saveDraft,
-                        child: const Text('Save as Draft'),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: FilledButton(
-                        onPressed:
-                            !_editable ||
-                                _photoPicking ||
-                                _saving ||
-                                _saveInFlight
-                            ? null
-                            : _goNext,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _brand,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 46),
-                        ),
-                        child: const Text('Next: Review & Request'),
-                      ),
-                    ),
-                  ] else
-                    Flexible(
-                      child: FilledButton(
-                        onPressed:
-                            !_editable ||
-                                _photoPicking ||
-                                _saving ||
-                                _saveInFlight
-                            ? null
-                            : _step == 3
-                            ? _continueFromPhotos
-                            : _step == 5
-                            ? _submitToAgent
-                            : _goNext,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _brand,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 46),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                        ),
-                        child: Text(
-                          _step == 5 ? 'Request Agent Inspection' : 'Continue →',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ] else
-            _buildSubmitToAgent(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AddPropertySurface(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(15, 16, 15, 18),
+            child: _submissionComplete
+                ? _buildSubmitToAgent()
+                : _buildCurrentStepContent(),
+          ),
+        ),
+        if (_validationMessage != null) ...<Widget>[
+          const SizedBox(height: 10),
+          _buildValidationMessage(_validationMessage!),
         ],
-      ),
+      ],
+    );
+  }
+
+  /// The persistent bottom action area. Labels follow the approved design; the
+  /// callbacks are the existing navigation and save handlers, unchanged.
+  Widget _buildActionBar() {
+    final step = _step.clamp(1, _stepCount);
+    final busy = _photoPicking || _saving || _saveInFlight || _submittingToAgent;
+    final (String label, Future<void> Function() action, String? busyLabel) =
+        switch ((_isAgentEdit, step)) {
+          (true, 4) => ('Save changes', _saveProperty, 'Saving…'),
+          (true, _) => ('Continue', _goNext, null),
+          (false, 3) => (
+            'Save draft & continue',
+            _continueFromPhotos,
+            'Uploading photo…',
+          ),
+          (false, 5) => ('Send inspection request', _submitToAgent, 'Sending…'),
+          (false, 4) => ('Review request', _goNext, null),
+          (false, 2) => ('Continue to photo', _goNext, null),
+          _ => ('Continue', _goNext, null),
+        };
+    return AddPropertyActionBar(
+      secondaryLabel: step == 1 ? 'Cancel' : 'Back',
+      onSecondary: step == 1
+          ? () => unawaited(_goToListings())
+          : _goBack,
+      secondaryEnabled: !busy,
+      primaryLabel: label,
+      busyLabel: busyLabel,
+      primaryBusy: busy,
+      onPrimary: busy || !_editable ? null : () => unawaited(action()),
     );
   }
 
@@ -2320,146 +2285,401 @@ class _SitewiseAddPropertyMobilePageState
     }
   }
 
-  Widget _buildPropertyPhotos() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const Text(
-        'Property photo',
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 6),
-      const Text(
-        'Add a clear photo of the property entrance or exterior to help the assigned Agent recognize the property before inspection.',
-      ),
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          OutlinedButton.icon(
-            onPressed: !_editable || _photoPicking || _saving || _saveInFlight
-                ? null
-                : _takeOwnerPhoto,
-            icon: const Icon(Icons.camera_alt_outlined),
-            label: Text(
-              _savedOwnerPhotos.isEmpty && _ownerPhotoQueue.isEmpty
-                  ? 'Take photo'
-                  : 'Replace photo',
+  Widget _buildPropertyPhotos() {
+    final queued = _ownerPhotoQueue;
+    final saved = _savedOwnerPhotos;
+    final uploading = _photoUploadTotal > 0;
+    final busy = !_editable || _photoPicking || _saving || _saveInFlight;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const AddPropertySectionHeader(
+          title: 'Cover photo',
+          meta: '1 required',
+          subtitle:
+              'This image represents the listing in cards and search results.',
+        ),
+        const SizedBox(height: 12),
+        if (queued.isEmpty && saved.isEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 22),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFD),
+              border: Border.all(color: const Color(0xFFDCE2EC)),
+              borderRadius: BorderRadius.circular(14),
             ),
-          ),
-          OutlinedButton.icon(
-            onPressed: !_editable || _photoPicking || _saving || _saveInFlight
-                ? null
-                : _pickOwnerGalleryPhotos,
-            icon: const Icon(Icons.photo_library_outlined),
-            label: Text(
-              _savedOwnerPhotos.isEmpty && _ownerPhotoQueue.isEmpty
-                  ? 'Choose photo'
-                  : 'Replace photo',
+            child: Column(
+              children: <Widget>[
+                const Icon(
+                  Icons.add_photo_alternate_outlined,
+                  size: 26,
+                  color: Color(0xFF8A94A6),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'No property photo selected yet.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _muted, fontSize: 11.5),
+                ),
+              ],
             ),
-          ),
+          )
+        else ...<Widget>[
+          if (queued.isNotEmpty)
+            _queuedPhotoTile(queued.first, 0)
+          else
+            _savedPhotoTile(saved.first),
+          for (var index = 1; index < saved.length; index++) ...<Widget>[
+            const SizedBox(height: 8),
+            _savedPhotoTile(saved[index]),
+          ],
         ],
-      ),
-      if (_photoUploadTotal > 0) ...[
-        const SizedBox(height: 10),
-        LinearProgressIndicator(value: _photoUploadProgress),
-        const SizedBox(height: 4),
-        Text('Uploaded $_photoUploadCompleted of $_photoUploadTotal photos'),
-      ],
-      if (_photoMessage case final message?) ...[
-        const SizedBox(height: 8),
-        Text(message, style: const TextStyle(color: SitewiseColors.danger)),
-      ],
-      const SizedBox(height: 14),
-      if (_savedOwnerPhotos.isEmpty && _ownerPhotoQueue.isEmpty)
-        const Text('No property photo selected yet.'),
-      for (final photo in _savedOwnerPhotos) _savedPhotoTile(photo),
-      for (var i = 0; i < _ownerPhotoQueue.length; i++)
-        _queuedPhotoTile(_ownerPhotoQueue[i], i),
-    ],
-  );
-
-  Widget _queuedPhotoTile(SelectedPropertyPhoto photo, int index) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.memory(
-              photo.bytes,
-              width: 104,
-              height: 92,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Cover photo',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Remove photo',
-            onPressed: _saving || _saveInFlight
-                ? null
-                : () => setState(() => _ownerPhotoQueue.removeAt(index)),
-            icon: const Icon(Icons.delete_outline),
-          ),
+        if (uploading) ...<Widget>[
+          const SizedBox(height: 10),
+          _photoUploadProgressCard(),
         ],
-      ),
-    ),
-  );
-
-  Widget _savedPhotoTile(Map<String, dynamic> photo) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.network(
-              '${photo['url'] ?? ''}',
-              width: 104,
-              height: 92,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox(
-                width: 104,
-                height: 92,
-                child: Icon(Icons.broken_image_outlined),
+        if (_photoMessage case final message?) ...<Widget>[
+          const SizedBox(height: 10),
+          _buildInfoNotice(message, tone: AddPropertyNoticeTone.error),
+        ],
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final buttonStyle = OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              foregroundColor: _ink,
+              side: const BorderSide(color: Color(0xFFDCE2EC)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
               ),
+            );
+            final takePhoto = OutlinedButton.icon(
+              onPressed: busy ? null : _takeOwnerPhoto,
+              icon: const Icon(Icons.camera_alt_outlined, size: 18),
+              label: Text(
+                queued.isEmpty && saved.isEmpty ? 'Take photo' : 'Replace photo',
+              ),
+              style: buttonStyle,
+            );
+            final choosePhoto = OutlinedButton.icon(
+              onPressed: busy ? null : _pickOwnerGalleryPhotos,
+              icon: const Icon(Icons.photo_library_outlined, size: 18),
+              label: Text(
+                queued.isEmpty && saved.isEmpty
+                    ? 'Choose photo'
+                    : 'Choose another',
+              ),
+              style: buttonStyle,
+            );
+            // Two equal-width actions side by side where they fit; otherwise
+            // keep the existing wrapping behaviour on narrow screens.
+            if (constraints.maxWidth >= 320) {
+              return Row(
+                children: <Widget>[
+                  Expanded(child: takePhoto),
+                  const SizedBox(width: 8),
+                  Expanded(child: choosePhoto),
+                ],
+              );
+            }
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[takePhoto, choosePhoto],
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'JPG, PNG or WebP · Maximum 8 MB',
+          style: TextStyle(color: _muted, fontSize: 11.5, height: 1.4),
+        ),
+      ],
+    );
+  }
+
+  static String _formatBytes(int bytes) {
+    if (bytes >= 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    }
+    if (bytes >= 1024) return '${(bytes / 1024).round()} KB';
+    return '$bytes B';
+  }
+
+  String? _savedPhotoName(Map<String, dynamic> photo) {
+    for (final key in const <String>['filename', 'original_filename', 'name']) {
+      final value = photo[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
+
+  int? _savedPhotoBytes(Map<String, dynamic> photo) {
+    for (final key in const <String>['size_bytes', 'file_size', 'bytes']) {
+      final value = photo[key];
+      if (value is int) return value;
+      if (value is String) {
+        final parsed = int.tryParse(value);
+        if (parsed != null) return parsed;
+      }
+    }
+    return null;
+  }
+
+  /// One photograph presented exactly like the approved cover-photo card:
+  /// preview with the cover badge, real filename, real size, real status and
+  /// the remove action where it is authorised.
+  Widget _coverPhotoCard({
+    required Widget preview,
+    required String name,
+    required String status,
+    String? sizeLabel,
+    bool showCoverBadge = true,
+    List<Widget> actions = const <Widget>[],
+    Widget? progress,
+  }) {
+    final meta = <String>[?sizeLabel, status].join(' · ');
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFDCE2EC)),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Stack(
+            children: <Widget>[
+              AspectRatio(aspectRatio: 16 / 10, child: preview),
+              if (showCoverBadge)
+                Positioned(
+                  left: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1F2937),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      'COVER PHOTO',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 8.5,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(11, 9, 11, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _ink,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _muted,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ...actions,
+                  ],
+                ),
+                if (progress != null) ...<Widget>[
+                  const SizedBox(height: 8),
+                  progress,
+                ],
+              ],
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              photo['is_primary'] == true ? 'Cover photo' : 'Property photo',
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ),
-          if (photo['is_primary'] != true)
-            IconButton(
-              tooltip: 'Make cover photo',
-              onPressed: !_editable || _saving || _saveInFlight
-                  ? null
-                  : () => _setCoverPhoto(photo),
-              icon: const Icon(Icons.star_outline),
-            ),
-          if (!_isAgentEdit)
-            IconButton(
-              tooltip: 'Remove photo',
-              onPressed: !_editable || _saving || _saveInFlight
-                  ? null
-                  : () => _removeSavedPhoto(photo),
-              icon: const Icon(Icons.delete_outline),
-            ),
         ],
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _photoUploadProgressCard() {
+    final percent = (_photoUploadProgress.clamp(0.0, 1.0) * 100).round();
+    final name = _ownerPhotoQueue.isEmpty
+        ? 'Property photo'
+        : _ownerPhotoQueue.first.name;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFDCE2EC)),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.upload_file_outlined,
+                size: 16,
+                color: _brandStrong,
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                '$_photoUploadCompleted of $_photoUploadTotal',
+                style: const TextStyle(color: _muted, fontSize: 10),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: _photoUploadProgress,
+              minHeight: 5,
+              backgroundColor: const Color(0xFFE7EAF0),
+              valueColor: const AlwaysStoppedAnimation<Color>(_brand),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: <Widget>[
+              const Expanded(
+                child: Text(
+                  'Keep this screen open',
+                  style: TextStyle(color: _muted, fontSize: 10),
+                ),
+              ),
+              Text(
+                '$percent%',
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _queuedPhotoTile(SelectedPropertyPhoto photo, int index) {
+    final uploading = _photoUploadTotal > 0;
+    return _coverPhotoCard(
+      preview: Image.memory(photo.bytes, fit: BoxFit.cover),
+      name: photo.name,
+      sizeLabel: _formatBytes(photo.bytes.length),
+      status: uploading ? 'uploading' : 'ready to upload',
+      actions: <Widget>[
+        if (!uploading && !_saving && !_saveInFlight)
+          TextButton(
+            onPressed: () => setState(() => _ownerPhotoQueue.removeAt(index)),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              foregroundColor: const Color(0xFFB42318),
+            ),
+            child: const Text(
+              'Remove',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _savedPhotoTile(Map<String, dynamic> photo) {
+    final isCover = photo['is_primary'] == true;
+    final name = _savedPhotoName(photo) ??
+        (isCover ? 'Cover photo' : 'Property photo');
+    final bytes = _savedPhotoBytes(photo);
+    return _coverPhotoCard(
+      preview: Image.network(
+        '${photo['url'] ?? ''}',
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const ColoredBox(
+          color: Color(0xFFF2F4F7),
+          child: Center(child: Icon(Icons.broken_image_outlined)),
+        ),
+      ),
+      name: name,
+      sizeLabel: bytes == null ? null : _formatBytes(bytes),
+      status: 'uploaded',
+      showCoverBadge: isCover,
+      actions: <Widget>[
+        if (!isCover)
+          TextButton(
+            onPressed: !_editable || _saving || _saveInFlight
+                ? null
+                : () => _setCoverPhoto(photo),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              foregroundColor: _brandStrong,
+            ),
+            child: const Text(
+              'Set cover',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+            ),
+          ),
+        if (!_isAgentEdit)
+          TextButton(
+            onPressed: !_editable || _saving || _saveInFlight
+                ? null
+                : () => _removeSavedPhoto(photo),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              foregroundColor: const Color(0xFFB42318),
+            ),
+            child: const Text(
+              'Remove',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+            ),
+          ),
+      ],
+    );
+  }
 
   Future<void> _setCoverPhoto(Map<String, dynamic> photo) async {
     if (_draftId == null) return;
@@ -2502,6 +2722,71 @@ class _SitewiseAddPropertyMobilePageState
     }
   }
 
+  // Read-only readiness checks. They evaluate the same shared rules the
+  // validators use, without writing into [_fieldErrors].
+  bool get _detailsComplete =>
+      PropertyFormRules.titleError(_propertyName) == null &&
+      PropertyFormRules.propertyTypeError(_propertyType) == null &&
+      PropertyFormRules.areaError(_builtUpArea) == null &&
+      PropertyFormRules.optionError(
+            _floorDescription,
+            propertyFloorOptions,
+            'the floor level',
+          ) ==
+          null &&
+      PropertyFormRules.floorNumberError(_floorDescription, _floorLevel) ==
+          null &&
+      PropertyFormRules.optionError(
+            _furnishing,
+            propertyFurnishingOptions,
+            'the furnishing condition',
+          ) ==
+          null;
+
+  bool get _rentalComplete =>
+      PropertyFormRules.rentError(_monthlyRent) == null &&
+      PropertyFormRules.addressError(_address) == null &&
+      PropertyFormRules.stateError(_stateName) == null &&
+      PropertyFormRules.cityError(_stateName, _district) == null &&
+      PropertyFormRules.postcodeError(
+            _postcode,
+            state: _stateName,
+            city: _district,
+          ) ==
+          null &&
+      PropertyFormRules.optionError(
+            _availability,
+            propertyAvailabilityOptions,
+            'availability',
+          ) ==
+          null &&
+      PropertyFormRules.availableDateError(
+            _availability,
+            _availableFrom == null ? null : 'set',
+          ) ==
+          null &&
+      PropertyFormRules.leaseDurationError(_leaseChoice, _leaseMonths) == null;
+
+  bool get _addressLocated =>
+      _confirmationCurrent ||
+      (_addressPreview?.confirmable == true && _previewFresh);
+
+  bool get _photoReady =>
+      _savedOwnerPhotos.isNotEmpty || _ownerPhotoQueue.isNotEmpty;
+
+  bool get _ownershipReady => _ownershipDocumentId != null;
+
+  List<AddPropertyChecklistItem> get _readinessItems => <AddPropertyChecklistItem>[
+    AddPropertyChecklistItem(
+      'Property and rental details complete',
+      _detailsComplete && _rentalComplete,
+    ),
+    AddPropertyChecklistItem('Address located or verified', _addressLocated),
+    AddPropertyChecklistItem('Property photo uploaded', _photoReady),
+    AddPropertyChecklistItem('Ownership evidence uploaded', _ownershipReady),
+    AddPropertyChecklistItem('Agent selected', _selectedAgentUserId != null),
+  ];
+
   Widget _buildSubmitToAgent() {
     if (_submissionComplete) {
       return Column(
@@ -2510,126 +2795,241 @@ class _SitewiseAddPropertyMobilePageState
           const Icon(
             Icons.check_circle_outline,
             color: SitewiseColors.success,
-            size: 48,
+            size: 44,
           ),
           const SizedBox(height: 10),
           Text(
             _submissionTitle,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           Text(
             _submissionMessage ??
                 'The Agent will review the property and respond to the inspection request.',
+            style: const TextStyle(color: _muted, fontSize: 12.5, height: 1.5),
           ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: _goToListings,
+            style: FilledButton.styleFrom(
+              backgroundColor: _brand,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(0, 48),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             child: const Text('Back to My Properties'),
           ),
         ],
       );
     }
     final agents = _agentChoices.entries.toList();
+    final cover = _savedOwnerPhotos
+            .where((row) => row['is_primary'] == true)
+            .firstOrNull ??
+        _savedOwnerPhotos.firstOrNull;
+    final queued = _ownerPhotoQueue.firstOrNull;
+    final summaryMeta = <String>[
+      if (_monthlyRent.isNotEmpty) 'RM $_monthlyRent/month',
+      if (_builtUpArea.isNotEmpty) '$_builtUpArea sq ft',
+      if (_district.isNotEmpty) _district,
+    ].join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text(
-          'Request Agent inspection',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'The Agent reviews the complete package, completes the physical inspection and submits it to the Administrator. You do not submit to the Administrator.',
+      children: <Widget>[
+        const AddPropertySectionHeader(
+          title: 'Inspection request',
+          meta: '1 required',
+          subtitle: 'Confirm the Agent who will inspect this commercial property.',
         ),
         const SizedBox(height: 12),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text('Property: ${_display(_propertyName)}'),
-                const SizedBox(height: 6),
-                Text(
-                  'Ownership proof: ${_ownershipUploadedName ?? 'Not uploaded'}',
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Property photos: ${_savedOwnerPhotos.length + _ownerPhotoQueue.length} uploaded',
-                ),
-              ],
-            ),
-          ),
+        AddPropertyChecklist(
+          readyTitle: 'Ready to request an inspection',
+          pendingTitle: 'Complete these items before requesting an Agent',
+          items: _readinessItems,
         ),
-        const SizedBox(height: 18),
-        const Text(
-          'Choose an available Agent',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 8),
-        if (_loadingAgentChoices) const LinearProgressIndicator(),
+        const SizedBox(height: 16),
+        const AddPropertyFieldLabel(label: 'Assigned Agent', required: true),
+        const SizedBox(height: 6),
+        if (_loadingAgentChoices) ...<Widget>[
+          const LinearProgressIndicator(minHeight: 3),
+          const SizedBox(height: 6),
+        ],
         DropdownButtonFormField<String>(
           value: _selectedAgentUserId,
           isExpanded: true,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-            hintText: 'Select an Agent',
+          decoration: addPropertyFieldDecoration(hint: 'Select an Agent'),
+          style: const TextStyle(
+            color: _ink,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
           ),
+          icon: const Icon(Icons.expand_more_rounded, size: 18, color: _muted),
           items: [
             for (final entry in agents)
-              DropdownMenuItem(value: entry.key, child: Text('${entry.value}')),
+              DropdownMenuItem(
+                value: entry.key,
+                child: Text(
+                  '${entry.value}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
           ],
           onChanged: _submittingToAgent
               ? null
               : (value) => setState(() => _selectedAgentUserId = value),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 5),
         const Text(
-          'The Agent will check the property details, take an official 360° tour and submit the inspection to the Administrator.',
+          'The Agent receives the listing package and ownership evidence.',
+          style: TextStyle(color: Color(0xFF6B7A90), fontSize: 10.5, height: 1.45),
         ),
-        if (_submissionError case final error?) ...[
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: const Color(0xFFDCE2EC)),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: SizedBox(
+                  width: 58,
+                  height: 46,
+                  child: cover != null
+                      ? Image.network(
+                          '${cover['url'] ?? ''}',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const ColoredBox(
+                            color: Color(0xFFF2F4F7),
+                            child: Icon(Icons.broken_image_outlined, size: 16),
+                          ),
+                        )
+                      : queued != null
+                      ? Image.memory(queued.bytes, fit: BoxFit.cover)
+                      : const ColoredBox(
+                          color: Color(0xFFF2F4F7),
+                          child: Icon(
+                            Icons.image_outlined,
+                            size: 16,
+                            color: Color(0xFF8A94A6),
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      _display(_propertyName),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: _ink,
+                        fontSize: 12.5,
+                        height: 1.35,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (summaryMeta.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 3),
+                      Text(
+                        summaryMeta,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: _muted, fontSize: 10.5),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _buildInfoNotice(
+          'This requests an inspection; it does not publish the listing. The '
+          'Agent reviews the evidence, captures the official 360° tour and '
+          'submits the listing to the Administrator.',
+        ),
+        if (_submissionError case final error?) ...<Widget>[
           const SizedBox(height: 10),
-          Text(error, style: const TextStyle(color: SitewiseColors.danger)),
+          _buildInfoNotice(error, tone: AddPropertyNoticeTone.error),
         ],
-        if (_submittingToAgent) ...[
+        if (_submittingToAgent) ...<Widget>[
           const SizedBox(height: 12),
-          const LinearProgressIndicator(),
+          const LinearProgressIndicator(minHeight: 3),
           const SizedBox(height: 6),
           const Text(
             'Saving property, photographs, ownership proof and Agent request…',
+            style: TextStyle(color: _muted, fontSize: 10.5),
           ),
         ],
       ],
     );
   }
 
+  /// Required/optional counts shown in the section header. They mirror
+  /// [_collectDetailsErrors]: title, type, built-up area, floor level and
+  /// furnishing are required, plus the floor number when the unit is on the
+  /// third floor or above. Unit position, frontage, parking and description
+  /// are optional.
+  int get _detailsRequiredCount =>
+      _floorDescription == 'Third floor or above' ? 6 : 5;
+  static const int _detailsOptionalCount = 4;
+
+  /// Mirrors [_collectLocationErrors]: monthly rent, minimum period and
+  /// availability are required, plus the date when availability is dated.
+  /// Deposit, land tenure and title type are optional.
+  int get _rentalRequiredCount =>
+      _availability == 'Available from a specific date' ? 4 : 3;
+  static const int _rentalOptionalCount = 3;
+
+  String _requirementMeta(int required, int optional) =>
+      '$required required · $optional optional';
+
   Widget _buildPropertyDetails() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        AddPropertySectionHeader(
+          title: 'Property basics',
+          meta: _requirementMeta(_detailsRequiredCount, _detailsOptionalCount),
+          subtitle: 'Start with the facts an Agent needs to identify the unit.',
+        ),
+        const SizedBox(height: 14),
+        _buildPropertyTypeChoice(),
+        const SizedBox(height: 16),
         _buildTextField(
           label: 'Property title',
           controller: _nameController,
           requiredField: true,
           hint: 'e.g. Ground Floor Corner Shoplot at SS15',
+          helper: 'Use the location and one useful feature.',
           error: _fieldErrors['title'],
         ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 15),
         _buildTextField(
           label: 'Built-up area (sq ft)',
           controller: _areaController,
           requiredField: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          hint: 'e.g. 1800',
           error: _fieldErrors['area'],
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 15),
         _buildSelectField(
           label: 'Floor level',
           value: _floorDescription ?? '',
-          hint: 'Select the floor level',
+          hint: 'Select floor level',
           options: propertyFloorOptions,
           requiredField: true,
           searchable: false,
@@ -2641,8 +3041,8 @@ class _SitewiseAddPropertyMobilePageState
             _fieldErrors.remove('floor_level');
           }),
         ),
-        if (_floorDescription == 'Third floor or above') ...[
-          const SizedBox(height: 14),
+        if (_floorDescription == 'Third floor or above') ...<Widget>[
+          const SizedBox(height: 15),
           _buildTextField(
             label: 'Floor number',
             controller: _floorLevelController,
@@ -2652,25 +3052,27 @@ class _SitewiseAddPropertyMobilePageState
             error: _fieldErrors['floor_level'],
           ),
         ],
-        const SizedBox(height: 17),
+        const SizedBox(height: 15),
         _buildSelectField(
           label: 'Unit position',
           value: _unitPosition ?? '',
-          hint: 'Optional',
+          hint: 'Select unit position',
           options: propertyUnitPositions,
           searchable: false,
+          helper: 'Helps Agents understand frontage and access.',
           error: _fieldErrors['unit_position'],
           onSelected: (value) => setState(() => _unitPosition = value),
         ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 15),
         _buildTextField(
           label: 'Shop frontage (ft)',
           controller: _frontageController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          hint: 'Optional',
+          hint: 'e.g. 26',
+          helper: 'Approximate width of the shop front.',
           error: _fieldErrors['frontage_ft'],
         ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 15),
         _buildSelectField(
           label: 'Furnishing condition',
           value: _furnishing ?? '',
@@ -2684,108 +3086,127 @@ class _SitewiseAddPropertyMobilePageState
             _fieldErrors.remove('furnishing');
           }),
         ),
-        const SizedBox(height: 17),
-        _buildSelectField(
-          label: 'Parking availability',
-          value: _parkingChoice ?? '',
-          hint: 'Optional — choose Not sure if unknown',
-          options: propertyParkingOptions,
-          searchable: false,
-          error: _fieldErrors['parking'],
-          onSelected: (value) => setState(() => _parkingChoice = value),
-        ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 15),
+        _buildParkingChoice(),
+        const SizedBox(height: 15),
         _buildTextField(
-          label: 'Description (optional)',
+          label: 'Description',
           controller: _descriptionController,
           hint:
               'Describe the property condition, layout, facilities and other relevant information.',
+          helper: 'Optional, but useful for the Agent inspection.',
           maxLines: 4,
         ),
-        const SizedBox(height: 19),
-        const Divider(height: 1, color: Color(0xFFEEF1F5)),
-        const SizedBox(height: 17),
-        _buildChoiceGrid(),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         _buildInfoNotice(
-          'Nothing is saved while you fill in the form. The only save action '
-          'is on Review, where the property is stored as a draft for the '
-          'existing Agent inspection and Admin verification workflow.',
+          'Nothing is sent until you save a draft or continue. You can save a '
+          'partial draft from the header once the title is added.',
         ),
       ],
     );
   }
 
-  Widget _buildChoiceGrid() {
+  Widget _buildPropertyTypeChoice() {
     final choices = _supportedPropertyTypes;
     final error = _fieldErrors['type'];
-
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _fieldLabel('Commercial property type', requiredField: true),
-        const SizedBox(height: 9),
-        // Avoid a nested shrink-wrapped GridView. Keyboard height changes
-        // re-layout the form; Wrap is lighter for this small, fixed set.
-        LayoutBuilder(
-          builder: (context, constraints) {
-            const gap = 9.0;
-            final tileWidth = (constraints.maxWidth - gap) / 2;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: <Widget>[
-                for (final choice in choices)
-                  SizedBox(
-                    width: tileWidth,
-                    height: 52,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        setState(() {
-                          _propertyType = choice;
-                          _fieldErrors.remove('type');
-                          _validationMessage = null;
-                        });
-                      },
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: choice == _propertyType
-                            ? const Color(0xFFEEF5FF)
-                            : Colors.white,
-                        foregroundColor: choice == _propertyType
-                            ? _brandStrong
-                            : _muted,
-                        side: BorderSide(
-                          color: choice == _propertyType
-                              ? const Color(0xFF81A8FB)
-                              : const Color(0xFFD6DEEA),
-                          width: choice == _propertyType ? 1.5 : 1,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      child: Text(
-                        choice,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
+        const AddPropertyFieldLabel(
+          label: 'Commercial property type',
+          required: true,
+        ),
+        const SizedBox(height: 6),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (var index = 0; index < choices.length; index++) ...<Widget>[
+                if (index > 0) const SizedBox(width: 9),
+                Expanded(
+                  child: AddPropertyChoiceTile(
+                    label: choices[index],
+                    selected: choices[index] == _propertyType,
+                    enabled: _editable,
+                    onTap: () {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                      setState(() {
+                        _propertyType = choices[index];
+                        _fieldErrors.remove('type');
+                        _validationMessage = null;
+                      });
+                    },
                   ),
+                ),
               ],
-            );
-          },
+            ],
+          ),
         ),
         if (error != null) ...<Widget>[
-          const SizedBox(height: 7),
+          const SizedBox(height: 5),
           _buildFieldError(error),
         ],
       ],
+    );
+  }
+
+  Widget _buildParkingChoice() {
+    final error = _fieldErrors['parking'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const AddPropertyFieldLabel(label: 'Parking availability'),
+        const SizedBox(height: 6),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (var index = 0; index < propertyParkingOptions.length; index++)
+                ...<Widget>[
+                  if (index > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: AddPropertyChoiceTile(
+                      label: propertyParkingOptions[index],
+                      selected: propertyParkingOptions[index] == _parkingChoice,
+                      enabled: _editable,
+                      onTap: () => setState(() {
+                        _parkingChoice = propertyParkingOptions[index];
+                        _fieldErrors.remove('parking');
+                      }),
+                    ),
+                  ),
+                ],
+            ],
+          ),
+        ),
+        if (error != null) ...<Widget>[
+          const SizedBox(height: 5),
+          _buildFieldError(error),
+        ],
+      ],
+    );
+  }
+
+  /// Places two related controls side by side only when the logical width can
+  /// hold both without clipping; otherwise they stack.
+  Widget _fieldPair(Widget first, Widget second) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 330) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[first, const SizedBox(height: 15), second],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(child: first),
+            const SizedBox(width: 10),
+            Expanded(child: second),
+          ],
+        );
+      },
     );
   }
 
@@ -2799,15 +3220,23 @@ class _SitewiseAddPropertyMobilePageState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _sectionTitle('Rental information'),
+        AddPropertySectionHeader(
+          title: 'Rental terms',
+          meta: _requirementMeta(_rentalRequiredCount, _rentalOptionalCount),
+          subtitle: 'Set the commercial terms shown to Entrepreneurs.',
+        ),
+        const SizedBox(height: 14),
         _buildTextField(
           label: 'Monthly rental (RM)',
           controller: _rentController,
           requiredField: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          hint: 'e.g. 4800',
           error: _fieldErrors['rent'],
           onChanged: (_) => setState(() {}),
         ),
+        const SizedBox(height: 8),
+        _rentalRateSummary(),
         const SizedBox(height: 15),
         _buildSelectField(
           label: 'Minimum rental period',
@@ -2823,8 +3252,8 @@ class _SitewiseAddPropertyMobilePageState
             _fieldErrors.remove('lease_duration');
           }),
         ),
-        if (_leaseChoice == 'Other duration') ...[
-          const SizedBox(height: 14),
+        if (_leaseChoice == 'Other duration') ...<Widget>[
+          const SizedBox(height: 15),
           _buildTextField(
             label: 'Rental period (months)',
             controller: _leaseMonthsController,
@@ -2855,8 +3284,8 @@ class _SitewiseAddPropertyMobilePageState
             _fieldErrors.remove('availability');
           }),
         ),
-        if (_availability == 'Available from a specific date') ...[
-          const SizedBox(height: 14),
+        if (_availability == 'Available from a specific date') ...<Widget>[
+          const SizedBox(height: 15),
           _dateField(),
         ],
         const SizedBox(height: 15),
@@ -2864,51 +3293,56 @@ class _SitewiseAddPropertyMobilePageState
           label: 'Rental deposit (RM)',
           controller: _depositController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          hint: 'Optional',
+          hint: 'e.g. 8400',
           error: _fieldErrors['rental_deposit_myr'],
         ),
         const SizedBox(height: 15),
-        _rentalRateSummary(),
-        const SizedBox(height: 22),
-        _sectionTitle('Ownership information'),
-        _buildSelectField(
-          label: 'Land tenure',
-          value: _tenure ?? '',
-          hint: 'Optional',
-          options: propertyTenureOptions,
-          searchable: false,
-          error: _fieldErrors['tenure'],
-          onSelected: (value) => setState(() => _tenure = value),
-        ),
-        const SizedBox(height: 15),
-        _buildSelectField(
-          label: 'Property title type',
-          value: _titleType ?? '',
-          hint: 'Optional',
-          options: propertyTitleTypeOptions,
-          searchable: false,
-          error: _fieldErrors['title_type'],
-          onSelected: (value) => setState(() => _titleType = value),
+        _fieldPair(
+          _buildSelectField(
+            label: 'Land tenure',
+            value: _tenure ?? '',
+            hint: 'Select tenure',
+            options: propertyTenureOptions,
+            searchable: false,
+            error: _fieldErrors['tenure'],
+            onSelected: (value) => setState(() => _tenure = value),
+          ),
+          _buildSelectField(
+            label: 'Property title type',
+            value: _titleType ?? '',
+            hint: 'Select title type',
+            options: propertyTitleTypeOptions,
+            searchable: false,
+            error: _fieldErrors['title_type'],
+            onSelected: (value) => setState(() => _titleType = value),
+          ),
         ),
         const SizedBox(height: 10),
         _buildInfoNotice(
           'Freehold or title-type selections are owner-provided information, not legal ownership verification.',
         ),
         const SizedBox(height: 22),
-        _sectionTitle('Property address'),
+        const Divider(height: 1, color: Color(0xFFEDEFF3)),
+        const SizedBox(height: 18),
+        const AddPropertySectionHeader(
+          title: 'Property address',
+          meta: '4 required',
+          subtitle: 'Use the exact unit address so the map and Agent inspection match.',
+        ),
+        const SizedBox(height: 14),
         _buildTextField(
           label: 'Street address',
           controller: _addressController,
           requiredField: true,
           hint: 'Building name, unit number and street.',
           helper:
-              'Paste a full Malaysian address and it will be split into the '
-              'fields below, or type the building, unit and street directly. '
-              'Google checks the address exactly as written.',
+              'You can paste the full Malaysian address and the app will split '
+              'it when it recognises the location.',
+          maxLines: 3,
           error: _fieldErrors['address'],
           onChanged: _onAddressChanged,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 15),
         _buildSelectField(
           label: 'State / federal territory',
           value: _stateName,
@@ -2919,36 +3353,40 @@ class _SitewiseAddPropertyMobilePageState
           error: _fieldErrors['state'],
           onSelected: _onStateChanged,
         ),
-        const SizedBox(height: 16),
-        _buildSelectField(
-          label: 'City / township',
-          value: _district,
-          hint: _stateName.isEmpty
-              ? 'Select a state first'
-              : 'Search cities in $_stateName',
-          options: cityOptions,
-          enabled: _stateName.isNotEmpty,
-          requiredField: true,
-          error: _fieldErrors['city'],
-          onSelected: _onCityChanged,
+        const SizedBox(height: 15),
+        _fieldPair(
+          _buildSelectField(
+            label: 'City / township',
+            value: _district,
+            hint: _stateName.isEmpty
+                ? 'Select a state first'
+                : 'Search cities in $_stateName',
+            options: cityOptions,
+            enabled: _stateName.isNotEmpty,
+            requiredField: true,
+            helper: _stateName.isEmpty ? null : 'Depends on the selected state.',
+            error: _fieldErrors['city'],
+            onSelected: _onCityChanged,
+          ),
+          _buildSelectField(
+            label: 'Postcode',
+            value: _postcode,
+            hint: _district.isEmpty
+                ? 'Select a city first'
+                : 'Search postcodes for $_district',
+            options: postcodeOptions,
+            enabled: _district.isNotEmpty,
+            requiredField: true,
+            helper: _district.isEmpty
+                ? 'Depends on the selected city.'
+                : '${postcodeOptions.length} postcode(s) listed.',
+            error: _fieldErrors['postcode'],
+            onSelected: _onPostcodeChanged,
+          ),
         ),
-        const SizedBox(height: 16),
-        _buildSelectField(
-          label: 'Postcode',
-          value: _postcode,
-          hint: _district.isEmpty
-              ? 'Select a city first'
-              : 'Search postcodes for $_district',
-          options: postcodeOptions,
-          enabled: _district.isNotEmpty,
-          requiredField: true,
-          helper: postcodeOptions.isEmpty
-              ? null
-              : '${postcodeOptions.length} postcode(s) listed for this city.',
-          error: _fieldErrors['postcode'],
-          onSelected: _onPostcodeChanged,
-        ),
+        const SizedBox(height: 14),
         _addressPreviewPanel(),
+        const SizedBox(height: 12),
         _buildInfoNotice(
           'Your address is checked through the existing server workflow. '
           'Saving confirms the located address; its signed evidence is sent '
@@ -2958,39 +3396,13 @@ class _SitewiseAddPropertyMobilePageState
     );
   }
 
-  Widget _sectionTitle(String title) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Text(
-      title,
-      style: const TextStyle(
-        color: _ink,
-        fontSize: 16,
-        fontWeight: FontWeight.w800,
-      ),
-    ),
-  );
-
   Widget _rentalRateSummary() {
     final rent = double.tryParse(_monthlyRent);
     final area = double.tryParse(_builtUpArea);
     final psf = rent != null && area != null && area > 0 ? rent / area : null;
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F8FC),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _border),
-      ),
-      child: Text(
-        psf == null
-            ? 'Rental per square foot will be calculated from monthly rent and built-up area.'
-            : 'Rental per square foot: RM ${psf.toStringAsFixed(2)} / sq ft',
-        style: const TextStyle(
-          color: _ink,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+    return AddPropertyInfoRow(
+      label: 'Estimated rent per sq ft',
+      value: psf == null ? 'Add rent and area' : 'RM ${psf.toStringAsFixed(2)} / sq ft',
     );
   }
 
@@ -3290,6 +3702,7 @@ class _SitewiseAddPropertyMobilePageState
     required List<String> options,
     required ValueChanged<String> onSelected,
     bool requiredField = false,
+    bool showOptional = true,
     bool enabled = true,
     bool searchable = true,
     String? helper,
@@ -3301,8 +3714,12 @@ class _SitewiseAddPropertyMobilePageState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _fieldLabel(label, requiredField: requiredField),
-        const SizedBox(height: 7),
+        AddPropertyFieldLabel(
+          label: label,
+          required: requiredField,
+          showOptional: showOptional,
+        ),
+        const SizedBox(height: 6),
         InkWell(
           onTap: canOpen
               ? () => _openOptionPicker(
@@ -3312,17 +3729,15 @@ class _SitewiseAddPropertyMobilePageState
                   onSelected: onSelected,
                 )
               : null,
-          borderRadius: BorderRadius.circular(11),
+          borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
             decoration: BoxDecoration(
-              color: canOpen
-                  ? const Color(0xFFFAFBFD)
-                  : const Color(0xFFF2F4F7),
+              color: canOpen ? const Color(0xFFFCFDFF) : const Color(0xFFF3F5F8),
               border: Border.all(
-                color: error == null ? const Color(0xFFD5DDE9) : _errorBorder,
+                color: error == null ? const Color(0xFFDCE2EC) : _errorBorder,
               ),
-              borderRadius: BorderRadius.circular(11),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: <Widget>[
@@ -3332,15 +3747,15 @@ class _SitewiseAddPropertyMobilePageState
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: hasValue ? _ink : const Color(0xFF7A8798),
-                      fontSize: hasValue ? 13 : 12,
-                      fontWeight: hasValue ? FontWeight.w700 : FontWeight.w400,
+                      color: hasValue ? _ink : const Color(0xFF8A94A6),
+                      fontSize: 13.5,
+                      fontWeight: hasValue ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),
                 ),
                 Icon(
                   searchable ? Icons.search_rounded : Icons.expand_more_rounded,
-                  size: 17,
+                  size: 18,
                   color: canOpen ? _muted : const Color(0xFFA9B4C2),
                 ),
               ],
@@ -3348,18 +3763,18 @@ class _SitewiseAddPropertyMobilePageState
           ),
         ),
         if (helper != null && error == null) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Text(
             helper,
             style: const TextStyle(
               color: Color(0xFF6B7A90),
-              fontSize: 10,
+              fontSize: 10.5,
               height: 1.45,
             ),
           ),
         ],
         if (error != null) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           _buildFieldError(error),
         ],
       ],
@@ -3388,70 +3803,244 @@ class _SitewiseAddPropertyMobilePageState
 
   Widget _buildOwnershipEvidenceSection() {
     final uploaded = _ownershipDocumentId != null;
+    final fileName =
+        _ownershipUploadedName ?? _ownershipProofFile?.name ?? 'Ownership proof';
+    final lower = fileName.toLowerCase();
+    final kind = lower.endsWith('.pdf')
+        ? 'PDF'
+        : lower.endsWith('.png')
+        ? 'PNG'
+        : 'JPG';
+    final sizeLabel = _ownershipProofBytes == null
+        ? null
+        : _formatBytes(_ownershipProofBytes!);
+    final status = _ownershipUploadStatus;
+    final failed = status != null && status.startsWith('Upload failed');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const Text(
-          'Ownership evidence',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        AddPropertySectionHeader(
+          title: 'Ownership evidence',
+          meta: '1 required',
+          subtitle: 'Required before an Agent inspection can be requested.',
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Upload a readable ownership or authorisation document. It is stored privately; only the assigned Agent reviews it before Admin submission.',
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(
+              color: _fieldErrors['ownership_proof'] == null
+                  ? const Color(0xFFDCE2EC)
+                  : _errorBorder,
+            ),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF7F0),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(
+                      uploaded
+                          ? Icons.description_outlined
+                          : Icons.upload_file_outlined,
+                      size: 17,
+                      color: _green,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          uploaded || _ownershipProofFile != null
+                              ? fileName
+                              : 'No document selected',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: _ink,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          <String>[
+                            ?sizeLabel,
+                            kind,
+                            if (_uploadingOwnershipProof) 'uploading',
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: _muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (_uploadingOwnershipProof) ...<Widget>[
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: const LinearProgressIndicator(
+                    minHeight: 5,
+                    backgroundColor: Color(0xFFE7EAF0),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: const <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Private document',
+                        style: TextStyle(color: _muted, fontSize: 10),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (status != null && !_uploadingOwnershipProof) ...<Widget>[
+                const SizedBox(height: 9),
+                const Divider(height: 1, color: Color(0xFFEDEFF3)),
+                const SizedBox(height: 9),
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      failed
+                          ? Icons.error_outline_rounded
+                          : Icons.check_circle_outline_rounded,
+                      size: 13,
+                      color: failed ? _errorInk : _green,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        status,
+                        style: TextStyle(
+                          color: failed ? _errorInk : _green,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+              ],
+              if (uploaded)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    TextButton(
+                      onPressed: _previewUploadedOwnershipProof,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        foregroundColor: _brandStrong,
+                      ),
+                      child: const Text(
+                        'View',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _uploadingOwnershipProof
+                          ? null
+                          : _chooseOwnershipProof,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        foregroundColor: const Color(0xFFB42318),
+                      ),
+                      child: const Text(
+                        'Replace',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      OutlinedButton.icon(
+                        onPressed: _uploadingOwnershipProof
+                            ? null
+                            : _chooseOwnershipProof,
+                        icon: const Icon(Icons.attach_file_rounded, size: 17),
+                        label: Text(
+                          _ownershipProofFile == null
+                              ? 'Choose document'
+                              : 'Choose another',
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 42),
+                          foregroundColor: _ink,
+                          side: const BorderSide(color: Color(0xFFDCE2EC)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed:
+                            _uploadingOwnershipProof ||
+                                _ownershipProofFile == null
+                            ? null
+                            : () => unawaited(_uploadOwnershipProofToServer()),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _brand,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 42),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                        ),
+                        child: Text(
+                          _uploadingOwnershipProof ? 'Uploading…' : 'Upload',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
-        if (uploaded) ...<Widget>[
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.description_outlined),
-            title: Text(_ownershipUploadedName ?? 'Ownership proof'),
-            subtitle: const Text('Uploaded and stored privately'),
-            trailing: IconButton(
-              tooltip: 'Preview ownership proof',
-              icon: const Icon(Icons.visibility_outlined),
-              onPressed: _previewUploadedOwnershipProof,
-            ),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _uploadingOwnershipProof
-                  ? null
-                  : () async {
-                      await _chooseOwnershipProof();
-                    },
-              icon: const Icon(Icons.swap_horiz),
-              label: const Text('Replace document'),
-            ),
-          ),
-        ] else ...<Widget>[
-          OutlinedButton.icon(
-            onPressed: _uploadingOwnershipProof ? null : _chooseOwnershipProof,
-            icon: const Icon(Icons.description_outlined),
-            label: Text(_ownershipProofFile?.name ?? 'Choose ownership proof'),
-          ),
-          const SizedBox(height: 8),
-          FilledButton.tonal(
-            onPressed: _uploadingOwnershipProof || _ownershipProofFile == null
-                ? null
-                : () async {
-                    await _uploadOwnershipProofToServer();
-                  },
-            child: Text(_uploadingOwnershipProof
-                ? 'Uploading…'
-                : 'Upload Ownership Proof'),
-          ),
-        ],
-        if (_ownershipUploadStatus case final status?) ...<Widget>[
+        if (_fieldErrors['ownership_proof'] case final error?) ...<Widget>[
           const SizedBox(height: 6),
-          Text(
-            status,
-            style: TextStyle(
-              color: status.startsWith('Upload failed') ? _errorInk : SitewiseColors.success,
-            ),
-          ),
+          _buildFieldError(error),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        _buildInfoNotice(
+          'Private to the assigned Agent. Current picker: PDF, JPG or PNG. '
+          'Ownership documents are not published with the listing.',
+        ),
       ],
     );
   }
@@ -3502,131 +4091,249 @@ class _SitewiseAddPropertyMobilePageState
   }
 
   Widget _buildReview() {
+    final floorLabel = <String>[
+      if ((_floorDescription ?? '').isNotEmpty) _floorDescription!,
+      if (_floorLevel.isNotEmpty) 'Floor $_floorLevel',
+    ].join(' · ');
+    final areaLabel = <String>[
+      if (_district.isNotEmpty) _district,
+      if (_postcode.isNotEmpty) _postcode,
+    ].join(', ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _buildOwnershipEvidenceSection(),
-        _buildReviewSection(
-          title: 'Property characteristics',
-          step: 1,
-          rows: <_ReviewRow>[
-            _ReviewRow('Property title', _display(_propertyName)),
-            _ReviewRow('Commercial property type', _display(_propertyType)),
-            _ReviewRow(
-              'Built-up area',
-              _builtUpArea.isEmpty ? 'Not provided' : '$_builtUpArea sq ft',
+        // Ownership evidence and the inspection request stay in the Owner
+        // workflow: the Agent correction path reviews the four listing groups
+        // only, exactly as the approved design shows.
+        if (!_isAgentEdit) ...<Widget>[
+          _buildOwnershipEvidenceSection(),
+          const SizedBox(height: 20),
+          const Divider(height: 1, color: Color(0xFFEDEFF3)),
+          const SizedBox(height: 18),
+        ],
+        AddPropertySectionHeader(
+          title: _isAgentEdit ? 'Review corrections' : 'Review listing',
+          meta: '4 groups',
+          subtitle: _isAgentEdit
+              ? 'Check every changed fact before saving the corrected draft.'
+              : 'Check the package before selecting an Agent.',
+        ),
+        const SizedBox(height: 16),
+        AddPropertyReviewGroup(
+          title: 'Property',
+          editEnabled: !_saving,
+          onEdit: () => _editStep(1),
+          rows: <AddPropertyReviewRow>[
+            AddPropertyReviewRow(
+              label: 'Title',
+              value: _display(_propertyName),
             ),
-            _ReviewRow('Floor level', _display(_floorDescription ?? '')),
-            _ReviewRow(
-              'Floor number',
-              _floorLevel.isEmpty ? 'Not applicable' : _floorLevel,
+            AddPropertyReviewRow(
+              label: 'Type',
+              value: _display(_propertyType),
             ),
-            _ReviewRow('Unit position', _display(_unitPosition ?? '')),
-            _ReviewRow(
-              'Shop frontage',
-              _frontage.isEmpty ? 'Not provided' : '$_frontage ft',
+            AddPropertyReviewRow(
+              label: 'Built-up',
+              value: _builtUpArea.isEmpty
+                  ? 'Not provided'
+                  : '$_builtUpArea sq ft',
             ),
-            _ReviewRow('Furnishing condition', _display(_furnishing ?? '')),
-            _ReviewRow('Parking availability', _display(_parkingChoice ?? '')),
-            _ReviewRow(
-              'Description',
-              _display(_descriptionController.text.trim()),
+            AddPropertyReviewRow(
+              label: 'Floor',
+              value: floorLabel.isEmpty ? 'Not provided' : floorLabel,
+            ),
+            AddPropertyReviewRow(
+              label: 'Unit position',
+              value: _display(_unitPosition ?? ''),
+            ),
+            AddPropertyReviewRow(
+              label: 'Furnishing',
+              value: _display(_furnishing ?? ''),
+            ),
+            AddPropertyReviewRow(
+              label: 'Parking',
+              value: _display(_parkingChoice ?? ''),
             ),
           ],
         ),
         const SizedBox(height: 18),
-        _buildReviewSection(
-          title: 'Rental terms',
-          step: 2,
-          rows: <_ReviewRow>[
-            _ReviewRow(
-              'Monthly rental',
-              _monthlyRent.isEmpty ? 'Not provided' : 'RM $_monthlyRent',
+        AddPropertyReviewGroup(
+          title: 'Rental & extras',
+          editEnabled: !_saving,
+          onEdit: () => _editStep(2),
+          rows: <AddPropertyReviewRow>[
+            AddPropertyReviewRow(
+              label: 'Monthly rent',
+              value: _monthlyRent.isEmpty ? 'Not provided' : 'RM $_monthlyRent',
             ),
-            _ReviewRow(
-              'Built-up area',
-              _builtUpArea.isEmpty ? 'Not provided' : '$_builtUpArea sq ft',
+            AddPropertyReviewRow(
+              label: 'Rate per sq ft',
+              value: _rentalPerSqftLabel,
             ),
-            _ReviewRow('Rental per square foot', _rentalPerSqftLabel),
-            _ReviewRow(
-              'Minimum rental period',
-              _leaseChoice == 'Other duration' && _leaseMonths.isNotEmpty
+            AddPropertyReviewRow(
+              label: 'Period',
+              value: _leaseChoice == 'Other duration' && _leaseMonths.isNotEmpty
                   ? 'Other duration — $_leaseMonths months'
                   : _display(_leaseChoice ?? ''),
             ),
-            _ReviewRow(
-              'Availability',
-              _display(
+            AddPropertyReviewRow(
+              label: 'Availability',
+              value: _display(
                 _availability.isEmpty
                     ? (_legacyAvailability ?? '')
                     : _availability,
               ),
             ),
-            _ReviewRow(
-              'Available from',
-              _availableFrom == null
-                  ? 'Not applicable'
-                  : MaterialLocalizations.of(
-                      context,
-                    ).formatMediumDate(_availableFrom!),
+            if (_availableFrom != null)
+              AddPropertyReviewRow(
+                label: 'Available from',
+                value: MaterialLocalizations.of(
+                  context,
+                ).formatMediumDate(_availableFrom!),
+              ),
+            AddPropertyReviewRow(
+              label: 'Deposit',
+              value: _deposit.isEmpty ? 'Not provided' : 'RM $_deposit',
             ),
-            _ReviewRow(
-              'Rental deposit',
-              _deposit.isEmpty ? 'Not provided' : 'RM $_deposit',
+            AddPropertyReviewRow(
+              label: 'Frontage',
+              value: _frontage.isEmpty ? 'Not provided' : '$_frontage ft',
+            ),
+            AddPropertyReviewRow(
+              label: 'Tenure',
+              value: _display(_tenure ?? ''),
+            ),
+            AddPropertyReviewRow(
+              label: 'Title type',
+              value: _display(_titleType ?? ''),
             ),
           ],
         ),
         const SizedBox(height: 18),
-        _buildReviewSection(
-          title: 'Ownership information',
-          step: 2,
-          rows: <_ReviewRow>[
-            _ReviewRow('Land tenure', _display(_tenure ?? '')),
-            _ReviewRow('Property title type', _display(_titleType ?? '')),
-          ],
-        ),
-        const SizedBox(height: 18),
-        _buildReviewSection(
+        AddPropertyReviewGroup(
           title: 'Address',
-          step: 2,
-          rows: <_ReviewRow>[
-            _ReviewRow(
-              'Location verification',
-              _confirmationCurrent
-                  ? 'Address verified and location confirmed'
-                  : 'Location confirmation required',
+          editEnabled: !_saving,
+          onEdit: () => _editStep(2),
+          rows: <AddPropertyReviewRow>[
+            AddPropertyReviewRow(
+              label: 'Street',
+              value: _display(_address),
             ),
-            _ReviewRow('Street address', _display(_address)),
-            _ReviewRow('State / federal territory', _display(_stateName)),
-            _ReviewRow('City / township', _display(_district)),
-            _ReviewRow('Postcode', _display(_postcode)),
+            AddPropertyReviewRow(
+              label: 'Area',
+              value: areaLabel.isEmpty ? 'Not provided' : areaLabel,
+            ),
+            AddPropertyReviewRow(
+              label: 'State',
+              value: _display(_stateName),
+            ),
+            AddPropertyReviewRow(
+              label: 'Verification',
+              value: _addressVerificationLabel,
+            ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _addressPreviewPanel(compact: true),
         const SizedBox(height: 18),
-        _buildReviewSection(
-          title: 'Property photos',
-          step: 3,
-          rows: <_ReviewRow>[
-            _ReviewRow('Uploaded photos', '${_savedOwnerPhotos.length}'),
-            _ReviewRow('Photos ready to upload', '${_ownerPhotoQueue.length}'),
-            _ReviewRow(
-              'Cover photo',
-              _savedOwnerPhotos
-                      .where((row) => row['is_primary'] == true)
-                      .map((row) => '${row['url'] ?? 'Selected'}')
-                      .firstOrNull ??
-                  (_ownerPhotoQueue.isEmpty
-                      ? 'Not selected'
-                      : _ownerPhotoQueue.first.name),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
+        _buildReviewPhotoGroup(),
+        const SizedBox(height: 14),
         _buildInfoNotice(
-          'Review the details and confirmed map location. The property stays unpublished while the Agent completes the inspection and the Administrator reviews it.',
+          _isAgentEdit
+              ? 'Agent corrections are limited to the server-approved editable '
+                    'fields.'
+              : 'Review the details and confirmed map location. The property '
+                    'stays unpublished while the Agent completes the inspection '
+                    'and the Administrator reviews it.',
         ),
+      ],
+    );
+  }
+
+  String get _addressVerificationLabel {
+    if (_confirmationCurrent) return 'Verified and confirmed';
+    if (_addressPreview?.confirmable == true && _previewFresh) {
+      return 'Located — confirmed on save';
+    }
+    if (_previewPending) return 'Verifying';
+    if (_previewError != null) return 'Verification failed';
+    return 'Not verified';
+  }
+
+  Widget _buildReviewPhotoGroup() {
+    final photos = _savedOwnerPhotos;
+    final cover = photos.where((row) => row['is_primary'] == true).firstOrNull ??
+        photos.firstOrNull;
+    final queued = _ownerPhotoQueue.firstOrNull;
+    final name = cover == null
+        ? queued?.name
+        : _savedPhotoName(cover) ?? 'Cover photo';
+    final bytes = cover == null ? queued?.bytes.length : _savedPhotoBytes(cover);
+    final meta = <String>[
+      if (cover != null) 'Cover photo uploaded' else if (queued != null) 'Ready to upload',
+      if (bytes != null) _formatBytes(bytes),
+    ].join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AddPropertyReviewGroup(
+          title: 'Property photo',
+          editEnabled: !_saving,
+          onEdit: () => _editStep(3),
+          rows: const <AddPropertyReviewRow>[],
+        ),
+        if (cover != null || queued != null)
+          Row(
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(7),
+                child: SizedBox(
+                  width: 54,
+                  height: 42,
+                  child: cover != null
+                      ? Image.network(
+                          '${cover['url'] ?? ''}',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const ColoredBox(
+                            color: Color(0xFFF2F4F7),
+                            child: Icon(Icons.broken_image_outlined, size: 16),
+                          ),
+                        )
+                      : Image.memory(queued!.bytes, fit: BoxFit.cover),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      name ?? 'Cover photo',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: _ink,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: _muted, fontSize: 10.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          )
+        else
+          const Text(
+            'No property photo selected yet.',
+            style: TextStyle(color: _muted, fontSize: 11.5),
+          ),
       ],
     );
   }
@@ -3636,47 +4343,6 @@ class _SitewiseAddPropertyMobilePageState
     final area = double.tryParse(_builtUpArea);
     if (rent == null || area == null || area <= 0) return 'Not derivable';
     return 'RM ${(rent / area).toStringAsFixed(2)} / sq ft';
-  }
-
-  Widget _buildReviewSection({
-    required String title,
-    required int step,
-    required List<_ReviewRow> rows,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: _saving ? null : () => _editStep(step),
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              child: const Text(
-                'Edit',
-                style: TextStyle(
-                  color: _brandStrong,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const Divider(height: 1, color: Color(0xFFE9EDF4)),
-        const SizedBox(height: 9),
-        ...rows.map(_buildReviewRow),
-      ],
-    );
   }
 
   Widget _buildServerBanner(String message, {required bool success}) {
@@ -3722,6 +4388,7 @@ class _SitewiseAddPropertyMobilePageState
     required String label,
     required TextEditingController controller,
     bool requiredField = false,
+    bool showOptional = true,
     bool enabled = true,
     TextInputType? keyboardType,
     String? hint,
@@ -3733,8 +4400,12 @@ class _SitewiseAddPropertyMobilePageState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _fieldLabel(label, requiredField: requiredField),
-        const SizedBox(height: 7),
+        AddPropertyFieldLabel(
+          label: label,
+          required: requiredField,
+          showOptional: showOptional,
+        ),
+        const SizedBox(height: 6),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
@@ -3743,128 +4414,49 @@ class _SitewiseAddPropertyMobilePageState
           scrollPadding: const EdgeInsets.all(20),
           enabled: _editable && enabled,
           onChanged: onChanged ?? _onTextChanged,
-          style: const TextStyle(color: _ink, fontSize: 13),
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: const Color(0xFFFAFBFD),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(11),
-              borderSide: BorderSide(
-                color: error == null ? const Color(0xFFD5DDE9) : _errorBorder,
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(11),
-              borderSide: BorderSide(
-                color: error == null ? const Color(0xFFD5DDE9) : _errorBorder,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(11),
-              borderSide: BorderSide(
-                color: error == null ? _brand : _errorBorder,
-                width: 1.5,
-              ),
-            ),
-            hintText: hint,
-            hintStyle: const TextStyle(color: Color(0xFF7A8798), fontSize: 12),
+          style: const TextStyle(color: _ink, fontSize: 13.5),
+          decoration: addPropertyFieldDecoration(
+            hint: hint,
+            error: error,
+            enabled: _editable && enabled,
           ),
         ),
         if (helper != null && error == null) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Text(
             helper,
             style: const TextStyle(
               color: Color(0xFF6B7A90),
-              fontSize: 10,
+              fontSize: 10.5,
               height: 1.45,
             ),
           ),
         ],
         if (error != null) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           _buildFieldError(error),
         ],
       ],
     );
   }
 
-  Widget _buildFieldError(String message) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        const Icon(Icons.error_outline_rounded, color: _errorInk, size: 13),
-        const SizedBox(width: 5),
-        Expanded(
-          child: Text(
-            message,
-            style: const TextStyle(
-              color: _errorInk,
-              fontSize: 10,
-              height: 1.45,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildFieldError(String message) =>
+      AddPropertyFieldError(message: message);
 
-  Widget _fieldLabel(String text, {bool requiredField = false}) {
-    return RichText(
-      text: TextSpan(
-        style: const TextStyle(
-          color: Color(0xFF1C2637),
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-        ),
-        children: <InlineSpan>[
-          TextSpan(text: text),
-          if (requiredField)
-            const TextSpan(
-              text: ' *',
-              style: TextStyle(color: Color(0xFFB91C1C)),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget _fieldLabel(
+    String text, {
+    bool requiredField = false,
+    bool showOptional = true,
+  }) => AddPropertyFieldLabel(
+    label: text,
+    required: requiredField,
+    showOptional: showOptional,
+  );
 
-  Widget _buildInfoNotice(String message) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF2F7FF),
-        border: Border.all(color: const Color(0xFFD6E5FB)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Icon(
-            Icons.info_outline_rounded,
-            color: Color(0xFF245FCF),
-            size: 17,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                color: Color(0xFF21477F),
-                fontSize: 11,
-                height: 1.5,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildInfoNotice(
+    String message, {
+    AddPropertyNoticeTone tone = AddPropertyNoticeTone.info,
+  }) => AddPropertyNotice(message: message, tone: tone);
 
   Widget _buildValidationMessage(String message) {
     return Container(
@@ -3885,65 +4477,6 @@ class _SitewiseAddPropertyMobilePageState
       ),
     );
   }
-
-  Widget _buildReviewRow(_ReviewRow row) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: _border)),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final label = Text(
-            row.label,
-            style: const TextStyle(
-              color: _muted,
-              fontSize: 14,
-              height: 1.4,
-              fontWeight: FontWeight.w500,
-            ),
-          );
-          final value = Text(
-            row.value,
-            style: const TextStyle(
-              color: _ink,
-              fontSize: 15,
-              height: 1.4,
-              fontWeight: FontWeight.w600,
-            ),
-          );
-          final stack =
-              constraints.maxWidth < 250 ||
-              MediaQuery.textScalerOf(context).scale(14) > 18 ||
-              row.value.length > 42;
-          if (stack) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[label, const SizedBox(height: 4), value],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Expanded(flex: 5, child: label),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 6,
-                child: Align(alignment: Alignment.centerRight, child: value),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _ReviewRow {
-  const _ReviewRow(this.label, this.value);
-
-  final String label;
-  final String value;
 }
 
 /// Searchable single-select sheet used by the State / City / Postcode fields.

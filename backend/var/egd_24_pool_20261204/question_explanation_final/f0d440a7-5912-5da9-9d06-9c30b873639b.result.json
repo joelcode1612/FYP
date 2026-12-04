@@ -1,0 +1,189 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "14dedfc8-ec57-4937-9883-da6d46a70519",
+  "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+  "result_id": "59f8b4a4-0d76-5efb-9589-28629c978acf",
+  "source_fingerprint": "00b85787feaec17d04414a12dcfa4debca537dd9c5a330b9f1bf7b1e82ecdf36",
+  "registry_version": "v7-explanation-registry/1/2ee2bfff7dd255f190567c8a21ff27d6",
+  "registry_sha256": "2ee2bfff7dd255f190567c8a21ff27d6af83b7397c0e92e9aa9dba4a5580b2e5",
+  "ruleset_version": "81b21eb62cfbf5223be146581b97878c416d6ce27a555ee177558d77d72d5b3e",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "af0efc2f-5c3d-4514-ae81-21fc3f478c7b",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "c86500474953ef86b37e20f725aac64e75cbc7f06b9c38f609302568f3a28d30",
+    "snapshot_id": "14dedfc8-ec57-4937-9883-da6d46a70519",
+    "used_claim_ids": [
+      "TECH:14dedfc8-ec57-4937-9883-da6d46a70519"
+    ],
+    "headline": "Synthetic technical test explanation preserves tied option handling and exact funnel echo",
+    "observation_interpretation": "Q=60; S=60; A=60; V=45. STUDENT_ALMA=15/45; percentage=33.3333. STUDENT_ELSEWHERE=15/45; percentage=33.3333. NOT_STUDENT=15/45; percentage=33.3333. Highest codes: STUDENT_ALMA, STUDENT_ELSEWHERE, NOT_STUDENT. Lowest codes: STUDENT_ALMA, STUDENT_ELSEWHERE, NOT_STUDENT.",
+    "research_interpretation": "The supplied option counts, denominators and saved percentages are echoed exactly, with ties preserved. The technical meaning is measurement/explanation consistency and data-flow coverage only; it does not support customer-preference or demand claims.",
+    "planning_implication": "Technical implication is limited to checking that option metadata and funnel fields are carried through exactly in explanation output. Validation should ensure that non-substantive codes remain separately handled and that no unsupported market interpretation is introduced. No business action is recommended.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Interpretation authority remains unverified, and diagnostic aggregates do not authorize customer-demand findings or production report admission.",
+    "summary": "The explanation reproduces the persisted synthetic technical test evidence and preserves tied option handling. It serves only as technical evidence for data-flow and measurement/explanation consistency; market, demand and financial conclusions remain out of scope.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "STUDENT_ALMA",
+        "label": "Yes, I am currently a student in the Alma / Bukit Mertajam area",
+        "count": 15,
+        "denominator": 45,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "STUDENT_ELSEWHERE",
+        "label": "Yes, I am currently a student, but not in the Alma / Bukit Mertajam area",
+        "count": 15,
+        "denominator": 45,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "NOT_STUDENT",
+        "label": "No, I am not currently a student",
+        "count": 15,
+        "denominator": 45,
+        "percentage": "33.3333"
+      }
+    ],
+    "highest_codes": [
+      "STUDENT_ALMA",
+      "STUDENT_ELSEWHERE",
+      "NOT_STUDENT"
+    ],
+    "lowest_codes": [
+      "STUDENT_ALMA",
+      "STUDENT_ELSEWHERE",
+      "NOT_STUDENT"
+    ]
+  },
+  "question": {
+    "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+    "question_version": "81b21eb62cfbf5223be146581b97878c416d6ce27a555ee177558d77d72d5b3e",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/2ee2bfff7dd255f190567c8a21ff27d6",
+    "registry_sha256": "2ee2bfff7dd255f190567c8a21ff27d6af83b7397c0e92e9aa9dba4a5580b2e5",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 45,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "STUDENT_ALMA": "Yes, I am currently a student in the Alma / Bukit Mertajam area",
+      "STUDENT_ELSEWHERE": "Yes, I am currently a student, but not in the Alma / Bukit Mertajam area",
+      "NOT_STUDENT": "No, I am not currently a student",
+      "PREFER_NOT_TO_SAY": "Prefer not to say"
+    },
+    "display_order": [
+      "STUDENT_ALMA",
+      "STUDENT_ELSEWHERE",
+      "NOT_STUDENT",
+      "PREFER_NOT_TO_SAY"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "14dedfc8-ec57-4937-9883-da6d46a70519",
+    "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+    "result_id": "59f8b4a4-0d76-5efb-9589-28629c978acf",
+    "source_fingerprint": "00b85787feaec17d04414a12dcfa4debca537dd9c5a330b9f1bf7b1e82ecdf36",
+    "context_id": "c86500474953ef86b37e20f725aac64e75cbc7f06b9c38f609302568f3a28d30",
+    "registry_version": "v7-explanation-registry/1/2ee2bfff7dd255f190567c8a21ff27d6",
+    "registry_sha256": "2ee2bfff7dd255f190567c8a21ff27d6af83b7397c0e92e9aa9dba4a5580b2e5",
+    "ruleset_version": "81b21eb62cfbf5223be146581b97878c416d6ce27a555ee177558d77d72d5b3e",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "af0efc2f-5c3d-4514-ae81-21fc3f478c7b",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:09:10.197370+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test explanation preserves tied option handling and exact funnel echo",
+      "observation_interpretation": "Q=60; S=60; A=60; V=45. STUDENT_ALMA=15/45; percentage=33.3333. STUDENT_ELSEWHERE=15/45; percentage=33.3333. NOT_STUDENT=15/45; percentage=33.3333. Highest codes: STUDENT_ALMA, STUDENT_ELSEWHERE, NOT_STUDENT. Lowest codes: STUDENT_ALMA, STUDENT_ELSEWHERE, NOT_STUDENT.",
+      "research_interpretation": "The supplied option counts, denominators and saved percentages are echoed exactly, with ties preserved. The technical meaning is measurement/explanation consistency and data-flow coverage only; it does not support customer-preference or demand claims.",
+      "planning_implication": "Technical implication is limited to checking that option metadata and funnel fields are carried through exactly in explanation output. Validation should ensure that non-substantive codes remain separately handled and that no unsupported market interpretation is introduced. No business action is recommended.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Interpretation authority remains unverified, and diagnostic aggregates do not authorize customer-demand findings or production report admission.",
+      "summary": "The explanation reproduces the persisted synthetic technical test evidence and preserves tied option handling. It serves only as technical evidence for data-flow and measurement/explanation consistency; market, demand and financial conclusions remain out of scope.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:08:49.856739+00:00",
+  "completed_at": "2026-12-04T07:09:10.498269+00:00",
+  "duration_seconds": 20.642
+}

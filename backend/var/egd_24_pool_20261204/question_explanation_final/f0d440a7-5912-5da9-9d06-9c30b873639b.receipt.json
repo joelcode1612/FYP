@@ -1,0 +1,100 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4504,
+      "completion_tokens": 3540,
+      "total_tokens": 8044
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "33bbf048aba038b8deaed359d42d41c03f0988008f4cc253ee431f4261611269",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "af0efc2f-5c3d-4514-ae81-21fc3f478c7b",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "dfa342d44494d7732809d42e436074ef4f695b9b2130da261e490630fe60686a",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "9cf9b0f368a9fba30111eb3a701be40d458c34cd4555a9c3a0112406ef6f34d0"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4504,
+      "completion_tokens": 3540,
+      "total_tokens": 8044
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "33bbf048aba038b8deaed359d42d41c03f0988008f4cc253ee431f4261611269"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "c86500474953ef86b37e20f725aac64e75cbc7f06b9c38f609302568f3a28d30",
+    "snapshot_id": "14dedfc8-ec57-4937-9883-da6d46a70519",
+    "used_claim_ids": [
+      "TECH:14dedfc8-ec57-4937-9883-da6d46a70519"
+    ],
+    "headline": "Synthetic technical test explanation preserves tied option handling and exact funnel echo",
+    "observation_interpretation": "Q=60; S=60; A=60; V=45. STUDENT_ALMA=15/45; percentage=33.3333. STUDENT_ELSEWHERE=15/45; percentage=33.3333. NOT_STUDENT=15/45; percentage=33.3333. Highest codes: STUDENT_ALMA, STUDENT_ELSEWHERE, NOT_STUDENT. Lowest codes: STUDENT_ALMA, STUDENT_ELSEWHERE, NOT_STUDENT.",
+    "research_interpretation": "The supplied option counts, denominators and saved percentages are echoed exactly, with ties preserved. The technical meaning is measurement/explanation consistency and data-flow coverage only; it does not support customer-preference or demand claims.",
+    "planning_implication": "Technical implication is limited to checking that option metadata and funnel fields are carried through exactly in explanation output. Validation should ensure that non-substantive codes remain separately handled and that no unsupported market interpretation is introduced. No business action is recommended.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Interpretation authority remains unverified, and diagnostic aggregates do not authorize customer-demand findings or production report admission.",
+    "summary": "The explanation reproduces the persisted synthetic technical test evidence and preserves tied option handling. It serves only as technical evidence for data-flow and measurement/explanation consistency; market, demand and financial conclusions remain out of scope.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "STUDENT_ALMA",
+        "label": "Yes, I am currently a student in the Alma / Bukit Mertajam area",
+        "count": 15,
+        "denominator": 45,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "STUDENT_ELSEWHERE",
+        "label": "Yes, I am currently a student, but not in the Alma / Bukit Mertajam area",
+        "count": 15,
+        "denominator": 45,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "NOT_STUDENT",
+        "label": "No, I am not currently a student",
+        "count": 15,
+        "denominator": 45,
+        "percentage": "33.3333"
+      }
+    ],
+    "highest_codes": [
+      "STUDENT_ALMA",
+      "STUDENT_ELSEWHERE",
+      "NOT_STUDENT"
+    ],
+    "lowest_codes": [
+      "STUDENT_ALMA",
+      "STUDENT_ELSEWHERE",
+      "NOT_STUDENT"
+    ]
+  }
+}

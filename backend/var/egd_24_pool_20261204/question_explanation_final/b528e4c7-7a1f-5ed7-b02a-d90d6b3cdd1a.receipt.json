@@ -1,0 +1,127 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4735,
+      "completion_tokens": 3539,
+      "total_tokens": 8274
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "3e5f10f4621954dac05375fe3ffe69797c59ad131317b4c2f2e50643618cefe6",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "31bf6b50-c46d-4d48-86f1-0f6aa963659f",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "661d6ab8551098b5a176038a8b1da8c5763a0095b92ead285ec65ba60b16e592",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "f3dd115bd874b6fe0f4a573ed399083856af45ae10c794069a4a8f06e31acc43"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4735,
+      "completion_tokens": 3539,
+      "total_tokens": 8274
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "3e5f10f4621954dac05375fe3ffe69797c59ad131317b4c2f2e50643618cefe6"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "6167cc8bdbe9ea9ce345c508d6c8c1877af530eccdf95eb678dbe5f1d1e8433b",
+    "snapshot_id": "693c8c36-691f-446c-9f4e-8155bf914a09",
+    "used_claim_ids": [
+      "TECH:693c8c36-691f-446c-9f4e-8155bf914a09"
+    ],
+    "headline": "Synthetic technical test explanation of persisted option records",
+    "observation_interpretation": "Persisted synthetic technical measurements are echoed verbatim.\nQ=60; S=60; A=60; V=60\nBCS=10/60; percentage=16.6667\nSTU=10/60; percentage=16.6667\nFRD=10/60; percentage=16.6667\nAFT=10/60; percentage=16.6667\nCOM=10/60; percentage=16.6667\nNON=10/60; percentage=16.6667\nHighest codes: BCS, STU, FRD, AFT, COM, NON\nLowest codes: BCS, STU, FRD, AFT, COM, NON\nThe supplied code lists are identical and preserve ties.",
+    "research_interpretation": "The persisted synthetic measurements are internally consistent at the explanation layer: option records, display order and code lists are reproduced without merging or recalculation. This supports technical review of test coverage and measurement/explanation consistency only.",
+    "planning_implication": "The explanation layer can echo persisted technical measurements for audit and consistency checks. No business or production conclusion is supported; production report admission remains held.",
+    "limitations": "Technical scope is limited to test coverage, data flow and measurement/explanation consistency. Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "summary": "Synthetic technical test explanation reproduces the persisted option records, funnel values and tie-preserving code lists for consistency review. Production report admission remains held.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "BCS",
+        "label": "Between classes or short study breaks",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "STU",
+        "label": "During an individual study or coursework session",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "FRD",
+        "label": "When meeting friends or classmates",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "AFT",
+        "label": "After classes before heading home",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "COM",
+        "label": "While waiting for transport or commuting",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "NON",
+        "label": "No occasion among these",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      }
+    ],
+    "highest_codes": [
+      "BCS",
+      "STU",
+      "FRD",
+      "AFT",
+      "COM",
+      "NON"
+    ],
+    "lowest_codes": [
+      "BCS",
+      "STU",
+      "FRD",
+      "AFT",
+      "COM",
+      "NON"
+    ]
+  }
+}

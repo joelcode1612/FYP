@@ -26,6 +26,7 @@ import 'package:fyp/features/property_management/presentation/pages/sitewise_add
 import 'package:fyp/features/authentication/presentation/pages/provider_mfa_mobile_page.dart';
 import 'package:fyp/features/authentication/presentation/pages/provider_onboarding_mobile_page.dart';
 import 'package:fyp/features/property_management/presentation/pages/provider_property_detail_mobile_page.dart';
+import 'package:fyp/features/property_management/presentation/pages/owner_property_workflow_mobile_page.dart';
 import 'package:fyp/features/property_management/presentation/pages/provider_submission_success_page.dart';
 import 'package:fyp/features/property_verification/presentation/pages/provider_verification_mobile_page.dart';
 import 'package:fyp/features/property_management/presentation/pages/property_management_moved_page.dart';
@@ -53,6 +54,9 @@ String parentShellRoute(String route) {
     // highlights Add rather than Home; a property is opened from Listings.
     // Performance is a Dashboard shortcut, not a tab, so Home stays selected.
     '/provider/add-property': '/provider/add-property',
+    // Editing an existing property is opened from Listings / Property
+    // Verification; highlight the listing tab, never the Owner-only Add slot.
+    '/provider/edit-property': '/provider/listings',
     '/provider/property-detail': '/provider/listings',
     '/provider/inspection': '/provider/listings',
     '/provider/requests': '/provider/requests',
@@ -245,9 +249,67 @@ abstract final class AppRoutes {
           initialDraftId: settings.arguments as String?,
         ),
       ),
+      // Agent edit of an assigned property: the SAME form, but creation is
+      // still Owner-only at this path. A missing/invalid id is refused here —
+      // it must never degrade into Add Property mode. Backend assignment and
+      // field-level policy remain the final authority.
+      '/provider/edit-property' => (
+        RouteAccess.workspace,
+        () {
+          final id = int.tryParse(settings.arguments?.toString().trim() ?? '');
+          if (id == null || id <= 0) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Edit Property')),
+              body: Center(
+                child: Builder(
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.error_outline, size: 40),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'A valid property ID is required to edit a property.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Back'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+          return SitewiseAddPropertyMobilePage(initialDraftId: '$id');
+        },
+      ),
       '/provider/property-detail' => (
         RouteAccess.workspace,
         () => ProviderListingDetailRoute(
+          listingId: int.tryParse('${settings.arguments ?? ''}') ?? 0,
+        ),
+      ),
+      // Property-specific Owner destinations. The route is registered for
+      // workspace access only; every screen re-reads the account's authorized
+      // listing set and refuses an id outside it.
+      '/provider/property-workflow' => (
+        RouteAccess.workspace,
+        () {
+          final args = OwnerWorkflowArgs.from(settings.arguments);
+          return OwnerPropertyWorkflowMobilePage(
+            listingId: args.listingId,
+            screen: args.screen,
+          );
+        },
+      ),
+      '/provider/public-preview' => (
+        RouteAccess.workspace,
+        () => OwnerPublicPreviewGate(
           listingId: int.tryParse('${settings.arguments ?? ''}') ?? 0,
         ),
       ),
@@ -348,6 +410,12 @@ abstract final class AppRoutes {
               : (settings.arguments as String? ?? ''),
           resultId: settings.arguments is Map
               ? (settings.arguments as Map)['resultId']?.toString()
+              : null,
+          appliedFiltersJson: settings.arguments is Map
+              ? (settings.arguments as Map)['appliedFiltersJson']?.toString()
+              : null,
+          businessType: settings.arguments is Map
+              ? (settings.arguments as Map)['businessType']?.toString()
               : null,
         ),
       ),

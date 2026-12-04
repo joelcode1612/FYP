@@ -1,0 +1,109 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4506,
+      "completion_tokens": 3407,
+      "total_tokens": 7913
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "0f47281b356798ee345e70ee301a16e517cecb59f2d4733df6be7f450683eaa8",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "7b3cdfbc-46d2-43c2-8250-442716961dce",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "e582c83981a4f4488aa712df984f0062c5250f3eee0eb493078af4884bb36d70",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "24e81229984067dc4e24b27dc8f2a97a88ed5f2303a7757fd469c35f8a2d1097"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4506,
+      "completion_tokens": 3407,
+      "total_tokens": 7913
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "0f47281b356798ee345e70ee301a16e517cecb59f2d4733df6be7f450683eaa8"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "68105ecf8f428042cf45522138c1c8f1dbb9a4bc39e21091d295618a6c04e38a",
+    "snapshot_id": "9bb957d4-5fc9-4a9c-b77a-a1735f1a6d6a",
+    "used_claim_ids": [
+      "TECH:9bb957d4-5fc9-4a9c-b77a-a1735f1a6d6a"
+    ],
+    "headline": "Synthetic technical test explanation for a persisted item with preserved tied reporting.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60\nAO=15/60; percentage=25.0000\nQC=15/60; percentage=25.0000\nBOTH=15/60; percentage=25.0000\nNEITHER=15/60; percentage=25.0000\nHighest codes: AO, QC, BOTH, NEITHER\nLowest codes: AO, QC, BOTH, NEITHER",
+    "research_interpretation": "This observation supports checking that the persisted option set is echoed into the explanation, that ties are preserved, and that denominator handling remains consistent with saved technical evidence.",
+    "planning_implication": "The technical implication is limited to test coverage and data-flow checks: explanation rendering should reflect the persisted option set, preserve tied reporting, and stay consistent with saved evidence.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "summary": "The persisted synthetic technical evidence is explained with the supplied option-level lines and preserved tied codes; it supports measurement and explanation consistency checks only.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "AO",
+        "label": "Advance ordering \u2014 placing my order before I arrive",
+        "count": 15,
+        "denominator": 60,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "QC",
+        "label": "Quick collection \u2014 collecting my order with little waiting",
+        "count": 15,
+        "denominator": 60,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "BOTH",
+        "label": "Both would improve my experience about equally",
+        "count": 15,
+        "denominator": 60,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "NEITHER",
+        "label": "Neither of these would improve my experience",
+        "count": 15,
+        "denominator": 60,
+        "percentage": "25.0000"
+      }
+    ],
+    "highest_codes": [
+      "AO",
+      "QC",
+      "BOTH",
+      "NEITHER"
+    ],
+    "lowest_codes": [
+      "AO",
+      "QC",
+      "BOTH",
+      "NEITHER"
+    ]
+  }
+}

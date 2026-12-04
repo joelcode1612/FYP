@@ -2148,7 +2148,9 @@ final class AssessmentReportView extends StatelessComponent {
     bool discloseNarrative = false,
   }) => [
     div(classes: 'asw-rpt__qcopy', [
-      if (row.offlineExplanation['validation_status']=='valid' &&
+      if (discloseNarrative &&
+          row.explanation?.boundToChart(row.spec?.evidenceContextHash) != true &&
+          row.offlineExplanation['validation_status']=='valid' &&
           row.offlineExplanation['context_hash']==row.spec?.evidenceContextHash &&
           row.offlineExplanation['origin']=='AUTHORIZED_OFFLINE_FIXTURE' &&
           row.offlineExplanation['admitted']==false) ...[

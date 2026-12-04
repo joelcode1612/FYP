@@ -2,7 +2,7 @@ import '../../core/network/api_client.dart';
 import '../../domain/repositories/saved_properties_repository.dart';
 
 /// Live [SavedPropertiesRepository] over the authenticated FastAPI
-/// `/api/v1/saved-properties` endpoints (`public.favourite_property`).
+/// `/api/v1/saved-properties` endpoints (`fyp.favorite_property`).
 ///
 /// Refs are CATALOGUE ids (`EP-xxxxx`) — the backend validates every write
 /// against the catalogue, so a `fyp.rental_properties` numeric id would 404.

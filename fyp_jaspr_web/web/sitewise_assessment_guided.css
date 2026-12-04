@@ -1,0 +1,270 @@
+/* ============================================================
+   SITEWISE_ASSESSMENT_GUIDED — Stage 2 guided questionnaire.
+   Every selector is scoped under .guided-m2. No global element,
+   button, panel or container rule is redefined here.
+   ============================================================ */
+
+.guided-m2,
+.guided-m2 * { box-sizing: border-box; }
+
+.guided-m2 {
+  --guided-action: var(--asw-action, #1744bf);
+  --guided-soft: var(--asw-action-soft, #edf3ff);
+  --guided-border: var(--asw-border, #e1e8f1);
+  --guided-ink: var(--asw-ink, #182235);
+  --guided-muted: var(--asw-muted, #475569);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  gap: 20px;
+  align-items: start;
+  color: var(--guided-ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.guided-m2__main { min-width: 0; }
+
+.guided-m2__card {
+  background: var(--asw-surface, #fff);
+  border: 1px solid var(--guided-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  padding: 26px 28px;
+}
+
+.guided-m2__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.guided-m2__kicker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.guided-m2__count {
+  color: var(--guided-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.guided-m2__segments {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.guided-m2__segment {
+  flex: 1 1 0;
+  min-width: 8px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e6ecf5;
+}
+
+.guided-m2__segment.is-done { background: var(--guided-action); }
+
+.guided-m2__question {
+  margin: 0 0 8px;
+  font-size: 27px;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+.guided-m2__hint {
+  margin: 0 0 18px;
+  color: var(--guided-muted);
+  font-size: 15.5px;
+}
+
+.guided-m2__why {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 20px;
+  padding: 13px 15px;
+  border: 1px solid var(--asw-action-border, #bfdbfe);
+  border-radius: 10px;
+  background: var(--guided-soft);
+  color: #243b67;
+  font-size: 14px;
+}
+
+.guided-m2__why .material-symbols-outlined { font-size: 20px; flex: none; }
+
+.guided-m2__why strong { display: block; font-weight: 750; margin-bottom: 2px; }
+
+.guided-m2__label {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--guided-muted);
+}
+
+.guided-m2__answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.guided-m2__answer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--guided-border);
+  border-radius: 11px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .12s ease, background .12s ease;
+}
+
+.guided-m2__answer:hover { border-color: var(--asw-action-border, #bfdbfe); }
+
+.guided-m2__answer.is-on {
+  border-color: var(--guided-action);
+  background: var(--guided-soft);
+}
+
+.guided-m2__answer input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--guided-action); }
+
+.guided-m2__answer-icon {
+  flex: none;
+  color: var(--guided-action);
+  font-size: 21px;
+}
+
+.guided-m2__answer-text { min-width: 0; }
+
+.guided-m2__answer-title {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.guided-m2__answer-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--guided-muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.guided-m2__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--guided-border);
+}
+
+.guided-m2__status { color: var(--guided-muted); font-size: 14px; }
+
+.guided-m2__status.is-saved { color: #166534; }
+
+.guided-m2__original {
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: var(--guided-muted);
+}
+
+.guided-m2__original summary { cursor: pointer; font-weight: 650; }
+
+.guided-m2__original p { margin: 8px 0 0; }
+
+.guided-m2__extras {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--guided-border);
+}
+
+.guided-m2__extras h3 { margin: 0 0 12px; font-size: 16px; }
+
+.guided-m2__rail {
+  display: grid;
+  gap: 16px;
+  position: sticky;
+  top: 88px;
+  min-width: 0;
+}
+
+.guided-m2__panel {
+  background: var(--asw-surface, #fff);
+  border: 1px solid var(--guided-border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.guided-m2__panel h3 { margin: 0 0 12px; font-size: 16px; }
+
+.guided-m2__big { font-size: 26px; font-weight: 750; line-height: 1.1; }
+
+.guided-m2__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--guided-border);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.guided-m2__row:last-child { border-bottom: 0; }
+
+.guided-m2__row span:last-child { text-align: right; font-weight: 650; }
+
+.guided-m2__review { display: grid; gap: 12px; }
+
+.guided-m2__review-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--guided-border);
+}
+
+.guided-m2__review-row:last-child { border-bottom: 0; }
+
+.guided-m2__review-row h4 { margin: 0 0 3px; font-size: 15px; }
+
+.guided-m2__review-row p { margin: 0; color: var(--guided-muted); font-size: 14px; overflow-wrap: anywhere; }
+
+@media (max-width: 1100px) {
+  .guided-m2 { grid-template-columns: minmax(0, 1fr) 260px; }
+  .guided-m2__card { padding: 22px; }
+}
+
+@media (max-width: 860px) {
+  .guided-m2 { grid-template-columns: minmax(0, 1fr); }
+  .guided-m2__rail { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .guided-m2__card { padding: 18px; }
+  .guided-m2__question { font-size: 23px; }
+  .guided-m2__answers { grid-template-columns: minmax(0, 1fr); }
+  .guided-m2__rail { grid-template-columns: minmax(0, 1fr); }
+  .guided-m2__footer { align-items: stretch; }
+  .guided-m2__footer > * { flex: 1 1 auto; }
+  .guided-m2__status { text-align: center; width: 100%; order: 3; }
+}

@@ -180,6 +180,13 @@ export 'src/application/usecases/filter_properties.dart';
 // shared by the Explore and Recommendation screens in both apps.
 export 'src/application/usecases/property_filter.dart';
 
+// Recommendation filter vocabulary shared by the Entrepreneur Recommendations
+// screens in both apps: the descriptive preset choices, the relative
+// population labels derived from live facet ranges, saved-custom-range
+// wording, form captions and applied-filter chips. Presentation support only —
+// it labels the choices, it does not rank or filter. Framework-free by rule.
+export 'src/application/presentation_support/recommendation_filter_presets.dart';
+
 // --- Application: shared services (framework-free orchestration) ------------
 //
 // Both apps talk to these instead of repositories directly. Moved out of the

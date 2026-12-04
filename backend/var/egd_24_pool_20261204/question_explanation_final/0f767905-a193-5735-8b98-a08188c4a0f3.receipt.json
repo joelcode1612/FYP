@@ -1,0 +1,118 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4412,
+      "completion_tokens": 3409,
+      "total_tokens": 7821
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "9f9b66160df8b8d722a7bd4576beadbc342e64f529d0d7f2874cb30107ac4d21",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "b0ba3763-1920-4ff6-9968-da69c3f5255d",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "acca712f0b7c2badc8d757a8d45b08e86f56190ed67fcccd10f412a8656e0090",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "7e41b8d4be2cc71f00ea1e5392249129d728aff1961718df4fc2115911f31f42"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4412,
+      "completion_tokens": 3409,
+      "total_tokens": 7821
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "9f9b66160df8b8d722a7bd4576beadbc342e64f529d0d7f2874cb30107ac4d21"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "1d561b6041393f73afef27a0d3d2be6c6a1264c6509acd69df1dad78439bdb20",
+    "snapshot_id": "00028123-ffcf-4bb5-be5e-eed9e785e8fc",
+    "used_claim_ids": [
+      "TECH:00028123-ffcf-4bb5-be5e-eed9e785e8fc"
+    ],
+    "headline": "Synthetic technical explanation for a single-select interest measurement",
+    "observation_interpretation": "Q=60; S=60; A=60; V=50.\nVI=10/50; percentage=20.0000\nSI=10/50; percentage=20.0000\nNI=10/50; percentage=20.0000\nVNI=10/50; percentage=20.0000\nDNK=10/50; percentage=20.0000\nHighest codes: VI, SI, NI, VNI, DNK\nLowest codes: VI, SI, NI, VNI, DNK",
+    "research_interpretation": "The stored option counts are uniform across the measured options, and the supplied boundary lists preserve the tied set. This supports checks of test coverage, data flow and measurement/explanation consistency only.",
+    "planning_implication": "The persisted funnel and option-level measurements can be checked for coverage, data flow and explanation consistency. Production admission remains outside this scope; no business action is recommended.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. An approved display label without a persisted measurement is not expanded in the measurement checks.",
+    "summary": "This synthetic technical test supplies a persisted funnel, option-level counts and explanation checks for a single-select item. The evidence supports technical consistency review only and remains held from production admission.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "VI",
+        "label": "Very interested",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "NI",
+        "label": "Neutral",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "VNI",
+        "label": "Not very interested",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "DNK",
+        "label": "Don't know",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      }
+    ],
+    "highest_codes": [
+      "VI",
+      "SI",
+      "NI",
+      "VNI",
+      "DNK"
+    ],
+    "lowest_codes": [
+      "VI",
+      "SI",
+      "NI",
+      "VNI",
+      "DNK"
+    ]
+  }
+}

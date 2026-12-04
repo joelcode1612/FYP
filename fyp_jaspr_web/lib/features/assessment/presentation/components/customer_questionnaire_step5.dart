@@ -14,7 +14,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_api.
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_composed_questionnaire.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage5_publication_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/routing_design_api.dart';
-import 'package:sitewise_jaspr_web/features/assessment/data/fixed_objectives.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/stage5_objective_mapping.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_design_cards.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/adaptive_routing_card.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
@@ -125,9 +125,8 @@ class _CustomerQuestionnaireStep5State
   /// Expanded rows of the fixed-core table, by item id.
   final Set<String> _expanded = <String>{};
 
-  /// Which of the three preserved views is on screen:
-  /// `list` | `routing` | `details`.
-  String _tab = 'list';
+  List<Map<String, dynamic>> _objectiveScope = const [];
+  String? _objectiveScopeNote;
 
   /// Respondent preview dialog.
   bool _previewOpen = false;
@@ -607,6 +606,40 @@ class _CustomerQuestionnaireStep5State
   ///
   /// Every step can independently make the view wrong, so nothing is shown
   /// until the link, the draft revision and the current confirmation agree.
+  Future<void> _loadObjectiveScope(
+    String id,
+    String confirmation,
+    String context,
+    int request,
+  ) async {
+    if (context.isEmpty) return;
+    try {
+      final result = await WebAuth.requestDetailed(
+        '/api/v1/m2/assessments/$id/qg-v7/objectives?confirmation_id=${Uri.encodeQueryComponent(confirmation)}&context_id=${Uri.encodeQueryComponent(context)}',
+      );
+      if (!mounted || request != _loadRequest || id != _m2Id) return;
+      final body = result['body'];
+      setState(() {
+        if (result['ok'] == true && body is Map && body['objectives'] is List) {
+          _objectiveScope = (body['objectives'] as List)
+              .whereType<Map>()
+              .map((r) => Map<String, dynamic>.from(r))
+              .toList();
+          _objectiveScopeNote = null;
+        } else {
+          _objectiveScopeNote =
+              'Additional objective scope could not be verified. Question mappings remain visible; no scientific coverage is inferred.';
+        }
+      });
+    } catch (_) {
+      if (mounted && request == _loadRequest)
+        setState(
+          () => _objectiveScopeNote =
+              'Additional objective scope could not be verified.',
+        );
+    }
+  }
+
   Future<void> _load() async {
     final request = ++_loadRequest;
     setState(() {
@@ -614,6 +647,8 @@ class _CustomerQuestionnaireStep5State
       _document = null;
       _message = null;
       _code = null;
+      _objectiveScope = const [];
+      _objectiveScopeNote = 'Additional objective scope has not been verified.';
       _contextId = '';
       _contextStatus = 'UNRESOLVED';
       _contextSourceCurrent = false;
@@ -768,6 +803,8 @@ class _CustomerQuestionnaireStep5State
         _phase = _Phase.ready;
       });
 
+      unawaited(_loadObjectiveScope(m2Id, confirmationId, _contextId, request));
+
       // Publication readiness, asked after the document is shown rather than
       // before: the questionnaire is the reason the reader is here, and a
       // publication service that is down must not hide it. The failure is
@@ -888,25 +925,23 @@ class _CustomerQuestionnaireStep5State
   Component _metaStrip() {
     final document = _document;
 
-    // Objective coverage is counted from the objective identities the composed
-    // document actually records, not from a fixture's six rows. The mirror of
-    // the six fixed objectives is only the *scope* the server may admit into;
-    // it is not evidence that any of them was.
-    final mapped = <String>{
-      for (final item in document?.items ?? const <ComposedItem>[])
-        if (item.objectiveId != null && item.objectiveId!.trim().isNotEmpty)
-          item.objectiveId!,
-    };
-    final admitted = document?.admittedObjectiveCount ?? 0;
-    final covered = mapped.length < admitted ? admitted : mapped.length;
+    final mapping = Stage5ObjectiveMapping(
+      document?.items ?? const [],
+      _objectiveScope,
+    );
 
     final approved =
         (document?.approvedFixedCoreCount ?? 0) +
         (document?.approvedAdditionalCount ?? 0);
     final total = document?.totalCount ?? 0;
 
+    final adoptedIndependent = _designs
+        .where((design) => design.independent && design.applied)
+        .length;
     final routingLabel = _routing.unknown
         ? 'Unread'
+        : adoptedIndependent > 0
+        ? '$adoptedIndependent independent adopted'
         : _routing.hasAdoptedRule
         ? '${_routing.adoptedInForce} in force'
         : _routing.proposed > 0
@@ -933,17 +968,22 @@ class _CustomerQuestionnaireStep5State
               : 'server-recorded approvals',
         ),
         _metaCell(
-          'Objective coverage',
-          document == null ? '—' : '$covered',
+          'Objectives mapped',
+          document == null
+              ? '—'
+              : '${mapping.mappedCount} / ${mapping.rows.length}',
           sub: document == null
               ? 'no composed document'
-              : '$admitted admitted · ${mapped.length} mapped',
+              : _objectiveScopeNote ??
+                    'Question mappings, not scientific coverage',
         ),
         _metaCell(
           'Routing status',
           routingLabel,
           sub: _routing.unknown
               ? (_routingNote ?? 'not read')
+              : adoptedIndependent > 0
+              ? '$adoptedIndependent independent questions'
               : '${_routing.questionsAffected.length} question(s) affected',
           tone: _routing.unknown
               ? 'warn'
@@ -966,48 +1006,9 @@ class _CustomerQuestionnaireStep5State
     if (sub != null) div(classes: 'cqr-meta__sub', [Component.text(sub)]),
   ]);
 
-  /// The main column: view tabs, the document's own verdicts, then the view.
-  Component _mainCard() {
-    final document = _document;
-    return section(classes: 'cqr-card', [_tabs(), ..._body(), _foot(document)]);
-  }
-
-  Component _tabs() => div(
-    classes: 'cqr-tabs',
-    attributes: const {'role': 'tablist', 'aria-label': 'Questionnaire views'},
-    [
-      _tabButton('list', 'Questionnaire', _items.length),
-      _tabButton('routing', 'Adaptive Rules', null),
-      _tabButton('coverage', 'Coverage', null),
-      span(classes: 'cqr-tabs__end', [
-        Component.text('Read-only · wording as composed'),
-      ]),
-    ],
-  );
-
-  /// One view tab. Underlined rather than boxed: three bordered buttons above
-  /// the first question read as three actions, and only one of them changes the
-  /// page.
-  Component _tabButton(String key, String label, int? count) {
-    final on = _tab == key;
-    return button(
-      classes: 'cqr-tab${on ? ' is-active' : ''}',
-      attributes: {
-        'type': 'button',
-        'role': 'tab',
-        'id': 'cq5-tab-$key',
-        'aria-controls': 'cq5-view-$key',
-        'aria-selected': on.toString(),
-        'tabindex': on ? '0' : '-1',
-      },
-      events: events(onClick: () => setState(() => _tab = key)),
-      [
-        Component.text(label),
-        if (count != null)
-          span(classes: 'cqr-tab__n', [Component.text('$count')]),
-      ],
-    );
-  }
+  /// One questionnaire view; configuration and adoption stay in the main content.
+  Component _mainCard() =>
+      section(classes: 'cqr-card', [..._body(), _foot(_document)]);
 
   /// The one honesty statement this page makes, said once.
   Component _foot(ComposedQuestionnaire? document) => div(classes: 'cqr-foot', [
@@ -1083,16 +1084,7 @@ class _CustomerQuestionnaireStep5State
         ];
       case _Phase.ready:
         final document = _document!;
-        return [
-          // The document's own verdicts stay above the tabs: they are properties
-          // of the document, not of the view you happen to be looking at.
-          _statusLine(document),
-          ...switch (_tab) {
-            'routing' => [div(classes: 'cqr-pad', _routingView(document))],
-            'coverage' => [div(classes: 'cqr-pad', _coverageView(document))],
-            _ => _listView(document),
-          },
-        ];
+        return [_statusLine(document), ..._listView(document)];
     }
   }
 
@@ -1134,10 +1126,11 @@ class _CustomerQuestionnaireStep5State
     ]);
   }
 
-  /// The "Question list" tab: both sections plus the reasons the document is
+  /// The main questionnaire: both sections plus the reasons the document is
   /// incomplete. This is the view the design called "Question list".
   List<Component> _listView(ComposedQuestionnaire document) {
     return [
+      div(classes: 'cqr-pad', _objectiveMapping(document)),
       ..._designSection(),
       ..._fixedCoreSection(document),
       ..._additionalSection(document),
@@ -1273,253 +1266,70 @@ class _CustomerQuestionnaireStep5State
     ];
   }
 
-  /// The "Who sees each question" tab.
-  ///
-  /// The composed contract carries **no** per-respondent applicability field —
-  /// no `routing`, no `audience`, no `applicability`. The design's original tab
-  /// was filled with an illustrative fixture that said "All respondents" for
-  /// every row, which was invented. This view therefore reports the routing
-  /// determinants the document actually contains (question class, construct,
-  /// population state, and for additional questions the admitted objective they
-  /// are bound to) and states plainly what is not recorded.
-  List<Component> _routingView(ComposedQuestionnaire document) {
-    final designs = _designs;
-    final inForce = designs
-        .where((design) => design.applied && !design.testOnly)
-        .toList();
-    final proposed = designs
-        .where((design) => !design.applied && !design.testOnly)
-        .toList();
-
+  List<Component> _objectiveMapping(ComposedQuestionnaire document) {
+    final mapping = Stage5ObjectiveMapping(document.items, _objectiveScope);
     return [
-      h2([Component.text('Adaptive questionnaire rules')]),
+      h3([Component.text('Research objective mapping')]),
       p(classes: 'muted', [
         Component.text(
-          'Rules recorded for this assessment. Only adopted, current, '
-          'non-test-only rules are in force; a proposal is not a route.',
+          'Question mappings describe this questionnaire. They do not establish scientific coverage or collected evidence.',
         ),
       ]),
-      if (_routing.unknown)
-        div(classes: 'cq-blocked', [
-          strong([Component.text('Adaptive routing could not be read')]),
-          p([Component.text(_routingNote ?? 'No reason was reported.')]),
-        ]),
-
-      // The composed contract carries no per-respondent applicability field.
-      // Saying so is not a limitation of this redesign — it is what the server
-      // records, and inventing an audience would be a false claim.
-      div(classes: 'cq-detail-box', [
-        h4([Component.text('Questionnaire flow not available')]),
-        p([
-          Component.text(
-            'This preview does not show which questions each customer will '
-            'receive.',
-          ),
-        ]),
-      ]),
-
-      for (final design in inForce) _ruleCard(design, inForce: true),
-      for (final design in proposed) _ruleCard(design, inForce: false),
-
-      if (designs.isEmpty && _designsNote == null)
-        div(classes: 'cq-detail-box', [
-          h4([Component.text('No adaptive design has been recorded')]),
-          p([
-            Component.text(
-              'The fixed core is the only questionnaire design on file for '
-              'this assessment.',
-            ),
-          ]),
-        ]),
-      if (_designsNote != null)
-        div(classes: 'cq-blocked', [
-          strong([Component.text('Adaptive designs could not be read')]),
-          p([Component.text(_designsNote!)]),
-        ]),
-
-      div(classes: 'cq-detail-box', [
-        h4([Component.text('Business details used')]),
-        p([
-          Component.text(
-            _contextStatus == 'PERSISTED' && _contextSourceCurrent
-                ? 'This questionnaire uses your current confirmed business '
-                      'details (saved version ${_short(_contextId)}).'
-                : 'We could not verify the business details associated with '
-                      'this questionnaire'
-                      '${_contextError == null ? '.' : ' (details: $_contextError).'}',
-          ),
-        ]),
-      ]),
-
-      div(classes: 'cq-detail-box', [
-        h3([Component.text('Design counts')]),
-        div(classes: 'cq-route-counts', [
-          div([
-            strong([Component.text('${_routing.adoptedInForce}')]),
-            small([Component.text('In force')]),
-          ]),
-          div([
-            strong([Component.text('${_routing.proposed}')]),
-            small([Component.text('Proposed')]),
-          ]),
-          div([
-            strong([Component.text('${_routing.notInForce}')]),
-            small([Component.text('Not in force')]),
-          ]),
-        ]),
-      ]),
-    ];
-  }
-
-  /// One recorded design, stated with its own authority.
-  Component _ruleCard(AdaptiveDesign design, {required bool inForce}) {
-    final label = design.testOnly
-        ? 'Test only'
-        : (inForce ? 'In force' : 'Not in force');
-    final tone = design.testOnly || !inForce ? 'is-pending' : 'is-good';
-    return div(classes: 'cq-detail-box', [
-      div(classes: 'split', [
-        h3([
-          Component.text(design.title.isEmpty ? design.designId : design.title),
-        ]),
-        span(classes: 'cq-status $tone', [Component.text(label)]),
-      ]),
-      if (design.rule.trim().isNotEmpty) p([Component.text(design.rule)]),
-      if (design.questions.isNotEmpty)
-        div(classes: 'cq-route-flow', [
-          for (final question in design.questions) ...[
-            span([Component.text(_short(question))]),
-            Component.text('→'),
-          ],
-        ]),
-      if (design.notAppliedReason.trim().isNotEmpty)
-        p(classes: 'muted', [Component.text(design.notAppliedReason)]),
-      if (design.contribution.trim().isNotEmpty)
-        p(classes: 'muted', [Component.text(design.contribution)]),
-      if (design.limitation.trim().isNotEmpty)
-        p(classes: 'muted', [Component.text(design.limitation)]),
-    ]);
-  }
-
-  /// The "Coverage" tab: the objective-to-question mapping the composed
-  /// document actually carries.
-  ///
-  /// The prototype's six rows were a fixture. Here the six rows are the
-  /// server-owned registry objectives, and the mappings come from the
-  /// `objective_id` field of the composed items. A registry objective with no
-  /// mapped question is reported as such; it is never given a made-up question
-  /// to make the table look complete. Additional objectives derived from a
-  /// proposal are listed after the registry set with their canonical
-  /// `proposal:<uuid>` identity.
-  List<Component> _coverageView(ComposedQuestionnaire document) {
-    final byObjective = <String, List<String>>{};
-    for (final item in document.items) {
-      final id = item.objectiveId?.trim() ?? '';
-      if (id.isEmpty) continue;
-      (byObjective[id] ??= <String>[]).add(_short(item.itemId));
-    }
-
-    final rows = <({String id, String label, List<String> questions})>[
-      for (final objective in fixedResearchObjectives)
-        (
-          id: objective.id,
-          label: objective.label,
-          questions: byObjective.remove(objective.id) ?? const <String>[],
-        ),
-      // Anything left is an additional objective the server named. Its id is
-      // printed verbatim: shortening it would lose the proposal identity.
-      for (final entry in byObjective.entries)
-        (id: entry.key, label: '', questions: entry.value),
-    ];
-
-    return [
-      h2([Component.text('Research objective coverage')]),
-      p(classes: 'muted', [
-        Component.text(
-          'Mapping as recorded in the composed document. A mapping is a '
-          'research plan, not collected evidence, and it does not make the '
-          'question answerable or fieldable.',
-        ),
-      ]),
+      if (_objectiveScopeNote != null)
+        p([Component.text(_objectiveScopeNote!)]),
       div(classes: 'cq-table-wrap', [
         table([
           thead([
             tr([
               th([Component.text('Research objective')]),
-              th([Component.text('Question mapping')]),
-              th([Component.text('Status')]),
+              th([Component.text('Questions mapped')]),
+              th([Component.text('Mapping status')]),
             ]),
           ]),
           tbody([
-            for (final row in rows)
+            for (final row in mapping.rows)
               tr([
                 td([
                   strong([Component.text(row.id)]),
-                  if (row.label.isNotEmpty) Component.text(' — ${row.label}'),
+                  Component.text(' — ${row.name}'),
                 ]),
+                td([Component.text('${row.items.length}')]),
                 td([
-                  Component.text(
-                    row.questions.isEmpty
-                        ? 'No question mapped'
-                        : row.questions.join(', '),
-                  ),
-                ]),
-                td([
-                  span(
-                    classes:
-                        'cq-status ${row.questions.isEmpty ? 'is-pending' : 'is-good'}',
-                    [
-                      Component.text(
-                        row.questions.isEmpty ? 'Not mapped' : 'Mapped',
-                      ),
-                    ],
-                  ),
+                  Component.text(row.items.isEmpty ? 'Not mapped' : 'Mapped'),
                 ]),
               ]),
           ]),
         ]),
       ]),
-      p(classes: 'muted', [
-        Component.text(
-          '${document.admittedObjectiveCount} objective(s) admitted by the '
-          'server for this assessment. Admission records research intent; it '
-          'does not authorise fielding.',
-        ),
-      ]),
-      details(classes: 'cq-detail-box', [
-        summary([Component.text('Recorded answer formats and item detail')]),
-        ..._detailsView(document),
-      ]),
-    ];
-  }
-
-  /// The "Question details" tab: per item, what the server recorded.
-  List<Component> _detailsView(ComposedQuestionnaire document) {
-    final byFormat = <String, int>{};
-    for (final item in document.items) {
-      byFormat[item.responseFormat] = (byFormat[item.responseFormat] ?? 0) + 1;
-    }
-    return [
-      div(classes: 'cq-detail-box', [
-        h4([Component.text('How customers can respond')]),
-        ul([
-          for (final entry in byFormat.entries)
-            li([
-              Component.text(
-                '${_pretty(entry.key)} — ${entry.value} '
-                '${entry.value == 1 ? 'question' : 'questions'}',
-              ),
-            ]),
+      if (mapping.unscopedItems.isNotEmpty)
+        p(classes: 'muted', [
+          Component.text(
+            '${mapping.unscopedItems.length} question(s) have a missing or unverified objective mapping; they are not counted as mapped objectives.',
+          ),
         ]),
-      ]),
-      for (final item in document.items) _itemDetailBox(item),
-      div(classes: 'cq-detail-box', [
-        h4([Component.text('Before you share')]),
+      details(classes: 'cq-detail-box', [
+        summary([
+          Component.text('More details — individual question mappings'),
+        ]),
+        for (final row in mapping.rows)
+          p([
+            Component.text(
+              '${row.id}: ${row.items.isEmpty ? 'No question mapped' : row.items.map((item) => _short(item.itemId)).join(', ')}',
+            ),
+          ]),
         p([
           Component.text(
-            'Read each question in plain language and check that its answer '
-            'codes are complete. Routing, scientific approval and publication '
-            'remain unavailable: this screen cannot grant any of them.',
+            'Scientific coverage is not supplied by this composition read. Publication and evidence checks remain authoritative backend decisions.',
+          ),
+        ]),
+      ]),
+      details(classes: 'cq-detail-box', [
+        summary([Component.text('Business details used')]),
+        p([
+          Component.text(
+            _contextStatus == 'PERSISTED' && _contextSourceCurrent
+                ? 'This questionnaire uses your current confirmed business details (saved version ${_short(_contextId)}).'
+                : 'The associated business details are unresolved${_contextError == null ? '.' : ': $_contextError'}',
           ),
         ]),
       ]),
@@ -1536,7 +1346,7 @@ class _CustomerQuestionnaireStep5State
         '${_short(item.itemId)} — ${_pretty(item.questionClass ?? item.source)}',
       ),
     ]),
-    p([Component.text(item.stem)]),
+
     if ((item.stemTemplate ?? '').trim().isNotEmpty &&
         item.stemTemplate != item.stem)
       p([Component.text('Template: ${item.stemTemplate}')]),
@@ -1554,12 +1364,6 @@ class _CustomerQuestionnaireStep5State
         'review controls ${item.reviewControls}',
       ),
     ]),
-    if (item.options.isNotEmpty)
-      p([
-        Component.text(
-          'Answer codes: ${item.options.map((o) => o.display).join(', ')}',
-        ),
-      ]),
     if (item.unresolvedSlots.isNotEmpty)
       ul([
         for (final slot in item.unresolvedSlots)
@@ -1713,42 +1517,16 @@ class _CustomerQuestionnaireStep5State
   }
 
   Component _coreDetail(ComposedItem item) => div(classes: 'cqr-inline', [
-    div(classes: 'cq-detail-box', [
-      h4([Component.text('${_short(item.itemId)} — governed record')]),
-      if ((item.stemTemplate ?? '').trim().isNotEmpty &&
-          item.stemTemplate != item.stem)
-        p([Component.text('Template: ${item.stemTemplate}')]),
-      p([
-        Component.text(
-          'Construct: ${item.construct ?? 'not recorded'} · '
-          'Class: ${item.questionClass ?? 'not recorded'}',
-        ),
-      ]),
-      p([
-        Component.text(
-          'Review controls: ${item.reviewControls} · '
-          'Permission to use: '
-          '${_pretty(item.authorityToActivate ?? 'NOT_RECORDED')}',
-        ),
-      ]),
-      if (item.unresolvedSlots.isNotEmpty)
-        ul([
-          for (final slot in item.unresolvedSlots)
-            li([
-              strong([Component.text(slot.token)]),
-              Component.text(
-                ' — needs ${slot.source}${slot.required ? ' (required)' : ' (optional)'}: ${slot.reason}',
-              ),
-            ]),
-        ]),
-      p([
-        Component.text(
-          'Response collection authorized: '
-          '${item.fieldingAuthorized ? 'yes' : 'no'} · '
-          'Publication authorized: '
-          '${item.publicationAuthorized ? 'yes' : 'no'}',
-        ),
-      ]),
+    _itemDetailBox(item),
+    p([
+      Component.text(
+        'Permission to use: ${_pretty(item.authorityToActivate ?? 'NOT_RECORDED')}',
+      ),
+    ]),
+    p([
+      Component.text(
+        'Response collection authorized: ${item.fieldingAuthorized ? 'yes' : 'no'} · Publication authorized: ${item.publicationAuthorized ? 'yes' : 'no'}',
+      ),
     ]),
   ]);
 
@@ -1817,6 +1595,10 @@ class _CustomerQuestionnaireStep5State
         'semantic ${_pretty(item.semanticStatus ?? '—')} · '
         'provenance ${_pretty(item.provenanceStatus ?? '—')}',
       ),
+    ]),
+    details([
+      summary([Component.text('More measurement details')]),
+      _itemDetailBox(item),
     ]),
     if (item.hasScopedIntendedOption)
       div(classes: 'cqr-intended', [

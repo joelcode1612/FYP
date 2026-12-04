@@ -1,4 +1,12 @@
-"""Bridge the live database to the exact 47-feature training contract.
+"""Bridge the live database to the training feature contract.
+
+Active contract: ``Expanded64_v2`` (64 features). The 47-feature artifacts
+named below (``sitewise_selected_pu_model``, ``sitewise_pu_47_experimental``)
+are retired from the runtime — their historical evidence lives in the external
+``SiteWise_Research_Archive/historical_models/`` directory and the loader
+refuses them. The
+47-feature notes are retained because the expanded bridge is built on top of
+the same baseline columns.
 
 Evidence (verified 2026-11-11 against this deployment)
 =====================================================

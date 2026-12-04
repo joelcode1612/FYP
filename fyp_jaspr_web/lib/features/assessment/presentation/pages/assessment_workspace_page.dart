@@ -3086,6 +3086,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           // after save + confirmation + BCB verification have all succeeded;
           // the host re-checks readiness before opening Stage 3, so a held
           // declaration stays here with its real blocking reason.
+          propertyId: record.propertyId,
           onSubmittedToStage3: () =>
               _continueToBusinessReview(record.assessmentId),
           onInstrumentResolved: (restoredV3) {

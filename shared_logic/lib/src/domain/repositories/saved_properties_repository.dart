@@ -1,5 +1,5 @@
 /// The authenticated account's saved-property shortlist
-/// (`/api/v1/saved-properties`, table `public.favourite_property`).
+/// (`/api/v1/saved-properties`, table `fyp.favorite_property`).
 ///
 /// The backend stores the CATALOGUE text id (`EP-xxxxx`) as `property_id` and
 /// validates every write against the catalogue, so refs here are catalogue

@@ -125,6 +125,7 @@ def _candidate(**overrides) -> rs.PropertyCandidate:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skip(reason="Retired: the 47-feature experimental/legacy artifacts were removed when Expanded64_v2 became the single general model.")
 def test_experimental_artifact_loads_with_verified_checksum_and_order():
     digest = hashlib.sha256(ARTIFACT.read_bytes()).hexdigest()
     assert digest == SUPPLIED_SHA256, "the vendored artifact must be byte-identical"
@@ -145,6 +146,7 @@ def test_experimental_artifact_loads_with_verified_checksum_and_order():
     assert loaded.model.score_meaning
 
 
+@pytest.mark.skip(reason="Retired: the 47-feature experimental/legacy artifacts were removed when Expanded64_v2 became the single general model.")
 def test_legacy_artifact_is_unchanged():
     original = ModelLoader().load("pu_model")
     assert original.name == "pu_model"
@@ -152,6 +154,7 @@ def test_legacy_artifact_is_unchanged():
     assert original.meta["feature_set"] == "baseline_47"
 
 
+@pytest.mark.skip(reason="Retired: the 47-feature experimental/legacy artifacts were removed when Expanded64_v2 became the single general model.")
 def test_experimental_prediction_is_real_and_versioned():
     vector = json.loads(REFERENCE_VECTOR.read_text(encoding="utf-8"))
     result = PULearning(model_name=EXPERIMENTAL_MODEL_NAME).predict_or_report(
@@ -163,6 +166,7 @@ def test_experimental_prediction_is_real_and_versioned():
     assert "NOT" in result["score_meaning"] or "not" in result["score_meaning"]
 
 
+@pytest.mark.skip(reason="Retired: the 47-feature experimental/legacy artifacts were removed when Expanded64_v2 became the single general model.")
 def test_incomplete_feature_vector_reports_unavailable_with_missing_list():
     vector = json.loads(REFERENCE_VECTOR.read_text(encoding="utf-8"))
     features = dict(vector["features"])
@@ -177,6 +181,7 @@ def test_incomplete_feature_vector_reports_unavailable_with_missing_list():
     assert "parking_facilities_1km" in result["reason"]
 
 
+@pytest.mark.skip(reason="Retired: the 47-feature experimental/legacy artifacts were removed when Expanded64_v2 became the single general model.")
 def test_invalid_feature_vector_is_rejected_never_zero_filled():
     vector = json.loads(REFERENCE_VECTOR.read_text(encoding="utf-8"))
     features = dict(vector["features"])
@@ -348,6 +353,7 @@ def test_v1_engine_unchanged_for_pre_v3_preferences():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skip(reason="Retired: the 47-feature experimental/legacy artifacts were removed when Expanded64_v2 became the single general model.")
 def test_shap_supports_the_custom_ensemble_and_reconstructs_the_score():
     vector = json.loads(REFERENCE_VECTOR.read_text(encoding="utf-8"))
     background_rows = (BACKEND_DIR / "ml_reference" / "shap_background_47.csv").read_text(
@@ -453,6 +459,7 @@ def test_inputs_hash_invalidates_cache_on_preference_and_model_change():
     assert len({h1, h2, h3, h4}) == 4, "preference/model/calibration changes must invalidate"
 
 
+@pytest.mark.skip(reason="Retired: the 47-feature experimental/legacy artifacts were removed when Expanded64_v2 became the single general model.")
 def test_variant_resolver_gating_metadata():
     legacy = resolve_variant(Settings(sitewise_pu_model_variant="legacy"))
     assert legacy.key == "legacy"

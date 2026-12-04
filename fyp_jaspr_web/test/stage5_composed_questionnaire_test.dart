@@ -356,40 +356,46 @@ void main() {
 
   // ------------------------------------------------- readiness requirements
 
-  test('each readiness requirement keeps its predicate and missing condition', () {
-    final readiness = QuestionnaireReadiness.fromJson({
-      'questionnaire_available': true,
-      'ready_for_publication': false,
-      'optional_objectives_blocking': false,
-      'requirements': [
-        {
-          'code': 'QR-01',
-          'title': 'Fixed questionnaire available',
-          'status': 'AVAILABLE',
-          'predicate': 'every required population slot is declared',
-          'missing': [],
-          'blocking': false,
-        },
-        {
-          'code': 'QR-04',
-          'title': 'Publication prerequisites satisfied',
-          'status': 'BLOCKED',
-          'predicate': 'release authority exists',
-          'missing': ['release authorization is absent'],
-          'blocking': true,
-        },
-      ],
-    });
+  test(
+    'each readiness requirement keeps its predicate and missing condition',
+    () {
+      final readiness = QuestionnaireReadiness.fromJson({
+        'questionnaire_available': true,
+        'ready_for_publication': false,
+        'optional_objectives_blocking': false,
+        'requirements': [
+          {
+            'code': 'QR-01',
+            'title': 'Fixed questionnaire available',
+            'status': 'AVAILABLE',
+            'predicate': 'every required population slot is declared',
+            'missing': [],
+            'blocking': false,
+          },
+          {
+            'code': 'QR-04',
+            'title': 'Publication prerequisites satisfied',
+            'status': 'BLOCKED',
+            'predicate': 'release authority exists',
+            'missing': ['release authorization is absent'],
+            'blocking': true,
+          },
+        ],
+      });
 
-    expect(readiness.requirements.length, 2);
-    expect(readiness.requirements.first.isSatisfied, isTrue);
-    expect(readiness.blockers.single.code, 'QR-04');
-    // "Blocked" without "blocked on what" is the verdict the owner called
-    // unclear, so the missing condition must survive parsing.
-    expect(readiness.blockers.single.missing.single, contains('release authorization'));
-    expect(readiness.questionnaireAvailable, isTrue);
-    expect(readiness.readyForPublication, isFalse);
-  });
+      expect(readiness.requirements.length, 2);
+      expect(readiness.requirements.first.isSatisfied, isTrue);
+      expect(readiness.blockers.single.code, 'QR-04');
+      // "Blocked" without "blocked on what" is the verdict the owner called
+      // unclear, so the missing condition must survive parsing.
+      expect(
+        readiness.blockers.single.missing.single,
+        contains('release authorization'),
+      );
+      expect(readiness.questionnaireAvailable, isTrue);
+      expect(readiness.readyForPublication, isFalse);
+    },
+  );
 
   test('NOT_APPLICABLE counts as satisfied and says so in words', () {
     final requirement = ReadinessRequirement.fromJson({
@@ -466,7 +472,9 @@ void main() {
     expect(find.text('Publish Questionnaire'), findsOneComponent);
     expect(find.text('Not set'), findsOneComponent);
     expect(
-      find.textContaining('Publication blocked: the document is not publishable'),
+      find.textContaining(
+        'Publication blocked: the document is not publishable',
+      ),
       findsOneComponent,
     );
     expect(
@@ -548,7 +556,9 @@ void main() {
       );
 
       expect(
-        find.textContaining('This questionnaire version has already been published'),
+        find.textContaining(
+          'This questionnaire version has already been published',
+        ),
         findsOneComponent,
       );
       // Published is not the same claim as servable.
@@ -572,8 +582,10 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('Questionnaire published successfully with'),
-          findsOneComponent);
+      expect(
+        find.textContaining('Questionnaire published successfully with'),
+        findsOneComponent,
+      );
       expect(
         find.textContaining('Response collection authorized.'),
         findsOneComponent,
@@ -672,27 +684,30 @@ void main() {
     );
   });
 
-  test('a report with no eligibility verdict is not treated as publishable', () {
-    // Fail-closed across an older server: absence of the verdict is not
-    // permission, and it is not silently re-derived from the counts either.
-    final report = PublicationReport.fromJson(<String, dynamic>{
-      'state': 'PREVIEW',
-      'release_id': 'release-fixture-0001',
-      'manifest_hash': 'hash-fixture',
-      'question_count': 13,
-      'authorized_count': 13,
-      'excluded_count': 0,
-      'already_published': false,
-      'source_class': 'SYNTHETIC_FIXTURE',
-      'principal': 'p1_cq_publisher',
-      'production_fielding_authorized': false,
-      'runtime_activated': false,
-    });
+  test(
+    'a report with no eligibility verdict is not treated as publishable',
+    () {
+      // Fail-closed across an older server: absence of the verdict is not
+      // permission, and it is not silently re-derived from the counts either.
+      final report = PublicationReport.fromJson(<String, dynamic>{
+        'state': 'PREVIEW',
+        'release_id': 'release-fixture-0001',
+        'manifest_hash': 'hash-fixture',
+        'question_count': 13,
+        'authorized_count': 13,
+        'excluded_count': 0,
+        'already_published': false,
+        'source_class': 'SYNTHETIC_FIXTURE',
+        'principal': 'p1_cq_publisher',
+        'production_fielding_authorized': false,
+        'runtime_activated': false,
+      });
 
-    expect(report.publicationEligible, isNull);
-    expect(report.isPublishable, isFalse);
-    expect(report.publicationBlockers, isEmpty);
-  });
+      expect(report.publicationEligible, isNull);
+      expect(report.isPublishable, isFalse);
+      expect(report.publicationBlockers, isEmpty);
+    },
+  );
 
   test('the server verdict and its blockers decode verbatim', () {
     final report = PublicationReport.fromJson(<String, dynamic>{
@@ -771,7 +786,9 @@ void main() {
     // The target is not what keeps the control closed. What does is the
     // document's own verdict, which is not the entrepreneur's to override.
     expect(
-      find.textContaining('Publication blocked: the document is not publishable'),
+      find.textContaining(
+        'Publication blocked: the document is not publishable',
+      ),
       findsOneComponent,
     );
     expect(find.textContaining('no candidate target is set'), findsNothing);
@@ -962,98 +979,49 @@ void main() {
     },
   );
 
-  testComponents('the three preserved views are present and switch', (
-    tester,
-  ) async {
-    AppLocator.m2 = ApiM2Repository(_FakeM2Client());
-    final port = _FakeComposedPort(
-      ApiResult<ComposedQuestionnaire>.success(_document()),
-    );
-
-    tester.pumpComponent(
-      CustomerQuestionnaireStep5(
-        assessmentId: stage5MarketplaceAssessmentId,
-        api: port,
-      ),
-    );
-    for (var i = 0; i < 8; i++) {
-      await tester.pump();
-    }
-
-    // The design's three views survive the data change.
-    expect(find.text('Questionnaire'), findsOneComponent);
-    expect(find.text('Adaptive Rules'), findsOneComponent);
-    expect(find.text('Coverage'), findsOneComponent);
-    expect(find.text('Preview as Respondent'), findsOneComponent);
-    // The prototype's four-cell summary strip: every figure is from the
-    // composed document or the owner-scoped routing read.
-    expect(find.text('Question pool'), findsOneComponent);
-    expect(find.text('Authorized'), findsOneComponent);
-    expect(find.text('Objective coverage'), findsOneComponent);
-    expect(find.text('Routing status'), findsOneComponent);
-
-    // Questionnaire is the default view.
-    expect(find.text('Governed core question Q02 wording.'), findsOneComponent);
-
-    // Adaptive Rules: it must state the absence rather than invent an
-    // audience, and it must still show the real determinants.
-    await tester.click(
-      find
-          .ancestor(
-            of: find.text('Adaptive Rules'),
-            matching: find.tag('button'),
-          )
-          .first,
-    );
-    await tester.pump();
-    expect(
-      find.textContaining('Questionnaire flow not available'),
-      findsOneComponent,
-    );
-    expect(find.textContaining('All respondents'), findsNothing);
-    // The list view's table is gone while this tab is active.
-    expect(find.text('Governed core question Q02 wording.'), findsNothing);
-
-    // Coverage: the objective-to-question mapping from the composed document,
-    // with the per-item detail kept in a disclosure rather than a fourth tab.
-    await tester.click(
-      find
-          .ancestor(
-            of: find.text('Coverage'),
-            matching: find.tag('button'),
-          )
-          .first,
-    );
-    await tester.pump();
-    expect(find.text('Research objective coverage'), findsOneComponent);
-    // Six registry rows come from the server-mirrored registry; the mapping in
-    // each row comes from composed items, not from the prototype's fixture.
-    for (final code in ['O1', 'O2', 'O3', 'O4', 'O5', 'O6']) {
-      expect(find.text(code), findsOneComponent);
-    }
-    expect(find.textContaining('admitted by the server'), findsOneComponent);
-
-    // The prototype's collection planning presets, backed by the real save
-    // handler rather than local demo state.
-    for (final n in ['50', '100', '200', '500']) {
-      expect(find.text(n), findsComponents);
-    }
-
-    await tester.click(
-      find.ancestor(
-        of: find.text('Recorded answer formats and item detail'),
-        matching: find.tag('summary'),
-      ),
-    );
-    await tester.pump();
-    expect(find.text('How customers can respond'), findsOneComponent);
-    // 13 core items plus the one additional item, all carrying codes.
-    // ("Options:" was the 2026-11-12 stash wording; the component on this line
-    // labels the list "Answer codes:", and the stash-pop resolution changed only
-    // the test.)
-    expect(find.textContaining('Answer codes:'), findsNComponents(14));
-    expect(find.textContaining('Before you share'), findsOneComponent);
-  });
+  testComponents(
+    'one questionnaire view retains mappings and adoption controls',
+    (tester) async {
+      AppLocator.m2 = ApiM2Repository(_FakeM2Client());
+      tester.pumpComponent(
+        CustomerQuestionnaireStep5(
+          assessmentId: stage5MarketplaceAssessmentId,
+          api: _FakeComposedPort(
+            ApiResult<ComposedQuestionnaire>.success(_document()),
+          ),
+        ),
+      );
+      for (var n = 0; n < 8; n++) {
+        await tester.pump();
+      }
+      expect(withClass('cqr-tabs'), findsNothing);
+      expect(find.text('Adaptive Rules'), findsNothing);
+      expect(find.text('Coverage'), findsNothing);
+      expect(find.text('Objective coverage'), findsNothing);
+      expect(find.text('Objectives mapped'), findsOneComponent);
+      expect(find.text('Research objective mapping'), findsOneComponent);
+      expect(find.text('Adaptive questionnaire design'), findsOneComponent);
+      expect(
+        find.text('Governed core question Q02 wording.'),
+        findsOneComponent,
+      );
+      expect(find.text('Preview as Respondent'), findsOneComponent);
+      for (final code in ['O01', 'O02', 'O03', 'O04', 'O05', 'O06']) {
+        expect(find.text(code), findsOneComponent);
+      }
+      expect(
+        find.text('More details — individual question mappings'),
+        findsOneComponent,
+      );
+      expect(
+        find.textContaining('unverified objective mapping'),
+        findsOneComponent,
+      );
+      for (final target in ['50', '100', '200', '500']) {
+        expect(find.text(target), findsComponents);
+      }
+    },
+  );
 
   testComponents('the summary reports the resolved business context', (
     tester,
@@ -1075,19 +1043,13 @@ void main() {
 
     // The prototype's four metrics replaced the BCB cell. The context facts
     // are still reported, in the Adaptive Rules tab's provenance box.
-    await tester.click(
-      find.ancestor(
-        of: find.text('Adaptive Rules'),
-        matching: find.tag('button'),
-      ),
-    );
-    await tester.pump();
+
+    expect(find.text('Business details used'), findsOneComponent);
+    expect(find.text('Persisted'), findsNothing);
     expect(
-      find.text('Business details used'),
+      find.textContaining('current confirmed business details'),
       findsOneComponent,
     );
-    expect(find.text('Persisted'), findsNothing);
-    expect(find.textContaining('current confirmed business details'), findsOneComponent);
   });
 
   testComponents('a failed business-context read still renders the document', (
@@ -1111,17 +1073,8 @@ void main() {
     }
 
     expect(find.text('Governed core question Q02 wording.'), findsOneComponent);
-    await tester.click(
-      find.ancestor(
-        of: find.text('Adaptive Rules'),
-        matching: find.tag('button'),
-      ),
-    );
-    await tester.pump();
-    expect(
-      find.text('Business details used'),
-      findsOneComponent,
-    );
+
+    expect(find.text('Business details used'), findsOneComponent);
     // §14 on the failure path. This used to assert the raw `UNRESOLVED`
     // sentinel, i.e. the suite *codified* the leak: the cell echoed the machine
     // token while the neighbouring cells sentence-cased theirs. The rule is now
@@ -1143,7 +1096,10 @@ void main() {
     // An identifier is never legitimate on this surface, in any state.
     expect(find.textContaining(stage5M2AssessmentId), findsNothing); // L951
     expect(find.textContaining(stage5ConfirmationId), findsNothing); // L952
-    expect(find.textContaining(stage5MarketplaceAssessmentId), findsNothing); // L953
+    expect(
+      find.textContaining(stage5MarketplaceAssessmentId),
+      findsNothing,
+    ); // L953
     expect(
       find.textContaining('9a8b7c6d-aaaa-4bbb-8ccc-ddddeeeeffff'),
       findsNothing,
@@ -1300,7 +1256,8 @@ void main() {
     expect(
       publication.publishes,
       1,
-      reason: 'an already published document is still publishable: the write is '
+      reason:
+          'an already published document is still publishable: the write is '
           'idempotent and returns ALREADY_PUBLISHED',
     );
   });

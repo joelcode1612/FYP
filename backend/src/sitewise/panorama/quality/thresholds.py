@@ -109,49 +109,85 @@ class PanoramaQualityThresholds:
         return f"panorama-quality-thresholds/1/{values}"
 
     @classmethod
+    def _declared_default(cls, name: str) -> int | float:
+        """The field's declared default.
+
+        ``slots=True`` dataclasses do NOT keep the field as a class
+        attribute — ``cls.min_matches`` raises ``AttributeError``. The
+        declared default still lives on the field descriptor, which is the
+        single source both the dataclass machinery and this method read.
+        """
+        return cls.__dataclass_fields__[name].default
+
+    @classmethod
     def from_env(cls) -> "PanoramaQualityThresholds":
         """Builds a threshold set from ``SITEWISE_PQ_*`` env overrides."""
         return cls(
-            min_matches=_env_int("SITEWISE_PQ_MIN_MATCHES", cls.min_matches),
-            orb_features=_env_int("SITEWISE_PQ_ORB_FEATURES", cls.orb_features),
-            match_ratio=_env_float("SITEWISE_PQ_MATCH_RATIO", cls.match_ratio),
+            min_matches=_env_int(
+                "SITEWISE_PQ_MIN_MATCHES",
+                cls._declared_default("min_matches"),
+            ),
+            orb_features=_env_int(
+                "SITEWISE_PQ_ORB_FEATURES",
+                cls._declared_default("orb_features"),
+            ),
+            match_ratio=_env_float(
+                "SITEWISE_PQ_MATCH_RATIO", cls._declared_default("match_ratio")
+            ),
             min_inlier_ratio=_env_float(
-                "SITEWISE_PQ_MIN_INLIER_RATIO", cls.min_inlier_ratio
+                "SITEWISE_PQ_MIN_INLIER_RATIO",
+                cls._declared_default("min_inlier_ratio"),
             ),
             ransac_reproj_px=_env_float(
-                "SITEWISE_PQ_RANSAC_REPROJ_PX", cls.ransac_reproj_px
+                "SITEWISE_PQ_RANSAC_REPROJ_PX",
+                cls._declared_default("ransac_reproj_px"),
             ),
             max_median_residual_px=_env_float(
-                "SITEWISE_PQ_MAX_MEDIAN_RESIDUAL_PX", cls.max_median_residual_px
+                "SITEWISE_PQ_MAX_MEDIAN_RESIDUAL_PX",
+                cls._declared_default("max_median_residual_px"),
             ),
             max_p95_residual_px=_env_float(
-                "SITEWISE_PQ_MAX_P95_RESIDUAL_PX", cls.max_p95_residual_px
+                "SITEWISE_PQ_MAX_P95_RESIDUAL_PX",
+                cls._declared_default("max_p95_residual_px"),
             ),
             min_overlap_fraction=_env_float(
-                "SITEWISE_PQ_MIN_OVERLAP_FRACTION", cls.min_overlap_fraction
+                "SITEWISE_PQ_MIN_OVERLAP_FRACTION",
+                cls._declared_default("min_overlap_fraction"),
             ),
             analysis_max_width=_env_int(
-                "SITEWISE_PQ_ANALYSIS_MAX_WIDTH", cls.analysis_max_width
+                "SITEWISE_PQ_ANALYSIS_MAX_WIDTH",
+                cls._declared_default("analysis_max_width"),
             ),
             min_coverage_fraction=_env_float(
-                "SITEWISE_PQ_MIN_COVERAGE_FRACTION", cls.min_coverage_fraction
+                "SITEWISE_PQ_MIN_COVERAGE_FRACTION",
+                cls._declared_default("min_coverage_fraction"),
             ),
             min_band_coverage_fraction=_env_float(
                 "SITEWISE_PQ_MIN_BAND_COVERAGE_FRACTION",
-                cls.min_band_coverage_fraction,
+                cls._declared_default("min_band_coverage_fraction"),
             ),
             coverage_bands=_env_int(
-                "SITEWISE_PQ_COVERAGE_BANDS", cls.coverage_bands
+                "SITEWISE_PQ_COVERAGE_BANDS",
+                cls._declared_default("coverage_bands"),
             ),
             max_hole_area_fraction=_env_float(
-                "SITEWISE_PQ_MAX_HOLE_AREA_FRACTION", cls.max_hole_area_fraction
+                "SITEWISE_PQ_MAX_HOLE_AREA_FRACTION",
+                cls._declared_default("max_hole_area_fraction"),
             ),
-            hole_luma_max=_env_float("SITEWISE_PQ_HOLE_LUMA_MAX", cls.hole_luma_max),
+            hole_luma_max=_env_float(
+                "SITEWISE_PQ_HOLE_LUMA_MAX",
+                cls._declared_default("hole_luma_max"),
+            ),
             seam_step_threshold=_env_float(
-                "SITEWISE_PQ_SEAM_STEP_THRESHOLD", cls.seam_step_threshold
+                "SITEWISE_PQ_SEAM_STEP_THRESHOLD",
+                cls._declared_default("seam_step_threshold"),
             ),
             seam_row_fraction=_env_float(
-                "SITEWISE_PQ_SEAM_ROW_FRACTION", cls.seam_row_fraction
+                "SITEWISE_PQ_SEAM_ROW_FRACTION",
+                cls._declared_default("seam_row_fraction"),
             ),
-            max_step_p95=_env_float("SITEWISE_PQ_MAX_STEP_P95", cls.max_step_p95),
+            max_step_p95=_env_float(
+                "SITEWISE_PQ_MAX_STEP_P95",
+                cls._declared_default("max_step_p95"),
+            ),
         )

@@ -14,8 +14,8 @@ completed the moment a real artifact or approved specification lands.
 
 Concept separation (kept explicit for the future implementation):
 
-1. **Location suitability** - PU-Learning model output over geospatial
-   features (requires a trained artifact, e.g. ``ml/artifacts/pu_model.pkl``).
+1. **Location suitability** - the single active general model,
+   ``Expanded64_v2.joblib``, over its 64 ordered geospatial features.
 2. **Premises suitability** - property-characteristic scoring (requires an
    approved specification: weights, benchmarks, normalisation ranges).
 3. **Business requirement matching** - entrepreneur preferences vs listing

@@ -20,11 +20,11 @@ import pytest
 from sqlalchemy import text
 from sqlmodel import Session
 
+from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.db.session import engine
 from sitewise.domain import recommendation_scoring as rs
-from sitewise.ml.model_loader import ModelLoader
+from sitewise.ml.model_loader import GENERAL_MODEL_NAME, ModelLoader
 from sitewise.ml.pu_expanded import EXPANDED_MODEL_NAME
-from sitewise.ml.selected_pu_integration import SELECTED_MODEL_NAME
 from sitewise.repositories.generated_recommendation_store import (
     GeneratedRecommendationStore,
     generated_recommendation_store,
@@ -112,19 +112,20 @@ def _candidate(**overrides) -> rs.PropertyCandidate:
 # ---------------------------------------------------------------------------
 
 
-def test_both_pu_artifacts_load_with_independent_contracts():
-    original = ModelLoader().load("pu_model")
-    selected = ModelLoader().load(SELECTED_MODEL_NAME)
-    assert original.meta["artifact_filename"] == "PU_model.joblib"
-    assert selected.meta["artifact_filename"] == "sitewise_selected_pu_model.joblib"
-    assert original.name == "pu_model"  # the default was NOT switched
-    assert selected.name == SELECTED_MODEL_NAME
-    assert len(original.feature_names) == 47
-    assert len(selected.feature_names) == 47
-    assert len(set(selected.feature_names)) == 47
-    assert selected.meta.get("feature_set") == "baseline_47"
-    assert (BACKEND_DIR / "src/sitewise/ml/PU_model.joblib").is_file()
-    assert (BACKEND_DIR / "src/sitewise/ml/sitewise_selected_pu_model.joblib").is_file()
+def test_only_the_expanded64_v2_artifact_loads():
+    """Consolidation contract: one general location model, no alternatives.
+
+    The retired 47-feature artifacts (``PU_model.joblib``,
+    ``sitewise_selected_pu_model.joblib``) are no longer part of the runtime,
+    so a caller cannot select a second contract by name.
+    """
+    general = ModelLoader().load(GENERAL_MODEL_NAME)
+    assert general.meta["artifact_filename"] == "Expanded64_v2.joblib"
+    assert general.name == GENERAL_MODEL_NAME
+    assert len(general.feature_names) == len(set(general.feature_names)) == 64
+    for retired in ("pu_model", "sitewise_selected_pu_model"):
+        with pytest.raises(ModelUnavailableError):
+            ModelLoader().load(retired)
 
 
 # ---------------------------------------------------------------------------
@@ -438,11 +439,12 @@ def test_existing_routes_remain_operational(client, identity):
             assert response.status_code == 200, response.text
     default_model = client.get("/api/v1/ml/model", headers=headers)
     assert default_model.status_code == 200
-    assert default_model.json()["model"] == "pu_model"
-    assert default_model.json()["model"] != SELECTED_MODEL_NAME
-    selected_model = client.get("/api/v1/ml/selected/model", headers=headers)
-    assert selected_model.status_code == 200
-    assert selected_model.json()["name"] == SELECTED_MODEL_NAME
+    assert default_model.json()["model"] == GENERAL_MODEL_NAME
+    # ``/ml/selected`` remains a URL compatibility alias, but it now serves the
+    # SAME Expanded64_v2 handlers — there is no second model behind it.
+    legacy_model = client.get("/api/v1/ml/selected/model", headers=headers)
+    assert legacy_model.status_code == 200
+    assert legacy_model.json()["model"] == GENERAL_MODEL_NAME
 
 
 # ---------------------------------------------------------------------------

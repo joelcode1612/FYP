@@ -1,0 +1,22 @@
+{
+  "subject_id": "MD-00510",
+  "predictions": {
+    "Restaurant": {
+      "p_vs_u_proxy_score": 0.5102732432440319,
+      "features": 61
+    },
+    "Cafe / Coffee": {
+      "p_vs_u_proxy_score": 0.04805451472852722,
+      "features": 61
+    },
+    "Bakery / Dessert / Beverage": {
+      "p_vs_u_proxy_score": 0.02239697009033158,
+      "features": 54
+    },
+    "Fast Food / Takeaway": {
+      "p_vs_u_proxy_score": 0.03150365453714305,
+      "features": 61
+    }
+  },
+  "warning": "Research-only category P-vs-U discrimination; scores from separate models are not calibrated against each other or to business success. Do not use for live recommendations."
+}

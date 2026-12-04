@@ -1,11 +1,13 @@
+// SITEWISE_REAL_PROPERTY_MAP_V1
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart' as fm;
+import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:fyp/core/theme/sitewise_theme.dart';
 
-/// Stylised map placeholder panel (pins rendered from lat/lng proportions).
-/// Swap the body for a real map SDK later — the contract (pins + onPinTap)
-/// stays the same so pages are unaffected.
-
+/// Real geographic preview using the listing's recorded coordinates.
+/// The public MapPin contract and optional pin callback are unchanged.
 class SitewiseMapPanel extends StatelessWidget {
   final List<MapPin> pins;
   final double height;
@@ -20,57 +22,171 @@ class SitewiseMapPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final valid = pins.where((pin) =>
+        pin.latitude.isFinite && pin.longitude.isFinite &&
+        pin.latitude.abs() <= 85.05112878 && pin.longitude.abs() <= 180 &&
+        !(pin.latitude == 0 && pin.longitude == 0)).toList(growable: false);
+    return SizedBox(
       height: height,
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: SitewiseColors.geoWash,
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: SitewiseColors.geoBorder),
+        child: valid.isEmpty
+            ? ColoredBox(
+                color: SitewiseColors.geoWash,
+                child: Center(child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text('A confirmed map location is not available.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: SitewiseColors.muted)),
+                )),
+              )
+            : _RealPropertyMap(
+                // Coordinate changes reset the initial camera; ordinary parent
+                // rebuilds keep the current map state and do not reload tiles.
+                key: ValueKey(valid.map((p) =>
+                  '${p.id}:${p.latitude}:${p.longitude}:${p.highlighted}').join('|')),
+                pins: valid,
+                onPinTap: onPinTap,
+              ),
       ),
-      child: Stack(
-        children: [
-          CustomPaint(size: Size.infinite, painter: _GridPainter()),
-          for (final pin in pins)
-            Align(
-              alignment: Alignment(
-                ((pin.longitude - 100.3) / 3.5).clamp(-0.9, 0.9),
-                -((pin.latitude - 1.5) / 4.0).clamp(-0.9, 0.9),
-              ),
-              child: IconButton(
-                tooltip: pin.label,
-                icon: Icon(
-                  Icons.location_pin,
-                  color: pin.highlighted
-                      ? SitewiseColors.danger
-                      : SitewiseColors.action,
-                  size: pin.highlighted ? 34 : 26,
-                ),
-                onPressed: onPinTap == null ? null : () => onPinTap!(pin),
-              ),
+    );
+  }
+}
+
+class _RealPropertyMap extends StatefulWidget {
+  const _RealPropertyMap({super.key, required this.pins, this.onPinTap});
+  final List<MapPin> pins;
+  final ValueChanged<MapPin>? onPinTap;
+
+  @override
+  State<_RealPropertyMap> createState() => _RealPropertyMapState();
+}
+
+class _RealPropertyMapState extends State<_RealPropertyMap> {
+  bool _tileError = false;
+  int _attempt = 0;
+
+  LatLng _point(MapPin p) => LatLng(p.latitude, p.longitude);
+
+  void _reportTileError(int attempt) {
+    if (!mounted || attempt != _attempt || _tileError) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && attempt == _attempt && !_tileError) {
+        setState(() => _tileError = true);
+      }
+    });
+  }
+
+  Future<void> _openAttribution() async {
+    try {
+      final opened = await launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'),
+        mode: LaunchMode.externalApplication);
+      if (opened || !mounted) return;
+    } catch (_) {
+      if (!mounted) return;
+    }
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(content: Text('Map attribution: openstreetmap.org/copyright')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final focus = widget.pins.firstWhere((p) => p.highlighted,
+      orElse: () => widget.pins.first);
+    final points = widget.pins.map(_point).toList(growable: false);
+    final multiple = widget.pins.any((p) =>
+      p.latitude != focus.latitude || p.longitude != focus.longitude);
+    final attempt = _attempt;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        fm.FlutterMap(
+          key: ValueKey(attempt),
+          options: fm.MapOptions(
+            initialCenter: _point(focus),
+            initialZoom: 16,
+            initialCameraFit: multiple ? fm.CameraFit.coordinates(
+              coordinates: points, padding: const EdgeInsets.all(36), maxZoom: 16,
+            ) : null,
+            minZoom: 3,
+            maxZoom: 19,
+            backgroundColor: const Color(0xFFE8EEF4),
+            // Keep the surrounding details page vertically scrollable.
+            // Pinch and double-tap still zoom this compact map preview.
+            interactionOptions: const fm.InteractionOptions(
+              flags: fm.InteractiveFlag.pinchZoom | fm.InteractiveFlag.doubleTapZoom,
             ),
-          Positioned(
-            right: 8,
-            bottom: 8,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: SitewiseColors.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: SitewiseColors.border),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.map_outlined, size: 14),
-                  SizedBox(width: 4),
-                  Text('Klang Valley & beyond', style: TextStyle(fontSize: 11)),
-                ],
+          ),
+          children: [
+            fm.TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.example.fyp',
+              maxNativeZoom: 19,
+              panBuffer: 0,
+              errorTileCallback: (tile, error, stackTrace) => _reportTileError(attempt),
+            ),
+            fm.MarkerLayer(markers: [
+              for (final pin in widget.pins)
+                fm.Marker(
+                  point: _point(pin),
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.topCenter,
+                  child: Semantics(
+                    label: pin.label,
+                    button: widget.onPinTap != null,
+                    child: Tooltip(
+                      message: pin.label,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.onPinTap == null ? null : () => widget.onPinTap!(pin),
+                        child: Icon(Icons.location_on,
+                          color: pin.highlighted ? SitewiseColors.danger : SitewiseColors.action,
+                          size: pin.highlighted ? 42 : 32),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ],
+        ),
+        Positioned(
+          bottom: 0, right: 0,
+          child: Material(
+            color: Colors.white,
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(8)),
+            child: InkWell(
+              onTap: _openAttribution,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Text('© OpenStreetMap contributors',
+                  style: TextStyle(fontSize: 11, color: Color(0xFF334155))),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        if (_tileError)
+          Positioned(
+            top: 8, left: 8, right: 8,
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 4),
+                child: Row(children: [
+                  const Expanded(child: Text('Some map tiles could not load.',
+                    style: TextStyle(fontSize: 13, color: Color(0xFF334155)))),
+                  TextButton(onPressed: () => setState(() {
+                    _tileError = false;
+                    _attempt++;
+                  }), child: const Text('Retry')),
+                ]),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -89,35 +205,4 @@ class MapPin {
     required this.longitude,
     this.highlighted = false,
   });
-}
-
-class _GridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = SitewiseColors.geoBorder.withValues(alpha: 0.6)
-      ..strokeWidth = 1;
-    for (var x = 0.0; x < size.width; x += 28) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (var y = 0.0; y < size.height; y += 28) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-    final road = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 6;
-    canvas.drawLine(
-      Offset(0, size.height * 0.6),
-      Offset(size.width, size.height * 0.45),
-      road,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.35, 0),
-      Offset(size.width * 0.5, size.height),
-      road,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -56,7 +56,7 @@ const List<MobileDestination> providerOwnerDestinations = [
   ),
 ];
 
-/// Agent dock destinations: **Home | Listings | Tasks | Profile**.
+/// Agent dock destinations: **Home | Properties | Verification | Profile**.
 ///
 /// The agent's third slot is Tasks, not Add: an agent does not create the
 /// listings they work on, an administrator assigns them, so a create-form tab
@@ -78,12 +78,12 @@ const List<MobileDestination> providerAgentDestinations = [
   MobileDestination(
     route: '/provider/listings',
     icon: Icons.layers_outlined,
-    label: 'Assigned',
+    label: 'Properties',
   ),
   MobileDestination(
     route: '/provider/tasks',
     icon: Icons.fact_check_outlined,
-    label: 'Inspect',
+    label: 'Verification',
   ),
   MobileDestination(
     route: '/provider/profile',
@@ -94,7 +94,7 @@ const List<MobileDestination> providerAgentDestinations = [
 
 /// The Provider dock for [role]: the owner keeps
 /// Home | Properties | Add | Profile, while an agent gets
-/// Home | Listings | Tasks | Profile. Anything unexpected resolves to the
+/// Home | Properties | Verification | Profile. Anything unexpected resolves to the
 /// owner dock, which is the workspace's base configuration.
 List<MobileDestination> providerDestinationsFor(AppRole role) => switch (role) {
   AppRole.agent => providerAgentDestinations,

@@ -236,7 +236,7 @@ class BackendCaptureCoordinator {
       'The photographs could not be synchronized with Sitewise. They are '
       'kept on this device — retry the synchronization.';
 
-  BackendHandoffFailure _friendlyFailure(Object error) {
+  static BackendHandoffFailure _friendlyFailure(Object error) {
     if (error is BackendHandoffFailure) return error;
     CaptureLog.log('Capture synchronization error: $error');
     if (error is UnauthorizedFailure) {
@@ -927,18 +927,25 @@ class BackendCaptureCoordinator {
 
   /// Explicit Agent acceptance of a generated candidate. This is the only
   /// mobile call that changes the active inspection panorama reference.
-  Future<Map<String, dynamic>> acceptPanoramaCandidate({
+  static Future<void> acceptPanoramaCandidate({
+    required ApiClient client,
     required String sessionId,
     required String panoramaId,
     String? expectedActivePanoramaId,
   }) async {
     try {
-      return await _client.post(
+      final response = await client.post(
         '$_api/sessions/$sessionId/panoramas/$panoramaId/accept',
         <String, dynamic>{
           'expected_active_panorama_id': expectedActivePanoramaId,
         },
       );
+      if (response['accepted'] != true ||
+          response['activePanoramaId'] != panoramaId) {
+        throw const BackendHandoffFailure(
+          'SiteWise did not confirm that this panorama is active.',
+        );
+      }
     } on Object catch (error) {
       throw _friendlyFailure(error);
     }
@@ -946,12 +953,20 @@ class BackendCaptureCoordinator {
 
   /// Cancels a candidate attempt server-side. The active panorama and all
   /// uploaded originals are preserved.
-  Future<void> cancelCaptureSession(String sessionId) async {
+  static Future<void> cancelCaptureSession({
+    required ApiClient client,
+    required String sessionId,
+  }) async {
     try {
-      await _client.post(
+      final response = await client.post(
         '$_api/sessions/$sessionId/cancel',
         const <String, dynamic>{},
       );
+      if (response['sessionId'] != sessionId || response['status'] != 'cancelled') {
+        throw const BackendHandoffFailure(
+          'SiteWise did not confirm that this capture was cancelled.',
+        );
+      }
     } on Object catch (error) {
       throw _friendlyFailure(error);
     }

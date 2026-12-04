@@ -1,0 +1,209 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "5b5fd00e-412a-47ca-a716-9bb00f72693c",
+  "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+  "result_id": "a08de88a-7b2d-58aa-b292-f8557d8ecf7d",
+  "source_fingerprint": "36be13c062bff39c33acfef0c1ed031b021b6ab3ec7e1e4ad4cbbf6b4c402849",
+  "registry_version": "v7-explanation-registry/1/bdcd18eb6871f351a669f4320092ce2e",
+  "registry_sha256": "bdcd18eb6871f351a669f4320092ce2e843d0da7ee6ae58dc27ea96e7bcae11d",
+  "ruleset_version": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "ce948fc1-d4d8-4912-a391-9a70787d9470",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "99cdb54fd7646d53645f6530fce6dc1b60398bf9242a7a6761d9b8d8f46a06cc",
+    "snapshot_id": "5b5fd00e-412a-47ca-a716-9bb00f72693c",
+    "used_claim_ids": [
+      "TECH:5b5fd00e-412a-47ca-a716-9bb00f72693c"
+    ],
+    "headline": "Synthetic technical test shows balanced option counts and consistent measurement echo.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60. VI=12/60; percentage=20.0000. SI=12/60; percentage=20.0000. NAND=12/60; percentage=20.0000. SI_NA=12/60; percentage=20.0000. NI=12/60; percentage=20.0000. Highest codes: VI, SI, NAND, SI_NA, NI. Lowest codes: VI, SI, NAND, SI_NA, NI.",
+    "research_interpretation": "This is a synthetic technical test of measurement and explanation flow. The balanced option counts indicate that display order, option metadata, denominators and saved percentage strings can be echoed consistently across the measurement checks. No substantive customer interpretation is supported.",
+    "planning_implication": "Technical planning should treat this as test coverage and data-flow verification only. The explanation path preserves displayed option order, saved labels, saved percentages and tied category structure. Further production admission checks remain separate.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Interpretation is limited to technical coverage, data flow and measurement/explanation consistency; it does not authorize substantive reporting.",
+    "summary": "The synthetic technical snapshot supports explanation consistency for the displayed ordinal options. The response distribution is evenly balanced with tied categories, and the option metadata is echoed in display order. The evidence is not reportable as production research and remains limited to technical testing.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "VI",
+        "label": "Very interested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "NAND",
+        "label": "Neither interested nor uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SI_NA",
+        "label": "Somewhat uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "NI",
+        "label": "Not at all interested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      }
+    ],
+    "highest_codes": [
+      "VI",
+      "SI",
+      "NAND",
+      "SI_NA",
+      "NI"
+    ],
+    "lowest_codes": [
+      "VI",
+      "SI",
+      "NAND",
+      "SI_NA",
+      "NI"
+    ]
+  },
+  "question": {
+    "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+    "question_version": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/bdcd18eb6871f351a669f4320092ce2e",
+    "registry_sha256": "bdcd18eb6871f351a669f4320092ce2e843d0da7ee6ae58dc27ea96e7bcae11d",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "VI": "Very interested",
+      "SI": "Somewhat interested",
+      "NAND": "Neither interested nor uninterested",
+      "SI_NA": "Somewhat uninterested",
+      "NI": "Not at all interested"
+    },
+    "display_order": [
+      "VI",
+      "SI",
+      "NAND",
+      "SI_NA",
+      "NI"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "5b5fd00e-412a-47ca-a716-9bb00f72693c",
+    "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+    "result_id": "a08de88a-7b2d-58aa-b292-f8557d8ecf7d",
+    "source_fingerprint": "36be13c062bff39c33acfef0c1ed031b021b6ab3ec7e1e4ad4cbbf6b4c402849",
+    "context_id": "99cdb54fd7646d53645f6530fce6dc1b60398bf9242a7a6761d9b8d8f46a06cc",
+    "registry_version": "v7-explanation-registry/1/bdcd18eb6871f351a669f4320092ce2e",
+    "registry_sha256": "bdcd18eb6871f351a669f4320092ce2e843d0da7ee6ae58dc27ea96e7bcae11d",
+    "ruleset_version": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "ce948fc1-d4d8-4912-a391-9a70787d9470",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:06:44.950731+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test shows balanced option counts and consistent measurement echo.",
+      "observation_interpretation": "Q=60; S=60; A=60; V=60. VI=12/60; percentage=20.0000. SI=12/60; percentage=20.0000. NAND=12/60; percentage=20.0000. SI_NA=12/60; percentage=20.0000. NI=12/60; percentage=20.0000. Highest codes: VI, SI, NAND, SI_NA, NI. Lowest codes: VI, SI, NAND, SI_NA, NI.",
+      "research_interpretation": "This is a synthetic technical test of measurement and explanation flow. The balanced option counts indicate that display order, option metadata, denominators and saved percentage strings can be echoed consistently across the measurement checks. No substantive customer interpretation is supported.",
+      "planning_implication": "Technical planning should treat this as test coverage and data-flow verification only. The explanation path preserves displayed option order, saved labels, saved percentages and tied category structure. Further production admission checks remain separate.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Interpretation is limited to technical coverage, data flow and measurement/explanation consistency; it does not authorize substantive reporting.",
+      "summary": "The synthetic technical snapshot supports explanation consistency for the displayed ordinal options. The response distribution is evenly balanced with tied categories, and the option metadata is echoed in display order. The evidence is not reportable as production research and remains limited to technical testing.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:06:28.362135+00:00",
+  "completed_at": "2026-12-04T07:06:45.075833+00:00",
+  "duration_seconds": 16.714
+}

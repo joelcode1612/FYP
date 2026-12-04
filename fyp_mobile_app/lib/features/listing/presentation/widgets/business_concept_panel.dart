@@ -115,14 +115,21 @@ class _BusinessConceptPanelState extends State<BusinessConceptPanel> {
             style: TextStyle(color: SitewiseColors.muted, fontSize: 12)),
       ],
       const SizedBox(height: 12),
-      Text('Four-class research model: ${research['available'] == true ? 'available (not used in ranking)' : 'unavailable'}',
+      Text('Category-specific geographical association: ${research['available'] == true ? 'available' : 'unavailable'}',
           style: const TextStyle(color: SitewiseColors.ink, fontWeight: FontWeight.w700, fontSize: 12)),
-      for (final raw in (research['rankings'] as List? ?? const []).whereType<Map>())
-        Text('${raw['business_type'] ?? ''}: research association ${raw['score'] ?? 'unknown'}',
-            style: const TextStyle(color: SitewiseColors.muted, fontSize: 12)),
+      if (research['category_location_association'] is Map)
+        Builder(builder: (context) {
+          final association = research['category_location_association'] as Map;
+          final score = association['score'];
+          return Text(
+            '${association['category'] ?? ''}: P-vs-U proxy '
+            '${score is num ? score.toStringAsFixed(4) : 'unknown'} (0–1)',
+            style: const TextStyle(color: SitewiseColors.muted, fontSize: 12),
+          );
+        }),
       const SizedBox(height: 4),
-      const Text('Bakery/dessert and beverage are combined in the research model. '
-          'Research outputs are not five-business success probabilities.',
+      const Text('Scores from four separate models are not comparable and are not '
+          'business-success probabilities.',
           style: TextStyle(color: SitewiseColors.muted, fontSize: 12, height: 1.4)),
       for (final flag in flags)
         Padding(padding: const EdgeInsets.only(top: 6), child: Text('• $flag',

@@ -58,7 +58,7 @@ void main() {
     AppLocator.m2 = original;
     if (!client.receipt.isCompleted) client.receipt.complete();
   });
-  Component panel() => const M2WorkflowPanel(assessmentId: fixture.mid,
+  Component panel() => const M2WorkflowPanel(presentationV3: false, assessmentId: fixture.mid,
     requireExplicitId: true, embedded: true, marketplaceAssessmentId: fixture.iid);
 
   testComponents('grouped view preserves all controls, one rail and no navigation writes', (tester) async {

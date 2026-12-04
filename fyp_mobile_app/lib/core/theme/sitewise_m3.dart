@@ -15,10 +15,10 @@ import 'package:flutter/material.dart';
 /// HTML reference can be diffed directly against this file.
 ///
 /// WHITE THEME (mobile profile/navigation refresh): every *surface* token is
-/// pure `#FFFFFF`; ink is dark navy `#0B0F19`, secondary text `#64748B`, the
+/// pure `#FFFFFF`; ink is dark navy `#0F172A`, secondary text `#64748B`, the
 /// single interactive blue is the existing `SitewiseColors.action` token
-/// (`#1D4ED8`), light-blue icon washes are `#DBEAFE` and hairlines are
-/// `#E7E8EA`. No cream / beige / tinted-page / dark surfaces remain. The token
+/// (`#1D4ED8`), active navigation wash is `#E8F0FF` and hairlines are
+/// `#E2E8F0`. No cream / beige / tinted-page / dark surfaces remain. The token
 /// NAMES are unchanged so the 50+ screens that reference them need no edits.
 abstract final class SitewiseM3 {
   // Surfaces -----------------------------------------------------------------
@@ -27,8 +27,8 @@ abstract final class SitewiseM3 {
   static const Color surface = Color(0xFFFFFFFF);
 
   // Ink ----------------------------------------------------------------------
-  static const Color ink = Color(0xFF0B0F19);
-  static const Color text = Color(0xFF0B0F19);
+  static const Color ink = Color(0xFF0F172A);
+  static const Color text = Color(0xFF0F172A);
   static const Color muted = Color(0xFF64748B);
   static const Color stone = Color(0xFF64748B);
 
@@ -37,11 +37,11 @@ abstract final class SitewiseM3 {
   static const Color accent = Color(0xFF1D4ED8);
   static const Color primaryHover = Color(0xFF1746C4);
   static const Color quiet = Color(0xFFDBEAFE);
-  static const Color quietStrong = Color(0xFFDBEAFE);
-  static const Color brandBorder = Color(0xFFE7E8EA);
-  static const Color line = Color(0xFFE7E8EA);
+  static const Color quietStrong = Color(0xFFE8F0FF);
+  static const Color brandBorder = Color(0xFFE2E8F0);
+  static const Color line = Color(0xFFE2E8F0);
   static const Color soft = Color(0xFFFFFFFF);
-  static const Color divider = Color(0xFFE7E8EA);
+  static const Color divider = Color(0xFFE2E8F0);
 
   // Status -------------------------------------------------------------------
   static const Color green = Color(0xFF086A60);
@@ -54,7 +54,7 @@ abstract final class SitewiseM3 {
   static const Color featureMid = Color(0xFFFFFFFF);
   static const Color featureEnd = Color(0xFFFFFFFF);
   static const Color featureBorder = Color(0xFFE7E8EA);
-  static const Color featureTitle = Color(0xFF0B0F19);
+  static const Color featureTitle = Color(0xFF0F172A);
   static const Color kickerText = Color(0xFF1D4ED8);
 
   // Metric tiles -------------------------------------------------------------
@@ -62,7 +62,7 @@ abstract final class SitewiseM3 {
   static const Color metricBlueBorder = Color(0xFFE7E8EA);
   static const Color metricTealBg = Color(0xFFFFFFFF);
   static const Color metricTealBorder = Color(0xFFE7E8EA);
-  static const Color metricValue = Color(0xFF0B0F19);
+  static const Color metricValue = Color(0xFF0F172A);
   static const Color metricIconBg = Color(0xFFDBEAFE);
   static const Color metricTealIconBg = Color(0xFFDBEAFE);
   static const Color metricTealIcon = Color(0xFF1D4ED8);
@@ -73,10 +73,10 @@ abstract final class SitewiseM3 {
   static const Color noteText = Color(0xFF64748B);
   static const Color bannerBg = Color(0xFFFFFFFF);
   static const Color bannerBorder = Color(0xFFE7E8EA);
-  static const Color bannerText = Color(0xFF0B0F19);
+  static const Color bannerText = Color(0xFF0F172A);
   static const Color rowBorder = Color(0xFFE7E8EA);
   static const Color rowIconBg = Color(0xFFDBEAFE);
-  static const Color rowTitle = Color(0xFF0B0F19);
+  static const Color rowTitle = Color(0xFF0F172A);
   static const Color rowDesc = Color(0xFF64748B);
   static const Color circleBtnBg = Color(0xFFDBEAFE);
   static const Color circleBtnBorder = Color(0xFFE7E8EA);
@@ -138,7 +138,7 @@ abstract final class SitewiseM3 {
   static const Color dockSurface = Color(0xFFFFFFFF);
 
   /// §4.4 hairline, retuned to the shared card border token.
-  static const Color dockBorder = Color(0xFFE7E8EA);
+  static const Color dockBorder = Color(0xFFE2E8F0);
 
   /// §4.4 two-stage shadow: `0 1px 2px rgba(15,23,42,0.04)` and
   /// `0 12px 32px rgba(15,23,42,0.08)`.

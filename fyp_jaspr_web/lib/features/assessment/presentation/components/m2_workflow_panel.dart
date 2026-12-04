@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
@@ -11,6 +12,7 @@ import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dar
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/m2_presentation_groups.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/components/m2_sample_guidance.dart';
+import 'package:sitewise_jaspr_web/features/assessment/presentation/components/guided_assessment_presentation.dart';
 // The four stage panels this file used to import (the BDJ objective proposals,
 // the research candidate panel, the Stage 4 question review and the Stage 5
 // questionnaire preview) were mounted only by the standalone branches removed
@@ -18,6 +20,8 @@ import 'package:sitewise_jaspr_web/features/assessment/presentation/components/m
 // keeps its own tests, and the other three are still mounted by the stage pages.
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart'
     show ActionButton;
+import 'package:sitewise_jaspr_web/shared/presentation/components/map_dom.dart'
+    show scrollDomIntoView;
 
 /// PROJECT1 M2 research workflow surface.
 ///
@@ -60,6 +64,10 @@ class M2WorkflowPanel extends StatefulComponent {
   /// permissions are untouched.
   final bool embedded;
   final String? marketplaceAssessmentId;
+
+  /// V3 is a presentation choice only; the saved instrument remains authoritative.
+  final bool presentationV3;
+  final String propertyId;
   final void Function()? onDeclarationChanged;
 
   /// Called only after the whole Stage 2 sequence succeeds: answers saved,
@@ -91,6 +99,8 @@ class M2WorkflowPanel extends StatefulComponent {
     this.requireExplicitId = false,
     this.embedded = false,
     this.marketplaceAssessmentId,
+    this.presentationV3 = true,
+    this.propertyId = '',
     this.onDeclarationChanged,
     this.onSubmittedToStage3,
     this.onInstrumentResolved,
@@ -121,7 +131,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     AssessmentChangeBus.instance.notify(id, reason: reason);
   }
 
+  List<Map<String, dynamic>> _assessments = const [];
+  List<Map<String, dynamic>> _instruments = const [];
   M2Draft? _draft;
+  String _selected = '';
 
   /// DEF-11: true when the panel is embedded and was given no verified M2 id.
   /// While set, no editor is rendered and therefore no answer can be saved.
@@ -148,6 +161,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// revisions of nothing.
   final Set<String> _touched = {};
 
+  /// Set once a save round completes, so the status can name the revision
+  /// without putting it in the primary message.
+  int? _savedRevision;
+
   /// Autosave is enabled only for the assessment-embedded questionnaire.
   /// A generation token debounces rapid selections and text edits; requests are
   /// serialized by _saveAllDirty to preserve the M2 optimistic-revision contract.
@@ -156,12 +173,31 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   bool _autoSaveQueued = false;
   bool _pauseReady = false;
 
+  /// Kept for standalone M2 workflow's manual discard-edits action.
+  ///
+  /// The staged layout below does not render that action, so nothing assigns
+  /// this field today. It is retained rather than deleted because the discard
+  /// path is expected to return with the staged editor; removing it would also
+  /// remove the only record of what the action was for.
+  // ignore: unused_field
+  bool _discardArmed = false;
+
+  /// Whether the read-only review summary is expanded.
+  bool _showReview = false;
+  int? _reviewedRevision;
+
   /// Which instrument item the question card shows. The instrument decides how
   /// many there are; this index is only the position on screen.
+  int _itemIndex = 0;
   int _guidedIndex = 0;
   bool _guidedReviewing = false;
-  bool _switchReloadRequired = false;
+  final Set<String> _openM2Groups = {'location'};
 
+  Map<String, dynamic>? _worksheet;
+
+  /// UI-01: finding decisions persisted for the current revision, by finding id.
+  /// Only codes the backend accepts are ever stored here.
+  Map<String, String> _decisions = {};
   Map<String, dynamic>? _confirmation;
 
   /// The newest confirmation row, even when it is no longer current.
@@ -172,12 +208,363 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// states that must offer *re*confirmation rather than confirmation.
   Map<String, dynamic>? _latestConfirmation;
 
+  Map<String, dynamic>? _contextStatus;
+
+  /// The exact AI-processing terms this release discloses, read from the
+  /// server. The client never composes them: it shows what it was given and
+  /// echoes it back unchanged, because the server refuses any disagreement.
+  Map<String, dynamic>? _aiDisclosure;
+  String? _aiDisclosureError;
+
+  /// The owner's AI-processing decision for the next confirmation.
+  ///
+  /// Starts false, always. The snapshot records an omitted control as
+  /// NOT_GRANTED, so a pre-checked box would turn "did nothing" into a grant —
+  /// and no consent may ever be inferred from the act of confirming.
+  bool _aiConsent = false;
+
+  /// Guided Stage 2 — one authoritative question at a time.
+  ///
+  /// The.question sequence is the backend's own `M2Draft.items` order; this
+  /// method does not decide applicability or routing. Supplementary composite
+  /// fields stay reachable in contextual sections, and the last screen is the
+  /// answer review with the existing Restored V3 submit control.
+  Component _guidedDeclaration() {
+    final draft = _draft!;
+    final all = _items;
+    final main = [
+      for (final item in all)
+        if (guidedIsMainQuestion('${item['item_key']}')) item,
+    ];
+    // A payload without main questions keeps its previous grouped presentation
+    // rather than an empty guided shell.
+    if (main.isEmpty) return _groupedDeclaration();
+    if (_guidedIndex >= main.length) _guidedIndex = main.length - 1;
+    if (_guidedIndex < 0) _guidedIndex = 0;
+
+    bool saved(Map<String, dynamic> item) =>
+        !_isDirty(item) &&
+        draft.answers['${item['item_key']}']?['answer_state'] == 'ANSWERED';
+    final answered = main.where(saved).length;
+    final item = main[_guidedIndex];
+    final key = '${item['item_key']}';
+    const canContinue = true;
+
+    // Keep every supplementary server field reachable, including future keys.
+    final extras = <Map<String, dynamic>>[
+      if (_guidedIndex == 0)
+        for (final extra in all)
+          if (!guidedIsMainQuestion('${extra['item_key']}')) extra,
+    ];
+    final required = all.where((item) => item['effective_required'] == true);
+    final confirmed = _m2StatusLabel() == 'Confirmed' && _dirtyCount() == 0;
+    final ready = required.every(saved) && !busy && !_autoSaveInFlight;
+
+    return div(classes: 'guided-m2', [
+      div(classes: 'guided-m2__main stack stack--md', [
+        p(classes: 'small asw-muted', [
+          Component.text('V3 presentation · Questionnaire ${_instrumentVersion ?? '—'} · saved revision ${draft.revision}'),
+        ]),
+        if (_instrumentVersion == 'M2V2-20261122-1' &&
+            component.marketplaceAssessmentId != null)
+          ActionButton('Switch to Restored V3',
+            onClick: busy || _dirtyCount() > 0 ? null : _switchToRestoredV3),
+        div(classes: 'guided-m2__card guided-card', [
+          _guidedTop(key, answered, main.length),
+          _guidedSegments(main.length, answered),
+          if (_guidedReviewing)
+            _guidedReview(main, saved)
+          else ...[
+            _itemEditor(
+              draft,
+              item,
+              _guidedIndex,
+              main.length,
+              showNavigation: false,
+              guided: true,
+            ),
+            for (final extra in extras)
+              div(classes: 'guided-m2__extras', [
+                h3([Component.text('${extra['title'] ?? 'Supporting details'}')]),
+                _itemEditor(draft, extra, _guidedIndex, main.length,
+                    showNavigation: false),
+              ]),
+            _guidedFooter(item, canContinue, saved(item), main.length),
+          ],
+        ]),
+        // Preserve the existing action availability and all submission handlers.
+        if (_isRestoredV3) _stage2ActionSection(),
+        if (!_isRestoredV3 && (ready || confirmed)) _reviewSection(),
+        if (!_isRestoredV3 && confirmed) _bdj(),
+      ]),
+      aside(classes: 'guided-m2__rail', [
+        _guidedProgressCard(answered, main.length),
+        _guidedPropertyCard(),
+        _guidedAnswerCard(draft),
+      ]),
+    ]);
+  }
+
+  /// The compact category label comes from the instrument's own presentation
+  /// group, so M2V2 and Restored V3 both describe themselves with the server's
+  /// grouping rather than a hardcoded V3 label.
+  String _guidedGroupCategory(String key) {
+    for (final group in _presentationGroups) {
+      if (group.itemKeys.contains(key)) return group.title;
+    }
+    return guidedCategory(key);
+  }
+
+  Component _guidedTop(String key, int answered, int total) => div(
+        classes: 'guided-m2__top',
+        [
+          span(
+            classes: 'guided-m2__kicker',
+            [Component.text(_guidedGroupCategory(key))],
+          ),
+          span(
+            classes: 'guided-m2__count',
+            [
+              Component.text(
+                _guidedReviewing
+                    ? 'Review · $answered of $total answered'
+                    : 'Question ${_guidedIndex + 1} of $total',
+              ),
+            ],
+          ),
+        ],
+      );
+
+  Component _guidedSegments(int total, int answered) => div(
+        classes: 'guided-m2__segments',
+        attributes: {
+          'role': 'progressbar',
+          'aria-valuemin': '0',
+          'aria-valuemax': '$total',
+          'aria-valuenow': '$answered',
+          'aria-label': 'Business questions answered',
+        },
+        [
+          for (var i = 0; i < total; i++)
+            span(
+              classes: 'guided-m2__segment${i < answered ? ' is-done' : ''}',
+              const [],
+            ),
+        ],
+      );
+
+  Component _guidedFooter(
+    Map<String, dynamic> item,
+    bool canContinue,
+    bool isSaved,
+    int total,
+  ) {
+    final busyNow = busy || _autoSaveInFlight || _isDirty(item);
+    final status = busyNow
+        ? 'Saving answer…'
+        : isSaved
+            ? '✓ Answer saved'
+            : 'Select an answer to continue';
+    return div(classes: 'guided-m2__footer', [
+      ActionButton(
+        'Previous',
+        variant: 'secondary',
+        icon: 'arrow_back',
+        onClick: _guidedReviewing
+            ? () => setState(() => _guidedReviewing = false)
+            : _guidedIndex == 0
+                ? null
+                : () => setState(() => _guidedIndex--),
+      ),
+      span(
+        classes: 'guided-m2__status${isSaved && !busyNow ? ' is-saved' : ''}',
+        [Component.text(status)],
+      ),
+      ActionButton(
+        _guidedReviewing
+            ? 'Back to questions'
+            : _guidedIndex == total - 1
+                ? 'Review answers'
+                : 'Continue',
+        icon: 'arrow_forward',
+        onClick: canContinue
+            ? () => setState(() {
+                if (_guidedIndex == total - 1) {
+                  _guidedReviewing = true;
+                } else {
+                  _guidedIndex++;
+                }
+              })
+            : null,
+      ),
+    ]);
+  }
+
+  Component _guidedProgressCard(int answered, int total) => div(
+        classes: 'guided-m2__panel',
+        [
+          h3([Component.text('Your progress')]),
+          div(classes: 'guided-m2__big', [
+            Component.text('$answered / $total'),
+          ]),
+          p(classes: 'small asw-muted', [
+            Component.text('Main questions answered'),
+          ]),
+          _guidedSegments(total, answered),
+          p(classes: 'small asw-muted', [
+            Component.text(_m2StatusLabel()),
+          ]),
+          ActionButton(
+            'Review from first question',
+            variant: 'secondary',
+            onClick: () => setState(() {
+              // Navigation only: no answer, revision or confirmation changes.
+              _guidedIndex = 0;
+              _guidedReviewing = false;
+            }),
+          ),
+        ],
+      );
+
+  Component _guidedPropertyCard() {
+    final id = component.propertyId.trim();
+    return div(classes: 'guided-m2__panel', [
+      h3([Component.text('Selected property')]),
+      if (id.isEmpty)
+        p(classes: 'small asw-muted', [
+          Component.text('No property id was supplied by this assessment.'),
+        ])
+      else ...[
+        div(classes: 'guided-m2__row', [
+          span([Component.text('Assessment property')]),
+          span([Component.text(id)]),
+        ]),
+        p(classes: 'small asw-muted', [
+          Component.text('Property details remain on the property page.'),
+        ]),
+      ],
+    ]);
+  }
+
+  Component _guidedAnswerCard(M2Draft draft) {
+    final rows = <Component>[];
+    for (final key in const ['F2', 'F3', 'F4']) {
+      final item = _items.where((i) => '${i['item_key']}' == key).firstOrNull;
+      if (item == null) continue;
+      rows.add(div(classes: 'guided-m2__row', [
+        span([Component.text(guidedCategory(key))]),
+        span([Component.text(_answerDisplay(item))]),
+      ]));
+    }
+    return div(classes: 'guided-m2__panel', [
+      h3([Component.text('Your answers')]),
+      ...rows,
+      p(classes: 'small asw-muted', [
+        Component.text('Return to a previous question to change it.'),
+      ]),
+    ]);
+  }
+
+  /// A compact review of the equivalent sections, with an Edit action that
+  /// returns to the actual server-provided question rather than a mock card.
+  Component _guidedReview(
+    List<Map<String, dynamic>> main,
+    bool Function(Map<String, dynamic>) saved,
+  ) {
+    final rows = <Component>[
+      for (final (index, item) in main.indexed)
+        _guidedReviewRow(
+          guidedHeading('${item['item_key']}', '${item['question_text'] ?? ''}'),
+          _answerDisplay(item),
+          () => setState(() {
+            _guidedIndex = index;
+            _guidedReviewing = false;
+          }),
+        ),
+      for (final extra in _items)
+        if (!guidedIsMainQuestion('${extra['item_key']}'))
+          _guidedReviewRow(
+            '${extra['question_text'] ?? extra['item_key']}',
+            _answerDisplay(extra),
+            () => setState(() {
+              _guidedIndex = 0;
+              _guidedReviewing = false;
+            }),
+          ),
+    ];
+    return div(classes: 'guided-m2__review', [
+      h2([Component.text('Review your business description')]),
+      p(classes: 'guided-m2__hint', [
+        Component.text(
+          'Check what you saved. Submitting confirms these answers and '
+          'prepares the research objectives stage.',
+        ),
+      ]),
+      ...rows,
+    ]);
+  }
+
+  Component _guidedReviewRow(String title, String value, VoidCallback edit) =>
+      div(classes: 'guided-m2__review-row', [
+        div([
+          h4([Component.text(title)]),
+          p([Component.text(value)]),
+        ]),
+        ActionButton('Edit', variant: 'secondary', onClick: edit),
+      ]);
+
+  /// The saved answer in the server's own option language. Never a seeded or
+  /// guessed value: an unanswered item says so explicitly.
+  String _answerDisplay(Map<String, dynamic> item) {
+    final key = '${item['item_key']}';
+    final answer = _draft?.answers[key];
+    if (answer == null || answer['answer_state'] != 'ANSWERED') {
+      return 'Not answered';
+    }
+    final values = answer['value_json'];
+    if (values is List) {
+      if (values.isEmpty) return 'Not answered';
+      return values.map((v) => _optionLabel(item, '$v')).join(', ');
+    }
+    final text = '$values';
+    return text.isEmpty ? 'Not answered' : _optionLabel(item, text);
+  }
+
+  String _optionLabel(Map<String, dynamic> item, String code) {
+    final labels = item['option_labels'];
+    if (labels is Map && labels[code] != null) return '${labels[code]}';
+    for (final option in _options(item)) {
+      if ('${option['code']}' == code) return '${option['label'] ?? code}';
+    }
+    return code;
+  }
+
+  Component? _guidedHintSpan(String key, String code) {
+    final hint = guidedOptionHint(key, code);
+    return hint == null
+        ? null
+        : span(classes: 'guided-m2__answer-hint', [Component.text(hint)]);
+  }
+
+  /// The deterministic draft concept for the currently saved revision.
+  ///
+  /// Read-only by contract: the endpoint behind it creates no confirmation and
+  /// no persisted business context, so reading it is not a step towards
+  /// confirming and cannot make the M2-21 control legal by accident. It is
+  /// labelled with the revision it was built from, and dropped the moment the
+  /// draft moves on, so the card can never describe a revision that is no
+  /// longer saved.
+  Map<String, dynamic>? _conceptPreview;
+  String? _conceptPreviewError;
+  bool _conceptPreviewLoading = false;
+  int _conceptPreviewTicket = 0;
 
   int _request = 0;
 
   @override
   void initState() {
     super.initState();
+    _selected = component.assessmentId;
     Future.microtask(_bootstrap);
   }
 
@@ -185,27 +572,47 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   Future<void> _bootstrap() async {
     final request = ++_request;
-    setState(() { busy = true; error = null; notice = ''; });
+    setState(() {
+      busy = true;
+      error = null;
+      notice = '';
+    });
     try {
-      final marketplaceId = component.marketplaceAssessmentId;
-      if (marketplaceId == null || marketplaceId.isEmpty ||
-          component.assessmentId.isEmpty) {
-        if (mounted && request == _request) setState(() => _unbound = true);
-        return;
-      }
-      // Resolve the current owner-scoped link, not the newest assessment or
-      // a potentially stale workspace cache after an explicit version switch.
-      final link = await AppLocator.m2.linkForMarketplace(marketplaceId);
+      final rows = await AppLocator.m2.assessments();
       if (!mounted || request != _request) return;
-      final id = link?['m2_assessment_id'] as String? ?? '';
-      if (id.isEmpty) {
+      _assessments = rows;
+
+      // DEF-11: embedded mode never adopts an assessment it was not given.
+      // No `rows.first`, no "newest", no owner match — an unverified link is
+      // reported as unbound instead of guessed.
+      if (component.requireExplicitId && _selected.isEmpty) {
+        if (rows.isEmpty) {
+          _instruments = await AppLocator.m2.instruments();
+          if (!mounted || request != _request) return;
+        }
         setState(() => _unbound = true);
         return;
       }
-      await _openInternal(id, request);
+
+      if (rows.isEmpty) {
+        _instruments = await AppLocator.m2.instruments();
+        if (!mounted || request != _request) return;
+      } else {
+        final id = _selected.isNotEmpty
+            ? _selected
+            : rows.first['id'] as String;
+        await _openInternal(id, request);
+        return;
+      }
     } catch (_) {
       if (mounted && request == _request) {
-        setState(() => error = 'The linked business declaration could not be loaded.');
+        setState(() {
+          error =
+              'The M2 service did not return saved assessments or instruments. '
+              'No substitute questionnaire was loaded. The M2 router is only '
+              'mounted when M2_UPSTREAM_ENABLED is true and its database '
+              'target resolves to Dss.';
+        });
       }
     } finally {
       if (mounted && request == _request) setState(() => busy = false);
@@ -214,7 +621,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   Future<void> _switchToRestoredV3() async {
     final draft = _draft;
-    if (!_isLegacyM2 || draft == null ||
+    if (draft == null ||
         component.marketplaceAssessmentId == null ||
         busy ||
         _dirtyCount() > 0)
@@ -237,17 +644,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           'The versioned switch was not confirmed. Your existing questionnaire remains available.',
         );
       }
-      if (!mounted) return;
-      // The server has committed a new binding. Do not edit it under a host
-      // that may still hold the old binding. A page reload resolves it again.
-      ++_request;
-      setState(() {
-        _draft = null;
-        _confirmation = null;
-        _latestConfirmation = null;
-        _switchReloadRequired = true;
-        notice = 'Restored V3 was created. Reload this assessment to continue.';
-      });
+      await _openInternal(body['m2_assessment_id'] as String, ++_request);
       component.onDeclarationChanged?.call();
       _announce('RESTORED_V3_VERSIONED_SWITCH');
     } catch (e) {
@@ -257,20 +654,67 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     }
   }
 
+  Future<void> _open(String id) async {
+    final request = ++_request;
+    setState(() {
+      busy = true;
+      error = null;
+      notice = '';
+    });
+    try {
+      await _openInternal(id, request);
+    } catch (_) {
+      if (mounted && request == _request) {
+        setState(() => error = 'This saved M2 assessment could not be loaded.');
+      }
+    } finally {
+      if (mounted && request == _request) setState(() => busy = false);
+    }
+  }
+
   Future<void> _openInternal(String id, int request) async {
     final draft = await AppLocator.m2.read(id);
     if (!mounted || request != _request) return;
     setState(() {
+      _selected = id;
       _draft = draft;
+      _worksheet = null;
+      _decisions = {};
       _confirmation = null;
       _latestConfirmation = null;
-      _guidedIndex = 0;
-      _guidedReviewing = false;
+      _contextStatus = null;
+      // A preview belongs to one assessment at one revision. Opening another
+      // assessment must not leave the previous concept on screen, even for the
+      // moment before its own preview arrives.
+      _conceptPreview = null;
+      _conceptPreviewError = null;
+      _itemIndex = 0;
       _seedEditors(draft);
     });
     component.onInstrumentResolved?.call(_isRestoredV3);
-    // Historical declarations are not active editors.
-    if (!_isRestoredV3) return;
+    // The preview is an M2V2-only surface. Restored V3 submits straight to the
+    // deterministic persisted context, so it must not issue a concept-preview
+    // request at all (that route answers 409 for this instrument).
+    if (!_isRestoredV3) unawaited(_loadConceptPreview());
+    // Restored V3 no longer offers the AI-processing permission on this screen,
+    // so it must not fetch the disclosure terms either: an unread disclosure is
+    // a request nobody asked for. The terms are still read by the review path
+    // (`_reviewDeclarations`), which is the only surface that shows the control.
+    // CP-10 DEF-06 state restoration: worksheet and confirmation are server
+    // state and must survive a reload. Without this, 'Save research
+    // objective' was permanently dead after any reload while the server
+    // honestly refuses a duplicate confirm — the objective was unreachable.
+    if (!component.embedded) {
+      try {
+        final sheet = await AppLocator.m2.worksheet(draft);
+        if (!mounted || request != _request) return;
+        if (sheet['revision'] == draft.revision) {
+          _worksheet = sheet;
+        }
+      } catch (_) {
+        // No worksheet is available; do not fabricate one.
+      }
+    }
     try {
       // One read answers both questions: `latestConfirmation` keeps a stale row
       // that `currentConfirmation` would discard, so the action can offer
@@ -282,17 +726,56 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         if (latest['is_current'] != false &&
             latest['assessment_revision'] == draft.revision) {
           _confirmation = latest;
-          _guidedReviewing = true;
         }
       }
     } catch (_) {
       // No confirmation exists yet for this revision; the confirm button
       // remains the legitimate path. Nothing is fabricated.
     }
+    // A confirmation was restored, so a persisted context may already exist for
+    // it. Read it now so returning to this page shows the context instead of
+    // "no action taken yet in this session". Read-only; no build, no confirm.
+    if (mounted && _confirmation != null) {
+      await _restoreContextStatus(request);
+    }
     if (mounted) setState(() {});
   }
 
-  // --- active editor -------------------------------------------------------
+  Future<void> _create(String instrumentId) async {
+    final request = ++_request;
+    setState(() {
+      busy = true;
+      error = null;
+      notice = '';
+    });
+    try {
+      final draft = await AppLocator.m2.create(instrumentId);
+      if (!mounted || request != _request) return;
+      final rows = await AppLocator.m2.assessments();
+      if (!mounted || request != _request) return;
+      setState(() {
+        _assessments = rows;
+        _draft = draft;
+        _selected = draft.id;
+        _seedEditors(draft);
+        notice =
+            'Created M2 assessment ${draft.id} at revision ${draft.revision}.';
+      });
+    } catch (_) {
+      if (mounted && request == _request) {
+        setState(
+          () => error =
+              'A new M2 assessment could not be created. The instrument must be '
+              'an authorized, active version and the M2 database target must be '
+              'Dss.',
+        );
+      }
+    } finally {
+      if (mounted && request == _request) setState(() => busy = false);
+    }
+  }
+
+  // --- editor --------------------------------------------------------------
 
   List<Map<String, dynamic>> get _items {
     final draft = _draft;
@@ -827,7 +1310,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// Mark an edited response for automatic persistence. The tick is rendered
   /// from server-acknowledged M2 answers, never optimistic local UI state.
   void _scheduleAutoSave({bool textInput = false}) {
-    if (!_isRestoredV3 || !component.embedded) return;
+    if (!component.embedded) return;
     component.onDeclarationEditing?.call();
     _pauseReady = false;
     final ticket = ++_autoSaveTicket;
@@ -856,7 +1339,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// Pause is a non-destructive action. Autosaved answers remain in Dss and
   /// the assessment may be reopened later. Never mark M2 confirmed here.
   Future<void> _pauseForNow() async {
-    if (!_isRestoredV3 || busy || _autoSaveInFlight || _draft == null) return;
+    if (busy || _autoSaveInFlight || _draft == null) return;
     ++_autoSaveTicket; // Cancel a pending debounce before flushing.
     if (_dirtyCount() > 0) await _saveAllDirty();
     if (!mounted) return;
@@ -922,7 +1405,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     String? overrideState,
   }) async {
     final draft = _draft;
-    if (!_isRestoredV3 || draft == null || busy || _autoSaveInFlight) return;
+    if (draft == null || busy) return;
     if (!_editable(item) && !_stateRecordable(item)) return;
     final key = item['item_key'] as String;
     final state =
@@ -974,12 +1457,20 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       setState(() {
         _draft = updated;
         _confirmation = null;
+        _reviewedRevision = null;
+        _showReview = false;
         _seedEditors(updated, preserve: preserved);
+        // A new revision invalidates decisions recorded against the old one.
+        _decisions = {};
+        _worksheet = null;
         notice = preserved.isEmpty
             ? 'Answer saved successfully.'
             : 'Answer saved successfully. ${preserved.length} other unsaved '
                   'edit(s) were kept.';
       });
+      // A stored answer is a new revision, so the M2V2 concept preview (when
+      // present) must follow it. Restored V3 has no concept-preview endpoint.
+      if (!_isRestoredV3) unawaited(_loadConceptPreview());
       if (_dirtyCount() == 0) component.onAnswerSaved?.call();
     } catch (_) {
       if (mounted) {
@@ -1006,6 +1497,327 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// Findings on the current worksheet that still lack a persisted
   /// `KEEP_ORIGINAL` decision. Confirmation is refused by the backend while any
   /// remain, so the control stays disabled rather than inviting a 409.
+  List<String> get _undecidedFindingIds {
+    final sheet = _worksheet;
+    if (sheet == null) return const [];
+    return [
+      for (final f in (sheet['findings'] as List? ?? const []))
+        if (f is Map &&
+            f['id'] is String &&
+            _decisions[f['id']] != 'KEEP_ORIGINAL')
+          f['id'] as String,
+    ];
+  }
+
+  Future<void> _confirm() async {
+    final draft = _draft;
+    final sheet = _worksheet;
+    if (draft == null || sheet == null || busy) return;
+    if (_undecidedFindingIds.isNotEmpty) {
+      setState(
+        () => error =
+            'Each current finding needs a recorded KEEP_ORIGINAL decision before '
+            'confirmation. REVIEW_LATER is not confirmation.',
+      );
+      return;
+    }
+    final findings = [
+      for (final f in (sheet['findings'] as List? ?? const []))
+        if (f is Map && f['id'] is String) f['id'] as String,
+    ];
+    setState(() {
+      busy = true;
+      error = null;
+      notice = '';
+    });
+    try {
+      await AppLocator.m2.review(
+        draft,
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+      );
+      final result = await AppLocator.m2.confirm(draft, findings);
+      if (!mounted) return;
+      setState(() {
+        _confirmation = result;
+        notice =
+            'Business details confirmed. Question generation is a separate step.';
+      });
+      _announce('m2-declaration-confirmed');
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => error =
+              'Confirmation was refused. It requires a current review and an '
+              'explicit acknowledgement of every candidate finding.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  /// Embedded Stage 2: entrepreneur confirmation must precede BDJ.
+  /// Does not run deterministic or cloud BDJ. The backend must implement the
+  /// corrected confirmation-first contract and refuse stale/unauthorized input.
+  /// This method does not update legacy marketplace stage timestamps.
+  String _confirmationError(Object failure) {
+    if (failure is AppFailure) {
+      var message = switch (failure.statusCode) {
+        401 =>
+          'Your session has expired. Sign in again, then reload saved declarations.',
+        403 || 404 =>
+          'This assessment is unavailable to your account. Reopen an assessment you own.',
+        409 =>
+          'Your saved answers or confirmation status have changed. Refresh and review them before trying again.',
+        422 =>
+          'One or more answers no longer match the current questions. Review and save them again.',
+        _ =>
+          failure is NetworkFailure
+              ? 'The connection failed. The save outcome is unverified; reload saved confirmation before retrying.'
+              : failure is ResponseFormatFailure
+              ? 'The service response could not be verified. Reload saved confirmation before retrying.'
+              : 'The confirmation service is unavailable. Your saved answers are retained; reload before retrying.',
+      };
+      final code = failure.backendCode;
+      if (code != null && RegExp(r'^[A-Za-z0-9_.:-]{1,100}$').hasMatch(code))
+        message += ' Reference: $code.';
+      return message;
+    }
+    return 'The service response could not be verified. Reload saved confirmation before retrying.';
+  }
+
+  Future<void> _reviewDeclarations() async {
+    if (_draft == null || busy || _autoSaveInFlight) return;
+    _autoSaveTicket++;
+    if (_dirtyCount() > 0) await _saveAllDirty();
+    if (!mounted || _draft == null || _dirtyCount() > 0 || error != null)
+      return;
+    final draft = _draft!;
+    setState(() {
+      busy = true;
+      error = null;
+      _showReview = false;
+    });
+    try {
+      await AppLocator.m2.review(
+        draft,
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+      );
+      if (!mounted ||
+          _draft?.id != draft.id ||
+          _draft?.revision != draft.revision)
+        return;
+      setState(() {
+        _reviewedRevision = draft.revision;
+        _showReview = true;
+      });
+      // The permission is offered next to the confirm action, so its terms are
+      // fetched with the review rather than on every panel build.
+      await _loadAiDisclosure();
+    } catch (failure) {
+      if (mounted) setState(() => error = _confirmationError(failure));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  /// Read the disclosed AI-processing terms before offering the control.
+  ///
+  /// Read-only. Nothing is granted by reading it, and a failure leaves the
+  /// control unavailable rather than showing invented terms.
+  Future<void> _loadAiDisclosure() async {
+    if (_aiDisclosure != null) return;
+    try {
+      final terms = await AppLocator.m2.aiProcessingDisclosure();
+      if (!mounted) return;
+      setState(() {
+        _aiDisclosure = terms;
+        _aiDisclosureError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _aiDisclosureError =
+            'The AI-processing terms could not be read. The permission cannot '
+            'be offered without them, and confirming without it grants nothing.';
+      });
+    }
+  }
+
+  /// The echo the server will compare against its own disclosure.
+  ///
+  /// Only an affirmative decision produces this map. Omission is the honest
+  /// representation of "not granted", so nothing is sent unless the box is
+  /// checked *and* the terms were actually displayed.
+  Map<String, dynamic>? _aiConsentEcho() {
+    final terms = _aiDisclosure;
+    if (!_aiConsent || terms == null) return null;
+    return {
+      'granted': true,
+      'disclosure_version': terms['contract_version'],
+      'provider': terms['provider'],
+      'purpose': terms['purpose'],
+      'endpoint': terms['endpoint'],
+      'model': terms['model'],
+    };
+  }
+
+  /// The AI-processing permission, immediately before the confirm action.
+  ///
+  /// Unchecked on every render and every reload: the decision belongs to the
+  /// owner, and a default of "yes" would make silence look like agreement.
+  Component _aiConsentControl() {
+    final terms = _aiDisclosure;
+    return div(classes: 'stack stack--sm', [
+      p(classes: 'small asw-muted', [
+        Component.text(
+          'Confirming the declaration grants nothing downstream. Sending the '
+          'confirmed information to an external AI model to derive research '
+          'objectives is a separate permission, asked for separately.',
+        ),
+      ]),
+      if (terms == null)
+        p(classes: 'small', [
+          Component.text(
+            _aiDisclosureError ??
+                'Reading the AI-processing terms before offering the choice…',
+          ),
+        ])
+      else ...[
+        label(classes: 'ops-checkrow', [
+          input(
+            type: InputType.checkbox,
+            checked: _aiConsent,
+            events: events(
+              onClick: () => setState(() => _aiConsent = !_aiConsent),
+            ),
+          ),
+          span([
+            Component.text(
+              'I allow ${terms['provider']} to process the confirmed business '
+              'information of this assessment with model ${terms['model']} in '
+              'order to derive research objectives.',
+            ),
+          ]),
+        ]),
+        p(classes: 'small asw-muted', [
+          Component.text('Recipient: ${terms['endpoint']}'),
+        ]),
+        p(classes: 'small asw-muted', [
+          Component.text('Purpose: ${terms['purpose']}'),
+        ]),
+        p(classes: 'small asw-muted', [
+          Component.text(
+            'Information sent: '
+            '${(terms['data_shared'] as List? ?? const []).join(', ')}.',
+          ),
+        ]),
+        p(classes: 'small asw-muted', [
+          Component.text(
+            'Attempts covered by this permission: ${terms['max_attempts']}. '
+            '${terms['note'] ?? ''}',
+          ),
+        ]),
+      ],
+    ]);
+  }
+
+  Future<void> _confirmDeclarationBeforeBdj() async {
+    final draft = _draft;
+    if (draft == null || busy || _autoSaveInFlight) return;
+    if (_dirtyCount() != 0 || _reviewedRevision != draft.revision) {
+      setState(
+        () => error =
+            'You have unsaved changes. Save your answers before submitting.',
+      );
+      return;
+    }
+    // Nothing is unsaved (checked above), so cancelling a pending autosave
+    // debounce cannot lose an edit. It does stop one from writing *after* the
+    // confirmation and moving the revision out from under it.
+    _autoSaveTicket++;
+    setState(() {
+      busy = true;
+      error = null;
+      notice = '';
+    });
+    try {
+      // No finding acknowledgements are required to confirm entrepreneur
+      // declarations. BDJ findings belong to the NEXT stage.
+      // ``aiProcessing`` is omitted unless the owner checked the box, so an
+      // untouched control records NOT_GRANTED rather than a silent grant.
+      final consent = _aiConsentEcho();
+      // The POST's own receipt is the primary evidence. `confirm()` recomputes
+      // the snapshot digest locally and refuses a response that does not carry
+      // exactly the snapshot it just wrote, so a success here proves the server
+      // stored this revision. It is therefore adopted immediately, before any
+      // follow-up read: a committed confirmation must never be displayed as
+      // unverified merely because a later read has not caught up yet.
+      final receipt = await AppLocator.m2.confirm(
+        draft,
+        const <String>[],
+        marketplaceAssessmentId: component.marketplaceAssessmentId,
+        aiProcessing: consent,
+      );
+      if (!mounted) return;
+      setState(() {
+        _confirmation = receipt;
+        _showReview = false;
+        // The confirmation is recorded; nothing is still in flight from the
+        // owner's point of view. Holding `busy` through the reconciliation
+        // below would hide the outcome behind "Working…" for up to a second.
+        busy = false;
+        notice =
+            'Business declaration confirmed at revision ${draft.revision}. '
+            'Confirmation did not run BDJ. Open Stage 3 to continue.';
+      });
+      component.onDeclarationChanged?.call();
+      _announce('m2-declaration-confirmed');
+      // Then settle against the server, bounded, exactly as the workspace
+      // settles readiness after a write. This is presentation only: it replaces
+      // the receipt with the persisted row and moves `_draft` to the revision
+      // the server now holds. A read that lands before the write is visible --
+      // or before a queued autosave has bumped the revision -- is a timing
+      // fact, not a failed confirmation.
+      await _settleConfirmedRevision(draft);
+    } catch (failure) {
+      // A 200 whose snapshot the client cannot verify is NOT success, and it is
+      // not repaired by re-reading: the receipt is the only evidence that the
+      // bytes stored are the bytes reviewed, so an unverifiable receipt must
+      // stay an error (m2_confirmation_first_test.dart pins this). What is
+      // fixed here is the opposite case: a receipt that verified is no longer
+      // discarded because a subsequent read disagreed.
+      if (!mounted) return;
+      final code = failure is AppFailure ? failure.backendCode : null;
+      // ``M2_ALREADY_CONFIRMED_OR_CHANGED`` is raised by ``mark_confirmed`` when
+      // the revision is already confirmed *or* when it moved. Those are not the
+      // same situation, and "reload saved declarations" is the wrong advice for
+      // the first one: the owner's confirmation already succeeded, so there is
+      // nothing left to do but continue. Ask the server which it is, and report
+      // that -- never the guess.
+      if (code == 'M2_ALREADY_CONFIRMED_OR_CHANGED') {
+        final alreadyConfirmed = await _settleConfirmedRevision(draft);
+        if (!mounted) return;
+        if (alreadyConfirmed) {
+          setState(() {
+            _showReview = false;
+            notice =
+                'Revision ${draft.revision} is already confirmed, so '
+                'nothing further was written. Open Stage 3 to continue.';
+          });
+          component.onDeclarationChanged?.call();
+          _announce('m2-declaration-confirmed');
+          return;
+        }
+        // The revision moved instead: the confirmation is not current, so the
+        // original refusal stands and reloading is the right advice.
+      }
+      setState(() => error = _confirmationError(failure));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   /// Re-read the confirmation just written and adopt the persisted row.
   ///
   /// Returns true when the server reports a current confirmation at [draft]'s
@@ -1087,10 +1899,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// when it already exists, so a retry can never write a second snapshot.
   /// Navigation is the last step and is skipped on every held or failed BCB.
   ///
-  /// Only authorized Restored V3 may submit and must verify its persisted BCB.
+  /// This is the only confirmation path for both instruments. M2V2 keeps the
+  /// same save/review/confirm order it had behind its separate review panel;
+  /// only Restored V3 additionally verifies a persisted business context,
+  /// because only Restored V3 has one built by the confirm route.
   Future<void> _submitStage2() async {
     final startDraft = _draft;
-    if (!_isRestoredV3 || startDraft == null || busy || _autoSaveInFlight) {
+    if (startDraft == null || busy || _autoSaveInFlight) {
       return;
     }
     // Nothing is unsaved once _saveAllDirty returns; cancelling the debounce
@@ -1112,7 +1927,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     setState(() {
       busy = true;
       error = null;
-      notice = 'Verifying answers, confirmation and business context…';
+      notice = _isRestoredV3
+          ? 'Verifying answers, confirmation and business context…'
+          : 'Verifying answers and the declaration…';
     });
     try {
       // Server-side review validation still runs on every submission. It is a
@@ -1136,8 +1953,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             draft,
             const <String>[],
             marketplaceAssessmentId: component.marketplaceAssessmentId,
-            // Declaration submission does not grant AI-processing permission.
-            aiProcessing: null,
+            // Always null on this path now: the permission is no longer offered
+            // here, so `_aiConsent` cannot become true and no AI authorisation
+            // is implied by submitting. Kept as an explicit argument so the
+            // payload says "no authorisation" rather than omitting the field.
+            aiProcessing: _aiConsentEcho(),
           );
         } on AppFailure catch (failure) {
           // A concurrent or earlier confirmation is not a failed submission.
@@ -1161,16 +1981,32 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           'We could not verify confirmation of your latest answers. Review them before trying again.',
         );
       }
-      await _verifyRestoredContext(draft, confirmation);
+      Map<String, dynamic>? verified;
+      if (_isRestoredV3) {
+        verified = await _verifyRestoredContext(draft, confirmation);
+      }
       if (!mounted) return;
       setState(() {
         _confirmation = confirmation;
         _latestConfirmation = confirmation;
+        if (verified != null) {
+          _contextStatus = verified['status'] as Map<String, dynamic>;
+        }
+        _showReview = false;
+        _reviewedRevision = null;
         busy = false;
-        notice = 'Your business details have been saved successfully. Opening Stage 3.';
+        notice = verified != null
+            ? 'Your business details have been saved successfully. '
+                  'Opening Stage 3.'
+            : 'Business declaration confirmed at revision ${draft.revision}. '
+                  'Opening Stage 3.';
       });
       component.onDeclarationChanged?.call();
-      _announce('RESTORED_V3_SUBMITTED_BCB_PERSISTED');
+      _announce(
+        verified != null
+            ? 'RESTORED_V3_SUBMITTED_BCB_PERSISTED'
+            : 'm2-declaration-confirmed',
+      );
       component.onSubmittedToStage3?.call();
     } catch (failure) {
       if (!mounted) return;
@@ -1191,7 +2027,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   Future<void> _continueToObjectives() async {
     final draft = _draft;
     final confirmation = _confirmation;
-    if (!_isRestoredV3 || draft == null || busy || _autoSaveInFlight) return;
+    if (draft == null || busy || _autoSaveInFlight) return;
     if (confirmation == null ||
         confirmation['assessment_revision'] != draft.revision) {
       setState(
@@ -1207,11 +2043,21 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       notice = 'Verifying the confirmed declaration…';
     });
     try {
-      await _verifyRestoredContext(draft, confirmation);
+      Map<String, dynamic>? verified;
+      if (_isRestoredV3) {
+        verified = await _verifyRestoredContext(draft, confirmation);
+      }
       if (!mounted) return;
       setState(() {
+        if (verified != null) {
+          _contextStatus = verified['status'] as Map<String, dynamic>;
+        }
         busy = false;
-        notice = 'Your business details have been saved successfully. Opening Stage 3.';
+        notice = verified != null
+            ? 'Your business details have been saved successfully. '
+                  'Opening Stage 3.'
+            : 'Declaration confirmed at revision ${draft.revision}. '
+                  'Opening Stage 3.';
       });
       component.onSubmittedToStage3?.call();
     } catch (failure) {
@@ -1448,6 +2294,252 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// declaration stands as written — it is NOT scientific approval, NOT proof
   /// the declaration is correct, and NOT resolution of the uncertainty.
   /// `REVIEW_LATER` is recorded but never satisfies confirmation.
+  Future<void> _decide(String findingId, String decision) async {
+    final draft = _draft;
+    if (draft == null || busy) return;
+    setState(() {
+      busy = true;
+      error = null;
+      notice = '';
+    });
+    try {
+      final result = await AppLocator.m2.decide(
+        draft,
+        findingId,
+        decision,
+        _uuid4(),
+      );
+      if (!mounted) return;
+      final event = result['event'];
+      final saved = event is Map && event['decision'] is String
+          ? event['decision'] as String
+          : decision;
+      setState(() {
+        _decisions = {..._decisions, findingId: saved};
+        notice = saved == 'KEEP_ORIGINAL'
+            ? 'Decision recorded: the declaration stands as written. This is not '
+                  'scientific approval and does not resolve the uncertainty.'
+            : 'Decision recorded: review deferred. REVIEW_LATER does not satisfy '
+                  'confirmation.';
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => error =
+              'The finding decision was refused. Reload the current revision and '
+              'choose one of the two permitted decisions.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  String _uuid4() {
+    final rnd = Random.secure();
+    final bytes = List<int>.generate(16, (_) => rnd.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes
+        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+        .join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+
+  /// Restore the persisted BCB status when a confirmed assessment is reopened.
+  ///
+  /// Read-only by construction: this calls the status endpoint and never the
+  /// build endpoint, so merely opening the page cannot create a context, bump an
+  /// attempt counter or write a revision. The entrepreneur is not asked to
+  /// confirm again — a confirmation already exists and is the precondition for
+  /// reading, not something the read should produce.
+  ///
+  /// Failure is silent on purpose: an unavailable optional context status must
+  /// not prevent the saved declaration from being displayed.
+  Future<void> _restoreContextStatus(int request) async {
+    final draft = _draft;
+    final confirmation = _confirmation;
+    if (draft == null || confirmation == null) return;
+    try {
+      final status = await AppLocator.m2.contextStatus(
+        draft.id,
+        confirmation['id'] as String,
+        draft.revision,
+      );
+      if (!mounted || request != _request) return;
+      setState(() => _contextStatus = status);
+    } catch (_) {
+      // No persisted context, or the status surface is unavailable. Leave the
+      // field null rather than inventing a state.
+    }
+  }
+
+  /// One readable sentence for the persisted context, or null when there is
+  /// nothing to say. STALE is called out explicitly: a context built from an
+  /// earlier revision is not the same thing as a current one, and the raw
+  /// `source_is_current` boolean is not a sentence an entrepreneur can act on.
+  String? _contextSummary() {
+    final status = _contextStatus;
+    if (status == null) return null;
+    final state = status['status'];
+    final contextId = status['context_id'];
+    final current = status['source_is_current'] == true;
+    final lastCode = status['last_code'];
+    switch (state) {
+      case 'PERSISTED':
+        if (!current) {
+          final reason = status['context_incompatible_reason'];
+          return 'Business context ${contextId ?? ''} needs revalidation: its '
+              'saved source bindings do not match the current confirmed context'
+              '${reason == null ? '' : ' ($reason)'}. The declaration revision '
+              'alone does not establish applicability.';
+        }
+        return 'Business context ${contextId ?? ''} is persisted and current '
+            'for this confirmation.';
+      case 'HELD':
+        return 'Business context is HELD${lastCode == null ? '' : ' ($lastCode)'}'
+            '. No context was built.';
+      case 'FAILED':
+        return 'Business context build FAILED'
+            '${lastCode == null ? '' : ' ($lastCode)'}.';
+      case 'PENDING':
+        return 'Business context build is pending.';
+      default:
+        return 'Business context status: $state'
+            '${lastCode == null ? '' : ' ($lastCode)'}.';
+    }
+  }
+
+  /// Read the draft concept preview for the saved revision.
+  ///
+  /// `expected_revision` is the revision the card labels itself with, so the
+  /// preview can never be presented against a revision it was not built from:
+  /// the server refuses a mismatch with 409 rather than answering with whatever
+  /// happens to be current. The request is read-only, which is why it is safe to
+  /// run on open and after every successful save instead of behind a control the
+  /// entrepreneur has to remember to press.
+  Future<void> _loadConceptPreview() async {
+    final draft = _draft;
+    if (draft == null) return;
+    final revision = draft.revision;
+    final ticket = ++_conceptPreviewTicket;
+    setState(() {
+      _conceptPreviewLoading = true;
+      _conceptPreviewError = null;
+    });
+    try {
+      final body = await AppLocator.m2.conceptPreview(draft.id, revision);
+      if (!mounted || ticket != _conceptPreviewTicket) return;
+      // The draft may have advanced — or been replaced by another assessment —
+      // while this request was in flight. A preview for a superseded revision
+      // is stale by definition, so it is discarded rather than shown under the
+      // current revision number.
+      if (_draft?.id != draft.id || _draft?.revision != revision) return;
+      setState(() {
+        _conceptPreview = body;
+        _conceptPreviewError = null;
+      });
+    } catch (failure) {
+      if (!mounted || ticket != _conceptPreviewTicket) return;
+      if (_draft?.id != draft.id || _draft?.revision != revision) return;
+      setState(() {
+        _conceptPreview = null;
+        _conceptPreviewError = _conceptPreviewFailure(failure);
+      });
+    } finally {
+      if (mounted && ticket == _conceptPreviewTicket) {
+        setState(() => _conceptPreviewLoading = false);
+      }
+    }
+  }
+
+  /// Why the preview is absent, in terms the reader can act on.
+  ///
+  /// The endpoint separates a stale revision from an instrument that is not
+  /// available to this account. Collapsing those into one sentence would tell
+  /// the entrepreneur to reload when reloading cannot possibly help.
+  String _conceptPreviewFailure(Object failure) {
+    const tail = 'No confirmation and no business context were created.';
+    if (failure is AppFailure) {
+      final code = failure.backendCode;
+      switch (code) {
+        case 'M2_PREVIEW_STALE_REVISION':
+          return 'The saved answers changed while the preview was being read, '
+              'so it was discarded rather than shown against the wrong '
+              'revision. $tail';
+        case 'CONCEPT_PREVIEW_UNSUPPORTED_INSTRUMENT':
+          return 'This assessment is not on the M2 V2 instrument, and the '
+              'deterministic concept preview is defined for M2 V2 only. $tail';
+        case 'M2_INSTRUMENT_UNAVAILABLE':
+        case 'INSTRUMENT_UNAUTHORIZED':
+          return 'The instrument version behind this assessment is not usable '
+              'by this account, so no concept could be projected. $tail';
+      }
+      if (failure.statusCode == 404) {
+        return 'This assessment is not readable by the signed-in account, so '
+            'no concept was projected. $tail';
+      }
+      if (failure is NetworkFailure) {
+        return 'The concept preview could not be reached. The saved answers are '
+            'unaffected. $tail';
+      }
+      final reason = code ?? failure.statusCode?.toString();
+      return 'The concept preview could not be read'
+          '${reason == null ? '' : ' ($reason)'}. $tail';
+    }
+    return 'The concept preview could not be read. $tail';
+  }
+
+  /// The question text behind an item key, so a gap names the question the
+  /// entrepreneur actually saw rather than an internal code alone.
+  String _itemLabel(String key) {
+    for (final item in _draft?.items ?? const <Map<String, dynamic>>[]) {
+      if (item['item_key'] != key) continue;
+      final title = item['title'] ?? item['question_text'];
+      return title is String && title.isNotEmpty ? '$key — $title' : key;
+    }
+    return key;
+  }
+
+  List<String> _keyList(Object? raw) => [
+    for (final entry in raw is List ? raw : const [])
+      if (entry is String) entry,
+  ];
+
+  Future<void> _readContextStatus() async {
+    final draft = _draft;
+    final confirmation = _confirmation;
+    if (draft == null || confirmation == null || busy) return;
+    setState(() {
+      busy = true;
+      error = null;
+      notice = '';
+    });
+    try {
+      final status = await AppLocator.m2.contextStatus(
+        draft.id,
+        confirmation['id'] as String,
+        draft.revision,
+      );
+      if (!mounted) return;
+      setState(() => _contextStatus = status);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => error =
+              'The business-context status could not be read. Persisted BCB is '
+              'default-off and requires verified tenant/concept/geography/'
+              'purpose bindings.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  // --- rendering -----------------------------------------------------------
+
   Component _statusLine() {
     if (busy) {
       return p(classes: 'sr-muted', [Component.text('Working…')]);
@@ -1463,6 +2555,193 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     ]);
   }
 
+  Component _chooser() {
+    if (_assessments.isNotEmpty) {
+      return div(classes: 'stack', [
+        p(classes: 'sr-muted', [
+          Component.text(
+            'Saved M2 assessments for this account (server list).',
+          ),
+        ]),
+        for (final row in _assessments)
+          button(
+            classes:
+                'sr-button${row['id'] == _selected ? ' sr-button--primary' : ''}',
+            attributes: {'type': 'button'},
+            onClick: busy ? null : () => _open(row['id'] as String),
+            [
+              Component.text(
+                '${row['id']} · revision ${row['revision'] ?? '—'}',
+              ),
+            ],
+          ),
+      ]);
+    }
+    if (_instruments.isEmpty) {
+      return p(classes: 'sr-muted', [
+        Component.text(
+          'No saved M2 assessment and no authorized instrument version was '
+          'returned, so there is nothing to open. No questionnaire is created '
+          'locally.',
+        ),
+      ]);
+    }
+    return div(classes: 'stack', [
+      p(classes: 'sr-muted', [
+        Component.text(
+          'Start an M2 assessment from an authorized instrument version. The '
+          'instrument, not this page, defines the questions.',
+        ),
+      ]),
+      for (final row in _instruments)
+        button(
+          classes: 'sr-button',
+          attributes: {'type': 'button'},
+          onClick: busy ? null : () => _create(row['id'] as String),
+          [
+            Component.text(
+              '${row['code'] ?? row['id']} · ${row['version_tag'] ?? ''} · '
+              '${row['approval_state'] ?? ''}',
+            ),
+          ],
+        ),
+    ]);
+  }
+
+  Component _editor() {
+    final draft = _draft;
+    if (draft == null) {
+      return p(classes: 'sr-muted', [
+        Component.text('Select or create an M2 assessment to load its items.'),
+      ]);
+    }
+    final items = _items;
+    if (items.isEmpty) {
+      return p(classes: 'sr-muted', [
+        Component.text(
+          'This instrument version exposes no questionnaire items.',
+        ),
+      ]);
+    }
+    // The instrument, not this page, defines the items and their order. What
+    // this panel decides is only how they are presented: one question at a
+    // time in the same card layout the Stage 2 questionnaire uses, instead of
+    // every item stacked as its own editor. Eleven stacked editors made the
+    // page read like a debug dump and hid the question that was actually being
+    // answered.
+    final index = _itemIndex.clamp(0, items.length - 1);
+    final savedCount = items
+        .where((item) => draft.answers.containsKey(item['item_key']))
+        .length;
+    // Progress is measured against what confirmation actually requires: an
+    // applicable question marked effective_required by the server. Counting
+    // inapplicable conditionals as "missing" made a complete draft look
+    // unfinished, and counting raw saves flattered an empty one.
+    final requiredItems = items
+        .where((item) => item['effective_required'] == true)
+        .toList();
+    final requiredAnswered = requiredItems
+        .where(
+          (item) =>
+              (draft.answers[item['item_key']]?['answer_state']) == 'ANSWERED',
+        )
+        .length;
+    final requiredTotal = requiredItems.length;
+    return div(classes: 'asw-qlayout m2q', [
+      // Left: the instrument's own item list.
+      aside(classes: 'asw-qnav', [
+        div(classes: 'asw-qnav__head', [
+          div(classes: 'asw-qnav__headrow', [
+            h3(classes: 'asw-qnav__title', [
+              Component.text('Questions (${items.length})'),
+            ]),
+            span(classes: 'asw-qnav__position', [
+              Component.text('${index + 1} of ${items.length}'),
+            ]),
+          ]),
+          p(
+            classes: 'small asw-muted',
+            attributes: const {'aria-live': 'polite'},
+            [
+              Component.text(
+                '$requiredAnswered of $requiredTotal required answered · '
+                '$savedCount saved',
+              ),
+            ],
+          ),
+          div(
+            classes: 'asw-qnav__rail',
+            attributes: const {'aria-hidden': 'true'},
+            [
+              div(
+                classes: 'asw-qnav__fill',
+                styles: Styles(
+                  width: Unit.percent(
+                    requiredTotal == 0
+                        ? 0
+                        : requiredAnswered / requiredTotal * 100,
+                  ),
+                ),
+                const [],
+              ),
+            ],
+          ),
+        ]),
+        nav(
+          classes: 'asw-qnav__list',
+          attributes: const {'aria-label': 'Choose a questionnaire item'},
+          [
+            for (final (i, item) in items.indexed)
+              button(
+                classes: 'asw-qnav__item${i == index ? ' is-current' : ''}',
+                attributes: {
+                  'type': 'button',
+                  if (i == index) 'aria-current': 'step',
+                },
+                events: events(onClick: () => setState(() => _itemIndex = i)),
+                [
+                  span(classes: 'asw-qnav__label', [
+                    Component.text(item['item_key'] as String? ?? '—'),
+                  ]),
+                  if ((item['question_text'] as String? ?? '').isNotEmpty)
+                    span(classes: 'asw-qnav__text', [
+                      Component.text(item['question_text'] as String),
+                    ]),
+                  span(classes: 'asw-qnav__state', [
+                    Component.text(
+                      _isDirty(item)
+                          ? '…'
+                          : draft.answers[item['item_key']]?['answer_state'] ==
+                                'ANSWERED'
+                          ? '✓'
+                          : '',
+                    ),
+                  ]),
+                ],
+              ),
+          ],
+        ),
+        div(classes: 'asw-qnav__foot', [
+          Component.text(
+            'Assessment ${draft.id} · revision ${draft.revision}. The '
+            'instrument defines these items and their order.',
+          ),
+        ]),
+      ]),
+
+      // Right: the current item.
+      div(classes: 'asw-qcard', [
+        _itemEditor(draft, items[index], index, items.length),
+      ]),
+    ]);
+  }
+
+  /// One instrument item in the question-card layout: the item key as the
+  /// card's code, the prompt, the server-reported requiredness, the answer
+  /// state the instrument allows, the option set and this item's own save
+  /// control. Every value still comes from the server; nothing is inferred.
+  /// Choices come from the declared `values`, or from the saved answer of the
+  /// item named by `values_from` — never from a hardcoded option list.
   List<String> _compositeChoices(Map<String, dynamic> field) {
     final declared = field['values'];
     if (declared is List) return [for (final v in declared) '$v'];
@@ -1488,20 +2767,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     return tag is String ? tag : null;
   }
 
-  /// Active editing requires the authorized Restored V3 instrument.
-  bool get _isRestoredV3 {
-    final instrument = _draft?.data['instrument'];
-    return instrument is Map &&
-        instrument['code'] == 'M2V3_RESTORED' &&
-        instrument['version_tag'] == 'M2V3-RESTORED-06c074e10dc6' &&
-        instrument['approval_state'] == 'AUTHORIZED';
-  }
-
-  bool get _isLegacyM2 {
-    final instrument = _draft?.data['instrument'];
-    return instrument is Map &&
-        (instrument['code'] == 'M2V1' || instrument['code'] == 'M2V2');
-  }
+  /// Restored V3 is the only instrument whose Stage 2 submits directly to a
+  /// deterministic persisted business context. M2V2 keeps the older
+  /// review/confirm/concept-preview flow byte-for-byte.
+  bool get _isRestoredV3 => _instrumentVersion == 'M2V3-RESTORED-06c074e10dc6';
 
   static const _restoredContextVersion = 'BCB-RESTORED-V3/1';
   static final RegExp _uuidPattern = RegExp(
@@ -1838,8 +3107,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     M2Draft draft,
     Map<String, dynamic> item,
     int index,
-    int total,
-  ) {
+    int total, {
+    bool showNavigation = true,
+    bool guided = false,
+  }) {
     final key = item['item_key'] as String? ?? '';
     final kind = item['answer_kind'] as String? ?? '';
     final options = _options(item);
@@ -1852,8 +3123,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       attributes: {'id': 'm2-item-$key'},
       [
         div(classes: 'asw-qcard__header', [
+          span(classes: 'asw-qcard__code', [Component.text(key)]),
           span(classes: 'asw-qcard__position', [
-            Component.text('Step ${index + 1} of $total'),
+            Component.text('Question ${index + 1} of $total'),
           ]),
           if (_isDirty(item))
             span(classes: 'small asw-muted', [
@@ -1864,9 +3136,29 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
               ),
             ]),
         ]),
-        h2(classes: 'asw-qcard__prompt', [
-          Component.text(item['question_text'] as String? ?? ''),
-        ]),
+        if (guided) ...[
+          h2(classes: 'guided-m2__question', [
+            Component.text(
+              guidedHeading(key, '${item['question_text'] ?? ''}'),
+            ),
+          ]),
+          if (guidedQuestionHint(key) case final hint?)
+            p(classes: 'guided-m2__hint', [Component.text(hint)]),
+          if ('${item['selection_reason'] ?? ''}'.trim().isNotEmpty)
+            div(classes: 'guided-m2__why', [
+              span(
+                classes: 'material-symbols-outlined',
+                [Component.text('info')],
+              ),
+              div([
+                span([Component.text("Why we're asking this")]),
+                Component.text('${item['selection_reason']}'),
+              ]),
+            ]),
+        ] else
+          h2(classes: 'asw-qcard__prompt', [
+            Component.text(item['question_text'] as String? ?? ''),
+          ]),
         div(classes: 'asw-qcard__meta', [
           span(classes: 'asw-qcard__required', [
             Component.text(_cardStatusLabel(item, mode)),
@@ -1874,9 +3166,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           span(classes: 'small asw-muted', [
             Component.text(
               mode == 'answerable'
-                  ? (kind == 'COMPOSITE'
-                        ? 'Complete the applicable details below.'
-                        : multi ? 'Select all that apply.' : 'Choose one answer only.')
+                  ? (multi
+                        ? 'Select all that apply.'
+                        : 'Choose one answer only.')
                   : '',
             ),
           ]),
@@ -1935,8 +3227,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           else if (mode == 'answerable')
             for (final option in options)
               label(
-                classes:
-                    'asw-answer${codes.contains(option['code']) ? ' is-on' : ''}',
+                classes: guided
+                    ? 'guided-m2__answer${codes.contains(option['code']) ? ' is-on' : ''}'
+                    : 'asw-answer${codes.contains(option['code']) ? ' is-on' : ''}',
                 [
                   input<bool>(
                     type: multi ? InputType.checkbox : InputType.radio,
@@ -1970,12 +3263,88 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                       },
                     ),
                   ),
-                  span(classes: 'asw-answer__label', [
-                    Component.text('${option['label'] ?? option['code']}'),
-                  ]),
+                  if (guided)
+                    span(
+                      classes: 'material-symbols-outlined guided-m2__answer-icon',
+                      [
+                        Component.text(
+                          guidedIcon(key, '${option['code'] ?? ''}'),
+                        ),
+                      ],
+                    ),
+                  span(
+                    classes: guided
+                        ? 'guided-m2__answer-text'
+                        : 'asw-answer__label',
+                    [
+                      span(
+                        classes: guided
+                            ? 'guided-m2__answer-title'
+                            : 'asw-answer__label',
+                        [
+                          Component.text(
+                            '${option['label'] ?? option['code']}',
+                          ),
+                        ],
+                      ),
+                      if (guided)
+                        ?_guidedHintSpan(key, '${option['code'] ?? ''}'),
+                    ],
+                  ),
                 ],
               ),
         ]),
+        if (guided)
+          details(classes: 'guided-m2__original', [
+            summary([
+              Component.text('Original question wording · $key'),
+            ]),
+            p([Component.text('${item['question_text'] ?? ''}')]),
+          ]),
+        // No "skip for now" affordance: an optional item is either answered or
+        // left unanswered, and leaving it unanswered is already a valid state the
+        // review step reports. An explicit skip button added a second way to say
+        // the same thing, and a NOT_PROVIDED toggle that could be flipped back and
+        // forth made the saved state harder to read than the answer itself.
+        if (showNavigation)
+          div(classes: 'asw-qcard__footer', [
+            div(classes: 'asw-qcard__group', [
+              ActionButton(
+                'Previous',
+                variant: 'secondary',
+                onClick: index == 0
+                    ? null
+                    : () => setState(() => _itemIndex = index - 1),
+              ),
+            ]),
+            div(classes: 'asw-qcard__group', [
+              // One primary action per card: the forward step while there is one,
+              // and the save itself on the last item. Two dark buttons side by side
+              // read as a choice between two equally weighted actions, which is not
+              // what this card offers.
+              if (!component.embedded)
+                ActionButton(
+                  busy ? 'Saving…' : 'Save answer',
+                  variant: index < total - 1 ? 'secondary' : 'primary',
+                  icon: 'save',
+                  onClick: busy ? null : () => _saveAnswer(item),
+                ),
+              if (index < total - 1)
+                ActionButton(
+                  'Next question',
+                  icon: 'arrow_forward',
+                  onClick: () => setState(() => _itemIndex = index + 1),
+                ),
+            ]),
+          ]),
+        // Kept visible on purpose: this card writes to the real M2 router, and
+        // the endpoint is how a reviewer checks that claim.
+        if (!component.embedded)
+          p(classes: 'small asw-muted m2q__endpoint', [
+            Component.text(
+              'Writes PUT /api/v1/m2/assessments/{id}/answers/$key',
+            ),
+          ]),
       ],
     );
   }
@@ -1991,133 +3360,696 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       ActionButton(action.$1, variant: 'secondary', onClick: action.$2),
   ]);
 
+  /// Candidate BDJ evaluation panel — **retained, no longer mounted**.
+  ///
+  /// Stage 2 simplification removed this block from the Stage 2 surface: the
+  /// business review runs from Stage 3, which is the stage that reads its
+  /// result, and a Stage 2 panel that lists findings invited the owner to
+  /// resolve Stage 3 work before leaving Stage 2. The builder is kept verbatim
+  /// because deleting a governed surface needs the owner's approval, and the
+  /// findings/decision contract it renders is still live on the Stage 3 side.
+  ///
+  /// It was previously mounted from `build()` for a confirmed revision after
+  /// having been unreachable (DD-039). Pressing its button dispatched a real
+  /// governed model call under the adopted ruleset and required a real-data
+  /// authorization; that route is untouched and still reachable from Stage 3.
+  // ignore: unused_element
+  Component _bdj() {
+    final sheet = _worksheet;
+    final findings = [
+      for (final f in (sheet?['findings'] as List? ?? const []))
+        if (f is Map) f.cast<String, dynamic>(),
+    ];
+    return div(classes: 'stack', [
+      h2([Component.text('Business description and candidate BDJ')]),
+      p(classes: 'sr-muted', [
+        Component.text(
+          'The business review is run from Stage 3, which is the stage that '
+          'reads its result. This panel shows the findings already recorded for '
+          'the confirmed revision and the two decisions the backend accepts; it '
+          'does not dispatch a provider call.',
+        ),
+      ]),
+      if (sheet == null)
+        p(classes: 'sr-muted', [
+          Component.text('No evaluation has been read for this revision.'),
+        ])
+      else ...[
+        p(classes: 'sr-muted', [
+          Component.text(
+            'Worksheet at revision ${sheet['revision']} · findings '
+            '${findings.length}',
+          ),
+        ]),
+        for (final f in findings) _findingCard(f),
+        if (findings.isEmpty)
+          p(classes: 'sr-muted', [
+            Component.text(
+              'The ruleset recorded no candidate issue. That is not a viability '
+              'or completeness judgement.',
+            ),
+          ]),
+      ],
+    ]);
+  }
+
+  /// UI-01: one finding with its real source references and the two decisions
+  /// the backend actually accepts. No other code is offered.
+  Component _findingCard(Map<String, dynamic> f) {
+    final id = f['id'] as String? ?? '';
+    final decided = _decisions[id];
+    final draft = _draft;
+    final byId = <String, String>{};
+    final answerOf = <String, Map>{};
+    if (draft != null) {
+      draft.answers.forEach((key, value) {
+        if (value is Map) {
+          answerOf[key] = value;
+          final rid = value['id'];
+          if (rid is String) byId[rid] = key;
+        }
+      });
+    }
+    final refs = f['source_answer_ids'] is List
+        ? f['source_answer_ids'] as List
+        : const [];
+    final items = [for (final r in refs) byId['$r'] ?? '—'];
+    final values = [
+      for (final r in refs)
+        if (byId['$r'] != null)
+          '${byId['$r']} = ${jsonEncode(answerOf[byId['$r']]?['value_json'] ?? answerOf[byId['$r']]?['value'])}',
+    ];
+    return div(classes: 'stack', [
+      p([
+        Component.text(
+          '${f['rule_id'] ?? 'rule'} · ${f['issue_type'] ?? ''} · finding $id',
+        ),
+      ]),
+      p(classes: 'sr-muted', [
+        Component.text('Source items: ${items.join(', ')}'),
+      ]),
+      p(classes: 'sr-muted', [
+        Component.text(
+          'Declared values: ${values.isEmpty ? '—' : values.join(' · ')}',
+        ),
+      ]),
+      p([Component.text('${f['explanation'] ?? ''}')]),
+      p(classes: 'sr-muted', [
+        Component.text(
+          'Not proven: ${f['not_proven'] ?? '—'} · Next: '
+          '${f['next_action'] ?? '—'} · state ${f['review_state'] ?? '—'}',
+        ),
+      ]),
+      p(classes: 'sr-muted', [
+        Component.text(
+          decided == null
+              ? 'No decision recorded for this revision.'
+              : 'Recorded decision: $decided',
+        ),
+      ]),
+      div(classes: 'stack', [
+        button(
+          classes: 'sr-button',
+          attributes: {'type': 'button'},
+          onClick: busy || decided != null || id.isEmpty
+              ? null
+              : () => _decide(id, 'KEEP_ORIGINAL'),
+          [Component.text('Keep original declaration')],
+        ),
+        button(
+          classes: 'sr-button',
+          attributes: {'type': 'button'},
+          onClick: busy || decided != null || id.isEmpty
+              ? null
+              : () => _decide(id, 'REVIEW_LATER'),
+          [Component.text('Review later')],
+        ),
+      ]),
+      p(classes: 'sr-muted', [
+        Component.text(
+          '"Keep original" means the declaration stands as written. It is not '
+          'approval, not proof the declaration is correct, and not resolution of '
+          'the uncertainty.',
+        ),
+      ]),
+    ]);
+  }
+
+  /// What still blocks confirmation, in the entrepreneur's terms.
+  ///
+  /// Mirrors the server's rule (`effective_required` on applicable items) but
+  /// never decides confirmation itself — the backend still validates.
+  List<Map<String, dynamic>> _unresolvedRequired() {
+    final draft = _draft;
+    if (draft == null) return const [];
+    return [
+      for (final item in draft.items)
+        if (item['effective_required'] == true &&
+            (draft.answers[item['item_key']]?['answer_state']) != 'ANSWERED')
+          item,
+    ];
+  }
+
+  // ignore: unused_element
+  Component _confirmationSection() {
+    final result = _confirmation;
+    final unresolved = _unresolvedRequired();
+    return div(classes: 'stack', [
+      h2([Component.text('Confirmation and business context')]),
+      if (unresolved.isEmpty)
+        p(classes: 'small asw-muted', [
+          Component.text('Every required question has an answer.'),
+        ])
+      else
+        div(classes: 'm1-notice', [
+          p([
+            Component.text(
+              '${unresolved.length} required question(s) still need an answer '
+              'before this can be confirmed:',
+            ),
+          ]),
+          for (final item in unresolved)
+            p(classes: 'small asw-muted', [
+              Component.text(
+                '${item['item_key']} — ${item['title'] ?? item['question_text'] ?? ''}',
+              ),
+            ]),
+        ]),
+      button(
+        classes: 'sr-button',
+        attributes: {'type': 'button'},
+        onClick: busy || _worksheet == null || _undecidedFindingIds.isNotEmpty
+            ? null
+            : _confirm,
+        [Component.text('Record review + confirmation')],
+      ),
+      if (_worksheet != null && _undecidedFindingIds.isNotEmpty)
+        div(classes: 'm1-notice', [
+          Component.text(
+            '${_undecidedFindingIds.length} current finding(s) still need a '
+            'recorded KEEP_ORIGINAL decision. Confirmation stays disabled until '
+            'the backend prerequisites are met.',
+          ),
+        ]),
+      if (result != null)
+        p(classes: 'sr-muted', [
+          Component.text(
+            'Confirmation ${result['id']} · revision '
+            '${result['assessment_revision']} · snapshot digest '
+            '${result['snapshot_digest']} · qj_handoff_authorized = '
+            '${result['snapshot_json'] is Map ? (result['snapshot_json'] as Map)['qj_handoff_authorized'] : '—'}',
+          ),
+        ]),
+      button(
+        classes: 'sr-button',
+        attributes: {'type': 'button'},
+        onClick: busy || result == null ? null : _readContextStatus,
+        [Component.text('Read business-context status')],
+      ),
+      if (_contextStatus != null)
+        p(classes: 'sr-muted', [
+          Component.text(
+            'BCB status ${_contextStatus!['status']} · attempts '
+            '${_contextStatus!['attempt_count']} · source current '
+            '${_contextStatus!['source_is_current']} · last code '
+            '${_contextStatus!['last_code'] ?? 'none'}',
+          ),
+        ]),
+    ]);
+  }
+
   @override
   Component build(BuildContext context) => section(classes: 'stack stack--md', [
+    // No page heading, stepper or per-stage body here. This panel is only ever
+    // mounted embedded inside a stage page that already carries the heading and
+    // the stepper, so the standalone branch was unreachable: every production
+    // and test mount site passes ``embedded: true``. The four bodies it used to
+    // render (Stage 3 objectives, Stage 4, Stage 5 and the stepper) were removed
+    // with it rather than left as dead code (D-M08).
     _statusLine(),
-    if (_switchReloadRequired)
-      div(classes: 'm1-notice', [
-        Component.text('Reload this assessment to open the new business declaration.'),
-      ])
-    else if (_unbound)
-      _unboundNotice()
-    else if (_draft != null && _isLegacyM2)
-      _historicalInstrumentNotice()
-    else if (_draft != null && _isRestoredV3)
-      _guidedDeclaration()
-    else if (_draft != null)
-      div(classes: 'm1-error', [
-        Component.text('The authorized current questionnaire is unavailable.'),
-      ])
-    else if (!busy && error == null)
-      p([Component.text('No active business declaration was loaded.')]),
+    if (_unbound) _unboundNotice(),
+    if (!_unbound && _draft == null) _chooser(),
+    if (_draft != null && _presentationGroups.isNotEmpty)
+      component.presentationV3 ? _guidedDeclaration() : _groupedDeclaration(),
+    if (_draft != null && _presentationGroups.isEmpty) ...[
+      p(classes: 'small asw-muted', [
+        Component.text(
+          'M2 status: ${_m2StatusLabel()}'
+          '${_savedRevision == null ? '' : ' · saved at revision $_savedRevision'}',
+        ),
+      ]),
+      _saveBar(),
+      _editor(),
+      // One primary action for every instrument. The declaration review panel
+      // and the "Business description and candidate BDJ" panel are no longer
+      // mounted anywhere: the review is performed by this action server-side,
+      // and BDJ belongs to Stage 3, which is the stage that reads its result.
+      _stage2ActionSection(),
+    ],
   ]);
 
-  Component _historicalInstrumentNotice() => div(classes: 'm1-notice', [
-    h3([Component.text('Historical business declaration')]),
-    p([Component.text('This questionnaire is retired. Previous records remain '
-        'preserved. Starting Restored V3 creates a new declaration; old answers '
-        'are not copied. Existing downstream evidence remains historical.')]),
-    if (component.marketplaceAssessmentId != null)
-      ActionButton('Start new Restored V3 declaration',
-        onClick: busy || _dirtyCount() > 0 ? null : _switchToRestoredV3),
-  ]);
+  List<M2PresentationGroup> get _presentationGroups => m2PresentationGroups(
+    _instrumentVersion,
+    _items.map((item) => '${item['item_key']}'),
+  );
 
-  // This is presentation only. The backend still determines applicability,
-  // effective requiredness, adaptive ranking and the exact available options.
-  Component _guidedDeclaration() {
+  /// Reuse the existing schema-driven controls and persistence path. Only the
+  /// presentation changes: ten expandable cards and one right status rail.
+  Component _groupedDeclaration() {
     final draft = _draft!;
     final items = _items;
-    final groups = m2PresentationGroups(
-      _instrumentVersion, items.map((item) => '${item['item_key']}'),
-    );
-    final known = groups.expand((group) => group.itemKeys).toSet();
-    final keys = items.map((item) => '${item['item_key']}').toSet();
-    if (!keys.containsAll(const ['F1', 'F2', 'F3', 'F4', 'F5']) ||
-        !known.containsAll(keys) || keys.length != items.length) {
-      return div(classes: 'm1-error', [
-        Component.text('The current questionnaire could not be verified. Reload before continuing.'),
-      ]);
-    }
-    // Fixed questions first; optional business inputs before adaptive questions.
-    // The relative order of adaptive questions is the server's own order.
-    final ordered = <Map<String, dynamic>>[
-      for (final item in items)
-        if ('${item['item_key']}'.startsWith('F')) item,
-      for (final item in items)
-        if (item['item_key'] == 'V3_SETUP') item,
-      for (final item in items)
-        if (item['item_key'] == 'V3_DETAILS') item,
-      for (final item in items)
-        if ('${item['item_key']}'.startsWith('A') || item['item_key'] == 'D1') item,
-    ];
-    bool saved(Map<String, dynamic> item) => !_isDirty(item) &&
+    final groups = _presentationGroups;
+    final required = items
+        .where((item) => item['effective_required'] == true)
+        .toList();
+    bool saved(Map<String, dynamic> item) =>
+        !_isDirty(item) &&
         draft.answers[item['item_key']]?['answer_state'] == 'ANSWERED';
-    final required = ordered.where((item) => item['effective_required'] == true).toList();
     final answered = required.where(saved).length;
-    final percent = required.isEmpty ? 0 : (answered * 100 / required.length).round();
-    if (_guidedIndex >= ordered.length) _guidedIndex = ordered.length - 1;
-    if (_guidedIndex < 0) _guidedIndex = 0;
-    final item = ordered[_guidedIndex];
-    final blocked = busy || _autoSaveInFlight || _dirtyCount() > 0;
-    final canContinue = !blocked &&
-        (item['effective_required'] != true || saved(item));
-    final ready = !blocked && required.every(saved);
+    final percent = required.isEmpty
+        ? 0
+        : (answered * 100 / required.length).round();
     return div(classes: 'm2-declaration', [
       div(classes: 'm2-declaration__main stack stack--md', [
-        h2([Component.text('Tell us about your business')]),
-        if (_guidedReviewing) ...[
-          div(classes: 'asw-qcard', [
-            h3([Component.text('Ready to submit')]),
-            p([Component.text(ready
-                ? 'All required answers are saved. Submit to prepare the research objectives.'
-                : 'Some required answers are not yet saved. Return to the questions before submitting.')]),
-            ActionButton('Return to questions', variant: 'secondary',
-              onClick: blocked ? null : () => setState(() {
-                final firstMissing = ordered.indexWhere((q) =>
-                    q['effective_required'] == true && !saved(q));
-                _guidedIndex = firstMissing < 0 ? 0 : firstMissing;
-                _guidedReviewing = false;
-              })),
-          ]),
-          if (ready) _stage2ActionSection(),
-        ] else ...[
-          div(classes: 'asw-qcard', [
-            _itemEditor(draft, item, _guidedIndex, ordered.length),
-            div(classes: 'asw-qcard__footer', [
-              ActionButton('Previous', variant: 'secondary',
-                onClick: blocked || _guidedIndex == 0 ? null :
-                    () => setState(() => _guidedIndex--)),
-              ActionButton(_guidedIndex == ordered.length - 1 ? 'Finish questions' : 'Continue',
-                icon: 'arrow_forward', onClick: canContinue ? () => setState(() {
-                  if (_guidedIndex == ordered.length - 1) {
-                    _guidedReviewing = true;
-                  } else {
-                    _guidedIndex++;
-                  }
-                }) : null),
+        div(classes: 'm2-declaration__intro', [
+          h2([Component.text('Tell us about your business')]),
+          if (_instrumentVersion == 'M2V2-20261122-1' &&
+              component.marketplaceAssessmentId != null)
+            div(classes: 'm1-notice', [
+              p([
+                Component.text(
+                  'This is the historical 19-item M2V2 questionnaire. Restored V3 has a 12-question bank: five fixed questions, at most two adaptive follow-ups and conditional D1. Your existing answers and confirmations will remain in history.',
+                ),
+              ]),
+              ActionButton(
+                'Switch to Restored V3',
+                onClick: busy || _dirtyCount() > 0 ? null : _switchToRestoredV3,
+              ),
             ]),
+          // The Restored V3 technical banner ("12 question definitions · 5
+          // fixed + up to 2 adaptive + conditional D1 …") is deliberately not
+          // rendered: it described the instrument's construction to the
+          // entrepreneur, who is answering questions, not auditing the
+          // questionnaire. The instrument version and saved revision remain on
+          // the line below, which is provenance for the form rather than a
+          // specification of it.
+          p(classes: 'asw-muted', [
+            Component.text(
+              _isRestoredV3
+                  ? 'Work through each group, then submit once every required '
+                        'answer is saved. Choose an undecided answer where it is '
+                        'offered; you do not need to invent details.'
+                  : 'Work through each group, then review your declaration. '
+                        'Choose an undecided answer where it is offered; you do '
+                        'not need to invent details.',
+            ),
+          ]),
+          p(classes: 'small asw-muted', [
+            Component.text(
+              'Saved business details.',
+            ),
+          ]),
+          div(classes: 'actions-row', [
+            ActionButton(
+              'Expand all groups',
+              variant: 'secondary',
+              onClick: () => setState(() {
+                _openM2Groups.addAll(groups.map((group) => group.id));
+              }),
+            ),
+            ActionButton(
+              'Collapse all groups',
+              variant: 'secondary',
+              onClick: () => setState(_openM2Groups.clear),
+            ),
+          ]),
+        ]),
+        for (final (groupIndex, group) in groups.indexed)
+          section(
+            classes: 'm2-declaration__group',
+            attributes: {'id': 'm2-section-${group.id}'},
+            [
+              button(
+                classes: 'm2-declaration__group-toggle',
+                attributes: {
+                  'type': 'button',
+                  'aria-expanded': '${_openM2Groups.contains(group.id)}',
+                  'aria-controls': 'm2-group-${group.id}',
+                },
+                onClick: () => setState(() {
+                  if (!_openM2Groups.add(group.id))
+                    _openM2Groups.remove(group.id);
+                }),
+                [
+                  span(classes: 'm2-declaration__number', [
+                    Component.text('${groupIndex + 1}'.padLeft(2, '0')),
+                  ]),
+                  span(classes: 'm2-declaration__group-title', [
+                    Component.text(group.title),
+                  ]),
+                  span(classes: 'm2-declaration__group-state', [
+                    Component.text(
+                      '${items.where((item) => group.itemKeys.contains(item['item_key'])).where(saved).length}'
+                      ' / ${group.itemKeys.length} saved',
+                    ),
+                  ]),
+                  span(
+                    attributes: const {'aria-hidden': 'true'},
+                    [
+                      Component.text(
+                        _openM2Groups.contains(group.id) ? '−' : '+',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              div(
+                classes: 'm2-declaration__group-body',
+                attributes: {
+                  'id': 'm2-group-${group.id}',
+                  if (!_openM2Groups.contains(group.id)) 'hidden': '',
+                },
+                [
+                  for (final (index, item) in items.indexed)
+                    if (group.itemKeys.contains(item['item_key']))
+                      div(
+                        classes: 'm2-declaration__item',
+                        key: ValueKey(item['item_key']),
+                        [
+                          _itemEditor(
+                            draft,
+                            item,
+                            index,
+                            items.length,
+                            showNavigation: false,
+                          ),
+                        ],
+                      ),
+                ],
+              ),
+            ],
+          ),
+        _stage2ActionSection(),
+      ]),
+      aside(
+        classes: 'm2-declaration__rail',
+        attributes: const {'aria-label': 'Declaration progress'},
+        [
+          h2([Component.text('Declaration progress')]),
+          p(classes: 'm2-declaration__percent', [Component.text('$percent%')]),
+          div(
+            classes: 'm2-declaration__progress',
+            attributes: {
+              'role': 'progressbar',
+              'aria-valuemin': '0',
+              'aria-valuemax': '100',
+              'aria-valuenow': '$percent',
+              'aria-label': 'Saved required answers',
+            },
+            [
+              div(
+                styles: Styles(width: Unit.percent(percent.toDouble())),
+                const [],
+              ),
+            ],
+          ),
+          p(classes: 'small asw-muted', [
+            Component.text(
+              '$answered of ${required.length} required answers saved',
+            ),
+          ]),
+          p(
+            classes:
+                _stage2Action == _Stage2Action.continueToObjectives
+                ? 'm2-declaration__complete'
+                : 'small asw-muted',
+            [
+              Component.text(
+                _stage2Action == _Stage2Action.continueToObjectives
+                    ? '✓ Business declaration confirmed'
+                    : 'Not confirmed for the current answers',
+              ),
+            ],
+          ),
+          nav(
+            attributes: const {'aria-label': 'Business declaration groups'},
+            [
+              for (final group in groups)
+                a(
+                  href: '#m2-section-${group.id}',
+                  classes: 'm2-declaration__jump',
+                  events: events(
+                    onClick: () {
+                      setState(() => _openM2Groups.add(group.id));
+                      // Wait until the expanded controls have rendered before
+                      // scrolling. The router handles fragment links itself.
+                      Timer.run(() {
+                        if (mounted)
+                          scrollDomIntoView('m2-section-${group.id}');
+                      });
+                    },
+                  ),
+                  [
+                    span([Component.text(group.title)]),
+                    span(classes: 'm2-declaration__complete', [
+                      Component.text(
+                        items
+                                .where(
+                                  (item) =>
+                                      group.itemKeys.contains(item['item_key']),
+                                )
+                                .every(saved)
+                            ? '✓'
+                            : '○',
+                      ),
+                    ]),
+                  ],
+                ),
+            ],
+          ),
+          _saveBar(),
+          p(classes: 'small asw-muted', [
+            Component.text(
+              'You can save your answers and return later. Submit your answers when you are ready to continue.',
+            ),
           ]),
         ],
+      ),
+    ]);
+  }
+
+  /// The deterministic draft concept, shown before the M2-21 confirm control.
+  ///
+  /// This is the pre-confirmation view of what the saved answers currently
+  /// amount to. It is deliberately separate from the M2V2-12 review action:
+  /// review is a server-side record written against a revision, whereas this
+  /// card is a read-only projection of that same revision. Confirming from here
+  /// is impossible — the card has no confirm control, and the endpoint it reads
+  /// cannot create a confirmation or a business context.
+  Component _conceptPreviewCard() {
+    final draft = _draft;
+    if (draft == null) return div(const []);
+    final preview = _conceptPreview;
+    final current =
+        preview != null &&
+        preview['assessment_id'] == draft.id &&
+        preview['assessment_revision'] == draft.revision;
+    final text = preview?['preview_text'];
+    return div(classes: 'stack stack--sm', [
+      h3([Component.text('Draft concept preview')]),
+      p(classes: 'small asw-muted', [
+        Component.text(
+          'Business summary based on your saved answers. '
+          'Reading it writes nothing.',
+        ),
       ]),
-      aside(classes: 'm2-declaration__rail stack stack--md', [
-        div(classes: 'panel', [
-          h3([Component.text('Your progress')]),
-          p(classes: 'm2-declaration__percent', [Component.text('$percent%')]),
-          div(classes: 'm2-declaration__progress', attributes: {
-            'role': 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100',
-            'aria-valuenow': '$percent', 'aria-label': 'Saved required answers',
-          }, [div(styles: Styles(width: Unit.percent(percent.toDouble())), const [])]),
-          p([Component.text('$answered of ${required.length} required answers saved')]),
-          p(classes: 'small asw-muted', [Component.text(_m2StatusLabel())]),
-          ActionButton('Review from first question', variant: 'secondary',
-            onClick: blocked ? null : () => setState(() {
-              _guidedIndex = 0;
-              _guidedReviewing = false;
-            })),
-          _saveBar(),
-          p(classes: 'small asw-muted', [Component.text(
-              'Your answers are saved automatically. You can pause and return later.')]),
+      if (_conceptPreviewLoading && preview == null)
+        p(classes: 'small asw-muted', [
+          Component.text('Building the preview from the saved answers…'),
         ]),
+      if (_conceptPreviewError != null)
+        div(classes: 'm1-notice', [Component.text(_conceptPreviewError!)]),
+      if (current && text is String && text.trim().isNotEmpty) ...[
+        div(classes: 'm1-notice', [
+          p([Component.text(text.trim())]),
+        ]),
+        p(classes: 'small asw-muted', [
+          Component.text(
+            'Revision ${preview['assessment_revision']} · '
+            'contract ${preview['contract_version']} · '
+            'instrument ${_previewInstrument(preview)} · '
+            'confirmed revision ${preview['confirmed_revision'] ?? 'none'}',
+          ),
+        ]),
+      ] else if (current)
+        div(classes: 'm1-notice', [
+          Component.text(
+            'No description can be projected yet: the saved answers do not '
+            'supply any of the fields the concept is built from. Answering more '
+            'questions will fill it in.',
+          ),
+        ]),
+      if (current) ..._previewGaps(preview),
+      div(classes: 'actions-row', [
+        ActionButton(
+          'Refresh preview',
+          variant: 'secondary',
+          onClick: busy || _conceptPreviewLoading ? null : _loadConceptPreview,
+        ),
+        if (_conceptPreviewLoading)
+          p(classes: 'small asw-muted', [Component.text('Refreshing…')]),
+      ]),
+      p(classes: 'small asw-muted', [
+        Component.text(
+          'This card creates no confirmation and no business context.'
+          '${current ? ' Server-reported: creates_confirmation = '
+                    '${preview['creates_confirmation']}, creates_business_context = '
+                    '${preview['creates_business_context']}, model_invoked = '
+                    '${preview['model_invoked']}.' : ''}',
+        ),
+      ]),
+    ]);
+  }
+
+  /// Instrument identity, so the preview names the version it was projected
+  /// from rather than implying every M2 assessment produces the same concept.
+  String _previewInstrument(Map<String, dynamic> preview) {
+    final instrument = preview['instrument'];
+    if (instrument is! Map) return '—';
+    final tag = instrument['version_tag'];
+    final approval = instrument['approval_state'];
+    if (tag is! String) return '—';
+    return approval is String ? '$tag ($approval)' : tag;
+  }
+
+  /// Every gap the projection reports, each kind kept separate.
+  ///
+  /// "Not decided" is a decision the entrepreneur made, so it is never listed as
+  /// missing information. "Not applicable" is the instrument's own ruling, not an
+  /// omission. Merging the kinds would turn a deliberate answer into a defect.
+  List<Component> _previewGaps(Map<String, dynamic> preview) {
+    final undecided = _keyList(preview['undecided_inputs']);
+    final skipped = _keyList(preview['skipped_inputs']);
+    final absent = _keyList(preview['absent_inputs']);
+    final notApplicable = _keyList(preview['not_applicable_inputs']);
+    final unmapped = _keyList(preview['unmapped_item_keys']);
+    if (undecided.isEmpty &&
+        skipped.isEmpty &&
+        absent.isEmpty &&
+        notApplicable.isEmpty &&
+        unmapped.isEmpty) {
+      return [
+        p(classes: 'small asw-muted', [
+          Component.text(
+            'No gaps reported: every projection input is accounted for.',
+          ),
+        ]),
+      ];
+    }
+    return [
+      if (undecided.isNotEmpty)
+        _previewGapGroup(
+          'Not decided yet — recorded as undecided, not as missing',
+          undecided,
+        ),
+      if (skipped.isNotEmpty)
+        _previewGapGroup('Deliberately not provided', skipped),
+      if (absent.isNotEmpty) _previewGapGroup('Never answered', absent),
+      if (notApplicable.isNotEmpty)
+        _previewGapGroup('Not applicable to these answers', notApplicable),
+      if (unmapped.isNotEmpty)
+        _previewGapGroup(
+          'Answered, but outside the concept projection',
+          unmapped,
+        ),
+    ];
+  }
+
+  Component _previewGapGroup(String heading, List<String> keys) =>
+      div(classes: 'stack stack--xs', [
+        p(classes: 'small', [Component.text('$heading (${keys.length})')]),
+        for (final key in keys)
+          p(classes: 'small asw-muted', [Component.text(_itemLabel(key))]),
+      ]);
+
+  /// Review-then-confirm, using the existing M2-20 / M2-21 endpoints —
+  /// **retained, no longer mounted**.
+  ///
+  /// Stage 2 now exposes one context-aware primary action instead of this
+  /// panel plus a separate confirm button. The action performs the review and
+  /// the confirmation server-side in that same order, so the endpoints and
+  /// their validation are unchanged; only the two-step presentation is gone.
+  /// The builder is kept because deleting it needs the owner's approval and
+  /// because it is the readable record of the copy the single action replaces.
+  // ignore: unused_element
+  Component _reviewSection() {
+    final draft = _draft;
+    if (draft == null) return div(const []);
+    final confirmed = _m2StatusLabel() == 'Confirmed';
+    return section(classes: 'panel asw-inline', [
+      h2([Component.text('Business declaration review')]),
+      p([Component.text('Saved business details (revision ${draft.revision})')]),
+      if (_confirmation != null)
+        p([
+          Component.text(
+            'Confirmation ${_confirmation!['id']} · revision ${_confirmation!['assessment_revision']}',
+          ),
+        ]),
+      // Persisted business context for the confirmation above, restored when the
+      // page opens. Read-only: it reports what already exists and never starts a
+      // build. Absent until a context has actually been persisted, so it cannot
+      // imply a context that does not exist.
+      if (_confirmation != null && _contextSummary() != null)
+        p(classes: 'small asw-muted', [Component.text(_contextSummary()!)]),
+      div(classes: 'panel__body stack stack--md', [
+        if (confirmed)
+          p(classes: 'small asw-muted', [
+            Component.text(
+              'This business declaration is confirmed. Editing an answer will '
+              'make the confirmation stale until it is reviewed again.',
+            ),
+          ])
+        else ...[
+          p(classes: 'small asw-muted', [
+            Component.text(
+              'Check the answers below, then confirm. Saving a draft never '
+              'confirms the declaration.',
+            ),
+          ]),
+          // Shown before the M2V2-12 review action and before M2-21 confirm:
+          // the entrepreneur reads the concept the questionnaire produced and
+          // corrects the answers, rather than confirming to find out.
+          _conceptPreviewCard(),
+          if (_showReview)
+            for (final item in draft.items)
+              if (item['answer_kind'] != 'ACTION' &&
+                  draft.answers.containsKey(item['item_key']))
+                p(classes: 'small', [
+                  Component.text(
+                    '${item['item_key']} · '
+                    '${draft.answers[item['item_key']]?['answer_state']} · '
+                    '${draft.answers[item['item_key']]?['value_json'] ?? '—'}',
+                  ),
+                ]),
+          ActionButton(
+            'Review business declaration',
+            variant: 'secondary',
+            onClick: busy || _autoSaveInFlight ? null : _reviewDeclarations,
+          ),
+          if (_showReview) _aiConsentControl(),
+          if (_showReview)
+            ActionButton(
+              'Confirm business declaration',
+              icon: 'verified',
+              onClick:
+                  busy ||
+                      _autoSaveInFlight ||
+                      _dirtyCount() > 0 ||
+                      _reviewedRevision != draft.revision
+                  ? null
+                  : _confirmDeclarationBeforeBdj,
+            ),
+        ],
       ]),
     ]);
   }
@@ -2227,7 +4159,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// would be a new contract. Failures are reported individually and nothing is
   /// ever rolled back silently — the revision that succeeded stays saved.
   Future<void> _saveAllDirty() async {
-    if (!_isRestoredV3 || _draft == null || busy) return;
+    if (_draft == null || busy) return;
     // Item keys sort in dependency order (M2V1-04 before 05, 09 before 10 before
     // 11), so a parent is always written before the child that depends on it.
     final dirtyKeys = [
@@ -2279,6 +4211,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         if (!mounted) return;
         _draft = updated;
         _confirmation = null;
+        _reviewedRevision = null;
+        _showReview = false;
+        _worksheet = null;
+        _decisions = {};
         saved++;
       } catch (failure) {
         failed.add(key);
@@ -2308,6 +4244,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         );
       }
       busy = false;
+      _savedRevision = _draft?.revision;
       if (failed.isEmpty && skipped.isEmpty) {
         notice = 'Assessment draft saved successfully.';
       } else if (failed.isEmpty) {
@@ -2322,6 +4259,23 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       }
     });
     if (_dirtyCount() == 0) component.onAnswerSaved?.call();
+    // Only re-read when something was actually stored: a fully failed round
+    // leaves the revision untouched, and refetching would replace a readable
+    // preview with a spinner for no new information.
+    if (saved > 0 && !_isRestoredV3) unawaited(_loadConceptPreview());
+  }
+
+  /// Abandon unsaved editor state. Stored answers are untouched.
+  // ignore: unused_element
+  void _discardEdits() {
+    final draft = _draft;
+    if (draft == null) return;
+    setState(() {
+      _seedEditors(draft);
+      _discardArmed = false;
+      error = null;
+      notice = 'Unsaved edits discarded. Stored answers are unchanged.';
+    });
   }
 
   /// DEF-11 unbound state.

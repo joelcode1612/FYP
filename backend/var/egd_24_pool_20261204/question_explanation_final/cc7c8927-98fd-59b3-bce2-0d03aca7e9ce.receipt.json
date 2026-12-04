@@ -1,0 +1,127 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4674,
+      "completion_tokens": 4236,
+      "total_tokens": 8910
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "504a9041fd03deeeb873ec37872bce95655f22ff094677b696a401529037e7ef",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "fed4278b-7cac-4549-a480-823727936821",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "3f8dcfe779e8a81a6aa655fdfe94db123e62065fb770934d9e2330c2408d6ad6",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "eeddeed2e8695667bf00ade15f4ab25a9f6fb0cc7f8613c1cb3c8fc7025620fa"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4674,
+      "completion_tokens": 4236,
+      "total_tokens": 8910
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "504a9041fd03deeeb873ec37872bce95655f22ff094677b696a401529037e7ef"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "e180a89b188497c02db4b18875279ad551bc1d68b0d22a09bfccb9240c5530e8",
+    "snapshot_id": "89fcbaa8-d119-4e76-b360-1fd3e4ecf035",
+    "used_claim_ids": [
+      "TECH:89fcbaa8-d119-4e76-b360-1fd3e4ecf035"
+    ],
+    "headline": "Synthetic technical explanation preserves a flat tied category distribution and consistent measurement display.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60.\nSTU=10/60; percentage=16.6667\nBREAK=10/60; percentage=16.6667\nGROUP=10/60; percentage=16.6667\nSOLO=10/60; percentage=16.6667\nTAKE=10/60; percentage=16.6667\nNONE=10/60; percentage=16.6667\nHighest codes: STU, BREAK, GROUP, SOLO, TAKE, NONE\nLowest codes: STU, BREAK, GROUP, SOLO, TAKE, NONE",
+    "research_interpretation": "The persisted synthetic measurements show a flat tied distribution, which is technically meaningful for verifying option capture, denominator consistency and tie preservation. The explanation should remain confined to technical test coverage, data flow and measurement/explanation consistency rather than substantive interpretation of respondent preferences.",
+    "planning_implication": "Technical planning can use this snapshot for explanation-layer checks of option echo, denominator consistency and tie preservation; it does not authorize production admission or substantive market planning.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation is limited to technical test coverage, data flow and measurement/explanation consistency.",
+    "summary": "The synthetic technical snapshot preserves a flat tied category distribution and consistent measurement display. It remains technical test evidence with production admission held.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "STU",
+        "label": "Studying or doing coursework",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "BREAK",
+        "label": "A short break between classes or study sessions",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "GROUP",
+        "label": "Meeting friends or a study group",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "SOLO",
+        "label": "A quiet solo break alone",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "TAKE",
+        "label": "Grabbing something to take away",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "NONE",
+        "label": "None of these occasions",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      }
+    ],
+    "highest_codes": [
+      "STU",
+      "BREAK",
+      "GROUP",
+      "SOLO",
+      "TAKE",
+      "NONE"
+    ],
+    "lowest_codes": [
+      "STU",
+      "BREAK",
+      "GROUP",
+      "SOLO",
+      "TAKE",
+      "NONE"
+    ]
+  }
+}

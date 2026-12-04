@@ -39,7 +39,7 @@ def _write_artifacts(tmp_path, features=("feature_a", "feature_b")):
 
 def test_load_without_artifact_raises_unavailable(tmp_path):
     loader = ModelLoader(tmp_path)
-    with pytest.raises(ModelUnavailableError, match="No trained model artifact"):
+    with pytest.raises(ModelUnavailableError, match="unavailable"):
         loader.load("pu_model")
 
 
@@ -51,7 +51,7 @@ def test_artifact_without_feature_contract_is_rejected(tmp_path):
 
 def test_load_and_predict_with_valid_artifact(tmp_path):
     _write_artifacts(tmp_path)
-    pu = PULearning(loader=ModelLoader(tmp_path))
+    pu = PULearning(loader=ModelLoader(tmp_path), model_name="pu_model")
     result = pu.predict_or_report(42, {"feature_a": 1.0, "feature_b": 2.0})
     assert result["available"] is True
     assert result["score"] == pytest.approx(0.75)
@@ -61,7 +61,7 @@ def test_load_and_predict_with_valid_artifact(tmp_path):
 
 def test_missing_feature_is_reported_not_imputed(tmp_path):
     _write_artifacts(tmp_path)
-    pu = PULearning(loader=ModelLoader(tmp_path))
+    pu = PULearning(loader=ModelLoader(tmp_path), model_name="pu_model")
     with pytest.raises(ModelUnavailableError, match="missing geospatial features"):
         pu.predict(42, {"feature_a": 1.0})  # feature_b missing
 

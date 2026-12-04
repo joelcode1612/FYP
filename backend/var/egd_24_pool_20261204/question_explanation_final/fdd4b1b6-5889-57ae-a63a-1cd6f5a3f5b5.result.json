@@ -1,0 +1,200 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "9e3fd792-8f0d-4082-b853-43543bf83a0d",
+  "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+  "result_id": "fe3808be-4266-5ef6-85a2-3b2579110e76",
+  "source_fingerprint": "b621986e10df4477b203dfa0200e5bfd7f1bee6d44a77cb4faaf96d0b9266087",
+  "registry_version": "v7-explanation-registry/1/7bd6fdca559370bfa4ac9026bdc3b9e7",
+  "registry_sha256": "7bd6fdca559370bfa4ac9026bdc3b9e7aecabea0132ef70dcb4fadc736cf5bf5",
+  "ruleset_version": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "c82fd0b7-246b-42d1-8e97-471046a28dae",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "7c6f65470e1d37fa7d3fc6dd9713a88a35df933482a01490dc2026ef6fbfaefb",
+    "snapshot_id": "9e3fd792-8f0d-4082-b853-43543bf83a0d",
+    "used_claim_ids": [
+      "TECH:9e3fd792-8f0d-4082-b853-43543bf83a0d"
+    ],
+    "headline": "Synthetic technical test confirms segment-identification measurement flow and explanation consistency.",
+    "observation_interpretation": "Persisted synthetic measurements are echoed verbatim. Q=60; S=60; A=60; V=48. WORK=12/48; percentage=25.0000. VISIT=12/48; percentage=25.0000. BOTH=12/48; percentage=25.0000. NEITHER=12/48; percentage=25.0000. Highest codes: WORK, VISIT, BOTH, NEITHER. Lowest codes: WORK, VISIT, BOTH, NEITHER. The supplied option distribution is tied across the substantive segment-identification options; PNS lacks supplied measurement values and is not represented as a measured check.",
+    "research_interpretation": "The item is a mutually exclusive self-description of relationship to the study area, intended for later linkage to an independently answered interest item. In this synthetic technical run, the persisted funnel, option labels, denominator treatment for substantive options and non-substantive preference handling are available for coverage and data-flow checks. Ties in the supplied option distribution are preserved without converting the synthetic records into customer-demand, market-preference or financial findings.",
+    "planning_implication": "Technical planning may treat the item as wired for measurement coverage, denominator handling and explanation consistency, while keeping the evidence outside production report admission. The non-substantive preference option should remain separately handled when measurement values are absent.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The non-substantive preference option appears in display metadata without supplied measurement values, so it is not represented as a measured check.",
+    "summary": "The item\u2019s synthetic measurement and explanation path is internally traceable, with supplied option evidence echoed and ties preserved; production admission remains held.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "WORK",
+        "label": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "VISIT",
+        "label": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "BOTH",
+        "label": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "NEITHER",
+        "label": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      }
+    ],
+    "highest_codes": [
+      "WORK",
+      "VISIT",
+      "BOTH",
+      "NEITHER"
+    ],
+    "lowest_codes": [
+      "WORK",
+      "VISIT",
+      "BOTH",
+      "NEITHER"
+    ]
+  },
+  "question": {
+    "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+    "question_version": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/7bd6fdca559370bfa4ac9026bdc3b9e7",
+    "registry_sha256": "7bd6fdca559370bfa4ac9026bdc3b9e7aecabea0132ef70dcb4fadc736cf5bf5",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 48,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "WORK": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+      "VISIT": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+      "BOTH": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+      "NEITHER": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+      "PNS": "Prefer not to say"
+    },
+    "display_order": [
+      "WORK",
+      "VISIT",
+      "BOTH",
+      "NEITHER",
+      "PNS"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "9e3fd792-8f0d-4082-b853-43543bf83a0d",
+    "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+    "result_id": "fe3808be-4266-5ef6-85a2-3b2579110e76",
+    "source_fingerprint": "b621986e10df4477b203dfa0200e5bfd7f1bee6d44a77cb4faaf96d0b9266087",
+    "context_id": "7c6f65470e1d37fa7d3fc6dd9713a88a35df933482a01490dc2026ef6fbfaefb",
+    "registry_version": "v7-explanation-registry/1/7bd6fdca559370bfa4ac9026bdc3b9e7",
+    "registry_sha256": "7bd6fdca559370bfa4ac9026bdc3b9e7aecabea0132ef70dcb4fadc736cf5bf5",
+    "ruleset_version": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "c82fd0b7-246b-42d1-8e97-471046a28dae",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:07:27.881400+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test confirms segment-identification measurement flow and explanation consistency.",
+      "observation_interpretation": "Persisted synthetic measurements are echoed verbatim. Q=60; S=60; A=60; V=48. WORK=12/48; percentage=25.0000. VISIT=12/48; percentage=25.0000. BOTH=12/48; percentage=25.0000. NEITHER=12/48; percentage=25.0000. Highest codes: WORK, VISIT, BOTH, NEITHER. Lowest codes: WORK, VISIT, BOTH, NEITHER. The supplied option distribution is tied across the substantive segment-identification options; PNS lacks supplied measurement values and is not represented as a measured check.",
+      "research_interpretation": "The item is a mutually exclusive self-description of relationship to the study area, intended for later linkage to an independently answered interest item. In this synthetic technical run, the persisted funnel, option labels, denominator treatment for substantive options and non-substantive preference handling are available for coverage and data-flow checks. Ties in the supplied option distribution are preserved without converting the synthetic records into customer-demand, market-preference or financial findings.",
+      "planning_implication": "Technical planning may treat the item as wired for measurement coverage, denominator handling and explanation consistency, while keeping the evidence outside production report admission. The non-substantive preference option should remain separately handled when measurement values are absent.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The non-substantive preference option appears in display metadata without supplied measurement values, so it is not represented as a measured check.",
+      "summary": "The item\u2019s synthetic measurement and explanation path is internally traceable, with supplied option evidence echoed and ties preserved; production admission remains held.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:07:00.743262+00:00",
+  "completed_at": "2026-12-04T07:07:28.095669+00:00",
+  "duration_seconds": 27.352
+}

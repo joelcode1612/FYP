@@ -1,0 +1,211 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "00028123-ffcf-4bb5-be5e-eed9e785e8fc",
+  "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+  "result_id": "f7e8dec0-e566-5412-9f2e-99bacbd0e687",
+  "source_fingerprint": "e5b8f7b1dfd1cebe4df33dfadb11ae0138b448fc524b66e86be8bfe66a7431f7",
+  "registry_version": "v7-explanation-registry/1/4b65c43671e90db965cdea27474d8cce",
+  "registry_sha256": "4b65c43671e90db965cdea27474d8cce16594957539e5408d5b5af3ce3a5f3a2",
+  "ruleset_version": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "b0ba3763-1920-4ff6-9968-da69c3f5255d",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "1d561b6041393f73afef27a0d3d2be6c6a1264c6509acd69df1dad78439bdb20",
+    "snapshot_id": "00028123-ffcf-4bb5-be5e-eed9e785e8fc",
+    "used_claim_ids": [
+      "TECH:00028123-ffcf-4bb5-be5e-eed9e785e8fc"
+    ],
+    "headline": "Synthetic technical explanation for a single-select interest measurement",
+    "observation_interpretation": "Q=60; S=60; A=60; V=50.\nVI=10/50; percentage=20.0000\nSI=10/50; percentage=20.0000\nNI=10/50; percentage=20.0000\nVNI=10/50; percentage=20.0000\nDNK=10/50; percentage=20.0000\nHighest codes: VI, SI, NI, VNI, DNK\nLowest codes: VI, SI, NI, VNI, DNK",
+    "research_interpretation": "The stored option counts are uniform across the measured options, and the supplied boundary lists preserve the tied set. This supports checks of test coverage, data flow and measurement/explanation consistency only.",
+    "planning_implication": "The persisted funnel and option-level measurements can be checked for coverage, data flow and explanation consistency. Production admission remains outside this scope; no business action is recommended.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. An approved display label without a persisted measurement is not expanded in the measurement checks.",
+    "summary": "This synthetic technical test supplies a persisted funnel, option-level counts and explanation checks for a single-select item. The evidence supports technical consistency review only and remains held from production admission.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "VI",
+        "label": "Very interested",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "NI",
+        "label": "Neutral",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "VNI",
+        "label": "Not very interested",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "DNK",
+        "label": "Don't know",
+        "count": 10,
+        "denominator": 50,
+        "percentage": "20.0000"
+      }
+    ],
+    "highest_codes": [
+      "VI",
+      "SI",
+      "NI",
+      "VNI",
+      "DNK"
+    ],
+    "lowest_codes": [
+      "VI",
+      "SI",
+      "NI",
+      "VNI",
+      "DNK"
+    ]
+  },
+  "question": {
+    "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+    "question_version": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/4b65c43671e90db965cdea27474d8cce",
+    "registry_sha256": "4b65c43671e90db965cdea27474d8cce16594957539e5408d5b5af3ce3a5f3a2",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 50,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "VI": "Very interested",
+      "SI": "Somewhat interested",
+      "NI": "Neutral",
+      "VNI": "Not very interested",
+      "DNK": "Don't know",
+      "NS": "Prefer not to say"
+    },
+    "display_order": [
+      "VI",
+      "SI",
+      "NI",
+      "VNI",
+      "DNK",
+      "NS"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "00028123-ffcf-4bb5-be5e-eed9e785e8fc",
+    "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+    "result_id": "f7e8dec0-e566-5412-9f2e-99bacbd0e687",
+    "source_fingerprint": "e5b8f7b1dfd1cebe4df33dfadb11ae0138b448fc524b66e86be8bfe66a7431f7",
+    "context_id": "1d561b6041393f73afef27a0d3d2be6c6a1264c6509acd69df1dad78439bdb20",
+    "registry_version": "v7-explanation-registry/1/4b65c43671e90db965cdea27474d8cce",
+    "registry_sha256": "4b65c43671e90db965cdea27474d8cce16594957539e5408d5b5af3ce3a5f3a2",
+    "ruleset_version": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "b0ba3763-1920-4ff6-9968-da69c3f5255d",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:07:20.696678+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical explanation for a single-select interest measurement",
+      "observation_interpretation": "Q=60; S=60; A=60; V=50.\nVI=10/50; percentage=20.0000\nSI=10/50; percentage=20.0000\nNI=10/50; percentage=20.0000\nVNI=10/50; percentage=20.0000\nDNK=10/50; percentage=20.0000\nHighest codes: VI, SI, NI, VNI, DNK\nLowest codes: VI, SI, NI, VNI, DNK",
+      "research_interpretation": "The stored option counts are uniform across the measured options, and the supplied boundary lists preserve the tied set. This supports checks of test coverage, data flow and measurement/explanation consistency only.",
+      "planning_implication": "The persisted funnel and option-level measurements can be checked for coverage, data flow and explanation consistency. Production admission remains outside this scope; no business action is recommended.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. An approved display label without a persisted measurement is not expanded in the measurement checks.",
+      "summary": "This synthetic technical test supplies a persisted funnel, option-level counts and explanation checks for a single-select item. The evidence supports technical consistency review only and remains held from production admission.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:07:02.213911+00:00",
+  "completed_at": "2026-12-04T07:07:20.891555+00:00",
+  "duration_seconds": 18.678
+}

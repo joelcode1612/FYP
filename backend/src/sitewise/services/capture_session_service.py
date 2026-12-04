@@ -29,7 +29,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
@@ -49,6 +49,7 @@ from sitewise.db.models.capture_360 import (
 from sitewise.panorama import plan_compatibility
 from sitewise.services import capture_storage
 from sitewise.services import frame_image_store
+from sitewise.services import job_wake
 from sitewise.services import provider_scope
 
 logger = logging.getLogger("sitewise.capture_session")
@@ -478,6 +479,10 @@ def request_processing(
     record_session.updated_at = _now()
     session.add(record_session)
     session.commit()
+    # §7: the job is durably queued; wake the worker immediately instead of
+    # letting it discover the row on its next poll. A missed wake (no worker
+    # running yet) is harmless — the poll still finds the job.
+    job_wake.notify_job_ready()
     session.refresh(job)
     return job, True
 
@@ -510,6 +515,7 @@ def retry_job(session: Session, *, job_id: uuid.UUID) -> PanoramaJob:
         session.add(record_session)
     session.add(job)
     session.commit()
+    job_wake.notify_job_ready()
     session.refresh(job)
     return job
 
@@ -823,6 +829,127 @@ def fail_job(session: Session, *, job_id: uuid.UUID, message: str) -> None:
         session.add(record_session)
     session.add(job)
     session.commit()
+
+
+def pending_agent_panorama(
+    session: Session, *, property_id: int, user_id: Any,
+    active_panorama_id: Any,
+) -> Panorama | None:
+    """Find the Agent's latest completed replacement for the active tour."""
+    row = session.execute(text("""
+        SELECT p.*
+          FROM fyp.panoramas p
+          JOIN fyp.capture_sessions cs ON cs.id = p.session_id
+          LEFT JOIN fyp.panoramas active ON active.panorama_id = :active_id
+          LEFT JOIN fyp.capture_sessions active_cs ON active_cs.id = active.session_id
+         WHERE p.property_id = :pid AND cs.property_id = p.property_id
+           AND cs.owner_id = :uid AND cs.status = 'completed'
+           AND p.panorama_id IS DISTINCT FROM active.panorama_id
+           AND (active_cs.id IS NULL OR cs.created_at > active_cs.created_at)
+           AND p.published_at IS NULL
+           AND p.verification_status IS DISTINCT FROM 'rejected'
+           AND NULLIF(btrim(p.storage_path), '') IS NOT NULL
+           AND (cs.capture_mode NOT IN :backend_modes OR EXISTS (
+               SELECT 1 FROM fyp.panorama_jobs j
+                WHERE j.session_id = cs.id AND j.status = 'done'
+                  AND j.output_storage_path = p.storage_path
+           ))
+         ORDER BY cs.created_at DESC, p.created_at DESC, p.panorama_id DESC
+         LIMIT 1
+    """).bindparams(bindparam("backend_modes", expanding=True)), {
+        "pid": str(property_id),
+        "uid": str(user_id),
+        "active_id": active_panorama_id,
+        "backend_modes": sorted(BACKEND_STITCH_MODES),
+    }).mappings().first()
+    return Panorama.model_validate(dict(row)) if row is not None else None
+
+
+def agent_panorama_state(
+    session: Session, *, property_id: int, user_id: Any, active_panorama_id: Any
+) -> dict[str, Any]:
+    """One authoritative read of this Agent's panorama lifecycle.
+
+    A 404 from the active endpoint says only "no active panorama"; it does not
+    say whether a capture is running, a job is processing, a candidate is
+    awaiting confirmation or nothing was ever captured. The mobile client
+    previously had to infer that from two 404s and local cache, which produced
+    repeated failed requests for properties that were never captured.
+
+    Every value is READ from the canonical records. ``state`` is one of:
+    ``none`` (no capture session), ``in_progress`` (capturing),
+    ``processing`` (stitching queued/running), ``failed`` (job error),
+    ``awaiting_confirmation`` (candidate exists), ``confirmed`` (active tour
+    pinned), ``cancelled`` or ``unavailable`` (a session completed without a
+    usable candidate).
+    """
+    latest = session.execute(text("""
+        SELECT id, status, capture_mode, created_at
+          FROM fyp.capture_sessions
+         WHERE property_id = :pid AND owner_id = :uid
+         ORDER BY created_at DESC
+         LIMIT 1
+    """), {"pid": str(property_id), "uid": str(user_id)}).mappings().first()
+
+    pending = pending_agent_panorama(
+        session,
+        property_id=property_id,
+        user_id=user_id,
+        active_panorama_id=active_panorama_id,
+    )
+
+    if latest is None:
+        return {
+            "state": "none",
+            "sessionId": None,
+            "sessionStatus": None,
+            "jobStatus": None,
+            "jobError": None,
+            "progress": None,
+            "processingStage": None,
+            "pending": None,
+        }
+
+    job = session.execute(text("""
+        SELECT status, error_message, progress, processing_stage
+          FROM fyp.panorama_jobs
+         WHERE session_id = :sid
+         ORDER BY created_at DESC
+         LIMIT 1
+    """), {"sid": latest["id"]}).mappings().first()
+
+    session_status = (latest["status"] or "").strip()
+    job_status = (job["status"] or "").strip() if job is not None else None
+
+    if pending is not None:
+        state = "awaiting_confirmation"
+    elif active_panorama_id is not None and session_status == "completed":
+        state = "confirmed"
+    elif session_status == "capturing":
+        state = "in_progress"
+    elif job_status in ("queued", "processing"):
+        state = "processing"
+    elif job_status == "error":
+        state = "failed"
+    elif session_status in ("cancelled", "abandoned"):
+        state = "cancelled"
+    elif session_status == "completed":
+        # A completed session whose candidate is neither pending nor active:
+        # the stored panorama was rejected or is already superseded.
+        state = "unavailable"
+    else:
+        state = "none"
+
+    return {
+        "state": state,
+        "sessionId": str(latest["id"]),
+        "sessionStatus": session_status or None,
+        "jobStatus": job_status,
+        "jobError": (job["error_message"] if job is not None else None),
+        "progress": (int(job["progress"]) if job is not None and job["progress"] is not None else None),
+        "processingStage": (job["processing_stage"] if job is not None else None),
+        "pending": pending,
+    }
 
 
 def latest_property_panorama(

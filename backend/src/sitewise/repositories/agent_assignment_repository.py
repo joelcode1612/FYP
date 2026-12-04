@@ -93,9 +93,34 @@ SELECT
     p.availability,
     p.is_published,
     p.verification_status,
+    -- Presentation flag for the task card: an ACTIVE ownership document with
+    -- a storage key. The authoritative readability check remains in
+    -- agent_inspection_policy.ownership_proof_state / readiness.
+    EXISTS (
+        SELECT 1 FROM fyp.verification_document od
+         WHERE od.property_id = p.id
+           AND od.verification_type = 'ownership'
+           AND od.status = 'active'
+           AND od.storage_key IS NOT NULL AND btrim(od.storage_key) <> ''
+    ) AS ownership_proof_registered,
+    -- Batched first approximation for cards. For active assignments staff.py
+    -- overwrites this with the authoritative readability result already
+    -- computed by readiness, so no card issues its own storage request.
+    EXISTS (
+        SELECT 1 FROM fyp.verification_document od
+         WHERE od.property_id = p.id
+           AND od.verification_type = 'ownership'
+           AND od.status = 'active'
+           AND od.storage_key IS NOT NULL AND btrim(od.storage_key) <> ''
+    ) AS ownership_proof_uploaded,
     p.rejection_reason,
     p.owner_user_id,
     photo.url AS image_url,
+    -- Same authoritative photo table as the thumbnail above. One scalar per
+    -- listing; no second URL store and no per-card requests.
+    (SELECT count(*) FROM fyp.property_photos ph
+      WHERE ph.property_id = p.id
+        AND ph.url IS NOT NULL AND btrim(ph.url) <> '') AS photo_count,
     pv.listing_status AS verification_listing_status,
     pv.ownership_status AS verification_ownership_status,
     pv.latest_note AS verification_latest_note,
@@ -139,6 +164,11 @@ def _task_projection(data: dict[str, Any]) -> dict[str, Any]:
     stage = (data.get("verification_status") or "").strip()
     listing_status = data.get("verification_listing_status")
     ownership_status = data.get("verification_ownership_status")
+    # One field name across the dashboard, assigned list and verification
+    # screen. Readiness already uses this exact string; the assignment list
+    # used to expose only ``verification_ownership_status``, so the shared
+    # model saw null and the card fell back to "Required".
+    data["ownership_submission_status"] = ownership_status
 
     data["missing_required_fields"] = (
         listing_completeness_errors(data, require_availability=False)

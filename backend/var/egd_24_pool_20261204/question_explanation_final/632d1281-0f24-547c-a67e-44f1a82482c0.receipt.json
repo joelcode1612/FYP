@@ -1,0 +1,100 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4129,
+      "completion_tokens": 2776,
+      "total_tokens": 6905
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "5a5f6d84fa558c824427012cfcfe0f3da54a7dd76c3545ac8c2c6fb196ac3cbe",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "6c30bdc2-8c9c-49ff-9442-0eb8fb3124c2",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "99c0c3081175547f898386fef08a3f5cc5bb6e4554472dd65c5529a725a03783",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "bf8268cfffb3f0aabb95711a3df67e5b427103b617fd0f8c5a4a4fee62fd804e"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4129,
+      "completion_tokens": 2776,
+      "total_tokens": 6905
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "5a5f6d84fa558c824427012cfcfe0f3da54a7dd76c3545ac8c2c6fb196ac3cbe"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "546a9c5efc58d9766a98af5bfbe7d638366e21c3cd43a3bdc63061ed2c0bcf93",
+    "snapshot_id": "26a38407-7fdd-4ba9-a634-07c9627387e3",
+    "used_claim_ids": [
+      "TECH:26a38407-7fdd-4ba9-a634-07c9627387e3"
+    ],
+    "headline": "Synthetic technical test shows consistent option accounting and explanation-safe measurement metadata",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60. DEL=20/60; percentage=33.3333. TAKE=20/60; percentage=33.3333. NOPREF=20/60; percentage=33.3333. Highest codes: DEL, TAKE, NOPREF. Lowest codes: DEL, TAKE, NOPREF. The displayed categories are tied; the persisted option values align with the supplied metadata.",
+    "research_interpretation": "The synthetic record exercises the single-select measurement path, including display order, denominator accounting, and handling of a neutral no-preference category. It supports technical verification of how saved option counts and percentages are surfaced for explanation, rather than substantive interpretation.",
+    "planning_implication": "Technical planning implication is limited to test coverage, traceability, and measurement/explanation consistency for the explanation layer.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The evidence is limited to consistency observations on the supplied technical record.",
+    "summary": "The supplied synthetic technical test supports explanation-layer consistency checks for the measurement path. The displayed categories are tied, and the explanation preserves that tie qualitatively without substantive interpretation.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "DEL",
+        "label": "Delivery to my location",
+        "count": 20,
+        "denominator": 60,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "TAKE",
+        "label": "Takeaway to eat elsewhere",
+        "count": 20,
+        "denominator": 60,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "NOPREF",
+        "label": "No preference between these",
+        "count": 20,
+        "denominator": 60,
+        "percentage": "33.3333"
+      }
+    ],
+    "highest_codes": [
+      "DEL",
+      "TAKE",
+      "NOPREF"
+    ],
+    "lowest_codes": [
+      "DEL",
+      "TAKE",
+      "NOPREF"
+    ]
+  }
+}

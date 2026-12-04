@@ -17,7 +17,7 @@ import 'package:fyp/shared/presentation/components/mobile_skeleton.dart';
 /// **Favourites** — the fourth tab of the five-tab Entrepreneur dock.
 ///
 /// It replaces the "My Spaces" tab. A favourite is a row in
-/// `public.favourite_property` written through the authenticated
+/// `fyp.favorite_property` written through the authenticated
 /// `/api/v1/saved-properties` endpoints, so this screen adds no model,
 /// endpoint or table: the bookmark state is the shared [AppState.saved] set,
 /// which is why saving in Recommendations, in Property Details and here always

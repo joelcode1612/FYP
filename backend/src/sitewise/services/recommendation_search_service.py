@@ -56,11 +56,14 @@ Performance
 
 from __future__ import annotations
 
+from sitewise.repositories.catalog_repository import PUBLIC_CATALOGUE_SQL
+
 import base64
 import binascii
 import hashlib
 import json
 import math
+import re
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
@@ -261,6 +264,7 @@ _CARD_COLUMNS = (
     "p.title",
     "p.address",
     "p.city",
+    "location.locality AS locality",
     "p.state",
     "p.postcode",
     "p.rental_rm",
@@ -270,6 +274,11 @@ _CARD_COLUMNS = (
     "p.property_type",
     "p.image_url",
     "p.suitability_score",
+    # Canonical operational verification, so a card can state the real
+    # lifecycle instead of assuming one. NULL means this research row has no
+    # verified operational listing — never that it was approved.
+    "link.verification_status",
+    "link.is_published",
 )
 
 _MAX_CACHE_ENTRIES = 24
@@ -305,10 +314,8 @@ class SearchCriteria:
     managed_only: bool = False
     management_ids: tuple[str, ...] = ()
 
-    # Dependent location and advanced selections. ``city`` is the district
-    # read from the property address — the research catalogue's ``city``
-    # column is empty for every row, so the address is the authoritative
-    # location source. Missing advanced measurements are never matched.
+    # Dependent location selections: recorded locality, then city.
+    # Missing advanced measurements are never matched.
     city: str | None = None
     location_latitude: float | None = None
     location_longitude: float | None = None
@@ -397,6 +404,11 @@ class _Row:
     property_type: str
     image_url: str | None
     suitability_score: float | None
+    #: Canonical operational listing state. ``None`` means the research row has
+    #: no verified operational link, which the client renders as "not a
+    #: listing" — never as approval.
+    verification_status: str | None = None
+    is_published: bool | None = None
     matches: list[_Match] = field(default_factory=list)
     #: Live expanded64 association score (raw 0-1). Set ONLY by the expanded64
     #: ranking path; legacy rows keep it None so the stored score is used.
@@ -406,11 +418,12 @@ class _Row:
     #: Verified advanced measurements, loaded in ONE batch query. An absent
     #: measurement stays None — never zero, never a guess.
     advanced: dict[str, Any] = field(default_factory=dict)
+    locality: str = ""
 
     @property
     def district(self) -> str:
-        """The City / District shown in the UI: the address prefix."""
-        return str(self.address or "").split(",", 1)[0].strip()
+        """Legacy area label for the city facet, not an administrative district."""
+        return _city_label(self.locality if self.locality.strip() else self.city)
 
     @property
     def pu_score(self) -> float | None:
@@ -422,7 +435,7 @@ class _Row:
         """
         if self.expanded_score is not None:
             return self.expanded_score * 100.0
-        return self.suitability_score
+        return None
 
     @property
     def pu_score_source(self) -> str:
@@ -553,7 +566,8 @@ def _satisfies(row: _Row, criteria: SearchCriteria, *, excluding: str | None) ->
         if not any(needle in value.lower() for value in haystack):
             return False
     if excluding != "city" and criteria.city:
-        if row.district.casefold() != criteria.city.strip().casefold():
+        city = _city_label(criteria.city)
+        if not city or row.district.lower() != city.lower():
             return False
     # Advanced filters use verified measurements only: an unmeasured value
     # can never satisfy a selection. They are analytical columns joined once
@@ -589,6 +603,46 @@ def _value_counts(
         {"value": value, "total": total}
         for value, total in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     ]
+
+
+# SITEWISE_CITY_FACET_V1
+# City is a populated catalogue column, never a listing-address prefix.
+def _city_label(value: Any) -> str:
+    label = " ".join(str(value or "").split())
+    key = label.lower()
+    if key in {"", "unknown", "not recorded", "n/a", "none", "null", "-", "—"}:
+        return ""
+    # A known class of malformed workbook values (e.g. 3-Storey).
+    # Do not guess a replacement geographical location.
+    if re.fullmatch(r"[0-9]+[ -]*(?:storey|story|floor)(?:[ -].*)?", key):
+        return ""
+    return label
+
+
+def _city_counts(rows: list[_Row], *, keep: str | None,
+                 universe: list[_Row]) -> list[dict[str, Any]]:
+    """Case-insensitive city options, scoped counts and stable real labels."""
+    labels: dict[str, str] = {}
+    counts: dict[str, int] = {}
+    for row in rows:
+        label = row.district
+        if not label:
+            continue
+        key = label.lower()
+        labels[key] = min(labels.get(key, label), label)
+        counts[key] = counts.get(key, 0) + 1
+    # Keep a genuine existing city selected at zero count, but never echo an
+    # obsolete address-prefix/listing-title selection as a new city option.
+    selected = _city_label(keep).lower()
+    if selected and selected not in counts:
+        known = sorted({row.district for row in universe
+                        if row.district and row.district.lower() == selected})
+        if known:
+            labels[selected] = known[0]
+            counts[selected] = 0
+    return [{"value": labels[key], "total": total}
+            for key, total in sorted(counts.items(),
+                                     key=lambda item: (-item[1], item[0]))]
 
 
 def _facet_step(lowest: float, highest: float) -> float:
@@ -942,10 +996,9 @@ class RecommendationSearchService:
                 lambda row: row.property_type,
                 keep=active.property_type,
             ),
-            # City / District is derived from the address prefix: the
-            # catalogue's city column is empty for every research row.
-            "cities": _value_counts(
-                scoped["city"], lambda row: row.district, keep=active.city
+            # Real recorded cities; the same normalized values drive search.
+            "cities": _city_counts(
+                scoped["city"], keep=active.city, universe=universe
             ),
             # Advanced options are generated ONLY from properties with a
             # measured value; NULL is never bucketed as zero. Counts are
@@ -1069,15 +1122,11 @@ class RecommendationSearchService:
         """
         from sitewise.ml.pu_expanded import active_expanded_model_name, expanded_scores_many
         from sitewise.ml.model_loader import ModelLoader
-        from sitewise.ml import operational25 as op25
-        from sitewise.ml.pu_variant import resolve_variant
 
-        variant = resolve_variant()
         revision = self._catalogue_revision()
         key = self._cache_key(
             criteria, revision,
-            model_token=(f"operational25:{op25.ARTIFACT_SHA256}"
-                         if variant.key == "operational25" else _expanded_model_token()),
+            model_token=_expanded_model_token(),
         )
         cached = self._cache_get(key)
         if cached is not None:
@@ -1087,18 +1136,9 @@ class RecommendationSearchService:
         self._last_cache_hit = False
         rows = self._query(criteria)
         if rows:
-            if variant.key == "operational25":
-                from sitewise.services.operational25_enrichment import score_for_catalogue_id
-
-                version = variant.version or op25.MODEL_NAME
-                scores = {
-                    row.id: score_for_catalogue_id(self.app_session, row.id)
-                    for row in rows
-                }
-            else:
-                loaded = ModelLoader().load_cached(active_expanded_model_name())
-                version = str(loaded.meta.get("model_variant") or "unknown")
-                scores = expanded_scores_many(self.session, [row.id for row in rows])
+            loaded = ModelLoader().load_cached()
+            version = loaded.meta["model_variant"]
+            scores = expanded_scores_many(self.session, [row.id for row in rows])
             eligible: list[_Row] = []
             for row in rows:
                 row.matches = self._evaluate(row, criteria)
@@ -1216,10 +1256,15 @@ class RecommendationSearchService:
             where.append("(p.city ILIKE :area OR p.address ILIKE :area)")
             params["area"] = f"%{criteria.preferred_area}%"
         if criteria.city:
-            # The research catalogue's city column is empty; its address
-            # prefix is the authoritative district (mirrored in _satisfies).
-            where.append("lower(split_part(p.address, ',', 1)) = lower(:city)")
-            params["city"] = criteria.city.strip()
+            # Match the same recorded area used by the facet and _satisfies.
+            city = _city_label(criteria.city)
+            if not city:
+                return []
+            where.append(
+                "lower(btrim(regexp_replace(coalesce(nullif(btrim(regexp_replace(coalesce(location.locality, ''), '[[:space:]]+', ' ', 'g')), ''), p.city, ''), "
+                "'[[:space:]]+', ' ', 'g'))) = lower(:city)"
+            )
+            params["city"] = city
         if criteria.query:
             where.append(
                 "(p.title ILIKE :q OR p.address ILIKE :q OR p.city ILIKE :q "
@@ -1228,7 +1273,27 @@ class RecommendationSearchService:
             params["q"] = f"%{criteria.query}%"
 
         sql = (
-            f"SELECT {', '.join(_CARD_COLUMNS)} FROM fyp.catalogue_properties p "
+            f"SELECT {', '.join(_CARD_COLUMNS)} "
+            f"FROM ({PUBLIC_CATALOGUE_SQL}) p "
+            "LEFT JOIN fyp.rental_properties link ON link.id = p.rental_property_id "
+            # SITEWISE_LOCALITY_FACET_V2
+            # Match a unique operational property and normalized address.
+            " LEFT JOIN LATERAL ("
+            " SELECT min(a.locality) AS locality"
+            " FROM fyp.rental_properties rp"
+            " JOIN fyp.addresses a ON (a.address_uuid = rp.address_id"
+            " OR a.source_property_id = rp.id)"
+            " WHERE (rp.catalogue_id::text = p.id::text OR rp.id::text = p.id::text)"
+            " AND (a.source_property_id IS NULL OR a.source_property_id = rp.id)"
+            " AND (rp.address_id IS NULL OR a.address_uuid = rp.address_id)"
+            " AND (SELECT count(*) FROM fyp.rental_properties r2"
+            " WHERE r2.catalogue_id::text = p.id::text OR r2.id::text = p.id::text) = 1"
+            " AND (SELECT count(*) FROM fyp.addresses a2"
+            " WHERE a2.address_uuid = rp.address_id OR a2.source_property_id = rp.id) = 1"
+            " AND NOT EXISTS (SELECT 1 FROM fyp.rental_properties r3"
+            " WHERE r3.id <> rp.id AND r3.address_id = a.address_uuid)"
+            " HAVING count(*) = 1"
+            ") location ON TRUE "
             f"WHERE {' AND '.join(where)}"
         )
         rows = self.session.execute(text(sql), params).mappings().all()
@@ -1336,6 +1401,12 @@ class RecommendationSearchService:
             "image_url": row.image_url,
             "latitude": row.latitude,
             "longitude": row.longitude,
+            # The canonical operational state of the linked listing. Both are
+            # NULL for a research row with no verified operational match; the
+            # client maps that to "not a listing" rather than to approval, and
+            # never reads the research `dataset_validation` as verification.
+            "verification_status": row.verification_status,
+            "is_published": row.is_published,
             "research": {
                 # Workbook association index: a relative research ranking
                 # input, never a business-success probability. Under the
@@ -1479,6 +1550,7 @@ def _to_row(row: Any) -> _Row:
         title=str(row["title"] or ""),
         address=str(row["address"] or ""),
         city=str(row["city"] or ""),
+        locality=str(row.get("locality") or ""),
         state=str(row["state"] or ""),
         postcode=str(row["postcode"] or ""),
         rental_rm=float(row["rental_rm"]),
@@ -1488,5 +1560,6 @@ def _to_row(row: Any) -> _Row:
         property_type=str(row["property_type"] or ""),
         image_url=row["image_url"],
         suitability_score=_as_float(row["suitability_score"]),
+        verification_status=row["verification_status"],
+        is_published=row["is_published"],
     )
-

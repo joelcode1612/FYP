@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
@@ -91,12 +92,22 @@ class ProviderPageAppBar extends StatelessWidget
     this.subtitle,
     this.eyebrow = 'SITEWISE PROVIDER',
     this.leading,
+    this.subtitleStyle,
+    this.systemOverlayStyle,
   });
 
   final String title;
   final String? subtitle;
   final String eyebrow;
   final Widget? leading;
+
+  /// Progress pages use a larger, muted subtitle ("View Progress") than the
+  /// compact 11px caption used by the rest of the provider workspace.
+  final TextStyle? subtitleStyle;
+
+  /// A white AppBar needs dark Android status-bar icons. Default stays null so
+  /// every existing caller keeps the platform/theme behaviour it has today.
+  final SystemUiOverlayStyle? systemOverlayStyle;
 
   @override
   Size get preferredSize => const Size.fromHeight(62);
@@ -108,10 +119,13 @@ class ProviderPageAppBar extends StatelessWidget
     backgroundColor: SitewiseM3.paper,
     surfaceTintColor: SitewiseM3.paper,
     foregroundColor: SitewiseM3.ink,
+    systemOverlayStyle: systemOverlayStyle,
     elevation: 0,
     scrolledUnderElevation: 0,
     toolbarHeight: 62,
     titleSpacing: leading == null ? 20 : 12,
+    // A ShapeBorder is the only border configuration here. Supplying both
+    // `shape` and `borderRadius` on a Material trips a framework assert.
     shape: const Border(
       bottom: BorderSide(color: SitewiseM3.divider, width: 1),
     ),
@@ -119,17 +133,19 @@ class ProviderPageAppBar extends StatelessWidget
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          eyebrow,
-          style: const TextStyle(
-            fontFamily: kFontFamily,
-            fontSize: 9,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.1,
-            color: SitewiseColors.action,
+        if (eyebrow.isNotEmpty) ...[
+          Text(
+            eyebrow,
+            style: const TextStyle(
+              fontFamily: kFontFamily,
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.1,
+              color: SitewiseColors.action,
+            ),
           ),
-        ),
-        const SizedBox(height: 3),
+          const SizedBox(height: 3),
+        ],
         Text(
           title,
           maxLines: 1,
@@ -138,8 +154,13 @@ class ProviderPageAppBar extends StatelessWidget
         ),
         if (subtitle != null) ...[
           const SizedBox(height: 2),
-          Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: SitewiseM3.muted)),
+          Text(
+            subtitle!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: subtitleStyle ??
+                const TextStyle(fontSize: 11, color: SitewiseM3.muted),
+          ),
         ],
       ],
     ),

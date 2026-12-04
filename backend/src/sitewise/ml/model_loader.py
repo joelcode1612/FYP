@@ -1,16 +1,8 @@
-"""Backwards-compatible SiteWise PU artifact loader.
+"""Load trusted SiteWise models with the production location artifact pinned."""
 
-Priority for the default model:
-1. backend/src/sitewise/ml/PU_model.joblib (real latest-main artifact)
-2. legacy pu_model.pkl + pu_model_features.json under a configured directory
-
-The new artifact is a dict with keys ``model``, ``features``, ``feature_set``,
-``score_meaning`` and research metadata. Never infer a training feature order
-from database column order. Only load trusted joblib files: pickle can execute
-arbitrary Python code when deserialised.
-"""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -22,6 +14,20 @@ from pathlib import Path
 from sitewise.core.exceptions import ModelUnavailableError
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent
+GENERAL_MODEL_NAME = "Expanded64_v2"
+#: Application-facing name for the general location model. Runtime artifact
+#: identities, metadata and checksums are unchanged by this label.
+GENERAL_MODEL_DESCRIPTIVE_NAME = "Location Suitability Prediction Model (LSPM)"
+GENERAL_MODEL_VERSION = "Expanded64_v2_candidate"
+GENERAL_SCORE_MEANING = (
+    "Uncalibrated association with observed F&B locations in the positive-unlabelled "
+    "research sample. It does not estimate business success."
+)
+_RUNTIME_MODELS = frozenset({GENERAL_MODEL_NAME, "recommender_v3"})
+GENERAL_MODEL_SHA256 = "03873dd73242fa4b40ed76861d3376397d957152661a2baef8599d48a188a7b4"
+# Retired artifacts are NOT part of this repository. They are preserved in the
+# external SiteWise_Research_Archive/historical_models/ directory, which the
+# running application must never load from.
 _NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 
 #: Process-wide deserialised-artifact cache, keyed by the artifact's exact
@@ -93,6 +99,13 @@ class ModelLoader:
     def _find_artifact(self, name: str) -> Path:
         if not _NAME.fullmatch(name):
             raise ModelUnavailableError("Invalid ML artifact name")
+        if self.artifacts_dir.resolve() == ARTIFACTS_DIR and name not in _RUNTIME_MODELS:
+            raise ModelUnavailableError(f"Requested ML artifact {name!r} is unavailable in the runtime.")
+        if name == GENERAL_MODEL_NAME:
+            path = self.artifacts_dir / f"{GENERAL_MODEL_NAME}.joblib"
+            if not path.is_file():
+                raise ModelUnavailableError("Required Expanded64_v2.joblib is missing.")
+            return path
         choices = []
         if name == "pu_model":
             choices.append(self.artifacts_dir / "PU_model.joblib")
@@ -102,15 +115,12 @@ class ModelLoader:
         for path in choices:
             if path.is_file():
                 return path
-        raise ModelUnavailableError(
-            "No trained model artifact found. Expected 'PU_model.joblib' at "
-            f"'{self.artifacts_dir}' or the legacy {name}.pkl."
-        )
+        raise ModelUnavailableError(f"Requested ML artifact {name!r} is unavailable.")
 
-    def load(self, name: str = "pu_model") -> LoadedModel:
+    def load(self, name: str = GENERAL_MODEL_NAME) -> LoadedModel:
         return self._load(name, use_cache=False)
 
-    def load_cached(self, name: str = "pu_model") -> LoadedModel:
+    def load_cached(self, name: str = GENERAL_MODEL_NAME) -> LoadedModel:
         """``load`` with process-wide deserialisation reuse.
 
         Cache identity is the artifact file's (path, mtime_ns, size): a
@@ -143,6 +153,13 @@ class ModelLoader:
 
     def _deserialize(self, name: str, path: Path) -> LoadedModel:
         try:
+            if name == GENERAL_MODEL_NAME:
+                with path.open("rb") as stream:
+                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                if digest != GENERAL_MODEL_SHA256:
+                    raise ModelUnavailableError(
+                        "Expanded64_v2.joblib does not match the validated artifact checksum."
+                    )
             import joblib
             # Required by the committed pickle: global pu_model.BaggedPUClassifier.
             from sitewise.ml import pu_model_compat

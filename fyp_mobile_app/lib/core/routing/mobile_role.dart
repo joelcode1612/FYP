@@ -11,6 +11,13 @@ const Set<String> _ownerOnlyRoutes = {
   '/provider/requests',
 };
 
+/// Editing an EXISTING property from the shared provider form. This is
+/// deliberately a different path from creation: creation stays Owner-only,
+/// while an authorized Agent may resume an assigned property's saved draft.
+/// The property id travels in `settings.arguments`; the route builder refuses
+/// missing/invalid ids, and the backend still decides field-level authority.
+const Set<String> _providerEditRoutes = {'/provider/edit-property'};
+
 /// Routes restricted to property agents.
 const Set<String> _agentOnlyRoutes = {
   '/provider/tasks',
@@ -105,6 +112,10 @@ bool canEnterMobileRoute(AppRole role, String route) {
 
   if (_ownerOnlyRoutes.contains(path)) {
     return role == AppRole.owner;
+  }
+
+  if (_providerEditRoutes.contains(path)) {
+    return _isProviderRole(role);
   }
 
   if (_agentOnlyRoutes.contains(path)) {

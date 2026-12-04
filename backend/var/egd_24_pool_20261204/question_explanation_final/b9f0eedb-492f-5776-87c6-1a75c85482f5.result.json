@@ -1,0 +1,209 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "c6e693d8-629f-481f-8d22-fd99457e61a4",
+  "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+  "result_id": "ae333c69-addf-519b-8353-e1d07ac9c6a2",
+  "source_fingerprint": "f016066ae47a6707b5f47aff124511ceab61850c84357abe0f22993ac67c581b",
+  "registry_version": "v7-explanation-registry/1/3c47ddba536a23b5d37a6c496188964e",
+  "registry_sha256": "3c47ddba536a23b5d37a6c496188964e1c3a38c9f37db8fe72651b59ea7270cf",
+  "ruleset_version": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "fbe00118-3615-43f4-93a3-68e5af721afa",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "03ff754d0993ad95608e3bbc68d041d6073d5b86f1fa0c1da3948d5bc4c88c9d",
+    "snapshot_id": "c6e693d8-629f-481f-8d22-fd99457e61a4",
+    "used_claim_ids": [
+      "TECH:c6e693d8-629f-481f-8d22-fd99457e61a4"
+    ],
+    "headline": "Synthetic technical test shows uniformly populated interest categories",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60\nVI=12/60; percentage=20.0000\nSI=12/60; percentage=20.0000\nN=12/60; percentage=20.0000\nSU=12/60; percentage=20.0000\nVU=12/60; percentage=20.0000\nHighest codes: VI, SI, N, SU, VU\nLowest codes: VI, SI, N, SU, VU\nThe displayed response options are evenly populated in this synthetic technical snapshot, and the supplied ties are preserved across the full option set.",
+    "research_interpretation": "The technical evidence shows that the displayed response categories are represented in the persisted measurement output and that the denominator is consistent with the supplied option counts. This supports test coverage and measurement-to-explanation consistency. It does not support substantive interpretation of interest, demand or viability.",
+    "planning_implication": "Technical planning should retain the displayed option order, exact labels, supplied counts and saved percentages, and the tied category codes when this snapshot is reused. No business recommendation is made.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "summary": "This synthetic technical test records a balanced set of displayed response options with preserved ties, supporting technical checks of measurement display and data flow only. It is not substantive market evidence.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "VI",
+        "label": "Very interested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "N",
+        "label": "Neither interested nor uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SU",
+        "label": "Somewhat uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "VU",
+        "label": "Very uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      }
+    ],
+    "highest_codes": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "VU"
+    ],
+    "lowest_codes": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "VU"
+    ]
+  },
+  "question": {
+    "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+    "question_version": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/3c47ddba536a23b5d37a6c496188964e",
+    "registry_sha256": "3c47ddba536a23b5d37a6c496188964e1c3a38c9f37db8fe72651b59ea7270cf",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "VI": "Very interested",
+      "SI": "Somewhat interested",
+      "N": "Neither interested nor uninterested",
+      "SU": "Somewhat uninterested",
+      "VU": "Very uninterested"
+    },
+    "display_order": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "VU"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "c6e693d8-629f-481f-8d22-fd99457e61a4",
+    "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+    "result_id": "ae333c69-addf-519b-8353-e1d07ac9c6a2",
+    "source_fingerprint": "f016066ae47a6707b5f47aff124511ceab61850c84357abe0f22993ac67c581b",
+    "context_id": "03ff754d0993ad95608e3bbc68d041d6073d5b86f1fa0c1da3948d5bc4c88c9d",
+    "registry_version": "v7-explanation-registry/1/3c47ddba536a23b5d37a6c496188964e",
+    "registry_sha256": "3c47ddba536a23b5d37a6c496188964e1c3a38c9f37db8fe72651b59ea7270cf",
+    "ruleset_version": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "fbe00118-3615-43f4-93a3-68e5af721afa",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:07:02.072353+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test shows uniformly populated interest categories",
+      "observation_interpretation": "Q=60; S=60; A=60; V=60\nVI=12/60; percentage=20.0000\nSI=12/60; percentage=20.0000\nN=12/60; percentage=20.0000\nSU=12/60; percentage=20.0000\nVU=12/60; percentage=20.0000\nHighest codes: VI, SI, N, SU, VU\nLowest codes: VI, SI, N, SU, VU\nThe displayed response options are evenly populated in this synthetic technical snapshot, and the supplied ties are preserved across the full option set.",
+      "research_interpretation": "The technical evidence shows that the displayed response categories are represented in the persisted measurement output and that the denominator is consistent with the supplied option counts. This supports test coverage and measurement-to-explanation consistency. It does not support substantive interpretation of interest, demand or viability.",
+      "planning_implication": "Technical planning should retain the displayed option order, exact labels, supplied counts and saved percentages, and the tied category codes when this snapshot is reused. No business recommendation is made.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+      "summary": "This synthetic technical test records a balanced set of displayed response options with preserved ties, supporting technical checks of measurement display and data flow only. It is not substantive market evidence.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:06:45.083451+00:00",
+  "completed_at": "2026-12-04T07:07:02.206719+00:00",
+  "duration_seconds": 17.123
+}

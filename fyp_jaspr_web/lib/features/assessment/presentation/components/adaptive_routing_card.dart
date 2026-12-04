@@ -67,13 +67,19 @@ class AdaptiveRoutingCard extends StatelessComponent {
             ]),
           _row(
             'In force',
-            summary.adoptedInForce == 0 ? 'None' : '${summary.adoptedInForce}',
+            summary.adoptedInForce + confirmedIndependentCount == 0
+                ? 'None'
+                : '${summary.adoptedInForce + confirmedIndependentCount}',
             DesignOrigin.adoptedRule,
           ),
           _row(
             'Questions decided',
             summary.questionsAffected.isEmpty
-                ? 'None — the fixed core decides every question'
+                ? confirmedIndependentCount > 0
+                      ? '$confirmedIndependentCount independently routed questions'
+                      : independentCount > 0
+                      ? 'Independent decisions await adoption'
+                      : 'No adopted question decisions recorded'
                 : summary.questionsAffected.join(', '),
             DesignOrigin.adoptedRule,
           ),
@@ -92,7 +98,8 @@ class AdaptiveRoutingCard extends StatelessComponent {
             summary.notInForce == 0 ? 'None' : '${summary.notInForce}',
             DesignOrigin.llmCandidate,
           ),
-          _row('Fixed core', 'Q01–Q13 unchanged', DesignOrigin.fixedCore),
+          if (independentCount == 0)
+            _row('Fixed core', 'Q01–Q13 unchanged', DesignOrigin.fixedCore),
         ],
         if (summary.staleRules > 0)
           // A stale rule is a defect to notice, not an ordinary non-application:
@@ -114,7 +121,9 @@ class AdaptiveRoutingCard extends StatelessComponent {
   String _stateLabel() {
     if (note != null) return 'Unreadable';
     if (summary.unknown) return 'Reading';
+    if (confirmedIndependentCount > 0) return 'Independent design adopted';
     if (summary.adoptedInForce > 0) return 'Applied';
+    if (independentCount > 0) return 'Awaiting adoption';
     return 'Fixed core only';
   }
 
@@ -122,6 +131,11 @@ class AdaptiveRoutingCard extends StatelessComponent {
     if (summary.unknown || note != null) {
       return 'Adaptive routing could not be read. Nothing is claimed about it.';
     }
+    if (confirmedIndependentCount > 0) {
+      return 'Independent decisions are adopted. Publication and customer fielding remain separate decisions.';
+    }
+    if (independentCount > 0)
+      return 'Independent decisions are proposed; adoption is required before use.';
     if (summary.testOnlyRules > 0) {
       // Stated because a test rule exists only so the runtime can be exercised.
       // It is never a scientific adoption, and the server does not return it to
