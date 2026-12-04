@@ -1,0 +1,9 @@
+{
+  "error": "WorkflowHeld",
+  "code": "PROVIDER_INCOMPLETE_RESPONSE",
+  "run_id": "0908a374-5d06-4f98-b226-c0c38540efcd",
+  "question_id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+  "started_at": "2026-12-04T07:08:40.387953+00:00",
+  "completed_at": "2026-12-04T07:09:13.189824+00:00",
+  "duration_seconds": 32.802
+}

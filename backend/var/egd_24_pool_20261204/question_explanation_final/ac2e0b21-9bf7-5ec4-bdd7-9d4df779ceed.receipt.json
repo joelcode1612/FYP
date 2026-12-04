@@ -1,0 +1,91 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4076,
+      "completion_tokens": 3879,
+      "total_tokens": 7955
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "816037400c62cca73a7c0ad293659f0e7b4ef24da2dfe1e51e4f7604445639cb",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "a6c95a53-6319-424c-952c-bc51c3c4a2e7",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "0deb2b2f6ee2bc3aa1ec824855a89553c437657ee0d426fd726606f55b31a106",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "71b3c0f990aa3dda94ca173de4fa92822a90ba6e4f623c29d9e519149491cc9f"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4076,
+      "completion_tokens": 3879,
+      "total_tokens": 7955
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "816037400c62cca73a7c0ad293659f0e7b4ef24da2dfe1e51e4f7604445639cb"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "7866d6384246d7357bf4ec7b6a06c634a59cb9faaf6a0ee13e15c8f222b5ce27",
+    "snapshot_id": "7666edae-0aef-4217-8f35-67e2b21ec4f9",
+    "used_claim_ids": [
+      "TECH:7666edae-0aef-4217-8f35-67e2b21ec4f9"
+    ],
+    "headline": "Synthetic technical explanation of a segment-identification support item",
+    "observation_interpretation": "The persisted measurement shows a tied distribution across the substantive response categories, with the non-substantive category absent from the supplied option counts. Q=60; S=60; A=60; V=40. YES_STUDENT=20/40; percentage=50.0000. NO_NOT_STUDENT=20/40; percentage=50.0000. Highest codes: YES_STUDENT, NO_NOT_STUDENT. Lowest codes: YES_STUDENT, NO_NOT_STUDENT.",
+    "research_interpretation": "This confirms that a single-select segment-identification support item can flow through the synthetic evidence context and that saved option records can be echoed without recomputation. The overlap of category extremes indicates the explanation must preserve ties rather than select a sole category. The item is a segment-identification support measure, not an interest, demand or verified-membership finding.",
+    "planning_implication": "For the technical test plan, the explanation layer should continue to consume persisted counts, denominators and saved percentage strings directly, preserve tied category labels, and keep non-substantive responses distinct from substantive denominators. Quality checks should verify that the response distribution, funnel counts and explanation text remain consistent with the persisted snapshot.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. This explanation is limited to persisted technical evidence and does not authorize substantive interpretation.",
+    "summary": "The synthetic technical snapshot supports measurement and explanation consistency for a segment-identification support item. The saved categories are tied, and the explanation preserves all supplied ties and option strings. The item remains a support measure, not a demand or verified-membership result.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "YES_STUDENT",
+        "label": "Yes, I am currently a student",
+        "count": 20,
+        "denominator": 40,
+        "percentage": "50.0000"
+      },
+      {
+        "code": "NO_NOT_STUDENT",
+        "label": "No, I am not currently a student",
+        "count": 20,
+        "denominator": 40,
+        "percentage": "50.0000"
+      }
+    ],
+    "highest_codes": [
+      "YES_STUDENT",
+      "NO_NOT_STUDENT"
+    ],
+    "lowest_codes": [
+      "YES_STUDENT",
+      "NO_NOT_STUDENT"
+    ]
+  }
+}

@@ -290,30 +290,6 @@
 
 /* route flow and counts --------------------------------------------------- */
 
-.cq5 .cq-route-flow {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 12px 0;
-}
-.cq5 .cq-route-flow span {
-  padding: 9px 12px;
-  border: 1px solid #c3d5f7;
-  border-radius: 7px;
-  background: var(--s5-soft);
-  color: var(--s5-blue-dark);
-}
-.cq5 .cq-route-counts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.cq5 .cq-route-counts div { background: #f3f6fb; padding: 10px; border-radius: 8px; }
-.cq5 .cq-route-counts strong,
-.cq5 .cq-route-counts small { display: block; }
-.cq5 .cq-route-counts strong { font-size: 20px; }
-
 /* coverage table ---------------------------------------------------------- */
 
 .cq5 table { border-collapse: collapse; width: 100%; margin-top: 14px; text-align: left; }

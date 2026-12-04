@@ -1,0 +1,2689 @@
+[
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 1788,
+   "overflowX": 0,
+   "overflowY": 1020
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 1712,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 92,
+    "w": 251,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 83,
+    "y": 263,
+    "w": 391,
+    "h": 231,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 84,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 100,
+    "y": 280,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 84,
+    "y": 334,
+    "w": 389,
+    "h": 160,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 488,
+    "y": 263,
+    "w": 391,
+    "h": 293,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 489,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 505,
+    "y": 280,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 489,
+    "y": 334,
+    "w": 389,
+    "h": 222,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 892,
+    "y": 263,
+    "w": 391,
+    "h": 365,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 893,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 1712,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/listings",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 1074,
+   "overflowX": 0,
+   "overflowY": 306
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 998,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Property listings",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 141,
+    "w": 420,
+    "h": 29
+   },
+   "h2": {
+    "text": "Property overview",
+    "fontSize": "18px"
+   },
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 998,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_listings",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/listing-detail?id=EP-03227",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 768,
+   "overflowX": 0,
+   "overflowY": 0
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 248,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Listing review",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 141,
+    "w": 263,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "card stack",
+    "x": 83,
+    "y": 186,
+    "w": 1200,
+    "h": 122,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 248,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_listing_detail",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/users",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 768,
+   "overflowX": 0,
+   "overflowY": 0
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 289,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "User management",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 119,
+    "w": 214,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14.5px",
+    "lineHeight": "23.925px"
+   }
+  },
+  "cards": [],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 289,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_users",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/user-detail?id=harness-entrepreneur",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 768,
+   "overflowX": 0,
+   "overflowY": 0
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 289,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "User details",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 119,
+    "w": 138,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14.5px",
+    "lineHeight": "23.925px"
+   }
+  },
+  "cards": [],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 289,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_user_detail",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/agents",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 816,
+   "overflowX": 0,
+   "overflowY": 48
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 740,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Agent management",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 141,
+    "w": 372,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 83,
+    "y": 331,
+    "w": 1200,
+    "h": 299,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 84,
+    "y": 332,
+    "w": 1198,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 100,
+    "y": 348,
+    "w": 270,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 84,
+    "y": 402,
+    "w": 1198,
+    "h": 227,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "stack ag-roster-panel",
+    "x": 100,
+    "y": 418,
+    "w": 1166,
+    "h": 195,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 83,
+    "y": 644,
+    "w": 1200,
+    "h": 156,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 84,
+    "y": 645,
+    "w": 1198,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 100,
+    "y": 661,
+    "w": 144,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 84,
+    "y": 715,
+    "w": 1198,
+    "h": 85,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 740,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_agents",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/activity",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 768,
+   "overflowX": 0,
+   "overflowY": 0
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 577,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "System activity",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 141,
+    "w": 269,
+    "h": 29
+   },
+   "h2": {
+    "text": "Activity history",
+    "fontSize": "18px"
+   },
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "sa-panel",
+    "x": 83,
+    "y": 211,
+    "w": 1200,
+    "h": 392,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "sa-panel-head",
+    "x": 84,
+    "y": 212,
+    "w": 1198,
+    "h": 83,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 577,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_activity",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/campaigns",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 1115,
+   "overflowX": 0,
+   "overflowY": 347
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 1039,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Survey campaigns",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 141,
+    "w": 497,
+    "h": 29
+   },
+   "h2": {
+    "text": "Research planning is designed but not yet provisioned",
+    "fontSize": "18px"
+   },
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 83,
+    "y": 483,
+    "w": 1200,
+    "h": 262,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 84,
+    "y": 484,
+    "w": 1198,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 100,
+    "y": 500,
+    "w": 168,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 84,
+    "y": 554,
+    "w": 1198,
+    "h": 190,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel panel--flush",
+    "x": 83,
+    "y": 759,
+    "w": 1200,
+    "h": 341,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 84,
+    "y": 760,
+    "w": 1198,
+    "h": 77,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 100,
+    "y": 786,
+    "w": 333,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body panel__body--flush",
+    "x": 84,
+    "y": 837,
+    "w": 1198,
+    "h": 262,
+    "padding": "0px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 1039,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_campaigns",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/surveys",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 909,
+   "overflowX": 0,
+   "overflowY": 141
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 833,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Community surveys",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 141,
+    "w": 497,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 83,
+    "y": 312,
+    "w": 458,
+    "h": 275,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 84,
+    "y": 313,
+    "w": 456,
+    "h": 273,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "ops-card__title",
+    "x": 100,
+    "y": 397,
+    "w": 424,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel",
+    "x": 555,
+    "y": 312,
+    "w": 728,
+    "h": 582,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 556,
+    "y": 313,
+    "w": 726,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 572,
+    "y": 329,
+    "w": 177,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 556,
+    "y": 382,
+    "w": 726,
+    "h": 510,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "ops-card__actions",
+    "x": 572,
+    "y": 811,
+    "w": 694,
+    "h": 44,
+    "padding": "0px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 833,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_surveys",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin/profile",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 848,
+   "overflowX": 0,
+   "overflowY": 80
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 59,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1366,
+   "h": 772,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Profile",
+    "fontSize": "24px",
+    "x": 83,
+    "y": 141,
+    "w": 358,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "card stack",
+    "x": 83,
+    "y": 211,
+    "w": 608,
+    "h": 621,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 59,
+    "y": 76,
+    "w": 1248,
+    "h": 772,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_profile",
+  "group": "admin",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/owner",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 768,
+   "overflowX": 0,
+   "overflowY": 0
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "15px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 14,
+   "y": 14,
+   "w": 1338,
+   "h": 58,
+   "position": "fixed",
+   "padding": "6px 8px 6px 10px",
+   "fontSize": "15px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 86,
+   "w": 1366,
+   "h": 203,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": null,
+   "h2": null,
+   "p": {
+    "fontSize": "14.5px",
+    "lineHeight": "23.925px"
+   }
+  },
+  "cards": [],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 0,
+    "y": 86,
+    "w": 1366,
+    "h": 203,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 32px"
+   }
+  ],
+  "errors": [],
+  "page": "owner_dashboard",
+  "group": "owner",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/owner/properties",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 768,
+   "overflowX": 0,
+   "overflowY": 0
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "15px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 14,
+   "y": 14,
+   "w": 1338,
+   "h": 58,
+   "position": "fixed",
+   "padding": "6px 8px 6px 10px",
+   "fontSize": "15px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 86,
+   "w": 1366,
+   "h": 503,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "My commercial properties",
+    "fontSize": "26px",
+    "x": 32,
+    "y": 151,
+    "w": 497,
+    "h": 31
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "22.4px"
+   }
+  },
+  "cards": [],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 0,
+    "y": 86,
+    "w": 1366,
+    "h": 503,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 32px"
+   }
+  ],
+  "errors": [],
+  "page": "owner_properties",
+  "group": "owner",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/owner/add-property",
+  "viewport": {
+   "w": 1366,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1366,
+   "scrollH": 768,
+   "overflowX": 0,
+   "overflowY": 0
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "15px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 14,
+   "y": 14,
+   "w": 1338,
+   "h": 58,
+   "position": "fixed",
+   "padding": "6px 8px 6px 10px",
+   "fontSize": "15px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 86,
+   "w": 1366,
+   "h": 293,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Add Property",
+    "fontSize": "26px",
+    "x": 32,
+    "y": 151,
+    "w": 497,
+    "h": 31
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "22.4px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "card stack",
+    "x": 32,
+    "y": 255,
+    "w": 1302,
+    "h": 109,
+    "padding": "20px",
+    "fontSize": "15px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 0,
+    "y": 86,
+    "w": 1366,
+    "h": 293,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 32px"
+   }
+  ],
+  "errors": [],
+  "page": "owner_add_property",
+  "group": "owner",
+  "viewportName": "1366x768"
+ },
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 1920,
+   "h": 1080,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1920,
+   "scrollH": 1788,
+   "overflowX": 0,
+   "overflowY": 708
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 336,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1920,
+   "h": 1712,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "24px",
+    "x": 360,
+    "y": 92,
+    "w": 251,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 360,
+    "y": 263,
+    "w": 391,
+    "h": 231,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 361,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 377,
+    "y": 280,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 361,
+    "y": 334,
+    "w": 389,
+    "h": 160,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 765,
+    "y": 263,
+    "w": 391,
+    "h": 293,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 766,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 782,
+    "y": 280,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 766,
+    "y": 334,
+    "w": 389,
+    "h": 222,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 1169,
+    "y": 263,
+    "w": 391,
+    "h": 365,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 1170,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 336,
+    "y": 76,
+    "w": 1248,
+    "h": 1712,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "1920x1080"
+ },
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 1440,
+   "h": 900,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1440,
+   "scrollH": 1788,
+   "overflowX": 0,
+   "overflowY": 888
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 96,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1440,
+   "h": 1712,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "24px",
+    "x": 120,
+    "y": 92,
+    "w": 251,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 120,
+    "y": 263,
+    "w": 391,
+    "h": 231,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 121,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 137,
+    "y": 280,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 121,
+    "y": 334,
+    "w": 389,
+    "h": 160,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 525,
+    "y": 263,
+    "w": 391,
+    "h": 293,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 526,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 542,
+    "y": 280,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 526,
+    "y": 334,
+    "w": 389,
+    "h": 222,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 929,
+    "y": 263,
+    "w": 391,
+    "h": 365,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 930,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 96,
+    "y": 76,
+    "w": 1248,
+    "h": 1712,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "1440x900"
+ },
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 1280,
+   "h": 720,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1280,
+   "scrollH": 1788,
+   "overflowX": 0,
+   "overflowY": 1068
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 16,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1280,
+   "h": 1712,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "24px",
+    "x": 40,
+    "y": 92,
+    "w": 251,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 40,
+    "y": 263,
+    "w": 391,
+    "h": 231,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 41,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 57,
+    "y": 280,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 41,
+    "y": 334,
+    "w": 389,
+    "h": 160,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 445,
+    "y": 263,
+    "w": 391,
+    "h": 293,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 446,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 462,
+    "y": 280,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 446,
+    "y": 334,
+    "w": 389,
+    "h": 222,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 849,
+    "y": 263,
+    "w": 391,
+    "h": 365,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 850,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 16,
+    "y": 76,
+    "w": 1248,
+    "h": 1712,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "1280x720"
+ },
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 1280,
+   "h": 650,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1280,
+   "scrollH": 1788,
+   "overflowX": 0,
+   "overflowY": 1138
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 16,
+   "y": 10,
+   "w": 1248,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1280,
+   "h": 1712,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "24px",
+    "x": 40,
+    "y": 92,
+    "w": 251,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 40,
+    "y": 263,
+    "w": 391,
+    "h": 231,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 41,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 57,
+    "y": 280,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 41,
+    "y": 334,
+    "w": 389,
+    "h": 160,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 445,
+    "y": 263,
+    "w": 391,
+    "h": 293,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 446,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 462,
+    "y": 280,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 446,
+    "y": 334,
+    "w": 389,
+    "h": 222,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 849,
+    "y": 263,
+    "w": 391,
+    "h": 365,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 850,
+    "y": 264,
+    "w": 389,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 16,
+    "y": 76,
+    "w": 1248,
+    "h": 1712,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 24px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "1280x650"
+ },
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 1024,
+   "h": 768,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 1024,
+   "scrollH": 2184,
+   "overflowX": 0,
+   "overflowY": 1416
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "static",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 9,
+   "y": 10,
+   "w": 1006,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 1024,
+   "h": 2108,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "24px",
+    "x": 18,
+    "y": 92,
+    "w": 251,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 18,
+    "y": 361,
+    "w": 488,
+    "h": 231,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 19,
+    "y": 362,
+    "w": 486,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 35,
+    "y": 378,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 19,
+    "y": 431,
+    "w": 486,
+    "h": 160,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 518,
+    "y": 361,
+    "w": 488,
+    "h": 293,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 519,
+    "y": 362,
+    "w": 486,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 535,
+    "y": 378,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 519,
+    "y": 431,
+    "w": 486,
+    "h": 222,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 18,
+    "y": 665,
+    "w": 488,
+    "h": 365,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 19,
+    "y": 666,
+    "w": 486,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 0,
+    "y": 76,
+    "w": 1024,
+    "h": 2108,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 18px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "1024x768"
+ },
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 768,
+   "h": 1024,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 768,
+   "scrollH": 2254,
+   "overflowX": 0,
+   "overflowY": 1230
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "fixed",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 9,
+   "y": 10,
+   "w": 750,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 768,
+   "h": 2178,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "24px",
+    "x": 18,
+    "y": 92,
+    "w": 251,
+    "h": 29
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 18,
+    "y": 361,
+    "w": 360,
+    "h": 231,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 19,
+    "y": 362,
+    "w": 358,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 35,
+    "y": 378,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 19,
+    "y": 431,
+    "w": 358,
+    "h": 160,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 390,
+    "y": 361,
+    "w": 360,
+    "h": 293,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 391,
+    "y": 362,
+    "w": 358,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 407,
+    "y": 378,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 391,
+    "y": 431,
+    "w": 358,
+    "h": 222,
+    "padding": "16px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 18,
+    "y": 665,
+    "w": 360,
+    "h": 365,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 19,
+    "y": 666,
+    "w": 358,
+    "h": 55,
+    "padding": "16px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 0,
+    "y": 76,
+    "w": 768,
+    "h": 2178,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 18px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "768x1024"
+ },
+ {
+  "url": "/admin",
+  "viewport": {
+   "w": 390,
+   "h": 844,
+   "dpr": 1
+  },
+  "doc": {
+   "scrollW": 390,
+   "scrollH": 3030,
+   "overflowX": 0,
+   "overflowY": 2186
+  },
+  "htmlFont": "16px",
+  "bodyFont": "15px",
+  "nav": {
+   "cls": "sidebar",
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "position": "fixed",
+   "padding": "0px",
+   "fontSize": "14px",
+   "display": "none"
+  },
+  "topbar": {
+   "cls": "app-pill",
+   "x": 6,
+   "y": 10,
+   "w": 378,
+   "h": 54,
+   "position": "fixed",
+   "padding": "4px 8px",
+   "fontSize": "14px",
+   "display": "flex"
+  },
+  "main": {
+   "cls": "app-content",
+   "x": 0,
+   "y": 76,
+   "w": 390,
+   "h": 2954,
+   "maxWidth": "none",
+   "padding": "0px",
+   "margin": "0px",
+   "display": "block",
+   "gap": "normal"
+  },
+  "typography": {
+   "h1": {
+    "text": "Dashboard",
+    "fontSize": "22px",
+    "x": 12,
+    "y": 92,
+    "w": 251,
+    "h": 26
+   },
+   "h2": null,
+   "p": {
+    "fontSize": "14px",
+    "lineHeight": "21px"
+   }
+  },
+  "cards": [
+   {
+    "cls": "panel",
+    "x": 12,
+    "y": 470,
+    "w": 366,
+    "h": 215,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 13,
+    "y": 471,
+    "w": 364,
+    "h": 47,
+    "padding": "12px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 25,
+    "y": 483,
+    "w": 153,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 13,
+    "y": 532,
+    "w": 364,
+    "h": 152,
+    "padding": "12px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 12,
+    "y": 697,
+    "w": 366,
+    "h": 277,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 13,
+    "y": 698,
+    "w": 364,
+    "h": 47,
+    "padding": "12px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__title",
+    "x": 25,
+    "y": 710,
+    "w": 155,
+    "h": 23,
+    "padding": "0px",
+    "fontSize": "18px"
+   },
+   {
+    "cls": "panel__body",
+    "x": 13,
+    "y": 759,
+    "w": 364,
+    "h": 214,
+    "padding": "12px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel",
+    "x": 12,
+    "y": 986,
+    "w": 366,
+    "h": 349,
+    "padding": "0px",
+    "fontSize": "14px"
+   },
+   {
+    "cls": "panel__head",
+    "x": 13,
+    "y": 987,
+    "w": 364,
+    "h": 47,
+    "padding": "12px",
+    "fontSize": "14px"
+   }
+  ],
+  "scrollables": [],
+  "sections": [
+   {
+    "tag": "DIV",
+    "cls": "app-content__inner",
+    "x": 0,
+    "y": 76,
+    "w": 390,
+    "h": 2954,
+    "marginTop": "0px",
+    "marginBottom": "0px",
+    "padding": "16px 12px"
+   }
+  ],
+  "errors": [],
+  "page": "admin_dashboard",
+  "group": "admin",
+  "viewportName": "390x844"
+ }
+]

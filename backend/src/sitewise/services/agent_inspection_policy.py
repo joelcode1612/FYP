@@ -288,12 +288,70 @@ def require_current_ownership_confirmation(
     return state
 
 
-def require_submitted_ownership_proof(session: Session, property_id: int) -> None:
-    """An upload and an Admin submission are different operations.
+#: Ownership submission states that mean the Owner has actually submitted the
+#: document for verification. ``not_submitted``, ``rejected`` and any unknown
+#: value are NOT evidence, so they must not unlock Agent editing.
+_SUBMITTED_OWNERSHIP_STATES = ("pending", "under_review", "verified")
 
-    Ownership proof only has to be an uploaded, readable private file here.
-    Formal review is started later, by the assigned Agent, as part of the
-    complete verification package.
+
+def owner_evidence_edit_block(session: Session, property_id: int) -> str | None:
+    """Why an assigned Agent may not edit an OWNER-created listing, or ``None``.
+
+    Accepting an assignment establishes responsibility for the inspection. It is
+    not proof that the Owner has produced the ownership evidence the inspection
+    depends on, and it must not let the Agent rewrite the Owner's listing facts
+    while that evidence is missing.
+
+    The three conditions mirror the owner-owned blocker in
+    ``staff._next_agent_action`` and the matching entry in
+    ``agent_submission_readiness``, so the edit gate, the workflow next action
+    and the submission gate can never disagree:
+
+    1. a READABLE, ACTIVE ownership document exists (an inactive, withdrawn or
+       superseded file does not count -- ``ownership_proof_state`` opens the
+       object before answering);
+    2. the Owner has submitted it for verification;
+    3. no Agent correction request is outstanding -- the Owner is replacing the
+       file, and ``/ownership/send-to-agent`` clears the request when the
+       replacement arrives.
+
+    Unknown evidence status returns a block reason: it never grants editing.
+    """
+    readable, _ = ownership_proof_state(session, property_id)
+    if not readable:
+        return (
+            "The Owner has not submitted readable ownership proof yet, so this "
+            "property's details are read-only for the assigned Agent."
+        )
+    status = ownership_submission_status(session, property_id)
+    if status not in _SUBMITTED_OWNERSHIP_STATES:
+        return (
+            "The Owner has not submitted the ownership proof for verification "
+            "yet, so this property's details are read-only for the assigned "
+            "Agent."
+        )
+    data = session.execute(text(
+        "SELECT inspection_data FROM fyp.agent_listing_assignment "
+        "WHERE listing_id = :pid"
+    ), {"pid": int(property_id)}).mappings().first()
+    correction = ((data or {}).get("inspection_data") or {}).get(
+        "ownership_correction_requested"
+    )
+    if correction:
+        return (
+            "The Owner is replacing the ownership evidence you queried, so this "
+            "property's details stay read-only until the replacement arrives."
+        )
+    return None
+
+
+def require_submitted_ownership_proof(session: Session, property_id: int) -> None:
+    """Require a readable, active ownership document before an Agent request.
+
+    An upload and a submission are different operations: this guard checks the
+    readable file. ``/ownership/request-agent`` records the Owner's submission
+    state ("pending") in the same operation; formal review and confirmation
+    remain with the assigned Agent and the Administrator.
     """
     available, _ = ownership_proof_state(session, property_id)
     if not available:

@@ -27,19 +27,19 @@ def feature_digest(values: dict[str, Any]) -> str:
     """Stable fingerprint of one property's resolved model-feature vector.
 
     Canonical across every consumer (property insights, recommendations, the
-    precompute CLI): keys sorted, floats rounded to 1e-6, None preserved.
+    precompute CLI): keys sorted, exact float values and missing markers preserved.
     A re-measured or corrected feature row therefore produces a different
     cache identity, which is what invalidates its stored explanation.
     """
     payload = json.dumps(
         {
-            name: (None if value is None else round(float(value), 6))
+            name: (None if value is None else float(value))
             for name, value in sorted(values.items())
         },
         separators=(",", ":"),
         sort_keys=True,
     )
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 #: (path, mtime_ns, size) -> sha256. Checksumming the artifact/background on
@@ -198,7 +198,7 @@ def schedule(
     inserted = session.exec(
         sql_text(
             """
-            INSERT INTO fyp.ml_explanation_cache
+            INSERT INTO public.ml_explanation_cache
                 (cache_key, property_id, model_name, model_version, artifact_sha256,
                  background_sha256, method, status, reason, attempt_count, claimed_at,
                  created_at, updated_at)
@@ -228,7 +228,7 @@ def schedule(
     claimed = session.exec(
         sql_text(
             """
-            UPDATE fyp.ml_explanation_cache
+            UPDATE public.ml_explanation_cache
                SET claimed_at = :now,
                    attempt_count = attempt_count + 1,
                    updated_at = :now
@@ -254,7 +254,7 @@ def store_ready(
     session.exec(
         sql_text(
             """
-            INSERT INTO fyp.ml_explanation_cache
+            INSERT INTO public.ml_explanation_cache
                 (cache_key, property_id, model_name, model_version, artifact_sha256,
                  background_sha256, method, status, payload, reason, attempt_count,
                  claimed_at, created_at, updated_at)
@@ -288,7 +288,7 @@ def mark_failed(session: Session, cache_key: str, reason: str) -> None:
     session.exec(
         sql_text(
             """
-            UPDATE fyp.ml_explanation_cache
+            UPDATE public.ml_explanation_cache
                SET status = 'failed', reason = :reason, updated_at = :now
              WHERE cache_key = :cache_key AND status <> 'ready'
             """

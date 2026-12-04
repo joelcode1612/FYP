@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
 import 'package:shared_logic/shared_logic.dart';
 
 import 'package:fyp/core/di/mobile_api_client.dart';
@@ -88,10 +91,107 @@ class PublishedPanorama {
 /// (owner, assigned agent, administrator) — the client sends no identity of
 /// its own and never sees a storage key it could reuse: every viewing URL is
 /// minted fresh by the backend and expires.
+typedef PendingPanorama = ({
+  CanonicalPanorama panorama,
+  String? activePanoramaId,
+});
+
+/// The backend's authoritative panorama lifecycle for one assigned property.
+///
+/// A 404 from the active endpoint only says "no active panorama". It does not
+/// say whether a capture is running, a job is processing, a candidate is
+/// awaiting confirmation, or nothing was ever captured. This single read
+/// answers that, so the client never infers state from a failed request or
+/// from local cache.
+class PanoramaLifecycle {
+  const PanoramaLifecycle({
+    required this.state,
+    this.active,
+    this.pending,
+    this.sessionId,
+    this.jobStatus,
+    this.jobError,
+  });
+
+  /// none | in_progress | processing | failed | awaiting_confirmation |
+  /// confirmed | cancelled | unavailable.
+  final String state;
+  final CanonicalPanorama? active;
+  final CanonicalPanorama? pending;
+  final String? sessionId;
+  final String? jobStatus;
+  final String? jobError;
+
+  bool get awaitingConfirmation =>
+      state == 'awaiting_confirmation' && pending != null;
+  bool get isActive =>
+      state == 'in_progress' || state == 'processing' || state == 'failed';
+  bool get neverCaptured => state == 'none';
+
+  static PanoramaLifecycle fromJson(Map<String, dynamic> json) {
+    CanonicalPanorama? parse(Object? value) {
+      if (value is! Map) return null;
+      final map = Map<String, dynamic>.from(value);
+      final panorama = CanonicalPanorama.fromJson(map);
+      return panorama.panoramaId.isEmpty ? null : panorama;
+    }
+
+    return PanoramaLifecycle(
+      state: '${json['state'] ?? 'none'}',
+      active: parse(json['activePanorama']),
+      pending: parse(json['pendingPanorama']),
+      sessionId: json['sessionId']?.toString(),
+      jobStatus: json['jobStatus']?.toString(),
+      jobError: json['jobError']?.toString(),
+    );
+  }
+}
+
 class ApiPanoramaViewerRepository {
   ApiPanoramaViewerRepository(this._client);
 
   final MobileApiClient _client;
+
+  /// The property's capture/panorama lifecycle in ONE authorized read.
+  ///
+  /// Returns null only when the backend does not expose the state endpoint
+  /// (older server) or the property is not assigned to this Agent; callers
+  /// then fall back to the legacy two-probe path.
+  Future<PanoramaLifecycle?> stateForProperty(int propertyId) async {
+    try {
+      final payload = await _client.get(
+        '/api/v1/360/properties/$propertyId/panorama-state',
+      );
+      return PanoramaLifecycle.fromJson(payload);
+    } on Object {
+      // Not assigned, older backend, or a transient failure: the caller falls
+      // back to the legacy probes. This read must never break the section.
+      return null;
+    }
+  }
+
+  Future<PendingPanorama?> pendingForProperty(int propertyId) async {
+    try {
+      final payload = await _client.get(
+        '/api/v1/360/properties/$propertyId/panorama',
+        query: const {'pending_candidate': 'true'},
+      );
+      final panorama = CanonicalPanorama.fromJson(payload);
+      final activeId = payload['activePanoramaId'] as String?;
+      if (!payload.containsKey('activePanoramaId') ||
+          panorama.propertyId != propertyId ||
+          panorama.panoramaId.isEmpty ||
+          panorama.sessionId.isEmpty ||
+          panorama.panoramaId == activeId) {
+        throw const ResponseFormatFailure(
+          'The panorama response does not identify a pending capture for this property.',
+        );
+      }
+      return (panorama: panorama, activePanoramaId: activeId);
+    } on NotFoundFailure {
+      return null;
+    }
+  }
 
   /// The property's latest canonical panorama, `null` when the backend has
   /// none for this property yet (which is the honest "not captured" state —
@@ -140,9 +240,28 @@ class ApiPanoramaViewerRepository {
   Future<String> viewUrl(String panoramaId) async {
     final payload = await _client.get('/api/v1/360/panoramas/$panoramaId/view');
     final url = payload['viewUrl'];
-    if (url is String && url.isNotEmpty) return url;
+    if (payload['panoramaId'] == panoramaId &&
+        url is String &&
+        url.isNotEmpty) {
+      return url;
+    }
     throw const ResponseFormatFailure(
       'The Sitewise service stored the panorama but returned no viewing URL.',
     );
+  }
+
+  /// Read the existing object, reissuing an expired link once.
+  Future<Uint8List> previewBytes(String panoramaId) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final url = await viewUrl(panoramaId);
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+        return response.bodyBytes;
+      }
+      if (response.statusCode != 401 && response.statusCode != 403) break;
+    }
+    throw const ResponseFormatFailure('The panorama preview is unavailable.');
   }
 }

@@ -62,12 +62,15 @@ class _BusinessConceptPanelState extends State<BusinessConceptPanel> {
       h3([Component.text(available ? 'Provisional business-concept comparison' : 'Insufficient comparable evidence')]),
       p([Component.text('${data['note'] ?? ''}')]),
       for (final item in concepts) _conceptCard(item, available: available),
-      h3([Component.text('Four-class category research (not used to calculate ranks)')]),
-      if (research['available'] == true)
-        for (final item in (research['rankings'] as List? ?? const []).whereType<Map>())
-          p([Component.text('${item['business_type'] ?? ''}: research association ${item['score'] ?? 'unknown'}')])
-      else p([Component.text('Category research model unavailable for this property.')]),
-      p([Component.text('The research model combines bakery, dessert and beverage. Neither ML output measures profitability or licensing.')]),
+      h3([Component.text('Category-specific geographical association (not used to calculate ranks)')]),
+      if (research['category_location_association'] is Map &&
+          research['category_location_association']['available'] == true)
+        p([Component.text(
+          '${research['category_location_association']['category'] ?? ''}: '
+          'P-vs-U proxy ${research['category_location_association']['score'] ?? 'unknown'} (0–1)'
+        )])
+      else p([Component.text('Category association unavailable for this property.')]),
+      p([Component.text('Scores from four separate models are not comparable. Neither ML output measures profitability or licensing.')]),
       for (final flag in (payload['evidence_flags'] as List? ?? const []).take(4))
         p([Component.text('• $flag')]),
     ]);

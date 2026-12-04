@@ -1,0 +1,104 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4503,
+      "completion_tokens": 4726,
+      "total_tokens": 9229
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "fa3a97d11edf8586b470abd2b3220a80a881e0d7f9897ca9f0b1351c8a122a83",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "b1343d57-a498-4da3-b2e0-7395cb464ce5",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "63e066e39df5ffc3aaa51924079e642c91bcb1f1a2383f0a9f641a6a0f883267",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "e2dd9078e30416be6673dc450e8c5eedd0b4acd4c84c94827bf86595a260c9e0"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4503,
+      "completion_tokens": 4726,
+      "total_tokens": 9229
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "fa3a97d11edf8586b470abd2b3220a80a881e0d7f9897ca9f0b1351c8a122a83"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "f6deecb38aefec84f3e89698eda87956dc9a4dafb15a45bbe574deb668c84feb",
+    "snapshot_id": "c669bad9-f9b8-4b52-9c17-eda0d85bb35b",
+    "used_claim_ids": [
+      "TECH:c669bad9-f9b8-4b52-9c17-eda0d85bb35b"
+    ],
+    "headline": "Synthetic technical test shows concentrated category selections and a tie among unselected categories.",
+    "observation_interpretation": "Observation: The synthetic response pattern is concentrated in a category, with a tie among categories recorded without selections. NO_PREFERENCE is non-substantive and is not among the supplied category counts. Q=60; S=60; A=40; V=20. OTHER_BEVERAGES=19/20; percentage=95.0000. BREAD_AND_PASTRIES=1/20; percentage=5.0000. BREAKFAST_AND_LIGHT_MEALS=0/20; percentage=0.0000. OTHER_FOOD_OR_DRINK=0/20; percentage=0.0000. Highest codes: OTHER_BEVERAGES. Lowest codes: BREAKFAST_AND_LIGHT_MEALS, OTHER_FOOD_OR_DRINK.",
+    "research_interpretation": "Technically, the persisted option counts, denominators, percentages, labels and tie flags can be carried through the explanation layer without altering the measurement record. The evidence supports checking coverage of the option set, preserving non-substantive code separation, and verifying that explanation text echoes the persisted categories and ties. It does not establish real preference or demand.",
+    "planning_implication": "For technical planning, the demonstrated implication is that the explanation layer can relay the persisted measurement metadata and disclose its synthetic status. Any move beyond technical explanation requires separate authorization, instrument-gate clearance and report admission; no business action follows from this evidence.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The evidence is synthetic, non-reportable and not admitted; diagnostic aggregates do not authorize customer-demand findings or production report admission.",
+    "summary": "This synthetic technical snapshot supports only explanation and consistency checks; it does not support customer-demand, market-preference or financial-viability conclusions.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "OTHER_BEVERAGES",
+        "label": "Other beverages",
+        "count": 19,
+        "denominator": 20,
+        "percentage": "95.0000"
+      },
+      {
+        "code": "BREAD_AND_PASTRIES",
+        "label": "Bread and pastries",
+        "count": 1,
+        "denominator": 20,
+        "percentage": "5.0000"
+      },
+      {
+        "code": "BREAKFAST_AND_LIGHT_MEALS",
+        "label": "Breakfast and light meals",
+        "count": 0,
+        "denominator": 20,
+        "percentage": "0.0000"
+      },
+      {
+        "code": "OTHER_FOOD_OR_DRINK",
+        "label": "Other food or drink",
+        "count": 0,
+        "denominator": 20,
+        "percentage": "0.0000"
+      }
+    ],
+    "highest_codes": [
+      "OTHER_BEVERAGES"
+    ],
+    "lowest_codes": [
+      "BREAKFAST_AND_LIGHT_MEALS",
+      "OTHER_FOOD_OR_DRINK"
+    ]
+  }
+}

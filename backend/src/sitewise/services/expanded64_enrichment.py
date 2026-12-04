@@ -15,7 +15,7 @@ from sitewise.core.config import settings
 from sitewise.db.analytics_session import analytics_engine
 from sitewise.ml.expanded64_feature_definitions import DEFINITIONS_VERSION, definition_versions
 from sitewise.ml.expanded64_network import Expanded64CoordinateExtractor
-from sitewise.ml.model_loader import ModelLoader
+from sitewise.ml.model_loader import GENERAL_MODEL_NAME, GENERAL_MODEL_SHA256, GENERAL_MODEL_VERSION, ModelLoader
 from sitewise.ml.pu_expanded import (
     EXPANDED_COORDINATE_VERSION, STANDARDIZED_V2_FEATURES,
     active_expanded_model_name, coordinate_input_validated,
@@ -155,10 +155,6 @@ def enqueue(session: Session, property_id: int, *, category: str | None = None,
                   "phase": "population" if key in ("age", "population") else "postgis",
                   "hash": hash_value, "version": VERSION, "force": force}).rowcount
         queued = queued or bool(count)
-    if category is None and settings.pu_model_variant == "operational25":
-        from sitewise.services.operational25_enrichment import enqueue as enqueue_operational25
-
-        queued = enqueue_operational25(session, property_id, force=force) or queued
     return queued
 
 
@@ -194,12 +190,7 @@ def enqueue_outstanding(session: Session, property_id: int, *, full: bool = Fals
     if not targets:
         return {"queued": [], "reason": "Every category is already current for these coordinates."}
     queued = [name for name in targets if enqueue(session, property_id, category=name, force=True)]
-    if full and settings.pu_model_variant == "operational25":
-        from sitewise.services.operational25_enrichment import enqueue as enqueue_operational25
-
-        enqueue_operational25(session, property_id, force=True)
-    if queued:
-        return {"queued": queued, "reason": None}
+    return {"queued": queued, "reason": None}
     in_flight = any(
         state in ("pending", "running")
         for state in session.execute(text("""
@@ -386,7 +377,7 @@ def run_next(session: Session) -> bool:
           AND (q.status='pending' OR (q.status='running' AND q.started_at < now()-interval '5 minutes'))
           AND NOT EXISTS (
               SELECT 1 FROM fyp.property_enrichment_category r
-              WHERE r.property_id=q.property_id AND (r.category IN :categories OR r.category='operational25')
+              WHERE r.property_id=q.property_id AND r.category IN :categories
                 AND r.status='running' AND r.started_at >= now()-interval '5 minutes'
           )
         -- Category first, then property. All eight categories of one listing are
@@ -410,7 +401,7 @@ def run_next(session: Session) -> bool:
     # Another worker may have committed its claim after this SELECT's snapshot.
     active = session.execute(text("""
         SELECT 1 FROM fyp.property_enrichment_category
-        WHERE property_id=:id AND (category IN :categories OR category='operational25')
+        WHERE property_id=:id AND category IN :categories
           AND status='running' AND started_at >= now()-interval '5 minutes' LIMIT 1
         """).bindparams(bindparam("categories", expanding=True)),
         params | {"categories": JOB_KEYS}).first()
@@ -482,7 +473,7 @@ def run_next(session: Session) -> bool:
     if owned and valid and not matches:
         enqueue(session, job["property_id"])
     session.commit()
-    if owned and matches and settings.pu_model_variant == "expanded64":
+    if owned and matches:
         try:
             _save_expanded_prediction(session, job["property_id"], *listing)
         except Exception as exc:
@@ -648,7 +639,7 @@ def persisted_association(session: Session, property_id: int, latitude, longitud
     statuses = {item["status"] for item in categories.values()}
     overall = next((state for state in ("running", "pending", "failed", "stale", "unavailable", "not_calculated")
                     if state in statuses), "current")
-    result = {"available": False, "score": None, "model_version": active_model,
+    result = {"available": False, "score": None, "model_version": GENERAL_MODEL_VERSION,
               "model_name": active_model,
               "definition_version": DEFINITIONS_VERSION,
               "feature_definition_versions": definition_versions(),
@@ -668,66 +659,41 @@ def persisted_association(session: Session, property_id: int, latitude, longitud
         result["district_context"] = context.get("district_context") or {}
     if not read_score:
         return result | {"_validated_vector": vector, "_required_missing": required}
-    variant = settings.pu_model_variant
-    result["model_variant"] = variant
-    result["model_feature_count"] = len(features) if variant == "expanded64" else None
-    result["model_available_features"] = len(validated) if variant == "expanded64" else None
-    if variant == "expanded64":
-        score = predictions.get("expanded64") or {}
-        if (not required and overall not in ("pending", "running")
-                and score.get("coordinate_hash") == hash_value
-                and score.get("calculation_version") == VERSION
-                and score.get("model_sha256") == _model_digest()
-                and score.get("feature_digest") == _vector_digest(vector)):
-            result.update(score)
-            # A scored property has no unavailability to report. The base dict
-            # always carries the "N required inputs await validation" string,
-            # which is true only of an unscored vector; leaving it beside an
-            # available score invites a client to render the reason instead of
-            # the number.
-            result["unavailable_reason"] = None
-        elif not required:
-            result["unavailable_reason"] = "The current vector has no persisted prediction yet."
-            if not score and overall not in ("pending", "running"):
-                result["prediction_pending"] = True
-        else:
-            # Required inputs are absent for these coordinates, so the property
-            # is unscored. The reason is DERIVED from the measurement state,
-            # not read from a stored non-prediction: naming the exact inputs
-            # lets an operator tell a source gap from a defect, and it stays
-            # correct by construction when the measurements change.
-            missing_required = sorted(required)
-            result["missing_required_inputs"] = missing_required
-            if overall not in ("pending", "running"):
-                result["unavailable_reason"] = (
-                    "Not scored: required inputs unavailable at these coordinates — "
-                    + ", ".join(missing_required)
-                )
-                result["prediction_unavailable"] = True
-    elif variant == "operational25":
-        from sitewise.services.operational25_enrichment import persisted
-
-        if not schema_unavailable:
-            try:
-                with session.begin_nested():
-                    prediction = persisted(session, property_id, latitude, longitude)
-            except SQLAlchemyError:
-                prediction = {}
-            if prediction.get("queue_status") in ("pending", "running"):
-                result["calculation_status"] = prediction["queue_status"]
-            coverage = prediction.get("feature_coverage") or {}
-            result["model_feature_count"] = 25
-            result["model_available_features"] = coverage.get("validated")
-            if prediction.get("available"):
-                result.update(available=True, score=prediction["pu_score"],
-                              model_version=prediction["model_version"],
-                              score_meaning="Association with positive examples in the PU training data.",
-                              explanation=prediction.get("explanation"),
-                              explanation_unavailable_reason=prediction.get("explanation_unavailable_reason"))
-            else:
-                result["unavailable_reason"] = "A current Operational25 prediction is unavailable."
+    result.update(model_variant="expanded64", model_feature_count=len(features),
+                  model_available_features=len(validated))
+    score = predictions.get("expanded64") or {}
+    if (not required and overall not in ("pending", "running")
+            and score.get("coordinate_hash") == hash_value
+            and score.get("calculation_version") == VERSION
+            and score.get("model_name") == GENERAL_MODEL_NAME
+            and score.get("model_version") == GENERAL_MODEL_VERSION
+            and score.get("model_sha256") == _model_digest() == GENERAL_MODEL_SHA256
+            and score.get("feature_digest") == _vector_digest(vector)):
+        result.update(score)
+        # A scored property has no unavailability to report. The base dict
+        # always carries the "N required inputs await validation" string,
+        # which is true only of an unscored vector; leaving it beside an
+        # available score invites a client to render the reason instead of
+        # the number.
+        result["unavailable_reason"] = None
+    elif not required:
+        result["unavailable_reason"] = "The current vector has no persisted prediction yet."
+        if not score and overall not in ("pending", "running"):
+            result["prediction_pending"] = True
     else:
-        result["unavailable_reason"] = "The configured model has no verified current-coordinate contract for this property."
+        # Required inputs are absent for these coordinates, so the property
+        # is unscored. The reason is DERIVED from the measurement state,
+        # not read from a stored non-prediction: naming the exact inputs
+        # lets an operator tell a source gap from a defect, and it stays
+        # correct by construction when the measurements change.
+        missing_required = sorted(required)
+        result["missing_required_inputs"] = missing_required
+        if overall not in ("pending", "running"):
+            result["unavailable_reason"] = (
+                "Not scored: required inputs unavailable at these coordinates — "
+                + ", ".join(missing_required)
+            )
+            result["prediction_unavailable"] = True
     return result
 
 

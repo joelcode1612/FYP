@@ -76,7 +76,7 @@ def _model_capability() -> dict:
     server-side and replaced with a client-safe reason.
     """
     try:
-        loaded = ModelLoader().load("pu_model")
+        loaded = ModelLoader().load_cached()
     except ModelUnavailableError as exc:
         logger.info("Suitability model unavailable: %s", exc)
         contract_problem = "feature contract" in str(exc)
@@ -100,7 +100,7 @@ def _model_capability() -> dict:
     return {
         "available": True,
         "reason": None,
-        "model_version": (loaded.meta or {}).get("version"),
+        "model_version": loaded.meta.get("model_variant"),
     }
 
 

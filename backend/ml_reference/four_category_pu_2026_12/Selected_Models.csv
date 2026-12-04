@@ -1,0 +1,5 @@
+category,config,features,grid_proxy_auc,grid_proxy_ap
+Restaurant,Logistic_61,61,0.7604203397922937,0.5727680583835691
+Cafe / Coffee,ExtraTrees_61,61,0.7158056254580256,0.4400351217259803
+Bakery / Dessert / Beverage,HistGB_54,54,0.6931249900733685,0.39097591132698895
+Fast Food / Takeaway,HistGB_61,61,0.7346070588590856,0.32298282662240546

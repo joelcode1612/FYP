@@ -1,0 +1,195 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "c669bad9-f9b8-4b52-9c17-eda0d85bb35b",
+  "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+  "result_id": "29c9166a-5fa3-54ce-8d7b-2d869fe6540d",
+  "source_fingerprint": "0c7f89b5a66430aacdbc8e06a56183f8b2e2e5511e74b9a6b9e9fc0c8120e440",
+  "registry_version": "v7-explanation-registry/1/f23ebb340d12b6b9f0969d30daab95a4",
+  "registry_sha256": "f23ebb340d12b6b9f0969d30daab95a4abff98404b995923789b0e4e88026e49",
+  "ruleset_version": "7ba7d148227659b2a811af8668cd231355c1e953225c54f77efecddce3c42501",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "b1343d57-a498-4da3-b2e0-7395cb464ce5",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "f6deecb38aefec84f3e89698eda87956dc9a4dafb15a45bbe574deb668c84feb",
+    "snapshot_id": "c669bad9-f9b8-4b52-9c17-eda0d85bb35b",
+    "used_claim_ids": [
+      "TECH:c669bad9-f9b8-4b52-9c17-eda0d85bb35b"
+    ],
+    "headline": "Synthetic technical test shows concentrated category selections and a tie among unselected categories.",
+    "observation_interpretation": "Observation: The synthetic response pattern is concentrated in a category, with a tie among categories recorded without selections. NO_PREFERENCE is non-substantive and is not among the supplied category counts. Q=60; S=60; A=40; V=20. OTHER_BEVERAGES=19/20; percentage=95.0000. BREAD_AND_PASTRIES=1/20; percentage=5.0000. BREAKFAST_AND_LIGHT_MEALS=0/20; percentage=0.0000. OTHER_FOOD_OR_DRINK=0/20; percentage=0.0000. Highest codes: OTHER_BEVERAGES. Lowest codes: BREAKFAST_AND_LIGHT_MEALS, OTHER_FOOD_OR_DRINK.",
+    "research_interpretation": "Technically, the persisted option counts, denominators, percentages, labels and tie flags can be carried through the explanation layer without altering the measurement record. The evidence supports checking coverage of the option set, preserving non-substantive code separation, and verifying that explanation text echoes the persisted categories and ties. It does not establish real preference or demand.",
+    "planning_implication": "For technical planning, the demonstrated implication is that the explanation layer can relay the persisted measurement metadata and disclose its synthetic status. Any move beyond technical explanation requires separate authorization, instrument-gate clearance and report admission; no business action follows from this evidence.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The evidence is synthetic, non-reportable and not admitted; diagnostic aggregates do not authorize customer-demand findings or production report admission.",
+    "summary": "This synthetic technical snapshot supports only explanation and consistency checks; it does not support customer-demand, market-preference or financial-viability conclusions.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "OTHER_BEVERAGES",
+        "label": "Other beverages",
+        "count": 19,
+        "denominator": 20,
+        "percentage": "95.0000"
+      },
+      {
+        "code": "BREAD_AND_PASTRIES",
+        "label": "Bread and pastries",
+        "count": 1,
+        "denominator": 20,
+        "percentage": "5.0000"
+      },
+      {
+        "code": "BREAKFAST_AND_LIGHT_MEALS",
+        "label": "Breakfast and light meals",
+        "count": 0,
+        "denominator": 20,
+        "percentage": "0.0000"
+      },
+      {
+        "code": "OTHER_FOOD_OR_DRINK",
+        "label": "Other food or drink",
+        "count": 0,
+        "denominator": 20,
+        "percentage": "0.0000"
+      }
+    ],
+    "highest_codes": [
+      "OTHER_BEVERAGES"
+    ],
+    "lowest_codes": [
+      "BREAKFAST_AND_LIGHT_MEALS",
+      "OTHER_FOOD_OR_DRINK"
+    ]
+  },
+  "question": {
+    "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+    "question_version": "7ba7d148227659b2a811af8668cd231355c1e953225c54f77efecddce3c42501",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/f23ebb340d12b6b9f0969d30daab95a4",
+    "registry_sha256": "f23ebb340d12b6b9f0969d30daab95a4abff98404b995923789b0e4e88026e49",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 40,
+      "v": 20,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "OTHER_BEVERAGES": "Other beverages",
+      "BREAD_AND_PASTRIES": "Bread and pastries",
+      "BREAKFAST_AND_LIGHT_MEALS": "Breakfast and light meals",
+      "OTHER_FOOD_OR_DRINK": "Other food or drink",
+      "NO_PREFERENCE": "No preference among these categories"
+    },
+    "display_order": [
+      "OTHER_BEVERAGES",
+      "BREAD_AND_PASTRIES",
+      "BREAKFAST_AND_LIGHT_MEALS",
+      "OTHER_FOOD_OR_DRINK",
+      "NO_PREFERENCE"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "c669bad9-f9b8-4b52-9c17-eda0d85bb35b",
+    "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+    "result_id": "29c9166a-5fa3-54ce-8d7b-2d869fe6540d",
+    "source_fingerprint": "0c7f89b5a66430aacdbc8e06a56183f8b2e2e5511e74b9a6b9e9fc0c8120e440",
+    "context_id": "f6deecb38aefec84f3e89698eda87956dc9a4dafb15a45bbe574deb668c84feb",
+    "registry_version": "v7-explanation-registry/1/f23ebb340d12b6b9f0969d30daab95a4",
+    "registry_sha256": "f23ebb340d12b6b9f0969d30daab95a4abff98404b995923789b0e4e88026e49",
+    "ruleset_version": "7ba7d148227659b2a811af8668cd231355c1e953225c54f77efecddce3c42501",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "b1343d57-a498-4da3-b2e0-7395cb464ce5",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:08:40.187702+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test shows concentrated category selections and a tie among unselected categories.",
+      "observation_interpretation": "Observation: The synthetic response pattern is concentrated in a category, with a tie among categories recorded without selections. NO_PREFERENCE is non-substantive and is not among the supplied category counts. Q=60; S=60; A=40; V=20. OTHER_BEVERAGES=19/20; percentage=95.0000. BREAD_AND_PASTRIES=1/20; percentage=5.0000. BREAKFAST_AND_LIGHT_MEALS=0/20; percentage=0.0000. OTHER_FOOD_OR_DRINK=0/20; percentage=0.0000. Highest codes: OTHER_BEVERAGES. Lowest codes: BREAKFAST_AND_LIGHT_MEALS, OTHER_FOOD_OR_DRINK.",
+      "research_interpretation": "Technically, the persisted option counts, denominators, percentages, labels and tie flags can be carried through the explanation layer without altering the measurement record. The evidence supports checking coverage of the option set, preserving non-substantive code separation, and verifying that explanation text echoes the persisted categories and ties. It does not establish real preference or demand.",
+      "planning_implication": "For technical planning, the demonstrated implication is that the explanation layer can relay the persisted measurement metadata and disclose its synthetic status. Any move beyond technical explanation requires separate authorization, instrument-gate clearance and report admission; no business action follows from this evidence.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The evidence is synthetic, non-reportable and not admitted; diagnostic aggregates do not authorize customer-demand findings or production report admission.",
+      "summary": "This synthetic technical snapshot supports only explanation and consistency checks; it does not support customer-demand, market-preference or financial-viability conclusions.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:08:14.755486+00:00",
+  "completed_at": "2026-12-04T07:08:40.376015+00:00",
+  "duration_seconds": 25.621
+}

@@ -630,7 +630,7 @@
 .app-shell.app-shell--admin .sa-page .sa-pager-actions { flex-wrap: wrap; }
 .app-shell.app-shell--admin .sa-page :is(button,input,select,[tabindex]):focus-visible,
 .dialog.dialog--sa-event-details button:focus-visible { outline: 3px solid #a9d3ff !important; outline-offset: 2px; }
-.dialog.dialog--sa-event-details { width: min(760px,100%); max-width: min(760px,calc(100vw - 24px)); }
+.dialog.dialog--sa-event-details { width: min(760px,100%); max-width: min(760px,calc(100% - 24px)); }
 .dialog.dialog--sa-event-details .dialog__title { font-size: 1.5rem; line-height: 1.35; font-weight: 700; }
 .dialog.dialog--sa-event-details .sa-dv-summary { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
 .dialog.dialog--sa-event-details .sa-dv-summary-copy { flex: 1 1 210px; min-width: 0; }

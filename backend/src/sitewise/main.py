@@ -338,7 +338,7 @@ def health_v1() -> dict:
     if db_ok:
         queues = {
             'panorama_worker': 'fyp.panorama_jobs',
-            'explanation_worker': 'public.ml_explanation_cache',
+            'explanation_worker': 'fyp.ml_explanation_cache',
         }
         try:
             with Session(engine) as session:

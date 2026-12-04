@@ -1,0 +1,200 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "d0f24658-f674-445d-a471-96eb77d5d68a",
+  "question_id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+  "result_id": "d46ec7ac-b108-5255-a51e-80e55be117d3",
+  "source_fingerprint": "28a69e91ab951511b87a4e6d9d92aca06cd422badaaded885a8860a12d6308e8",
+  "registry_version": "v7-explanation-registry/1/2f4f29276de0e0719acd9964261dc807",
+  "registry_sha256": "2f4f29276de0e0719acd9964261dc8075454f88637878d32771d48b433945f23",
+  "ruleset_version": "0b472f85e2d28f836667e499c662736676377870599c01a510f5db13a334a3e4",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "ffb5b55b-be51-464b-8a09-958683279405",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "42349fa88999d03001277f4d2b90591bf0fb844937330c7b63364eea41170d44",
+    "snapshot_id": "d0f24658-f674-445d-a471-96eb77d5d68a",
+    "used_claim_ids": [
+      "TECH:d0f24658-f674-445d-a471-96eb77d5d68a"
+    ],
+    "headline": "Synthetic category test evidence is tied across listed options and held from production admission.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=48\nBEV=12/48; percentage=25.0000\nBAKE=12/48; percentage=25.0000\nBREAKFAST=12/48; percentage=25.0000\nOTHER_FOOD=12/48; percentage=25.0000\nHighest codes: BEV, BAKE, BREAKFAST, OTHER_FOOD\nLowest codes: BEV, BAKE, BREAKFAST, OTHER_FOOD",
+    "research_interpretation": "The pass-through indicates the explanation layer can echo persisted option labels, denominators and saved percentage strings without recomputation. It also indicates that a tied distribution can be represented with supplied codes in the designated arrays.",
+    "planning_implication": "Technical planning can treat this as coverage and consistency evidence for the explanation path only; it does not authorize substantive report use, production admission or demand claims.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation is limited to test coverage, data flow and measurement/explanation consistency.",
+    "summary": "The explanation echoes supplied synthetic measurements, preserves the supplied code arrays and repeats the mandatory limitation; technical evidence remains separate from production report admission.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "BEV",
+        "label": "Other beverages",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "BAKE",
+        "label": "Bread and pastries",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "BREAKFAST",
+        "label": "Breakfast and light meals",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "OTHER_FOOD",
+        "label": "Other food or drink",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      }
+    ],
+    "highest_codes": [
+      "BEV",
+      "BAKE",
+      "BREAKFAST",
+      "OTHER_FOOD"
+    ],
+    "lowest_codes": [
+      "BEV",
+      "BAKE",
+      "BREAKFAST",
+      "OTHER_FOOD"
+    ]
+  },
+  "question": {
+    "question_id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+    "question_version": "0b472f85e2d28f836667e499c662736676377870599c01a510f5db13a334a3e4",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/2f4f29276de0e0719acd9964261dc807",
+    "registry_sha256": "2f4f29276de0e0719acd9964261dc8075454f88637878d32771d48b433945f23",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 48,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "BEV": "Other beverages",
+      "BAKE": "Bread and pastries",
+      "BREAKFAST": "Breakfast and light meals",
+      "OTHER_FOOD": "Other food or drink",
+      "NONE": "No preference among these categories"
+    },
+    "display_order": [
+      "BEV",
+      "BAKE",
+      "BREAKFAST",
+      "OTHER_FOOD",
+      "NONE"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "d0f24658-f674-445d-a471-96eb77d5d68a",
+    "question_id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+    "result_id": "d46ec7ac-b108-5255-a51e-80e55be117d3",
+    "source_fingerprint": "28a69e91ab951511b87a4e6d9d92aca06cd422badaaded885a8860a12d6308e8",
+    "context_id": "42349fa88999d03001277f4d2b90591bf0fb844937330c7b63364eea41170d44",
+    "registry_version": "v7-explanation-registry/1/2f4f29276de0e0719acd9964261dc807",
+    "registry_sha256": "2f4f29276de0e0719acd9964261dc8075454f88637878d32771d48b433945f23",
+    "ruleset_version": "0b472f85e2d28f836667e499c662736676377870599c01a510f5db13a334a3e4",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "ffb5b55b-be51-464b-8a09-958683279405",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:07:58.796765+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic category test evidence is tied across listed options and held from production admission.",
+      "observation_interpretation": "Q=60; S=60; A=60; V=48\nBEV=12/48; percentage=25.0000\nBAKE=12/48; percentage=25.0000\nBREAKFAST=12/48; percentage=25.0000\nOTHER_FOOD=12/48; percentage=25.0000\nHighest codes: BEV, BAKE, BREAKFAST, OTHER_FOOD\nLowest codes: BEV, BAKE, BREAKFAST, OTHER_FOOD",
+      "research_interpretation": "The pass-through indicates the explanation layer can echo persisted option labels, denominators and saved percentage strings without recomputation. It also indicates that a tied distribution can be represented with supplied codes in the designated arrays.",
+      "planning_implication": "Technical planning can treat this as coverage and consistency evidence for the explanation path only; it does not authorize substantive report use, production admission or demand claims.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation is limited to test coverage, data flow and measurement/explanation consistency.",
+      "summary": "The explanation echoes supplied synthetic measurements, preserves the supplied code arrays and repeats the mandatory limitation; technical evidence remains separate from production report admission.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:07:28.105116+00:00",
+  "completed_at": "2026-12-04T07:07:59.004706+00:00",
+  "duration_seconds": 30.9
+}

@@ -49,7 +49,7 @@ from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.core.logging import logger
 from sitewise.ml.expanded64_feature_definitions import DEFINITIONS_VERSION as DEFINITION_VERSION
 from sitewise.ml.feature_bridge import FeatureCoverage, bridge_row_for, merge_bridge_features
-from sitewise.ml.model_loader import ModelLoader
+from sitewise.ml.model_loader import GENERAL_MODEL_NAME, GENERAL_SCORE_MEANING, ModelLoader
 from sitewise.ml.property_features import (
     FeatureResolutionError,
     PropertyFeatureBundle,
@@ -57,8 +57,11 @@ from sitewise.ml.property_features import (
 )
 from sitewise.ml.pu_learning import PULearning
 
+#: Retired artifact name, kept ONLY so persisted rows and cached payloads that
+#: still carry it are recognised as belonging to the 64-feature family. It is
+#: not loadable: ``ModelLoader`` refuses it in the runtime directory.
 EXPANDED_MODEL_NAME = "sitewise_pu_64_expanded"
-EXPANDED64_V2_MODEL_NAME = "Expanded64_v2"
+EXPANDED64_V2_MODEL_NAME = GENERAL_MODEL_NAME
 EXPANDED_COORDINATE_VERSION = "expanded64-coordinate-v2"
 
 #: The six inputs standardised for the independent Expanded64_v2 retraining.
@@ -229,10 +232,10 @@ def expanded_policy_split(
     particular are never imputed, because a location outside the GTFS snapshot
     has an unknown transit value rather than a zero.
     """
-    if uses_v2_feature_definitions(model_name):
-        imputable_set = _artifact_imputable(model_name) or V2_IMPUTABLE_FEATURES
-    else:
-        imputable_set = _artifact_imputable(model_name) or IMPUTABLE_FEATURES
+    imputable_set = (
+        ModelLoader().load_cached().model.imputable_features
+        if model_name in (None, EXPANDED64_V2_MODEL_NAME) else IMPUTABLE_FEATURES
+    )
     imputable = [name for name in missing if name in imputable_set]
     required = [name for name in missing if name not in imputable_set]
     return imputable, required
@@ -287,7 +290,7 @@ def _score_property(
     features: dict[str, float | None],
     *,
     missing: list[str],
-    model_name: str = EXPANDED_MODEL_NAME,
+    model_name: str = EXPANDED64_V2_MODEL_NAME,
 ) -> dict[str, Any]:
     """Run the active expanded artifact over one resolved vector (shared by 1 and N)."""
     _expanded_policy_check(missing, model_name=model_name)
@@ -304,10 +307,11 @@ def _score_property(
     }
     result["inference_state"] = "ready" if result.get("available") else "expanded64_inference_unavailable"
     result["layer1_model"] = model_name
+    result["score_meaning"] = GENERAL_SCORE_MEANING
     result["gating"] = {
         "production_ready": False,
         "research_only": True,
-        "expanded_bridge_only": True,
+        "expanded_bridge_only": False,
     }
     return result
 
@@ -459,33 +463,8 @@ def _artifact_imputable(model_name: str | None) -> frozenset[str] | None:
 
 
 def active_expanded_model_name() -> str:
-    """Return the artifact the single existing Expanded64 engine must load.
-
-    The original production artifact remains active by default. The v2 name
-    is used only when explicitly configured and its validated artifact is on
-    disk, so a partially delivered retraining cannot change live scoring.
-    """
-    from sitewise.core.config import settings
-
-    configured = str(
-        getattr(settings, "sitewise_expanded64_v2_model_name", "") or ""
-    ).strip()
-    if not configured:
-        return EXPANDED_MODEL_NAME
-    if configured != EXPANDED64_V2_MODEL_NAME:
-        raise ModelUnavailableError(
-            "SITEWISE_EXPANDED64_V2_MODEL_NAME may only name the validated "
-            f"artifact {EXPANDED64_V2_MODEL_NAME!r}, got {configured!r}"
-        )
-    try:
-        ModelLoader()._find_artifact(configured)
-    except ModelUnavailableError:
-        logger.warning(
-            "Expanded64_v2 is configured but its artifact is not present; "
-            "keeping the original Expanded64 artifact active"
-        )
-        return EXPANDED_MODEL_NAME
-    return configured
+    """The sole general location model. Availability is checked by ModelLoader."""
+    return EXPANDED64_V2_MODEL_NAME
 
 
 def uses_v2_feature_definitions(model_name: str | None = None) -> bool:
@@ -548,7 +527,7 @@ def coordinate_input_validated(
     existing callers and tests never silently receive newly standardised
     values. Runtime paths pass the active artifact explicitly.
     """
-    active = model_name or EXPANDED_MODEL_NAME
+    active = model_name or active_expanded_model_name()
     v2 = uses_v2_feature_definitions(active)
     allowed = VALIDATED_COORDINATE_INPUTS_V2 if v2 else VALIDATED_COORDINATE_INPUTS
     if group not in allowed:
@@ -722,139 +701,21 @@ def expanded_rental_prediction(
 
 
 def expanded_prediction(analytics_session: Session, property_id: str) -> dict[str, Any]:
-    """Score ONE catalogue property with the expanded 64-feature model.
-
-    Same contract as :func:`sitewise.ml.pu_variant.experimental_prediction`:
-    failures are explicit (``available: false`` names the exact missing
-    features) and successful results are cached per (model version, property).
-    """
-    model_name = active_expanded_model_name()
-    loaded = ModelLoader().load_cached(model_name)
-    model_version = str(loaded.meta.get("model_variant") or "unknown")
-    cache_key = (model_version, str(property_id))
-    with _SCORE_CACHE_LOCK:
-        cached = _cached_score(cache_key)
-    if cached is not None:
-        return cached
-
-    try:
-        bundle: PropertyFeatureBundle = PropertyFeatureRepository(analytics_session).get(
-            str(property_id), loaded.feature_names, source="catalog"
-        )
-        coverage = merge_bridge_features(bundle, expected_features=loaded.feature_names)
-        coverage = merge_expanded_bridge_features(coverage, expected_features=loaded.feature_names)
-    except FeatureResolutionError as exc:
-        result = {
-            "property_id": str(property_id),
-            "available": False,
-            "score": None,
-            "reason": f"feature_resolution_failed: {exc}",
-            "score_meaning": "research_positive_label_association_NOT_business_success_probability",
-            "research_only": True,
-            "inference_state": "expanded64_inference_unavailable",
-            "layer1_model": model_name,
-            "feature_coverage": {
-                "feature_count": 64,
-                "available_features": 0,
-                "complete": False,
-                "missing_features": [f"feature_resolution_failed: {exc}"],
-            },
-            "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": True},
-        }
-        return result
-    except Exception as exc:  # noqa: BLE001 - fail closed, never fabricate
-        result = {
-            "property_id": str(property_id),
-            "available": False,
-            "score": None,
-            "reason": f"feature_resolution_failed: {type(exc).__name__}: {exc}",
-            "score_meaning": "research_positive_label_association_NOT_business_success_probability",
-            "research_only": True,
-            "inference_state": "expanded64_inference_unavailable",
-            "layer1_model": model_name,
-            "feature_coverage": {
-                "feature_count": 64,
-                "available_features": 0,
-                "complete": False,
-                "missing_features": [f"feature_resolution_failed: {type(exc).__name__}: {exc}"],
-            },
-            "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": True},
-        }
-        return result
-
-    missing = list(coverage.missing_features)
-    try:
-        result = _score_property(
-            str(property_id), dict(coverage.values), missing=missing, model_name=model_name
-        )
-        result["feature_coverage"].update({
-            "value_sources": dict(coverage.sources),
-            "flags": list(coverage.flags),
-        })
-    except ModelUnavailableError as exc:
-        result = {
-            "property_id": str(property_id),
-            "available": False,
-            "score": None,
-            "reason": str(exc),
-            "score_meaning": "research_positive_label_association_NOT_business_success_probability",
-            "research_only": True,
-            "inference_state": "expanded64_inference_unavailable",
-            "layer1_model": model_name,
-            "feature_coverage": {
-                "feature_count": 64,
-                "available_features": sum(v is not None for v in coverage.values.values()),
-                "complete": False,
-                "missing_features": missing,
-                "value_sources": dict(coverage.sources),
-                "flags": list(coverage.flags),
-            },
-            "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": True},
-        }
-    if result.get("available"):
-        with _SCORE_CACHE_LOCK:
-            _SCORE_CACHE[cache_key] = (monotonic() + _SCORE_CACHE_TTL, result)
-    return result
+    """Resolve and score the same inputs used by ranking and explanations."""
+    return expanded_scores_many(analytics_session, [str(property_id)])[str(property_id)]
 
 
 def expanded_display_scores(
     analytics_session: Session, property_ids: list[str]
 ) -> dict[str, float]:
-    """Return available expanded64 scores on the 0–100 display scale.
-
-    Two sources, in this order:
-
-    1. The historical research bridge (``expanded_scores_many``), which is the
-       established catalogue path and the only one that can reproduce a
-       research subject's training vector.
-    2. The association the enrichment worker persisted for this property's
-       CURRENT coordinates, used only for references the bridge cannot resolve
-       — in practice listings added through the app, which have no research
-       snapshot at all. Without it a newly added listing was measured and
-       scored by the worker and still displayed as "not scored".
-    """
-    if not property_ids:
-        return {}
-    scores: dict[str, dict[str, Any]] = {}
+    """Return v2 scores on the 0–100 display scale."""
     try:
         with analytics_session.begin_nested():
             scores = expanded_scores_many(analytics_session, property_ids)
     except (ModelUnavailableError, SQLAlchemyError):
-        logger.warning("Expanded64 property scores are unavailable", exc_info=True)
-    display = {
-        property_id: float(entry["score"]) * 100.0
-        for property_id, entry in scores.items()
-        if entry.get("available")
-    }
-    missing = [str(property_id) for property_id in property_ids
-               if str(property_id) not in display]
-    if missing:
-        try:
-            with analytics_session.begin_nested():
-                display.update(_persisted_display_scores(analytics_session, missing))
-        except SQLAlchemyError:
-            logger.warning("Persisted Expanded64 scores are unavailable", exc_info=True)
-    return display
+        logger.warning("Expanded64 v2 property scores are unavailable", exc_info=True)
+        return {}
+    return {ref: float(item["score"]) * 100 for ref, item in scores.items() if item.get("available")}
 
 
 @lru_cache(maxsize=4)
@@ -875,53 +736,6 @@ def active_artifact_sha256() -> str | None:
     except (ModelUnavailableError, OSError):
         return None
     return _file_sha256(str(path), stat.st_mtime_ns, stat.st_size)
-
-
-def _persisted_display_scores(
-    analytics_session: Session, property_ids: list[str]
-) -> dict[str, float]:
-    """Association already persisted for these properties' current coordinates.
-
-    Read-only. A row qualifies only when it is available AND was produced by the
-    ACTIVE artifact, so a prediction written by a previous model (or against
-    coordinates that have since moved) can never be displayed under the current
-    model's name.
-    """
-    model_name = active_expanded_model_name()
-    digest = active_artifact_sha256()
-    if digest is None:
-        return {}
-    try:
-        rows = analytics_session.execute(
-            sql_text("""
-                SELECT COALESCE(p.catalogue_id, p.id::text) AS catalogue_ref,
-                       p.id::text AS numeric_ref,
-                       g.pu_inference_snapshot -> 'expanded64' AS payload
-                FROM fyp.rental_properties p
-                JOIN fyp.property_geospatial_features g ON g.property_id = p.id
-                WHERE p.catalogue_id = ANY(:ids) OR p.id::text = ANY(:ids)
-                """),
-            {"ids": [str(property_id) for property_id in property_ids]},
-        ).mappings().all()
-    except SQLAlchemyError:
-        return {}
-    wanted = {str(property_id) for property_id in property_ids}
-    found: dict[str, float] = {}
-    for row in rows:
-        payload = row["payload"] or {}
-        if payload.get("available") is not True:
-            continue
-        if payload.get("model_name") != model_name:
-            continue
-        if payload.get("model_sha256") != digest:
-            continue
-        score = payload.get("score")
-        if score is None:
-            continue
-        for ref in (row["catalogue_ref"], row["numeric_ref"]):
-            if ref is not None and str(ref) in wanted:
-                found[str(ref)] = float(score) * 100.0
-    return found
 
 
 def expanded_scores_many(
@@ -956,7 +770,10 @@ def expanded_scores_many(
     ids = [str(p) for p in property_ids]
     model_version = str(loaded.meta.get("model_variant") or "unknown")
     with _SCORE_CACHE_LOCK:
-        cached_scores = {pid: None if refresh else _cached_score((model_version, pid)) for pid in ids}
+        cached_scores = {
+            pid: None if refresh or pid.isdecimal() else _cached_score((model_version, pid))
+            for pid in ids
+        }
     if all(result is not None for result in cached_scores.values()):
         if coverage_sink is None:
             return {pid: cached_scores[pid] for pid in ids}
@@ -1100,6 +917,19 @@ def expanded_scores_many(
         coverage = merge_expanded_bridge_features(coverage, expected_features=expected)
         return dict(coverage.values), dict(coverage.sources), list(coverage.flags)
 
+    # Approved operational listings use verified coordinate measurements. No
+    # historical score or bridge record is needed for these numeric references.
+    operational_rows = {}
+    numeric_ids = [ref for ref in ids if ref not in found and ref.isascii() and ref.isdecimal()]
+    if numeric_ids:
+        operational_rows = {
+            str(row["id"]): row for row in analytics_session.execute(sql_text("""
+                SELECT id, latitude, longitude FROM fyp.rental_properties
+                WHERE id::text = ANY(:ids) AND catalogue_id IS NULL
+                  AND is_published IS TRUE AND verification_status = 'approved'
+                """), {"ids": numeric_ids}).mappings()
+        }
+
     results: dict[str, dict[str, Any]] = {}
     model_version = str(loaded.meta.get("model_variant") or "unknown")
 
@@ -1111,7 +941,7 @@ def expanded_scores_many(
     for catalogue_id in ids:
         cache_key = (model_version, catalogue_id)
         with _SCORE_CACHE_LOCK:
-            cached = None if refresh else _cached_score(cache_key)
+            cached = None if refresh or catalogue_id.isdecimal() else _cached_score(cache_key)
         if cached is not None:
             results[catalogue_id] = cached
             # Refill the Stage-2 sink from the resolved vector that produced
@@ -1141,18 +971,34 @@ def expanded_scores_many(
                         "flags": list(stored["flags"]),
                     }
             continue
-        resolved = _resolve_one(catalogue_id)
+        if catalogue_id in operational_rows:
+            from sitewise.services.expanded64_enrichment import persisted_association
+
+            row = operational_rows[catalogue_id]
+            state = persisted_association(
+                analytics_session, row["id"], row["latitude"], row["longitude"], read_score=False
+            )
+            if state["calculation_status"] in ("pending", "running"):
+                resolved = None
+            else:
+                resolved = (state["_validated_vector"], state["feature_sources"], [])
+        else:
+            resolved = _resolve_one(catalogue_id)
         if resolved is None:
             results[catalogue_id] = {
                 "property_id": catalogue_id,
                 "available": False,
                 "score": None,
-                "reason": "No verified analytical mapping for this catalogue property",
+                "reason": (
+                    "Verified coordinate measurements are still pending."
+                    if catalogue_id in operational_rows
+                    else "No verified analytical mapping for this catalogue property."
+                ),
                 "score_meaning": "research_positive_label_association_NOT_business_success_probability",
                 "research_only": True,
                 "inference_state": "expanded64_inference_unavailable",
                 "layer1_model": model_name,
-                "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": True},
+                "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": False},
             }
             continue
         values, sources, flags = resolved
@@ -1189,7 +1035,7 @@ def expanded_scores_many(
                     "value_sources": sources,
                     "flags": flags,
                 },
-                "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": True},
+                "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": False},
             }
             continue
         pending.append((catalogue_id, values, missing, sources, flags))
@@ -1239,7 +1085,7 @@ def expanded_scores_many(
                         "value_sources": sources,
                         "flags": flags,
                     },
-                    "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": True},
+                    "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": False},
                 }
         else:
             for index, (catalogue_id, values, missing, sources, flags) in enumerate(pending):
@@ -1249,10 +1095,7 @@ def expanded_scores_many(
                     "score": float(scores_arr[index]),
                     "label": int(labels[index]) if labels is not None else None,
                     "model_version": model_version,
-                    "score_meaning": str(
-                        loaded.meta.get("score_meaning")
-                        or "research_positive_label_association_NOT_business_success_probability"
-                    ),
+                    "score_meaning": GENERAL_SCORE_MEANING,
                     "research_only": True,
                     "missing_features": list(missing),
                     "feature_coverage": {
@@ -1266,7 +1109,7 @@ def expanded_scores_many(
                     },
                     "inference_state": "ready",
                     "layer1_model": model_name,
-                    "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": True},
+                    "gating": {"production_ready": False, "research_only": True, "expanded_bridge_only": False},
                 }
                 with _SCORE_CACHE_LOCK:
                     _SCORE_CACHE[(model_version, catalogue_id)] = (

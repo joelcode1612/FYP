@@ -1,0 +1,128 @@
+{
+  "dashboard": {
+    "1366x768": {
+      "scrollH": 768,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 650,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "recommendations": {
+    "1366x768": {
+      "scrollH": 1130,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 1125,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "listing": {
+    "1366x768": {
+      "scrollH": 768,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 650,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "property": {
+    "1366x768": {
+      "scrollH": 2886,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 2881,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "assessments": {
+    "1366x768": {
+      "scrollH": 1049,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 1112,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "history": {
+    "1366x768": {
+      "scrollH": 1496,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 1496,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "admin": {
+    "1366x768": {
+      "scrollH": 1788,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 1788,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "admin-listings": {
+    "1366x768": {
+      "scrollH": 1074,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 1074,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  },
+  "login": {
+    "1366x768": {
+      "scrollH": 768,
+      "scrollW": 1366,
+      "overflowX": false,
+      "vh": 768
+    },
+    "1280x650": {
+      "scrollH": 763,
+      "scrollW": 1280,
+      "overflowX": false,
+      "vh": 650
+    }
+  }
+}

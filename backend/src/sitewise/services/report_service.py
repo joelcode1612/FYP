@@ -304,7 +304,8 @@ class ReportService:
                 requirements, prop, evidence, explanation, questionnaire
             ),
             "model_information": {
-                "model": "pu_model",
+                "model": (explanation or {}).get("model"),
+                "model_version": (explanation or {}).get("model_version"),
                 "feature_set": (explanation or {}).get("feature_set"),
                 "explainer": (explanation or {}).get("explainer"),
                 "research_only": True,

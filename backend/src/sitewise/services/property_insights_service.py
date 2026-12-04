@@ -45,16 +45,10 @@ from sqlmodel import Session
 
 from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.ml import shap_explainer as _shap_module
-from sitewise.ml.feature_bridge import merge_bridge_features
 from sitewise.ml.pu_expanded import (
-    EXPANDED_MODEL_NAME,
     active_expanded_model_name,
-    expanded_display_scores,
-    merge_expanded_bridge_features,
 )
 from sitewise.ml.model_loader import ModelLoader
-from sitewise.ml.property_features import FeatureResolutionError, PropertyFeatureRepository
-from sitewise.ml.pu_learning import PULearning
 from sitewise.ml.pu_variant import resolve_variant
 from sitewise.ml.shap_explainer import ShapExplainer
 from sitewise.repositories.fyp_property_repository import FypPropertyRepository
@@ -92,7 +86,11 @@ FEATURE_LABELS: dict[str, str] = {
     "nearest_transit_walk_m": "Distance to the nearest public transport",
     "nearest_major_road_m": "Distance to the nearest major road",
     "road_intersection_density_500m_km2": "Road junctions nearby",
-    "road_length_density_500m_km_km2": "Road coverage within 500 m",
+    # 2026-12-03 presentation-label fix (grouped explanation redesign): the
+    # unit of these features is km of road per km2 of surrounding area, i.e.
+    # a road-network DENSITY, not a coverage/area share. Display wording
+    # only — the feature, its value and the model are untouched.
+    "road_length_density_500m_km_km2": "Road network density within 500 m",
     "osm_walkway_length_density_500m_km_km2": "Walking paths within 500 m",
     "landscan_ambient_pop_1000m": "Ambient population within 1 km",
     "landscan_ambient_pop_2000m": "Ambient population within 2 km",
@@ -101,7 +99,7 @@ FEATURE_LABELS: dict[str, str] = {
     "transit_stops_1km_walk": "Public transport stops within a 1 km walk",
     "weekday_transit_routes_1km_walk": "Transit routes within a 1 km walk",
     "weekday_departures_500m_walk_am": "Morning departures within a 500 m walk",
-    "road_length_density_1km_km_km2": "Road coverage within 1 km",
+    "road_length_density_1km_km_km2": "Road network density within 1 km",
     "walk_isochrone_area_10min_km2": "Area reachable on foot in 10 minutes",
     "worldpop_walk_reachable_10min": "People reachable on foot in 10 minutes",
     "drive_isochrone_area_10min_km2": "Area reachable by car in 10 minutes",
@@ -168,6 +166,12 @@ for _name in FEATURE_LABELS:
         _FEATURE_UNITS[_name] = "buildings"
     elif _name.startswith("residential_building_density_"):
         _FEATURE_UNITS[_name] = "buildings/km²"
+    elif _name.startswith("road_intersection_density_"):
+        # 2026-12-03 presentation-unit fix (grouped explanation redesign):
+        # this feature counts junctions per km2, but the generic ``_km2``
+        # suffix rule rendered it as an area ("32 km²"). Display unit only —
+        # the feature, its value and the model are untouched.
+        _FEATURE_UNITS[_name] = "junctions/km²"
     elif _name.startswith("residential_footprint_coverage_") or _name.startswith(
         "residential_landuse_coverage_"
     ):
@@ -433,42 +437,21 @@ SCORE_MEANING = (
     "business success and it does not guarantee revenue."
 )
 
-_SHAP_BACKGROUND_CSV = Path(__file__).resolve().parents[3] / "ml_reference" / "shap_background_47.csv"
-#: Operational25 is explained ONLY against the supplied 25-feature background.
-_SHAP_BACKGROUND_OPERATIONAL25_CSV = (
-    Path(__file__).resolve().parents[3] / "ml_reference" / "shap_background_operational25.csv"
-)
-#: The expanded 64-feature model is explained ONLY against the retrained
-#: package's own background (``SHAP_Background_PU_64.csv``: real P and U
-#: observations) — never the 47-feature file, and never the older derived file.
 _SHAP_BACKGROUND_64_CSV = (
-    Path(__file__).resolve().parents[3]
-    / "ml_reference"
-    / "category_aware_retrain_2026_11_15"
-    / "SHAP_Background_PU_64.csv"
+    Path(__file__).resolve().parents[3] / "ml_reference"
+    / "glsm_shared" / "SHAP_Background_PU_64.csv"
 )
-_STORED_PU_SCORE_TYPE = "UNCALIBRATED_PvU_RESEARCH_ASSOCIATION_NOT_SUCCESS_PROBABILITY"
 
 
-def _background_path(variant_key: str | None) -> Path:
-    """The verified SHAP background for the active variant."""
-    if variant_key == "expanded64":
-        return _SHAP_BACKGROUND_64_CSV
-    if variant_key == "operational25":
-        return _SHAP_BACKGROUND_OPERATIONAL25_CSV
-    return _SHAP_BACKGROUND_CSV
-
-#: Cache of computed explanations, keyed by (model_version, property_id) so a
-#: replaced artifact can never serve a previous model's explanation.
-_EXPLANATION_CACHE: dict[tuple[str, str], dict[str, Any]] = {}
-_EXPLANATION_CACHE_LOCK = threading.Lock()
+def _background_path(variant_key: str | None = None) -> Path:
+    return _SHAP_BACKGROUND_64_CSV
 
 
 def clear_insights_cache() -> int:
-    """Test/admin hook: drop cached explanations. Returns the number dropped."""
-    with _EXPLANATION_CACHE_LOCK:
-        count = len(_EXPLANATION_CACHE)
-        _EXPLANATION_CACHE.clear()
+    """Drop parsed SHAP backgrounds kept in process."""
+    with _BACKGROUND_LOCK:
+        count = len(_BACKGROUND_CACHE)
+        _BACKGROUND_CACHE.clear()
     return count
 
 
@@ -531,7 +514,7 @@ def _reference_background_rows(
     Module-level, mtime-keyed: the parsed rows are reused across requests and
     across the precompute worker, and a changed file invalidates by identity.
     """
-    source = path or _SHAP_BACKGROUND_CSV
+    source = path or _SHAP_BACKGROUND_64_CSV
     try:
         stat = source.stat()
     except OSError:
@@ -822,10 +805,8 @@ class PropertyInsightsService:
 
         * Returns the active PU score independently of optional SHAP. The
           score and its explanation are separate products: a missing feature,
-          missing SHAP background or SHAP failure must not hide a valid stored
-          or live PU score. The catalogue ranking's legacy score remains
-          authoritative when the active variant is ``legacy``; any available
-          live inference is compared with it rather than silently substituted.
+          missing SHAP background or SHAP failure leaves a valid v2 score available.
+          Explanation inputs come from the shared prediction resolver.
         *         ``business_type`` is the entrepreneur's own stated selection.
           It is recorded in the response so callers can see what was asked;
           it does not select any model output and does not change the score
@@ -887,143 +868,20 @@ class PropertyInsightsService:
             }
             return base, None, None
 
-        stored = self._stored_legacy_score(property_id) if variant.get("key") == "legacy" else None
-        expanded_score = (
-            expanded_display_scores(self.analytics, [property_id]).get(property_id)
-            if variant.get("key") == "expanded64" else None
-        )
-        artifact_digest = self._artifact_sha256(loaded.meta.get("artifact_filename")) or "unhashed"
-        cache_version = (
-            f"{variant.get('layer1_model') or variant['name']}:{variant.get('version') or 'unknown'}:"
-            f"{artifact_digest}:{expanded_score}:{stored['score'] if stored is not None else 'no-stored-score'}"
-        )
+        from sitewise.ml.pu_expanded import expanded_scores_many
 
-        repo = PropertyFeatureRepository(self.analytics)
-        bundle = None
-        coverage = None
-        resolution_error: str | None = None
-        op25_snapshot: dict[str, Any] | None = None
-        if variant.get("key") == "operational25":
-            # The 25-feature candidate is measured and persisted by the
-            # enrichment worker; research bridge files from other variants are
-            # never substituted for its own vector.
-            from sitewise.ml.feature_bridge import FeatureCoverage
-            from sitewise.services.operational25_enrichment import score_for_catalogue_id
-
-            op25_snapshot = score_for_catalogue_id(self.session, property_id)
-            measured = op25_snapshot.get("features") or {}
-            names = list(loaded.feature_names)
-            values = {name: float(measured[name]) for name in names if name in measured}
-            missing = [name for name in names if name not in values]
-            coverage = FeatureCoverage(
-                property_id=property_id,
-                subject_id=None,
-                values={name: values.get(name) for name in names},
-                sources=op25_snapshot.get("feature_coverage", {}).get("sources", {}),
-                missing_features=missing,
-                unrecoverable_features=[],
-                flags=["operational25 snapshot; research_only"],
-            )
-            base["feature_coverage"] = coverage.as_dict()
-            base["map"] = {"layers": _layer_payloads(values)}
-            cache_version += f":coord:{op25_snapshot.get('coordinate_hash') or 'none'}"
-        try:
-            if op25_snapshot is None:
-                bundle = repo.get(property_id, loaded.feature_names, source="catalog")
-                coverage = merge_bridge_features(bundle, expected_features=loaded.feature_names)
-                if variant.get("key") == "expanded64":
-                    coverage = merge_expanded_bridge_features(
-                        coverage, expected_features=loaded.feature_names
-                    )
-                values = dict(coverage.values)
-                base["feature_coverage"] = {
-                    "available_features": coverage.available_count,
-                    "feature_count": len(loaded.feature_names),
-                    "missing_features": list(coverage.missing_features),
-                    "unrecoverable_features": list(coverage.unrecoverable_features),
-                    "value_sources": dict(coverage.sources),
-                    "flags": list(coverage.flags),
-                }
-                base["map"] = {"layers": _layer_payloads(values)}
-        except FeatureResolutionError as exc:
-            values = {}
-            resolution_error = str(exc)
-        except Exception as exc:  # noqa: BLE001 - score fallback remains possible
-            values = {}
-            resolution_error = f"{type(exc).__name__}: {exc}"
-
-        features = {
-            name: float(value)
-            for name, value in values.items()
-            if value is not None
-        }
-
-        # The explanation cache is keyed on the RESOLVED vector, so a changed
-        # feature row, a replaced artifact or a different business-type
-        # selection can never reuse a previous explanation.
-        cache_key: tuple[str, str] | None = None
-        if coverage is not None:
-            cache_key = (
-                f"{cache_version}:feat:{_feature_digest(values)}:"
-                f"bt:{business_type or 'none'}",
-                property_id,
-            )
-            with _EXPLANATION_CACHE_LOCK:
-                cached = _EXPLANATION_CACHE.get(cache_key)
-            if cached is not None:
-                cached_score = cached.get("score") or {}
-                base["model"] = {
-                    **variant,
-                    "artifact_sha256": artifact_digest,
-                    "score_source": cached_score.get("source"),
-                    "score_source_label": cached_score.get("source_label"),
-                }
-                return {**base, **cached}, cached, None
-
-        live_prediction: dict[str, Any] | None = None
-        if variant.get("key") == "operational25":
-            if op25_snapshot is not None and op25_snapshot.get("available"):
-                live_prediction = {
-                    "available": True,
-                    "score": float(op25_snapshot["pu_score"]),
-                }
-        elif variant.get("key") == "expanded64":
-            if expanded_score is not None:
-                live_prediction = {"available": True, "score": expanded_score / 100.0}
-        elif coverage is not None and not coverage.missing_features:
-            live_prediction = PULearning(model_name=variant["layer1_model"]).predict_or_report(
-                property_id, features, allow_model_imputation=False
-            )
-
-        pu_score: float | None = None
-        score_source = ""
-        source_label = ""
-        stored_comparison: dict[str, Any] | None = None
-        if stored is not None:
-            # The legacy recommender ranks on this exact stored catalogue value.
-            # Keep the property-detail score aligned with ranking, even when the
-            # current feature resolver or optional explanation is unavailable.
-            pu_score = float(stored["score"])
-            score_source = "stored_catalogue_prediction"
-            source_label = "Stored original PU prediction"
-            if live_prediction and live_prediction.get("available"):
-                difference = abs(float(live_prediction["score"]) - pu_score)
-                stored_comparison = {
-                    "stored_score": pu_score,
-                    "live_inference_score": float(live_prediction["score"]),
-                    "absolute_difference": difference,
-                    "tolerance": 1e-6,
-                    "verified": difference <= 1e-6,
-                }
-                if difference <= 1e-6:
-                    source_label = "Stored score · verified by live inference"
-                else:
-                    source_label = "Stored score · live inference differs"
-        elif live_prediction and live_prediction.get("available"):
-            pu_score = float(live_prediction["score"])
-            score_source = "live_model_inference"
-            source_label = "Live PU artifact inference"
-
+        vectors: dict[str, dict[str, Any]] = {}
+        prediction = expanded_scores_many(
+            self.analytics, [property_id], coverage_sink=vectors,
+        )[property_id]
+        coverage = prediction.get("feature_coverage", {})
+        values = vectors.get(property_id, {}).get("values", {})
+        base["feature_coverage"] = coverage
+        base["map"] = {"layers": _layer_payloads(values)}
+        artifact_digest = self._artifact_sha256(loaded.meta.get("artifact_filename"))
+        pu_score = prediction["score"] if prediction.get("available") else None
+        score_source = "live_model_inference"
+        source_label = "Expanded64 v2 inference"
         if pu_score is not None and math.isfinite(pu_score) and 0.0 <= pu_score <= 1.0:
             score_value = max(0, min(100, round(pu_score * 100)))
             score_payload = {
@@ -1038,7 +896,6 @@ class PropertyInsightsService:
                 "kind_label": "Location similarity to operating F&B sites",
                 "source": score_source,
                 "source_label": source_label,
-                "stored_score_comparison": stored_comparison,
                 "research_only": True,
             }
             base["score"] = score_payload
@@ -1051,60 +908,13 @@ class PropertyInsightsService:
             }
         else:
             base["reason"] = {
-                "code": "features_missing" if resolution_error is None else "features_unresolved",
-                "message": (
-                    "No valid stored or live PU score is available for this property."
-                ),
-                "detail": resolution_error,
-                "missing_features": (
-                    list(coverage.missing_features) if coverage is not None else []
-                ),
+                "code": "features_missing",
+                "message": "Expanded64 v2 could not score this property.",
+                "detail": prediction.get("reason"),
+                "missing_features": coverage.get("missing_features", []),
             }
             return base, None, None
 
-        if coverage is None:
-            base["reason"] = {
-                "code": "features_unresolved",
-                "message": "The score is available, but its feature vector could not be resolved for SHAP.",
-                "detail": resolution_error,
-            }
-            return base, None, None
-
-        if coverage.missing_features:
-            base["reason"] = {
-                "code": (
-                    "shap_imputed_features"
-                    if variant.get("key") == "expanded64"
-                    else "shap_features_missing"
-                ),
-                "message": (
-                    "The displayed score uses the artifact's own median "
-                    "imputation for the missing residential measurements, so "
-                    "no SHAP explanation is shown: the contributions would "
-                    "describe partially measured data."
-                    if variant.get("key") == "expanded64"
-                    else "The PU score is available, but SHAP is unavailable until all model features resolve."
-                ),
-                "missing_features": list(coverage.missing_features),
-                "source": score_source,
-            }
-            return base, None, None
-
-        # The experimental model card has no separately verified matching SHAP
-        # background/license lineage. Never explain it with the original
-        # baseline model's background merely because the column count matches.
-        if variant.get("key") == "experimental47":
-            base["reason"] = {
-                "code": "shap_background_unverified",
-                "message": "The live experimental PU score is available; a matching licensed SHAP background is not verified.",
-                "source": score_source,
-                "research_only": True,
-            }
-            return base, None, None
-
-        # Each variant is explained only against its own verified background:
-        # the legacy 47-feature file for the original model, the 64-feature
-        # training-observation background for the expanded model.
         background_file = _background_path(variant.get("key"))
         background = self._reference_background(loaded.feature_names, background_file)
         background_sha256 = self._reference_background_sha256(background_file)
@@ -1127,8 +937,8 @@ class PropertyInsightsService:
             property_id=property_id,
             model_name=variant["layer1_model"],
             model_version=variant.get("version"),
-            artifact_sha256=artifact_digest if artifact_digest != "unhashed" else None,
-            feature_digest=_feature_digest(values),
+            artifact_sha256=artifact_digest,
+            feature_digest=explanation_cache.feature_digest(values),
             background_sha256=background_sha256,
             background_size=len(background),
         )
@@ -1223,7 +1033,10 @@ class PropertyInsightsService:
         try:
             explained = ShapExplainer(
                 loader=ModelLoader(), model_name=variant["layer1_model"]
-            ).explain(features, background=background)
+            ).explain(
+                values, background=background,
+                allowed_missing=frozenset(loaded.model.imputable_features),
+            )
         except ModelUnavailableError as exc:
             if cache_session is not None:
                 explanation_cache.mark_failed(
@@ -1273,7 +1086,6 @@ class PropertyInsightsService:
             }
             return base, None, persistent_key
 
-        values = dict(coverage.values)
         ranked = sorted(contributions.items(), key=lambda kv: kv[1])
         ordered = sorted(contributions.items(), key=lambda kv: -abs(kv[1]))
         factors = [_factor(name, value, values.get(name)) for name, value in ordered]
@@ -1314,9 +1126,6 @@ class PropertyInsightsService:
                 "categories": True,
             },
         }
-        if cache_key is not None:
-            with _EXPLANATION_CACHE_LOCK:
-                _EXPLANATION_CACHE[cache_key] = payload
         if cache_session is not None:
             # Persist the validated explanation so future processes serve it
             # without recomputing (the persistent identity is the same one the
@@ -1327,40 +1136,9 @@ class PropertyInsightsService:
                 pass
         return {**base, **payload}, payload, persistent_key
 
-    def _stored_legacy_score(self, property_id: str) -> dict[str, Any] | None:
-        """Read a validated original ranking score; never use it for experimental47."""
-        if self.analytics is None:
-            return None
-        try:
-            row = self.analytics.execute(
-                text(
-                    """
-                    SELECT source_data->>'research_p_association_score' AS score,
-                           source_data->>'score_type' AS score_type,
-                           source_data->>'model_method' AS model_method,
-                           source_data->>'model_feature_set' AS feature_set,
-                           source_data->>'model_version' AS model_version
-                    FROM fyp.catalogue_properties
-                    WHERE id = :property_id
-                    """
-                ),
-                {"property_id": property_id},
-            ).mappings().first()
-        except Exception:  # noqa: BLE001 - an unavailable score source stays unavailable
-            return None
-        if row is None or row.get("score_type") != _STORED_PU_SCORE_TYPE:
-            return None
-        try:
-            score = float(row["score"])
-        except (TypeError, ValueError):
-            return None
-        if not math.isfinite(score) or not 0.0 <= score <= 1.0:
-            return None
-        return {**dict(row), "score": score}
-
     @staticmethod
     def _reference_background_sha256(path: Path | None = None) -> str | None:
-        source = path or _SHAP_BACKGROUND_CSV
+        source = path or _SHAP_BACKGROUND_64_CSV
         return _file_sha256(source)
 
     @staticmethod
@@ -1452,10 +1230,7 @@ class PropertyInsightsService:
         try:
             return resolve_variant().as_dict()
         except Exception:  # noqa: BLE001 - the page must still render
-            try:
-                fallback_name = active_expanded_model_name()
-            except Exception:  # noqa: BLE001 - a misconfiguration must not 500
-                fallback_name = EXPANDED_MODEL_NAME
+            fallback_name = active_expanded_model_name()
             return {
                 "key": "expanded64",
                 "layer1_model": fallback_name,

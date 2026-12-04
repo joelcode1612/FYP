@@ -1,25 +1,25 @@
 /* Admin workspace sizing, shared by the directory, review and operations pages. */
 .app-shell.app-shell--admin {
-  --content-max: 1280px;
+  --content-max: 1200px;
   --page-gutter: 24px;
   --content-band: calc(var(--content-max) + 2 * var(--page-gutter));
   --admin-gap: 14px;
   --admin-pad: 16px;
   --admin-radius: 12px;
-  --admin-body: 16px;
-  --admin-label: 14px;
-  --admin-small: 14px;
+  --admin-body: 14px;
+  --admin-label: 13px;
+  --admin-small: 12px;
   --admin-section: 18px;
-  --admin-title: 26px;
-  --admin-control: 48px;
-  --admin-nav-height: 64px;
+  --admin-title: 24px;
+  --admin-control: 44px;
+  --admin-nav-height: 54px;
   --admin-nav-top: 10px;
   --muted: #c4cada;
   --overline: #c4cada;
   --overline-text: #c4cada;
   --border: #50596f;
   --admin-focus: #a8d3ff;
-  padding-top: calc(var(--admin-nav-height) + var(--admin-nav-top) + 8px);
+  padding-top: calc(var(--admin-nav-height) + var(--admin-nav-top) + 12px);
   font-size: var(--admin-body);
   line-height: 1.5;
 }
@@ -30,7 +30,7 @@
   min-width: 0;
   max-width: var(--content-band);
   margin-inline: auto;
-  padding: 18px var(--page-gutter) 32px;
+  padding: 16px var(--page-gutter);
 }
 
 .app-shell.app-shell--admin .app-pill {
@@ -38,7 +38,7 @@
   width: min(var(--content-band), calc(100% - var(--page-gutter)));
   min-height: var(--admin-nav-height);
   top: var(--admin-nav-top);
-  padding: 6px 8px;
+  padding: 4px 8px;
   gap: 6px;
 }
 
@@ -70,9 +70,9 @@
   outline-offset: 2px;
 }
 
-.app-shell.app-shell--admin .app-crumbs { margin-bottom: 4px; }
+.app-shell.app-shell--admin .app-crumbs { margin-bottom: 10px; }
 .app-shell.app-shell--admin .app-crumbs__list { gap: 4px 8px; flex-wrap: wrap; overflow: visible; }
-.app-shell.app-shell--admin :is(.app-crumbs__link,.app-crumbs__current) { font-size: var(--admin-label); line-height: 1.4; }
+.app-shell.app-shell--admin :is(.app-crumbs__link,.app-crumbs__current) { font-size: var(--admin-small); line-height: 1.4; }
 
 .app-shell.app-shell--admin .page-head { gap: var(--admin-gap); margin-bottom: 16px; }
 .app-shell.app-shell--admin .page-head__main { min-width: 0; }
@@ -231,7 +231,7 @@
   max-height: min(760px,calc(100dvh - 24px));
 }
 
-.app-shell.app-shell--admin .menu { max-height: calc(100dvh - var(--admin-nav-height) - var(--admin-nav-top) - 12px); overflow: auto; }
+.app-shell.app-shell--admin .menu { max-height: calc(100dvh - 86px); overflow: auto; }
 .app-shell.app-shell--admin .menu__item { min-height: var(--admin-control); font-size: var(--admin-label); }
 .app-shell.app-shell--admin .app-main .dialog > :is(.dialog__title,.dialog__head,.btn-row) { padding: 12px var(--admin-pad); flex: none; }
 .app-shell.app-shell--admin .app-main .dialog__title { font-size: var(--admin-section); line-height: 1.3; overflow-wrap: anywhere; }
@@ -254,6 +254,7 @@
 .admin-dashboard .ad-viz-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: var(--admin-gap);
 }
 .admin-dashboard .ad-viz-grid > * { min-width: 0; }
@@ -325,6 +326,9 @@
 @media (max-width: 760px) {
   .admin-dashboard .ad-viz-grid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (min-width: 1051px) {
+  .admin-dashboard .ad-viz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .app-shell.app-shell--admin .app-main .ag-details-dialog .ops-info > * { min-width: 0; overflow-wrap: anywhere; }
 .app-shell.app-shell--admin .app-main .ops-info__label { font-size: var(--admin-small); }
 .app-shell.app-shell--admin .app-main .ops-info__value { font-size: var(--admin-body); }
@@ -345,7 +349,7 @@
 }
 
 @media (max-width: 640px) {
-  .app-shell.app-shell--admin { --page-gutter: 12px; --admin-pad: 16px; --admin-title: 24px; }
+  .app-shell.app-shell--admin { --page-gutter: 12px; --admin-pad: 12px; --admin-title: 22px; }
   .app-shell.app-shell--admin .app-pill .brand__sub { display: none; }
   .app-shell.app-shell--admin .app-pill .topbar__controls { gap: 2px; }
   .app-shell.app-shell--admin .app-main :is(.page-head,.ops-hero) { align-items: flex-start; }
@@ -353,17 +357,6 @@
   .app-shell.app-shell--admin .app-main .page-head__actions > * { flex: 0 1 auto; }
   .app-shell.app-shell--admin .app-main .ag-columns { grid-template-columns: minmax(0,1fr); }
   .app-shell.app-shell--admin .app-main .al2-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-
-.app-shell.app-shell--admin:has(:is(.al2-directory,.auu-directory,.sa-page,.ag-roster-panel)) {
-  --content-max: var(--content-max-wide);
-  --content-band: var(--content-band-wide);
-}
-
-.app-shell--admin .li-radius-switch button { min-height: var(--admin-control); }
-.app-shell.app-shell--admin .app-main :is(.sa-coverage-card,.sa-overview-metric) {
-  padding: var(--admin-pad);
-  border-radius: var(--admin-radius);
 }
 
 @media (prefers-reduced-motion: reduce) {

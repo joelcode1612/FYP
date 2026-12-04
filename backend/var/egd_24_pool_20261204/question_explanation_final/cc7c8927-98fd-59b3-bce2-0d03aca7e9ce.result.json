@@ -1,0 +1,220 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "89fcbaa8-d119-4e76-b360-1fd3e4ecf035",
+  "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+  "result_id": "07865ba6-0904-5c84-b38e-36e83649d614",
+  "source_fingerprint": "1f09570832a73b30d0d986164758505073d2849c6cedadd05e25b6328899b3b9",
+  "registry_version": "v7-explanation-registry/1/c279f6ad9e86eef2cb205dd451c0a8ed",
+  "registry_sha256": "c279f6ad9e86eef2cb205dd451c0a8ed783924b468c5a39c8d4352666d791c97",
+  "ruleset_version": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "fed4278b-7cac-4549-a480-823727936821",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "e180a89b188497c02db4b18875279ad551bc1d68b0d22a09bfccb9240c5530e8",
+    "snapshot_id": "89fcbaa8-d119-4e76-b360-1fd3e4ecf035",
+    "used_claim_ids": [
+      "TECH:89fcbaa8-d119-4e76-b360-1fd3e4ecf035"
+    ],
+    "headline": "Synthetic technical explanation preserves a flat tied category distribution and consistent measurement display.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60.\nSTU=10/60; percentage=16.6667\nBREAK=10/60; percentage=16.6667\nGROUP=10/60; percentage=16.6667\nSOLO=10/60; percentage=16.6667\nTAKE=10/60; percentage=16.6667\nNONE=10/60; percentage=16.6667\nHighest codes: STU, BREAK, GROUP, SOLO, TAKE, NONE\nLowest codes: STU, BREAK, GROUP, SOLO, TAKE, NONE",
+    "research_interpretation": "The persisted synthetic measurements show a flat tied distribution, which is technically meaningful for verifying option capture, denominator consistency and tie preservation. The explanation should remain confined to technical test coverage, data flow and measurement/explanation consistency rather than substantive interpretation of respondent preferences.",
+    "planning_implication": "Technical planning can use this snapshot for explanation-layer checks of option echo, denominator consistency and tie preservation; it does not authorize production admission or substantive market planning.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation is limited to technical test coverage, data flow and measurement/explanation consistency.",
+    "summary": "The synthetic technical snapshot preserves a flat tied category distribution and consistent measurement display. It remains technical test evidence with production admission held.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "STU",
+        "label": "Studying or doing coursework",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "BREAK",
+        "label": "A short break between classes or study sessions",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "GROUP",
+        "label": "Meeting friends or a study group",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "SOLO",
+        "label": "A quiet solo break alone",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "TAKE",
+        "label": "Grabbing something to take away",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "NONE",
+        "label": "None of these occasions",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      }
+    ],
+    "highest_codes": [
+      "STU",
+      "BREAK",
+      "GROUP",
+      "SOLO",
+      "TAKE",
+      "NONE"
+    ],
+    "lowest_codes": [
+      "STU",
+      "BREAK",
+      "GROUP",
+      "SOLO",
+      "TAKE",
+      "NONE"
+    ]
+  },
+  "question": {
+    "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+    "question_version": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/c279f6ad9e86eef2cb205dd451c0a8ed",
+    "registry_sha256": "c279f6ad9e86eef2cb205dd451c0a8ed783924b468c5a39c8d4352666d791c97",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "STU": "Studying or doing coursework",
+      "BREAK": "A short break between classes or study sessions",
+      "GROUP": "Meeting friends or a study group",
+      "SOLO": "A quiet solo break alone",
+      "TAKE": "Grabbing something to take away",
+      "NONE": "None of these occasions"
+    },
+    "display_order": [
+      "STU",
+      "BREAK",
+      "GROUP",
+      "SOLO",
+      "TAKE",
+      "NONE"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "89fcbaa8-d119-4e76-b360-1fd3e4ecf035",
+    "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+    "result_id": "07865ba6-0904-5c84-b38e-36e83649d614",
+    "source_fingerprint": "1f09570832a73b30d0d986164758505073d2849c6cedadd05e25b6328899b3b9",
+    "context_id": "e180a89b188497c02db4b18875279ad551bc1d68b0d22a09bfccb9240c5530e8",
+    "registry_version": "v7-explanation-registry/1/c279f6ad9e86eef2cb205dd451c0a8ed",
+    "registry_sha256": "c279f6ad9e86eef2cb205dd451c0a8ed783924b468c5a39c8d4352666d791c97",
+    "ruleset_version": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "fed4278b-7cac-4549-a480-823727936821",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:07:09.027050+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical explanation preserves a flat tied category distribution and consistent measurement display.",
+      "observation_interpretation": "Q=60; S=60; A=60; V=60.\nSTU=10/60; percentage=16.6667\nBREAK=10/60; percentage=16.6667\nGROUP=10/60; percentage=16.6667\nSOLO=10/60; percentage=16.6667\nTAKE=10/60; percentage=16.6667\nNONE=10/60; percentage=16.6667\nHighest codes: STU, BREAK, GROUP, SOLO, TAKE, NONE\nLowest codes: STU, BREAK, GROUP, SOLO, TAKE, NONE",
+      "research_interpretation": "The persisted synthetic measurements show a flat tied distribution, which is technically meaningful for verifying option capture, denominator consistency and tie preservation. The explanation should remain confined to technical test coverage, data flow and measurement/explanation consistency rather than substantive interpretation of respondent preferences.",
+      "planning_implication": "Technical planning can use this snapshot for explanation-layer checks of option echo, denominator consistency and tie preservation; it does not authorize production admission or substantive market planning.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation is limited to technical test coverage, data flow and measurement/explanation consistency.",
+      "summary": "The synthetic technical snapshot preserves a flat tied category distribution and consistent measurement display. It remains technical test evidence with production admission held.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:06:47.610418+00:00",
+  "completed_at": "2026-12-04T07:07:09.159430+00:00",
+  "duration_seconds": 21.549
+}

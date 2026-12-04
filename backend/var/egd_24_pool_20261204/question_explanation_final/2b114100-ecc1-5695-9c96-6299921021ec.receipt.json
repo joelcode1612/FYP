@@ -1,0 +1,109 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4342,
+      "completion_tokens": 5765,
+      "total_tokens": 10107
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "f8c49aac2c76921b0ddb32684cf17a520430d0bee7f2eb4634cb0bf9f20b56c5",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "ffb5b55b-be51-464b-8a09-958683279405",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "04cb51e1db996e3ec7f97aed16db97b0a15bfd0876f602418f2eeda94865cebd",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "31efadd06567b3781aa0b6b44e62bbf152b7b85af063cef14a57837d20f9a8b6"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4342,
+      "completion_tokens": 5765,
+      "total_tokens": 10107
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "f8c49aac2c76921b0ddb32684cf17a520430d0bee7f2eb4634cb0bf9f20b56c5"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "42349fa88999d03001277f4d2b90591bf0fb844937330c7b63364eea41170d44",
+    "snapshot_id": "d0f24658-f674-445d-a471-96eb77d5d68a",
+    "used_claim_ids": [
+      "TECH:d0f24658-f674-445d-a471-96eb77d5d68a"
+    ],
+    "headline": "Synthetic category test evidence is tied across listed options and held from production admission.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=48\nBEV=12/48; percentage=25.0000\nBAKE=12/48; percentage=25.0000\nBREAKFAST=12/48; percentage=25.0000\nOTHER_FOOD=12/48; percentage=25.0000\nHighest codes: BEV, BAKE, BREAKFAST, OTHER_FOOD\nLowest codes: BEV, BAKE, BREAKFAST, OTHER_FOOD",
+    "research_interpretation": "The pass-through indicates the explanation layer can echo persisted option labels, denominators and saved percentage strings without recomputation. It also indicates that a tied distribution can be represented with supplied codes in the designated arrays.",
+    "planning_implication": "Technical planning can treat this as coverage and consistency evidence for the explanation path only; it does not authorize substantive report use, production admission or demand claims.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The explanation is limited to test coverage, data flow and measurement/explanation consistency.",
+    "summary": "The explanation echoes supplied synthetic measurements, preserves the supplied code arrays and repeats the mandatory limitation; technical evidence remains separate from production report admission.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "BEV",
+        "label": "Other beverages",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "BAKE",
+        "label": "Bread and pastries",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "BREAKFAST",
+        "label": "Breakfast and light meals",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "OTHER_FOOD",
+        "label": "Other food or drink",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      }
+    ],
+    "highest_codes": [
+      "BEV",
+      "BAKE",
+      "BREAKFAST",
+      "OTHER_FOOD"
+    ],
+    "lowest_codes": [
+      "BEV",
+      "BAKE",
+      "BREAKFAST",
+      "OTHER_FOOD"
+    ]
+  }
+}

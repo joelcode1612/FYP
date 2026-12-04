@@ -21,7 +21,6 @@ from sitewise.api.v1 import (
     recommendations,
     reports,
     saved_properties,
-    selected_pu_routes,
     staff,
     staff_listings,
     statistics,
@@ -203,9 +202,7 @@ router.include_router(qg_authorization_live.router, prefix="/m2",
 router.include_router(qg_explanation.router, prefix="/m2",
                       tags=["m2_qg_explanation"])
 
-# Additive OPTIONAL selected research PU model (Layer-1 alternate). Mounted
-# BESIDE the default /ml routes — nothing existing is replaced. Same
-# authentication dependency, same read-only analytics connection.
+# Compatibility URL. It exposes the same v2 handlers as /ml.
 router.include_router(
-    selected_pu_routes.router, prefix="/ml/selected", tags=["ml_selected"]
+    ml_predictions.router, prefix="/ml/selected", tags=["ml_selected"]
 )

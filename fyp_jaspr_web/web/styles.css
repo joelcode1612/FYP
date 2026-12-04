@@ -22226,3 +22226,132 @@ body:has(.dialog--sa-event-details) { overflow: hidden; }
   }
 }
 /* END SITEWISE SAVED PROPERTY COMPACT V2 */
+
+
+/* SITEWISE_ADMIN_NOTIFICATION_VIEWPORT_V1 BEGIN */
+/* NotificationControl is nested inside a transformed, blurred floating pill.
+   Both properties establish containing blocks for position:fixed descendants.
+   Recenter without transform while this Admin-only dialog is open. */
+.app-shell.app-shell--admin .app-pill:has(.topbar__controls .overlay > .dialog[aria-label="Notifications"]) {
+  left: 0 !important;
+  right: 0 !important;
+  margin-inline: auto !important;
+  transform: none !important;
+  translate: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .overlay:has(> .dialog[aria-label="Notifications"]) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  padding: min(88px, 24vh) 24px 16px !important;
+  padding: min(88px, 24dvh) 24px 16px !important;
+  background: rgba(5, 8, 16, .35);
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  max-width: 100%;
+  max-height: min(600px, 100%);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #1d202e;
+  color: #f9f9fd;
+  border: 1px solid #494f64;
+  border-radius: 12px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .45);
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] > .dialog__title {
+  flex: 0 0 auto;
+  padding: 16px 18px;
+  margin: 0;
+  border-bottom: 1px solid #34384b;
+  background: #1d202e;
+  color: #f9f9fd;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] > .result-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #69758a #1d202e;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] .result-list > li + li {
+  border-top: 1px solid #34384b;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] .result-list__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 14px 8px;
+  color: #f9f9fd;
+  text-decoration: none;
+  border-radius: 8px;
+  white-space: normal;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] .result-list__item:hover {
+  background: #2a3245;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] .result-list__item:focus-visible {
+  outline: 2px solid #82baff;
+  outline-offset: -2px;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] .result-list__item > .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] .result-list__title {
+  color: #f9f9fd;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] :is(.small.muted, .dialog__empty, .dialog__loading) {
+  color: #d1d7e4 !important;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] .result-list__item > .ms {
+  flex: 0 0 auto;
+  color: #a6caff;
+}
+@media (max-width: 620px) {
+  .app-shell.app-shell--admin .app-pill .topbar__controls .overlay:has(> .dialog[aria-label="Notifications"]) {
+    justify-content: center;
+    padding: min(76px, 24dvh) 12px 12px !important;
+  }
+  .app-shell.app-shell--admin .app-pill .topbar__controls .dialog[aria-label="Notifications"] {
+    width: 100%;
+    max-width: 440px;
+  }
+}
+/* SITEWISE_ADMIN_NOTIFICATION_VIEWPORT_V1 END */

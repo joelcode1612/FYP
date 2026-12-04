@@ -1,8 +1,8 @@
 // Small shared parser for SiteWise's local KEY=VALUE environment files.
 // It does not execute shell syntax, expand variables, or log any values.
-'use strict';
-
-const fs = require('fs');
+// ESM: the parent package.json sets "type": "module". CommonJS callers still
+// work via Node's require(ESM) support (Node >= 22.12).
+import fs from 'node:fs';
 
 function readBackendEnv(file) {
   const values = {};
@@ -22,4 +22,4 @@ function readBackendEnv(file) {
   return values;
 }
 
-module.exports = { readBackendEnv };
+export { readBackendEnv };

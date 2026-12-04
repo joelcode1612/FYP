@@ -13,7 +13,7 @@ from typing import Any
 from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.ml.model_loader import LoadedModel, ModelLoader
 
-DEFAULT_MODEL_NAME = "pu_model"
+DEFAULT_MODEL_NAME = "Expanded64_v2"
 
 
 @dataclass(frozen=True)
@@ -98,8 +98,8 @@ class PULearning:
             label=label,
             model_version=str(
                 loaded.meta.get("version")
-                or loaded.meta.get("feature_set")
                 or loaded.meta.get("model_variant")
+                or loaded.meta.get("feature_set")
                 or "unspecified"
             ),
             available=True,

@@ -1,0 +1,33 @@
+{
+  "calls": 23,
+  "persisted": 20,
+  "wall_clock_seconds": 189.174,
+  "usage": {
+    "prompt_tokens": 103321,
+    "completion_tokens": 93406,
+    "total_tokens": 196727
+  },
+  "provider_cost": null,
+  "model": "deepseek-v4.1-flash-1017",
+  "report_explanation_states": {
+    "BOUND": 20,
+    "NO_RESULT": 4
+  },
+  "failed_requests": [
+    {
+      "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "code": "PROVIDER_INCOMPLETE_RESPONSE",
+      "run_id": "e05014f9-499e-43ab-a0ba-a6aa7ead38ff"
+    },
+    {
+      "question_id": "v7:94d18123-0d9e-57fa-83fd-1dc6e79e7b1a",
+      "code": "EXPLANATION_TECHNICAL_CODE_VALUE_MISMATCH",
+      "run_id": "38751ed8-3e91-410a-bfc6-cac73a4860a8"
+    },
+    {
+      "question_id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+      "code": "PROVIDER_INCOMPLETE_RESPONSE",
+      "run_id": "0908a374-5d06-4f98-b226-c0c38540efcd"
+    }
+  ]
+}

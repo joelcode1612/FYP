@@ -45,19 +45,24 @@ from sitewise.dependencies import (
 )
 from sitewise.domain import rbac
 from sitewise.panorama.alignment import (
+    DEFAULT_THRESHOLDS,
     FrameAlignmentInput,
+    IncrementalMatchResult,
     PairFrame,
     candidate_pairs,
+    frame_geometry_digest,
+    match_config_digest,
     match_new_frame,
     pairs_for_frame,
 )
-from sitewise.panorama import plan_compatibility
+from sitewise.panorama import plan_compatibility, stitcher
 from sitewise.panorama.sphere_math import Quat
 from sitewise.services import capture_alignment_service
 from sitewise.services import capture_session_service as svc
 from sitewise.services import capture_storage, provider_scope
 from sitewise.services import frame_feature_warmup
 from sitewise.services import frame_image_store
+from sitewise.services import job_wake
 from sitewise.services.agent_inspection_policy import (
     agent_assignment,
     require_frame_backup,
@@ -636,9 +641,16 @@ def match_frame(
     vertical connection after the session ends.
 
     Only the new frame and the photographs that actually overlap it are
-    downloaded. The candidate set comes from recorded orientation and the
-    camera footprint, so the endpoint does not need the whole session in
-    memory to decide what to compare.
+    retrieved — PostgreSQL first, Supabase only when no verified local copy
+    exists. The candidate set comes from recorded orientation and the camera
+    footprint, so the endpoint does not need the whole session in memory to
+    decide what to compare.
+
+    Every verdict is persisted with its complete evidence trail (§5): the
+    measured relative rotation, detector, checksums and geometry/config/plan
+    digests, so the worker can replay these exact verdicts during generation
+    instead of re-running the ORB/SIFT cascade for pairs the photographer
+    already verified.
     """
     svc.require_capture_session(
         db, session_id=session_id, user_id=current.user_id, role=current.role
@@ -665,14 +677,48 @@ def match_frame(
     candidate_partners = _overlapping_partners(inputs, body.target_index)
     to_download = {body.target_index} | candidate_partners
 
+    # Evidence identity (§5): the digests every persisted verdict is stamped
+    # with, computed from the same geometry the aligner is about to use.
+    geometry_by_target = {
+        item.target_id: frame_geometry_digest(item) for item in inputs
+    }
+    config_digest = match_config_digest(DEFAULT_THRESHOLDS)
+    stored_plan = capture_alignment_service.stored_plan(db, session_id)
+    plan_digest = (
+        capture_alignment_service.plan_geometry_digest(stored_plan["geometry"])
+        if stored_plan and stored_plan.get("geometry")
+        else None
+    )
+    checksum_by_target = {
+        frame.target_index: frame.checksum_sha256
+        for frame in frames
+        if frame.target_index in to_download and frame.checksum_sha256
+    }
+    # Snapshot the retrieval inputs so the download stage below does not keep
+    # refreshing ORM rows across the transaction boundary.
+    retrieval_plan = [
+        (frame, frame.storage_path, frame.checksum_sha256)
+        for frame in frames
+        if frame.target_index in to_download
+    ]
+    # §8: release the read transaction before any slow work. Downloads and
+    # matching must not hold a PostgreSQL connection's transaction open.
+    db.commit()
+
     try:
         with tempfile.TemporaryDirectory(prefix="sitewise-match-") as work:
             work_dir = Path(work)
-            for frame in frames:
-                if frame.target_index not in to_download:
-                    continue
-                data = capture_storage.download(frame.storage_path)
+            for frame, storage_path, checksum in retrieval_plan:
+                data = frame_image_store.fetch_verified_frame_bytes(
+                    db,
+                    frame=frame,
+                    storage_path=storage_path,
+                    expected_checksum=checksum,
+                ).data
                 (work_dir / f"frame_{frame.target_index:02d}.jpg").write_bytes(data)
+            # Bytes are local now; release the second transaction (any
+            # Supabase restores above are persisted) before the CPU stage.
+            db.commit()
             resolved: list[FrameAlignmentInput] = []
             for item in inputs:
                 if item.target_id in to_download:
@@ -702,7 +748,15 @@ def match_frame(
 
     payload = result.as_dict()
     capture_alignment_service.record_matches(
-        db, session_id=session_id, matches=payload.get("matches", [])
+        db,
+        session_id=session_id,
+        matches=_evidence_matches_payload(
+            result,
+            checksums=checksum_by_target,
+            geometry=geometry_by_target,
+            config_digest=config_digest,
+            plan_digest=plan_digest,
+        ),
     )
     if result.coverage:
         capture_alignment_service.save_coverage_contributions(
@@ -713,41 +767,37 @@ def match_frame(
     return payload
 
 
-def _alignment_input_for(frame):
-    """Build the aligner's input for a stored frame, or ``None`` if unusable."""
-    pose = frame.capture_pose
-    raw = pose if isinstance(pose, dict) else None
-    if raw is None and isinstance(pose, list) and len(pose) == 4:
-        raw = dict(zip(("x", "y", "z", "w"), pose))
-    if not raw or not all(key in raw for key in ("x", "y", "z", "w")):
-        return None
-    width = int(frame.image_width or raw.get("sourceImageWidth") or 0)
-    height = int(frame.image_height or raw.get("sourceImageHeight") or 0)
-    if width <= 0 or height <= 0:
-        return None
-    try:
-        rotation = Quat(
-            float(raw["x"]), float(raw["y"]), float(raw["z"]), float(raw["w"])
-        ).normalized
-    except (TypeError, ValueError):
-        return None
-    focal = raw.get("focalLengthYPx")
-    try:
-        focal = float(focal) if focal is not None else 0.0
-    except (TypeError, ValueError):
-        focal = 0.0
-    if focal <= 0:
-        focal = (height / 2.0) / math.tan(math.radians(65.0) / 2.0)
-    return FrameAlignmentInput(
-        target_id=frame.target_index,
-        image_path="",
-        rotation=rotation,
-        width=width,
-        height=height,
-        focal=focal,
-        cx=raw.get("principalPointXPx"),
-        cy=raw.get("principalPointYPx"),
+def _evidence_matches_payload(
+    result: IncrementalMatchResult,
+    *,
+    checksums: dict[int, str],
+    geometry: dict[int, str],
+    config_digest: str,
+    plan_digest: str | None,
+) -> list[dict[str, Any]]:
+    """Capture-time verdicts shaped for ``record_matches``, evidence included.
+
+    The UI payload keys matches by ``targetId`` for the capture screen; the
+    persistence path needs the canonical ``a``/``b`` pair plus the evidence
+    fields. These were previously never sent, which is why capture-time
+    matches silently never reached the database.
+    """
+    return capture_alignment_service.evidence_rows(
+        ((result.target_id, other_id, verdict) for other_id, verdict in result.verdicts),
+        checksums=checksums,
+        geometry=geometry,
+        match_config_sha256=config_digest,
+        plan_geometry_sha256=plan_digest,
     )
+
+
+def _alignment_input_for(frame):
+    """Build the aligner's input for a stored frame, or ``None`` if unusable.
+
+    Delegates to the shared conversion so the geometry digests stamped into
+    pair evidence come from exactly the same code path everywhere.
+    """
+    return capture_alignment_service.alignment_input_for_frame(frame)
 
 
 def _overlapping_partners(
@@ -1042,11 +1092,17 @@ def upload_frame_photo(
         # PERSISTENCE ACKNOWLEDGED — this is the moment the device may trust
         # the photograph is durably held. Supabase synchronization is NOT
         # part of this request: the frame is recorded as ``pending`` and the
-        # durable background sweep (frame_cloud_sync, driven by the panorama
-        # worker) copies the exact bytes to Storage within seconds. Waiting
+        # durable background sweep (frame_cloud_sync, on its own thread)
+        # copies the exact bytes to Storage within seconds. Waiting
         # for cloud I/O here throttled the whole upload drain to Storage
         # speed and delayed panorama start by minutes.
+        job_wake.notify_cloud_sync_ready()
         frame_feature_warmup.submit(frame.id, checksum)
+        # §6: bounded capture-time pair precompute — the backend matches this
+        # frame against its plan neighbours on its own thread and persists
+        # the verdicts as reusable evidence, whether or not the device ever
+        # calls the incremental match endpoint.
+        frame_feature_warmup.submit_pair_match(session_id, frame.target_index)
         result = _frame_json(frame, created)
         result["uploadedBytes"] = byte_count
         return result
@@ -1449,8 +1505,14 @@ def accept_panorama_candidate(
         db, session_id=session_id, user_id=current.user_id, role=current.role
     )
     assignment = agent_assignment(db, int(record.property_id), current, writable=True)
+    if str(record.owner_id) != str(current.user_id):
+        raise NotFoundError("Capture session not found.")
     panorama = svc.get_panorama(db, panorama_id)
-    if panorama is None or panorama.session_id != session_id:
+    if (
+        panorama is None
+        or panorama.session_id != session_id
+        or panorama.property_id != record.property_id
+    ):
         raise NotFoundError("Candidate panorama not found for this capture.")
     if panorama.published_at is not None:
         raise ConflictError("A published panorama cannot be accepted as a draft.")
@@ -1489,18 +1551,39 @@ def accept_panorama_candidate(
     # block's coverage/seam verdicts) are NOT a gate: they are shown to the
     # Agent, who decides manually whether to recapture.
     report = panorama.coverage_report if isinstance(panorama.coverage_report, dict) else {}
-    if report.get("passed") is False:
+    coverage = report.get("coveragePercent")
+    coverage_single = (
+        coverage.get("single") if isinstance(coverage, dict) else None
+    )
+    # Mandatory technical minimums ONLY. Registration connectivity, seam
+    # blending and the advisory quality verdicts are evidence for the Agent's
+    # own visual decision — they are not acceptance gates.
+    if isinstance(coverage_single, (int, float)) and (
+        coverage_single < stitcher.COVERAGE_THRESHOLD * 100
+    ):
         raise ConflictError(
-            "The candidate's coverage verification failed "
-            f"({report.get('coveragePercent', {}).get('single', '?')}% covered); "
-            "it cannot replace the active panorama."
+            "Only "
+            f"{coverage_single:.1f}% of the panorama holds photographed "
+            "content; a materially incomplete capture cannot replace the "
+            "active panorama."
         )
+    width = int(report.get("panorama", {}).get("width") or 0) if isinstance(
+        report.get("panorama"), dict
+    ) else 0
+    height = int(report.get("panorama", {}).get("height") or 0) if isinstance(
+        report.get("panorama"), dict
+    ) else 0
     gap_filled = report.get("gapFilledPixels")
-    if isinstance(gap_filled, (int, float)) and gap_filled > 0:
+    if (
+        isinstance(gap_filled, (int, float))
+        and width > 0
+        and height > 0
+        and gap_filled > stitcher.MAX_SYNTHETIC_PIXEL_FRACTION * width * height
+    ):
         raise ConflictError(
-            "The candidate contains synthetically filled pixels with no "
-            "original photograph behind them; recapture the missing areas "
-            "instead of accepting it."
+            "More than 0.5% of the candidate is synthetically filled with no "
+            "photograph behind it; recapture the missing directions instead "
+            "of accepting it."
         )
     accepted, job_id = svc.accept_panorama_candidate(
         db,
@@ -1527,6 +1610,8 @@ def cancel_capture(
         db, session_id=session_id, user_id=current.user_id, role=current.role
     )
     agent_assignment(db, int(record.property_id), current, writable=True)
+    if str(record.owner_id) != str(current.user_id):
+        raise NotFoundError("Capture session not found.")
     cancelled = svc.cancel_capture_session(db, session_id=session_id)
     return _session_json(
         cancelled,
@@ -1557,6 +1642,22 @@ def view_panorama(
         user_id=current.user_id,
         role=current.role,
     )
+    if panorama.published_at is None:
+        assignment = db.execute(text("""
+            SELECT panorama_id FROM fyp.agent_listing_assignment
+             WHERE listing_id = :pid
+        """), {"pid": int(panorama.property_id)}).first()
+        if assignment is not None and str(assignment[0]) != str(panorama_id):
+            agent_assignment(db, int(panorama.property_id), current)
+            capture = svc.get_capture_session(db, panorama.session_id)
+            if (
+                capture is None
+                or capture.property_id != panorama.property_id
+                or str(capture.owner_id) != str(current.user_id)
+                or capture.status != "completed"
+                or panorama.verification_status == "rejected"
+            ):
+                raise NotFoundError("Candidate panorama not found.")
     storage_path = panorama.storage_path
     if version == "enhanced":
         enhancement = (panorama.coverage_report or {}).get("enhancement") or {}
@@ -1643,12 +1744,56 @@ def retry_job(
     return _job_json(svc.retry_job(db, job_id=job_id))
 
 
+@router.get("/properties/{property_id}/panorama-state")
+def property_panorama_state(
+    property_id: int,
+    db: DbSession,
+    current: ProviderUser,
+) -> dict[str, Any]:
+    """Authoritative panorama lifecycle for one assigned property.
+
+    Answers 200 in every state, including "nothing captured yet", so the Agent
+    client never has to interpret a 404 as a lifecycle fact. Authorization is
+    the same assignment predicate the capture endpoints use.
+    """
+    assignment = agent_assignment(db, property_id, current)
+    active_id = assignment["panorama_id"]
+    state = svc.agent_panorama_state(
+        db,
+        property_id=property_id,
+        user_id=current.user_id,
+        active_panorama_id=active_id,
+    )
+    pending = state.pop("pending", None)
+    active = svc.latest_property_panorama(db, property_id)
+    return {
+        **state,
+        "activePanoramaId": str(active_id) if active_id is not None else None,
+        "activePanorama": _panorama_json(active) if active is not None else None,
+        "pendingPanorama": _panorama_json(pending) if pending is not None else None,
+    }
+
+
 @router.get("/properties/{property_id}/panorama")
 def property_panorama(
     property_id: int,
     db: DbSession,
     current: ProviderUser,
+    pending_candidate: bool = False,
 ) -> dict[str, Any]:
+    if pending_candidate:
+        assignment = agent_assignment(db, property_id, current)
+        active_id = assignment["panorama_id"]
+        panorama = svc.pending_agent_panorama(
+            db, property_id=property_id, user_id=current.user_id,
+            active_panorama_id=active_id,
+        )
+        if panorama is None:
+            raise NotFoundError("No panorama is awaiting confirmation.")
+        return {
+            **_panorama_json(panorama),
+            "activePanoramaId": str(active_id) if active_id is not None else None,
+        }
     svc.ensure_property_access(
         db,
         property_id=property_id,

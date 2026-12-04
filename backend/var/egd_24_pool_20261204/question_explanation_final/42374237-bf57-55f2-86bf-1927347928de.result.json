@@ -1,0 +1,220 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "e3fe2218-e1b3-4685-9fa6-fb3e15211f49",
+  "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+  "result_id": "4b797096-e89f-5069-8000-0b44af69d290",
+  "source_fingerprint": "ca1b8b96a8ee155f378c9babce2237e58166699ea097713fcba80d90247d94b3",
+  "registry_version": "v7-explanation-registry/1/79ec5d0a2680e55d354e73d9a6262d01",
+  "registry_sha256": "79ec5d0a2680e55d354e73d9a6262d0132ffac5485cd6e41aa8ef53cdc53d6fd",
+  "ruleset_version": "fd920885dda23a58929aaaca0a2404862df0a666eac89a491e44442d9556ff99",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "09aeb8d0-48a1-4853-b0f7-531bda98cff7",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "86b3fde6fde410c87b6db04fa0c300ffec2ae46a342518ffe211600ac634c1a3",
+    "snapshot_id": "e3fe2218-e1b3-4685-9fa6-fb3e15211f49",
+    "used_claim_ids": [
+      "TECH:e3fe2218-e1b3-4685-9fa6-fb3e15211f49"
+    ],
+    "headline": "Synthetic technical explanation of persisted ordinal measurement output",
+    "observation_interpretation": "Authorized synthetic technical observation. Funnel: Q=60; S=60; A=60; V=60.\nOption echoes in display order: VI=10/60; percentage=16.6667; SI=10/60; percentage=16.6667; N=10/60; percentage=16.6667; SU=10/60; percentage=16.6667; NU=10/60; percentage=16.6667; NS=10/60; percentage=16.6667.\nHighest codes: VI, SI, N, SU, NU, NS\nLowest codes: VI, SI, N, SU, NU, NS",
+    "research_interpretation": "This snapshot supports checking that the persisted ordinal measurement metadata, option labels, counts, denominators and saved percentages flow consistently into the explanation layer. The shared code entries in the supplied arrays indicate tied measurement positions rather than substantive ordering. Interpretation is limited to technical coverage and measurement/explanation consistency.",
+    "planning_implication": "Technical planning can treat this as validation evidence for data flow and display-order echoing of ordinal options. Business action is outside scope.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Interpretation is limited to synthetic test coverage, data flow and measurement/explanation consistency.",
+    "summary": "The explanation echoes the persisted synthetic technical measurements and tied code arrays without asserting market meaning. Production report admission remains held.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "VI",
+        "label": "Very interested",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "N",
+        "label": "Neither interested nor uninterested",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "SU",
+        "label": "Somewhat uninterested",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "NU",
+        "label": "Not at all interested",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "NS",
+        "label": "Not sure",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      }
+    ],
+    "highest_codes": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "NU",
+      "NS"
+    ],
+    "lowest_codes": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "NU",
+      "NS"
+    ]
+  },
+  "question": {
+    "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+    "question_version": "fd920885dda23a58929aaaca0a2404862df0a666eac89a491e44442d9556ff99",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/79ec5d0a2680e55d354e73d9a6262d01",
+    "registry_sha256": "79ec5d0a2680e55d354e73d9a6262d0132ffac5485cd6e41aa8ef53cdc53d6fd",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "VI": "Very interested",
+      "SI": "Somewhat interested",
+      "N": "Neither interested nor uninterested",
+      "SU": "Somewhat uninterested",
+      "NU": "Not at all interested",
+      "NS": "Not sure"
+    },
+    "display_order": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "NU",
+      "NS"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "e3fe2218-e1b3-4685-9fa6-fb3e15211f49",
+    "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+    "result_id": "4b797096-e89f-5069-8000-0b44af69d290",
+    "source_fingerprint": "ca1b8b96a8ee155f378c9babce2237e58166699ea097713fcba80d90247d94b3",
+    "context_id": "86b3fde6fde410c87b6db04fa0c300ffec2ae46a342518ffe211600ac634c1a3",
+    "registry_version": "v7-explanation-registry/1/79ec5d0a2680e55d354e73d9a6262d01",
+    "registry_sha256": "79ec5d0a2680e55d354e73d9a6262d0132ffac5485cd6e41aa8ef53cdc53d6fd",
+    "ruleset_version": "fd920885dda23a58929aaaca0a2404862df0a666eac89a491e44442d9556ff99",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "09aeb8d0-48a1-4853-b0f7-531bda98cff7",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:08:19.609766+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical explanation of persisted ordinal measurement output",
+      "observation_interpretation": "Authorized synthetic technical observation. Funnel: Q=60; S=60; A=60; V=60.\nOption echoes in display order: VI=10/60; percentage=16.6667; SI=10/60; percentage=16.6667; N=10/60; percentage=16.6667; SU=10/60; percentage=16.6667; NU=10/60; percentage=16.6667; NS=10/60; percentage=16.6667.\nHighest codes: VI, SI, N, SU, NU, NS\nLowest codes: VI, SI, N, SU, NU, NS",
+      "research_interpretation": "This snapshot supports checking that the persisted ordinal measurement metadata, option labels, counts, denominators and saved percentages flow consistently into the explanation layer. The shared code entries in the supplied arrays indicate tied measurement positions rather than substantive ordering. Interpretation is limited to technical coverage and measurement/explanation consistency.",
+      "planning_implication": "Technical planning can treat this as validation evidence for data flow and display-order echoing of ordinal options. Business action is outside scope.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. Interpretation is limited to synthetic test coverage, data flow and measurement/explanation consistency.",
+      "summary": "The explanation echoes the persisted synthetic technical measurements and tied code arrays without asserting market meaning. Production report admission remains held.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:08:01.662976+00:00",
+  "completed_at": "2026-12-04T07:08:19.849053+00:00",
+  "duration_seconds": 18.186
+}

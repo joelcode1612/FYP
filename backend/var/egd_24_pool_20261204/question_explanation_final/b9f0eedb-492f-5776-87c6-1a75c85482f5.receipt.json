@@ -1,0 +1,118 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4413,
+      "completion_tokens": 3067,
+      "total_tokens": 7480
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "28a0d1c78b7dc236a994aac1595931af94ce98e08e8e2d39a77a36aa1610ea16",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "fbe00118-3615-43f4-93a3-68e5af721afa",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "21933afb43a216d7156cd34cd0265b8d4a86bef28db74d8f8253dea9a850b1cc",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "7de5880200bddd47d4f0dfe7a4adab57eae99ee37fb21673e647349277d9af85"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4413,
+      "completion_tokens": 3067,
+      "total_tokens": 7480
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "28a0d1c78b7dc236a994aac1595931af94ce98e08e8e2d39a77a36aa1610ea16"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "03ff754d0993ad95608e3bbc68d041d6073d5b86f1fa0c1da3948d5bc4c88c9d",
+    "snapshot_id": "c6e693d8-629f-481f-8d22-fd99457e61a4",
+    "used_claim_ids": [
+      "TECH:c6e693d8-629f-481f-8d22-fd99457e61a4"
+    ],
+    "headline": "Synthetic technical test shows uniformly populated interest categories",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60\nVI=12/60; percentage=20.0000\nSI=12/60; percentage=20.0000\nN=12/60; percentage=20.0000\nSU=12/60; percentage=20.0000\nVU=12/60; percentage=20.0000\nHighest codes: VI, SI, N, SU, VU\nLowest codes: VI, SI, N, SU, VU\nThe displayed response options are evenly populated in this synthetic technical snapshot, and the supplied ties are preserved across the full option set.",
+    "research_interpretation": "The technical evidence shows that the displayed response categories are represented in the persisted measurement output and that the denominator is consistent with the supplied option counts. This supports test coverage and measurement-to-explanation consistency. It does not support substantive interpretation of interest, demand or viability.",
+    "planning_implication": "Technical planning should retain the displayed option order, exact labels, supplied counts and saved percentages, and the tied category codes when this snapshot is reused. No business recommendation is made.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "summary": "This synthetic technical test records a balanced set of displayed response options with preserved ties, supporting technical checks of measurement display and data flow only. It is not substantive market evidence.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "VI",
+        "label": "Very interested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "N",
+        "label": "Neither interested nor uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "SU",
+        "label": "Somewhat uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      },
+      {
+        "code": "VU",
+        "label": "Very uninterested",
+        "count": 12,
+        "denominator": 60,
+        "percentage": "20.0000"
+      }
+    ],
+    "highest_codes": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "VU"
+    ],
+    "lowest_codes": [
+      "VI",
+      "SI",
+      "N",
+      "SU",
+      "VU"
+    ]
+  }
+}

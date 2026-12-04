@@ -1,4 +1,4 @@
-"""Prepare or explicitly execute the 11 existing synthetic EE-01 explanations.
+"""Prepare or explicitly execute question-level synthetic EE-01 explanations.
 
 Default is read-only preparation. --execute requires the exact manifest hash and
 an explicit operator consent receipt. Existing grants, runner, ledger, provider,
@@ -59,25 +59,36 @@ def prepare(plan):
         raise WorkflowHeld('EXPLANATION_SYNTHETIC_CASE_GRANT_MISMATCH')
     with ee.connection(actor) as c:
         states=list(c.execute(text('SELECT state,count(*) FROM cq_sessions WHERE campaign_id=:c GROUP BY state'),{'c':UUID(plan['campaign_id'])}))
-    if states!=[('SUBMITTED',60)]:raise WorkflowHeld('EXPLANATION_SYNTHETIC_COHORT_INCOMPLETE')
+    if states!=[('SUBMITTED',len(plan['cases']))]:raise WorkflowHeld('EXPLANATION_SYNTHETIC_COHORT_INCOMPLETE')
     inventory=build_question_charts(ee,who,MARKETPLACE,resolve_m2=lambda:UUID(plan['assessment_id']))
     if inventory['campaign_id']!=plan['campaign_id']:raise WorkflowHeld('EXPLANATION_CAMPAIGN_CHANGED')
     rows=[q for q in inventory['questions'] if q['question_id'].startswith('v7:')]
-    if len(rows)!=11 or {q['question_id'] for q in rows}!={q['id'] for q in plan['manifest']['questions']}:
+    if len(rows)!=len(plan['manifest']['questions']) or {q['question_id'] for q in rows}!={q['id'] for q in plan['manifest']['questions']}:
         raise WorkflowHeld('EXPLANATION_QUESTION_POOL_CHANGED')
     provider=TokenHarbor(settings.tokenharbor_api_key,enabled=True,
         structured_mode=settings.tokenharbor_structured_mode,timeout=TIMEOUT,
         identity_exception=False,max_tokens=MAX_OUTPUT,max_input_bytes=64000)
-    entries=[]
+    entries=[];withheld=[];existing_results=[]
+    with ee.connection(actor) as c:
+        release=c.execute(text('SELECT policy_json,manifest_hash FROM cq_manifest_releases WHERE id=:r'),{'r':UUID(plan['release_id'])}).mappings().one()
+    if release['manifest_hash']!=plan['manifest_hash']:raise WorkflowHeld('EXPLANATION_RELEASE_MANIFEST_CHANGED')
+    revision=release['policy_json']['confirmed_pool_transitions']['design']['revision']
     from sitewise.services.explanation_read_service import ExplanationReadService
     from sitewise.domain.cq_runtime import CqRefused
     reader=ExplanationReadService(ee,_explanation_store(who))
     for row in rows:
-        spec=row['spec'];sid=UUID(spec['chart_id'].split(':')[1])
+        spec=row['spec']
+        if not spec:raise WorkflowHeld('EXPLANATION_MEASUREMENT_UNAVAILABLE')
+        if spec.get('render_state')=='NOT_SHOWN':
+            withheld.append({'question_id':row['question_id'],'reason':'NOT_SHOWN_NO_OBSERVATIONS','spec':spec})
+            continue
+        sid=UUID(spec['chart_id'].split(':')[1])
         try:
             existing=reader.read(actor,UUID(plan['assessment_id']),UUID(plan['campaign_id']),sid,
                 row['question_id'],expected_context_hash=spec['evidence_context_hash'])
-            if existing['execution_kind']=='AI_ATTEMPTED' and existing['outcome']=='AI_VALIDATED':continue
+            if existing['execution_kind']=='AI_ATTEMPTED' and existing['outcome']=='AI_VALIDATED':
+                existing_results.append({'question_id':row['question_id'],'result_id':existing['result_id']})
+                continue
         except CqRefused as exc:
             if exc.code!='EXPLANATION_RESULT_NOT_FOUND':raise
         rb,registry,question,packet=service.prepare(actor,UUID(plan['assessment_id']),UUID(plan['campaign_id']),sid,
@@ -106,6 +117,7 @@ def prepare(plan):
             'packet':packet,'entry':bundle.raw_entry,'messages':messages,'schema':schema})
     manifest={'version':'ee01-synthetic-technical-execution/1','owner_user_id':str(actor),
         'assessment_id':plan['assessment_id'],'marketplace_assessment_id':str(MARKETPLACE),
+        'assessment_revision':revision,'withheld_questions':withheld,'existing_results':existing_results,
         'campaign_id':plan['campaign_id'],'release_id':plan['release_id'],'manifest_hash':plan['manifest_hash'],
         'synthetic_run_id':plan['run_id'],'provider':'Token Harbor','endpoint':ENDPOINT,'model':MODEL,
         'prompt_version':PROMPT_VERSION,'structured_mode':provider.mode,'maximum_calls':len(entries),'maximum_concurrency':WORKERS,
@@ -128,12 +140,16 @@ def save_manifest(manifest,entries):
 
 
 def main():
+    global OUT
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan',type=Path,default=PLAN)
+    parser.add_argument('--output',type=Path,default=OUT)
     parser.add_argument('--execute',action='store_true')
     parser.add_argument('--consent-manifest')
     parser.add_argument('--operator-receipt')
     args=parser.parse_args()
-    plan=json.loads(PLAN.read_text(encoding='utf-8-sig'))
+    OUT=args.output
+    plan=json.loads(args.plan.read_text(encoding='utf-8-sig'))
     manifest,entries,provider=prepare(plan);mh=digest(manifest)
     if not args.execute:
         value=save_manifest(manifest,entries)
@@ -150,7 +166,7 @@ def main():
     def execute(e):
         path=OUT/(e['question_id'][3:]+'.result.json')
         if path.exists():return json.loads(path.read_text()) # Never resend a recorded attempt.
-        run=ensure_run(engine,actor,UUID(plan['assessment_id']),44,e['snapshot_fingerprint'],
+        run=ensure_run(engine,actor,UUID(plan['assessment_id']),manifest['assessment_revision'],e['snapshot_fingerprint'],
             policy_fingerprint=digest({'consent_manifest':mh,'request':e['payload_sha256']}))
         call_provider=provider.with_max_tokens(e['max_output_tokens'])
         call_provider.evidence_path=str(OUT/(e['question_id'][3:]+'.provider-response.json'))

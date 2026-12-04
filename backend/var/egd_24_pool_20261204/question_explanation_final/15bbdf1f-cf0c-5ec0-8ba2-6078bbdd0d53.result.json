@@ -1,0 +1,220 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "0708fb8d-ffb3-4d48-93f5-b965058cf539",
+  "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+  "result_id": "42f52037-c729-5b86-9323-75c5bf1b6570",
+  "source_fingerprint": "de183a62710a4f2c0fb01171b1e44f294e6816d742d5162a3ed4bda689164939",
+  "registry_version": "v7-explanation-registry/1/2073db25831d2209b0ec8ec8e92b0fda",
+  "registry_sha256": "2073db25831d2209b0ec8ec8e92b0fda78c907b28834fb97034127c28aafbbcf",
+  "ruleset_version": "4c2f229012eaf10d714a38fc4b40870c302566253dce7cb84bd954a5ca8345bb",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "eb6a7dca-8085-4415-bbfb-ea41951e1715",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "4360bee39433d580d12801e149f52fb6cecd98da85a2394461fd0304d1b56948",
+    "snapshot_id": "0708fb8d-ffb3-4d48-93f5-b965058cf539",
+    "used_claim_ids": [
+      "TECH:0708fb8d-ffb3-4d48-93f5-b965058cf539"
+    ],
+    "headline": "Synthetic technical test shows tied option records with verbatim measurement echo",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60\nSOC=10/60; percentage=16.6667\nSOLO=10/60; percentage=16.6667\nSTUDY=10/60; percentage=16.6667\nCOLLECT=10/60; percentage=16.6667\nDELIV=10/60; percentage=16.6667\nNONE=10/60; percentage=16.6667\nHighest codes: SOC, SOLO, STUDY, COLLECT, DELIV, NONE\nLowest codes: SOC, SOLO, STUDY, COLLECT, DELIV, NONE",
+    "research_interpretation": "The supplied technical evidence shows a tied distribution across the displayed response categories. This is consistent with a synthetic technical test checking whether option counts, denominators and saved percentages flow through the explanation layer without alteration. The observation does not support substantive interpretation of customer preferences or demand.",
+    "planning_implication": "The technical implication is limited to checking that the explanation layer reproduces the persisted option records, denominators and saved percentages, including ties. It does not extend to production report admission or substantive market interpretation.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "summary": "The synthetic technical test evidence is internally consistent for explanation purposes: the option records, denominators and percentages are reproduced verbatim, with ties preserved. The evidence remains limited to technical test coverage and measurement/explanation consistency.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "SOC",
+        "label": "A social visit with friends or classmates",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "SOLO",
+        "label": "A quiet solo break",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "STUDY",
+        "label": "Studying or doing coursework",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "COLLECT",
+        "label": "Quick collection of an advance order",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "DELIV",
+        "label": "Having an order delivered to my location",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "NONE",
+        "label": "No occasion among these",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      }
+    ],
+    "highest_codes": [
+      "SOC",
+      "SOLO",
+      "STUDY",
+      "COLLECT",
+      "DELIV",
+      "NONE"
+    ],
+    "lowest_codes": [
+      "SOC",
+      "SOLO",
+      "STUDY",
+      "COLLECT",
+      "DELIV",
+      "NONE"
+    ]
+  },
+  "question": {
+    "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+    "question_version": "4c2f229012eaf10d714a38fc4b40870c302566253dce7cb84bd954a5ca8345bb",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/2073db25831d2209b0ec8ec8e92b0fda",
+    "registry_sha256": "2073db25831d2209b0ec8ec8e92b0fda78c907b28834fb97034127c28aafbbcf",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "SOC": "A social visit with friends or classmates",
+      "SOLO": "A quiet solo break",
+      "STUDY": "Studying or doing coursework",
+      "COLLECT": "Quick collection of an advance order",
+      "DELIV": "Having an order delivered to my location",
+      "NONE": "No occasion among these"
+    },
+    "display_order": [
+      "SOC",
+      "SOLO",
+      "STUDY",
+      "COLLECT",
+      "DELIV",
+      "NONE"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "0708fb8d-ffb3-4d48-93f5-b965058cf539",
+    "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+    "result_id": "42f52037-c729-5b86-9323-75c5bf1b6570",
+    "source_fingerprint": "de183a62710a4f2c0fb01171b1e44f294e6816d742d5162a3ed4bda689164939",
+    "context_id": "4360bee39433d580d12801e149f52fb6cecd98da85a2394461fd0304d1b56948",
+    "registry_version": "v7-explanation-registry/1/2073db25831d2209b0ec8ec8e92b0fda",
+    "registry_sha256": "2073db25831d2209b0ec8ec8e92b0fda78c907b28834fb97034127c28aafbbcf",
+    "ruleset_version": "4c2f229012eaf10d714a38fc4b40870c302566253dce7cb84bd954a5ca8345bb",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "eb6a7dca-8085-4415-bbfb-ea41951e1715",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:09:30.236341+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test shows tied option records with verbatim measurement echo",
+      "observation_interpretation": "Q=60; S=60; A=60; V=60\nSOC=10/60; percentage=16.6667\nSOLO=10/60; percentage=16.6667\nSTUDY=10/60; percentage=16.6667\nCOLLECT=10/60; percentage=16.6667\nDELIV=10/60; percentage=16.6667\nNONE=10/60; percentage=16.6667\nHighest codes: SOC, SOLO, STUDY, COLLECT, DELIV, NONE\nLowest codes: SOC, SOLO, STUDY, COLLECT, DELIV, NONE",
+      "research_interpretation": "The supplied technical evidence shows a tied distribution across the displayed response categories. This is consistent with a synthetic technical test checking whether option counts, denominators and saved percentages flow through the explanation layer without alteration. The observation does not support substantive interpretation of customer preferences or demand.",
+      "planning_implication": "The technical implication is limited to checking that the explanation layer reproduces the persisted option records, denominators and saved percentages, including ties. It does not extend to production report admission or substantive market interpretation.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+      "summary": "The synthetic technical test evidence is internally consistent for explanation purposes: the option records, denominators and percentages are reproduced verbatim, with ties preserved. The evidence remains limited to technical test coverage and measurement/explanation consistency.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:09:09.258389+00:00",
+  "completed_at": "2026-12-04T07:09:30.450063+00:00",
+  "duration_seconds": 21.192
+}

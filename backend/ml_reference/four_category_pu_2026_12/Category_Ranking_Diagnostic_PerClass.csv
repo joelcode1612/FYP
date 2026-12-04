@@ -1,0 +1,65 @@
+protocol,fold,score_method,category,precision,recall,f1,support
+geographic_grid,1,raw_proxy_score,Restaurant,0.3333333333333333,0.72,0.45569620253164556,100.0
+geographic_grid,1,raw_proxy_score,Cafe / Coffee,0.26373626373626374,0.2608695652173913,0.26229508196721313,92.0
+geographic_grid,1,raw_proxy_score,Bakery / Dessert / Beverage,0.4,0.07407407407407407,0.125,81.0
+geographic_grid,1,raw_proxy_score,Fast Food / Takeaway,0.2727272727272727,0.05,0.08450704225352113,60.0
+geographic_grid,1,training_U_percentile,Restaurant,0.3561643835616438,0.26,0.30057803468208094,100.0
+geographic_grid,1,training_U_percentile,Cafe / Coffee,0.29577464788732394,0.22826086956521738,0.25766871165644173,92.0
+geographic_grid,1,training_U_percentile,Bakery / Dessert / Beverage,0.25,0.24691358024691357,0.2484472049689441,81.0
+geographic_grid,1,training_U_percentile,Fast Food / Takeaway,0.22935779816513763,0.4166666666666667,0.2958579881656805,60.0
+geographic_grid,2,raw_proxy_score,Restaurant,0.417910447761194,0.5874125874125874,0.4883720930232558,143.0
+geographic_grid,2,raw_proxy_score,Cafe / Coffee,0.3048780487804878,0.25252525252525254,0.27624309392265195,99.0
+geographic_grid,2,raw_proxy_score,Bakery / Dessert / Beverage,0.25,0.1111111111111111,0.15384615384615385,81.0
+geographic_grid,2,raw_proxy_score,Fast Food / Takeaway,0.2916666666666667,0.3181818181818182,0.30434782608695654,44.0
+geographic_grid,2,training_U_percentile,Restaurant,0.41975308641975306,0.23776223776223776,0.30357142857142855,143.0
+geographic_grid,2,training_U_percentile,Cafe / Coffee,0.27450980392156865,0.1414141414141414,0.18666666666666668,99.0
+geographic_grid,2,training_U_percentile,Bakery / Dessert / Beverage,0.24107142857142858,0.3333333333333333,0.27979274611398963,81.0
+geographic_grid,2,training_U_percentile,Fast Food / Takeaway,0.13821138211382114,0.38636363636363635,0.20359281437125748,44.0
+geographic_grid,3,raw_proxy_score,Restaurant,0.40794223826714804,0.6208791208791209,0.4923747276688453,182.0
+geographic_grid,3,raw_proxy_score,Cafe / Coffee,0.2653061224489796,0.1925925925925926,0.22317596566523606,135.0
+geographic_grid,3,raw_proxy_score,Bakery / Dessert / Beverage,0.3,0.14285714285714285,0.1935483870967742,105.0
+geographic_grid,3,raw_proxy_score,Fast Food / Takeaway,0.2698412698412698,0.25757575757575757,0.26356589147286824,66.0
+geographic_grid,3,training_U_percentile,Restaurant,0.44047619047619047,0.4065934065934066,0.4228571428571429,182.0
+geographic_grid,3,training_U_percentile,Cafe / Coffee,0.25,0.11851851851851852,0.16080402010050251,135.0
+geographic_grid,3,training_U_percentile,Bakery / Dessert / Beverage,0.24369747899159663,0.2761904761904762,0.25892857142857145,105.0
+geographic_grid,3,training_U_percentile,Fast Food / Takeaway,0.19708029197080293,0.4090909090909091,0.2660098522167488,66.0
+geographic_grid,4,raw_proxy_score,Restaurant,0.352112676056338,0.8620689655172413,0.5,29.0
+geographic_grid,4,raw_proxy_score,Cafe / Coffee,0.0,0.0,0.0,23.0
+geographic_grid,4,raw_proxy_score,Bakery / Dessert / Beverage,0.625,0.25,0.35714285714285715,20.0
+geographic_grid,4,raw_proxy_score,Fast Food / Takeaway,0.0,0.0,0.0,13.0
+geographic_grid,4,training_U_percentile,Restaurant,0.34375,0.3793103448275862,0.36065573770491804,29.0
+geographic_grid,4,training_U_percentile,Cafe / Coffee,0.0,0.0,0.0,23.0
+geographic_grid,4,training_U_percentile,Bakery / Dessert / Beverage,0.28888888888888886,0.65,0.4,20.0
+geographic_grid,4,training_U_percentile,Fast Food / Takeaway,0.14285714285714285,0.07692307692307693,0.1,13.0
+leave_one_state_out,1,raw_proxy_score,Restaurant,0.3333333333333333,0.0379746835443038,0.06818181818181818,79.0
+leave_one_state_out,1,raw_proxy_score,Cafe / Coffee,0.2890625,0.5967741935483871,0.3894736842105263,62.0
+leave_one_state_out,1,raw_proxy_score,Bakery / Dessert / Beverage,0.22857142857142856,0.32653061224489793,0.2689075630252101,49.0
+leave_one_state_out,1,raw_proxy_score,Fast Food / Takeaway,0.05555555555555555,0.02857142857142857,0.03773584905660377,35.0
+leave_one_state_out,1,training_U_percentile,Restaurant,0.0,0.0,0.0,79.0
+leave_one_state_out,1,training_U_percentile,Cafe / Coffee,0.24050632911392406,0.3064516129032258,0.2695035460992908,62.0
+leave_one_state_out,1,training_U_percentile,Bakery / Dessert / Beverage,0.2717391304347826,0.5102040816326531,0.3546099290780142,49.0
+leave_one_state_out,1,training_U_percentile,Fast Food / Takeaway,0.1111111111111111,0.17142857142857143,0.1348314606741573,35.0
+leave_one_state_out,2,raw_proxy_score,Restaurant,0.4084507042253521,1.0,0.58,87.0
+leave_one_state_out,2,raw_proxy_score,Cafe / Coffee,0.0,0.0,0.0,58.0
+leave_one_state_out,2,raw_proxy_score,Bakery / Dessert / Beverage,0.0,0.0,0.0,48.0
+leave_one_state_out,2,raw_proxy_score,Fast Food / Takeaway,0.0,0.0,0.0,20.0
+leave_one_state_out,2,training_U_percentile,Restaurant,0.41037735849056606,1.0,0.5819397993311036,87.0
+leave_one_state_out,2,training_U_percentile,Cafe / Coffee,0.0,0.0,0.0,58.0
+leave_one_state_out,2,training_U_percentile,Bakery / Dessert / Beverage,0.0,0.0,0.0,48.0
+leave_one_state_out,2,training_U_percentile,Fast Food / Takeaway,0.0,0.0,0.0,20.0
+leave_one_state_out,3,raw_proxy_score,Restaurant,0.3333333333333333,0.030303030303030304,0.05555555555555555,66.0
+leave_one_state_out,3,raw_proxy_score,Cafe / Coffee,0.32592592592592595,0.676923076923077,0.44,65.0
+leave_one_state_out,3,raw_proxy_score,Bakery / Dessert / Beverage,0.17105263157894737,0.2765957446808511,0.21138211382113822,47.0
+leave_one_state_out,3,raw_proxy_score,Fast Food / Takeaway,0.5,0.046511627906976744,0.0851063829787234,43.0
+leave_one_state_out,3,training_U_percentile,Restaurant,0.0,0.0,0.0,66.0
+leave_one_state_out,3,training_U_percentile,Cafe / Coffee,0.25,0.27692307692307694,0.26277372262773724,65.0
+leave_one_state_out,3,training_U_percentile,Bakery / Dessert / Beverage,0.19491525423728814,0.48936170212765956,0.2787878787878788,47.0
+leave_one_state_out,3,training_U_percentile,Fast Food / Takeaway,0.16129032258064516,0.11627906976744186,0.13513513513513514,43.0
+leave_one_state_out,4,raw_proxy_score,Restaurant,0.4504950495049505,0.9578947368421052,0.6127946127946128,95.0
+leave_one_state_out,4,raw_proxy_score,Cafe / Coffee,0.0,0.0,0.0,68.0
+leave_one_state_out,4,raw_proxy_score,Bakery / Dessert / Beverage,0.5,0.07692307692307693,0.13333333333333333,39.0
+leave_one_state_out,4,raw_proxy_score,Fast Food / Takeaway,0.0,0.0,0.0,19.0
+leave_one_state_out,4,training_U_percentile,Restaurant,0.43023255813953487,0.7789473684210526,0.5543071161048689,95.0
+leave_one_state_out,4,training_U_percentile,Cafe / Coffee,0.0,0.0,0.0,68.0
+leave_one_state_out,4,training_U_percentile,Bakery / Dessert / Beverage,0.25,0.05128205128205128,0.0851063829787234,39.0
+leave_one_state_out,4,training_U_percentile,Fast Food / Takeaway,0.075,0.15789473684210525,0.1016949152542373,19.0

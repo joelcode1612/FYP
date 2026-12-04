@@ -1,0 +1,127 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4719,
+      "completion_tokens": 3826,
+      "total_tokens": 8545
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "5536bc4f841c77d9d1545e36d78b996c142a7bd5700b3377c7966ddd40a8f632",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "eb6a7dca-8085-4415-bbfb-ea41951e1715",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "0f293186268de6c0c2a0a1ff6fafa11a96c936753e5cfa87d23a37b273923285",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "063b8c6d8b3a1241ab2a71b682b883538babe7baea05fa43442076cbc115b370"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 6000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4719,
+      "completion_tokens": 3826,
+      "total_tokens": 8545
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "5536bc4f841c77d9d1545e36d78b996c142a7bd5700b3377c7966ddd40a8f632"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "4360bee39433d580d12801e149f52fb6cecd98da85a2394461fd0304d1b56948",
+    "snapshot_id": "0708fb8d-ffb3-4d48-93f5-b965058cf539",
+    "used_claim_ids": [
+      "TECH:0708fb8d-ffb3-4d48-93f5-b965058cf539"
+    ],
+    "headline": "Synthetic technical test shows tied option records with verbatim measurement echo",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60\nSOC=10/60; percentage=16.6667\nSOLO=10/60; percentage=16.6667\nSTUDY=10/60; percentage=16.6667\nCOLLECT=10/60; percentage=16.6667\nDELIV=10/60; percentage=16.6667\nNONE=10/60; percentage=16.6667\nHighest codes: SOC, SOLO, STUDY, COLLECT, DELIV, NONE\nLowest codes: SOC, SOLO, STUDY, COLLECT, DELIV, NONE",
+    "research_interpretation": "The supplied technical evidence shows a tied distribution across the displayed response categories. This is consistent with a synthetic technical test checking whether option counts, denominators and saved percentages flow through the explanation layer without alteration. The observation does not support substantive interpretation of customer preferences or demand.",
+    "planning_implication": "The technical implication is limited to checking that the explanation layer reproduces the persisted option records, denominators and saved percentages, including ties. It does not extend to production report admission or substantive market interpretation.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "summary": "The synthetic technical test evidence is internally consistent for explanation purposes: the option records, denominators and percentages are reproduced verbatim, with ties preserved. The evidence remains limited to technical test coverage and measurement/explanation consistency.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "SOC",
+        "label": "A social visit with friends or classmates",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "SOLO",
+        "label": "A quiet solo break",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "STUDY",
+        "label": "Studying or doing coursework",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "COLLECT",
+        "label": "Quick collection of an advance order",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "DELIV",
+        "label": "Having an order delivered to my location",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      },
+      {
+        "code": "NONE",
+        "label": "No occasion among these",
+        "count": 10,
+        "denominator": 60,
+        "percentage": "16.6667"
+      }
+    ],
+    "highest_codes": [
+      "SOC",
+      "SOLO",
+      "STUDY",
+      "COLLECT",
+      "DELIV",
+      "NONE"
+    ],
+    "lowest_codes": [
+      "SOC",
+      "SOLO",
+      "STUDY",
+      "COLLECT",
+      "DELIV",
+      "NONE"
+    ]
+  }
+}

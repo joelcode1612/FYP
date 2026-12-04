@@ -109,21 +109,24 @@ void main() {
       expect(summary.notInForce, 2);
     });
 
-    test('an assessment with no design recorded reads as empty, not unknown', () {
-      final summary = _summaryOf('empty');
+    test(
+      'an assessment with no design recorded reads as empty, not unknown',
+      () {
+        final summary = _summaryOf('empty');
 
-      expect(summary.adoptedInForce, 0);
-      expect(summary.questionsAffected, isEmpty);
-      expect(summary.proposed, 0);
-      expect(summary.underReview, 0);
-      expect(summary.notInForce, 0);
-      expect(summary.staleRules, 0);
-      expect(summary.testOnlyRules, 0);
+        expect(summary.adoptedInForce, 0);
+        expect(summary.questionsAffected, isEmpty);
+        expect(summary.proposed, 0);
+        expect(summary.underReview, 0);
+        expect(summary.notInForce, 0);
+        expect(summary.staleRules, 0);
+        expect(summary.testOnlyRules, 0);
 
-      // The distinction the card depends on: "we read it and there is none" is
-      // not the same claim as "we could not read it".
-      expect(summary.unknown, isFalse);
-    });
+        // The distinction the card depends on: "we read it and there is none" is
+        // not the same claim as "we could not read it".
+        expect(summary.unknown, isFalse);
+      },
+    );
 
     test('an unread summary claims nothing rather than zero', () {
       const summary = RoutingDesignSummary.unread;
@@ -133,10 +136,36 @@ void main() {
   });
 
   group('the card renders the recorded state', () {
+    testComponents(
+      'adopted independent decisions do not claim fixed-core-only routing',
+      (tester) async {
+        tester.pumpComponent(
+          AdaptiveRoutingCard(
+            summary: _summaryOf('empty'),
+            independentCount: 24,
+            confirmedIndependentCount: 24,
+          ),
+        );
+        expect(find.text('Independent design adopted'), findsOneComponent);
+        expect(find.text('Fixed core only'), findsNothing);
+        expect(find.text('Q01–Q13 unchanged'), findsNothing);
+        expect(
+          find.textContaining('No adaptive routing design has been adopted'),
+          findsNothing,
+        );
+        expect(
+          find.text('24 independently routed questions'),
+          findsOneComponent,
+        );
+      },
+    );
+
     testComponents('a populated assessment shows six labelled rows', (
       tester,
     ) async {
-      tester.pumpComponent(AdaptiveRoutingCard(summary: _summaryOf('populated')));
+      tester.pumpComponent(
+        AdaptiveRoutingCard(summary: _summaryOf('populated')),
+      );
 
       expect(find.text('Adaptive routing'), findsOneComponent);
       expect(find.text('Applied'), findsOneComponent);
@@ -149,7 +178,11 @@ void main() {
         'Not applied',
         'Fixed core',
       ]) {
-        expect(find.text(label), findsOneComponent, reason: 'missing row $label');
+        expect(
+          find.text(label),
+          findsOneComponent,
+          reason: 'missing row $label',
+        );
       }
 
       expect(find.text('Q05'), findsOneComponent);
@@ -160,7 +193,9 @@ void main() {
       expect(find.textContaining('test-only'), findsOneComponent);
     });
 
-    testComponents('a stale assessment shows no rule as applied', (tester) async {
+    testComponents('a stale assessment shows no rule as applied', (
+      tester,
+    ) async {
       tester.pumpComponent(AdaptiveRoutingCard(summary: _summaryOf('stale')));
 
       expect(find.text('Fixed core only'), findsOneComponent);
@@ -202,7 +237,10 @@ void main() {
         find.text('Adaptive routing could not be read: RD_TABLE_MISSING'),
         findsOneComponent,
       );
-      expect(find.textContaining('Nothing is claimed about it'), findsOneComponent);
+      expect(
+        find.textContaining('Nothing is claimed about it'),
+        findsOneComponent,
+      );
       // The six rows are absent: a card that drew zeros here would report "none"
       // about a question the server never answered.
       expect(find.text('In force'), findsNothing);

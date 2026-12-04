@@ -1,0 +1,109 @@
+{
+  "runner": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 8000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4715,
+      "completion_tokens": 5163,
+      "total_tokens": 9878
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "04d45029a761b3446587bb74e2038b01b68a95ff3e57a41ea7905948182abb09",
+    "stage": "EXPLANATION",
+    "attempt_no": 1,
+    "run_id": "c82fd0b7-246b-42d1-8e97-471046a28dae",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "prompt_sha256": "0fbe88d1e8d5373c2ddd2931278bc41fc2ad0f58a9af04e3acee2857283bdc5f",
+    "request_sha256": "5f8d7e9386146a18054b9220a6fdec44b679848cbf01d05f99d12dd26e8218ae",
+    "receipt_recorded": true,
+    "receipt_outcome": "returned",
+    "output_sha256": "f852ad1c5a507d9b4ae3ae46768929038664306f436f3fff471264be88057151"
+  },
+  "provider": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 8000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 4715,
+      "completion_tokens": 5163,
+      "total_tokens": 9878
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "04d45029a761b3446587bb74e2038b01b68a95ff3e57a41ea7905948182abb09"
+  },
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "7c6f65470e1d37fa7d3fc6dd9713a88a35df933482a01490dc2026ef6fbfaefb",
+    "snapshot_id": "9e3fd792-8f0d-4082-b853-43543bf83a0d",
+    "used_claim_ids": [
+      "TECH:9e3fd792-8f0d-4082-b853-43543bf83a0d"
+    ],
+    "headline": "Synthetic technical test confirms segment-identification measurement flow and explanation consistency.",
+    "observation_interpretation": "Persisted synthetic measurements are echoed verbatim. Q=60; S=60; A=60; V=48. WORK=12/48; percentage=25.0000. VISIT=12/48; percentage=25.0000. BOTH=12/48; percentage=25.0000. NEITHER=12/48; percentage=25.0000. Highest codes: WORK, VISIT, BOTH, NEITHER. Lowest codes: WORK, VISIT, BOTH, NEITHER. The supplied option distribution is tied across the substantive segment-identification options; PNS lacks supplied measurement values and is not represented as a measured check.",
+    "research_interpretation": "The item is a mutually exclusive self-description of relationship to the study area, intended for later linkage to an independently answered interest item. In this synthetic technical run, the persisted funnel, option labels, denominator treatment for substantive options and non-substantive preference handling are available for coverage and data-flow checks. Ties in the supplied option distribution are preserved without converting the synthetic records into customer-demand, market-preference or financial findings.",
+    "planning_implication": "Technical planning may treat the item as wired for measurement coverage, denominator handling and explanation consistency, while keeping the evidence outside production report admission. The non-substantive preference option should remain separately handled when measurement values are absent.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The non-substantive preference option appears in display metadata without supplied measurement values, so it is not represented as a measured check.",
+    "summary": "The item\u2019s synthetic measurement and explanation path is internally traceable, with supplied option evidence echoed and ties preserved; production admission remains held.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "WORK",
+        "label": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "VISIT",
+        "label": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "BOTH",
+        "label": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      },
+      {
+        "code": "NEITHER",
+        "label": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+        "count": 12,
+        "denominator": 48,
+        "percentage": "25.0000"
+      }
+    ],
+    "highest_codes": [
+      "WORK",
+      "VISIT",
+      "BOTH",
+      "NEITHER"
+    ],
+    "lowest_codes": [
+      "WORK",
+      "VISIT",
+      "BOTH",
+      "NEITHER"
+    ]
+  }
+}

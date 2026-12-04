@@ -67,7 +67,7 @@ class AppController extends StateController<AppState> {
   /// Replaces the shortlist with the account's authoritative copy.
   ///
   /// Used after a server read (and after a confirmed save/unsave), so the
-  /// displayed set can never drift from `public.favourite_property`.
+  /// displayed set can never drift from `fyp.favorite_property`.
   void setSaved(Set<String> value) =>
       setState(state.copyWith(saved: value, clearSavedError: true));
 

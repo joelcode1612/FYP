@@ -70,6 +70,12 @@ WITH candidate AS (
     AND p.is_published IS TRUE AND p.verification_status = 'approved'
     AND (:all_rows OR p.listing_id = ANY(:ids))
   UNION
+  SELECT p.id, p.id::text
+  FROM fyp.rental_properties p
+  WHERE p.catalogue_id IS NULL AND p.is_published IS TRUE AND p.verification_status = 'approved'
+    AND (:all_rows OR p.id::text = ANY(:ids))
+    AND NOT EXISTS (SELECT 1 FROM fyp.catalogue_properties c WHERE c.id = p.id::text)
+  UNION
   SELECT p.id AS property_id, l.sitewise_property_id::text AS catalogue_id
   FROM fyp.property_subject_links l
   JOIN fyp.rental_properties p ON p.id = l.property_id

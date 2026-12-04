@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
@@ -127,6 +129,16 @@ class _EntrepreneurRecommendationsMobilePageState
     notifier.applyRecommendationRequest(request.copyWith(clearCursor: true));
   }
 
+  /// APPLIED criteria travel with a detail link so the "Your business match"
+  /// tab can compare the property against what was actually searched. Draft
+  /// form edits are never included — same convention as the web page.
+  String _appliedFiltersJson() {
+    final applied = ref
+        .read(entrepreneurNotifierProvider)
+        .recommendationRequest;
+    return jsonEncode(applied.copyWith(clearNearby: true).toJson());
+  }
+
   Future<void> _refreshSearch() async {
     final notifier = ref.read(entrepreneurNotifierProvider.notifier);
     if (!_hasSearchCriteria(notifier.recommendationRequest)) {
@@ -146,7 +158,8 @@ class _EntrepreneurRecommendationsMobilePageState
     if (remaining > 480) return;
     final notifier = ref.read(entrepreneurNotifierProvider.notifier);
     if (!_hasSearchCriteria(notifier.recommendationRequest) ||
-        !notifier.recommendationHasMore || notifier.recommendationRefreshing) {
+        !notifier.recommendationHasMore ||
+        notifier.recommendationRefreshing) {
       return;
     }
     notifier.loadMoreRecommendations();
@@ -164,7 +177,10 @@ class _EntrepreneurRecommendationsMobilePageState
       appNotifierProvider.select((app) => app.compared),
     );
 
-    ref.listen<EntrepreneurState>(entrepreneurNotifierProvider, (previous, next) {
+    ref.listen<EntrepreneurState>(entrepreneurNotifierProvider, (
+      previous,
+      next,
+    ) {
       if (previous == null ||
           !_seeded ||
           ref.read(authNotifierProvider).user?.id != _sessionUserId) {
@@ -174,9 +190,14 @@ class _EntrepreneurRecommendationsMobilePageState
       final after = next.recommendationRequest;
       if (before.query != after.query) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || ref.read(authNotifierProvider).user?.id != _sessionUserId) return;
-          final latest = ref.read(entrepreneurNotifierProvider).recommendationRequest;
-          if (latest.query == after.query && _search.text != (after.query ?? '')) {
+          if (!mounted ||
+              ref.read(authNotifierProvider).user?.id != _sessionUserId)
+            return;
+          final latest = ref
+              .read(entrepreneurNotifierProvider)
+              .recommendationRequest;
+          if (latest.query == after.query &&
+              _search.text != (after.query ?? '')) {
             _search.text = after.query ?? '';
           }
         });
@@ -185,18 +206,24 @@ class _EntrepreneurRecommendationsMobilePageState
       // the controller and actually clears its search state.
       if (_hasSearchCriteria(before) &&
           !identical(previous.preferences, next.preferences) &&
-          next.ranked.isEmpty && next.recommendationTotal == null &&
-          !next.recommendationLoading && !next.recommendationRefreshing &&
-          _requestKey(after) == _requestKey(const RecommendationSearchRequest())) {
+          next.ranked.isEmpty &&
+          next.recommendationTotal == null &&
+          !next.recommendationLoading &&
+          !next.recommendationRefreshing &&
+          _requestKey(after) ==
+              _requestKey(const RecommendationSearchRequest())) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || ref.read(authNotifierProvider).user?.id != _sessionUserId) return;
+          if (!mounted ||
+              ref.read(authNotifierProvider).user?.id != _sessionUserId)
+            return;
           final current = ref.read(entrepreneurNotifierProvider);
           // A newer user action must always win over a scheduled restore.
           if (!identical(current.recommendationRequest, after) ||
               !identical(current.preferences, next.preferences)) {
             return;
           }
-          ref.read(entrepreneurNotifierProvider.notifier)
+          ref
+              .read(entrepreneurNotifierProvider.notifier)
               .searchRecommendations(request: before);
         });
       }
@@ -221,6 +248,7 @@ class _EntrepreneurRecommendationsMobilePageState
               final item = visibleRows[rowIndex];
               return RecommendationCard(
                 item: item,
+                appliedFiltersJson: _appliedFiltersJson(),
                 isSaved: saved.contains(item.id),
                 isCompared: compared.contains(item.id),
                 isSelected: item.id == state.selectedRankedId,
@@ -279,9 +307,7 @@ class _EntrepreneurRecommendationsMobilePageState
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () {
                         _search.clear();
-                        _applySearch(
-                          request.copyWith(clearQuery: true),
-                        );
+                        _applySearch(request.copyWith(clearQuery: true));
                       },
                     ),
               border: OutlineInputBorder(
@@ -311,7 +337,9 @@ class _EntrepreneurRecommendationsMobilePageState
               child: OutlinedButton.icon(
                 onPressed: _openFilters,
                 icon: const Icon(Icons.tune_rounded, size: 19),
-                label: Text(chips.isEmpty ? 'Filters' : 'Filters (${chips.length})'),
+                label: Text(
+                  chips.isEmpty ? 'Filters' : 'Filters (${chips.length})',
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: SitewiseColors.action,
                   side: const BorderSide(color: SitewiseColors.action),
@@ -341,7 +369,11 @@ class _EntrepreneurRecommendationsMobilePageState
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.sort_rounded, color: SitewiseColors.action, size: 18),
+                    const Icon(
+                      Icons.sort_rounded,
+                      color: SitewiseColors.action,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -350,7 +382,10 @@ class _EntrepreneurRecommendationsMobilePageState
                         children: [
                           const Text(
                             'Sort by',
-                            style: TextStyle(fontSize: 11, color: SitewiseColors.muted),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: SitewiseColors.muted,
+                            ),
                           ),
                           Text(
                             _compactSortLabel(currentSort, sortOptions),
@@ -380,48 +415,52 @@ class _EntrepreneurRecommendationsMobilePageState
         const SizedBox(height: 15),
         if (hasCriteria)
           Text(
-          total == null
-              ? 'Finding matching properties…'
-              : '$total ${total == 1 ? 'property matches' : 'properties match'}',
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: SitewiseColors.ink,
+            total == null
+                ? 'Finding matching properties…'
+                : '$total ${total == 1 ? 'property matches' : 'properties match'}',
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: SitewiseColors.ink,
+            ),
           ),
-        ),
         const SizedBox(height: 4),
         if (hasCriteria || ref.read(appNotifierProvider).compared.isNotEmpty)
           Builder(
-          builder: (context) {
-            final compareCount = ref.read(appNotifierProvider).compared.length;
-            return Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '$compareCount of ${AppState.maxCompare} in comparison',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: SitewiseColors.muted,
+            builder: (context) {
+              final compareCount = ref
+                  .read(appNotifierProvider)
+                  .compared
+                  .length;
+              return Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '$compareCount of ${AppState.maxCompare} in comparison',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: SitewiseColors.muted,
+                      ),
                     ),
                   ),
-                ),
-                TextButton(
-                  onPressed: compareCount >= 2
-                      ? () => Navigator.of(context)
-                          .pushNamed('/entrepreneur/compare')
-                      : null,
-                  child: const Text(
-                    'View comparison',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                  TextButton(
+                    onPressed: compareCount >= 2
+                        ? () => Navigator.of(
+                            context,
+                          ).pushNamed('/entrepreneur/compare')
+                        : null,
+                    child: const Text(
+                      'View comparison',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
-        ),
+                ],
+              );
+            },
+          ),
         if (chips.isNotEmpty) ...[
           const SizedBox(height: 5),
           SizedBox(
@@ -437,9 +476,7 @@ class _EntrepreneurRecommendationsMobilePageState
                         chip.label,
                         style: const TextStyle(fontSize: 12),
                       ),
-                      onDeleted: () => _applySearch(
-                        chip.next,
-                      ),
+                      onDeleted: () => _applySearch(chip.next),
                       deleteIcon: const Icon(Icons.close_rounded, size: 16),
                       deleteButtonTooltipMessage: 'Remove ${chip.label} filter',
                     ),
@@ -455,15 +492,17 @@ class _EntrepreneurRecommendationsMobilePageState
 
   /// One switch on the Recommendations page, never a permanent GPS tracker.
   Widget _nearbyToggle(RecommendationSearchRequest request) {
-    final active = request.locationLatitude != null &&
-        request.locationLongitude != null;
+    final active =
+        request.locationLatitude != null && request.locationLongitude != null;
     return Container(
       decoration: BoxDecoration(
         color: active ? SitewiseColors.infoWash : SitewiseColors.surface,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: active
-            ? SitewiseColors.action.withValues(alpha: 0.35)
-            : SitewiseColors.border),
+        border: Border.all(
+          color: active
+              ? SitewiseColors.action.withValues(alpha: 0.35)
+              : SitewiseColors.border,
+        ),
       ),
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       child: Row(
@@ -475,36 +514,53 @@ class _EntrepreneurRecommendationsMobilePageState
               color: SitewiseColors.action.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: const Icon(Icons.near_me_outlined,
-                color: SitewiseColors.action),
+            child: const Icon(
+              Icons.near_me_outlined,
+              color: SitewiseColors.action,
+            ),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Nearby recommendations',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700,
-                      color: SitewiseColors.ink)),
-              const SizedBox(height: 4),
-              Text(
-                active
-                    ? 'Showing eligible properties within 5 km of your location.'
-                    : 'Use my current location to find properties within 5 km.',
-                style: const TextStyle(fontSize: 12.5, height: 1.35,
-                    color: SitewiseColors.muted),
-              ),
-            ],
-          )),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Nearby recommendations',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: SitewiseColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  active
+                      ? 'Showing eligible properties within 5 km of your location.'
+                      : 'Use my current location to find properties within 5 km.',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    height: 1.35,
+                    color: SitewiseColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(width: 6),
           if (_nearbyBusy)
-            const SizedBox(width: 48, height: 48,
-                child: Center(child: SizedBox(width: 20, height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2))))
+            const SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
           else
-            Switch.adaptive(
-              value: active,
-              onChanged: _changeNearby,
-            ),
+            Switch.adaptive(value: active, onChanged: _changeNearby),
         ],
       ),
     );
@@ -513,33 +569,41 @@ class _EntrepreneurRecommendationsMobilePageState
   Future<void> _changeNearby(bool enabled) async {
     if (_nearbyBusy) return;
     if (!enabled) {
-      final current = ref.read(entrepreneurNotifierProvider).recommendationRequest;
-      _applySearch(current.copyWith(
-        clearNearby: true,
-        clearCursor: true,
-      ));
+      final current = ref
+          .read(entrepreneurNotifierProvider)
+          .recommendationRequest;
+      _applySearch(current.copyWith(clearNearby: true, clearCursor: true));
       return;
     }
     setState(() => _nearbyBusy = true);
     try {
       final point = await ref.read(nearbyLocationProvider).currentPosition();
-      if (!mounted || ref.read(authNotifierProvider).user?.id != _sessionUserId) return;
+      if (!mounted || ref.read(authNotifierProvider).user?.id != _sessionUserId)
+        return;
       _filterDraft = null;
       // Keep filters changed while the location request was in flight.
-      final current = ref.read(entrepreneurNotifierProvider).recommendationRequest;
-      _applySearch(current.copyWith(
-        locationLatitude: point.latitude,
-        locationLongitude: point.longitude,
-        nearbyRadiusKm: 5,
-        clearCursor: true,
-      ));
+      final current = ref
+          .read(entrepreneurNotifierProvider)
+          .recommendationRequest;
+      _applySearch(
+        current.copyWith(
+          locationLatitude: point.latitude,
+          locationLongitude: point.longitude,
+          nearbyRadiusKm: 5,
+          clearCursor: true,
+        ),
+      );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(error is StateError
-            ? error.message.toString()
-            : 'Could not access your location. You can keep browsing manually.'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is StateError
+                ? error.message.toString()
+                : 'Could not access your location. You can keep browsing manually.',
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _nearbyBusy = false);
     }
@@ -567,10 +631,7 @@ class _EntrepreneurRecommendationsMobilePageState
     final selected = request.sort ?? 'best_match';
     // Do not replace the facet vocabulary: it is supplied by the backend.
     final available = Map<String, String>.from(options);
-    available.putIfAbsent(
-      selected,
-      () => _sortFallback[selected] ?? selected,
-    );
+    available.putIfAbsent(selected, () => _sortFallback[selected] ?? selected);
 
     final next = await showModalBottomSheet<String>(
       context: context,
@@ -635,7 +696,8 @@ class _EntrepreneurRecommendationsMobilePageState
                           borderRadius: BorderRadius.circular(12),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(12),
-                            onTap: () => Navigator.of(sheetContext).pop(option.key),
+                            onTap: () =>
+                                Navigator.of(sheetContext).pop(option.key),
                             child: Container(
                               constraints: const BoxConstraints(minHeight: 54),
                               padding: const EdgeInsets.symmetric(
@@ -691,7 +753,9 @@ class _EntrepreneurRecommendationsMobilePageState
         ref.read(authNotifierProvider).user?.id != _sessionUserId) {
       return;
     }
-    final current = ref.read(entrepreneurNotifierProvider).recommendationRequest;
+    final current = ref
+        .read(entrepreneurNotifierProvider)
+        .recommendationRequest;
     if (!_hasSearchCriteria(current)) return;
     _applySearch(current.copyWith(sort: next));
   }
@@ -704,7 +768,11 @@ class _EntrepreneurRecommendationsMobilePageState
     if (request.preferredState != null)
       (
         label: request.preferredState!,
-        next: request.copyWith(clearState: true, clearCity: true, clearArea: true),
+        next: request.copyWith(
+          clearState: true,
+          clearCity: true,
+          clearArea: true,
+        ),
       ),
     if (request.city != null)
       (label: request.city!, next: request.copyWith(clearCity: true)),
@@ -730,33 +798,46 @@ class _EntrepreneurRecommendationsMobilePageState
       ),
     if (request.floorLevel != null)
       (
-        label: 'Floor: ${request.floorLevel}',
+        label: RecommendationFilterVocabulary.floorLevelChipLabel(
+          request.floorLevel!,
+        ),
         next: request.copyWith(clearFloorLevel: true),
       ),
     if (request.transitMaxM != null)
       (
-        label: 'Transit ≤ ${request.transitMaxM!.round()} m',
+        label: RecommendationFilterVocabulary.transitChipLabel(
+          request.transitMaxM,
+        ),
         next: request.copyWith(clearTransit: true),
       ),
     if (request.nearbyParkingMin != null)
       (
-        label: 'Parking ≥ ${request.nearbyParkingMin!.round()}',
+        label: RecommendationFilterVocabulary.nearbyParkingChipLabel(
+          request.nearbyParkingMin,
+        ),
         next: request.copyWith(clearParking: true),
       ),
     if (request.fnbCompetitionMax != null)
       (
-        label: 'F&B ≤ ${request.fnbCompetitionMax!.round()}',
+        label: RecommendationFilterVocabulary.fnbCompetitionChipLabel(
+          request.fnbCompetitionMax,
+        ),
         next: request.copyWith(clearCompetition: true),
       ),
     if (request.demandGenerator != null)
       (
-        label: 'Near ${_demandLabel(request.demandGenerator!)}',
+        label: RecommendationFilterVocabulary.demandGeneratorChipLabel(
+          request.demandGenerator!,
+        ),
         next: request.copyWith(clearDemand: true),
       ),
     if (request.populationMin1000m != null ||
         request.populationMax1000m != null)
       (
-        label: 'Population ${request.populationMin1000m?.round() ?? 0}+',
+        label: RecommendationFilterVocabulary.populationChipLabel(
+          request.populationMin1000m,
+          request.populationMax1000m,
+        ),
         next: request.copyWith(clearPopulation: true),
       ),
     if (request.query != null)
@@ -770,13 +851,6 @@ class _EntrepreneurRecommendationsMobilePageState
     'size_desc': 'Largest floor area',
     'size_asc': 'Smallest floor area',
     'pu_desc': 'Highest PU research index',
-  };
-
-  static String _demandLabel(String key) => switch (key) {
-    'malls_1000m' => 'malls',
-    'offices_500m' => 'offices',
-    'universities_500m' => 'universities',
-    _ => key,
   };
 
   static String _rentLabel(double? min, double? max) {
@@ -802,7 +876,8 @@ class _EntrepreneurRecommendationsMobilePageState
       return M3EmptyState(
         icon: Icons.tune_rounded,
         title: 'Find your next business location',
-        message: 'Choose a filter, search for a property, or enable Nearby recommendations to see matching results.',
+        message:
+            'Choose a filter, search for a property, or enable Nearby recommendations to see matching results.',
         actionLabel: 'Set filters',
         onAction: _openFilters,
       );
@@ -825,21 +900,25 @@ class _EntrepreneurRecommendationsMobilePageState
         title: state.recommendationRequest.locationLatitude != null
             ? 'No eligible properties nearby'
             : state.recommendationRequest.isBrowseOnly
-                ? 'No properties available'
-                : 'Nothing matches these requirements',
+            ? 'No properties available'
+            : 'Nothing matches these requirements',
         message: state.recommendationRequest.locationLatitude != null
             ? 'No eligible properties within 5 km match your current filters. '
                   'Turn off Nearby recommendations and use other filters to search more widely.'
             : state.recommendationRequest.isBrowseOnly
-                ? 'The catalogue returned no listings. This is a data condition, '
-                    'not a filter problem.'
-                : 'Widen the budget or reduce the minimum floor area, then search '
-                    'again.',
+            ? 'The catalogue returned no listings. This is a data condition, '
+                  'not a filter problem.'
+            : 'Widen the budget or reduce the minimum floor area, then search '
+                  'again.',
         actionLabel: state.recommendationRequest.locationLatitude != null
-            ? 'Turn off nearby' : 'Clear filters',
+            ? 'Turn off nearby'
+            : 'Clear filters',
         onAction: () => _applySearch(
           state.recommendationRequest.locationLatitude != null
-              ? state.recommendationRequest.copyWith(clearNearby: true, clearCursor: true)
+              ? state.recommendationRequest.copyWith(
+                  clearNearby: true,
+                  clearCursor: true,
+                )
               : const RecommendationSearchRequest(),
         ),
       );
@@ -941,12 +1020,15 @@ class _EntrepreneurRecommendationsMobilePageState
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (_) => _InsightSheet(item: item),
+      builder: (_) =>
+          _InsightSheet(item: item, appliedFiltersJson: _appliedFiltersJson()),
     );
   }
 
   Future<void> _openFilters() async {
-    final applied = ref.read(entrepreneurNotifierProvider).recommendationRequest;
+    final applied = ref
+        .read(entrepreneurNotifierProvider)
+        .recommendationRequest;
     final base = _requestKey(applied);
     if (_filterDraftBase != base) _filterDraft = null;
     _filterDraftBase = base;
@@ -963,14 +1045,22 @@ class _EntrepreneurRecommendationsMobilePageState
         onDraftChanged: (draft) => _filterDraft = draft,
       ),
     );
-    if (!mounted || ref.read(authNotifierProvider).user?.id != _sessionUserId) return;
+    if (!mounted || ref.read(authNotifierProvider).user?.id != _sessionUserId)
+      return;
     if (request == null) return;
     _filterDraft = null;
     _filterDraftBase = null;
-    if (_requestKey(ref.read(entrepreneurNotifierProvider).recommendationRequest) != base) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Search criteria changed. Open Filters again to apply your choices.'),
-      ));
+    if (_requestKey(
+          ref.read(entrepreneurNotifierProvider).recommendationRequest,
+        ) !=
+        base) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Search criteria changed. Open Filters again to apply your choices.',
+          ),
+        ),
+      );
       return;
     }
     _applySearch(request);
@@ -1039,6 +1129,9 @@ class _ErrorBlock extends StatelessWidget {
 /// card body opens the insight sheet.
 class RecommendationCard extends StatelessWidget {
   final RankedProperty item;
+
+  /// APPLIED search criteria for the "Your business match" detail tab.
+  final String? appliedFiltersJson;
   final bool isSaved;
   final bool isCompared;
   final bool isSelected;
@@ -1049,6 +1142,7 @@ class RecommendationCard extends StatelessWidget {
   const RecommendationCard({
     super.key,
     required this.item,
+    this.appliedFiltersJson,
     required this.isSaved,
     required this.isCompared,
     required this.isSelected,
@@ -1193,7 +1287,10 @@ class RecommendationCard extends StatelessWidget {
                               primary: true,
                               onTap: () => Navigator.of(context).pushNamed(
                                 '/entrepreneur/property-detail',
-                                arguments: prop.id,
+                                arguments: <String, Object?>{
+                                  'propertyId': prop.id,
+                                  'appliedFiltersJson': appliedFiltersJson,
+                                },
                               ),
                             ),
                           ),
@@ -1453,8 +1550,9 @@ String _squareFeet(double size) {
 /// listing facts, then the PU model kept visibly separate.
 class _InsightSheet extends StatelessWidget {
   final RankedProperty item;
+  final String? appliedFiltersJson;
 
-  const _InsightSheet({required this.item});
+  const _InsightSheet({required this.item, this.appliedFiltersJson});
 
   @override
   Widget build(BuildContext context) {
@@ -1598,9 +1696,13 @@ class _InsightSheet extends StatelessWidget {
             label: 'View property',
             onTap: () {
               Navigator.of(context).pop();
-              Navigator.of(
-                context,
-              ).pushNamed('/entrepreneur/property-detail', arguments: prop.id);
+              Navigator.of(context).pushNamed(
+                '/entrepreneur/property-detail',
+                arguments: <String, Object?>{
+                  'propertyId': prop.id,
+                  'appliedFiltersJson': appliedFiltersJson,
+                },
+              );
             },
           ),
           const SizedBox(height: 8),
@@ -1689,7 +1791,9 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
           .fetchRecommendationFacets(_draft);
       if (!mounted || seq != _seq) return;
       if (facets == null) {
-        setState(() => _facetError = 'Filter choices are unavailable in this build.');
+        setState(
+          () => _facetError = 'Filter choices are unavailable in this build.',
+        );
       } else {
         setState(() => _facets = facets);
       }
@@ -1709,8 +1813,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     _refresh();
   }
 
+  /// The `"min|max"` identity comes from the shared vocabulary, so a preset
+  /// choice, a backend facet option and a saved selection are comparable
+  /// strings on mobile and web alike.
   static String _key(double? min, double? max) =>
-      (min == null && max == null) ? '' : '${min ?? ''}|${max ?? ''}';
+      recommendationRangeKey(min, max);
 
   static ({double? min, double? max}) _normalisedRange(
     double? min,
@@ -1789,13 +1896,24 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
       ),
   ];
 
+  // SITEWISE_MOBILE_FILTER_CLEANUP_V3
+  // Missing data during loading/error is not proof that a filter is empty.
+  bool get _facetsReady => !_loading && _facetError == null && _facets != null;
+
+  bool _showFilter(String value, List<(String, String)> options) =>
+      !_facetsReady ||
+      value.isNotEmpty ||
+      options.any((pair) => pair.$1.trim().isNotEmpty);
+
   List<(String, String)> _values(List<FacetOption> options) => [
     for (final option in options)
-      (option.value, option.label.isEmpty ? option.value : option.label),
+      if (option.total > 0 && option.value.trim().isNotEmpty)
+        (option.value, option.label.isEmpty ? option.value : option.label),
   ];
 
   List<(String, String)> _ranges(List<FacetRangeOption> options) => [
-    for (final option in options) (option.key, option.label),
+    for (final option in options)
+      if (option.total > 0) (option.key, option.label),
   ];
 
   Widget _field(
@@ -1805,32 +1923,37 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     void Function(String) changed, {
     String emptyLabel = 'Any',
     String? selectedLabel,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: DropdownButtonFormField<String>(
-      key: ValueKey('$label|$value'),
-      initialValue: value,
-      isDense: true,
-      isExpanded: true,
-      menuMaxHeight: 320,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14, vertical: 16,
+  }) {
+    if (!_showFilter(value, options)) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DropdownButtonFormField<String>(
+        key: ValueKey('$label|$value'),
+        initialValue: value,
+        isDense: true,
+        isExpanded: true,
+        menuMaxHeight: 320,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 16,
+          ),
         ),
+        items: _items(
+          value,
+          _facetError == null ? options : const [],
+          emptyLabel,
+          selectedLabel: selectedLabel,
+        ),
+        onChanged: _loading ? null : (next) => changed(next ?? ''),
       ),
-      items: _items(value, _facetError == null ? options : const [],
-          emptyLabel, selectedLabel: selectedLabel),
-      onChanged: _loading ? null : (next) => changed(next ?? ''),
-    ),
-  );
+    );
+  }
 
-  /// Rental and size use the same `"min|max"` key as web, but the displayed
-  /// text is the backend label. A saved interval that the current draft no
-  /// longer generates stays selected; the note explains that instead of
-  /// silently dropping or replacing the choice.
+  /// Keep a saved/custom interval in the dropdown, without a separate notice.
   Widget _rangeField({
     required String label,
     required double? min,
@@ -1843,76 +1966,22 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   }) {
     final bounds = _normalisedRange(min, max);
     final value = _key(bounds.min, bounds.max);
-    final hasSelection = value.isNotEmpty;
-    final generated =
-        selected?.generated ?? options.any((option) => option.key == value);
-    final isCustom = !_loading && _facetError == null &&
-        _facets != null && hasSelection && !generated;
     final selectedLabel =
-        selected?.label ?? _rangeLabel(bounds.min, bounds.max, money: money);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _field(
-          label,
-          value,
-          _ranges(options),
-          onChanged,
-          emptyLabel: emptyLabel,
-          selectedLabel: isCustom ? selectedLabel : null,
-        ),
-        if (isCustom)
-          _rangeNote(
-            unavailable: _facets != null && _facets!.matchingTotal == 0,
-            text: _facets != null && _facets!.matchingTotal == 0
-                ? 'This selected range currently matches no eligible '
-                      'properties. It stays applied until changed.'
-                : 'This saved range is not one of the current intervals. It '
-                      'stays applied until changed.',
-            onClear: () => onChanged(''),
-          ),
-      ],
+        selected != null && selected.key == value && selected.label.isNotEmpty
+        ? selected.label
+        : _rangeLabel(bounds.min, bounds.max, money: money);
+    return _field(
+      label,
+      value,
+      _ranges(options),
+      onChanged,
+      emptyLabel: emptyLabel,
+      selectedLabel: selectedLabel,
     );
   }
 
-  Widget _rangeNote({
-    required bool unavailable,
-    required String text,
-    required VoidCallback onClear,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Container(
-      padding: const EdgeInsets.fromLTRB(10, 7, 4, 7),
-      decoration: BoxDecoration(
-        color: unavailable ? SitewiseColors.warningWash : null,
-        border: Border.all(color: SitewiseColors.border),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 11.5, height: 1.3),
-            ),
-          ),
-          TextButton(
-            onPressed: onClear,
-            child: const Text(
-              'Clear range',
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _advancedField(String key) {
+  Widget? _advancedField(String key) {
     final facet = _facets?.advanced[key];
-    if (facet == null) return const SizedBox.shrink();
     final request = _draft;
     final value = switch (key) {
       'floor_level' => request.floorLevel ?? '',
@@ -1926,52 +1995,112 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
       ),
       _ => '',
     };
-    final options = switch (key) {
-      'transit_walk_m' => <(String, String)>[
-        for (final option in facet.rangeOptions)
-          (_key(null, option.max), 'Up to ${option.max.round()} m'),
-      ],
-      'nearby_parking_500m' => <(String, String)>[
-        for (final option in facet.rangeOptions)
-          (_key(option.min, null), 'At least ${option.min.round()} facilities'),
-      ],
-      'fnb_competition_500m' => <(String, String)>[
-        for (final option in facet.rangeOptions)
-          (_key(null, option.max), 'Up to ${option.max.round()} outlets'),
-      ],
-      _ => facet.isRange ? _ranges(facet.rangeOptions) : _values(facet.valueOptions),
-    };
+    // A missing facet must not hide an active constraint that needs clearing.
+    if (facet == null && value.isEmpty) return null;
+    final options = facet == null
+        ? <(String, String)>[]
+        : switch (key) {
+            'transit_walk_m' => <(String, String)>[
+              for (final option in facet.rangeOptions)
+                if (option.total > 0)
+                  (_key(null, option.max), 'Up to ${option.max.round()} m'),
+            ],
+            'nearby_parking_500m' => <(String, String)>[
+              for (final option in facet.rangeOptions)
+                if (option.total > 0)
+                  (
+                    _key(option.min, null),
+                    'At least ${option.min.round()} facilities',
+                  ),
+            ],
+            'fnb_competition_500m' => <(String, String)>[
+              for (final option in facet.rangeOptions)
+                if (option.total > 0)
+                  (
+                    _key(null, option.max),
+                    'Up to ${option.max.round()} outlets',
+                  ),
+            ],
+            _ =>
+              facet.isRange
+                  ? _ranges(facet.rangeOptions)
+                  : _values(facet.valueOptions),
+          };
+    if (value.isEmpty && !options.any((pair) => pair.$1.trim().isNotEmpty)) {
+      return null;
+    }
+    final label =
+        facet?.label ??
+        switch (key) {
+          'floor_level' => 'Floor level',
+          'transit_walk_m' => 'Public transport access',
+          'nearby_parking_500m' => 'Nearby public parking (500 m)',
+          'fnb_competition_500m' => 'Competition tolerance (500 m)',
+          'demand_generator' => 'Nearby demand generators',
+          'surrounding_population_1000m' => 'Residents nearby (1 km)',
+          _ => key,
+        };
     final selectedLabel = switch (key) {
-      'transit_walk_m' => request.transitMaxM == null ? null : 'Up to ${request.transitMaxM!.round()} m',
-      'nearby_parking_500m' => request.nearbyParkingMin == null ? null : 'At least ${request.nearbyParkingMin!.round()} facilities',
-      'fnb_competition_500m' => request.fnbCompetitionMax == null ? null : 'Up to ${request.fnbCompetitionMax!.round()} outlets',
+      'transit_walk_m' =>
+        request.transitMaxM == null
+            ? null
+            : 'Up to ${request.transitMaxM!.round()} m',
+      'nearby_parking_500m' =>
+        request.nearbyParkingMin == null
+            ? null
+            : 'At least ${request.nearbyParkingMin!.round()} facilities',
+      'fnb_competition_500m' =>
+        request.fnbCompetitionMax == null
+            ? null
+            : 'Up to ${request.fnbCompetitionMax!.round()} outlets',
+      'surrounding_population_1000m' =>
+        value.isEmpty
+            ? null
+            : _rangeLabel(
+                request.populationMin1000m,
+                request.populationMax1000m,
+                money: false,
+              ).replaceAll('sq ft', 'residents'),
       _ => null,
     };
-    return _field(facet.label, value, options, (next) {
-      final bounds = FacetRangeOption.boundsFromKey(next);
-      _update(switch (key) {
-        'floor_level' => request.copyWith(
-          floorLevel: next.isEmpty ? null : next,
-          clearFloorLevel: next.isEmpty,
-        ),
-        'transit_walk_m' => request.copyWith(transitMaxM: bounds.max, clearTransit: next.isEmpty),
-        'nearby_parking_500m' => request.copyWith(nearbyParkingMin: bounds.min, clearParking: next.isEmpty),
-        'fnb_competition_500m' => request.copyWith(
-          fnbCompetitionMax: bounds.max,
-          clearCompetition: next.isEmpty,
-        ),
-        'demand_generator' => request.copyWith(
-          demandGenerator: next.isEmpty ? null : next,
-          clearDemand: next.isEmpty,
-        ),
-        'surrounding_population_1000m' => request.copyWith(
-          populationMin1000m: bounds.min,
-          populationMax1000m: bounds.max,
-          clearPopulation: next.isEmpty,
-        ),
-        _ => request,
-      });
-    }, selectedLabel: selectedLabel);
+    return _field(
+      label,
+      value,
+      options,
+      (next) {
+        final bounds = FacetRangeOption.boundsFromKey(next);
+        _update(switch (key) {
+          'floor_level' => request.copyWith(
+            floorLevel: next.isEmpty ? null : next,
+            clearFloorLevel: next.isEmpty,
+          ),
+          'transit_walk_m' => request.copyWith(
+            transitMaxM: bounds.max,
+            clearTransit: next.isEmpty,
+          ),
+          'nearby_parking_500m' => request.copyWith(
+            nearbyParkingMin: bounds.min,
+            clearParking: next.isEmpty,
+          ),
+          'fnb_competition_500m' => request.copyWith(
+            fnbCompetitionMax: bounds.max,
+            clearCompetition: next.isEmpty,
+          ),
+          'demand_generator' => request.copyWith(
+            demandGenerator: next.isEmpty ? null : next,
+            clearDemand: next.isEmpty,
+          ),
+          'surrounding_population_1000m' => request.copyWith(
+            populationMin1000m: bounds.min,
+            populationMax1000m: bounds.max,
+            clearPopulation: next.isEmpty,
+          ),
+          _ => request,
+        });
+      },
+      emptyLabel: 'No preference',
+      selectedLabel: selectedLabel,
+    );
   }
 
   /// Target market permits several preferences in the shared data model, so
@@ -2057,7 +2186,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     RecommendationSearchRequest request,
     String field,
   ) => switch (field) {
-    'preferred_state' => request.copyWith(clearState: true, clearCity: true, clearArea: true),
+    'preferred_state' => request.copyWith(
+      clearState: true,
+      clearCity: true,
+      clearArea: true,
+    ),
     'city' => request.copyWith(clearCity: true),
     'floor_level' => request.copyWith(clearFloorLevel: true),
     'transit_walk_m' => request.copyWith(clearTransit: true),
@@ -2192,7 +2325,34 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   Widget build(BuildContext context) {
     final facets = _facets;
     final request = _draft;
-    final count = _loading || _facetError != null ? null : facets?.matchingTotal;
+    final floorFilter = _advancedField('floor_level');
+    final geoFilters = <Widget>[
+      for (final key in const <String>[])
+        if (_advancedField(key) case final Widget field) field,
+    ];
+    final hasAdvancedFilters = floorFilter != null || geoFilters.isNotEmpty;
+    final hasLocationFilters =
+        _showFilter(
+          request.preferredState ?? '',
+          _values(facets?.states ?? const []),
+        ) ||
+        _showFilter(request.city ?? '', _values(facets?.cities ?? const [])) ||
+        _showFilter(
+          request.propertyType ?? '',
+          _values(facets?.propertyTypes ?? const []),
+        );
+    final hasBudgetFilters =
+        _showFilter(
+          _key(request.minRentalRm, request.maxRentalRm),
+          _ranges(facets?.rentalRanges ?? const []),
+        ) ||
+        _showFilter(
+          _key(request.minSizeSqft, request.maxSizeSqft),
+          _ranges(facets?.sizeRanges ?? const []),
+        );
+    final count = _loading || _facetError != null
+        ? null
+        : facets?.matchingTotal;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(18, 12, 18, bottomInset + 12),
@@ -2222,7 +2382,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Refine results',
+                        'Property Filters',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
@@ -2231,7 +2391,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                       ),
                       SizedBox(height: 3),
                       Text(
-                        'Choose your location, budget and space needs.',
+                        'Find a commercial space that matches your business needs.',
                         style: TextStyle(
                           fontSize: 12.5,
                           color: SitewiseColors.muted,
@@ -2246,8 +2406,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 ),
               ],
             ),
-            if (_loading)
-              const LinearProgressIndicator(minHeight: 2),
+            if (_loading) const LinearProgressIndicator(minHeight: 2),
             const SizedBox(height: 10),
             Expanded(
               child: ListView(
@@ -2255,7 +2414,8 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
-                  const _SectionLabel('Location & property'),
+                  if (hasLocationFilters)
+                    const _SectionLabel('Location & property'),
                   _field(
                     'State',
                     request.preferredState ?? '',
@@ -2271,16 +2431,17 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     emptyLabel: 'Any state',
                   ),
                   _field(
-                    'City / District',
+                    'City / Area',
                     request.city ?? '',
                     _values(facets?.cities ?? const []),
-                    (v) =>
-                        _update(request.copyWith(
-                          city: v.isEmpty ? null : v,
-                          clearCity: v.isEmpty,
-                          clearArea: v != (request.city ?? ''),
-                        )),
-                    emptyLabel: 'Any city / district',
+                    (v) => _update(
+                      request.copyWith(
+                        city: v.isEmpty ? null : v,
+                        clearCity: v.isEmpty,
+                        clearArea: v != (request.city ?? ''),
+                      ),
+                    ),
+                    emptyLabel: 'Any city / area',
                   ),
                   _field(
                     'Property type',
@@ -2294,7 +2455,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     ),
                     emptyLabel: 'Any property type',
                   ),
-                  const _SectionLabel('Budget & size'),
+                  if (hasBudgetFilters) const _SectionLabel('Budget & size'),
                   _rangeField(
                     label: 'Monthly rental (RM)',
                     min: request.minRentalRm,
@@ -2315,7 +2476,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     },
                   ),
                   _rangeField(
-                    label: 'Property size (sq ft)',
+                    label: 'Floor area (sq ft)',
                     min: request.minSizeSqft,
                     max: request.maxSizeSqft,
                     options: facets?.sizeRanges ?? const [],
@@ -2335,25 +2496,24 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   ),
                   const _SectionLabel('Business preferences'),
                   _targetMarketField(request),
-                  const SizedBox(height: 4),
-                  OutlinedButton.icon(
-                    onPressed: () => setState(() => _more = !_more),
-                    icon: Icon(_more ? Icons.expand_less : Icons.expand_more),
-                    label: const Text('More filters'),
-                  ),
-                  if (_more) ...[
-                    const SizedBox(height: 10),
-                    const _SectionLabel('Property characteristics'),
-                    _advancedField('floor_level'),
-                    const _SectionLabel('Geospatial characteristics'),
-                    for (final key in const [
-                      'transit_walk_m',
-                      'nearby_parking_500m',
-                      'fnb_competition_500m',
-                      'demand_generator',
-                      'surrounding_population_1000m',
-                    ])
-                      _advancedField(key),
+                  if (hasAdvancedFilters) ...[
+                    const SizedBox(height: 4),
+                    OutlinedButton.icon(
+                      onPressed: () => setState(() => _more = !_more),
+                      icon: Icon(_more ? Icons.expand_less : Icons.expand_more),
+                      label: Text(_more ? 'Fewer filters' : 'More filters'),
+                    ),
+                    if (_more) ...[
+                      const SizedBox(height: 10),
+                      if (floorFilter != null) ...[
+                        const _SectionLabel('Property characteristics'),
+                        floorFilter,
+                      ],
+                      if (geoFilters.isNotEmpty) ...[
+                        const _SectionLabel('Geospatial characteristics'),
+                        ...geoFilters,
+                      ],
+                    ],
                   ],
                   _facetStatus(facets),
                 ],
@@ -2388,19 +2548,22 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                             borderRadius: BorderRadius.circular(13),
                           ),
                         ),
-                        onPressed: _hasSearchCriteria(_draft) &&
-                                (_loading || _facetError != null || count == null)
+                        onPressed:
+                            _hasSearchCriteria(_draft) &&
+                                (_loading ||
+                                    _facetError != null ||
+                                    count == null)
                             ? null
                             : () => Navigator.of(context).pop(_draft),
                         child: Text(
                           !_hasSearchCriteria(_draft)
                               ? 'Apply filters'
-                              : count == null ? 'Show properties' : 'Show $count results',
+                              : count == null
+                              ? 'Show properties'
+                              : 'Show $count results',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),

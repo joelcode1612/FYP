@@ -1,8 +1,9 @@
 """Read-only orchestration for property -> five F&B concept compatibility.
 
-The established expanded64 PU model stays untouched. The 54-feature,
-four-class category research model is displayed only as EXPLORATORY context
-and is never included in the compatibility score or sorted category ranks.
+The established expanded64 PU model stays untouched. The four independent
+54-feature category-specific models provide EXPLORATORY geographical
+association for the entrepreneur's selected category only; their outputs are
+never compared, ranked, or included in the concept compatibility score.
 """
 from __future__ import annotations
 
@@ -27,7 +28,13 @@ class BusinessConceptService:
         self.analytics = analytics_session
         self.operational = operational_session
 
-    def assess(self, property_id: str, *, monthly_budget_myr: float | None = None) -> dict[str, Any]:
+    def assess(
+        self,
+        property_id: str,
+        *,
+        monthly_budget_myr: float | None = None,
+        business_type: str | None = None,
+    ) -> dict[str, Any]:
         requested_id = property_id
         # Explore pages may carry an operational numeric ID. Only a verified
         # mapping is allowed; never guess which catalogue property it means.
@@ -91,24 +98,35 @@ class BusinessConceptService:
             "note": general_error or "Shared property-wide context only; identical for all five concepts and excluded from their ranking.",
         }
 
-        # This is the existing ONE fitted 54-feature four-class research
-        # classifier, not the four independent P-vs-U models in a separate
-        # research ZIP. Its numbers are NOT compatible with the PU index.
+        # Four independent 54-feature P-versus-U models: the selected business
+        # category chooses ONE model. Outputs are not calibrated against each
+        # other, so no rankings are produced or compared.
         research: dict[str, Any]
         try:
-            raw = category_prediction(self.analytics, property_id)
+            raw = category_prediction(
+                self.analytics, property_id, business_type=business_type
+            )
             research = {
                 "available": raw.get("available") is True,
                 "model_version": raw.get("model_version"),
-                "model_kind": "54_feature_four_class_research_only",
-                "rankings": raw.get("rankings", []) if raw.get("available") else [],
+                "model_kind": "four_independent_54_feature_p_vs_u_category_models",
+                "category": raw.get("category"),
                 "reason": raw.get("reason") if not raw.get("available") else None,
-                "note": "Exploratory resemblance to observed outlet classes. Weak geographic validation; not an input to five-concept compatibility. Bakery and beverage share one class.",
+                "note": (
+                    "Supplementary geographical association for the selected "
+                    "category only. Development P-vs-U proxy evidence; not a "
+                    "probability of business success and not an input to the "
+                    "concept compatibility ranking."
+                ),
+                "category_location_association": raw.get("category_location_association"),
             }
         except Exception as exc:
-            research = {"available": False, "model_kind": "research_only",
-                        "rankings": [], "reason": "Category research model unavailable",
-                        "detail": type(exc).__name__}
+            research = {
+                "available": False,
+                "model_kind": "four_independent_54_feature_p_vs_u_category_models",
+                "reason": "Category location association unavailable",
+                "detail": type(exc).__name__,
+            }
 
         warnings = ["Property coordinates are not available; a location comparison cannot be ranked"] if not coordinate_present else [
             "Property coordinates are recorded but rooftop or field verification is not established by this endpoint"

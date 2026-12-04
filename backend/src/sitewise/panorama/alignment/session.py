@@ -18,9 +18,14 @@ how a broken panorama reaches an administrator as inspection evidence.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import math
+import os
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 
 from ..sphere_math import Quat
@@ -49,7 +54,7 @@ from .matching import (
     PairMatcher,
     verify_pair_cascaded,
 )
-from .pairs import PairFrame, candidate_pairs, pairs_for_frame
+from .pairs import CandidatePair, PairFrame, candidate_pairs, pairs_for_frame
 
 logger = logging.getLogger("sitewise.panorama.alignment.session")
 
@@ -110,10 +115,19 @@ class SessionAlignment:
     thresholds: MatchThresholds = DEFAULT_THRESHOLDS
     #: Wall-clock milliseconds per stage, keyed by a stable name. Measured, not
     #: estimated — the post-capture screen reports these numbers and nothing
-    #: else, so no progress bar is ever driven by a guess.
+    #: else, so no progress bar is ever driven by a guess. In sequential mode
+    #: the stages are non-overlapping and sum to the wall clock; in parallel
+    #: mode ``pairMatching`` is the wall time of the (overlapped) stage and
+    #: ``pairMatchTaskMs`` reports the sum of per-pair work instead.
     stage_timings: dict[str, float] = field(default_factory=dict)
     #: How many pairs each detector actually decided, for the report.
     detector_usage: dict[str, int] = field(default_factory=dict)
+    #: Pairs replayed from persisted capture-time evidence instead of
+    #: recomputed (§5), and pairs actually run through the matcher.
+    pairs_reused: int = 0
+    pairs_computed: int = 0
+    #: Worker count actually engaged for the matching stage (1 = sequential).
+    match_workers_used: int = 1
 
     @property
     def is_verified(self) -> bool:
@@ -137,6 +151,9 @@ class SessionAlignment:
             "thresholds": self.thresholds.as_dict(),
             "stageTimingsMs": {k: round(v, 1) for k, v in self.stage_timings.items()},
             "detectorUsage": dict(self.detector_usage),
+            "pairsReused": self.pairs_reused,
+            "pairsComputed": self.pairs_computed,
+            "matchWorkersUsed": self.match_workers_used,
             "frames": [
                 {
                     "targetId": f.target_id,
@@ -298,14 +315,136 @@ def evaluate_completion(
     return QUALITY_VERIFIED, blockers, warnings
 
 
+#: Sentinel distinguishing "not extracted yet" from a stored ``None`` result
+#: (a frame that genuinely could not be decoded).
+_FEATURE_UNSET = object()
+
+
+class _FeatureProvider:
+    """Thread-safe per-session feature extraction with per-frame locks.
+
+    Parallel pair matching (§9) needs several threads pulling features at the
+    same time without any frame ever being decoded twice. A per-target lock
+    plus a double-checked cache read gives exactly that — including the
+    "extracted but undecodable" case, where the stored ``None`` result is also
+    memoised — and keeps extraction time attributable per frame for the timing
+    report. cv2's heavy lifting releases the GIL, so the locks cost little and
+    the parallelism is real.
+    """
+
+    def __init__(self, by_id: dict[int, FrameAlignmentInput]) -> None:
+        self._by_id = by_id
+        self._orb: dict[int, FeatureSet | None] = {}
+        self._sift: dict[int, FeatureSet | None] = {}
+        self._locks: dict[int, threading.Lock] = {}
+        self._guard = threading.Lock()
+        #: Cumulative milliseconds spent inside feature extraction (both
+        #: detectors), across all threads that used this provider.
+        self.extraction_ms = 0.0
+
+    def _lock_for(self, target_id: int) -> threading.Lock:
+        with self._guard:
+            lock = self._locks.get(target_id)
+            if lock is None:
+                lock = threading.Lock()
+                self._locks[target_id] = lock
+            return lock
+
+    def _extract(self, cache: dict, target_id: int, extractor) -> FeatureSet | None:
+        cached = cache.get(target_id, _FEATURE_UNSET)
+        if cached is not _FEATURE_UNSET:
+            return cached
+        lock = self._lock_for(target_id)
+        with lock:
+            cached = cache.get(target_id, _FEATURE_UNSET)
+            if cached is not _FEATURE_UNSET:
+                return cached
+            item = self._by_id[target_id]
+            started = time.perf_counter()
+            result = extractor(item.image_path, content_sha256=item.content_sha256)
+            took_ms = (time.perf_counter() - started) * 1000.0
+            with self._guard:
+                cache[target_id] = result
+                self.extraction_ms += took_ms
+            return result
+
+    def orb_for(self, target_id: int) -> FeatureSet | None:
+        return self._extract(self._orb, target_id, extract_orb_features)
+
+    def sift_for(self, target_id: int) -> FeatureSet | None:
+        return self._extract(self._sift, target_id, extract_sift_features)
+
+
+def frame_geometry_digest(item: FrameAlignmentInput) -> str:
+    """Digest of everything about a frame that pair evidence depends on.
+
+    Persisted pair verdicts are only valid for the exact geometry they were
+    measured under — image size, intrinsics and the recorded rotation (the
+    prior the disagreement was computed against). The caller persists this
+    digest per frame alongside each pair row and refuses to replay evidence
+    when it no longer matches, so a re-planned or re-oriented capture can
+    never reuse stale geometry.
+    """
+    payload = {
+        "targetId": item.target_id,
+        "width": item.width,
+        "height": item.height,
+        "focal": round(item.focal, 9),
+        "cx": None if item.cx is None else round(item.cx, 9),
+        "cy": None if item.cy is None else round(item.cy, 9),
+        "rotation": [
+            round(item.rotation.x, 9),
+            round(item.rotation.y, 9),
+            round(item.rotation.z, 9),
+            round(item.rotation.w, 9),
+        ],
+    }
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def configured_match_workers() -> int:
+    """Bounded CPU parallelism for pair matching (§9).
+
+    Default 2 workers; ``SITEWISE_MATCH_WORKERS`` may raise it to at most 4 —
+    the capture protocol expects the worker process to stay a good tenant on
+    the same host as PostgreSQL, so an unbounded pool is never created.
+    """
+    raw = os.environ.get("SITEWISE_MATCH_WORKERS", "").strip()
+    if not raw:
+        return 2
+    try:
+        value = int(raw)
+    except ValueError:
+        return 2
+    return max(1, min(4, value))
+
+
 def align_session(
     inputs: list[FrameAlignmentInput],
     *,
     thresholds: MatchThresholds = DEFAULT_THRESHOLDS,
     on_stage=None,
     measure_spherical_coverage: bool = True,
+    precomputed_verdicts: dict[tuple[int, int], MatchVerdict] | None = None,
+    match_workers: int | None = None,
 ) -> SessionAlignment:
-    """Match every candidate pair, build the graph, solve rotations, measure coverage."""
+    """Match every candidate pair, build the graph, solve rotations, measure coverage.
+
+    [precomputed_verdicts] maps a canonical pair ``(first, second)`` with
+    ``first < second`` to a verdict the caller loaded from persisted capture
+    evidence and validated (checksums, per-frame geometry digests, plan digest
+    and match-config digest) before handing it here. Reused pairs skip the
+    ORB/SIFT cascade entirely; the assembled verdict list keeps candidate-pair
+    order, so the graph is identical to a fully recomputed run.
+
+    [match_workers] bounds the parallelism of the matching stage; ``None``
+    reads ``SITEWISE_MATCH_WORKERS`` (default 2, cap 4). With more than one
+    worker, results are collected in candidate order so determinism is
+    preserved, and cv2's GIL-releasing calls make the parallelism real.
+    """
+    align_started = time.perf_counter()
+
     def stage(message: str) -> None:
         if on_stage is not None:
             on_stage(message)
@@ -314,64 +453,126 @@ def align_session(
     by_id = {item.target_id: item for item in inputs}
     pairs = candidate_pairs(frames)
 
-    matcher = PairMatcher()
-    # Two caches, one per detector. A frame is extracted once for ORB (always)
-    # and once for SIFT only if some required pair could not be verified with
-    # ORB, so the expensive descriptors are paid for only where they are used.
-    orb_cache: dict[int, FeatureSet | None] = {}
-    sift_cache: dict[int, FeatureSet | None] = {}
+    provider = _FeatureProvider(by_id)
+    tls = threading.local()
     verdicts: list[tuple[int, int, MatchVerdict]] = []
     detector_usage = {DESCRIPTOR_ORB: 0, DESCRIPTOR_SIFT: 0}
     timings: dict[str, float] = {}
-    extraction_ms = 0.0
 
-    def orb_for(target_id: int) -> FeatureSet | None:
-        nonlocal extraction_ms
-        if target_id not in orb_cache:
-            started = time.perf_counter()
-            orb_cache[target_id] = extract_orb_features(
-                by_id[target_id].image_path,
-                content_sha256=by_id[target_id].content_sha256,
-            )
-            extraction_ms += (time.perf_counter() - started) * 1000.0
-        return orb_cache[target_id]
+    def thread_matcher() -> PairMatcher:
+        """One matcher per worker thread: cv2 matchers are not thread-safe.
 
-    def sift_for(target_id: int) -> FeatureSet | None:
-        nonlocal extraction_ms
-        if target_id not in sift_cache:
-            started = time.perf_counter()
-            sift_cache[target_id] = extract_sift_features(
-                by_id[target_id].image_path,
-                content_sha256=by_id[target_id].content_sha256,
-            )
-            extraction_ms += (time.perf_counter() - started) * 1000.0
-        return sift_cache[target_id]
+        In sequential mode every task runs on the calling thread, so this
+        returns the same instance for every pair and the session keeps the
+        build-once KD-tree behaviour it always had.
+        """
+        local_matcher = getattr(tls, "matcher", None)
+        if local_matcher is None:
+            local_matcher = PairMatcher()
+            tls.matcher = local_matcher
+        return local_matcher
 
-    stage(f"Matching {len(pairs)} candidate image pairs…")
-    matching_started = time.perf_counter()
-    for index, pair in enumerate(pairs, start=1):
+    # §5 evidence replay: the plan walks candidate pairs in priority order and
+    # records, per pair, either the validated persisted verdict or a slot to
+    # compute. Replaying in the same canonical direction the evidence was
+    # measured in (first < second everywhere) keeps relativeRotation and the
+    # first-frame spread semantics intact, and keeping candidate order keeps
+    # the verdict list — hence the graph edge order — identical to a fully
+    # recomputed sequential run.
+    precomputed = precomputed_verdicts or {}
+    plan: list[tuple[CandidatePair, MatchVerdict | None]] = []
+    for pair in pairs:
         first_input = by_id.get(pair.first)
         second_input = by_id.get(pair.second)
         if first_input is None or second_input is None:
             continue
-        if index % 8 == 0 or index == len(pairs):
-            stage(f"Matching image pairs: {index}/{len(pairs)}…")
-        prior = _prior_relative(first_input.rotation, second_input.rotation)
+        plan.append((pair, precomputed.get((pair.first, pair.second))))
+    reused = sum(1 for _pair, cached in plan if cached is not None)
+
+    def compute_one(index: int) -> tuple[int, MatchVerdict, float, float]:
+        pair, _cached = plan[index]
+        first_input = by_id[pair.first]
+        second_input = by_id[pair.second]
+        extraction_before = provider.extraction_ms
+        started = time.perf_counter()
         verdict = verify_pair_cascaded(
             pair.first,
             pair.second,
             first_camera=first_input.camera,
             second_camera=second_input.camera,
-            prior_relative_rotation=prior,
+            prior_relative_rotation=_prior_relative(
+                first_input.rotation, second_input.rotation
+            ),
             thresholds=thresholds,
-            matcher=matcher,
-            orb_features=orb_for,
-            sift_features=sift_for,
+            matcher=thread_matcher(),
+            orb_features=provider.orb_for,
+            sift_features=provider.sift_for,
         )
+        task_ms = (time.perf_counter() - started) * 1000.0
+        extraction_ms = provider.extraction_ms - extraction_before
+        # The verify-only time excludes any extraction this task triggered, so
+        # pairMatching and featureExtraction never double-count (§13).
+        return index, verdict, task_ms - extraction_ms, task_ms
+
+    workers = (
+        configured_match_workers()
+        if match_workers is None
+        else max(1, min(4, match_workers))
+    )
+    pending = [i for i, (_pair, cached) in enumerate(plan) if cached is None]
+    verify_only_ms = 0.0
+    task_ms_total = 0.0
+    computed: dict[int, MatchVerdict] = {}
+    parallel = workers > 1 and len(pending) > 1
+    matching_started = time.perf_counter()
+    if pending:
+        stage(
+            f"Matching {len(pending)} candidate image pairs"
+            + (f" ({reused} reused from capture evidence)" if reused else "")
+            + "…"
+        )
+        if not parallel:
+            for done, index in enumerate(pending, start=1):
+                index, verdict, verify_ms, task_ms = compute_one(index)
+                computed[index] = verdict
+                verify_only_ms += verify_ms
+                task_ms_total += task_ms
+                if done % 8 == 0 or done == len(pending):
+                    stage(f"Matching image pairs: {done}/{len(pending)}…")
+        else:
+            with ThreadPoolExecutor(
+                max_workers=workers, thread_name_prefix="pair-match"
+            ) as pool:
+                futures = [pool.submit(compute_one, index) for index in pending]
+                done = 0
+                for future in as_completed(futures):
+                    index, verdict, verify_ms, task_ms = future.result()
+                    computed[index] = verdict
+                    verify_only_ms += verify_ms
+                    task_ms_total += task_ms
+                    done += 1
+                    if done % 8 == 0 or done == len(pending):
+                        stage(f"Matching image pairs: {done}/{len(pending)}…")
+
+    for index, (pair, cached) in enumerate(plan):
+        if cached is not None:
+            verdicts.append((pair.first, pair.second, cached))
+            continue
+        verdict = computed[index]
         detector_usage[verdict.detector] = detector_usage.get(verdict.detector, 0) + 1
         verdicts.append((pair.first, pair.second, verdict))
-    timings["pairMatching"] = (time.perf_counter() - matching_started) * 1000.0
-    timings["featureExtraction"] = extraction_ms
+
+    if parallel:
+        # Extraction overlapped matching, so stage sums no longer equal the
+        # wall clock; the honest wall is reported as-is and the per-pair work
+        # is reported separately rather than being laundered into one number.
+        timings["pairMatching"] = (time.perf_counter() - matching_started) * 1000.0
+        timings["pairMatchTaskMs"] = task_ms_total
+    else:
+        # Sequential mode: stages are non-overlapping, pairMatching excludes
+        # extraction, and stage sums equal the wall clock (§13).
+        timings["pairMatching"] = verify_only_ms
+    timings["featureExtraction"] = provider.extraction_ms
 
     graph_started = time.perf_counter()
     graph = build_graph(frames, verdicts)
@@ -392,9 +593,10 @@ def align_session(
 
     state, blockers, warnings = evaluate_completion(graph, coverage, alignment)
     suggested = suggest_extra_directions(coverage)
-    timings["total"] = sum(
-        value for key, value in timings.items() if key != "total"
-    )
+    # The honest end-to-end wall clock. In sequential mode this equals the sum
+    # of the stages (they are non-overlapping); in parallel mode it is shorter
+    # than the sum because extraction overlaps matching — which is the point.
+    timings["total"] = (time.perf_counter() - align_started) * 1000.0
     return SessionAlignment(
         frames=frames,
         verdicts=verdicts,
@@ -408,6 +610,9 @@ def align_session(
         thresholds=thresholds,
         stage_timings=timings,
         detector_usage=detector_usage,
+        pairs_reused=reused,
+        pairs_computed=len(pending),
+        match_workers_used=(workers if parallel else 1),
     )
 
 
@@ -460,6 +665,20 @@ class IncrementalMatchResult:
             "blockers": self.blockers,
             "warnings": self.warnings,
         }
+
+
+def weak_verdict_pairs(
+    verdicts: list[tuple[int, MatchVerdict]],
+) -> list[tuple[int, MatchVerdict]]:
+    """The weak matches WITH the target that produced them.
+
+    Regression guard for "cannot unpack non-iterable MatchVerdict object": the
+    diagnostic at the ``match_new_frame`` call site iterates
+    ``for tid, v in weak[:2]``, so this collection must stay a list of pairs.
+    Rejected/failed verdicts are deliberately excluded — they are reported by
+    their own blockers, not as weak connections.
+    """
+    return [(tid, v) for tid, v in verdicts if v.state == STATE_WEAK]
 
 
 def match_new_frame(
@@ -537,13 +756,22 @@ def match_new_frame(
                 # The neighbour could not be decoded; a failure here would be
                 # about that photograph, not about the new one.
                 continue
+            # Measure in the canonical direction (first < second) even though
+            # the *reported* partner is the other frame: persisted evidence is
+            # keyed canonically and replayed canonically during generation, and
+            # the verdict's relativeRotation (R_second⁻¹R_first) and spread
+            # cells (first frame's grid) only mean the same thing at replay
+            # time if the measurement direction matches the storage direction.
+            first_id, second_id = sorted((new_frame.target_id, other_id))
+            first_item = by_id[first_id]
+            second_item = by_id[second_id]
             verdict = verify_pair_cascaded(
-                new_frame.target_id,
-                other_id,
-                first_camera=new_frame.camera,
-                second_camera=other.camera,
+                first_id,
+                second_id,
+                first_camera=first_item.camera,
+                second_camera=second_item.camera,
                 prior_relative_rotation=_prior_relative(
-                    new_frame.rotation, other.rotation
+                    first_item.rotation, second_item.rotation
                 ),
                 thresholds=thresholds,
                 matcher=matcher,
@@ -559,7 +787,11 @@ def match_new_frame(
     # and reporting "0% coverage" after the second photograph would train the
     # photographer to ignore the status.
     strong = [v for _t, v in verdicts if v.is_strong]
-    weak = [v for _t, v in verdicts if v.state == STATE_WEAK]
+    # Keep the (target_id, verdict) pair: the diagnostic below must name the
+    # TARGET that matched weakly, and MatchVerdict is not iterable, so dropping
+    # the id here made the consumer's `for tid, v in weak[:2]` unpacking raise
+    # "cannot unpack non-iterable MatchVerdict object".
+    weak = weak_verdict_pairs(verdicts)
     blockers: list[str] = []
     warnings: list[str] = []
     if new_features is None:

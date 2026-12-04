@@ -18,11 +18,9 @@ packages; Layer 2 is explicitly rule-based. See ``LIMITATIONS`` below.
 from __future__ import annotations
 
 import copy
-import csv
 import hashlib
 import json
 import math
-import threading
 import uuid
 from collections import Counter
 from dataclasses import replace
@@ -43,21 +41,13 @@ from sitewise.domain.recommendation_scoring import (
     rank_candidates,
     score_candidate,
 )
-from sitewise.ml.feature_bridge import merge_bridge_features
 from sitewise.ml import shap_explainer as shap_explainer_module
-from sitewise.ml.model_loader import ModelLoader
-from sitewise.ml.property_features import PropertyFeatureRepository
-from sitewise.ml.pu_variant import EXPERIMENTAL_MODEL_NAME, resolve_variant
+from sitewise.ml.model_loader import GENERAL_MODEL_SHA256, GENERAL_MODEL_VERSION, ModelLoader
+from sitewise.ml.pu_variant import resolve_variant
 from sitewise.ml.pu_expanded import (
-    EXPANDED_MODEL_NAME,
+    active_artifact_sha256,
+    active_expanded_model_name,
     expanded_scores_many,
-    is_expanded_model_name,
-    merge_expanded_bridge_features,
-)
-from sitewise.ml.selected_pu_integration import (
-
-    SELECTED_MODEL_NAME,
-    explain_selected_payload,
 )
 from sitewise.ml.sitewise_recommender_v3 import load_snapshot
 from sitewise.repositories.generated_recommendation_store import (
@@ -104,20 +94,6 @@ LIMITATIONS: tuple[str, ...] = (
 )
 
 
-def _ml_reference_dir() -> Path:
-    """Locate backend/ml_reference without assuming a fixed package depth."""
-    for parent in Path(__file__).resolve().parents:
-        candidate = parent / "ml_reference"
-        if candidate.is_dir():
-            return candidate
-    return Path(__file__).resolve().parents[3] / "ml_reference"
-
-
-REFERENCE_DIR = _ml_reference_dir()
-BACKGROUND_CSV = REFERENCE_DIR / "shap_background_47.csv"
-EXAMPLE_VECTOR_JSON = REFERENCE_DIR / "example_property_47.json"
-
-
 def _artifact_sha256(filename: str | None) -> str | None:
     if not filename:
         return None
@@ -135,8 +111,6 @@ def _artifact_sha256(filename: str | None) -> str | None:
 # expensive (~1 minute for the first property). Cache the VERIFIED payload per
 # property/model so repeated explanation reads are cheap. Failures are NOT
 # cached, so a transient database problem can recover on the next request.
-_SHAP_CACHE: dict[str, dict[str, Any]] = {}
-_SHAP_CACHE_LOCK = threading.Lock()
 
 
 def _feature_labels(shap_payload: dict[str, Any] | None) -> dict[str, str]:
@@ -235,9 +209,6 @@ class RecommendationGenerationService:
         batch is returned without recomputing (``reused_existing_batch``).
         """
         limit = max(1, min(int(limit), 100))
-        # One ranking batch uses ONE selected Layer-1 variant. "operational25"
-        # is a separate candidate; every other setting keeps the deployed
-        # Expanded64 behaviour and its rollback path unchanged.
         variant = resolve_variant()
         artifact_digest = _artifact_sha256(variant.artifact)
         payload = self.preferences.payload(user_id)
@@ -316,15 +287,10 @@ class RecommendationGenerationService:
         rejections: Counter[str] = Counter()
         scored: list[Any] = []
         unavailable: list[dict[str, Any]] = []
-        if variant.key == "operational25":
-            from sitewise.services.operational25_enrichment import scores_many
-
-            scores = scores_many(self.app_session, rows)
-        else:
-            scores = expanded_scores_many(
-                self.analytics_session, [str(row["property_id"]) for row in rows],
-                **({"refresh": True} if refresh else {}),
-            )
+        scores = expanded_scores_many(
+            self.analytics_session, [str(row["property_id"]) for row in rows],
+            refresh=refresh,
+        )
         inferred_count = 0
         for row in rows:
             candidate = PropertyCandidate.from_row(row)
@@ -462,16 +428,6 @@ class RecommendationGenerationService:
         section = variant.as_dict()
         section["artifact_sha256"] = artifact_digest or _artifact_sha256(variant.artifact)
         section["used_for_ranking"] = True
-        section["selected_alternative"] = {
-            "name": SELECTED_MODEL_NAME,
-            "role": "optional alternate Layer 1 PU research model",
-            "used_for_ranking": False,
-            "endpoints": [
-                "GET /api/v1/ml/selected/model",
-                "GET /api/v1/ml/selected/properties/{property_id}/prediction",
-                "GET /api/v1/ml/selected/properties/{property_id}/explanation",
-            ],
-        }
         return section
 
     @staticmethod
@@ -585,25 +541,13 @@ class RecommendationGenerationService:
 
     @staticmethod
     def _has_expanded_score(row: dict[str, Any]) -> bool:
-        """True when a stored row was scored by live Layer-1 inference.
-
-        Feature counts come from the pinned model metadata rather than a
-        hardcoded 64, so Operational25 batches remain reusable.
-        """
-        from sitewise.ml.operational25 import MODEL_NAME as OPERATIONAL25_MODEL_NAME
-        from sitewise.ml.pu_expanded import active_expanded_model_name
-
+        """Accept only a generated score from the pinned general artifact."""
         model = row.get("model") or {}
-        count = model.get("feature_count")
-        # The configured expanded artifact is whatever is active now. Batches
-        # stored under the previous name stay readable, and a batch stored under
-        # the newly activated one is accepted instead of being treated as an
-        # unranked row.
-        accepted = {EXPANDED_MODEL_NAME, OPERATIONAL25_MODEL_NAME,
-                    active_expanded_model_name()}
         return (
-            model.get("name") in accepted
-            and isinstance(count, int) and count > 0
+            model.get("name") == active_expanded_model_name()
+            and model.get("version") == GENERAL_MODEL_VERSION
+            and model.get("feature_count") == 64
+            and model.get("artifact_sha256") == active_artifact_sha256() == GENERAL_MODEL_SHA256
             and model.get("score_source_mode") == "live_inference"
         )
 
@@ -632,41 +576,17 @@ class RecommendationGenerationService:
 
         base_explanation = record.get("explanation") or {}
         ranked_model = record.get("model") or {}
-        model_name = str(ranked_model.get("name") or "pu_model")
-        model_version = ranked_model.get("version")
-        artifact_name = ranked_model.get("artifact") or {
-            "pu_model": "PU_model.joblib",
-            SELECTED_MODEL_NAME: "sitewise_selected_pu_model.joblib",
-            EXPERIMENTAL_MODEL_NAME: "sitewise_pu_47_experimental.joblib",
-        }.get(model_name)
-        expected_artifact_sha256 = ranked_model.get("artifact_sha256") or _artifact_sha256(
-            str(artifact_name) if artifact_name else None
+        model_name = ranked_model["name"]
+        model_version = ranked_model["version"]
+        expected_artifact_sha256 = ranked_model["artifact_sha256"]
+        # Only the vector- and background-bound cache in _resolve_shap is served.
+        shap_payload, shap_status = self._resolve_shap(
+            record["property_id"], float(ranked_model["association_score"]),
+            model_name=model_name, model_version=model_version,
         )
-        shap_payload = self.store.shap_of(result_id, user_id)
         if shap_payload is not None:
-            cached_relation = shap_payload.get("relation_to_recommendation") or {}
-            cache_is_for_ranked_model = (
-                shap_payload.get("model_name") == model_name
-                and (model_version is None or shap_payload.get("model_version") == model_version)
-                and expected_artifact_sha256 is not None
-                and shap_payload.get("artifact_sha256") == expected_artifact_sha256
-                and cached_relation.get("same_artifact_as_ranked_model") is True
-                and cached_relation.get("scores_agree") is True
-            )
-            if not cache_is_for_ranked_model:
-                # Old stored batches may contain SHAP from a different artifact;
-                # do not display it as if it explained this row.
-                shap_payload = None
-        if shap_payload is None:
-            shap_payload, shap_status = self._resolve_shap(
-                record["property_id"],
-                float(ranked_model["association_score"]),
-                model_name=model_name,
-                model_version=model_version,
-            )
-            if shap_payload is not None and (
-                not expected_artifact_sha256
-                or shap_payload.get("artifact_sha256") != expected_artifact_sha256
+            if (
+                shap_payload.get("artifact_sha256") != expected_artifact_sha256
                 or (shap_payload.get("relation_to_recommendation") or {}).get("scores_agree") is not True
             ):
                 shap_payload = None
@@ -674,10 +594,8 @@ class RecommendationGenerationService:
                     "available": False,
                     "reason": "The explanation does not match the saved PU score and artifact.",
                 }
-            if shap_payload is not None:
+            else:
                 self.store.attach_shap(result_id, user_id, shap_payload, shap_status)
-        else:
-            shap_status = {"available": True, "reason": None, "source": "validated stored SHAP"}
 
         personalisation = record["personalisation"]
         personalised = {
@@ -806,30 +724,9 @@ class RecommendationGenerationService:
         model_name: str,
         model_version: str | None,
     ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-        """Produce a VERIFIED SHAP explanation, or an explicit unavailable status.
-
-        Feature vectors must be the exact 47 saved features. Three outcomes:
-        live resolution succeeds; or the supplied 47-feature reference vector
-        for that exact property is used (real supplied data, validated against
-        the model score); or SHAP is unavailable and the recommendation still
-        works with its rule-based explanation.
-        """
-        if model_name == EXPERIMENTAL_MODEL_NAME:
-            return None, {
-                "available": False,
-                "reason": (
-                    "Experimental47 inference is research-gated; a matching SHAP "
-                    "background and its LandScan licence provenance are not verified."
-                ),
-            }
-        from sitewise.ml.pu_expanded import active_expanded_model_name
-
-        if model_name not in {"pu_model", SELECTED_MODEL_NAME, EXPANDED_MODEL_NAME,
-                              active_expanded_model_name()}:
-            return None, {
-                "available": False,
-                "reason": f"No approved SHAP route for the ranked PU model {model_name!r}.",
-            }
+        """Explain the exact v2 vector used for the ranked association score."""
+        if model_name != active_expanded_model_name() or model_version != GENERAL_MODEL_VERSION:
+            return None, {"available": False, "reason": "Generate new recommendations using Expanded64 v2."}
         try:
             loaded = ModelLoader().load_cached(model_name)
         except Exception as exc:  # noqa: BLE001 - optional subsystem: fail closed, never 500
@@ -854,121 +751,22 @@ class RecommendationGenerationService:
             or loaded.meta.get("feature_set") or "unspecified"
         )
 
-        # Key on exact artifact identity, version, score and property: replacing
-        # binary bytes or changing the stored score cannot reuse stale SHAP.
-        cache_key = (
-            f"{model_name}:{resolved_model_version}:{artifact_sha256}:"
-            f"{property_id}:{pu_score:.17g}"
-        )
-        with _SHAP_CACHE_LOCK:
-            hit = _SHAP_CACHE.get(cache_key)
-        if hit is not None:
-            payload = copy.deepcopy(hit)
-            relation = payload.get("relation_to_recommendation") or {}
-            relation["recommendation_pu_score"] = pu_score
-            relation["scores_agree"] = (
-                abs(float(payload.get("score", 0.0)) - pu_score) <= 1e-6
-            )
-            payload["relation_to_recommendation"] = relation
-            return payload, {
-                "available": True,
-                "reason": None,
-                "source": "process-wide verified SHAP cache",
-                "reconstruction_verified": True,
-            }
+        from sitewise.services.property_insights_service import _background_path, _reference_background_rows
 
-        features: dict[str, float] | None = None
-        provenance = ""
-        failure_reason = "No verified 47-feature vector could be resolved."
-
-        try:
-            resolved = PropertyFeatureRepository(self.analytics_session).get(
-                property_id, loaded.feature_names, source="catalog"
-            )
-            coverage = merge_bridge_features(
-                resolved, expected_features=loaded.feature_names
-            )
-            if is_expanded_model_name(model_name):
-                # The 64-feature contract resolves only with the committed
-                # expanded training-data bridge (population-age + residential).
-                coverage = merge_expanded_bridge_features(
-                    coverage, expected_features=loaded.feature_names
-                )
-            if not coverage.missing_features:
-                features = {
-                    name: float(value)
-                    for name, value in coverage.values.items()
-                    if value is not None
-                }
-                provenance = (
-                    "analytics feature tables plus committed training-population bridge, "
-                    f"resolved to the exact {len(loaded.feature_names)} saved features"
-                )
-            else:
-                failure_reason = (
-                    "Live feature resolution is incomplete (missing "
-                    f"{len(coverage.missing_features)} of {len(loaded.feature_names)} features): "
-                    + ", ".join(coverage.missing_features[:8])
-                )
-        except Exception as exc:  # noqa: BLE001 - any resolver failure must fail closed
-            failure_reason = (
-                "Live feature resolution is unavailable on this deployment: "
-                f"{type(exc).__name__}: {exc}"
-            )
-
-        if features is None:
-            reference = self._reference_vector(loaded.feature_names)
-            if reference is not None and reference["property_id"] == property_id:
-                features = dict(reference["features"])
-                provenance = (
-                    "ml_reference/example_property_47.json - the supplied, real "
-                    "47-feature vector for this exact property (used because "
-                    "live resolution fails closed on this deployment)"
-                )
-            else:
-                return None, {
-                    "available": False,
-                    "reason": failure_reason,
-                    "policy": (
-                        "No feature vector is fabricated or zero-filled. SHAP is "
-                        "omitted; the rule-based personalised explanation and the "
-                        "recommendation remain fully available."
-                    ),
-                }
-
-        # Each ranked model is explained only against its OWN verified
-        # background: the supplied 47-feature CSV for the baseline artifacts,
-        # the training-observation background for the expanded model (the same
-        # verified file the property-insights path uses).
-        if is_expanded_model_name(model_name):
-            from sitewise.services.property_insights_service import (
-                _background_path,
-                _reference_background_rows,
-            )
-
-            background_file = _background_path("expanded64")
-            background = _reference_background_rows(loaded.feature_names, background_file)
-            if not background:
-                return None, {
-                    "available": False,
-                    "reason": "No complete verified background rows for the expanded PU model.",
-                }
-            background_sha256 = cached_file_sha256(background_file)
-            background_label = f"{background_file.name} (verified training observations)"
-        else:
-            try:
-                with BACKGROUND_CSV.open(encoding="utf-8-sig", newline="") as fp:
-                    background = list(csv.DictReader(fp))
-                if not background:
-                    raise ValueError("ml_reference/shap_background_47.csv is empty")
-            except Exception as exc:  # noqa: BLE001 - SHAP is optional; omit, do not 500
-                logger.warning("SHAP explanation failed for %s: %s", property_id, exc)
-                return None, {
-                    "available": False,
-                    "reason": f"SHAP computation unavailable: {type(exc).__name__}: {exc}",
-                }
-            background_sha256 = cached_file_sha256(BACKGROUND_CSV)
-            background_label = "ml_reference/shap_background_47.csv (supplied real rows)"
+        vectors: dict[str, dict[str, Any]] = {}
+        prediction = expanded_scores_many(
+            self.analytics_session, [property_id], coverage_sink=vectors,
+        ).get(property_id, {})
+        if not prediction.get("available") or property_id not in vectors:
+            return None, {"available": False, "reason": "The ranked v2 input vector is unavailable."}
+        features = vectors[property_id]["values"]
+        provenance = "Exact Expanded64 v2 inference inputs"
+        background_file = _background_path("expanded64")
+        background = _reference_background_rows(loaded.feature_names, background_file)
+        background_sha256 = cached_file_sha256(background_file)
+        background_label = background_file.name
+        if not background or not background_sha256:
+            return None, {"available": False, "reason": "Expanded64 v2 SHAP background is unavailable."}
 
         # -- persistent validated-SHAP cache ---------------------------------
         # Identity: property + ranked model name/version + artifact checksum +
@@ -1025,9 +823,29 @@ class RecommendationGenerationService:
             }
 
         try:
-            raw = explain_selected_payload(
-                features, background, model_name=model_name
+            from sitewise.ml.shap_explainer import ShapExplainer
+
+            explained = ShapExplainer(model_name=model_name).explain(
+                features, background=background,
+                allowed_missing=frozenset(loaded.model.imputable_features),
             )
+            ranked = sorted(explained["contributions"].items(), key=lambda item: item[1])
+            raw = {
+                "model_name": model_name,
+                "explainer": explained["explainer"],
+                "score": explained["positive_label_association"],
+                "baseline": explained["baseline_association"],
+                "contributions": explained["contributions"],
+                "top_positive_features": [
+                    {"feature": name, "contribution": value} for name, value in reversed(ranked) if value > 0
+                ][:5],
+                "top_negative_features": [
+                    {"feature": name, "contribution": value} for name, value in ranked if value < 0
+                ][:5],
+                "background_size": explained["background_size"],
+                "score_meaning": resolve_variant().score_meaning,
+                "explanation_scope": "Expanded64 v2 PU association",
+            }
         except Exception as exc:  # noqa: BLE001 - SHAP is optional; omit, do not 500
             logger.warning("SHAP explanation failed for %s: %s", property_id, exc)
             return None, {
@@ -1088,8 +906,6 @@ class RecommendationGenerationService:
                 ),
             },
         }
-        with _SHAP_CACHE_LOCK:
-            _SHAP_CACHE[cache_key] = copy.deepcopy(shap_payload)
         if self.app_session is not None:
             # Persist the validated explanation so restarts serve it from the
             # durable cache instead of recomputing permutation SHAP.
@@ -1104,20 +920,4 @@ class RecommendationGenerationService:
             "reason": None,
             "source": provenance,
             "reconstruction_verified": True,
-        }
-
-    @staticmethod
-    def _reference_vector(feature_names: list[str]) -> dict[str, Any] | None:
-        try:
-            payload = json.loads(EXAMPLE_VECTOR_JSON.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return None
-        features = payload.get("features")
-        if not isinstance(features, dict):
-            return None
-        if set(features) != set(feature_names):
-            return None
-        return {
-            "property_id": str(payload.get("property_id") or ""),
-            "features": {k: float(v) for k, v in features.items()},
         }

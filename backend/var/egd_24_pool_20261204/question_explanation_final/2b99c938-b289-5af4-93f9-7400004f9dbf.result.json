@@ -1,0 +1,187 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "snapshot_id": "aa20bf41-4f65-4d54-ac9e-2a83179f014b",
+  "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+  "result_id": "828b2250-22fa-5c54-a261-472cb218097a",
+  "source_fingerprint": "06c2c03011d749e18a4bb7ac62bf252d5bea63439c368b07b987d67dea3a1053",
+  "registry_version": "v7-explanation-registry/1/650b04ca709fa6758c7f7d0ec60ed8ab",
+  "registry_sha256": "650b04ca709fa6758c7f7d0ec60ed8ab9ac1ea8441d14705712f852e72d10d06",
+  "ruleset_version": "bc44ad749b9c1b98b7ea8e028934029875c9f1b8f43f5551d984605811cd70de",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "281e4b46-a4c0-4267-b78e-d113fbbaf6e5",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "a170042d3309f09b5f3cac133bc7634fac5f51474833aebd58690c7ce41a2312",
+    "snapshot_id": "aa20bf41-4f65-4d54-ac9e-2a83179f014b",
+    "used_claim_ids": [
+      "TECH:aa20bf41-4f65-4d54-ac9e-2a83179f014b"
+    ],
+    "headline": "Synthetic technical test shows tied persisted option records in the authorized evidence snapshot.",
+    "observation_interpretation": "Q=60; S=60; A=60; V=60\nPRIORITISE_DELIVERY=20/60; percentage=33.3333\nPRIORITISE_TAKEAWAY=20/60; percentage=33.3333\nNO_PREFERENCE=20/60; percentage=33.3333\nHighest codes: PRIORITISE_DELIVERY, PRIORITISE_TAKEAWAY, NO_PREFERENCE\nLowest codes: PRIORITISE_DELIVERY, PRIORITISE_TAKEAWAY, NO_PREFERENCE",
+    "research_interpretation": "This synthetic technical record supports only coverage, data-flow and measurement/explanation consistency checking for the stated prioritisation item. The persisted option records are tied, and the supplied tie sets are identical; this is a record-shape observation, not a market finding.",
+    "planning_implication": "The evidence supports technical checks that the response funnel, option records and tie handling are represented consistently in the explanation layer. It does not support business planning, demand inference or production use.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+    "summary": "The authorized synthetic technical snapshot is explainable as tied persisted option records with preserved tie sets. The mandatory limitation applies, and production report admission remains held.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "PRIORITISE_DELIVERY",
+        "label": "Prioritise delivery",
+        "count": 20,
+        "denominator": 60,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "PRIORITISE_TAKEAWAY",
+        "label": "Prioritise takeaway",
+        "count": 20,
+        "denominator": 60,
+        "percentage": "33.3333"
+      },
+      {
+        "code": "NO_PREFERENCE",
+        "label": "No preference between the two",
+        "count": 20,
+        "denominator": 60,
+        "percentage": "33.3333"
+      }
+    ],
+    "highest_codes": [
+      "PRIORITISE_DELIVERY",
+      "PRIORITISE_TAKEAWAY",
+      "NO_PREFERENCE"
+    ],
+    "lowest_codes": [
+      "PRIORITISE_DELIVERY",
+      "PRIORITISE_TAKEAWAY",
+      "NO_PREFERENCE"
+    ]
+  },
+  "question": {
+    "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+    "question_version": "bc44ad749b9c1b98b7ea8e028934029875c9f1b8f43f5551d984605811cd70de",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/650b04ca709fa6758c7f7d0ec60ed8ab",
+    "registry_sha256": "650b04ca709fa6758c7f7d0ec60ed8ab9ac1ea8441d14705712f852e72d10d06",
+    "counts": {
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 0,
+      "total_units": 60
+    },
+    "response_labels": {
+      "PRIORITISE_DELIVERY": "Prioritise delivery",
+      "PRIORITISE_TAKEAWAY": "Prioritise takeaway",
+      "NO_PREFERENCE": "No preference between the two"
+    },
+    "display_order": [
+      "PRIORITISE_DELIVERY",
+      "PRIORITISE_TAKEAWAY",
+      "NO_PREFERENCE"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "snapshot_id": "aa20bf41-4f65-4d54-ac9e-2a83179f014b",
+    "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+    "result_id": "828b2250-22fa-5c54-a261-472cb218097a",
+    "source_fingerprint": "06c2c03011d749e18a4bb7ac62bf252d5bea63439c368b07b987d67dea3a1053",
+    "context_id": "a170042d3309f09b5f3cac133bc7634fac5f51474833aebd58690c7ce41a2312",
+    "registry_version": "v7-explanation-registry/1/650b04ca709fa6758c7f7d0ec60ed8ab",
+    "registry_sha256": "650b04ca709fa6758c7f7d0ec60ed8ab9ac1ea8441d14705712f852e72d10d06",
+    "ruleset_version": "bc44ad749b9c1b98b7ea8e028934029875c9f1b8f43f5551d984605811cd70de",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "281e4b46-a4c0-4267-b78e-d113fbbaf6e5",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-04T15:08:43.746221+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test shows tied persisted option records in the authorized evidence snapshot.",
+      "observation_interpretation": "Q=60; S=60; A=60; V=60\nPRIORITISE_DELIVERY=20/60; percentage=33.3333\nPRIORITISE_TAKEAWAY=20/60; percentage=33.3333\nNO_PREFERENCE=20/60; percentage=33.3333\nHighest codes: PRIORITISE_DELIVERY, PRIORITISE_TAKEAWAY, NO_PREFERENCE\nLowest codes: PRIORITISE_DELIVERY, PRIORITISE_TAKEAWAY, NO_PREFERENCE",
+      "research_interpretation": "This synthetic technical record supports only coverage, data-flow and measurement/explanation consistency checking for the stated prioritisation item. The persisted option records are tied, and the supplied tie sets are identical; this is a record-shape observation, not a market finding.",
+      "planning_implication": "The evidence supports technical checks that the response funnel, option records and tie handling are represented consistently in the explanation layer. It does not support business planning, demand inference or production use.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held.",
+      "summary": "The authorized synthetic technical snapshot is explainable as tied persisted option records with preserved tie sets. The mandatory limitation applies, and production report admission remains held.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  },
+  "started_at": "2026-12-04T07:08:19.865768+00:00",
+  "completed_at": "2026-12-04T07:08:43.958485+00:00",
+  "duration_seconds": 24.093
+}

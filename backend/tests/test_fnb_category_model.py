@@ -1,21 +1,16 @@
-"""Focused verification for the integrated 54-feature F&B category model.
+"""Focused verification for the four final 54-feature CLSM models.
 
-Runs WITHOUT a database. Every vector comes from the supplied training package
-(the artifact's own training observations), so each assertion is a parity
-check against the source of truth:
+Runs WITHOUT a database. Every vector comes from the supplied research
+dataset, so each assertion is checked against the source of truth:
 
-* artifact loading — 54 features in the saved order, four canonical classes,
-  research-only metadata;
-* leakage control — none of the ten F&B competitor-count columns is in the
-  category contract;
-* inference parity — the integrated module reproduces the package's own
-  ``Example_MD-00510_Prediction.json`` scores exactly;
-* policy — only residential measurements may reach the saved median imputer;
-* batch parity — the vectorised batch equals the single-row path;
-* SHAP — real permutation contributions reconstruct the model probability
-  within the package tolerance (2e-3);
-* label provenance — 880 KNOWN_FNB_CATEGORY P rows, 916 unlabelled U rows, the
-  documented four-category distribution.
+* each of the four artefacts loads with the SAME ordered 54-feature manifest,
+  with no undocumented seventh addition;
+* algorithm, positive/unlabelled counts and archived grid metric match the
+  forced final configuration;
+* inference reproduces the final prediction fixtures for MD-00510;
+* category selection routes to the correct model and never compares outputs;
+* SHAP additivity holds in each model's own output space;
+* the retired multiclass path is no longer imported or called.
 
 Nothing here trains, writes, or touches a database.
 """
@@ -26,204 +21,114 @@ import json
 import math
 from pathlib import Path
 
-import pytest
+from sitewise.ml import category_clsm, fnb_category
 
-from sitewise.core.exceptions import ModelUnavailableError
-from sitewise.ml.fnb_category import (
-    CANONICAL_CATEGORIES,
-    CATEGORY_BACKGROUND_CSV,
-    CATEGORY_MODEL_NAME,
-    COMPETITOR_CONTEXT_FEATURES,
-    category_explanation,
-    category_feature_names,
-    match_business_type,
-    predict_categories,
-    predict_categories_many,
-)
-from sitewise.ml.model_loader import ModelLoader
-
-BACKEND_DIR = Path(__file__).resolve().parents[1]
-PACKAGE = BACKEND_DIR / "ml_reference" / "fnb_category_pu_2026_11_15"
-DATASET = PACKAGE / "SiteWise_PU_1796_Expanded_Observed.csv"
-EXAMPLE = PACKAGE / "Example_MD-00510_Prediction.json"
-LABELS_XLSX = PACKAGE / "SiteWise_PU_1796_With_Known_Business_Types.xlsx"
-
-REFERENCE_SUBJECT = "MD-00510"
+BACKEND = Path(__file__).resolve().parents[1]
+PKG = BACKEND / "ml_reference" / "four_category_pu_2026_12"
+DATASET = PKG / "SiteWise_FNB_Category_61_1796.csv"
+EXPECTED = {
+    "Restaurant": ("ExtraTreesClassifier", 327, 0.7574297444),
+    "Cafe / Coffee": ("LogisticRegression", 253, 0.6894466324),
+    "Bakery / Dessert / Beverage": ("HistGradientBoostingClassifier", 183, 0.6931249901),
+    "Fast Food / Takeaway": ("HistGradientBoostingClassifier", 117, 0.7213319204),
+}
+SEVEN = {
+    "office_residential_supply_ratio_500m",
+    "poi_diversity_index_500m",
+    "pedestrian_activity_proxy_500m",
+    "median_household_income_state_rm",
+    "mean_household_expenditure_state_rm",
+    "state_gini_coefficient",
+    "state_poverty_rate_pct",
+}
 
 
-@pytest.fixture(scope="module")
-def rows() -> dict[str, dict[str, str]]:
+def _rows():
     with DATASET.open(encoding="utf-8-sig", newline="") as stream:
-        return {row["subject_id"]: row for row in csv.DictReader(stream)}
+        return {r["subject_id"]: r for r in csv.DictReader(stream)}
 
 
-@pytest.fixture(scope="module")
-def loaded():
-    return ModelLoader().load(CATEGORY_MODEL_NAME)
+ROWS = _rows()
+CARD = json.loads((PKG / "DATA_CARD.json").read_text(encoding="utf-8"))
+FINAL = json.loads((PKG / "FINAL_54_EVALUATION.json").read_text(encoding="utf-8"))
 
 
-def _vector(row: dict[str, str], names: list[str]) -> dict[str, float | None]:
-    values: dict[str, float | None] = {}
+def _features(subject_id: str, names: tuple[str, ...]) -> dict[str, float | None]:
+    row = ROWS[subject_id]
+    out: dict[str, float | None] = {}
     for name in names:
         raw = (row.get(name) or "").strip()
-        values[name] = float(raw) if raw else None
-    return values
+        out[name] = float(raw) if raw and raw.lower() not in ("nan", "null") else None
+    return out
 
 
-# -- artifact contract ------------------------------------------------------
-
-
-def test_loader_reads_the_saved_54_feature_contract(loaded):
-    assert len(loaded.feature_names) == 54
-    assert loaded.meta.get("version") == "fnb_category_pu_v1_20261115"
-    assert loaded.meta.get("selected_model") == "histboost_expanded54"
-    assert loaded.meta.get("n_P") == 880 and loaded.meta.get("n_U") == 916
-    assert list(loaded.model.classes_) == list(CANONICAL_CATEGORIES)
-
-
-def test_competitor_counts_are_excluded_from_the_category_contract(loaded):
-    leaked = [n for n in loaded.feature_names if n in COMPETITOR_CONTEXT_FEATURES]
-    assert leaked == [], (
-        "competitor counts must stay out of category training (self-inclusion)"
-    )
-    # The context columns still exist for display.
-    assert len(COMPETITOR_CONTEXT_FEATURES) == 10
-
-
-def test_pu_contract_is_not_the_category_contract(loaded):
-    pu = ModelLoader().load("sitewise_pu_64_expanded")
-    assert len(pu.feature_names) == 64
-    assert set(loaded.feature_names) < set(pu.feature_names)
-    assert set(pu.feature_names) - set(loaded.feature_names) == set(
-        COMPETITOR_CONTEXT_FEATURES
-    )
-
-
-# -- inference parity -------------------------------------------------------
-
-
-def test_inference_matches_the_package_example(rows):
-    example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
-    result = predict_categories(_vector(rows[REFERENCE_SUBJECT], category_feature_names()))
-    assert result["available"] is True
-    expected = {
-        item["business_type"]: item["category_resemblance_score"]
-        for item in example["category_rankings_exploratory"]
+def test_shared_manifest_has_no_undocumented_features():
+    manifests = {
+        category: category_clsm.load(category).feature_names
+        for category in category_clsm.ARTIFACTS
     }
-    assert set(expected) == set(CANONICAL_CATEGORIES)
-    for ranking in result["rankings"]:
-        assert ranking["score"] == pytest.approx(
-            expected[ranking["business_type"]], abs=1e-6
+    reference = manifests["Restaurant"]
+    assert len(reference) == 54
+    assert list(reference) == CARD["feature_columns"][:54]
+    assert all(list(names) == list(reference) for names in manifests.values())
+    assert not (set(reference) & SEVEN)
+    assert fnb_category.category_feature_names() == list(reference)
+
+
+def test_all_four_artifacts_match_forced_configuration():
+    for category, (algorithm, positives, archived_auc) in EXPECTED.items():
+        bundle = category_clsm.load(category)
+        assert bundle.feature_count == 54
+        assert type(bundle.model.steps[-1][1]).__name__ == algorithm
+        assert bundle.counts[category]["P"] == positives
+        assert bundle.counts[category]["U"] == 916
+        final = next(s for s in FINAL["selected"] if s["category"] == category)
+        assert final["features"] == 54
+        assert abs(final["grid_proxy_auc"] - archived_auc) < 1e-9
+        assert final["loso_proxy_auc"] > 0
+
+
+def test_category_selection_and_fixture_scores():
+    fixtures = FINAL["prediction_fixtures"]
+    for category in EXPECTED:
+        assert category_clsm.resolve_category(category) == category
+        assert category_clsm.resolve_category(category.lower()) == category
+        bundle = category_clsm.load(category)
+        result = category_clsm.evaluate(
+            _features("MD-00510", bundle.feature_names), category
         )
-    assert result["top_category"] == "Restaurant"
+        assert result["available"] is True
+        assert result["feature_count"] == 54
+        assert result["score_kind"] == "p_vs_u_proxy"
+        assert math.isfinite(result["score"])
+        assert abs(result["score"] - fixtures[category]["MD-00510"]) < 1e-6
+    assert category_clsm.resolve_category("something else") is None
+    assert fnb_category.match_business_type("Café / Coffee Shop") == "Cafe / Coffee"
+    unsupported = fnb_category.category_prediction(None, "MD-00510", business_type=None)
+    assert unsupported["available"] is False
+    assert unsupported["reason"]["code"] == "unsupported_category"
 
 
-def test_batch_matches_the_single_row_path(rows):
-    names = category_feature_names()
-    subjects = [REFERENCE_SUBJECT, "MD-04816", "MD-00057"]
-    vectors = {s: _vector(rows[s], names) for s in subjects}
-    batch = predict_categories_many(vectors)
-    for subject in subjects:
-        single = predict_categories(vectors[subject])
-        assert batch[subject]["available"] is True
-        assert batch[subject]["top_score"] == pytest.approx(
-            single["top_score"], abs=0
+def test_shap_additivity_for_every_model():
+    for category in EXPECTED:
+        bundle = category_clsm.load(category)
+        explanation = category_clsm.explain(
+            _features("MD-00510", bundle.feature_names), category
         )
-        assert batch[subject]["top_category"] == single["top_category"]
+        assert explanation["available"] is True, explanation
+        assert explanation["additivity_verified"] is True, explanation
+        assert explanation["additivity_error"] < 1e-5
+        assert explanation["output_space"] in {"log_odds", "probability"}
+        assert len(explanation["top_contributions"]) == 8
+        assert all(c["feature"] in bundle.feature_names for c in explanation["top_contributions"])
 
 
-# -- missing-value policy ---------------------------------------------------
-
-
-def test_missing_non_residential_feature_refuses_to_score(rows):
-    values = _vector(rows[REFERENCE_SUBJECT], category_feature_names())
-    values["pop_500m"] = None
-    with pytest.raises(ModelUnavailableError) as exc:
-        predict_categories(values)
-    assert "pop_500m" in str(exc.value)
-
-
-def test_missing_residential_value_is_imputed(rows):
-    # Find a real training row with a missing residential measurement.
-    names = category_feature_names()
-    incomplete = next(
-        (row for row in rows.values()
-         if any((row.get(n) or "").strip() == "" for n in names)),
-        None,
-    )
-    assert incomplete is not None, "expected at least one incomplete residential row"
-    values = _vector(incomplete, names)
-    missing = [n for n, v in values.items() if v is None]
-    assert missing and all(n.startswith("residential_") for n in missing)
-    result = predict_categories(values)
-    assert result["available"] is True
-    assert set(result["imputed_features"]) == set(missing)
-    assert all(math.isfinite(r["score"]) for r in result["rankings"])
-
-
-# -- SHAP -------------------------------------------------------------------
-
-
-def test_category_shap_reconstructs_the_model_output(rows):
-    values = _vector(rows[REFERENCE_SUBJECT], category_feature_names())
-    explained = category_explanation(values)
-    assert explained["explained_output"]["business_type"] == "Restaurant"
-    assert explained["reconstruction_error"] <= 2e-3
-    assert explained["background_size"] == 32
-    assert len(explained["contributions"]) == 54
-    assert CATEGORY_BACKGROUND_CSV.is_file()
-
-
-def test_category_shap_is_refused_for_imputed_rows(rows):
-    names = category_feature_names()
-    incomplete = next(
-        (row for row in rows.values()
-         if any((row.get(n) or "").strip() == "" for n in names)),
-        None,
-    )
-    assert incomplete is not None
-    with pytest.raises(ModelUnavailableError):
-        category_explanation(_vector(incomplete, names))
-
-
-# -- label provenance -------------------------------------------------------
-
-
-def test_category_labels_are_verified_known_outlets_only():
-    import openpyxl
-
-    wb = openpyxl.load_workbook(LABELS_XLSX, read_only=True, data_only=True)
-    ws = wb["Complete PU 1796"]
-    header = list(next(ws.iter_rows(min_row=1, max_row=1, values_only=True)))
-    idx = {name: i for i, name in enumerate(header)}
-    counts: dict[str, int] = {}
-    statuses: dict[str, int] = {}
-    classes: dict[str, int] = {}
-    for row in ws.iter_rows(min_row=2, values_only=True):
-        if row[0] is None:
-            continue
-        classes[row[idx["sample_class"]]] = classes.get(row[idx["sample_class"]], 0) + 1
-        status = str(row[idx["business_type_status"]])
-        statuses[status] = statuses.get(status, 0) + 1
-        if row[idx["business_type"]]:
-            counts[row[idx["business_type"]]] = counts.get(row[idx["business_type"]], 0) + 1
-    wb.close()
-    assert classes == {"P": 880, "U": 916}
-    assert statuses == {"KNOWN_FNB_CATEGORY": 880, "UNKNOWN_UNLABELLED": 916}
-    assert counts == {
-        "Cafe / Coffee": 253,
-        "Restaurant": 327,
-        "Bakery / Dessert / Beverage": 183,
-        "Fast Food / Takeaway": 117,
-    }
-    # U rows carry no category label: they are unlabelled, never negatives.
-    assert sum(counts.values()) == 880
-
-
-def test_business_type_mapping_is_explicit():
-    assert match_business_type("Café / Coffee Shop") == "Cafe / Coffee"
-    assert match_business_type("Restaurant") == "Restaurant"
-    assert match_business_type("Bakery") == "Bakery / Dessert / Beverage"
-    assert match_business_type("Fast Food / Takeaway") == "Fast Food / Takeaway"
-    assert match_business_type("Retail space") is None
-    assert match_business_type(None) is None
+def test_superseded_multiclass_is_not_a_runtime_contract():
+    assert not hasattr(category_clsm, "REQUIRED_ADDITIONS")
+    assert "54" in category_clsm.MODEL_VERSION
+    for artifact in category_clsm.ARTIFACTS.values():
+        assert (category_clsm.ARTIFACT_DIR / artifact).is_file()
+    src_ml = BACKEND / "src" / "sitewise" / "ml"
+    assert not (src_ml / "category_aware.py").exists()
+    assert not (src_ml / "sitewise_fnb_category_v2.joblib").exists()
+    assert not (src_ml / "sitewise_fnb_category.joblib").exists()

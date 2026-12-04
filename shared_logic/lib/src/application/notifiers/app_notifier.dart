@@ -59,7 +59,7 @@ class AppNotifier extends Notifier<AppState> {
 
   void clearCompared() => _controller.clearCompared();
 
-  /// Reads the account's shortlist from `public.favourite_property`.
+  /// Reads the account's shortlist from `fyp.favorite_property`.
   ///
   /// Previously nothing ever called the saved-properties repository on mobile:
   /// the tab showed an in-memory set that started empty on every launch, so a

@@ -68,10 +68,15 @@ def main() -> int:
     # Run the SAME warm-up the FastAPI lifespan runs (category kernels first,
     # then the PU explainer path), so the one-off compilation is paid off the
     # measured request paths exactly as in production.
-    from sitewise.ml.category_aware import warm_up as _category_warm_up
+    # The retired multiclass category model is no longer warmed up. The four
+    # 54-feature CLSM artefacts are loaded lazily and cached per process.
+    from sitewise.ml import category_clsm
 
-    _warm_result = _category_warm_up()
-    print(f"warm-up: {_warm_result}", file=sys.stderr)
+    _warm_result = {
+        category: category_clsm.load(category).feature_count
+        for category in category_clsm.ARTIFACTS
+    }
+    print(f"CLSM warm-up: {_warm_result}", file=sys.stderr)
 
     with Session(analytics_engine) as analytics, Session(operational_engine) as operational:
         service = None  # built per scenario below

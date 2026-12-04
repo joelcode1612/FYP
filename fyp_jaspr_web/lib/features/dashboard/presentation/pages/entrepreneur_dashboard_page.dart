@@ -113,37 +113,36 @@ class _DashboardPageState extends State<DashboardPage> {
       // The welcome header is the page's own first element — no separate
       // page-title band above it.
       showPageHead: false,
-      // The shared section stack already applies a gap, while the dashboard
-      // stylesheet adds 34px top margins to sections. Keep one consistent,
-      // responsive vertical rhythm instead of accumulating both spacings.
-      child: div(
-        classes: 'stack stack--sections sw-dash',
-        styles: Styles(raw: {'gap': 'clamp(16px, 2vw, 24px)'}),
-        [
-          _head(name),
-          // KPI row: each counter degrades to an em dash when its own read
-          // fails; the other cards keep their real values.
-          _kpis(saved, savedUnavailable),
-          _catalogueRetry(),
-          // Compact overview of the most recently updated saved assessment.
-          // It loads on its own so a slow or failed read never holds up the
-          // rest of the dashboard.
-          const _CurrentAssessment(),
-          _quickActions(savedUnavailable ? null : saved),
-          _recent(),
-          // DESIGN.md §17: a concise, visible disclaimer near decision-support
-          // output. Progress percentages here are server-derived stage counts,
-          // never model scores, and this note keeps that boundary explicit.
-          p(classes: 'stat-note', [
-            Component.text(
-              'Sitewise supports location decision-making. Assessments and '
-              'recommendations do not guarantee business success or confirm '
-              'regulatory approval. Verify important property and licensing '
-              'information independently.',
-            ),
+      // Keep dashboard-only spacing compact. Its section cards already carry
+      // their own content spacing, so the root gap stays at 12–16px.
+      child: div(classes: 'stack stack--sections sw-dash', [
+        _head(name),
+        // KPI row: each counter degrades to an em dash when its own read
+        // fails; the other cards keep their real values.
+        _kpis(saved, savedUnavailable),
+        _catalogueRetry(),
+        // V3: Current and Recent assessments share ONE white left panel;
+        // Quick Actions is the separate white right panel. Both still read
+        // the same independent futures and keep their own error states.
+        div(classes: 'sw-dash-lower-grid', [
+          section(classes: 'sw-dash-section sw-dash-main-panel', [
+            const _CurrentAssessment(),
+            _recent(),
           ]),
-        ],
-      ),
+          _quickActions(savedUnavailable ? null : saved),
+        ]),
+        // DESIGN.md §17: a concise, visible disclaimer near decision-support
+        // output. Progress percentages here are server-derived stage counts,
+        // never model scores, and this note keeps that boundary explicit.
+        p(classes: 'stat-note', [
+          Component.text(
+            'Sitewise supports location decision-making. Assessments and '
+            'recommendations do not guarantee business success or confirm '
+            'regulatory approval. Verify important property and licensing '
+            'information independently.',
+          ),
+        ]),
+      ]),
     );
   }
 
@@ -185,10 +184,7 @@ class _DashboardPageState extends State<DashboardPage> {
         'description',
         '#475569',
         'Reports',
-        // Openable, not frozen: the report page composes the document from
-        // stored evidence, so the frozen-snapshot count is 0 for a workspace
-        // whose reports all render. The note says which count this is.
-        _historyKpiValue((history) => '${history.reportsOpenableTotal}'),
+        _historyKpiValue((history) => '${history.reportsTotal}'),
         _reportsKpiNote(),
         '/entrepreneur/reports',
       ),
@@ -255,30 +251,41 @@ class _DashboardPageState extends State<DashboardPage> {
             (snapshot.connectionState == ConnectionState.done &&
                 load != null &&
                 load.failure == null)
-            ? load.value!.reportsOpenableTotal
+            ? load.value!.reportsTotal
             : null;
-        // "Openable" is a rendering fact. The note must not read as a claim
-        // that the research evidence is present or released — the report
-        // states each section's state itself.
-        return Component.text(
-          reports == 1 ? 'Report openable' : 'Reports openable',
-        );
+        return Component.text(reports == 1 ? 'Report ready' : 'Reports ready');
       },
     );
   }
 
   Component _head(String name) {
     return header(classes: 'sw-dash-head', [
-      p(classes: 'sw-dash-kicker', [Component.text('Entrepreneur Workspace')]),
-      h1(classes: 'sw-dash-title', [
-        Component.text(name.isEmpty ? 'Welcome back' : 'Welcome back, $name'),
+      div(classes: 'sw-dash-head-copy', [
+        p(classes: 'sw-dash-kicker', [
+          Component.text('Entrepreneur Workspace'),
+        ]),
+        h1(classes: 'sw-dash-title', [
+          Component.text(
+            name.isEmpty ? 'Welcome back' : 'Welcome back, $name',
+          ),
+        ]),
+        p(classes: 'sw-dash-sub', [
+          Component.text(
+            'Find, assess and choose the right commercial location for your '
+            'business.',
+          ),
+        ]),
       ]),
-      p(classes: 'sw-dash-sub', [
-        Component.text(
-          'Find, assess and choose the right commercial location for your '
-          'business.',
-        ),
-      ]),
+      AppLink(
+        to: '/entrepreneur/explore',
+        classes: 'sw-dash-find',
+        children: [
+          span(attributes: const {'aria-hidden': 'true'}, [
+            Icon('search', size: 'sm'),
+          ]),
+          Component.text('Find a space'),
+        ],
+      ),
     ]);
   }
 
@@ -558,7 +565,16 @@ class _DashboardPageState extends State<DashboardPage> {
               property?.title ?? 'Listing no longer in the catalogue',
             ),
           ]),
-          small([Component.text(place)]),
+          small([
+            Component.text(
+              [
+                if (place.isNotEmpty) place,
+                record.isCompleted
+                    ? 'Review your saved assessment results.'
+                    : 'Continue where you left off.',
+              ].join(' · '),
+            ),
+          ]),
         ]),
         StatusBadge(
           record.isCompleted ? 'Completed' : 'In progress',
@@ -757,68 +773,80 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
     final stage = record.stageByKey(record.currentStageKey);
     final pct = record.progressPercent.clamp(0, 100);
     return div(classes: 'sw-dash-ca-body', [
-      h3([
-        Component.text(property?.title ?? 'Listing no longer in the catalogue'),
-      ]),
-      p(classes: 'sw-dash-ca-loc', [
-        Icon('place', size: 'sm'),
-        Component.text(
-          property == null
-              ? 'Property ${record.propertyId}'
-              : [
-                  property.address,
-                  property.city,
-                ].where((part) => part.trim().isNotEmpty).join(', '),
-        ),
-      ]),
-      div(classes: 'sw-home-progress-copy', [
-        span([
+      div(classes: 'sw-dash-ca-info', [
+        h3([
           Component.text(
-            record.isCompleted
-                ? 'All ${record.totalStages} stages completed'
-                : '${record.completedStages} of ${record.totalStages} stages '
-                      'completed · ${record.stagesRemaining} remaining',
+            property?.title ?? 'Listing no longer in the catalogue',
           ),
         ]),
-        strong([Component.text('$pct%')]),
+        p(classes: 'sw-dash-ca-loc', [
+          Icon('place', size: 'sm'),
+          Component.text(
+            property == null
+                ? 'Property ${record.propertyId}'
+                : [
+                    property.address,
+                    property.city,
+                  ].where((part) => part.trim().isNotEmpty).join(', '),
+          ),
+        ]),
       ]),
-      div(
-        classes: 'sw-home-progress-track',
-        attributes: {
-          'role': 'progressbar',
-          'aria-label': 'Assessment progress',
-          'aria-valuenow': '$pct',
-          'aria-valuemin': '0',
-          'aria-valuemax': '100',
-          'aria-valuetext':
-              '${record.completedStages} of ${record.totalStages} stages '
-              'complete, ${record.stagesRemaining} remaining',
-        },
-        [
-          span(styles: Styles(raw: {'width': '$pct%'}), []),
-        ],
-      ),
-      div(classes: 'sw-dash-stage-row', [
-        span([Component.text('Current Stage:')]),
-        StatusBadge(
-          stage?.title ?? (record.isCompleted ? 'Completed' : 'In progress'),
-          tone: record.isCompleted ? 'success' : 'action',
-        ),
-      ]),
-      div(classes: 'sw-dash-ca-actions', [
-        AppLink(
-          to: '/entrepreneur/assessments?id=${record.propertyId}',
-          classes: 'sw-home-primary',
-          children: [
+      div(classes: 'sw-dash-ca-progress', [
+        div(classes: 'sw-home-progress-copy', [
+          span([
             Component.text(
-              record.isCompleted ? 'Review Assessment' : 'Continue Assessment',
+              record.isCompleted
+                  ? 'All ${record.totalStages} stages completed'
+                  : '${record.completedStages} of ${record.totalStages} stages '
+                        'completed',
             ),
-            span(
-              attributes: const {'aria-hidden': 'true'},
-              [Component.text(' →')],
-            ),
+          ]),
+          strong([Component.text('$pct%')]),
+        ]),
+        div(
+          classes: 'sw-home-progress-track',
+          attributes: {
+            'role': 'progressbar',
+            'aria-label': 'Assessment progress',
+            'aria-valuenow': '$pct',
+            'aria-valuemin': '0',
+            'aria-valuemax': '100',
+          },
+          [
+            span(styles: Styles(raw: {'width': '$pct%'}), []),
           ],
         ),
+      ]),
+      div(classes: 'sw-dash-stage-actions', [
+        div(classes: 'sw-dash-stage-row', [
+          span([Component.text('Current Stage:')]),
+          StatusBadge(
+            stage?.title ?? (record.isCompleted ? 'Completed' : 'In progress'),
+            tone: record.isCompleted ? 'success' : 'action',
+          ),
+        ]),
+        div(classes: 'sw-dash-ca-actions', [
+          AppLink(
+            to: '/entrepreneur/my-properties',
+            classes: 'sw-dash-rentals-action',
+            children: [Component.text('View Rentals')],
+          ),
+          AppLink(
+            to: '/entrepreneur/assessments?id=${record.propertyId}',
+            classes: 'sw-home-primary',
+            children: [
+              Component.text(
+                record.isCompleted
+                    ? 'Review Assessment'
+                    : 'Continue Assessment',
+              ),
+              span(
+                attributes: const {'aria-hidden': 'true'},
+                [Component.text(' →')],
+              ),
+            ],
+          ),
+        ]),
       ]),
     ]);
   }

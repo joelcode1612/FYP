@@ -7,20 +7,17 @@ from pathlib import Path
 
 from sitewise.core.exceptions import ModelUnavailableError
 from sitewise.ml.model_loader import ModelLoader
-from sitewise.ml.property_features import FeatureResolutionError, PropertyFeatureRepository
+from sitewise.ml.property_features import FeatureResolutionError
 from sitewise.ml.pu_learning import PULearning
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="SiteWise 47-feature research PU model")
+    p = argparse.ArgumentParser(description="SiteWise Expanded64 v2 location association")
     p.add_argument("command", choices=("inspect", "coverage", "predict"))
     p.add_argument("--property-id", help="Catalogue text id, e.g. MD-00510")
-    p.add_argument("--source", choices=("catalog", "rental"), default="catalog")
     p.add_argument("--features-json", type=Path, help="JSON with exact trained feature names")
     p.add_argument("--allow-model-imputation", action="store_true",
                    help="Research only: permit trained median imputer to fill missing feature values")
-    p.add_argument("--aliases", action="store_true",
-                   help="Research only: allow unverified F&B competitor count aliases")
     p.add_argument("--artifact-dir", type=Path, default=None)
     args = p.parse_args()
     loader = ModelLoader(args.artifact_dir)
@@ -58,12 +55,13 @@ def main() -> int:
             # Use the existing read-only analytics connection from the project.
             from sqlmodel import Session
             from sitewise.db.analytics_session import analytics_engine
+            from sitewise.ml.pu_expanded import expanded_prediction
+
             with Session(analytics_engine) as session:
-                bundle = PropertyFeatureRepository(session).get(
-                    args.property_id, loaded.feature_names, source=args.source,
-                    use_unverified_competitor_aliases=args.aliases,
-                )
-            features, coverage = bundle.values, bundle.as_coverage()
+                result = expanded_prediction(session, args.property_id)
+            response = result.get("feature_coverage", result) if args.command == "coverage" else result
+            print(json.dumps(response, indent=2))
+            return 0 if result.get("available") else 2
         if args.command == "coverage":
             print(json.dumps(coverage, indent=2))
             return 0

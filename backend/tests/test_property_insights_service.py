@@ -390,17 +390,18 @@ def test_explanation_is_cached_per_model_version(monkeypatch, reference_features
     assert len(svc._EXPLANATION_CACHE) == 2
 
 
-def test_model_is_the_deployed_legacy_artifact():
-    loaded = ModelLoader().load("pu_model")
-    assert len(loaded.feature_names) == 47
-    # This artifact carries ``feature_set`` and no separate ``version``; the
-    # variant resolver falls back to the feature set, which is what the cache
-    # key and the payload's ``model_version`` report.
+def test_model_is_the_single_expanded64_v2_artifact():
+    from sitewise.ml.model_loader import GENERAL_MODEL_NAME, GENERAL_MODEL_VERSION
+
+    loaded = ModelLoader().load(GENERAL_MODEL_NAME)
+    assert len(loaded.feature_names) == len(set(loaded.feature_names)) == 64
+    # The artifact's own metadata is what the cache key and the payload's
+    # ``model_version`` report — never a re-derived label.
     meta = loaded.meta or {}
-    assert (meta.get("version") or meta.get("feature_set")) == "baseline_47"
-    assert meta.get("score_meaning") == (
-        "research_positive_label_association_NOT_business_success_probability"
-    )
+    assert meta.get("model_variant") == GENERAL_MODEL_VERSION
+    assert meta.get("production_ready") is False
+    assert meta.get("research_only") is True
+    assert "not success probability" in meta.get("prediction_semantics", "").lower()
 
 
 def test_web_property_detail_uses_expanded64_even_when_legacy_is_configured(monkeypatch):

@@ -237,6 +237,12 @@ void main() {
       const id = 'v7:11111111-1111-4111-8111-111111111111';
       final row = admittedIntent(id);
       row['title'] = 'Exact released dynamic customer question';
+      // A valid offline fallback must not hide a current bound explanation.
+      row['offline_explanation'] = {
+        'validation_status':'valid', 'context_hash':'a' * 64,
+        'origin':'AUTHORIZED_OFFLINE_FIXTURE', 'admitted':false,
+        'candidate': {'observation_interpretation':'Offline fallback must not replace the saved result.'},
+      };
       row['research_objective'] = 'O01 — Concept Interest';
       row['explanation'] = {
         'state':'BOUND', 'context_hash':'a' * 64, 'result_id':'live-result-1',
@@ -261,6 +267,7 @@ void main() {
       expect(find.textContaining('Demo Mode — Sample Questionnaire Data'),findsNothing);
       expect(find.textContaining('Q 55 · S 53 · A 50 · V 50.'),findsOneComponent);
       expect(find.text('Stored research interpretation.'),findsOneComponent);
+      expect(find.text('Offline fallback must not replace the saved result.'),findsNothing);
       expect(find.text('Stored planning implication.'),findsOneComponent);
       expect(find.text('Stored evidence limitation.'),findsOneComponent);
       expect(find.text('Stored question summary.'),findsOneComponent);
