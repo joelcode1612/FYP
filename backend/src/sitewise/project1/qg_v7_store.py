@@ -88,7 +88,7 @@ def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
                 prior=conn.execute(text('''SELECT q.question_json FROM public.m2_qg_v7_questions q
                     JOIN public.m2_qg_v7_runs r ON r.run_id=q.run_id
                     WHERE q.assessment_id=:a AND q.owner_user_id=:u
-                      AND r.execution_mode='LIVE' AND q.state<>'REJECTED' '''),
+                       '''),
                     {'a':binding.assessment_id,'u':str(actor_id)}).scalars()
                 body=question.model_dump(mode='json')
                 if any(equivalent_question_measurement(body,json.loads(p) if isinstance(p,str) else p) for p in prior):

@@ -271,6 +271,12 @@ class _StageFourQuestionDevelopmentState
         span(classes: 'code', [Component.text(objective.objectiveId)]),
         Component.text(objective.label),
         p(classes: 'desc', [Component.text(objective.description)]),
+        if (objective.measurementIntents.isNotEmpty)
+          details([
+            summary([Component.text('Measurement intents and coverage')]),
+            for (final intent in objective.measurementIntents)
+              p([Component.text('${intent['intent_id']} | ${intent['label']} | ${intent['purpose']} | ${intent['role']}: ${intent['ready'] == true ? 'Ready to plan; coverage requires an approved question' : intent['blocker']}')]),
+          ]),
         // The gate, in the server's own words. A held objective is not a
         // disabled box: it is a box with a reason, so the owner knows which
         // action (if any) would release it.

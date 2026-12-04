@@ -83,6 +83,7 @@ final class Stage4Objective {
     this.validationHoldReason = '',
     this.holdReason = '',
     this.eligibilityRead = false,
+    this.measurementIntents = const [],
   });
 
   /// `O1`…`O6`, or `proposal:<uuid>`. Used verbatim — it is what the generation
@@ -134,6 +135,8 @@ final class Stage4Objective {
   /// presence of business facts on this side.
   final bool explorationReady;
 
+  final List<Map<String, dynamic>> measurementIntents;
+
   /// The server's reason the validation construct is unavailable, when it is.
   /// Separate from [holdReason] because the objective may still be usable for
   /// exploration; the gap explains what an exact offer would add.
@@ -182,6 +185,7 @@ final class Stage4Objective {
     int? existingQuestions,
   }) => Stage4Objective(
     objectiveId: objectiveId,
+    measurementIntents: measurementIntents,
     proposalId: proposalId,
     label: label,
     description: description,

@@ -10,7 +10,8 @@ from sitewise.project1.qg_v7_input import _append_restored_additional
 
 def _packet(readiness):
     return {'context_version': 'BCB-RESTORED-V3/1',
-            'measurement_readiness': readiness}
+            'measurement_readiness': readiness,
+            'restored_v3_inputs': {'property': {'address':'Synthetic test location'}, 'details': {'occasion':'Synthetic occasion'}}}
 
 
 def _decision(objective_id, decision_id='dec-1'):
@@ -76,6 +77,9 @@ class _Result:
     def __init__(self, row):
         self._row = row
 
+    def scalar_one(self):
+        return self._row
+
     def mappings(self):
         return self
 
@@ -93,7 +97,7 @@ class _StubConnection:
         return _Result(self._rows.pop(0))
 
 
-def test_authority_accepts_a_current_justification_decision():
+def test_authority_accepts_a_current_justification_decision(monkeypatch):
     from sitewise.services.qg_v7_generation import _authority
 
     conn = _StubConnection(
@@ -103,6 +107,7 @@ def test_authority_accepts_a_current_justification_decision():
          'decision': 'APPROVED', 'context_packet_hash': 'packet-hash',
          'assessment_revision': 44, 'objective_catalogue_version': 'v1'},
     )
+    monkeypatch.setattr('sitewise.project1.qg_v7_input._restored_justifications', lambda *a,**k: {'AO03': {'decision_id':'decision-1'}})
     authority = _authority(conn, assessment_id='a', confirmation_id='c',
                            revision=44, objective_id='AO03')
     assert authority['authority_basis'] == 'RESTORED_V3_JUSTIFICATION'
@@ -111,7 +116,7 @@ def test_authority_accepts_a_current_justification_decision():
     assert authority['admission_id'] is None
 
 
-def test_authority_refuses_an_approval_from_another_projection():
+def test_authority_refuses_an_approval_from_another_projection(monkeypatch):
     import pytest
     from sitewise.services.qg_v7_generation import QgV7Refused, _authority
 
@@ -122,10 +127,11 @@ def test_authority_refuses_an_approval_from_another_projection():
          'decision': 'APPROVED', 'context_packet_hash': 'older-projection',
          'assessment_revision': 44, 'objective_catalogue_version': 'v1'},
     )
+    monkeypatch.setattr('sitewise.project1.qg_v7_input._restored_justifications', lambda *a,**k: {})
     with pytest.raises(QgV7Refused) as refused:
         _authority(conn, assessment_id='a', confirmation_id='c',
                    revision=44, objective_id='AO03')
-    assert refused.value.code == 'QG_V7_OBJECTIVE_AUTHORITY_STALE_AO03'
+    assert refused.value.code == 'QG_V7_ADDITIONAL_APPROVAL_NOT_CURRENT'
 
 
 def _card(reviewable=True, justification='just-1'):
@@ -234,13 +240,14 @@ def test_stage4_still_consumes_only_current_or_revalidated_approvals(monkeypatch
     assert prepared['qg_execution_authorized'] is False
 
 
-def test_authority_accepts_a_decision_revalidated_for_a_new_confirmation():
+def test_authority_accepts_a_decision_revalidated_for_a_new_confirmation(monkeypatch):
     """The carried decision is authority at the new revision, without a re-approval."""
     from sitewise.services.qg_v7_generation import _authority
 
     conn = _StubConnection(
         {'context_id': 'ctx-1', 'packet_hash': 'packet-hash',
-         'snapshot_digest': 'snapshot'})
+         'snapshot_digest': 'snapshot'}, {})
+    monkeypatch.setattr('sitewise.project1.qg_v7_input._restored_justifications', lambda *a,**k: {'AO03': {'decision_id':'decision-from-rev-44'}})
     authority = _authority(conn, assessment_id='a', confirmation_id='confirmation-46',
                            revision=46, objective_id='AO03',
                            restored_decisions={'AO03': 'decision-from-rev-44'})

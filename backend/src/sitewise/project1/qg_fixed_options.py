@@ -461,6 +461,11 @@ def equivalent_question_measurement(left: dict, right: dict) -> bool:
     it is not a claim to understand arbitrary paraphrases. Distinct populations,
     periods, interpretations or response meanings remain distinct measurements.
     """
+    # A stable server intent represents one coverage slot. Rephrasing a filled
+    # slot in a later run must not manufacture new construct coverage.
+    if (left.get('measurement_intent_id') and
+            left.get('measurement_intent_id') == right.get('measurement_intent_id')):
+        return True
     import unicodedata
     def norm(value):return ' '.join(re.findall(r'\w+',unicodedata.normalize('NFKC',str(value or '')).casefold()))
     if norm(left.get('stem')) and norm(left.get('stem'))==norm(right.get('stem')):return True

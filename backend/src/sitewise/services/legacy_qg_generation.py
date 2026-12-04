@@ -331,12 +331,20 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
     number=0
     for oid in ids:
         probe,_=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,objective_ids=[oid])
-        intents = INTENTS.get(oid) or [
+        from sitewise.project1.additional_measurement_intents import coverage
+        intent_rows = coverage(probe.objectives[0], probe.bcb_packet)
+        intents = [(r['purpose'], r['instruction']) for r in intent_rows] or INTENTS.get(oid) or [
             ('VALIDATION', 'Measure the admitted objective as defined: '+probe.facts.objective_text)]
         if request_purposes is not None:
-            plan=[(purpose, next((intent for p,intent in intents if p==purpose),
-                    'Explore relevant uncertainty within the admitted objective: '+probe.facts.objective_text))
-                  for purpose in request_purposes[oid]]
+            used = {}
+            plan = []
+            for purpose in request_purposes[oid]:
+                matches = [pair for pair in intents if pair[0] == purpose]
+                if not matches:
+                    raise WorkflowHeld('LEGACY_QG_INTENT_PURPOSE_NOT_SUPPORTED')
+                index = used.get(purpose, 0)
+                plan.append(matches[index % len(matches)])
+                used[purpose] = index + 1
         else:
             wanted=list(range(counts.get(oid,0)))
             # The caller named no purpose, so the first defined intent used to
@@ -363,15 +371,18 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
             if ordinal >= len(intents):
                 intent += (' Develop a distinct, nonredundant measurement within this construct and purpose; '
                     'do not paraphrase another item or invent a new obligation. Abstain if no distinct meaningful item remains.')
-            reason=request_hold(source,oid,purpose)
+            selected_intent = next((r for r in intent_rows if r['purpose']==purpose and intent.startswith(r['instruction'])), None)
+            intent_id = selected_intent['intent_id'] if selected_intent else None
+            reason = (selected_intent['blocker'] if selected_intent else None) or request_hold(source,oid,purpose)
             if reason:
                 held.append({'request_number':number,'objective_id':oid,'purpose':purpose,
-                             'scope':'QUESTION_PURPOSE','reason':reason})
+                             'measurement_intent_id':intent_id,'scope':'QUESTION_PURPOSE','reason':reason})
                 continue
             scope_request_input(source,oid,purpose)
             from sitewise.project1.qg_contract import ABSTENTION_CODES,MISSING_FACT_CODES
             source.payload['individual_request']={'request_number':number,'objective_request_number':ordinal+1,
                 'maximum_questions':1,'question_purpose':purpose,'measurement_intent':intent,
+                'measurement_intent_id':intent_id,'measurement_role':selected_intent['role'] if selected_intent else None,
                 'instructions':(
                     'Return one legacy candidate. Generate DRAFT with fixed_measurement whenever a grounded, answerable measurement within this objective and purpose remains possible. '
                     'Unknown customer preferences are research targets, not missing business prerequisites. EXPLORATION may use relevant explicitly hypothetical products, services, features and occasions; never assert they are confirmed offerings. '
@@ -381,7 +392,7 @@ def prepare_requests(engine, *, actor_id,assessment_id,objective_ids,quantity,qu
                 'accepted_abstention_codes':list(ABSTENTION_CODES),'accepted_missing_fact_codes':list(MISSING_FACT_CODES),
                 'abstention_instruction':'Abstain only if no scientifically meaningful, source-grounded and answerable measurement remains within this authorized objective and purpose. State the specific dependency and use an accepted code; uncertainty alone is not a reason to abstain.'}
             source.question_purpose=purpose
-            requests.append((source,p,{'request_number':number,'objective_id':oid,'purpose':purpose,'measurement_intent':intent}))
+            requests.append((source,p,{'request_number':number,'objective_id':oid,'purpose':purpose,'measurement_intent':intent,'measurement_intent_id':intent_id}))
     return requests,held
 
 
@@ -404,6 +415,10 @@ def project_candidate(candidate,source,*,key):
         'stem':candidate.question,'options':[{'code':o.code,'label':o.label,'exclusive':o.code in m.exclusive_codes} for o in m.options],
         'min_selections':m.min_selections,'max_selections':m.max_selections,'applicability':[],
         'measurement_requirements':[],'source_refs':source.facts.source_refs,
+        'measurement_intent_id':source.payload.get('individual_request',{}).get('measurement_intent_id'),
+        'measurement_role':source.payload.get('individual_request',{}).get('measurement_role'),
+        'restored_decision_id':next((o.decision_ref.removeprefix('decision:') for o in source.objectives
+            if getattr(o,'decision_ref',None) and o.objective_id.startswith('AO')),None),
         'measurement_purpose':m.construct_name,'rationale':candidate.justification,'obligation':'OPTIONAL',
         'limitations':[candidate.limitations],'response_format':storage_format,
         'measurement_rules':{'construct':m.construct_name,'population':m.population,
@@ -489,6 +504,13 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             fresh,fp=build_input(engine,actor_id=actor_id,assessment_id=assessment_id,
                                  objective_ids=[info['objective_id']])
             if fresh.binding!=source.binding: raise WorkflowHeld('LEGACY_QG_CONTEXT_MISMATCH')
+            with engine.connect() as authority_conn:
+                _bind(authority_conn, actor_id)
+                current_authority = _authority(authority_conn, assessment_id=assessment_id,
+                    confirmation_id=confirmation_id, revision=p['revision'], objective_id=info['objective_id'],
+                    restored_decisions=fp.get('restored_decisions'))
+                if current_authority.get('decision_id') != p.get('restored_decisions', {}).get(info['objective_id']):
+                    raise WorkflowHeld('QG_V7_ADDITIONAL_APPROVAL_NOT_CURRENT')
             qg_attempt.reserve(engine,actor_id=actor_id,authorization_id=auth['authorization_id'],
                 assessment_id=assessment_id,confirmation_id=confirmation_id,assessment_revision=p['revision'],
                 objective_decision_id=None,v7_consent_id=auth['v7_consent_id'])
@@ -531,7 +553,8 @@ def generate(engine, *, actor_id,assessment_id,confirmation_id,context_id,object
             persistence_start=perf_counter()
             try:
                 receipt={'context_id':str(context_id),'context_packet_hash':p['bcb_fingerprint'],
-                    'prompt_version':prompt.version,'prompt_sha256':prompt.fingerprint,'input_adapter':SERVICE_VERSION,
+                    'prompt_version':prompt.version,'prompt_sha256':prompt.fingerprint,'input_adapter':SERVICE_VERSION,'restored_decision_id':auth.get('restored_decision_id'),
+                    'measurement_intent_id':info.get('measurement_intent_id'),
                     'validation':digest({'candidate':raw,'validation_result':record['validation_result']}),
                     'generation_contract':'P1-QG-FIXED-OPTION-1.0','validator':'validate_fixed_candidate',
                     'request':info,'campaign_id':campaign_id,'raw_response':raw,'validation_result':record['validation_result'],

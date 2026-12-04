@@ -128,87 +128,23 @@ def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id,
     """), {'a':str(assessment_id),'c':str(confirmation_id),'r':int(revision)}).mappings().one_or_none()
     if context_row is None:
         raise QgV7Refused('QG_V7_CURRENT_CONTEXT_REQUIRED')
+    # Re-read persisted approval and revalidate the current packet. Never trust
+    # a caller-carried decision ID as authority on its own.
+    from sitewise.project1.qg_v7_input import _restored_justifications
+    packet = conn.execute(text("SELECT packet_json FROM public.m2_business_contexts WHERE context_id=:id"),
+                          {'id':context_row['context_id']}).scalar_one()
+    approved = _restored_justifications(conn, assessment_id=assessment_id, packet=packet).get(objective_id)
     carried = (restored_decisions or {}).get(str(objective_id))
-    if carried:
-        # The input assembly revalidated this approval against the current
-        # packet (rules source, catalogue version and justification hash), so
-        # the decision stands for this confirmation without a second approval.
-        return {'authority_basis':'RESTORED_V3_JUSTIFICATION',
-                'registry_authority_id':None,'admission_id':None,
-                'decision_id':str(carried),
-                'objective_kind':qg_authorization.KIND_ADDITIONAL,
-                'measurement_basis':qg_authorization.BASIS_PROPOSED,
-                'source_fingerprint':str(context_row['snapshot_digest']),
-                'context_id':str(context_row['context_id']),
-                'context_packet_hash':str(context_row['packet_hash'])}
-    justification = conn.execute(text("""
-        SELECT decision_id, objective_id, decision, context_packet_hash,
-               assessment_revision, objective_catalogue_version
-          FROM public.m2_restored_v3_justification_decisions
-         WHERE assessment_id=:a AND confirmation_id=:c AND assessment_revision=:r
-           AND objective_id=:o
-         ORDER BY decided_at DESC LIMIT 1
-    """), {'a':str(assessment_id),'c':str(confirmation_id),
-             'r':int(revision),'o':str(objective_id)}).mappings().one_or_none()
-    if justification is not None and str(justification['decision']) == 'APPROVED':
-        if str(justification['context_packet_hash']) != str(context_row['packet_hash']):
-            raise QgV7Refused(f'QG_V7_OBJECTIVE_AUTHORITY_STALE_{objective_id}', 409)
-        return {'authority_basis':'RESTORED_V3_JUSTIFICATION',
-                'registry_authority_id':None,'admission_id':None,
-                'decision_id':str(justification['decision_id']),
-                'objective_kind':qg_authorization.KIND_ADDITIONAL,
-                'measurement_basis':qg_authorization.BASIS_PROPOSED,
-                'source_fingerprint':str(context_row['snapshot_digest']),
-                'context_id':str(context_row['context_id']),
-                'context_packet_hash':str(context_row['packet_hash'])}
-    # The registry uses O01..O06; the admission table stores the legacy O1..O6.
-    # Strip the zero padding rather than the first character, or O03 looks up
-    # '03' and never matches.
-    legacy = ('O' + str(int(objective_id[1:]))) if objective_id.startswith('O') and objective_id[1:].isdigit() else objective_id
-    row = conn.execute(text("""
-        SELECT a.admission_id, a.proposal_id, a.objective_id,
-               a.confirmation_id, a.confirmation_revision,
-               a.decision as admission_decision, a.policy_disposition,
-               d.decision_id, d.decision, d.source_fingerprint,
-               d.context_packet_hash
-          FROM public.m2_bdj_objective_admissions a
-          LEFT JOIN LATERAL (
-                SELECT decision_id, decision, source_fingerprint,
-                       context_packet_hash
-                  FROM public.m2_bdj_objective_decisions
-                 WHERE proposal_id = a.proposal_id
-                 ORDER BY decided_at DESC LIMIT 1) d ON TRUE
-         WHERE a.assessment_id = :a
-           AND a.objective_id = :o
-         ORDER BY a.created_at DESC
-         LIMIT 1
-    """), {'a': str(assessment_id), 'o': legacy}).mappings().one_or_none()
-    if row is None:
-        raise QgV7Refused(f'QG_V7_OBJECTIVE_NOT_AUTHORIZED_{objective_id}', 409)
-    if (str(row['confirmation_id']) != str(confirmation_id)
-            or int(row['confirmation_revision']) != int(revision)):
-        raise QgV7Refused(f'QG_V7_OBJECTIVE_AUTHORITY_STALE_{objective_id}', 409)
-    if not row['decision_id'] or str(row['decision']) != 'APPROVED':
-        raise QgV7Refused(f'QG_V7_OBJECTIVE_NOT_APPROVED_{objective_id}', 409)
-    from sitewise.services.objective_resolution import _QUESTIONNAIRE_DISPOSITIONS
-    if (row['admission_decision'] != 'WORTH_RESEARCHING'
-            or row['policy_disposition'] not in _QUESTIONNAIRE_DISPOSITIONS):
-        raise QgV7Refused(f'QG_V7_OBJECTIVE_NOT_AUTHORIZED_{objective_id}',409)
-    if str(row['context_packet_hash']) != str(context_row['packet_hash']):
-        raise QgV7Refused(f'QG_V7_OBJECTIVE_AUTHORITY_STALE_{objective_id}',409)
-    return {'authority_basis':'APPROVED_CATALOGUE_ADMISSION',
-            'registry_authority_id':None,
-            'admission_id': str(row['admission_id']),
-            'decision_id': str(row['decision_id']),
-            'objective_kind': qg_authorization.KIND_ADDITIONAL,
-            'measurement_basis': qg_authorization.BASIS_PROPOSED,
-            # The authorization must bind the fingerprint and context hash the
-            # *approval* was recorded against, which is what the decision row
-            # carries. The BCB packet hash stays the run's source identity; the
-            # two are different records and must not be conflated.
-            'source_fingerprint': str(row['source_fingerprint']),
-            'context_packet_hash': str(row['context_packet_hash'])}
-
+    if not approved or (carried and str(approved['decision_id']) != str(carried)):
+        raise QgV7Refused('QG_V7_ADDITIONAL_APPROVAL_NOT_CURRENT', 409)
+    return {'authority_basis':'RESTORED_V3_JUSTIFICATION',
+            'registry_authority_id':None, 'admission_id':None,
+            'decision_id':str(approved['decision_id']),
+            'objective_kind':qg_authorization.KIND_ADDITIONAL,
+            'measurement_basis':qg_authorization.BASIS_PROPOSED,
+            'source_fingerprint':str(context_row['snapshot_digest']),
+            'context_id':str(context_row['context_id']),
+            'context_packet_hash':str(context_row['packet_hash'])}
 
 def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
              objective_ids, quantity, model=None, generate_fn=None, consent_id=None) -> dict:

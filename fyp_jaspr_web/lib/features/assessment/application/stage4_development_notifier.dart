@@ -846,6 +846,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
                 row['validation_ready'] == true ||
                 row['measurement_ready'] == true,
             explorationReady: row['exploration_ready'] == true,
+            measurementIntents: [for (final intent in (row['measurement_intents'] as List? ?? const [])) Map<String, dynamic>.from(intent as Map)],
             validationHoldReason: '${row['validation_hold_reason'] ?? ''}',
             existingQuestions: counts['${row['objective_id']}'] ?? 0,
             eligibilityRead: true,

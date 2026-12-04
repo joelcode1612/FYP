@@ -103,6 +103,10 @@ def reserve(engine, *, actor_id, authorization_id, assessment_id,
                    AND g.consumed_at IS NULL AND g.revoked_at IS NULL
                    AND g.owner_user_id=:u AND g.assessment_id=:assessment
                    AND g.confirmation_id=:confirmation AND g.assessment_revision=:revision
+                   AND a.assessment_id=g.assessment_id AND a.confirmation_id=g.confirmation_id
+                   AND a.assessment_revision=g.assessment_revision AND a.issued_by=g.owner_user_id
+                   AND a.objective_id=g.objective_id
+                   AND a.restored_decision_id IS NOT DISTINCT FROM g.restored_decision_id
                    AND a.context_id=g.context_id AND a.context_packet_hash=g.context_packet_hash
                    AND a.prompt_sha256=g.prompt_sha256 AND a.consent_digest=g.consent_digest
                    AND EXISTS (SELECT 1 FROM public.m2_business_context_builds b

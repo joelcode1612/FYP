@@ -209,6 +209,9 @@ def objectives(assessment_id: UUID, confirmation_id: UUID, context_id: UUID,
                                 if not (validation or exploration) else None)),
         }
 
+    from sitewise.project1.additional_measurement_intents import coverage
+    from sitewise.project1.qg_v7_input import load_confirmed_context
+    intent_packet = load_confirmed_context(engine, actor_id=user.user_id, assessment_id=assessment_id)['packet']
     rows = []
     from sitewise.services.qg_v7_execution import objective_execution_blockers
     with engine.connect() as conn:
@@ -237,6 +240,7 @@ def objectives(assessment_id: UUID, confirmation_id: UUID, context_id: UUID,
                          and (o.measurement_ready or o.exploration_ready)
                          and o.objective_id not in holds),
             'execution_consent_required': True,
+            'measurement_intents': coverage(o, intent_packet),
             'decision_ref': o.decision_ref,
             'approval_provenance':o.authorization_provenance,
         })

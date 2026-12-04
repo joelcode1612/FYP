@@ -303,3 +303,5 @@ key.properties
 
 # Stage 3/4 integration checkpoints. 11 untracked.
 /backend/var/phase3_phase4_integration_20261202/
+
+backend/var/

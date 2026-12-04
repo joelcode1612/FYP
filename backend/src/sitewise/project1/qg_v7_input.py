@@ -959,7 +959,7 @@ def _append_restored_additional(objectives: list[Objective], *, packet: dict,
             relevance='RELEVANT' if relevant else 'NOT_RELEVANT',
             justification_decision='APPROVED',
             objective_authorized=True,
-            separately_authorized=objective_id not in BACKLOG,
+            separately_authorized=True,  # This persisted approval names this additional objective.
             applicability_revalidated=True,
             measurement_ready=ready,
             exact_offer_required=False,
@@ -970,6 +970,13 @@ def _append_restored_additional(objectives: list[Objective], *, packet: dict,
             decision_ref='decision:' + str(row['decision_id']),
             authorization_provenance=row.get('current_association') or {},
         ))
+    from sitewise.project1.additional_measurement_intents import coverage
+    for objective in added:
+        intents = coverage(objective, packet)
+        if intents:
+            objective.measurement_ready = any(i['ready'] and i['purpose']=='VALIDATION' for i in intents)
+            objective.exploration_ready = any(i['ready'] and i['purpose']=='EXPLORATION' for i in intents)
+            objective.exploration_requirements = [i['intent_id'] for i in intents if i['purpose']=='EXPLORATION']
     return objectives + added, hold_details
 
 

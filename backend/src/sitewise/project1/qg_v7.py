@@ -261,6 +261,9 @@ class GeneratedOption(Option):
 
 class GeneratedQuestion(QuestionBody):
     legacy_candidate: dict | None = None
+    measurement_intent_id: str | None = None
+    measurement_role: str | None = None
+    restored_decision_id: str | None = None
     options: list[GeneratedOption] = Field(min_length=2)
     temp_key: str = Field(pattern=r'^TMP_[A-Z0-9_]{1,48}$')
     objective_id: str

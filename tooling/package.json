@@ -1,5 +1,1 @@
-{
-  "name": "sitewise-tooling",
-  "private": true,
-  "type": "commonjs"
-}
+{"private":true,"type":"module"}

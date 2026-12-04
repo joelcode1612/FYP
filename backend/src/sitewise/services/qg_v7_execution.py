@@ -72,7 +72,7 @@ def execution_limits(output_token_limit=4000):
 
 def call_binding(source, provenance, authority, model, objective_id=None):
     prompt = PROMPTS[PROMPT_KEY]
-    return {'assessment_id':source.binding.assessment_id,
+    call = {'assessment_id':source.binding.assessment_id,
             'confirmation_id':source.binding.confirmation_id,
             'revision':source.binding.revision, 'context_id':provenance['context_id'],
             'bcb_fingerprint':source.binding.bcb_fingerprint,
@@ -82,6 +82,10 @@ def call_binding(source, provenance, authority, model, objective_id=None):
             'prompt_version':prompt.version, 'prompt_sha256':prompt.fingerprint,
             'endpoint':provider.ENDPOINT,'model':model,
             'quantity':source.policy.requested_count}
+    if call['objective_id'] not in PERMANENT:
+        call['restored_decision_id'] = authority['decision_id']
+        call['measurement_intent_id'] = source.payload['individual_request']['measurement_intent_id']
+    return call
 
 
 def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model=None, question_counts=None, request_purposes=None, output_token_limit=4000):
@@ -161,15 +165,15 @@ def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
             block['consent_digest']=ai_processing_consent.consent_digest(block)
             conn.execute(text(f"""INSERT INTO {TABLE}
                 (consent_id,owner_user_id,assessment_id,confirmation_id,assessment_revision,
-                 context_id,context_packet_hash,objective_id,registry_authority_id,input_sha256,
+                 context_id,context_packet_hash,objective_id,registry_authority_id,restored_decision_id,input_sha256,
                  prompt_version,prompt_sha256,model,endpoint,quantity,manifest_sha256,
                  consent_digest,consent_block,request_id,expires_at)
-                VALUES (:id,:u,:a,:c,:r,:ctx,:h,:o,:reg,:input,:pv,:ph,:model,:endpoint,:q,
+                VALUES (:id,:u,:a,:c,:r,:ctx,:h,:o,:reg,:restored,:input,:pv,:ph,:model,:endpoint,:q,
                         :manifest,:digest,CAST(:block AS jsonb),:request,:expires)"""),
                 {'id':consent_id,'u':str(actor_id),'a':str(assessment_id),
                  'c':call['confirmation_id'],'r':call['revision'],'ctx':call['context_id'],
                  'h':call['bcb_fingerprint'],'o':call['objective_id'],'reg':call['registry_authority_id'],
-                 'input':call['input_sha256'],'pv':call['prompt_version'],'ph':call['prompt_sha256'],
+                 'restored':call.get('restored_decision_id'),'input':call['input_sha256'],'pv':call['prompt_version'],'ph':call['prompt_sha256'],
                  'model':call['model'],'endpoint':call['endpoint'],'q':call['quantity'],
                  'manifest':manifest_sha256,'digest':block['consent_digest'],
                  'block':json.dumps(block),'request':str(uuid5(UUID(str(request_id)),str(index))),'expires':now+timedelta(hours=1)})
@@ -231,9 +235,9 @@ def issue(engine, *, actor_id, source, provenance, authority, model, consent_id,
             (authorization_id,assessment_id,confirmation_id,assessment_revision,source_fingerprint,
              context_id,context_packet_hash,objective_id,objective_kind,measurement_basis,
              measurement_id,measurement_version,prompt_version,prompt_sha256,issued_by,expires_at,
-             request_id,purpose,scope,consent_version,consent_digest,v7_consent_id)
+             request_id,purpose,scope,consent_version,consent_digest,v7_consent_id,restored_decision_id)
              VALUES (:id,:a,:c,:r,:source,:ctx,:h,:o,:kind,:basis,:mid,:mv,:pv,:ph,:u,:expires,
-                     :request,:purpose,:scope,:cv,:digest,:consent)"""),
+                     :request,:purpose,:scope,:cv,:digest,:consent,:restored)"""),
              {'id':aid,'a':call['assessment_id'],'c':call['confirmation_id'],'r':call['revision'],
               'source':authority['source_fingerprint'],'ctx':call['context_id'],'h':call['bcb_fingerprint'],
               'o':call['objective_id'],'kind':authority['objective_kind'],'basis':objective.measurement_basis,
@@ -241,5 +245,5 @@ def issue(engine, *, actor_id, source, provenance, authority, model, consent_id,
               'pv':call['prompt_version'],'ph':call['prompt_sha256'],'u':str(actor_id),
               'expires':row['expires_at'],'request':str(uuid4()),'purpose':qg_authorization.QG_PURPOSE,
               'scope':qg_authorization.QG_SCOPE,'cv':CONTRACT,'digest':row['consent_digest'],
-              'consent':str(consent_id)})
-    return {'authorization_id':aid,'v7_consent_id':str(consent_id)}
+              'consent':str(consent_id),'restored':call.get('restored_decision_id')})
+    return {'authorization_id':aid,'v7_consent_id':str(consent_id),'restored_decision_id':call.get('restored_decision_id')}
