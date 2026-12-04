@@ -290,7 +290,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           ],
         ]),
         // Preserve the existing action availability and all submission handlers.
-        if (_isRestoredV3) _restoredV3SubmitSection(),
+        if (_isRestoredV3) _stage2ActionSection(),
         if (!_isRestoredV3 && (ready || confirmed)) _reviewSection(),
         if (!_isRestoredV3 && confirmed) _bdj(),
       ]),
