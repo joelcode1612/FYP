@@ -1,0 +1,36 @@
+{
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "question": "",
+  "justification": "O06 asks for interest from a verified respondent segment, but no single stimulus can be shown: the planned service model is Primarily dine-in while the offered service format is TAKEAWAY, and both declarations must be preserved. Per the request's abstention instruction this conflicting service information is returned as QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT missing; business-conflict identifiers are not used as the abstention code. The segment is also undefined: intended groups are OFFICE_WORKERS and VISITORS, occasion Social meetings, with no break window or screening rule, so 'verified segment' cannot be operationalised and POPULATION is unresolved. A fixed-option interest item cannot be built without inventing the stimulus, the population or a threshold, so no question, options or reference period are proposed and no demand, price or segment verification is asserted.",
+  "construct_interpretation": "",
+  "response_options": [],
+  "response_codes": [],
+  "routing": {},
+  "reference_period": "",
+  "measurement_description": "",
+  "denominator_specification": "",
+  "limitations": "",
+  "unresolved_assumptions": [
+    "Owner must reconfirm the service format before any single offer stimulus can be shown.",
+    "No screening rule exists to define a 'verified' respondent segment for office workers or visitors.",
+    "No reference window (e.g. break or visit period) has been declared for an interest measure.",
+    "Whether interest should be asked about the takeaway counter or the dine-in cafe concept is undecided.",
+    "Charges remain undeclared, so no exact-offer framing may be assumed, though this affects O03, not O06."
+  ],
+  "missing_business_facts": [
+    "SERVICE_FORMAT",
+    "POPULATION"
+  ],
+  "used_confirmed_facts": [
+    "objective:O06",
+    "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+    "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+    "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+    "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+    "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+    "RM9.50",
+    "12"
+  ],
+  "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+  "fixed_measurement": null
+}

@@ -1,0 +1,27 @@
+{
+  "decision": "ABSTAIN_NEEDS_REVIEW",
+  "question": "",
+  "justification": "O01 measures stated interest in the confirmed concept, which requires one resolvable stimulus. The declarations are mutually exclusive on service format: a primarily dine-in service model (bcb:M2V2-02) against offered formats of takeaway only (bcb:M2V2-15), and the concept note itself describes a takeaway-first counter. A respondent cannot be shown a single concept, so any interest response would be uninterpretable. The request instruction routes conflicting service information to QG_OBJECTIVE_NOT_MEASURABLE with SERVICE_FORMAT missing; that reconfirmation is an owner decision, not a drafting choice. No question is drafted, and no format, product, price or charges are inferred.",
+  "construct_interpretation": "",
+  "response_options": [],
+  "response_codes": [],
+  "routing": {},
+  "reference_period": "",
+  "measurement_description": "",
+  "denominator_specification": "",
+  "limitations": "",
+  "unresolved_assumptions": [
+    "Whether the confirmed concept should be fielded as dine-in or as takeaway-only is unresolved and cannot be settled from the supplied declarations.",
+    "Whether charges apply to the RM9.50 offer remains undeclared; unresolved and not inferred as zero."
+  ],
+  "missing_business_facts": [
+    "SERVICE_FORMAT"
+  ],
+  "used_confirmed_facts": [
+    "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+    "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+    "bcb:concept"
+  ],
+  "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+  "fixed_measurement": null
+}

@@ -1,0 +1,56 @@
+{
+  "decision": "DRAFT",
+  "question": "For a hypothetical café concept, if both dine-in and takeaway service were available, which service mode would you prefer for a social meeting? Please select one option.",
+  "justification": "Objective O04 is measurable with a single-choice, explicitly hypothetical item using source-bound service modes plus non-preference responses. The unresolved dine-in/takeaway conflict is preserved by hypothetical wording, not asserted as an offering. Fixed options avoid free text and do not require price, location, or product details.",
+  "denominator_specification": "Codes DINE_IN, TAKEAWAY, NO_PREFERENCE and NEITHER are in the denominator; no response codes excluded. Single selection is required.",
+  "unresolved_assumptions": [
+    "Whether the planned primarily dine-in model or the offered takeaway format governs actual service format remains unresolved.",
+    "Dine-in and takeaway are presented as hypothetical research alternatives, not confirmed offerings.",
+    "Respondent membership in the office-worker and visitor groups must be verified at sampling.",
+    "No reference period is applied because the construct is current stated preference."
+  ],
+  "missing_business_facts": [],
+  "used_confirmed_facts": [
+    "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+    "bcb:concept",
+    "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+    "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+    "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+  ],
+  "abstention_code": null,
+  "fixed_measurement": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "response_format": "SINGLE_CHOICE",
+    "construct": "Stated preference among explicitly hypothetical service modes for a café concept, including no-preference and neither responses; not satisfaction, demand, or confirmed offering.",
+    "population": "Intended customer groups office workers and visitors as stated; respondent-group membership is not verified here and requires later sampling verification.",
+    "reference_period": "Not applicable; no time window required for stated preference.",
+    "options": [
+      {
+        "code": "DINE_IN",
+        "label": "Dine-in",
+        "order": 0
+      },
+      {
+        "code": "TAKEAWAY",
+        "label": "Takeaway",
+        "order": 1
+      },
+      {
+        "code": "NO_PREFERENCE",
+        "label": "No preference between dine-in and takeaway",
+        "order": 2
+      },
+      {
+        "code": "NEITHER",
+        "label": "Neither",
+        "order": 3
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 1,
+    "exclusive_codes": [],
+    "interpretation": "DINE_IN indicates stated preference for dine-in under hypothetical availability; TAKEAWAY indicates stated preference for takeaway; NO_PREFERENCE indicates indifference between the two; NEITHER indicates no preference for either mode. Results describe stated preference only and must not be treated as demand, revenue, actual behavior, or evidence that a service format is confirmed.",
+    "limitations": "The source conflict between planned primarily dine-in and offered takeaway remains unresolved; hypothetical wording prevents asserting an offering. The item does not measure satisfaction, price sensitivity, demand, or actual behavior. Options are limited to dine-in, takeaway, no preference and neither; other service modes are not measured. Respondent-group membership is not verified. No price, product, package size, location or reference period is specified.",
+    "unit": ""
+  }
+}

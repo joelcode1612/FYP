@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "stored_runs": 3,
+    "stored_question_rows": 2,
+    "unspent_valid_consents": 0,
+    "confirmed_pool_events": 0
+  },
+  "existing_stage4_store_reader": "PASS",
+  "existing_selection_reader": "PASS",
+  "new_individual_cloud_calls": 0,
+  "new_individual_consents_granted": 0,
+  "api_acceptance": "Not newly browser-tested; uses the same authenticated Stage 4 API route and existing readers."
+}

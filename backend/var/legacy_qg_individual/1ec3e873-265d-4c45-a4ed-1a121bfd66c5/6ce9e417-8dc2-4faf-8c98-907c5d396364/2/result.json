@@ -1,0 +1,351 @@
+{
+  "request_number": 2,
+  "objective_id": "O01",
+  "purpose": "EXPLORATION",
+  "measurement_intent": "Hypothetical occasion when the concept could be useful; offer closed alternatives and a none option.",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+  "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+  "bcb_revision": 37,
+  "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+  "started_at": "2026-12-02T10:53:43.196627+00:00",
+  "input_bytes": 15665,
+  "model": "deepseek-v4.1-flash-1017",
+  "authorization_id": "572fc378-0c73-44b5-b9e0-d0fba9c75a8f",
+  "validation_seconds": 0.024,
+  "persistence_seconds": 0.036,
+  "persisted_question_ids": [
+    "6b461b58-5999-5a29-a474-b857d02b140b"
+  ],
+  "run_id": "2cfa7410-7ffc-5013-b570-5889f035b09f",
+  "validation_result": "VALID",
+  "cloud_attempted": true,
+  "provider_started_campaign_seconds": 1.1641204000043217,
+  "provider_seconds": 34.383,
+  "candidate": {
+    "decision": "DRAFT",
+    "question": "If a café in Selangor offered filter coffee (12 oz) and chicken puff, in which of the following situations, if any, could it be useful to you? Select all that apply.",
+    "justification": "DRAFT: O01 can be measured with a fixed-option occasion-usefulness item using the confirmed café concept, Selangor, filter coffee 12 oz, chicken puff, convenience emphasis, office-worker/visitor groups and social-meeting occasion. The service-format conflict is unresolved, so the item avoids asserting dine-in or takeaway. No price, demand or availability is implied.",
+    "construct_interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+    "response_options": [
+      "Social meetings with friends or family",
+      "A quick break during the workday",
+      "Meeting colleagues or other office workers",
+      "A convenient stop while visiting Selangor",
+      "None of these situations"
+    ],
+    "response_codes": [
+      "SOCIAL_MEETINGS",
+      "WORKDAY_BREAK",
+      "MEETING_COLLEAGUES",
+      "VISITOR_STOP",
+      "NONE"
+    ],
+    "routing": {
+      "SOCIAL_MEETINGS": "END",
+      "WORKDAY_BREAK": "END",
+      "MEETING_COLLEAGUES": "END",
+      "VISITOR_STOP": "END",
+      "NONE": "END"
+    },
+    "reference_period": "",
+    "measurement_description": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+    "denominator_specification": "Codes SOCIAL_MEETINGS, WORKDAY_BREAK, MEETING_COLLEAGUES, VISITOR_STOP are in the denominator; code NONE is reported separately and excluded from occasion-usefulness shares.",
+    "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+    "unresolved_assumptions": [
+      "Service format remains unresolved: declared DINE_IN versus offered TAKEAWAY; the item avoids asserting either.",
+      "'Visitors' is a broad intended customer group and may need a sampling definition.",
+      "The concept is hypothetical; products are confirmed but availability and price are not asserted.",
+      "The occasion list may not exhaust all possible uses."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+      "bcb:concept",
+      "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+      "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+      "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+      "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+      "12"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "MULTIPLE_CHOICE",
+      "construct": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+      "population": "Office workers and visitors in Selangor.",
+      "reference_period": "",
+      "options": [
+        {
+          "code": "SOCIAL_MEETINGS",
+          "label": "Social meetings with friends or family",
+          "order": 0,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "WORKDAY_BREAK",
+          "label": "A quick break during the workday",
+          "order": 1,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "MEETING_COLLEAGUES",
+          "label": "Meeting colleagues or other office workers",
+          "order": 2,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "VISITOR_STOP",
+          "label": "A convenient stop while visiting Selangor",
+          "order": 3,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "NONE",
+          "label": "None of these situations",
+          "order": 4,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 4,
+      "exclusive_codes": [
+        "NONE"
+      ],
+      "interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+      "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+      "unit": "N/A; categorical item, not a numeric range."
+    }
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 8000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 3982,
+      "completion_tokens": 6402,
+      "total_tokens": 10384
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "51f2506a4b8ed62f294cc2ad0d2a2246dbc83c734b75917141aa6fb7aa14c791",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "duration_seconds": 34.383
+  },
+  "persisted_question": {
+    "stem": "If a café in Selangor offered filter coffee (12 oz) and chicken puff, in which of the following situations, if any, could it be useful to you? Select all that apply.",
+    "options": [
+      {
+        "code": "SOCIAL_MEETINGS",
+        "label": "Social meetings with friends or family",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "WORKDAY_BREAK",
+        "label": "A quick break during the workday",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "MEETING_COLLEAGUES",
+        "label": "Meeting colleagues or other office workers",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "VISITOR_STOP",
+        "label": "A convenient stop while visiting Selangor",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "NONE",
+        "label": "None of these situations",
+        "exclusive": true,
+        "basis": null
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 4,
+    "applicability": [],
+    "measurement_requirements": [],
+    "source_refs": [
+      "objective:O01",
+      "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+      "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+      "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+      "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+      "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+      "bcb:concept",
+      "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+      "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+      "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+      "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+      "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+      "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+    ],
+    "open_ended": false,
+    "legacy_candidate": {
+      "decision": "DRAFT",
+      "question": "If a café in Selangor offered filter coffee (12 oz) and chicken puff, in which of the following situations, if any, could it be useful to you? Select all that apply.",
+      "justification": "DRAFT: O01 can be measured with a fixed-option occasion-usefulness item using the confirmed café concept, Selangor, filter coffee 12 oz, chicken puff, convenience emphasis, office-worker/visitor groups and social-meeting occasion. The service-format conflict is unresolved, so the item avoids asserting dine-in or takeaway. No price, demand or availability is implied.",
+      "construct_interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+      "response_options": [
+        "Social meetings with friends or family",
+        "A quick break during the workday",
+        "Meeting colleagues or other office workers",
+        "A convenient stop while visiting Selangor",
+        "None of these situations"
+      ],
+      "response_codes": [
+        "SOCIAL_MEETINGS",
+        "WORKDAY_BREAK",
+        "MEETING_COLLEAGUES",
+        "VISITOR_STOP",
+        "NONE"
+      ],
+      "routing": {
+        "SOCIAL_MEETINGS": "END",
+        "WORKDAY_BREAK": "END",
+        "MEETING_COLLEAGUES": "END",
+        "VISITOR_STOP": "END",
+        "NONE": "END"
+      },
+      "reference_period": "",
+      "measurement_description": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+      "denominator_specification": "Codes SOCIAL_MEETINGS, WORKDAY_BREAK, MEETING_COLLEAGUES, VISITOR_STOP are in the denominator; code NONE is reported separately and excluded from occasion-usefulness shares.",
+      "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+      "unresolved_assumptions": [
+        "Service format remains unresolved: declared DINE_IN versus offered TAKEAWAY; the item avoids asserting either.",
+        "'Visitors' is a broad intended customer group and may need a sampling definition.",
+        "The concept is hypothetical; products are confirmed but availability and price are not asserted.",
+        "The occasion list may not exhaust all possible uses."
+      ],
+      "missing_business_facts": [],
+      "used_confirmed_facts": [
+        "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+        "bcb:concept",
+        "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+        "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+        "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+        "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+        "12"
+      ],
+      "abstention_code": null,
+      "fixed_measurement": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "MULTIPLE_CHOICE",
+        "construct": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+        "population": "Office workers and visitors in Selangor.",
+        "reference_period": "",
+        "options": [
+          {
+            "code": "SOCIAL_MEETINGS",
+            "label": "Social meetings with friends or family",
+            "order": 0,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "WORKDAY_BREAK",
+            "label": "A quick break during the workday",
+            "order": 1,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "MEETING_COLLEAGUES",
+            "label": "Meeting colleagues or other office workers",
+            "order": 2,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "VISITOR_STOP",
+            "label": "A convenient stop while visiting Selangor",
+            "order": 3,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NONE",
+            "label": "None of these situations",
+            "order": 4,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 4,
+        "exclusive_codes": [
+          "NONE"
+        ],
+        "interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+        "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+        "unit": "N/A; categorical item, not a numeric range."
+      }
+    },
+    "temp_key": "TMP_LEGACY_572FC3780C7344B5B9E0D0FBA9C75A8F",
+    "objective_id": "O01",
+    "measurement_purpose": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+    "rationale": "DRAFT: O01 can be measured with a fixed-option occasion-usefulness item using the confirmed café concept, Selangor, filter coffee 12 oz, chicken puff, convenience emphasis, office-worker/visitor groups and social-meeting occasion. The service-format conflict is unresolved, so the item avoids asserting dine-in or takeaway. No price, demand or availability is implied.",
+    "obligation": "OPTIONAL",
+    "limitations": [
+      "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses."
+    ],
+    "response_format": "MULTIPLE_CHOICE",
+    "measurement_rules": {
+      "construct": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+      "population": "Office workers and visitors in Selangor.",
+      "reference_period": "",
+      "denominator_codes": [
+        "SOCIAL_MEETINGS",
+        "WORKDAY_BREAK",
+        "MEETING_COLLEAGUES",
+        "VISITOR_STOP"
+      ],
+      "non_substantive_codes": [
+        "NONE"
+      ],
+      "interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive."
+    },
+    "question_purpose": "EXPLORATION",
+    "business_anchor": null
+  },
+  "completed_at": "2026-12-02T10:54:18.177452+00:00",
+  "total_seconds": 34.981,
+  "campaign_elapsed_seconds": 35.613
+}

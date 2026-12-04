@@ -167,7 +167,9 @@ def _context_payload(context: DesignContext) -> dict:
         'questions': [
             {'question_id': q.question_id, 'origin': q.origin,
              'response_format': q.response_format, 'stem': q.stem,
-             'codes': list(q.codes), 'objective_ids': list(q.objective_ids)}
+             'codes': list(q.codes), 'objective_ids': list(q.objective_ids),
+             **({'question_version':q.question_version,'measurement_specification':q.measurement_specification}
+                if q.question_version else {})}
             for q in context.questions],
         'facts': {k: v.as_dict() for k, v in sorted(context.facts.items())},
         # The exact citations this packet can verify. Listing them removes the
@@ -181,6 +183,28 @@ def _context_payload(context: DesignContext) -> dict:
     }
 
 
+POOL_PROMPT_VERSION = 'AR-LT-PROMPT-4-POOL-1'
+POOL_PROMPT_KEY = 'ROUTING_DESIGN_POOL'
+POOL_ROLE = 'Propose dependencies for the entire confirmed question pool; never approve, adopt or publish.'
+
+
+def pool_instruction():
+    instruction=INSTRUCTION
+    instruction=instruction.replace('fixed-core customer questionnaire','confirmed questionnaire')
+    instruction=instruction.replace('It always contains six fixed research\nobjectives (O1-O6) and a fixed core of governed questions. It may also contain\nadditional objectives and their questions.',
+        'All questions in this packet are current owner-confirmed items. Research objectives are not measurements: multiple questions may share one objective. Analyze every supplied question, including permanent-objective items.')
+    instruction=instruction.replace('additional question','supplied question').replace('or O1-O6.','or fixed_objectives.')
+    instruction=instruction.replace('at most one abstention, because several different reasons for not\nproposing is an answer that has not decided what it is.',
+        'independent questions may each have an explicit abstention. Every supplied question must be named by a proposal or abstention; never invent a dependency to meet a quota.')
+    instruction += ('\nFor an independent question, use abstention_code INDEPENDENT_QUESTION and name exactly that question. '
+        'Other abstention codes represent unresolved design information and do not authorize unconditional presentation. '
+        'For conditional questions, use IS_TRUE on a supplied code-selection fact ending in _C<number>. '
+        'Do not use an ANSWERED fact as a substitute for a substantive response dependency. '
+        'A conditional dependency is an applicability condition, not evidence that the dependent question was exposed. '
+        'Never infer verified segment membership or measurement coverage from question existence.')
+    return instruction
+
+
 def build_prompt(context: DesignContext) -> dict:
     """The exact request body, with an identity that can be pinned."""
     from sitewise.project1.routing_design_contract import BoundResponseSchema
@@ -188,11 +212,17 @@ def build_prompt(context: DesignContext) -> dict:
     # The bound schema is what the provider is asked to enforce: the same shape
     # as RoutingDesignResponse, with ``fact`` narrowed to this packet's ids.
     schema = BoundResponseSchema(context).model_json_schema()
+    dynamic=any(q.origin=='CONFIRMED' for q in context.questions)
+    version=POOL_PROMPT_VERSION if dynamic else PROMPT_VERSION
+    role=POOL_ROLE if dynamic else ROLE
+    instruction=INSTRUCTION
+    if dynamic:
+        instruction=pool_instruction()
     body = {
-        'prompt_version': PROMPT_VERSION,
+        'prompt_version': version,
         'contract_version': CONTRACT_VERSION,
-        'role': ROLE,
-        'instruction': INSTRUCTION,
+        'role': role,
+        'instruction': instruction,
         'context': payload,
         # Part of the identity, not metadata: the schema is now per-context
         # (it carries this packet's fact vocabulary), so two calls with the same
@@ -200,7 +230,7 @@ def build_prompt(context: DesignContext) -> dict:
         'response_schema': schema,
     }
     return {
-        'prompt_version': PROMPT_VERSION,
+        'prompt_version': version,
         'contract_version': CONTRACT_VERSION,
         'prompt_sha256': digest(body),
         'context_digest': payload['context_digest'],
@@ -215,23 +245,23 @@ def build_prompt(context: DesignContext) -> dict:
         # bytes. It is returned here so there is exactly one.
         'context': payload,
         'messages': [
-            {'role': 'system', 'content': ROLE},
-            {'role': 'user', 'content': INSTRUCTION + '\n\nCONFIGURATION\n'
+            {'role': 'system', 'content': role},
+            {'role': 'user', 'content': instruction + '\n\nCONFIGURATION\n'
              + json.dumps(payload, indent=1, ensure_ascii=False)},
         ],
         'response_schema': schema,
-        'registered': is_registered(),
+        'registered': is_registered(POOL_PROMPT_KEY if dynamic else PROPOSED_PROMPT_KEY),
     }
 
 
-def is_registered() -> bool:
+def is_registered(key=PROPOSED_PROMPT_KEY) -> bool:
     """Whether the dispatch registry already admits this prompt.
 
     Always false until an owner registers it. Reported as data so a caller
     cannot mistake "the prompt is written" for "the prompt may be dispatched".
     """
     from sitewise.project1.prompts import PROMPTS
-    return PROPOSED_PROMPT_KEY in PROMPTS
+    return key in PROMPTS
 
 
 def registration_state() -> dict:

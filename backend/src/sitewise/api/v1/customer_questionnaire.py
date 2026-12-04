@@ -92,11 +92,37 @@ def _compile_routing_gates(*, policy, assessment_id, revision, question_ids,
     so nothing is re-read while a respondent is answering.
     """
     from sqlmodel import Session
+    from sqlalchemy import text
+    from sitewise.project1.contracts import WorkflowHeld
 
     from sitewise.db.session import engine
     from sitewise.project1 import routing_design_compiler as compiler
 
     with Session(engine) as session:
+        dynamic=[qid for qid in question_ids if qid.startswith('v7:')]
+        if dynamic:
+            from copy import deepcopy
+            from sitewise.db.m2_session import get_m2_engine
+            from sitewise.services.confirmed_routing_policy import assemble
+            owner=session.execute(text('SELECT owner_user_id FROM public.m2_assessments WHERE id=:a'),
+                {'a':str(assessment_id)}).scalar_one_or_none()
+            if not owner:raise CqRefused('CQ_PUBLICATION_ASSESSMENT_NOT_FOUND',404)
+            try:
+                resolved=assemble(session,get_m2_engine(),actor_id=owner,
+                    assessment_id=assessment_id,expected_revision=revision)
+            except WorkflowHeld as exc:
+                return policy,[],[{'question_id':qid,'reason':str(exc)} for qid in dynamic]
+            if not resolved['ready']:return policy,[],resolved['blockers']
+            bundle=resolved['bundle']
+            if set(bundle['question_versions'])!=set(dynamic) or any(
+                bundle['question_versions'][q]!=expected_versions.get(q) for q in dynamic):
+                return policy,[],[{'question_id':qid,'reason':'RD_RELEASE_ENTIRE_POOL_VERSION_REQUIRED'} for qid in dynamic]
+            base,gates,skipped=compiler.resolve_and_derive(policy,session=session,
+                assessment_id=assessment_id,revision=revision,
+                question_ids=[q for q in question_ids if q not in dynamic],expected_versions=expected_versions)
+            base=deepcopy(base);base['confirmed_pool_transitions']=bundle
+            return base,gates+[{'question_id':qid,'compiler_version':'TransitionDesign',
+                'design_digest':bundle['design_digest']} for qid in dynamic],skipped
         return compiler.resolve_and_derive(
             policy, session=session, assessment_id=assessment_id,
             revision=revision, question_ids=question_ids,
@@ -1009,8 +1035,32 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
             if row['spec'] else None)
         questions.append(row)
 
+    # Dynamic owner-confirmed items share this API inventory. This does not
+    # authorize a measurement or convert a draft into a report finding.
+    dynamic_binding={'status':'UNAVAILABLE','reason_code':binding_code}
+    if m2_id:
+        try:
+            from sitewise.db.m2_session import get_m2_engine
+            from sitewise.services.routing_pool_integration import prepare as prepare_pool
+            pool_input=prepare_pool(get_m2_engine(),actor_id=actor,assessment_id=m2_id)
+            for dynamic in pool_input['dynamic_question_charts']:
+                frozen=latest.get(dynamic['question_id'])
+                if frozen:
+                    dynamic={**dynamic,'state':'MEASURED_HELD',
+                        'reason_code':('EE01_QUESTION_VERSION_MEASUREMENT_AUTHORITY_REQUIRED'
+                            if str(frozen.get('question_version'))==str(dynamic['question_version'])
+                            else 'EE01_QUESTION_VERSION_SNAPSHOT_STALE'),
+                        'snapshot':{'snapshot_id':frozen.get('snapshot_id'),
+                                    'question_version':frozen.get('question_version')}}
+                questions.append(dynamic)
+            dynamic_binding={'status':'READ','confirmed_question_count':pool_input['confirmed_question_count'],
+                             'reason_code':None,'fielding_authorized':False}
+        except Exception as exc:
+            dynamic_binding={'status':'UNAVAILABLE','reason_code':getattr(exc,'code',None) or type(exc).__name__}
+
     return {
         'contract_version': QUESTION_CHARTS_VERSION,
+        'dynamic_question_binding':dynamic_binding,
         'assessment_id': str(assessment_id),
         'campaign_id': str(campaign_id) if campaign_id else None,
         'binding': {'status': 'READ' if binding else 'UNAVAILABLE',

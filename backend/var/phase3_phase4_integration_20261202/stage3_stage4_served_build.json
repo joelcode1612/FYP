@@ -1,0 +1,10 @@
+{
+  "index_status": 200,
+  "bundle_matches_built_file": true,
+  "sha256": "1faecba74b44233837783e44877a9d4d29fd9da5d6db4e1574f2aa9aa2adb2c1",
+  "bytes": 1836680,
+  "stage3_continue_present": true,
+  "measurement_details_present": true,
+  "cache_control": "no-cache",
+  "manual_ui_acceptance": "Owner responsibility; not performed"
+}

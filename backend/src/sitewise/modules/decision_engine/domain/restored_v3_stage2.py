@@ -121,6 +121,7 @@ def project_registered(items,answers,evidence):
             p=projections[key]
             for name in ['applicable','effective_required','effective_options','option_labels','question_text','selection_reason']:
                 if name in p:row[name]=p[name]
+            row=project_f2_encoding(row)
         elif key in {'V3_DETAILS','V3_SETUP'}:
             row.update(applicable=key=='V3_SETUP' or values.get('F2') not in {None,'Not decided'},effective_required=False)
             if key=='V3_DETAILS':
@@ -135,3 +136,31 @@ def project_registered(items,answers,evidence):
     order={q['item_key']:i for i,q in enumerate(result['items'])}
     output.sort(key=lambda q:order.get(q['item_key'],100+q['sort_order']))
     return output,result
+
+
+def project_f2_encoding(item):
+    """Owner-authorized encoding projection; never rewrite frozen evidence.
+
+    Effective options already come from the governing UTF-8 definition. Align
+    the duplicate option metadata for the one identified historical F2 version.
+    Fingerprint/pin verification continues to read the unchanged stored row.
+    """
+    if str(item.get('id'))!='129aac29-33be-518e-9435-37430f681249' or item.get('item_key')!='F2':
+        return item
+    wrong='Caf\u00c3\u00a9';right='Caf\u00e9'
+    original=item.get('option_values') or {}
+    if (original.get('rules') or {}).get('restored_v3_source')!=SOURCE_SHA:
+        raise RestoredV3Unavailable('F2 encoding projection requires the exact registered source.')
+    if right != next(q for q in registered_questions() if q['item_key']=='F2')['option_values']['options'][0]['code']:
+        raise RestoredV3Unavailable('F2 governing option differs from the authorized encoding correction.')
+    row=deepcopy(item);changed=False
+    for option in row['option_values'].get('options',[]):
+        for field in ('code','label'):
+            if option.get(field)==wrong:option[field]=right;changed=True
+    if changed:
+        row['encoding_projection']={'version':'F2-UTF8-PROJECTION/1',
+            'item_version_id':str(item['id']),'source_sha256':SOURCE_SHA,
+            'stored_option_values_sha256':hashlib.sha256(json.dumps(original,sort_keys=True,
+                separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest(),
+            'stored_definition_unchanged':True,'correction':'Caf\u00c3\u00a9 -> Caf\u00e9'}
+    return row

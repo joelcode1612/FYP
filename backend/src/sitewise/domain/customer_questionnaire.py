@@ -27,6 +27,8 @@ def classify_answer(item: dict, value: object, q01_map: dict) -> tuple[str, str 
         return 'INVALID', 'E_UNKNOWN_CODE'
     if len(codes) != len(set(codes)):
         return 'INVALID', 'E_DUPLICATE_CODE'
+    if item.get('min_selections') is not None and len(codes)<item['min_selections']:
+        return 'INVALID', 'E_MIN_SELECTIONS'
     exclusives = set(item['exclusive_codes'])
     # An explicit refusal cannot be mixed with a substantive response.
     exclusives.update(c for c, s in item.get('option_to_state_map', {}).items()

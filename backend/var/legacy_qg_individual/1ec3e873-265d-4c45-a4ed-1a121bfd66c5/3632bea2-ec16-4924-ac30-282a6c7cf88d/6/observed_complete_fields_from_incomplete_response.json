@@ -1,0 +1,21 @@
+{
+  "decision": "DRAFT",
+  "question": "How interested would you be in visiting a cafÃ© in Selangor for social meetings if it offered filter coffee (12 oz) and chicken puff?",
+  "response_options": [
+    "Very interested",
+    "Somewhat interested",
+    "Neither interested nor uninterested",
+    "Somewhat uninterested",
+    "Very uninterested"
+  ],
+  "response_codes": [
+    "VERY_INTERESTED",
+    "SOMEWHAT_INTERESTED",
+    "NEITHER",
+    "SOMEWHAT_UNINTERESTED",
+    "VERY_UNINTERESTED"
+  ],
+  "denominator_specification": "All respondents selecting any of codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER, SOMEWHAT_UNINTERESTED, VERY_UNINTERESTED are in the denominator; no response codes are excluded.",
+  "construct_interpretation": "Stated interest in using the proposed cafÃ© as a social-meeting venue among office workers and visitors in Selangor. Interest is an attitudinal response, not verified segment membership, purchase intent, or demand.",
+  "limitations": "The item does not verify that respondents belong to OFFICE_WORKERS or VISITORS; membership must be established at sampling/fieldwork. VISITORS is not operationally defined in the confirmed facts. No price or service-format sensitivity is tested; results indicate stated interest only, not demand or profit."
+}

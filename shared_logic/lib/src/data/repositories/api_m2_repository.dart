@@ -719,16 +719,67 @@ final class ApiM2Repository {
     final snapshot = result['snapshot_json'] as Map<String, dynamic>;
     if (snapshot['assessment_id'] != d.id ||
         snapshot['assessment_revision'] != d.revision ||
-        snapshot['qj_handoff_authorized'] != false ||
-        result['snapshot_digest'] !=
-            sha256
-                .convert(utf8.encode(canonicalConfirmationJson(snapshot)))
-                .toString()) {
+        snapshot['qj_handoff_authorized'] != false) {
+      throw const FormatException(
+        'The confirmation does not describe this assessment revision.',
+      );
+    }
+    if (result['snapshot_digest'] != _confirmationDigest(result, snapshot)) {
       throw const FormatException(
         'Confirmation snapshot fingerprint mismatch.',
       );
     }
     return result;
+  }
+
+  /// Reproduce `snapshot_digest` for a receipt, or refuse with a named reason.
+  ///
+  /// The server sends `canonical_snapshot`: the exact UTF-8 bytes its digest was
+  /// computed over. That is the only faithful route in a browser, because a
+  /// JSON-decoded `900.0` and `900` are the same value there, and a Restored V3
+  /// snapshot contains both — plus genuine fractions (`latitude: 5.3513423`,
+  /// `nearest_transit_walk_m: 1111.901645188882`). Hashing a client-side
+  /// re-serialisation of such a snapshot cannot reproduce the digest, and the
+  /// previous code did not merely disagree: `canonicalSourceJson` threw an
+  /// `ArgumentError` for the fractional values, which is not an `AppFailure`,
+  /// so the panel could not classify it and reported a cause-less "held".
+  ///
+  /// When the bytes are present they are hashed directly, after proving they
+  /// describe the snapshot that arrived — a mismatched pair is still refused.
+  /// Servers that predate the field fall back to client-side canonicalisation,
+  /// and a snapshot that cannot be canonicalised is refused as a *format*
+  /// failure with a reason, never as an untyped throw.
+  String _confirmationDigest(
+    Map<String, dynamic> receipt,
+    Map<String, dynamic> snapshot,
+  ) {
+    final canonical = receipt['canonical_snapshot'];
+    if (canonical is String && canonical.isNotEmpty) {
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(canonical);
+      } on FormatException {
+        throw const FormatException(
+          'The confirmation receipt bytes are not valid JSON.',
+        );
+      }
+      if (decoded is! Map<String, dynamic> || !_sameJsonValue(decoded, snapshot)) {
+        throw const FormatException(
+          'The confirmation receipt bytes do not describe this confirmation.',
+        );
+      }
+      return sha256.convert(utf8.encode(canonical)).toString();
+    }
+    try {
+      return sha256
+          .convert(utf8.encode(canonicalConfirmationJson(snapshot)))
+          .toString();
+    } on ArgumentError {
+      throw const ResponseFormatFailure(
+        'This confirmation contains measured values this browser cannot '
+        'reproduce exactly, so its fingerprint cannot be checked here.',
+      );
+    }
   }
 
   Future<Map<String, dynamic>> confirmUncertainty(
@@ -1162,6 +1213,44 @@ final class ApiM2Repository {
     }
     if (d['is_current'] == false) return null;
     return d;
+  }
+
+  /// The newest confirmation row, including one that is no longer current.
+  ///
+  /// [currentConfirmation] answers "may this revision be treated as confirmed?"
+  /// and collapses every other state to `null`. Stage 2 has to tell three
+  /// states apart, because they are three different owner actions:
+  ///
+  /// * no confirmation at all      -> confirm
+  /// * confirmed, answers edited   -> reconfirm
+  /// * confirmed at an older revision -> reconfirm
+  ///
+  /// The route already returns the stale row with `is_current: false` rather
+  /// than 404, precisely so a caller can distinguish "never confirmed" from
+  /// "confirmed and then moved on". This read keeps that row instead of
+  /// discarding it, and normalises `assessment_revision` to an `int`: the
+  /// browser cannot tell `37` from `37.0` after JSON decoding, and the rest of
+  /// this contract treats that field as an integer.
+  Future<Map<String, dynamic>?> latestConfirmation(String assessmentId) async {
+    _id(assessmentId);
+    final Map<String, dynamic> d;
+    try {
+      d = await client.get(
+        '/api/v1/m2/assessments/$assessmentId/confirmation-current',
+      );
+    } on NotFoundFailure {
+      return null;
+    }
+    final id = d['id'];
+    if (id is! String || !_uuid.hasMatch(id)) return null;
+    if (d['assessment_id'] != assessmentId) {
+      throw const FormatException('Confirmation source mismatch.');
+    }
+    final revision = d['assessment_revision'];
+    if (revision is! num || revision < 0) {
+      throw const FormatException('Confirmation revision is not a number.');
+    }
+    return {...d, 'assessment_revision': revision.toInt()};
   }
 
   Future<Map<String, dynamic>> worksheet(M2Draft d) async {

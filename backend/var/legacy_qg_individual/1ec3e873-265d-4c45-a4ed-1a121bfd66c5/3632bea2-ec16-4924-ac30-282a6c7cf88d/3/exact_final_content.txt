@@ -1,0 +1,76 @@
+{
+  "decision": "DRAFT",
+  "question": "Thinking about choosing a cafÃ© in Selangor, how important is convenience to you? Select one answer.",
+  "justification": "The approved objective concerns stated preference for experience features, and the confirmed planned emphasis is convenience; the intended customer groups and study area are confirmed, so a stated-importance item is answerable without prices, product specifications or time-bound behaviour. A single-choice ordered importance scale is used because it measures the confirmed emphasis directly and requires no invented features, packages or locations. Product mentions and currency data are not used and are not asserted as offerings.",
+  "construct_interpretation": "Construct: stated importance of convenience as a choice criterion for a cafÃ© among the confirmed intended customer groups in the confirmed study area. Read as a directional importance statement, not as a weight relative to other attributes and not as a forecast of behaviour.",
+  "response_options": [
+    "Very important",
+    "Somewhat important",
+    "Not very important",
+    "Not at all important"
+  ],
+  "response_codes": [
+    "VERY_IMPORTANT",
+    "SOMEWHAT_IMPORTANT",
+    "NOT_VERY_IMPORTANT",
+    "NOT_AT_ALL_IMPORTANT"
+  ],
+  "routing": {
+    "VERY_IMPORTANT": "END",
+    "SOMEWHAT_IMPORTANT": "END",
+    "NOT_VERY_IMPORTANT": "END",
+    "NOT_AT_ALL_IMPORTANT": "END"
+  },
+  "reference_period": "",
+  "measurement_description": "Single-choice ordered importance scale, four fixed options, one selection required. No free text, no numeric entry, no ranking. Order runs from highest to lowest stated importance.",
+  "denominator_specification": "Codes VERY_IMPORTANT, SOMEWHAT_IMPORTANT, NOT_VERY_IMPORTANT and NOT_AT_ALL_IMPORTANT are all included in the denominator; no code is excluded, since the single-choice item offers no opt-out or don't-know option.",
+  "limitations": "Convenience is not defined for respondents, so differing personal definitions may blur the reading. No reference period is applied because a stated importance judgement is not time-bound. Group labels (office workers, visitors) are intended groups, not verified membership; cross-group comparison is exploratory. A single item gives direction only, not magnitude, trade-off weights against other attributes, or evidence of demand. Hypothetical cafÃ© context is not an asserted offering.",
+  "unresolved_assumptions": [
+    "Respondents interpret 'convenience' in a broadly comparable way without a supplied definition.",
+    "Intended customer groups are treated as the analysed population; membership verification is deferred to sampling.",
+    "Importance ratings are treated as ordinally comparable across the two intended groups."
+  ],
+  "missing_business_facts": [],
+  "used_confirmed_facts": [
+    "bcb:concept",
+    "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+    "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+    "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24"
+  ],
+  "abstention_code": null,
+  "fixed_measurement": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "response_format": "SINGLE_CHOICE",
+    "construct": "Stated importance of convenience as a cafÃ© choice criterion",
+    "population": "Adults in the confirmed study area who belong to the confirmed intended customer groups (office workers, visitors)",
+    "reference_period": "",
+    "options": [
+      {
+        "code": "VERY_IMPORTANT",
+        "label": "Very important",
+        "order": 0
+      },
+      {
+        "code": "SOMEWHAT_IMPORTANT",
+        "label": "Somewhat important",
+        "order": 1
+      },
+      {
+        "code": "NOT_VERY_IMPORTANT",
+        "label": "Not very important",
+        "order": 2
+      },
+      {
+        "code": "NOT_AT_ALL_IMPORTANT",
+        "label": "Not at all important",
+        "order": 3
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 1,
+    "exclusive_codes": [],
+    "interpretation": "Higher-placed codes indicate greater stated importance of convenience in cafÃ© choice. The scale supports a directional reading of the confirmed convenience emphasis only; it does not establish magnitude, relative attribute weights or predicted behaviour.",
+    "limitations": "Convenience is undefined for respondents, so interpretation variance is expected. No reference period applies to a stated importance judgement. Intended groups are not verified respondent membership; group comparisons are exploratory. Single item, hypothetical cafÃ© context, no demand or profitability inference.",
+    "unit": ""
+  }
+}

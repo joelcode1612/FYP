@@ -1,0 +1,77 @@
+{
+  "request_number": 6,
+  "objective_id": "O05",
+  "purpose": "EXPLORATION",
+  "measurement_intent": "Hypothetical experience improvement preferences relevant to this concept; clearly distinguish suggested features.",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND",
+  "prompt_sha256": "7323e8e135fca989335f072d107ce5374c734358ca6d08223a1f32b7bbccc5c1",
+  "bcb_revision": 37,
+  "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+  "started_at": "2026-12-02T08:59:47.886791+00:00",
+  "input_bytes": 21752,
+  "model": "deepseek-v4.1-flash-1017",
+  "authorization_id": "c2b64aed-380b-4efa-913f-e99028f055f5",
+  "validation_seconds": 0.0,
+  "persistence_seconds": 0.011,
+  "persisted_question_ids": [],
+  "run_id": "7da7adad-f6c1-50ba-9a45-868bd75fe73c",
+  "validation_result": "ABSTAINED",
+  "cloud_attempted": true,
+  "provider_started_campaign_seconds": 3.6740440000139643,
+  "provider_seconds": 35.39,
+  "candidate": {
+    "decision": "ABSTAIN_NEEDS_REVIEW",
+    "question": "",
+    "justification": "O05 (stated preference for experience features) needs one unambiguous concept stimulus whose experience attributes respondents can compare. The record declares a primarily dine-in service model while the only offered format is takeaway, so no single stimulus can be shown; a preference item built on one format would silently resolve a conflict the owner has not resolved. The required concept-level service identity is therefore unavailable. The price/charges gap (charges null) likewise blocks any price-framed experience option. Per the supplied instruction, the objective is not measurable until service format is reconfirmed; no question is drafted and no options are proposed, since proposing them would assert unconfirmed experience features as if they were offerings.",
+    "construct_interpretation": "",
+    "response_options": [],
+    "response_codes": [],
+    "routing": {},
+    "reference_period": "",
+    "measurement_description": "",
+    "denominator_specification": "",
+    "limitations": "",
+    "unresolved_assumptions": [
+      "Whether the respondent-facing stimulus is the dine-in café or the takeaway counter is unresolved; the two produce different experience attributes.",
+      "Whether any pre-order collection point may be described to respondents as a hypothetical remains owner-confirmed only as an open uncertainty, not as an offered format."
+    ],
+    "missing_business_facts": [
+      "SERVICE_FORMAT"
+    ],
+    "used_confirmed_facts": [
+      "objective:O05",
+      "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+      "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714"
+    ],
+    "abstention_code": "QG_OBJECTIVE_NOT_MEASURABLE",
+    "fixed_measurement": null
+  },
+  "reason": "QG_OBJECTIVE_NOT_MEASURABLE",
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 4000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 6423,
+      "completion_tokens": 2976,
+      "total_tokens": 9399
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "be4a22cf06c18eb7ae7e99e11b8f9f385587674f8842ab3ef76ba52d13760e54",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "duration_seconds": 35.39
+  },
+  "persisted_question": null,
+  "completed_at": "2026-12-02T09:00:25.404647+00:00",
+  "total_seconds": 37.518,
+  "campaign_elapsed_seconds": 39.077
+}

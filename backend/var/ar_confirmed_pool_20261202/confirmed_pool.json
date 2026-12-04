@@ -1,0 +1,823 @@
+{
+  "contract": "sitewise-confirmed-question-pool/1",
+  "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+  "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+  "assessment_revision": 37,
+  "resolution": {
+    "contract_version": "sitewise-objective-resolution/2",
+    "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+    "revision": 37,
+    "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+    "source_fingerprint": null,
+    "declaration_readable": true,
+    "declined": false,
+    "fixed": [
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "FIXED",
+        "name": "Concept Interest",
+        "construct": "Stated likelihood of visiting the proposed concept.",
+        "topic_code": "CONCEPT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "NOT_SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "NOT_SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O01",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R03",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O02",
+        "legacy_objective_id": "O2",
+        "kind": "FIXED",
+        "name": "Product Preference",
+        "construct": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+        "topic_code": "PRODUCT_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "NOT_SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "NOT_SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O02",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R04",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O03",
+        "legacy_objective_id": "O3",
+        "kind": "FIXED",
+        "name": "Price Acceptability",
+        "construct": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+        "topic_code": "PRICE_ACCEPTABILITY",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O03",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R05",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O04",
+        "legacy_objective_id": "O4",
+        "kind": "FIXED",
+        "name": "Service Preference",
+        "construct": "Preference among specified service fulfillment formats.",
+        "topic_code": "SERVICE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O04",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O05",
+        "legacy_objective_id": "O5",
+        "kind": "FIXED",
+        "name": "Experience Preference",
+        "construct": "Importance of proposed customer-facing features.",
+        "topic_code": "EXPERIENCE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O05",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R07",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O06",
+        "legacy_objective_id": "O6",
+        "kind": "FIXED",
+        "name": "Segment Interest",
+        "construct": "Compare concept interest across meaningful respondent segments.",
+        "topic_code": "SEGMENT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O06",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "NO_CONFIRMED_CANDIDATE_QUESTION_AND_REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      }
+    ],
+    "additional": [
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "ADDITIONAL",
+        "name": null,
+        "construct": null,
+        "topic_code": null,
+        "registry_version": null,
+        "mandatory": false,
+        "disposition": "ADMITTED",
+        "in_scope": true,
+        "scope": "ADDITIONAL",
+        "fixed_objective_id": "O01",
+        "applicable": false,
+        "evidence_requirement": "OTHER_EVIDENCE",
+        "qg_identity": "proposal:a59f0bc7-6185-5c14-86d2-e21f9930cca3",
+        "report_section": null,
+        "mapping_blocker": null,
+        "admission_id": "c303394d-9adb-48cc-9b0e-cc3b4cd9e969",
+        "proposal_id": "a59f0bc7-6185-5c14-86d2-e21f9930cca3",
+        "policy_disposition": "OTHER_EVIDENCE_REQUIRED",
+        "policy_version": "P1-BDJ-ISSUE-0.3-CAND",
+        "decision": "APPROVED",
+        "qg_eligible": false,
+        "reason_not_eligible": "OTHER_EVIDENCE_REQUIRED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      }
+    ],
+    "objectives": [
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "FIXED",
+        "name": "Concept Interest",
+        "construct": "Stated likelihood of visiting the proposed concept.",
+        "topic_code": "CONCEPT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "NOT_SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "NOT_SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O01",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R03",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O02",
+        "legacy_objective_id": "O2",
+        "kind": "FIXED",
+        "name": "Product Preference",
+        "construct": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+        "topic_code": "PRODUCT_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "NOT_SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "NOT_SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O02",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R04",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O03",
+        "legacy_objective_id": "O3",
+        "kind": "FIXED",
+        "name": "Price Acceptability",
+        "construct": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+        "topic_code": "PRICE_ACCEPTABILITY",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O03",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R05",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O04",
+        "legacy_objective_id": "O4",
+        "kind": "FIXED",
+        "name": "Service Preference",
+        "construct": "Preference among specified service fulfillment formats.",
+        "topic_code": "SERVICE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O04",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O05",
+        "legacy_objective_id": "O5",
+        "kind": "FIXED",
+        "name": "Experience Preference",
+        "construct": "Importance of proposed customer-facing features.",
+        "topic_code": "EXPERIENCE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O05",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R07",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O06",
+        "legacy_objective_id": "O6",
+        "kind": "FIXED",
+        "name": "Segment Interest",
+        "construct": "Compare concept interest across meaningful respondent segments.",
+        "topic_code": "SEGMENT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "SELECTED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "SELECTED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O06",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "NO_CONFIRMED_CANDIDATE_QUESTION_AND_REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      },
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "ADDITIONAL",
+        "name": null,
+        "construct": null,
+        "topic_code": null,
+        "registry_version": null,
+        "mandatory": false,
+        "disposition": "ADMITTED",
+        "in_scope": true,
+        "scope": "ADDITIONAL",
+        "fixed_objective_id": "O01",
+        "applicable": false,
+        "evidence_requirement": "OTHER_EVIDENCE",
+        "qg_identity": "proposal:a59f0bc7-6185-5c14-86d2-e21f9930cca3",
+        "report_section": null,
+        "mapping_blocker": null,
+        "admission_id": "c303394d-9adb-48cc-9b0e-cc3b4cd9e969",
+        "proposal_id": "a59f0bc7-6185-5c14-86d2-e21f9930cca3",
+        "policy_disposition": "OTHER_EVIDENCE_REQUIRED",
+        "policy_version": "P1-BDJ-ISSUE-0.3-CAND",
+        "decision": "APPROVED",
+        "qg_eligible": false,
+        "reason_not_eligible": "OTHER_EVIDENCE_REQUIRED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING"
+      }
+    ],
+    "counts": {
+      "fixed_total": 6,
+      "fixed_selected": 4,
+      "additional_admitted": 1,
+      "questionnaire_eligible": 6,
+      "other_evidence": 1,
+      "unresolved": 0,
+      "out_of_scope": 0,
+      "measurement_ready": 0
+    },
+    "context_packet_hash": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537"
+  },
+  "questions": [],
+  "context_packet_hash": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+  "v7_selection_schema_adopted": true,
+  "excluded": [
+    {
+      "candidate_id": "d06f0aed-c10e-5fc3-8582-73316ebb18a6",
+      "objective_id": "proposal:a59f0bc7-6185-5c14-86d2-e21f9930cca3",
+      "candidate_state": "VALIDATED",
+      "review_decision": "REJECT",
+      "reasons": [
+        "NEEDS_REVALIDATION",
+        "NOT_APPROVED",
+        "VALIDATION_NOT_PASS",
+        "OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE"
+      ]
+    },
+    {
+      "candidate_id": "bcad0471-3d01-5f9d-bf33-656bb1c3b46c",
+      "objective_id": "proposal:0546224c-0518-52d4-bf77-d1d516b089d2",
+      "candidate_state": "VALIDATED",
+      "review_decision": "APPROVE_FOR_REVIEW",
+      "reasons": [
+        "NEEDS_REVALIDATION",
+        "OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE"
+      ]
+    },
+    {
+      "candidate_id": "54c50ee1-50a8-5f88-adfc-d9102664fbc4",
+      "objective_id": "proposal:b9a471eb-7c42-5894-925b-f310f70935a1",
+      "candidate_state": "VALIDATED",
+      "review_decision": "APPROVE_FOR_REVIEW",
+      "reasons": [
+        "NEEDS_REVALIDATION",
+        "OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE"
+      ]
+    },
+    {
+      "candidate_id": "0a52b3b9-ead4-51f4-bb95-eb9e0b82afe1",
+      "objective_id": "O03",
+      "candidate_state": "VALIDATED",
+      "review_decision": "APPROVE_FOR_REVIEW",
+      "reasons": [
+        "NEEDS_REVALIDATION",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "candidate_id": "43c88886-9aa2-580b-bdb4-fcb842f4e080",
+      "objective_id": "proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+      "candidate_state": "VALIDATED",
+      "review_decision": "REJECT",
+      "reasons": [
+        "NEEDS_REVALIDATION",
+        "NOT_APPROVED",
+        "VALIDATION_NOT_PASS",
+        "OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "candidate_id": "2077ad6c-5ff8-5ea5-83e7-2e1084ce0d08",
+      "objective_id": "proposal:eeb89e19-2a2a-5ea0-95c7-bb90840eddf5",
+      "candidate_state": "ABSTAINED",
+      "review_decision": "REJECT",
+      "reasons": [
+        "NEEDS_REVALIDATION",
+        "NOT_VALIDATED",
+        "NOT_APPROVED",
+        "VALIDATION_NOT_PASS",
+        "OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    }
+  ],
+  "v7_excluded": [
+    {
+      "question_id": "v7:7f1116a8-69f0-58cf-9e02-45d0c2e6ef6b",
+      "objective_id": "O01",
+      "reasons": [
+        "PROVENANCE_NOT_ELIGIBLE",
+        "NEEDS_REVALIDATION",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:dc131f96-c063-5722-a864-a64fea2e5bb0",
+      "objective_id": "O01",
+      "reasons": [
+        "PROVENANCE_NOT_ELIGIBLE",
+        "NOT_APPROVED",
+        "NEEDS_REVALIDATION",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:ed6782f5-16d1-5e23-a82d-d2473dc20c55",
+      "objective_id": "O02",
+      "reasons": [
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:a5a7700f-2818-56dd-82e1-009e84170834",
+      "objective_id": "O02",
+      "reasons": [
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:830d8f04-ee3d-5697-8083-695ea98c0594",
+      "objective_id": "O05",
+      "reasons": [
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:4d159be3-2263-5644-9428-4e9e17731204",
+      "objective_id": "O06",
+      "reasons": [
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:e5040296-f6f6-5d70-870a-18a987d64b64",
+      "objective_id": "O05",
+      "reasons": [
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:d50d26af-8d48-57f4-82ea-d5d6c2e6b9b9",
+      "objective_id": "O04",
+      "reasons": [
+        "NOT_APPROVED",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:d3cbde63-5e42-5d38-83a6-afbde0b3cc28",
+      "objective_id": "O01",
+      "reasons": [
+        "QUESTION_VERSION_SUPERSEDED",
+        "NOT_APPROVED",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:d0951ff3-5716-5c76-ab8e-7f74250092e2",
+      "objective_id": "O06",
+      "reasons": [
+        "NOT_APPROVED",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:6b461b58-5999-5a29-a474-b857d02b140b",
+      "objective_id": "O01",
+      "reasons": [
+        "QUESTION_VERSION_SUPERSEDED",
+        "NOT_APPROVED",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:29eb13b7-a15f-5b1f-ab44-7e75e8f0abba",
+      "objective_id": "O01",
+      "reasons": [
+        "NOT_APPROVED",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    },
+    {
+      "question_id": "v7:ef0c6ff3-f1e0-5686-ae9f-02a6eedae142",
+      "objective_id": "O01",
+      "reasons": [
+        "NOT_APPROVED",
+        "NO_CONFIRMED_SELECTION"
+      ]
+    }
+  ],
+  "baseline_questions": [
+    {
+      "question_id": "Q01",
+      "wording": "Which of the following describe your connection to [named area]? Select all that apply. If none apply, select one of: Rarely, Never, Not sure.",
+      "options": [],
+      "codes": [
+        "LIVE",
+        "WORK",
+        "STUDY",
+        "RUN_BUSINESS",
+        "VISIT_PURPOSE",
+        "PASS_THROUGH",
+        "RARELY",
+        "NEVER",
+        "NOT_SURE"
+      ],
+      "construct": "G01_AREA_AFFILIATION",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q02",
+      "wording": "In the last four weeks, on how many days were you physically present in [named area]? Please count each day once, even if you were there more than once that day.",
+      "options": [],
+      "codes": [
+        "NONE",
+        "DAYS_1_3",
+        "DAYS_4_10",
+        "DAYS_11_20",
+        "DAYS_GT_20",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "G01_AREA_PRESENCE_FREQUENCY",
+      "measurement_status": "SCIENTIFIC_APPROVAL_PENDING",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q03",
+      "wording": "If you decided to visit the café described above, where would you most likely begin that journey?",
+      "options": [],
+      "codes": [
+        "HOME",
+        "WORKPLACE",
+        "STUDY_LOCATION",
+        "OTHER_ACTIVITY",
+        "VARIES",
+        "DECLINE",
+        "NOT_SURE"
+      ],
+      "construct": "GEO_ORIGIN_TYPE_01",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q04",
+      "wording": "In the past 30 days, on how many occasions have you bought food or a drink from an existing café?",
+      "options": [],
+      "codes": [
+        "ZERO",
+        "ONE",
+        "TWO_THREE",
+        "FOUR_SEVEN",
+        "EIGHT_PLUS",
+        "CANNOT_REMEMBER",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D04_EXISTING_USE",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q05",
+      "wording": "If the café described in [concept_card_version] opened in [named area], how likely would you be to visit it at least once during its first three months?",
+      "options": [],
+      "codes": [
+        "DEF_NO",
+        "PROB_NO",
+        "UNSURE",
+        "PROB_YES",
+        "DEF_YES",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D01_CONCEPT_INTENT",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O01",
+        "O06"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q06",
+      "wording": "Which of the following categories from this proposed café menu would you be interested in? Select up to three.",
+      "options": [],
+      "codes": [
+        "COFFEE_ESPRESSO",
+        "NON_COFFEE",
+        "BAKED_PASTRY",
+        "LIGHT_MEALS",
+        "DESSERTS",
+        "RETAIL",
+        "UNLISTED_CATEGORY_REPORTED",
+        "NONE",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D02_PRODUCT_INTEREST",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O02"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q07",
+      "wording": "How acceptable would paying [exact_rm_price] for [one_exact_product_size_quantity_fulfilment_and_charges] at the proposed café be to you?",
+      "options": [],
+      "codes": [
+        "VERY_UNACCEPTABLE",
+        "SOMEWHAT_UNACCEPTABLE",
+        "NEITHER",
+        "SOMEWHAT_ACCEPTABLE",
+        "VERY_ACCEPTABLE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D03A_PRICE_ACCEPT",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O03"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q08",
+      "wording": "Thinking only about the existing-café visits you reported in the past 30 days, on which occasions did you visit a café? Select all that apply.",
+      "options": [],
+      "codes": [
+        "WORK_BREAK",
+        "STUDY",
+        "SOCIAL",
+        "ON_THE_GO",
+        "UNLISTED_OCCASION_REPORTED",
+        "CANNOT_REMEMBER",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D05A_PAST_OCCASION",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q09",
+      "wording": "If you visited this proposed café, on which occasions might you choose to visit? Select all that apply.",
+      "options": [],
+      "codes": [
+        "WORK_BREAK",
+        "STUDY",
+        "SOCIAL",
+        "ON_THE_GO",
+        "UNLISTED_OCCASION_REPORTED",
+        "NONE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D05B_PLANNED_OCCASION",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q10",
+      "wording": "For each feature of the described café, how important would that feature be to you if you chose to visit?",
+      "options": [],
+      "codes": [
+        "NOT_AT_ALL_IMPORTANT",
+        "SLIGHTLY_IMPORTANT",
+        "MODERATELY_IMPORTANT",
+        "VERY_IMPORTANT",
+        "EXTREMELY_IMPORTANT",
+        "NOT_APPLICABLE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D06_EXPERIENCE_PRIORITY",
+      "measurement_status": "G06_APPROVAL_PENDING",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O05"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q11",
+      "wording": "For the proposed café offer, which service format would you mainly choose?",
+      "options": [],
+      "codes": [
+        "DINE_IN",
+        "TAKEAWAY",
+        "EITHER_EQUALLY",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "FMT01_FORMAT_CHOICE",
+      "measurement_status": "BLOCKED_OWNER",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O04"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q12",
+      "wording": "What is your usual way of travelling to [named area]?",
+      "options": [],
+      "codes": [
+        "WALK",
+        "MOTORCYCLE",
+        "CAR",
+        "PUBLIC_TRANSPORT",
+        "OTHER",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "GEO_TRANSPORT_TO_AREA_01",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q13",
+      "wording": "What would you expect to pay for [defined item: medium latte, dine-in]?",
+      "options": [],
+      "codes": [
+        "LT_RM8",
+        "RM8_TO_1199",
+        "RM12_TO_1499",
+        "RM15_TO_1799",
+        "GE_RM18",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "EXP01_PRICE_EXPECTATION",
+      "measurement_status": "BLOCKED_OWNER",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    }
+  ],
+  "fixed_items": []
+}

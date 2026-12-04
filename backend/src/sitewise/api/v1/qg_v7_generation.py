@@ -1,14 +1,11 @@
-"""Authenticated QG V7 generation: one objective, up to N new questions.
+"""Authenticated Stage 4 compatibility URLs.
 
-This is the HTTP surface for ``services/qg_v7_generation``. It adds no prompt,
-no provider call and no table write of its own: the source binding, validator,
-authorization, reservation, dispatch and persistence are the existing V7
-components. The legacy ``qg-candidates/generate-batch`` route is untouched and
-keeps its one-question-per-objective semantics.
+Generation dispatches the original legacy individual fixed-option service. Existing
+V7 storage, review and selection URLs remain compatible with historical data.
 """
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated,Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -38,6 +35,10 @@ class GenerateRequest(BaseModel):
     #: How many *new questions* are wanted. Not how many objectives to attempt.
     quantity: int = Field(strict=True, ge=1, le=20)
     model: str | None = None
+    consent_id: UUID | None = None
+    question_counts: dict[str,int] | None = None
+    request_purposes: dict[str,list[str]] | None = None
+    output_token_limit: Literal[4000,8000] = 4000
 
 
 class DecisionRequest(BaseModel):
@@ -50,6 +51,46 @@ class BulkDecisionRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     row_ids: list[UUID] = Field(min_length=1, max_length=50)
     decision: str = Field(pattern='^(APPROVED|REJECTED)$')
+
+
+class ExecutionPreviewRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    objective_ids: list[str] = Field(min_length=1, max_length=6)
+    quantity: int = Field(default=5, ge=1, le=20)
+    model: str | None = None
+    question_counts: dict[str, int] | None = None
+    request_purposes: dict[str,list[str]] | None = None
+    output_token_limit: Literal[4000,8000] = 4000
+
+
+class ExecutionConsentRequest(ExecutionPreviewRequest):
+    manifest_sha256: str = Field(pattern='^[a-f0-9]{64}$')
+    granted: bool
+    request_id: UUID
+
+
+@router.post('/assessments/{assessment_id}/qg-v7/execution-preview')
+def execution_preview(assessment_id: UUID, payload: ExecutionPreviewRequest,
+                      user: Owner, engine: M2Engine, response: Response):
+    from sitewise.services import qg_v7_execution
+    response.headers['Cache-Control'] = 'no-store'
+    try:
+        return qg_v7_execution.prepare(engine, actor_id=user.user_id,
+            assessment_id=assessment_id, **payload.model_dump())
+    except WorkflowHeld as exc:
+        raise _refused(exc) from None
+
+
+@router.post('/assessments/{assessment_id}/qg-v7/execution-consent')
+def execution_consent(assessment_id: UUID, payload: ExecutionConsentRequest,
+                      user: Owner, engine: M2Engine, response: Response):
+    from sitewise.services import qg_v7_execution
+    response.headers['Cache-Control'] = 'no-store'
+    try:
+        return qg_v7_execution.grant(engine, actor_id=user.user_id,
+            assessment_id=assessment_id, **payload.model_dump())
+    except WorkflowHeld as exc:
+        raise _refused(exc) from None
 
 
 def _refused(exc: WorkflowHeld) -> HTTPException:
@@ -65,12 +106,13 @@ def generate(assessment_id: UUID, payload: GenerateRequest, user: Owner,
              engine: M2Engine, response: Response):
     response.headers['Cache-Control'] = 'no-store'
     try:
-        return qg_v7_generation.generate(
+        from sitewise.services.legacy_qg_generation import generate as legacy_generate
+        return legacy_generate(
             engine, actor_id=user.user_id, assessment_id=assessment_id,
             confirmation_id=payload.confirmation_id,
             context_id=payload.context_id,
             objective_ids=payload.objective_ids,
-            quantity=payload.quantity, model=payload.model)
+            quantity=payload.quantity, model=payload.model, consent_id=payload.consent_id, question_counts=payload.question_counts,request_purposes=payload.request_purposes,output_token_limit=payload.output_token_limit)
     except WorkflowHeld as exc:
         raise _refused(exc) from None
 
@@ -90,7 +132,10 @@ def questions(assessment_id: UUID, user: Owner, engine: M2Engine,
                       for k, v in run.items()} for run in data['runs']],
             'questions': [{**{k: (str(v) if k in ('question_row_id', 'run_id', 'decided_by')
                                   else v) for k, v in q.items()}}
-                          for q in data['questions']]}
+                          for q in data['questions'] if not q.get('superseded_by_question_id')],
+            'historical_questions':[{**q,'question_row_id':str(q['question_row_id']),
+                'run_id':str(q['run_id']),'decided_by':str(q['decided_by']) if q.get('decided_by') else None}
+                for q in data['questions'] if q.get('superseded_by_question_id')]}
 
 
 @router.get('/assessments/{assessment_id}/qg-v7/objectives')
@@ -139,8 +184,9 @@ def objectives(assessment_id: UUID, confirmation_id: UUID, context_id: UUID,
             'revalidated': o.applicability_revalidated,
             'measurement_ready': o.measurement_ready,
             'exact_offer_required': o.exact_offer_required,
-            'eligible': o.eligible() and o.objective_id not in holds,
-            'hold_reason': holds.get(o.objective_id),
+            'eligible': o.eligible() and o.measurement_ready and o.objective_id not in holds,
+            'hold_reason': holds.get(o.objective_id) or ('MISSING_STIMULUS' if not o.measurement_ready else None),
+            'execution_consent_required': True,
             'decision_ref': o.decision_ref,
         } for o in source.objectives],
         'data_conflicts': provenance['data_conflicts'],
@@ -193,6 +239,25 @@ class PoolSelectionRequest(BaseModel):
     action: str = Field(pattern='^(SELECT|CONFIRM|DESELECT)$')
     expected_option_codes: list[str] = Field(default_factory=list, max_length=50)
     rationale: str = Field(min_length=1, max_length=500)
+
+
+class InterpretationRevisionRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    expected_revision: int = Field(ge=0)
+    expected_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    interpretation: str = Field(min_length=16,max_length=2000)
+    rationale: str = Field(min_length=8,max_length=1000)
+
+
+@router.post('/assessments/{assessment_id}/qg-v7/questions/{row_id}/interpretation-revision')
+def interpretation_revision(assessment_id: UUID,row_id: UUID,payload: InterpretationRevisionRequest,
+                            user: Owner,engine: M2Engine,response: Response):
+    from sitewise.services.live_question_revision import revise_interpretation
+    response.headers['Cache-Control']='no-store'
+    try:
+        return revise_interpretation(engine,actor_id=user.user_id,assessment_id=assessment_id,
+            parent_question_id=row_id,**payload.model_dump())
+    except WorkflowHeld as exc:raise _refused(exc) from None
 
 
 @router.get('/assessments/{assessment_id}/qg-v7/selection')

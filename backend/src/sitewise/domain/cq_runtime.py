@@ -163,6 +163,19 @@ def verify_release(manifest, policy, contract, reference):
         raise CqRefused('CQ_QUESTION_IDENTITIES_INVALID')
     fixed=items[:len(contract_ids)]
     additional=items[len(contract_ids):]
+    transition_bundle=policy.get('confirmed_pool_transitions')
+    if transition_bundle is not None:
+        from sitewise.project1.routing_design_engine import transition_design_from_dict,transition_digest,TransitionRefused
+        try:
+            design=transition_design_from_dict(transition_bundle['design'])
+            versions={q['id']:q['version'] for q in additional if q['id'] in {i.question_id for i in design.questions}}
+            if (set(versions)!={q.question_id for q in design.questions}
+                or versions!=transition_bundle['question_versions']
+                or transition_bundle['design_digest']!=transition_digest(design)
+                or not transition_bundle.get('adoption_ids')):
+                raise TransitionRefused('AR_RELEASE_QUESTION_VERSION_MISMATCH')
+        except (KeyError,TypeError,TransitionRefused):
+            raise CqRefused('CQ_TRANSITION_DESIGN_INVALID') from None
     for extra in additional:
         if str(extra.get('section') or '')!='B_ADDITIONAL':
             # Only a marked Section B item may sit past the frozen codebook.

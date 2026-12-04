@@ -119,3 +119,33 @@ def source_for(question_id: str) -> QuestionSource:
 def supported_question_ids() -> list[str]:
     """Every item the chart contract can express, in instrument order."""
     return [qid for qid, item in _items().items() if item['type'] in SUPPORTED_TYPES]
+
+
+def source_from_confirmed_question(item: dict) -> QuestionSource:
+    """Dynamic question-version metadata; never grants measurement authority."""
+    from sitewise.project1.contracts import digest
+    if item.get('accepted_for_questionnaire') is not True or item.get('selection_confirmed') is not True:
+        raise ChartRefused('CHART_QUESTION_NOT_CONFIRMED',409)
+    body=item.get('v7_question')
+    if not body: raise ChartRefused('CHART_QUESTION_VERSION_UNAVAILABLE',409)
+    original=(body.get('legacy_candidate') or {}).get('fixed_measurement') or {}
+    fmt=original.get('response_format') or body['response_format']
+    types={'SINGLE_CHOICE':'single_select','BINARY_CHOICE':'single_select',
+           'ORDERED_SCALE':'ordinal_single','NUMERIC_RANGE_OPTIONS':'ordinal_single',
+           'MULTIPLE_CHOICE':'multi_select'}
+    if fmt not in types: raise ChartRefused('CHART_RESPONSE_FORMAT_UNSUPPORTED',422)
+    codes=[o['code'] for o in body['options']]
+    non=set(body['measurement_rules']['non_substantive_codes'])
+    substantive=set(body['measurement_rules']['denominator_codes'])
+    if substantive & non or substantive|non!=set(codes):
+        raise ChartRefused('CHART_CODEBOOK_PARTITION_INVALID',422)
+    question={'id':item['candidate_id'],'version':digest(body),'stem':body['stem'],
+        'construct':body['measurement_rules']['construct'],'type':types[fmt],
+        'response_format':fmt,'codes':codes,'option_to_state_map':{
+            code:'ANSWERED_SUBSTANTIVE' if code in substantive else 'ANSWERED_NON_SUBSTANTIVE' for code in codes},
+        'validation':{'substantive_codes':[code for code in codes if code in substantive],
+                      'non_substantive_codes':[code for code in codes if code in non]},
+        'measurement_specification':original or body['measurement_rules'],
+        'question_purpose':body.get('question_purpose'),'objective_id':item['objective_id']}
+    return QuestionSource(item['candidate_id'],question,{o['code']:o['label'] for o in body['options']},
+        'NOT_AUTHORIZED',None,(),False,True)

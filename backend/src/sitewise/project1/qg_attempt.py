@@ -63,7 +63,8 @@ def _sqlstate(exc: DBAPIError) -> str:
 
 
 def reserve(engine, *, actor_id, authorization_id, assessment_id,
-            confirmation_id, assessment_revision, objective_decision_id) -> dict:
+            confirmation_id, assessment_revision, objective_decision_id,
+            v7_consent_id=None) -> dict:
     """Reserve the one attempt both records authorise.
 
     Returns ``{'reserved': True, 'authorization_id': ..., 'consent_id': ...}``.
@@ -84,6 +85,38 @@ def reserve(engine, *, actor_id, authorization_id, assessment_id,
         #    and consumption cannot disagree. The newest such grant wins, because
         #    that is the permission the owner granted most recently.
         consent_id = None
+        if v7_consent_id is not None:
+            # Exact V7 consent, never the newest legacy grant for a proposal.
+            locked = conn.execute(text("""
+                SELECT a.id FROM public.m2_assessments a
+                 WHERE a.id=:a AND a.owner_user_id=:u
+                   AND a.revision=:r AND a.confirmed_revision=:r FOR UPDATE
+            """), {'a':str(assessment_id),'u':str(actor_id),'r':int(assessment_revision)}).first()
+            if not locked:
+                raise WorkflowHeld('QG_V7_CURRENT_CONTEXT_REQUIRED')
+            reserved = conn.execute(text("""
+                UPDATE public.m2_qg_v7_execution_consents g SET consumed_at=now()
+                 FROM public.m2_qg_authorizations a
+                 WHERE g.consent_id=:consent AND a.authorization_id=:auth
+                   AND a.v7_consent_id=g.consent_id AND a.consumed_at IS NULL
+                   AND a.expires_at>now() AND g.expires_at>now()
+                   AND g.consumed_at IS NULL AND g.revoked_at IS NULL
+                   AND g.owner_user_id=:u AND g.assessment_id=:assessment
+                   AND g.confirmation_id=:confirmation AND g.assessment_revision=:revision
+                   AND a.context_id=g.context_id AND a.context_packet_hash=g.context_packet_hash
+                   AND a.prompt_sha256=g.prompt_sha256 AND a.consent_digest=g.consent_digest
+                   AND EXISTS (SELECT 1 FROM public.m2_business_context_builds b
+                     JOIN public.m2_business_contexts c ON c.context_id=b.context_id
+                     WHERE b.assessment_id=g.assessment_id AND b.confirmation_id=g.confirmation_id
+                       AND b.context_id=g.context_id AND b.status='PERSISTED'
+                       AND c.lifecycle_status='PERSISTED' AND c.packet_hash=g.context_packet_hash)
+                RETURNING g.consent_id
+            """), {'consent':str(v7_consent_id),'auth':str(authorization_id),'u':str(actor_id),
+                'assessment':str(assessment_id),'confirmation':str(confirmation_id),
+                'revision':int(assessment_revision)}).first()
+            if not reserved:
+                raise WorkflowHeld('QG_V7_EXECUTION_CONSENT_NOT_VALID')
+            consent_id=str(v7_consent_id)
         # An admission-bound authorization predates the grant table: its consent
         # block was read from the confirmation snapshot, so there is no grant row
         # keyed on a decision for it to spend. Skipping the reservation here keeps
@@ -92,7 +125,7 @@ def reserve(engine, *, actor_id, authorization_id, assessment_id,
         # enforced — ``runner_authority`` refuses a grant carrying no
         # ``consent_digest`` — and the authorization row plus the ledger's attempt
         # budget remain the duplicate barriers.
-        if objective_decision_id is not None:
+        if objective_decision_id is not None and v7_consent_id is None:
             try:
                 inserted = conn.execute(text("""
                     INSERT INTO public.m2_qg_consent_consumptions

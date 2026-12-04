@@ -1,0 +1,62 @@
+[
+  {
+    "request": 1,
+    "objective": "O01",
+    "purpose": "VALIDATION",
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 4302,
+      "completion_tokens": 4000,
+      "total_tokens": 8302,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2048
+    },
+    "provider_reported_reasoning_tokens": null,
+    "reasoning_characters": 17031,
+    "final_content_characters": 172,
+    "response_truncated": true
+  },
+  {
+    "request": 2,
+    "objective": "O01",
+    "purpose": "EXPLORATION",
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 4310,
+      "completion_tokens": 4000,
+      "total_tokens": 8310,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 4096
+    },
+    "provider_reported_reasoning_tokens": null,
+    "reasoning_characters": 15566,
+    "final_content_characters": 2470,
+    "response_truncated": true
+  },
+  {
+    "request": 6,
+    "objective": "O06",
+    "purpose": "EXPLORATION",
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 4066,
+      "completion_tokens": 4000,
+      "total_tokens": 8066,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2048
+    },
+    "provider_reported_reasoning_tokens": null,
+    "reasoning_characters": 12908,
+    "final_content_characters": 3633,
+    "response_truncated": true
+  }
+]

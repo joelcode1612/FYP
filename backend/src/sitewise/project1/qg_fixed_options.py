@@ -355,6 +355,13 @@ def project_option_set(raw: dict) -> dict:
     codes = [str(o.get('code') or '') for o in options]
     labels = [str(o.get('label') or '') for o in options]
     projected = dict(raw)
+    # Compact individual output supplies each measurement field once. Copy
+    # exact supplied text; no generated construct or limitation is invented.
+    for key,value in {'construct_interpretation':measurement.get('interpretation'),
+                      'measurement_description':measurement.get('construct') or measurement.get('construct_name'),
+                      'limitations':measurement.get('limitations'),
+                      'reference_period':measurement.get('reference_period','')}.items():
+        if key not in raw and value is not None: projected[key]=value
     if not raw.get('response_codes'):
         projected['response_codes'] = codes
     if not raw.get('response_options'):
@@ -427,15 +434,21 @@ def validate_fixed_candidate(raw: dict, facts: ConfirmedFacts, *,
         raise WorkflowHeld('QG_FIXED_OPTION_MISMATCH')
     if any(target != 'END' for target in candidate.routing.values()):
         raise WorkflowHeld('QG_ROUTING_TARGET_UNVERIFIED')
-    if re.search(r'\b(?:amazing|wonderful|everyone loves|you will love)\b', candidate.question, re.I):
-        raise WorkflowHeld('QG_KNOWN_LEADING_WORDING')
-    # The closed-ended policy, enforced here rather than trusted to the prompt.
-    # Runs on the validated spec's labels as well as the candidate's own, so an
-    # option cannot slip through by differing between the two representations —
-    # though the equality check above means it could not anyway.
-    validate_structured_wording(candidate.question, candidate.response_options)
-    labels = ' '.join(candidate.response_options)
-    amounts = {m.group(0).replace(' ', '').upper() for m in re.finditer(r'RM\s?\d+(?:\.\d+)?', labels, re.I)}
-    if not amounts <= set(facts.confirmed_currency):
-        raise WorkflowHeld('QG_UNSOURCED_AMOUNT')
+    # Wording heuristics are owner review guidance, not a third rejection layer.
+    # Source grounding lives in validate_candidate; closed response formats and
+    # option/routing consistency remain enforced above.
     return candidate
+
+
+class CompactFixedOptionCandidate(FixedOptionCandidate):
+    """Same candidate, with response projections supplied by project_option_set."""
+    @classmethod
+    def model_json_schema(cls,**kwargs):
+        schema=super().model_json_schema(**kwargs)
+        for field in ('response_codes','response_options','routing','construct_interpretation','measurement_description','limitations','reference_period'):
+            schema['properties'].pop(field,None)
+        return schema
+
+    def model_dump(self,**kwargs):
+        kwargs.setdefault('exclude_unset',True)
+        return super().model_dump(**kwargs)

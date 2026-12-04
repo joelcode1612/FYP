@@ -61,7 +61,7 @@ class Ee01Service:
                 # The adopted qualification/revision/scientific adapter is
                 # intentionally not fabricated from a candidate manifest.
                 raise CqRefused('EE01_MEASUREMENT_AUTHORITY_UNVERIFIED', 503)
-            q = next((q for q in m['questions'] if q['id'] == slot.split(':')[0]), None)
+            q = question_for_slot(m,slot)
             assignment = c.execute(text('SELECT * FROM cq_question_assignments WHERE release_id=:rid AND slot_id=:slot'),
                                    {'rid': release['id'], 'slot': slot}).mappings().first()
             bank = c.execute(text('SELECT * FROM cq_bank_versions WHERE version=:v'), {'v': m['bank_version']}).mappings().one()
@@ -141,12 +141,8 @@ class Ee01Service:
                     unit['state'] = 'INVALID'
                 units.append(unit)
             counted = [u for u in units if u['qualified']]
-            counts = {k: sum(u['shown'] and u['state'] == k for u in counted) for k in
-                      ('ANSWERED_SUBSTANTIVE', 'ANSWERED_NON_SUBSTANTIVE', 'REFUSED', 'INVALID', 'SKIPPED', 'SHOWN_NO_ANSWER')}
-            counts.update(not_shown=sum(not u['shown'] for u in counted), excluded=len(units)-len(counted))
-            Q = len(counted); S = sum(u['shown'] for u in counted)
-            V = counts['ANSWERED_SUBSTANTIVE']
-            A = sum(counts[k] for k in ('ANSWERED_SUBSTANTIVE', 'ANSWERED_NON_SUBSTANTIVE', 'REFUSED', 'INVALID'))
+            funnel=aggregate_effective_units(units)
+            counts=funnel['counts'];Q=funnel['Q'];S=funnel['S'];A=funnel['A'];V=funnel['V']
             status = 'NOT_SHOWN' if not S else 'NOT_ESTIMABLE' if not V else 'WITHHELD_NOT_AUTHORIZED'
             metadata = {'manifest_hash': release['manifest_hash'], 'instrument_version': m['version'],
                         'bank_version': m['bank_version'], 'routing_version': m['policy_version'],
@@ -157,6 +153,20 @@ class Ee01Service:
                         'selection': 'LATEST_ATTEMPT' if rule.startswith('CUST03') else 'LATEST_ACCEPTED',
                         'cutoff_basis': 'COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF',
                         'scientific_gaps': ['A_DEFINITION_UNRESOLVED', 'REVISION_POLICY_UNVERIFIED', 'MEASUREMENT_CLAIM_UNAUTHORIZED']}
+            metadata.update(question_id=q['id'],question_version=q['version'],
+                question_content_hash=digest(q),measurement_specification=q.get('measurement_specification'),
+                transition_design_digest=(release['policy_json'].get('confirmed_pool_transitions') or {}).get('design_digest'))
+            if q.get('measurement_specification'):
+                # Preserve separately reported codes such as NONE and
+                # PREFER_NOT_TO_SAY without assigning them V-based percentages.
+                mapping=q['validation'].get('option_to_state_map') or {}
+                separate=[code for code in q['codes'] if mapping.get(code) in
+                          ('ANSWERED_NON_SUBSTANTIVE','REFUSED')]
+                metadata['separately_reported_response_counts']={code:sum(
+                    u['qualified'] and u['shown'] and u['state']==mapping[code]
+                    and code in (u['value'] if isinstance(u['value'],list) else [u['value']])
+                    for u in units) for code in separate}
+                metadata['separate_response_percentage']='UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR'
             if synthetic:
                 metadata.update(origin='SYNTHETIC_TEST',synthetic_run_id=str(synthetic['run_id']),
                     consent_semantics='SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT',real_reportable=False,
@@ -323,3 +333,26 @@ class Ee01Service:
             raise CqRefused('EE01_CONTEXT_UNAVAILABLE', 503)
         return {'contract_version': 'ee01-report-readback/1', 'status': row['status'],
                 'context_hash': row['context_hash'], 'context': row['context_json'], 'findings': []}
+
+
+def question_for_slot(manifest,slot):
+    """Full identities win; only governed matrix slots have a suffix."""
+    exact=next((q for q in manifest['questions'] if q['id']==slot),None)
+    if exact is not None: return exact
+    return next((q for q in manifest['questions'] if q['id']=='Q10' and
+                 slot in ['Q10:'+f for f in q.get('feature_ids',[])]),None)
+
+
+def aggregate_effective_units(units):
+    """Existing EE-01 definitions, reusable for any pinned item/version.
+
+    Callers supply one effective unit per session at the snapshot cutoff. A
+    routing eligibility verdict alone must never be passed as actual shown.
+    """
+    counted=[u for u in units if u['qualified']]
+    counts={k:sum(bool(u['shown']) and u['state']==k for u in counted) for k in
+        ('ANSWERED_SUBSTANTIVE','ANSWERED_NON_SUBSTANTIVE','REFUSED','INVALID','SKIPPED','SHOWN_NO_ANSWER')}
+    counts.update(not_shown=sum(not u['shown'] for u in counted),excluded=len(units)-len(counted))
+    Q=len(counted);S=sum(bool(u['shown']) for u in counted);V=counts['ANSWERED_SUBSTANTIVE']
+    A=sum(counts[k] for k in ('ANSWERED_SUBSTANTIVE','ANSWERED_NON_SUBSTANTIVE','REFUSED','INVALID'))
+    return {'Q':Q,'S':S,'A':A,'V':V,'counts':counts}

@@ -1,0 +1,6 @@
+{
+  "health": 200,
+  "stage4_selection": 401,
+  "stage4_review": 401,
+  "scope": "Running app health and authentication enforcement only; no owner approvals or selection writes."
+}

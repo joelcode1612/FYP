@@ -1,0 +1,13 @@
+{
+  "health": {
+    "status": 200
+  },
+  "routing_pool_unauthenticated": {
+    "status": 401
+  },
+  "question_charts_unauthenticated": {
+    "status": 401
+  },
+  "routing_pool_route_registered": true,
+  "authenticated_acceptance": "Not claimed; no authentication bypass or manual browser testing."
+}

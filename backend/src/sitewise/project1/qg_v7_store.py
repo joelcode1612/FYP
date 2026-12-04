@@ -58,13 +58,30 @@ def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
     """
     input_sha = digest(source.model_dump(mode='json', by_alias=True))
     output_sha = digest(output.model_dump(mode='json'))
-    run_id = run_id_for(source, input_sha256=input_sha)
+    # Separate genuinely authorized legacy batch attempts with identical inputs.
+    # Historical V7 run identities retain their original derivation.
+    identity_sha = (digest({'input_sha256':input_sha,'authorization_id':str(authorization_id)})
+                    if receipt.get('generation_contract') == 'P1-QG-FIXED-OPTION-1.0' else input_sha)
+    run_id = run_id_for(source, input_sha256=identity_sha)
     binding = source.binding
     created: list[str] = []
     existing: list[str] = []
 
     with engine.begin() as conn:
         _bind(conn, actor_id)
+        if receipt.get('generation_contract')=='P1-QG-FIXED-OPTION-1.0':
+            # Serialize only the short duplicate-check/write transaction, never
+            # the provider request. Unique ids alone cannot prevent equal stems
+            # arriving concurrently with different authorization identities.
+            conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
+                         {'key':'legacy-qg:'+binding.assessment_id})
+            for question in output.generated_questions:
+                duplicate=conn.execute(text("""SELECT 1 FROM public.m2_qg_v7_questions
+                    WHERE assessment_id=:a AND owner_user_id=:u
+                      AND lower(regexp_replace(btrim(question_json->>'stem'),'\\s+',' ','g'))=
+                          lower(regexp_replace(btrim(:stem),'\\s+',' ','g')) LIMIT 1"""),
+                    {'a':binding.assessment_id,'u':str(actor_id),'stem':question.stem}).first()
+                if duplicate: raise WorkflowHeld('QG_DUPLICATE_EXISTING_QUESTION')
         inserted = conn.execute(text("""
             INSERT INTO public.m2_qg_v7_runs (
                 run_id, assessment_id, owner_user_id, confirmation_id,
@@ -144,6 +161,8 @@ def read(engine, *, actor_id, assessment_id) -> dict:
              WHERE assessment_id = :a
              ORDER BY created_at, temp_key
         """), {'a': str(assessment_id)}).mappings().all()
+        from sitewise.services.live_question_revision import annotate
+        questions=annotate(conn,questions,assessment_id)
     return {'runs': [dict(r) for r in runs],
             'questions': [{**dict(q),
                            'question_json': (json.loads(q['question_json'])
@@ -159,6 +178,10 @@ def decide(engine, *, actor_id, question_row_id, decision: str,
         raise WorkflowHeld('QG_V7_DECISION_NOT_SUPPORTED')
     with engine.begin() as conn:
         _bind(conn, actor_id)
+        from sitewise.services.live_question_revision import adopted,TABLE
+        if adopted(conn) and conn.execute(text(f'SELECT 1 FROM {TABLE} WHERE parent_question_id=:p'),
+            {'p':str(question_row_id)}).scalar():
+            raise WorkflowHeld('QG_QUESTION_VERSION_SUPERSEDED')
         row = conn.execute(text("""
             UPDATE public.m2_qg_v7_questions
                SET state = :decision, decided_by = :actor,

@@ -48,13 +48,14 @@ Map<String, dynamic> _row({
   Map<String, dynamic>? snapshot,
   String title = 'A frozen question stem.',
   String objective = 'Describe something the instrument declares.',
+  String constructId = 'G01_AREA_AFFILIATION',
   bool chartSupported = true,
   String? gate = 'NOT_AUTHORIZED',
   Map<String, dynamic>? explanation = _heldModuleExplanation,
 }) => {
   'question_id': questionId,
   'title': title,
-  'construct_id': 'G01_AREA_AFFILIATION',
+  'construct_id': constructId,
   'response_kind': 'multi_select_with_exclusive_terminals',
   'report_sections': <String>['R02', 'R08'],
   'instrument_gate': gate,
@@ -188,6 +189,50 @@ QuestionCharts _parse(List<Map<String, dynamic>> rows) {
 }
 
 void main() {
+  group('seven-section report admission', () {
+    Map<String, dynamic> admittedIntent(String id) {
+      final spec = conformanceChartPayload();
+      spec['source_provenance'] = 'PRODUCTION';
+      spec['question_id'] = id;
+      spec['campaign_id'] = 'de3121ff-8e96-46dc-9330-1cc438b143a5';
+      (spec['admission'] as Map<String, dynamic>)['real_reportable'] = true;
+      return _row(questionId: id, constructId: 'D01_CONCEPT_INTENT',
+          state: 'MEASURED', spec: spec);
+    }
+
+    testComponents('synthetic previews never become customer findings', (tester) {
+      tester.pumpComponent(_view(_parse([
+        _row(questionId: 'Q05', constructId: 'D01_CONCEPT_INTENT',
+            state: 'MEASURED', spec: syntheticPreviewChartPayload()),
+      ])));
+      expect(find.text('Potential Customers — Stated Interest'), findsNothing);
+      expect(find.textContaining('leading answer'), findsNothing);
+      expect(find.textContaining('no finding to summarise'), findsOneComponent);
+    });
+
+    testComponents('admitted concept-intent measurement supports classification',
+        (tester) {
+      tester.pumpComponent(_view(_parse([admittedIntent('Q05')])));
+      expect(find.text('Potential Customers — Stated Interest'), findsOneComponent);
+      expect(find.textContaining('22 respondent(s) · 44.0%'), findsOneComponent);
+    });
+
+    testComponents('shared response codes do not establish a different construct',
+        (tester) {
+      final row = admittedIntent('Q05');
+      row['construct_id'] = 'OTHER_CONSTRUCT';
+      (row['spec'] as Map<String, dynamic>)['construct_id'] = 'OTHER_CONSTRUCT';
+      tester.pumpComponent(_view(_parse([row])));
+      expect(find.text('Potential Customers — Stated Interest'), findsNothing);
+    });
+
+    testComponents('multiple eligible questions do not choose an arbitrary split',
+        (tester) {
+      tester.pumpComponent(_view(_parse([admittedIntent('Q05'), admittedIntent('Q99')])));
+      expect(find.text('Potential Customers — Stated Interest'), findsNothing);
+    });
+  });
+
   group('question-charts parsing', () {
     test('reads thirteen rows and their declared objective', () {
       final charts = _parse(_thirteen());
@@ -325,7 +370,7 @@ void main() {
       tester.pumpComponent(_view(_parse(_thirteen())));
 
       expect(
-        find.text('Fixed question register — Q01 to Q13'),
+        find.text('Questionnaire Results'),
         findsOneComponent,
       );
       // The panel label names what the block is, not just that one figure is a
@@ -334,11 +379,13 @@ void main() {
         find.textContaining('Demo Mode — Sample Questionnaire Data'),
         findsComponents,
       );
-      // Every panel carries the Explanation state the server sent, and the two
-      // slots no contract fills yet stay fixed sentences.
+      // Every panel carries the one narrative slot the server sent. The two
+      // permanently-empty placeholders (Interpretation, Score) are gone.
       expect(find.textContaining('Explanation withheld.'), findsComponents);
-      expect(find.text('Interpretation not yet available.'), findsComponents);
-      expect(find.text('Score not yet available.'), findsComponents);
+      expect(find.textContaining('Explanation and business implications'),
+          findsComponents);
+      expect(find.text('Interpretation not yet available.'), findsNothing);
+      expect(find.text('Score not yet available.'), findsNothing);
       // The coverage line counts the register rather than asserting a total.
       expect(find.textContaining('of 13 questions carry'), findsOneComponent);
     });
@@ -364,7 +411,7 @@ void main() {
       // must not print a register it never received.
       tester.pumpComponent(_view(null));
 
-      expect(find.text('Fixed question register — Q01 to Q13'), findsNothing);
+      expect(find.text('Questionnaire Results'), findsNothing);
       expect(find.textContaining('Explanation withheld.'), findsNothing);
       expect(
         find.text('R03 · Concept intent distribution — held'),

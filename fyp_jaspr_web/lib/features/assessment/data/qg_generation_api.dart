@@ -324,9 +324,13 @@ final class QgV7Result {
     required this.modelReturned,
     required this.questions,
     required this.unresolvedRequirements,
+    this.dispatches = 0,
+    this.failedRequests = 0,
   });
 
   final String runId;
+  final int dispatches;
+  final int failedRequests;
   final List<String> objectiveIds;
   final int requestedCount;
   final int generatedCount;
@@ -346,6 +350,8 @@ final class QgV7Result {
     final execution = json['execution'] as Map<String, dynamic>? ?? const {};
     return QgV7Result(
       runId: '${json['run_id'] ?? ''}',
+      dispatches: (execution['dispatches'] as num?)?.toInt() ?? 1,
+      failedRequests: (json['results'] as List? ?? const []).where((r) => r is Map && r['validation_result'] == 'EXECUTION_FAILED').length,
       objectiveIds: [for (final id in (json['objective_ids'] as List? ?? [])) '$id'],
       requestedCount: (json['requested_count'] as num?)?.toInt() ?? 0,
       generatedCount: (json['generated_count'] as num?)?.toInt() ?? 0,
@@ -499,8 +505,8 @@ final class QgGenerationApi implements QgGenerationPort {
       QgGenerationResult.fromJson(payload),
     );
   }
-  /// One QG V7 generation: one objective, up to [quantity] new questions, one
-  /// cloud attempt. Replaces the legacy batch call for Stage 4 generation.
+  /// Original legacy requests, executed sequentially: one objective and at
+  /// most one candidate per separately consented cloud call.
   @override
   Future<ApiResult<QgV7Result>> generateV7({
     required String assessmentId,

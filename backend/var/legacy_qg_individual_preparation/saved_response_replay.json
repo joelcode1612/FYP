@@ -1,0 +1,27 @@
+[
+  {
+    "objective_id": "O01",
+    "offline_replay": "DRAFT",
+    "prior_error": "PROHIBITED_DEMAND_CLAIM"
+  },
+  {
+    "objective_id": "O02",
+    "offline_replay": "DRAFT",
+    "prior_error": "PROHIBITED_DEMAND_CLAIM"
+  },
+  {
+    "objective_id": "O04",
+    "offline_replay": "QG_ABSTENTION_CODE_UNRECOGNISED",
+    "prior_error": "QG_ABSTENTION_CODE_UNRECOGNISED"
+  },
+  {
+    "objective_id": "O05",
+    "offline_replay": "DRAFT",
+    "prior_error": "PROHIBITED_DEMAND_CLAIM"
+  },
+  {
+    "objective_id": "O06",
+    "offline_replay": "DRAFT",
+    "prior_error": "PROHIBITED_DEMAND_CLAIM"
+  }
+]

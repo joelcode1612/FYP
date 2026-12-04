@@ -367,12 +367,14 @@ final class CandidateOption {
     required this.label,
     required this.order,
     required this.orderSource,
+    this.exclusive = false,
   });
 
   final String code;
   final String label;
   final int order;
   final String orderSource;
+  final bool exclusive;
 }
 
 /// The owner's review of one candidate. All fields null until reviewed.
@@ -551,6 +553,10 @@ final class QgCandidate {
     this.semanticStatus,
     this.provenanceStatus,
     this.createdAt,
+    this.measurementRules = const {},
+    this.measurementSpecification = const {},
+    this.manualRevision = const {},
+    this.questionPurpose,
   });
 
   final String candidateId;
@@ -596,6 +602,10 @@ final class QgCandidate {
   final String? semanticStatus;
   final String? provenanceStatus;
   final String? createdAt;
+  final Map<String, dynamic> measurementRules;
+  final Map<String, dynamic> measurementSpecification;
+  final Map<String, dynamic> manualRevision;
+  final String? questionPurpose;
 
   factory QgCandidate.fromJson(Map<String, dynamic> json) {
     final rawOptions = json['options'];
@@ -609,6 +619,7 @@ final class QgCandidate {
             label: '${entry['label'] ?? ''}',
             order: entry['order'] is num ? (entry['order'] as num).toInt() : 0,
             orderSource: '${entry['order_source'] ?? 'UNKNOWN'}',
+            exclusive: entry['exclusive'] == true,
           ),
         );
       }
@@ -670,10 +681,29 @@ final class QgCandidate {
       semanticStatus: json['semantic_status'] as String?,
       provenanceStatus: json['provenance_status'] as String?,
       createdAt: json['created_at'] as String?,
+      measurementRules: json['measurement_rules'] is Map
+          ? Map<String, dynamic>.from(json['measurement_rules'] as Map)
+          : const {},
+      measurementSpecification: _candidateMeasurement(json),
+      manualRevision: json['manual_revision'] is Map
+          ? Map<String, dynamic>.from(json['manual_revision'] as Map)
+          : const {},
+      questionPurpose: json['question_purpose'] as String?,
     );
   }
 
   bool get isSimulated => executionMode.toUpperCase() == 'SIMULATED';
+
+  static Map<String, dynamic> _candidateMeasurement(Map<String, dynamic> json) {
+    final body = json['v7_question'];
+    final legacy = body is Map
+        ? body['legacy_candidate']
+        : json['legacy_candidate'];
+    final specification = legacy is Map ? legacy['fixed_measurement'] : null;
+    return specification is Map
+        ? Map<String, dynamic>.from(specification)
+        : const {};
+  }
 
   /// `true` only when the server states a ledger run exists **and** the provider
   /// is not the simulator. The two conditions are separate on purpose: a
@@ -1838,6 +1868,28 @@ final class StageFourFiveApi implements StageFourFivePort {
       'request_id': _requestId(),
       ...echo,
     },
+  );
+
+  /// The authoritative accepted-question pool for one confirmation.
+  ///
+  /// This is the read `confirmed-question-pool` serves: every question the
+  /// server holds as accepted for this revision and confirmation, with its
+  /// `candidate_id`. Stage 4 verifies a confirmation pass against it rather
+  /// than against its own report lines, because the server is the only place
+  /// the answer exists.
+  Future<ApiResult<List<Map<String, dynamic>>>> confirmedPool({
+    required String assessmentId,
+    required int expectedRevision,
+    required String confirmationId,
+  }) => _call(
+    '$_workflow/${Uri.encodeComponent(assessmentId)}/confirmed-question-pool'
+    '?expected_revision=$expectedRevision'
+    '&confirmation_id=${Uri.encodeQueryComponent(confirmationId)}',
+    (json) => [
+      for (final row
+          in (json['questions'] as List? ?? const []).whereType<Map>())
+        Map<String, dynamic>.from(row),
+    ],
   );
 
   Future<ApiResult<List<Map<String, dynamic>>>> canonicalObjectives({

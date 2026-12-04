@@ -88,7 +88,7 @@ void main() {
     if (!client.receipt.isCompleted) client.receipt.complete();
   });
 
-  testComponents('Restored V3 mounts one submit action and no concept-preview controls', (tester) async {
+  testComponents('Restored V3 mounts one context-aware Stage 2 action and no removed panels', (tester) async {
     tester.pumpComponent(const M2WorkflowPanel(
       assessmentId: fixture.mid,
       requireExplicitId: true,
@@ -97,7 +97,11 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Submit & Continue to Stage 3'), findsOneComponent);
+    // Nothing is confirmed yet, so the single action offers confirmation.
+    expect(find.text('Confirm Business Declaration'), findsOneComponent);
+    expect(find.text('Reconfirm Business Declaration'), findsNothing);
+    expect(find.text('Continue to Research Objectives'), findsNothing);
+    expect(find.text('Submit & Continue to Stage 3'), findsNothing);
     expect(find.text('Review business declaration'), findsNothing);
     expect(find.text('Confirm business declaration'), findsNothing);
     expect(find.text('Draft concept preview'), findsNothing);
@@ -109,7 +113,10 @@ void main() {
     expect(find.textContaining('This business declaration is confirmed'), findsNothing);
     expect(find.text('Business description and candidate BDJ'), findsNothing);
     expect(find.text('No evaluation has been read for this revision'), findsNothing);
-    expect(find.text('Your progress'), findsOneComponent);
+    // The technical instrument banner is gone; the questionnaire itself is not.
+    expect(find.textContaining('12 question definitions'), findsNothing);
+    expect(find.textContaining('conditional D1'), findsNothing);
+    expect(find.text('Declaration progress'), findsOneComponent);
     expect(client.calls.where((call) => call.contains('concept-preview')), isEmpty);
   });
 
@@ -126,7 +133,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.click(find.ancestor(
-      of: find.text('Submit & Continue to Stage 3'),
+      of: find.text('Confirm Business Declaration'),
       matching: find.tag('button'),
     ));
     await tester.pump();

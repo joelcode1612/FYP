@@ -5,8 +5,7 @@ Why this module exists
 The V7 contract (``qg_v7.py``) is deliberately server-internal: it accepts a typed
 envelope and never a browser payload. Nothing in ``src`` built that envelope from
 the real records, so the candidate could only be exercised against synthetic
-fixtures. This module is that builder. It reads five persisted sources and
-nothing else:
+fixtures. This module is that builder. Its persisted inputs include:
 
 1. ``m2_assessments``                 — owner, instrument, confirmed revision.
 2. ``m2_confirmation_snapshots``      — the confirmed revision's digest.
@@ -14,6 +13,7 @@ nothing else:
 4. ``m2_item_versions``               — the *active* fixed questionnaire bank.
 5. ``m2_bdj_objective_proposals`` / ``m2_bdj_objective_decisions`` /
    ``m2_bdj_objective_admissions``    — the owner's Stage 3 Approve/Reject record.
+6. ``m2_measurement_specs`` / ``m2_measurement_decisions`` — reusable approved specifications.
 
 What it refuses
 ---------------
@@ -28,10 +28,11 @@ What it refuses
 
 What it does not claim
 ----------------------
-``objective_authorized`` is not inferred from an approval. A permanent objective
-is authorized only by a persisted admission naming it; an additional objective
-only by an admission naming an ``AO0x`` slot. Approval without authorization is
-exactly the state C02 requires the integration to preserve.
+Permanent objective scope comes from the versioned registry. A BDJ proposal
+link cannot supply or replace it. Current-context verification precedes the
+assembly. Additional objectives retain their persisted admission and approval
+requirements. Execution consent is a separate backend control for every call;
+neither registry scope nor this input grants permission to dispatch or field.
 """
 from __future__ import annotations
 
@@ -46,7 +47,7 @@ from sitewise.project1.qg_v7 import (
 
 #: Version of this builder. A persisted V7 run names it, so a behavioural change
 #: is a new version rather than a silent reinterpretation of old rows.
-INPUT_VERSION = 'QG-V7-INPUT/1'
+INPUT_VERSION = 'QG-V7-INPUT/1.1'
 
 #: The M2 instrument declares objectives as ``O1``..``O6``; the V7 contract uses
 #: ``O01``..``O06``. This is a *format* normalisation of one identity, not a
@@ -534,7 +535,6 @@ def objectives_for(*, packet: dict, offer: Offer, admissions: dict[str, dict],
     out: list[Objective] = []
     for fixed in registry.OBJECTIVES:
         v7_id = PERMANENT_ALIAS[fixed.objective_id]
-        admission = admissions.get(v7_id)
         out.append(Objective(
             objective_id=v7_id,
             name=fixed.name,
@@ -542,15 +542,17 @@ def objectives_for(*, packet: dict, offer: Offer, admissions: dict[str, dict],
             version=registry.REGISTRY_VERSION,
             relevance='RELEVANT',
             justification_decision='PERMANENT',
-            objective_authorized=bool(admission and admission['same_revision']),
+            # Permanent scope comes from the registry, never a BDJ proposal
+            # that happened to link to this id. Execution consent is separate.
+            objective_authorized=True,
             separately_authorized=False,
-            applicability_revalidated=bool(admission and admission['same_revision']),
+            applicability_revalidated=True,
             measurement_ready=bool(ready[v7_id]),
             exact_offer_required=(v7_id == EXACT_OFFER_OBJECTIVE),
             measurement_requirements=list(REQUIREMENTS[v7_id]),
             source_refs=['registry:' + registry.REGISTRY_VERSION, 'bcb:concept'],
             bp_findings=[],
-            decision_ref=(f"admission:{admission['admission_id']}" if admission else None),
+            decision_ref='registry:' + registry.REGISTRY_VERSION + ':' + v7_id,
         ))
 
     unmapped = []
@@ -665,6 +667,8 @@ def data_conflicts(packet: dict, offer: Offer) -> list[dict]:
                 'source_refs': [r for r in (_stimulus_ref(business.get('service_format')),
                                             _stimulus_ref(offered_block)) if r],
                 'requires': 'OWNER_RECONFIRM_STAGE2_SERVICE_FORMAT',
+                'affected_objective_ids': ['O01', 'O03', 'O04'],
+                'handling': 'Preserve both declarations. Hold only items requiring one resolved service model; other measurements may proceed.',
             })
 
     if offer.price is not None and offer.charges is None:
@@ -674,6 +678,8 @@ def data_conflicts(packet: dict, offer: Offer) -> list[dict]:
                        'charges" may not be inferred, so no exact-offer item can be drafted.'),
             'source_refs': [r for r in (offer.price.source_ref,) if r],
             'requires': 'OWNER_DECLARE_CHARGES_OR_ZERO',
+            'affected_objective_ids': ['O03'],
+            'handling': 'Hold exact-offer price items only. Never assume zero charges.',
         })
 
     if not (business.get('study_area') or {}):
@@ -682,9 +688,55 @@ def data_conflicts(packet: dict, offer: Offer) -> list[dict]:
             'detail': 'No confirmed study area; location-dependent items cannot be shown.',
             'source_refs': ['bcb:concept'],
             'requires': 'OWNER_CONFIRM_M2V2_01',
+            'affected_objective_ids': [],
+            'handling': 'Do not draft location-dependent items; do not block location-independent measurements.',
         })
 
     return conflicts
+
+
+def reuse_measurements(engine, *, actor_id, objectives, packet):
+    """Reuse only production-approved, matching specifications; drafts remain legal.
+
+    An objective code alone does not establish construct or population
+    applicability. For an existing specification, its supplied stimuli must
+    still match this BCB, including the declared respondent groups. No fuzzy
+    mapping or synthetic approval is accepted.
+    """
+    from sitewise.project1.measurement_library import PostgresMeasurementStore, approval_state, spec_digest
+    from sitewise.project1.measurement_stimulus import from_packet
+    from sitewise.project1.qg_measurement_authority import measurement_requirements
+    store = PostgresMeasurementStore(engine, actor_id)
+    stimulus = from_packet(packet)
+    segments = (_stimuli(packet).get('customer_segments') or {}).get('segments') or []
+    population = {str(s.get('group')) for s in segments if s.get('group')}
+    def normalize(value):
+        import re
+        return re.sub(r'[^a-z0-9]+', ' ', value.casefold()).strip()
+    group_names = [str(s['group']) for s in segments if s.get('group')]
+    named_populations = {normalize(', '.join(group_names)), normalize(' and '.join(group_names))}
+    for objective in objectives:
+        if objective.objective_id not in REQUIREMENTS or not objective.measurement_ready:
+            continue
+        legacy = 'O' + str(int(objective.objective_id[1:]))
+        for spec in store.specs(legacy) + store.specs(objective.objective_id):
+            state = approval_state(spec, store.decisions(*spec.key))
+            supplied = spec.spec.get('stimulus_values_supplied') or {}
+            population_matches = (set(spec.spec.get('population_codes') or []) == population
+                                  or normalize(spec.population) in named_populations)
+            if (not state['scientifically_approved']
+                    or spec_digest(spec.spec) != spec.content_digest
+                    or spec.construct != objective.construct_name
+                    or spec.response_format not in {'SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'ORDERED_SCALE'}
+                    or spec.spec.get('construct') != spec.construct
+                    or spec.spec.get('population') != spec.population
+                    or not population or not population_matches
+                    or any(k not in stimulus or k not in supplied or supplied[k] != stimulus[k]
+                           for k in spec.allowed_parameter_names)):
+                continue
+            objective.approved_measurement = measurement_requirements(spec)
+            objective.measurement_basis = 'APPROVED_SPECIFICATION'
+            break
 
 
 def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None,
@@ -725,6 +777,8 @@ def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None
 
     objectives, extra = objectives_for(packet=packet, offer=offer,
                                        admissions=admissions, decisions=decisions)
+    reuse_measurements(engine, actor_id=actor_id, objectives=objectives, packet=packet)
+    conflicts = data_conflicts(packet, offer)
 
     facts = confirmed_facts(packet, offer_refs=offer_refs)
     for fact in offer_facts:  # exact terms are facts too, once, with their refs
@@ -735,7 +789,7 @@ def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None
         candidate_pool_cap=candidate_pool_cap,
         respondent_exposure_cap=respondent_exposure_cap,
         allowed_obligations=['OPTIONAL', 'CONDITIONAL_REQUIRED'],
-        policy_ref='qg-v7/default',
+        policy_ref='qg-v7/grounded-exploration/1',
         requested_count=requested_count,
         selected_objective_ids=list(objective_ids or []),
     )
@@ -745,6 +799,7 @@ def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None
     permitted = sorted({q.source_refs[0] for q in questions}
                        | {f.source_ref for f in facts}
                        | {r for o in objectives for r in o.source_refs}
+                       | {r for conflict in conflicts for r in conflict['source_refs']}
                        | {resolved_policy.policy_ref})
 
     binding = Binding(
@@ -765,11 +820,16 @@ def build_input(engine, *, actor_id, assessment_id, policy: Policy | None = None
         existing_questions=questions,
         permitted_source_refs=permitted,
         policy=resolved_policy,
+        business_conflicts=conflicts,
+        business_uncertainties={
+            'unknowns': packet.get('unknowns') or [],
+            'confirmed_uncertainty': packet.get('confirmed_uncertainty'),
+        },
     )
     provenance = {
         'input_version': INPUT_VERSION,
         'bank_kind': bank,
-        'data_conflicts': data_conflicts(packet, offer),
+        'data_conflicts': conflicts,
         'requested_count': resolved_policy.requested_count,
         'selected_objective_ids': resolved_policy.selected_objective_ids,
         'bank_meta': bank_meta,

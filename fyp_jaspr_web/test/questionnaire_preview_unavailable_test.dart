@@ -172,7 +172,7 @@ void main() {
     // design's café sample, which is what a fallback would look like.
     expect(find.text('How often do you visit a café?'), findsNothing);
     expect(find.textContaining('Governed core question'), findsNothing);
-    expect(find.text('Question list'), findsOneComponent);
+    expect(find.text('Questionnaire'), findsOneComponent);
 
     // Publication is stated and refused: the readiness chip says so, the
     // control's caption says so, and the service was never asked.

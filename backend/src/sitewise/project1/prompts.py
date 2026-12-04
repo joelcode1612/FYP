@@ -964,9 +964,22 @@ QG_FIXED_OPTION_ARMS.update({
 # its multi-question contract cannot use the historical one-candidate DB index.
 from sitewise.project1.qg_prompt_v7 import ROLE as _QG_V7_ROLE, INSTRUCTION as _QG_V7_INSTRUCTION
 PROMPTS['QG_V7_DRAFT_02_CANDIDATE'] = Prompt(
-    'qg-v7-draft-02', _QG_V7_ROLE, _QG_V7_INSTRUCTION)
+    'qg-v7-draft-02.2', _QG_V7_ROLE, _QG_V7_INSTRUCTION)
 
-QG_PRODUCTION_PROMPT_KEY_DEFAULT = 'QG_FIXED_OPTION_V6_2_2'
+_restored_fixed = PROMPTS['QG_FIXED_OPTION']
+PROMPTS['QG_FIXED_OPTION_REGISTRY'] = Prompt(
+    'QG-FIXED-OPTION-4-REGISTRY-BATCH-1', _restored_fixed.role,
+    _restored_fixed.instruction + '\nPermanent objective authority comes from the server-bound registry, not a BDJ proposal. '
+    'Use the supplied current confirmed BCB projection and preserve conflicts and unknowns. '
+    'A relevant hypothetical customer suggestion may extend beyond confirmed offerings, but explicitly label it hypothetical; never assert it is offered. '
+    'Prefix justification with VALIDATION: or EXPLORATION: to identify its purpose. '
+    'Return an object with questions: an array of {objective_id, candidate}; candidate follows the legacy fixed-option schema. '
+    'The legacy instructions apply independently to EACH candidate; one bad candidate does not invalidate other candidates. Supported response_format for this application is SINGLE_CHOICE, MULTIPLE_CHOICE or ORDERED_SCALE. '
+    'Hypothetical exploratory alternatives are permitted when relevant to the objective, clearly conditional and not asserted as confirmed business products. '
+    'maximum_questions is the maximum TOTAL question count, not objective count. One objective may produce multiple distinct questions. Do not force equal allocation or pad. '
+    'Use only selected_objective_ids; no objective_coverage, objective_evaluations, requirement_partition or evidence_gaps. '
+    'Do not evaluate fallback coverage or require global coverage before drafting candidates.')
+QG_PRODUCTION_PROMPT_KEY_DEFAULT = 'QG_FIXED_OPTION'
 
 #: Keys an operator may select through the environment override. Deliberately a
 #: closed set: the override is a rollback lever, not a general prompt switch.
@@ -1260,3 +1273,25 @@ PROMPTS['BDJ_M2V2_APPROACH_B'] = Prompt(
        'overall_note': 'One unverified price expectation was identified; it is already covered by an existing objective.'}),),
 )
 
+
+
+# Compact wire amendment of the demonstrated individual prompt, not a batch or
+# another engine. The individual validator restores the deterministic projections.
+_compact_instruction=PROMPTS['QG_FIXED_OPTION'].instruction
+_compact_instruction=_compact_instruction.replace('response_options and response_codes: at most 12 each, and the same count. ','')
+a=_compact_instruction.index('routing is an object keyed')
+b=_compact_instruction.index('denominator_specification names',a)
+_compact_instruction=_compact_instruction[:a]+_compact_instruction[b:]
+a=_compact_instruction.index('When fixed_measurement is supplied, its options must carry')
+_compact_instruction=_compact_instruction[:a]
+_compact_instruction += ('Return measurement fields once inside fixed_measurement; omit top-level response_options, response_codes, routing, construct_interpretation, measurement_description, limitations and reference_period. '
+    'The server copies interpretation, construct, limitations and reference period from fixed_measurement and derives option projections and END routing from its options. '
+    'Use concise justification and limitations; retain construct, population, selection limits, reference period when applicable, interpretation, denominator codes and source citations. '
+    'No extra narrative or duplicate question text in explanations. One individual candidate only.')
+PROMPTS['QG_FIXED_OPTION_COMPACT']=Prompt('QG-FIXED-OPTION-4-CAND-COMPACT-1',
+    PROMPTS['QG_FIXED_OPTION'].role,_compact_instruction)
+
+# Owner-authorized whole confirmed pool variant; execution still requires exact consent.
+PROMPTS['ROUTING_DESIGN_POOL'] = Prompt(
+    _routing_design.POOL_PROMPT_VERSION, _routing_design.POOL_ROLE,
+    _routing_design.pool_instruction())

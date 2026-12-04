@@ -1,0 +1,19 @@
+{
+  "model_requested": "deepseek-v4.1-flash-1017",
+  "model_returned": "deepseek-v4.1-flash-1017",
+  "max_tokens": 12000,
+  "identity_verified": true,
+  "http_status": 200,
+  "usage": {
+    "prompt_tokens": 18264,
+    "completion_tokens": 2684,
+    "total_tokens": 20948
+  },
+  "finish_reason": "stop",
+  "provider_reported_cost": null,
+  "cost_currency": null,
+  "schema_validation": "VALID",
+  "dispatched": true,
+  "dispatch_attempted": true,
+  "response_sha256": "8d5cbc27f9081292ecd83fa948f4a1a6655df16947f87f70c054999bf8abdd3e"
+}

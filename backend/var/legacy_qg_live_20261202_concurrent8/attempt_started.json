@@ -1,0 +1,14 @@
+{
+  "owner_authorized": true,
+  "maximum_cloud_calls": 8,
+  "maximum_concurrency": 8,
+  "request_id": "cd9f25b3-3fea-45e3-90ca-74bc35675e57",
+  "model": "deepseek-v4.1-flash-1017",
+  "objectives": [
+    "O01",
+    "O02",
+    "O05",
+    "O06"
+  ],
+  "no_retries": true
+}

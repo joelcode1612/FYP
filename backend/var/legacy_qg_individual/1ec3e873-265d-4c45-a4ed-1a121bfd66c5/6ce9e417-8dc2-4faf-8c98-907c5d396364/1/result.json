@@ -1,0 +1,344 @@
+{
+  "request_number": 1,
+  "objective_id": "O01",
+  "purpose": "VALIDATION",
+  "measurement_intent": "Interest in the confirmed concept; do not resolve contradictory service declarations.",
+  "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+  "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+  "bcb_revision": 37,
+  "bcb_fingerprint": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+  "started_at": "2026-12-02T10:53:43.195433+00:00",
+  "input_bytes": 15649,
+  "model": "deepseek-v4.1-flash-1017",
+  "authorization_id": "1d1e969f-2418-4256-8a31-e496d9361ca9",
+  "validation_seconds": 0.036,
+  "persistence_seconds": 0.058,
+  "persisted_question_ids": [
+    "d3cbde63-5e42-5d38-83a6-afbde0b3cc28"
+  ],
+  "run_id": "1f623727-1be9-5901-a119-ff8ca6f11020",
+  "validation_result": "VALID",
+  "cloud_attempted": true,
+  "provider_started_campaign_seconds": 0.8383295999956317,
+  "provider_seconds": 28.404,
+  "candidate": {
+    "decision": "DRAFT",
+    "question": "How interested would you be in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with a convenience emphasis and social-meeting occasion, aimed at office workers and visitors?",
+    "justification": "Within O01, a fixed single-choice stated-interest item is phraseable from confirmed concept, location, product, audience and occasion facts. The wording avoids the unresolved DINE_IN versus TAKEAWAY conflict and does not treat it as settled. It measures stated interest only, not demand, purchase, price response or service-format preference.",
+    "construct_interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+    "response_options": [
+      "Very interested",
+      "Somewhat interested",
+      "Neither interested nor uninterested",
+      "Somewhat uninterested",
+      "Not at all interested"
+    ],
+    "response_codes": [
+      "VI",
+      "SI",
+      "NE",
+      "SU",
+      "NI"
+    ],
+    "routing": {
+      "VI": "END",
+      "SI": "END",
+      "NE": "END",
+      "SU": "END",
+      "NI": "END"
+    },
+    "reference_period": "Not applicable; current stated interest at time of survey.",
+    "measurement_description": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+    "denominator_specification": "Codes VI, SI, NE, SU and NI are in the denominator; no codes are excluded. Exactly one option is required, so each respondent contributes once.",
+    "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+    "unresolved_assumptions": [
+      "Service format remains unresolved: DINE_IN primary versus TAKEAWAY offered. The item omits service-format wording and cannot be read as format preference.",
+      "Office-worker and visitor membership is self-identified; verification is a later sampling task, not a precondition for this item.",
+      "Stated interest is not behavioral demand or purchase intent."
+    ],
+    "missing_business_facts": [],
+    "used_confirmed_facts": [
+      "bcb:concept",
+      "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+      "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+      "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+      "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+      "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+      "12"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "ORDERED_SCALE",
+      "construct": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+      "population": "Intended customer groups: office workers and visitors in Selangor, Malaysia.",
+      "reference_period": "Not applicable; current stated interest at time of survey.",
+      "options": [
+        {
+          "code": "VI",
+          "label": "Very interested",
+          "order": 0,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "SI",
+          "label": "Somewhat interested",
+          "order": 1,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "NE",
+          "label": "Neither interested nor uninterested",
+          "order": 2,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "SU",
+          "label": "Somewhat uninterested",
+          "order": 3,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "code": "NI",
+          "label": "Not at all interested",
+          "order": 4,
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+      "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+      "unit": ""
+    }
+  },
+  "execution": {
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 8000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 3974,
+      "completion_tokens": 4901,
+      "total_tokens": 8875
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "4f0f911e613a9334bbcd340c0f506fb6ae19b50d069b2deabc5bef49d0fcc521",
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "duration_seconds": 28.404
+  },
+  "persisted_question": {
+    "stem": "How interested would you be in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with a convenience emphasis and social-meeting occasion, aimed at office workers and visitors?",
+    "options": [
+      {
+        "code": "VI",
+        "label": "Very interested",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "SI",
+        "label": "Somewhat interested",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "NE",
+        "label": "Neither interested nor uninterested",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "SU",
+        "label": "Somewhat uninterested",
+        "exclusive": false,
+        "basis": null
+      },
+      {
+        "code": "NI",
+        "label": "Not at all interested",
+        "exclusive": false,
+        "basis": null
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 1,
+    "applicability": [],
+    "measurement_requirements": [],
+    "source_refs": [
+      "objective:O01",
+      "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+      "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+      "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+      "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30",
+      "bcb:M2V2-17@cf1f6a437df46aa40c30b2660c641f06be0459f696df7f447e17a507fbfd71d8",
+      "bcb:M2V2-16@5eccc3adbcae47a8790ad3bcaf2411ac565165469ed63a6ca21fd5af49e8b71f",
+      "bcb:concept",
+      "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+      "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+      "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+      "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+      "bcb:M2V2-19@910075a2305d150b611c0926ffb12c96b42178c628993c42e9a4926fbedcdadb",
+      "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c"
+    ],
+    "open_ended": false,
+    "legacy_candidate": {
+      "decision": "DRAFT",
+      "question": "How interested would you be in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with a convenience emphasis and social-meeting occasion, aimed at office workers and visitors?",
+      "justification": "Within O01, a fixed single-choice stated-interest item is phraseable from confirmed concept, location, product, audience and occasion facts. The wording avoids the unresolved DINE_IN versus TAKEAWAY conflict and does not treat it as settled. It measures stated interest only, not demand, purchase, price response or service-format preference.",
+      "construct_interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+      "response_options": [
+        "Very interested",
+        "Somewhat interested",
+        "Neither interested nor uninterested",
+        "Somewhat uninterested",
+        "Not at all interested"
+      ],
+      "response_codes": [
+        "VI",
+        "SI",
+        "NE",
+        "SU",
+        "NI"
+      ],
+      "routing": {
+        "VI": "END",
+        "SI": "END",
+        "NE": "END",
+        "SU": "END",
+        "NI": "END"
+      },
+      "reference_period": "Not applicable; current stated interest at time of survey.",
+      "measurement_description": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+      "denominator_specification": "Codes VI, SI, NE, SU and NI are in the denominator; no codes are excluded. Exactly one option is required, so each respondent contributes once.",
+      "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+      "unresolved_assumptions": [
+        "Service format remains unresolved: DINE_IN primary versus TAKEAWAY offered. The item omits service-format wording and cannot be read as format preference.",
+        "Office-worker and visitor membership is self-identified; verification is a later sampling task, not a precondition for this item.",
+        "Stated interest is not behavioral demand or purchase intent."
+      ],
+      "missing_business_facts": [],
+      "used_confirmed_facts": [
+        "bcb:concept",
+        "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+        "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+        "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+        "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+        "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+        "12"
+      ],
+      "abstention_code": null,
+      "fixed_measurement": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "ORDERED_SCALE",
+        "construct": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+        "population": "Intended customer groups: office workers and visitors in Selangor, Malaysia.",
+        "reference_period": "Not applicable; current stated interest at time of survey.",
+        "options": [
+          {
+            "code": "VI",
+            "label": "Very interested",
+            "order": 0,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SI",
+            "label": "Somewhat interested",
+            "order": 1,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NE",
+            "label": "Neither interested nor uninterested",
+            "order": 2,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SU",
+            "label": "Somewhat uninterested",
+            "order": 3,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NI",
+            "label": "Not at all interested",
+            "order": 4,
+            "lower": null,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior.",
+        "limitations": "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest.",
+        "unit": ""
+      }
+    },
+    "temp_key": "TMP_LEGACY_1D1E969F241842568A31E496D9361CA9",
+    "objective_id": "O01",
+    "measurement_purpose": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+    "rationale": "Within O01, a fixed single-choice stated-interest item is phraseable from confirmed concept, location, product, audience and occasion facts. The wording avoids the unresolved DINE_IN versus TAKEAWAY conflict and does not treat it as settled. It measures stated interest only, not demand, purchase, price response or service-format preference.",
+    "obligation": "OPTIONAL",
+    "limitations": [
+      "The declared primary service model DINE_IN conflicts with offered TAKEAWAY formats; this item avoids service-format wording and does not resolve that conflict. It cannot estimate format preference, demand, price sensitivity, product availability, package size or profitability. Office-worker/visitor membership is self-identified; sampling verification is later. No reference period applies to current stated interest."
+    ],
+    "response_format": "ORDERED_SCALE",
+    "measurement_rules": {
+      "construct": "Stated interest in a planned café concept in Selangor offering filter coffee (12 oz) and chicken puff, with convenience emphasis and social-meeting occasion, aimed at office workers and visitors.",
+      "population": "Intended customer groups: office workers and visitors in Selangor, Malaysia.",
+      "reference_period": "Not applicable; current stated interest at time of survey.",
+      "denominator_codes": [
+        "VI",
+        "SI",
+        "NE",
+        "SU",
+        "NI"
+      ],
+      "non_substantive_codes": [],
+      "interpretation": "Ordered 5-point stated-interest scale: VI=very interested; SI=somewhat interested; NE=neither interested nor uninterested; SU=somewhat uninterested; NI=not at all interested. Higher order indicates greater stated interest. Exactly one option is required. Measures stated interest in the described concept only; it is not service-format preference, purchase intent, demand, or observed behavior."
+    },
+    "question_purpose": "VALIDATION",
+    "business_anchor": null
+  },
+  "completed_at": "2026-12-02T10:54:11.905261+00:00",
+  "total_seconds": 28.71,
+  "campaign_elapsed_seconds": 29.341
+}

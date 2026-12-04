@@ -102,7 +102,11 @@ class M2Service:
         instrument = self.repo.get_instrument(instrument_id)
         if not instrument_is_usable(instrument):
             raise NotFoundError("Authorized instrument version not found.")
-        return {"instrument": instrument, "items": self.repo.list_items(instrument_id)}
+        items=self.repo.list_items(instrument_id)
+        if instrument.get('code')=='M2V3_RESTORED':
+            from sitewise.modules.decision_engine.domain.restored_v3_stage2 import project_f2_encoding
+            items=[project_f2_encoding(item) for item in items]
+        return {"instrument": instrument, "items": items}
 
     def create_assessment(self, instrument_id: UUID, actor_id: UUID) -> dict:
         instrument = self.repo.get_instrument(instrument_id)

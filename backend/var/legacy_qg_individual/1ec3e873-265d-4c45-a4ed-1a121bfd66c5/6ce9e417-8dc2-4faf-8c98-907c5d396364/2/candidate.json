@@ -1,0 +1,64 @@
+{
+  "decision": "DRAFT",
+  "question": "If a café in Selangor offered filter coffee (12 oz) and chicken puff, in which of the following situations, if any, could it be useful to you? Select all that apply.",
+  "justification": "DRAFT: O01 can be measured with a fixed-option occasion-usefulness item using the confirmed café concept, Selangor, filter coffee 12 oz, chicken puff, convenience emphasis, office-worker/visitor groups and social-meeting occasion. The service-format conflict is unresolved, so the item avoids asserting dine-in or takeaway. No price, demand or availability is implied.",
+  "denominator_specification": "Codes SOCIAL_MEETINGS, WORKDAY_BREAK, MEETING_COLLEAGUES, VISITOR_STOP are in the denominator; code NONE is reported separately and excluded from occasion-usefulness shares.",
+  "unresolved_assumptions": [
+    "Service format remains unresolved: declared DINE_IN versus offered TAKEAWAY; the item avoids asserting either.",
+    "'Visitors' is a broad intended customer group and may need a sampling definition.",
+    "The concept is hypothetical; products are confirmed but availability and price are not asserted.",
+    "The occasion list may not exhaust all possible uses."
+  ],
+  "missing_business_facts": [],
+  "used_confirmed_facts": [
+    "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156",
+    "bcb:concept",
+    "bcb:M2V2-01@fe6c6a137d0aca9e5a39671aae65f30653bad81df9ed66aa9b995b920394fb10",
+    "bcb:M2V2-04@c03dfd983f0a1d1c4ff2a9697ef6bc3072ce02a23dadad20188f8fbda6c59227",
+    "bcb:M2V2-06@93ecb0c05d4ae57d203c72125a719b7fa4e587694fcfa253b8fa541c31f9da24",
+    "bcb:M2V2-07@300f077a5516c2e867be23421aa5ebba6d40bd6a9f7077e080a07794d8366e7c",
+    "12"
+  ],
+  "abstention_code": null,
+  "fixed_measurement": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "response_format": "MULTIPLE_CHOICE",
+    "construct": "Perceived situational usefulness (occasion-based interest) in a hypothetical café concept offering filter coffee (12 oz) and chicken puff in Selangor.",
+    "population": "Office workers and visitors in Selangor.",
+    "options": [
+      {
+        "code": "SOCIAL_MEETINGS",
+        "label": "Social meetings with friends or family",
+        "order": 0
+      },
+      {
+        "code": "WORKDAY_BREAK",
+        "label": "A quick break during the workday",
+        "order": 1
+      },
+      {
+        "code": "MEETING_COLLEAGUES",
+        "label": "Meeting colleagues or other office workers",
+        "order": 2
+      },
+      {
+        "code": "VISITOR_STOP",
+        "label": "A convenient stop while visiting Selangor",
+        "order": 3
+      },
+      {
+        "code": "NONE",
+        "label": "None of these situations",
+        "order": 4
+      }
+    ],
+    "min_selections": 1,
+    "max_selections": 4,
+    "exclusive_codes": [
+      "NONE"
+    ],
+    "interpretation": "Higher selection of occasion codes indicates broader perceived situational usefulness of the hypothetical café concept; NONE indicates no listed occasion. This is occasion-based interest, not purchase intent or demand. NONE is exclusive.",
+    "limitations": "Service format is unresolved (DINE_IN vs TAKEAWAY); the item deliberately omits format. 'Visitors' is broad. The concept is hypothetical; no price, availability or demand is confirmed. The occasion list may not exhaust all uses.",
+    "unit": "N/A; categorical item, not a numeric range."
+  }
+}

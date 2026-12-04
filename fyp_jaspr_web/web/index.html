@@ -24,10 +24,28 @@
   <link rel="stylesheet" type="text/css" href="/staff-mfa.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link rel="stylesheet"
+  <!-- First-screen priority: the app bundle is the only asset without which
+       the page cannot render, and it is requested last of fifteen deferred
+       scripts. A preload starts it during the stylesheet phase instead of
+       after three.js, Leaflet and MapLibre have been queued ahead of it. -->
+  <link rel="preload" as="script" href="/main.client.dart.js" fetchpriority="high" />
+  <!-- Icon fonts, loaded without blocking first paint. As plain stylesheets
+       these were two cross-origin round-trips on the critical path, so the
+       spinner could not be replaced until a third-party origin answered. The
+       print-media swap pattern fetches them at low priority and applies them
+       when they arrive; `display=block` is kept so a Material glyph never
+       flashes its ligature name, and the <noscript> pair keeps the icons for
+       a browser with scripting disabled. -->
+  <link rel="stylesheet" media="print" onload="this.media='all'"
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
-  <link rel="stylesheet"
+  <link rel="stylesheet" media="print" onload="this.media='all'"
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
+  </noscript>
   <link rel="stylesheet" href="/assessment-workflow.css" />
   <link rel="stylesheet" href="/research_workflow_panel.css" />
   <link rel="stylesheet" href="/project1_research_stages.css" />
@@ -65,6 +83,10 @@
        supplied design, scoped to .cq5 so it cannot reach the sidebar, the top
        bar or any other page. -->
   <link rel="stylesheet" href="/sitewise_cq_step5.css" />
+  <!-- Stage 5 Questionnaire Review & Publication: prototyped layout transcribed
+       onto the existing native Jaspr classes. Loaded after sitewise_cq_step5.css
+       and scoped under .cq5, so no other page is restyled. -->
+  <link rel="stylesheet" href="/sitewise_stage5_publication.css" />
   <!-- PROJECT1 v1.5 four-step research flow. Three scoped sheets:
        .ao-* assessment overview list, .m1-* Step 1 M2 editor, and .af-* the
        flow host + shared four-step stepper. Each is scoped to its own prefix

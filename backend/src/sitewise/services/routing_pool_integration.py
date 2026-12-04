@@ -1,0 +1,252 @@
+"""Read-only integration of the authoritative pool with AR and chart metadata."""
+from sitewise.project1.contracts import WorkflowHeld
+from sitewise.db.m2_session import m2_session_for,get_m2_engine
+from sitewise.project1.qg_v7_input import load_confirmed_context
+from sitewise.services import confirmed_question_pool
+from sitewise.project1.routing_design_context import build_confirmed_pool_context
+from sitewise.project1.routing_design_prompt import build_prompt
+from sitewise.project1.chart_question_source import source_from_confirmed_question
+
+
+def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
+    binding=load_confirmed_context(engine,actor_id=actor_id,assessment_id=assessment_id)
+    if expected_revision is not None and int(expected_revision)!=int(binding['revision']):
+        raise WorkflowHeld('RD_CURRENT_REVISION_REQUIRED')
+    with m2_session_for(actor_id) as session:
+        pool=confirmed_question_pool.build(session=session,actor_id=actor_id,assessment_id=assessment_id,
+            revision=binding['revision'],confirmation_id=binding['confirmation_id'])
+    questions=pool['questions'];blocked=[]
+    prompt=None;context=None;charts=[]
+    if questions:
+        context=build_confirmed_pool_context(pool)
+        prompt=build_prompt(context)
+        for q in questions:
+            source=source_from_confirmed_question(q)
+            charts.append({'question_id':source.question_id,'question_version':source.question['version'],
+                'objective_id':q['objective_id'],'title':source.question['stem'],
+                'construct_id':source.question['construct'],'research_objective':q['objective_id'],
+                'report_sections':[],'instrument_gate':source.gate,
+                'permitted_claim':source.question['measurement_specification'].get('interpretation',''),
+                'prohibited_inference':'No demand, viability or prediction claim. Draft measurement authority is not reporting authority.',
+                'coverage_limitation':'Question-version evidence only; no objective-level aggregation is inferred.',
+                'denominator':None,'explanation':None,
+                'response_kind':source.question['type'],'response_format':source.question['response_format'],
+                'question_purpose':source.question['question_purpose'],'chart_supported':source.supported,
+                'state':'NOT_MEASURED','snapshot':None,'spec':None,
+                'admission':{'status':'HELD','real_reportable':False},
+                'reason_code':'EE01_AUTHORIZED_QUESTION_VERSION_SNAPSHOT_REQUIRED'})
+    from sitewise.project1.routing_design_prompt import is_registered,POOL_PROMPT_KEY,POOL_PROMPT_VERSION
+    registered=is_registered(POOL_PROMPT_KEY)
+    if not registered: blocked.append('RD_CONFIRMED_POOL_PROMPT_NOT_REGISTERED_FOR_DISPATCH')
+    if not questions: blocked.append('RD_CONFIRMED_POOL_EMPTY')
+    blocked.append('RD_FRESH_EXECUTION_CONSENT_REQUIRED')
+    return {'contract_version':'routing-pool-integration/1','assessment_id':str(assessment_id),
+        'revision':binding['revision'],'confirmation_id':binding['confirmation_id'],
+        'context_packet_hash':binding['context_packet_hash'],'confirmed_question_count':len(questions),
+        'configuration_targets':{str(n):{'ready':len(questions)>=n,'available':len(questions),
+            'pool_policy':'ENTIRE_POOL_NO_SILENT_TRUNCATION'} for n in (10,15,20)},
+        'context':context.as_dict() if context else None,'prompt':prompt,
+        'prompt_registration':{'key':POOL_PROMPT_KEY,'version':POOL_PROMPT_VERSION,'registered':registered},
+        'dynamic_question_charts':charts,
+        'measurement_linkages':segment_interest_linkage(questions),
+        'excluded_question_count':len(pool.get('excluded',[]))+len(pool.get('v7_excluded',[])),
+        'blockers':blocked,'ready_for_cloud_dispatch':False,'adoption_is_automatic':False,
+        'fielding_authorized':False}
+
+
+def segment_interest_linkage(questions):
+    """Question-version linkage only; never infer verified segment membership."""
+    o6=[q for q in questions if q.get('objective_id')=='O06']
+    support=[q for q in o6 if q.get('question_purpose')=='EXPLORATION' and
+        {'OFFICE_WORKER','VISITOR','BOTH','NEITHER','PREFER_NOT_TO_SAY'}==
+        {o['code'] for o in (q.get('v7_question') or {}).get('options',[])}]
+    interest=[q for q in o6 if q.get('question_purpose')=='VALIDATION' and
+        {'VERY_INTERESTED','SOMEWHAT_INTERESTED','NEITHER_INTERESTED_NOR_UNINTERESTED',
+         'SOMEWHAT_UNINTERESTED','NOT_AT_ALL_INTERESTED'}==
+        {o['code'] for o in (q.get('v7_question') or {}).get('options',[])}]
+    if len(support)!=1 or len(interest)!=1:
+        return {'O06':{'state':'QUESTION_LINKAGE_PENDING','support_question_count':len(support),
+            'interest_question_count':len(interest),'verified_segment_claim_authorized':False}}
+    from sitewise.project1.contracts import digest
+    return {'O06':{'state':'QUESTION_VERSIONS_LINKED_EVIDENCE_PENDING',
+        'identification_question':{'id':support[0]['candidate_id'],'version':digest(support[0]['v7_question'])},
+        'interest_question':{'id':interest[0]['candidate_id'],'version':digest(interest[0]['v7_question'])},
+        'join_scope':'SAME_PINNED_RESPONDENT_SESSION','membership_basis':'SELF_REPORTED',
+        'nonresponse_code':'PREFER_NOT_TO_SAY','overlap_code':'BOTH',
+        'overlap_policy':'Do not add OFFICE_WORKER and VISITOR group totals as disjoint populations.',
+        'verified_segment_claim_authorized':False,'measurements_authorized':False}}
+
+
+class ConfirmedPoolDisclosure:
+    """Real-data counterpart of the existing synthetic RD disclosure port.
+
+    Re-reads the owner-bound authority on dispatch; caller-provided question JSON
+    and historical synthetic consent cannot establish a confirmed questionnaire.
+    """
+    def __init__(self,authorization,owner_id,context_digest):
+        self.authorization,self.owner_id,self.context_digest=authorization,str(owner_id),context_digest
+
+    def require_current(self,stage,packet,endpoint,model):
+        from sitewise.project1.ai_processing_consent import verify_rd_pool_consent
+        from sitewise.project1.contracts import digest
+        from datetime import datetime,timezone
+        auth=self.authorization
+        verify_rd_pool_consent(auth.get('consent'),endpoint=endpoint,model=model,owner_id=self.owner_id)
+        if stage!='ROUTING_DESIGN' or str(auth.get('actor_id'))!=self.owner_id:
+            raise WorkflowHeld('RD_POOL_OWNER_MISMATCH')
+        try: expiry=datetime.fromisoformat(auth['expires_at'])
+        except (KeyError,TypeError,ValueError): raise WorkflowHeld('RD_POOL_EXPIRY_REQUIRED') from None
+        if expiry.tzinfo is None or expiry<=datetime.now(timezone.utc):
+            raise WorkflowHeld('RD_POOL_AUTHORIZATION_EXPIRED')
+        current=prepare(get_m2_engine(),actor_id=self.owner_id,
+            assessment_id=auth['assessment_id'],expected_revision=auth['assessment_revision'])
+        if not current['confirmed_question_count'] or not current['prompt']:
+            raise WorkflowHeld('RD_CONFIRMED_POOL_EMPTY')
+        if (packet!=current['prompt']['context'] or packet.get('source_fingerprint')!=self.context_digest
+            or current['prompt']['prompt_sha256']!=auth.get('request_prompt_sha256')):
+            raise WorkflowHeld('RD_POOL_CURRENT_BINDING_MISMATCH')
+        if digest(packet)!=auth.get('packet_sha256'):
+            raise WorkflowHeld('RD_POOL_PACKET_MISMATCH')
+
+
+def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
+    """Prepare one bounded call; no consent or attempt is created here."""
+    from sitewise.project1 import ai_processing_consent as consent,provider,budget
+    from sitewise.project1.contracts import digest
+    result=prepare(engine,actor_id=actor_id,assessment_id=assessment_id,expected_revision=expected_revision)
+    prompt=result['prompt'];terms=consent.rd_pool_disclosure(endpoint=provider.ENDPOINT,model=provider.MODEL)
+    manifest={'owner_user_id':str(actor_id),'assessment_id':str(assessment_id),
+        'assessment_revision':result['revision'],'confirmation_id':result['confirmation_id'],
+        'context_digest':prompt['context_digest'] if prompt else None,
+        'prompt_version':prompt['prompt_version'] if prompt else None,
+        'request_prompt_sha256':prompt['prompt_sha256'] if prompt else None,
+        'packet_sha256':digest(prompt['context']) if prompt else None,
+        'provider':terms['provider'],'endpoint':provider.ENDPOINT,'model':provider.MODEL,
+        'maximum_calls':1,'maximum_input_bytes':provider.MAX_INPUT_BYTES,
+        'maximum_output_tokens':8000,'timeout_seconds':90,'automatic_retries':False,
+        'entire_confirmed_pool':True,'question_count':result['confirmed_question_count'],
+        'disclosure':terms,'disclosure_digest':consent.consent_digest(terms),
+        'cost_estimate':None,'spending_limit_enforced':False}
+    blocked=[b for b in result['blockers'] if b!='RD_FRESH_EXECUTION_CONSENT_REQUIRED']
+    if budget.status()['remaining']<=0: blocked.append('BUDGET_EXHAUSTED')
+    return {'manifest':manifest,'manifest_sha256':digest(manifest),'blockers':blocked,
+        'ready_for_consent':not blocked,'execution_consent_required':True}
+
+
+def _authorization_path(authorization_id):
+    from pathlib import Path
+    from uuid import UUID
+    return (Path(__file__).resolve().parents[3]/'var'/'llm_campaign'/'confirmed_pool'/
+            (str(UUID(str(authorization_id)))+'.json'))
+
+
+def grant_execution(engine, *, actor_id,assessment_id,expected_revision,manifest_sha256,
+                    granted,request_id):
+    from sitewise.project1.budget import _exclusive
+    from uuid import UUID,uuid5
+    ident=uuid5(UUID(str(assessment_id)),str(actor_id)+':'+str(request_id))
+    with _exclusive(_authorization_path(ident)):
+        return _grant_execution(engine,actor_id=actor_id,assessment_id=assessment_id,
+            expected_revision=expected_revision,manifest_sha256=manifest_sha256,
+            granted=granted,request_id=request_id)
+
+
+def _grant_execution(engine, *, actor_id,assessment_id,expected_revision,manifest_sha256,
+                     granted,request_id):
+    """Existing file-artifact mechanism, bound to a fresh owner consent manifest."""
+    from datetime import datetime,timedelta,timezone
+    from uuid import UUID,uuid5
+    from sitewise.project1 import ai_processing_consent as consent,routing_design_cloud as cloud
+    from sitewise.project1.prompts import PROMPTS
+    from sitewise.project1.contracts import digest
+    preview=execution_preview(engine,actor_id=actor_id,assessment_id=assessment_id,expected_revision=expected_revision)
+    if granted is not True: raise WorkflowHeld('AI_PROCESSING_RD_POOL_CONSENT_REQUIRED')
+    if not preview['ready_for_consent']: raise WorkflowHeld('RD_POOL_NOT_READY_FOR_CONSENT')
+    if preview['manifest_sha256']!=manifest_sha256: raise WorkflowHeld('RD_POOL_CONSENT_MANIFEST_CHANGED')
+    m=preview['manifest'];ident=uuid5(UUID(str(assessment_id)),str(actor_id)+':'+str(request_id))
+    path=_authorization_path(ident)
+    if path.exists():
+        existing=cloud.load_authorization(path)
+        if existing.get('manifest_sha256')!=manifest_sha256: raise WorkflowHeld('RD_POOL_CONSENT_IDEMPOTENCY_CONFLICT')
+        return {'authorization_id':str(ident),'already_recorded':True}
+    prompt=PROMPTS['ROUTING_DESIGN_POOL'];now=datetime.now(timezone.utc)
+    block=consent.build_rd_pool_consent(granted=granted,endpoint=m['endpoint'],model=m['model'],
+        owner_id=actor_id,disclosure_digest=m['disclosure_digest'])
+    auth={'purpose':consent.RD_POOL_PURPOSE,'authorized_by':str(actor_id),'actor_id':str(actor_id),
+        'consent_owner_id':str(actor_id),'operator_receipt':'Owner explicit confirmed-pool consent '+str(request_id),
+        'issued_at':now.isoformat(),'expires_at':(now+timedelta(hours=1)).isoformat(),
+        'max_attempts':1,'prompt_version':prompt.version,'prompt_fingerprint':prompt.fingerprint,
+        'model':m['model'],'endpoint':m['endpoint'],'consent':block,
+        'calls':{str(ident):{'context_digest':m['context_digest'],'consumed':False}},
+        'assessment_id':str(assessment_id),'assessment_revision':expected_revision,
+        'request_prompt_sha256':m['request_prompt_sha256'],'packet_sha256':m['packet_sha256'],
+        'max_tokens':m['maximum_output_tokens'],'timeout_seconds':m['timeout_seconds'],
+        'manifest_sha256':manifest_sha256}
+    # The budget reservation is durable and single-use even across dispatchers.
+    cloud.save_authorization(auth,path)
+    return {'authorization_id':str(ident),'already_recorded':False,'expires_at':auth['expires_at']}
+
+
+def execute(engine, *, actor_id,assessment_id,authorization_id):
+    from sitewise.project1.budget import _exclusive
+    # Serialize the current-consent read, spend and dispatch for this one grant.
+    # The shared budget reservation is idempotent, not a socket replay guard.
+    with _exclusive(_authorization_path(authorization_id)):
+        return _execute(engine,actor_id=actor_id,assessment_id=assessment_id,
+            authorization_id=authorization_id)
+
+
+def _execute(engine, *, actor_id,assessment_id,authorization_id):
+    from sitewise.project1 import routing_design_cloud as cloud
+    from sitewise.project1.routing_design_context import build_confirmed_pool_context
+    path=_authorization_path(authorization_id);auth=cloud.load_authorization(path)
+    if auth.get('actor_id')!=str(actor_id) or auth.get('assessment_id')!=str(assessment_id):
+        raise WorkflowHeld('RD_POOL_AUTHORIZATION_NOT_FOUND')
+    # Build from authoritative records again, never from the HTTP body.
+    binding=load_confirmed_context(engine,actor_id=actor_id,assessment_id=assessment_id)
+    with m2_session_for(actor_id) as session:
+        pool=confirmed_question_pool.build(session=session,actor_id=actor_id,assessment_id=assessment_id,
+            revision=binding['revision'],confirmation_id=binding['confirmation_id'])
+    context=build_confirmed_pool_context(pool);prompt=build_prompt(context)
+    dispatcher=cloud.RoutingDesignDispatcher(auth,owner_id=str(actor_id),authorization_path=path,
+        evidence_path=path.with_suffix('.evidence.jsonl'))
+    record=dispatcher.dispatch(str(authorization_id),context=context,prompt_body=prompt)
+    from sitewise.project1.routing_design_contract import validate_design_candidate
+    from sitewise.project1.routing_design_engine import compile_confirmed_pool_design,transition_digest,TransitionRefused
+    from dataclasses import asdict
+    accepted={v['candidate_id'] for v in record.get('structural_validation',[]) if v['outcome']=='ACCEPTED'}
+    candidates=[]
+    for kind,key in [('PROPOSE','proposals'),('ABSTAIN_NEEDS_REVIEW','abstentions')]:
+        for raw in (record.get('parsed_response') or {}).get(key,[]):
+            if raw.get('candidate_id') in accepted:
+                candidates.append(validate_design_candidate(raw,context,kind))
+    try:
+        design=compile_confirmed_pool_design(context,candidates,revision=binding['revision'])
+        record['transition_design']={'validation':'VALID','design':asdict(design),
+            'design_digest':transition_digest(design),'adopted':False}
+    except TransitionRefused as exc:
+        record['transition_design']={'validation':'HELD','reason_code':str(exc),'adopted':False}
+    versions={q.question_id:{'question_version':q.question_version,'objective_id':q.objective_ids[0]}
+              for q in context.questions}
+    result={**record,'assessment_id':str(assessment_id),'assessment_revision':binding['revision'],
+        'business_context_id':binding['context_id'],'question_bindings':versions,
+        'policy_adopted':False,'fielding_authorized':False}
+    import json
+    path.with_suffix('.result.json').write_text(json.dumps(result,indent=2,default=str),encoding='utf-8')
+    return result
+
+
+def execution_readback(*,actor_id,assessment_id,authorization_id):
+    """Recovery/readback never dispatches a provider request."""
+    import json
+    from sitewise.project1.routing_design_cloud import load_authorization
+    path=_authorization_path(authorization_id);auth=load_authorization(path)
+    if auth.get('actor_id')!=str(actor_id) or auth.get('assessment_id')!=str(assessment_id):
+        raise WorkflowHeld('RD_POOL_AUTHORIZATION_NOT_FOUND')
+    result_path=path.with_suffix('.result.json')
+    if not result_path.exists(): raise WorkflowHeld('RD_POOL_EXECUTION_RESULT_NOT_AVAILABLE')
+    result=json.loads(result_path.read_text(encoding='utf-8'))
+    if (result.get('assessment_id')!=str(assessment_id) or result.get('authorized_by')!=str(actor_id)
+        or result.get('prompt_sha256')!=auth.get('request_prompt_sha256')):
+        raise WorkflowHeld('RD_POOL_RESULT_BINDING_MISMATCH')
+    return result

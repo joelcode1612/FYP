@@ -196,6 +196,15 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// Only codes the backend accepts are ever stored here.
   Map<String, String> _decisions = {};
   Map<String, dynamic>? _confirmation;
+
+  /// The newest confirmation row, even when it is no longer current.
+  ///
+  /// `_confirmation` is only ever set for the revision currently saved. This
+  /// field exists so the single Stage 2 action can tell "never confirmed" from
+  /// "confirmed an earlier revision / confirmed then edited", which are the two
+  /// states that must offer *re*confirmation rather than confirmation.
+  Map<String, dynamic>? _latestConfirmation;
+
   Map<String, dynamic>? _contextStatus;
 
   /// The exact AI-processing terms this release discloses, read from the
@@ -669,6 +678,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       _worksheet = null;
       _decisions = {};
       _confirmation = null;
+      _latestConfirmation = null;
       _contextStatus = null;
       // A preview belongs to one assessment at one revision. Opening another
       // assessment must not leave the previous concept on screen, even for the
@@ -703,10 +713,17 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       }
     }
     try {
-      final conf = await AppLocator.m2.currentConfirmation(draft.id);
+      // One read answers both questions: `latestConfirmation` keeps a stale row
+      // that `currentConfirmation` would discard, so the action can offer
+      // "Reconfirm" instead of "Confirm" after an answer moved the revision.
+      final latest = await AppLocator.m2.latestConfirmation(draft.id);
       if (!mounted || request != _request) return;
-      if (conf != null && conf['assessment_revision'] == draft.revision) {
-        _confirmation = conf;
+      if (latest != null) {
+        _latestConfirmation = latest;
+        if (latest['is_current'] != false &&
+            latest['assessment_revision'] == draft.revision) {
+          _confirmation = latest;
+        }
       }
     } catch (_) {
       // No confirmation exists yet for this revision; the confirm button
@@ -1855,15 +1872,40 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         '${item['item_key']}',
   ];
 
-  /// One bounded, server-authoritative Stage 2 submission for Restored V3.
+  /// The three states of the single Stage 2 primary action.
+  ///
+  /// They are states of the *same* action, not three buttons: the owner sees
+  /// one control whose label says what pressing it will do next.
+  _Stage2Action get _stage2Action {
+    final draft = _draft;
+    if (draft == null) return _Stage2Action.confirm;
+    final confirmation = _confirmation;
+    if (confirmation != null &&
+        confirmation['assessment_revision'] == draft.revision &&
+        _dirtyCount() == 0) {
+      return _Stage2Action.continueToObjectives;
+    }
+    // A confirmation exists but does not cover the saved answers — either the
+    // revision moved after it, or an answer was edited after it. Both are
+    // "reconfirm", and neither may be presented as a first confirmation.
+    if (_latestConfirmation != null) return _Stage2Action.reconfirm;
+    return _Stage2Action.confirm;
+  }
+
+  /// One bounded, server-authoritative Stage 2 submission.
   ///
   /// The order is deliberate: save -> review -> current confirmation -> BCB
   /// verification -> state refresh -> navigation. The confirmation is reused
   /// when it already exists, so a retry can never write a second snapshot.
   /// Navigation is the last step and is skipped on every held or failed BCB.
-  Future<void> _submitRestoredV3() async {
+  ///
+  /// This is the only confirmation path for both instruments. M2V2 keeps the
+  /// same save/review/confirm order it had behind its separate review panel;
+  /// only Restored V3 additionally verifies a persisted business context,
+  /// because only Restored V3 has one built by the confirm route.
+  Future<void> _submitStage2() async {
     final startDraft = _draft;
-    if (startDraft == null || !_isRestoredV3 || busy || _autoSaveInFlight) {
+    if (startDraft == null || busy || _autoSaveInFlight) {
       return;
     }
     // Nothing is unsaved once _saveAllDirty returns; cancelling the debounce
@@ -1885,7 +1927,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     setState(() {
       busy = true;
       error = null;
-      notice = 'Verifying answers, confirmation and business context…';
+      notice = _isRestoredV3
+          ? 'Verifying answers, confirmation and business context…'
+          : 'Verifying answers and the declaration…';
     });
     try {
       // Server-side review validation still runs on every submission. It is a
@@ -1937,24 +1981,88 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           'The confirmation is not bound to this assessment revision.',
         );
       }
-      final verified = await _verifyRestoredContext(draft, confirmation);
+      Map<String, dynamic>? verified;
+      if (_isRestoredV3) {
+        verified = await _verifyRestoredContext(draft, confirmation);
+      }
       if (!mounted) return;
       setState(() {
         _confirmation = confirmation;
-        _contextStatus = verified['status'] as Map<String, dynamic>;
+        _latestConfirmation = confirmation;
+        if (verified != null) {
+          _contextStatus = verified['status'] as Map<String, dynamic>;
+        }
         _showReview = false;
         _reviewedRevision = null;
         busy = false;
-        notice =
-            'Business context ${verified['context_id']} is persisted and '
-            'current. Opening Stage 3.';
+        notice = verified != null
+            ? 'Business context ${verified['context_id']} is persisted and '
+                  'current. Opening Stage 3.'
+            : 'Business declaration confirmed at revision ${draft.revision}. '
+                  'Opening Stage 3.';
       });
       component.onDeclarationChanged?.call();
-      _announce('RESTORED_V3_SUBMITTED_BCB_PERSISTED');
+      _announce(
+        verified != null
+            ? 'RESTORED_V3_SUBMITTED_BCB_PERSISTED'
+            : 'm2-declaration-confirmed',
+      );
       component.onSubmittedToStage3?.call();
     } catch (failure) {
       if (!mounted) return;
-      setState(() => error = _restoredSubmitError(failure));
+      setState(() => error = _stage2Error(failure));
+    } finally {
+      if (mounted && busy) setState(() => busy = false);
+    }
+  }
+
+  /// Move to Stage 3 for a declaration that is already confirmed.
+  ///
+  /// Deliberately write-free: no review event, no confirmation snapshot, no
+  /// context build. It re-reads the persisted context and refuses to navigate
+  /// when that context is not current, because Stage 3 reads the context and a
+  /// stale one would show the owner findings for answers they have since
+  /// changed. Repeating the click is therefore harmless — the only thing this
+  /// path can create is another read.
+  Future<void> _continueToObjectives() async {
+    final draft = _draft;
+    final confirmation = _confirmation;
+    if (draft == null || busy || _autoSaveInFlight) return;
+    if (confirmation == null ||
+        confirmation['assessment_revision'] != draft.revision) {
+      setState(
+        () => error =
+            'The saved answers changed after the declaration was confirmed. '
+            'Reconfirm the declaration before continuing.',
+      );
+      return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+      notice = 'Verifying the confirmed declaration…';
+    });
+    try {
+      Map<String, dynamic>? verified;
+      if (_isRestoredV3) {
+        verified = await _verifyRestoredContext(draft, confirmation);
+      }
+      if (!mounted) return;
+      setState(() {
+        if (verified != null) {
+          _contextStatus = verified['status'] as Map<String, dynamic>;
+        }
+        busy = false;
+        notice = verified != null
+            ? 'Business context ${verified['context_id']} is persisted and '
+                  'current. Opening Stage 3.'
+            : 'Declaration confirmed at revision ${draft.revision}. '
+                  'Opening Stage 3.';
+      });
+      component.onSubmittedToStage3?.call();
+    } catch (failure) {
+      if (!mounted) return;
+      setState(() => error = _stage2Error(failure));
     } finally {
       if (mounted && busy) setState(() => busy = false);
     }
@@ -2090,31 +2198,94 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     };
   }
 
-  /// Actionable copy for a held submission, without claiming a write happened.
-  String _restoredSubmitError(Object failure) {
+  /// Actionable copy for a Stage 2 action that did not reach Stage 3.
+  ///
+  /// Every message answers the three questions an owner actually has when this
+  /// fails, in this order, and never in jargon:
+  ///
+  /// 1. **Did it go through?** — "nothing was confirmed" / "it is unverified".
+  /// 2. **Is my work safe?** — "your saved answers are kept".
+  /// 3. **What do I do?** — the one action that resolves this state.
+  ///
+  /// A backend reference code is appended when the server sent one, so the same
+  /// sentence can be quoted in a bug report. No branch says "held" without
+  /// saying what was and was not written: "held" alone was the defect this
+  /// replaced — a cause-less fallback that could only mean "the client could not
+  /// classify what happened", while hiding the cause from whoever had to
+  /// diagnose it.
+  String _stage2Error(Object failure) {
     if (failure is AppFailure) {
+      final String message;
       if (failure.statusCode == 401) {
-        return 'Your session expired. Sign in again before submitting; no '
-            'navigation was attempted.';
-      }
-      if (failure.statusCode == 409 || failure.statusCode == 422) {
-        final code = failure.backendCode;
-        return 'The submission was held by the server${code == null ? '' : ' ($code)'}. '
-            'Your saved answers are retained; confirm and business context '
-            'were not treated as complete.';
-      }
-      if (failure is NetworkFailure) {
-        return 'The service could not be reached. The submission outcome is '
-            'unverified, so Stage 3 was not opened. Reload before retrying.';
+        message =
+            'You are signed out, so the submission was not sent: nothing was '
+            'confirmed and your saved answers are unchanged. Sign in again, '
+            'then press the button once.';
+      } else if (failure.statusCode == 403 || failure.statusCode == 404) {
+        message =
+            'This assessment is not available to your account, so the '
+            'submission was refused: nothing was confirmed. Reopen an '
+            'assessment you own and try again.';
+      } else if (failure.statusCode == 422) {
+        message =
+            'The server rejected one of the answers: it no longer matches the '
+            'conditions the questionnaire asks, so nothing was confirmed. '
+            'Review the flagged answer, save it, then press the button again.';
+      } else if (failure.statusCode == 409) {
+        message =
+            'The server refused the submission because the saved answers and '
+            'the confirmation it holds no longer agree. Nothing new was '
+            'confirmed and your saved answers are kept. Reload the page, check '
+            'the declaration, then press the button again.';
+      } else if (failure is NetworkFailure) {
+        message =
+            'The page could not reach the service, so it does not know whether '
+            'the confirmation was written. Your saved answers are kept. Reload '
+            'before pressing again: the declaration may already be confirmed, '
+            'and this page will then show "Continue to Research Objectives".';
+      } else if (failure is ResponseFormatFailure) {
+        message =
+            'The service answered with something this page could not verify, '
+            'so nothing is treated as confirmed. Your saved answers are kept. '
+            'Reload before pressing again.';
+      } else {
+        message =
+            'The confirmation service failed on its side, so nothing was '
+            'confirmed. Your saved answers are kept. Reload, then press the '
+            'button again.';
       }
       final code = failure.backendCode;
-      return 'The submission could not be verified${code == null ? '' : ' ($code)'}. '
-          'Stage 3 was not opened.';
+      if (code != null && RegExp(r'^[A-Za-z0-9_.:-]{1,100}$').hasMatch(code)) {
+        return '$message Reference: $code.';
+      }
+      return message;
     }
     if (failure is FormatException || failure is StateError) {
-      return '$failure Stage 3 was not opened.';
+      // These are this client's own binding checks: the response parsed, but it
+      // did not describe the assessment/revision/context it was asked about.
+      // The check's own sentence is the cause, so it is shown — stripped of the
+      // exception type, which tells the owner nothing.
+      return 'The confirmation could not be verified: ${_sentenceOf(failure)} '
+          'Nothing is treated as confirmed and your saved answers are kept. '
+          'Reload before pressing the button again.';
     }
-    return 'The submission was held. Stage 3 was not opened.';
+    return 'This page could not read the service\'s answer, so nothing was '
+        'confirmed and your saved answers are kept. Reload before pressing the '
+        'button again. Reference: UNEXPECTED_RESPONSE_SHAPE.';
+  }
+
+  /// The message of a thrown object as one readable sentence.
+  ///
+  /// `FormatException.toString()` is `FormatException: …` and
+  /// `StateError.toString()` is `Bad state: …`. Neither prefix is information
+  /// the owner can use, so only the sentence after it is kept, terminated once.
+  String _sentenceOf(Object failure) {
+    var text = failure.toString();
+    final prefix = text.indexOf(': ');
+    if (prefix != -1 && prefix < 24) text = text.substring(prefix + 2);
+    text = text.trim();
+    if (text.isEmpty) return 'the response did not match this assessment.';
+    return text.endsWith('.') ? text : '$text.';
   }
 
   /// UI-01: persist one permitted finding decision through the existing route.
@@ -3158,19 +3329,20 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       ActionButton(action.$1, variant: 'secondary', onClick: action.$2),
   ]);
 
-  /// Candidate BDJ evaluation panel.
+  /// Candidate BDJ evaluation panel — **retained, no longer mounted**.
   ///
-  /// **Mounted** from `build()` for a confirmed revision. It was previously
-  /// unreachable: no render path referenced this builder, so the "Run candidate
-  /// BDJ evaluation" button never reached the DOM and `POST …/bdj/evaluate` was
-  /// never sent from the application (DD-039). The owner's CP-BDJ-DEMO directive
-  /// establishes the necessity that decision was waiting for, so the panel is
-  /// now reachable — but only once the revision is **confirmed**, because the
-  /// route answers 409 `M2_CONFIRMATION_REQUIRED` before that.
+  /// Stage 2 simplification removed this block from the Stage 2 surface: the
+  /// business review runs from Stage 3, which is the stage that reads its
+  /// result, and a Stage 2 panel that lists findings invited the owner to
+  /// resolve Stage 3 work before leaving Stage 2. The builder is kept verbatim
+  /// because deleting a governed surface needs the owner's approval, and the
+  /// findings/decision contract it renders is still live on the Stage 3 side.
   ///
-  /// Pressing the button dispatches a real governed model call under the adopted
-  /// ruleset and requires a real-data authorization. It is not a preview and not
-  /// a simulation, and it does not establish scientific validity.
+  /// It was previously mounted from `build()` for a confirmed revision after
+  /// having been unreachable (DD-039). Pressing its button dispatched a real
+  /// governed model call under the adopted ruleset and required a real-data
+  /// authorization; that route is untouched and still reachable from Stage 3.
+  // ignore: unused_element
   Component _bdj() {
     final sheet = _worksheet;
     final findings = [
@@ -3397,15 +3569,11 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       ]),
       _saveBar(),
       _editor(),
-      if (_isRestoredV3) _restoredV3SubmitSection(),
-      if (!_isRestoredV3 &&
-          (_m2StatusLabel() == 'Confirmed' ||
-              _m2StatusLabel().startsWith('Required answers complete')))
-        _reviewSection(),
-      // Only a confirmed revision can be evaluated: the route refuses anything
-      // else with 409 M2_CONFIRMATION_REQUIRED, so mounting the button earlier
-      // would offer an action that cannot succeed.
-      if (!_isRestoredV3 && _m2StatusLabel() == 'Confirmed') _bdj(),
+      // One primary action for every instrument. The declaration review panel
+      // and the "Business description and candidate BDJ" panel are no longer
+      // mounted anywhere: the review is performed by this action server-side,
+      // and BDJ belongs to Stage 3, which is the stage that reads its result.
+      _stage2ActionSection(),
     ],
   ]);
 
@@ -3430,8 +3598,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final percent = required.isEmpty
         ? 0
         : (answered * 100 / required.length).round();
-    final confirmed = _m2StatusLabel() == 'Confirmed' && _dirtyCount() == 0;
-    final ready = required.every(saved) && !busy && !_autoSaveInFlight;
     return div(classes: 'm2-declaration', [
       div(classes: 'm2-declaration__main stack stack--md', [
         div(classes: 'm2-declaration__intro', [
@@ -3449,12 +3615,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                 onClick: busy || _dirtyCount() > 0 ? null : _switchToRestoredV3,
               ),
             ]),
-          if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6')
-            p(classes: 'm1-notice', [
-              Component.text(
-                'Restored V3 · 12 question definitions · 5 fixed + up to 2 adaptive + conditional D1. Supporting business details and the rental limit are optional context, not extra diagnostic questions.',
-              ),
-            ]),
+          // The Restored V3 technical banner ("12 question definitions · 5
+          // fixed + up to 2 adaptive + conditional D1 …") is deliberately not
+          // rendered: it described the instrument's construction to the
+          // entrepreneur, who is answering questions, not auditing the
+          // questionnaire. The instrument version and saved revision remain on
+          // the line below, which is provenance for the form rather than a
+          // specification of it.
           p(classes: 'asw-muted', [
             Component.text(
               _isRestoredV3
@@ -3551,9 +3718,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
               ),
             ],
           ),
-        if (_isRestoredV3) _restoredV3SubmitSection(),
-        if (!_isRestoredV3 && (ready || confirmed)) _reviewSection(),
-        if (!_isRestoredV3 && confirmed) _bdj(),
+        _stage2ActionSection(),
       ]),
       aside(
         classes: 'm2-declaration__rail',
@@ -3583,10 +3748,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             ),
           ]),
           p(
-            classes: confirmed ? 'm2-declaration__complete' : 'small asw-muted',
+            classes:
+                _stage2Action == _Stage2Action.continueToObjectives
+                ? 'm2-declaration__complete'
+                : 'small asw-muted',
             [
               Component.text(
-                confirmed
+                _stage2Action == _Stage2Action.continueToObjectives
                     ? '✓ Business declaration confirmed'
                     : 'Not confirmed for the current answers',
               ),
@@ -3774,10 +3942,16 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           p(classes: 'small asw-muted', [Component.text(_itemLabel(key))]),
       ]);
 
-  /// Review-then-confirm, using the existing M2-20 / M2-21 endpoints.
+  /// Review-then-confirm, using the existing M2-20 / M2-21 endpoints —
+  /// **retained, no longer mounted**.
   ///
-  /// The summary is read-only and comes from the saved answers. Confirming is a
-  /// separate button and never follows automatically from saving or reviewing.
+  /// Stage 2 now exposes one context-aware primary action instead of this
+  /// panel plus a separate confirm button. The action performs the review and
+  /// the confirmation server-side in that same order, so the endpoints and
+  /// their validation are unchanged; only the two-step presentation is gone.
+  /// The builder is kept because deleting it needs the owner's approval and
+  /// because it is the readable record of the copy the single action replaces.
+  // ignore: unused_element
   Component _reviewSection() {
     final draft = _draft;
     if (draft == null) return div(const []);
@@ -3850,12 +4024,14 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     ]);
   }
 
-  /// The single Restored V3 Stage 2 action.
+  /// The single Stage 2 action, whose label is the next thing it will do.
   ///
   /// No concept preview, no review summary, no AI-processing permission and no
-  /// separate confirm button are mounted here. The one action performs all of
-  /// them server-side, then opens Stage 3 only after the persisted context has
-  /// been verified.
+  /// separate confirm button are mounted here. The one action performs the
+  /// review and the confirmation server-side, then opens Stage 3 only after the
+  /// persisted context has been verified. When the declaration is already
+  /// confirmed and current it becomes a write-free "Continue" instead, so a
+  /// second click can never write a second snapshot.
   ///
   /// The AI-processing permission is deliberately *not* offered beside this
   /// button. Clicking submit is a declaration about business answers, not
@@ -3863,14 +4039,25 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// the two look like one act. The permission is requested where the external
   /// call actually happens — the Stage 3/4 generation action, which has its own
   /// single-use consent grant route (`POST …/qg-consents`).
-  Component _restoredV3SubmitSection() {
+  Component _stage2ActionSection() {
     final draft = _draft;
     if (draft == null) return div(const []);
+    final action = _stage2Action;
     // The disabled state is the duplicate-submission protection: while a submit
     // or an autosave is in flight the button cannot be pressed again.
+    final blocked = busy || _autoSaveInFlight;
     return ActionButton(
-      'Submit & Continue to Stage 3',
-      onClick: busy || _autoSaveInFlight ? null : _submitRestoredV3,
+      switch (action) {
+        _Stage2Action.confirm => 'Confirm Business Declaration',
+        _Stage2Action.reconfirm => 'Reconfirm Business Declaration',
+        _Stage2Action.continueToObjectives => 'Continue to Research Objectives',
+      },
+      icon: action == _Stage2Action.continueToObjectives ? 'verified' : null,
+      onClick: blocked
+          ? null
+          : action == _Stage2Action.continueToObjectives
+          ? _continueToObjectives
+          : _submitStage2,
     );
   }
 
@@ -3891,9 +4078,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
         )
         .length;
     if (missing == 0) {
-      return _isRestoredV3
-          ? 'Required answers complete — ready to submit'
-          : 'Required answers complete — ready for review';
+      // One action now serves both instruments, so the status says the same
+      // thing for both: the next press confirms, it does not "submit".
+      return 'Required answers complete — ready to confirm';
     }
     return 'Draft in progress — $missing required answer(s) outstanding';
   }
@@ -4090,4 +4277,23 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
       ),
     ]),
   ]);
+}
+
+/// What the single Stage 2 primary action will do when pressed.
+///
+/// The label is derived from this, never stored: the state is a function of the
+/// saved revision, the persisted confirmation and whether any answer is dirty,
+/// so the button cannot drift out of step with the declaration it describes.
+enum _Stage2Action {
+  /// No confirmation exists for this assessment at all.
+  confirm,
+
+  /// A confirmation exists but does not cover the saved answers — it was made
+  /// at an earlier revision, or an answer was edited after it was made.
+  reconfirm,
+
+  /// The saved answers are confirmed and nothing is unsaved. Pressing this
+  /// only re-verifies the persisted context and opens Stage 3; it writes
+  /// nothing, so it is safe to press twice.
+  continueToObjectives,
 }

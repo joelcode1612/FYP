@@ -361,6 +361,18 @@ def record_admitted(session, record: dict) -> list[str]:
                 'question_id': record.get('question_id') or _effect_target(effects),
                 'question_version': record.get('question_version'),
             }
+            # Whole-pool calls carry server-resolved per-question bindings.
+            # Never take version or objective authority from model prose.
+            per_question=record.get('question_bindings') or {}
+            target=binding['question_id']
+            if not target and len(candidate.get('related_questions') or [])==1:
+                target=candidate['related_questions'][0]
+            if per_question:
+                if target not in per_question:
+                    raise WorkflowHeld('RD_CANDIDATE_POOL_BINDING_MISSING')
+                pinned=per_question[target]
+                binding.update(question_id=target,question_version=pinned['question_version'],
+                               objective_id=pinned['objective_id'])
             params = {
                 'call_id': call_id,
                 'configuration_id': record.get('configuration_id'),
@@ -394,7 +406,10 @@ def record_admitted(session, record: dict) -> list[str]:
                 'status': STATUS_CANDIDATE,
                 'owner_review_required': True,
                 'pretest_evidence': _json({'call_id': call_id,
-                                           'configuration_id': record.get('configuration_id')}),
+                                           'configuration_id': record.get('configuration_id'),
+                                           **({'transition_design':record['transition_design'],
+                                               'question_bindings':record.get('question_bindings')}
+                                              if record.get('transition_design') else {})}),
             }
             try:
                 written.append(str(session.execute(_INSERT, params).scalar_one()))
@@ -483,7 +498,7 @@ SELECT id FROM project1.routing_design_rules
 """)
 
 
-def begin_review(session, candidate_id: str, *, actor: str, receipt: str) -> str:
+def begin_review(session, candidate_id: str, *, actor: str, receipt: str, semantic_verdict=None) -> str:
     """CANDIDATE → UNDER_REVIEW. The act that makes adoption reachable."""
     row = _load(session, candidate_id)
     check_transition(row['status'], STATUS_UNDER_REVIEW, decision=row['decision'],
@@ -491,6 +506,16 @@ def begin_review(session, candidate_id: str, *, actor: str, receipt: str) -> str
                      semantic_state=row.get('semantic_state'))
     _apply(session, candidate_id, STATUS_UNDER_REVIEW, actor=actor, receipt=receipt)
     _event(session, candidate_id, row['status'], STATUS_UNDER_REVIEW, actor, receipt)
+    if semantic_verdict is not None:
+        if semantic_verdict not in ('VALID','INVALID','UNRESOLVED'):
+            raise WorkflowHeld('RD_SEMANTIC_VERDICT_INVALID')
+        # A named reviewer supplies this finding; parsing or a missing defect
+        # never upgrades an unresolved causal claim automatically.
+        session.execute(text('UPDATE project1.routing_design_candidates SET semantic_state=:v WHERE id=CAST(:id AS uuid)'),
+            {'v':semantic_verdict,'id':candidate_id})
+        session.execute(_INSERT_EVENT,{'candidate_id':candidate_id,'from_status':STATUS_UNDER_REVIEW,
+            'to_status':STATUS_UNDER_REVIEW,'actor':actor,'receipt':receipt,
+            'detail':_json({'semantic_verdict':semantic_verdict,'owner_review_required':True})})
     return candidate_id
 
 

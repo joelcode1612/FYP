@@ -1,0 +1,14 @@
+{
+  "health": 200,
+  "questions": 401,
+  "routing_policy": 401,
+  "revision_route_registered": true,
+  "independent_confirmation_registered": true,
+  "current_questions": 9,
+  "historical_superseded": 2,
+  "ar_blockers": [
+    "RD_CONFIRMED_POOL_EMPTY"
+  ],
+  "cloud_calls": 0,
+  "authenticated_acceptance": "Not claimed; owner-bound database service verification and unauthenticated API security checks only."
+}

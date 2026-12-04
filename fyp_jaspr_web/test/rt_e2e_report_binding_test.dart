@@ -118,16 +118,14 @@ void main() {
     const sectionIds = [
       'asw-rpt-overview',
       'asw-rpt-business',
-      'asw-rpt-findings',
-      'asw-rpt-decisions',
-      'asw-rpt-questionnaire',
-      'asw-rpt-extras',
       'asw-rpt-evidence',
-      'asw-rpt-coverage',
-      'asw-rpt-sources',
+      'asw-rpt-customer-research',
+      'asw-rpt-questionnaire',
+      'asw-rpt-summary',
+      'asw-rpt-methodology',
     ];
 
-    testComponents('renders all nine sections, none hidden', (tester) {
+    testComponents('renders all seven sections, none hidden', (tester) {
       tester.pumpComponent(_report());
       tester.pump();
 
@@ -170,20 +168,32 @@ void main() {
       // Each section title has a chip, and a chip is a button: the section head
       // itself is not one, so this cannot match the heading instead.
       for (final title in const [
-        'Assessment overview',
-        'Business description',
-        'Business findings and uncertainties',
-        'Research and question decisions',
-        'Customer questionnaire',
-        'Additional questions',
-        'Evidence and scoring',
-        'Report coverage',
-        'Sources and limitations',
+        'Assessment Overview',
+        'Business Description',
+        'Location and Business Environment',
+        'Customer Research Overview',
+        'Customer Questionnaire Findings',
+        'Research Summary and Recommendations',
+        'Methodology and Limitations',
       ]) {
         expect(
           find.ancestor(of: find.text(title), matching: find.tag('button')),
           findsOneComponent,
           reason: 'no jump chip for "$title"',
+        );
+      }
+      // The three sections that were merged away must not survive as headings.
+      for (final removed in const [
+        'Business findings and uncertainties',
+        'Research and question decisions',
+        'Additional questions',
+        'Report coverage',
+        'Sources and limitations',
+      ]) {
+        expect(
+          find.ancestor(of: find.text(removed), matching: find.tag('button')),
+          findsNothing,
+          reason: '"$removed" is still a jump chip',
         );
       }
     });
@@ -203,7 +213,7 @@ void main() {
         find.text('R03 · Concept intent distribution — held'),
         findsOneComponent,
       );
-      expect(find.text('Customer questionnaire'), findsNComponents(2));
+      expect(find.text('Customer Questionnaire Findings'), findsNComponents(2));
     });
 
     testComponents('is drawn under the assessment it names', (tester) {

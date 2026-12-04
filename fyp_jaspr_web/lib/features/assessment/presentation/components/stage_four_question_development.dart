@@ -181,9 +181,9 @@ class _StageFourQuestionDevelopmentState
       div(classes: 'tools', [
         label([
           input(
+            checked: allSelected,
             attributes: {
               'type': 'checkbox',
-              if (allSelected) 'checked': 'true',
               if (eligible == 0) 'disabled': 'true',
             },
             events: events(
@@ -224,10 +224,10 @@ class _StageFourQuestionDevelopmentState
     final selectable = objective.selectable && !state.confirmed;
     return label(classes: 'obj${selectable ? '' : ' held'}', [
       input(
+        checked: checked,
         attributes: {
           'type': 'checkbox',
           'aria-label': '${objective.objectiveId} ${objective.label}',
-          if (checked) 'checked': 'true',
           if (!selectable) 'disabled': 'true',
         },
         events: events(
@@ -262,7 +262,12 @@ class _StageFourQuestionDevelopmentState
   };
 
   Component _settingsPanel(Stage4DevelopmentState state) {
-    final locked = state.hasBatch || state.generating || state.confirmed;
+    // Only an in-flight pass locks the controls. A stored batch is a result the
+    // owner can read, not a lock: the server owns the pass ceiling, the consent
+    // grant and the budget, and it refuses a generation it will not allow. A
+    // pool confirmation is likewise a different state from a generation state,
+    // so confirming questions must not silently disable quantity controls.
+    final locked = state.generating;
     final ready = state.selectedObjectiveIds.isNotEmpty && !locked;
     return div(classes: 'subpanel', [
       h3([Component.text('Question generation settings')]),
@@ -334,16 +339,22 @@ class _StageFourQuestionDevelopmentState
       ]),
       button(
         classes: 'primary full',
-        attributes: {'type': 'button', if (!ready) 'disabled': 'true'},
+        attributes: {
+          'type': 'button',
+          if (!ready) ...{
+            'disabled': 'true',
+            'title': state.selectedObjectiveIds.isEmpty
+                ? 'Tick at least one research objective to generate for.'
+                : 'A generation pass is already running.',
+          },
+        },
         events: events(onClick: _notifier.generate),
         [
           Component.text(
-            state.confirmed
-                ? 'Selection confirmed'
-                : state.generating
+            state.generating
                 ? 'Generating…'
                 : state.hasBatch
-                ? 'Generation completed'
+                ? 'Generate again'
                 : 'Generate Questions',
           ),
         ],
@@ -384,10 +395,13 @@ class _StageFourQuestionDevelopmentState
       div(classes: 'tools', [
         label([
           input(
+            checked: allSelected,
             attributes: {
               'type': 'checkbox',
-              if (allSelected) 'checked': 'true',
-              if (eligible.isEmpty || state.confirmed) 'disabled': 'true',
+              if (eligible.isEmpty) ...{
+                'disabled': 'true',
+                'title': 'No question is currently eligible for selection.',
+              },
             },
             events: events(
               onChange: (_) => allSelected
@@ -400,12 +414,21 @@ class _StageFourQuestionDevelopmentState
         button(
           attributes: {
             'type': 'button',
-            if (selected == 0 || state.confirmed) 'disabled': 'true',
+            if (selected == 0) ...{
+              'disabled': 'true',
+              'title': 'Nothing is ticked yet.',
+            },
           },
           events: events(onClick: _notifier.clearQuestions),
           [Component.text('Clear selection')],
         ),
         span(classes: 'muted', [Component.text('$selected selected')]),
+        if (state.confirmed)
+          button(
+            attributes: {'type': 'button'},
+            events: events(onClick: _notifier.editConfirmedSelection),
+            [Component.text('Edit confirmed selection')],
+          ),
       ]),
       if (state.questionsError != null)
         p(classes: 'status-text error', [
@@ -524,12 +547,18 @@ class _StageFourQuestionDevelopmentState
         ]),
         label(classes: 'use', [
           input(
+            checked: checked,
             attributes: {
               'type': 'checkbox',
               'aria-label': 'Use question ${question.candidateId}',
-              if (checked) 'checked': 'true',
-              if (!question.eligibleForSelection || state.confirmed)
+              // Per-question eligibility only. A pool-level "confirmed" flag
+              // must not disable a question the server would still accept.
+              if (!question.eligibleForSelection) ...{
                 'disabled': 'true',
+                'title': question.blockedReason.isEmpty
+                    ? 'The server will not accept a selection for this question.'
+                    : question.blockedReason,
+              },
             },
             events: events(
               onChange: (_) => _notifier.toggleQuestion(question.candidateId),
@@ -539,7 +568,16 @@ class _StageFourQuestionDevelopmentState
         ]),
       ]),
       if (!question.eligibleForSelection)
-        p(classes: 'qblocked', [Component.text(question.blockedReason)]),
+        p(classes: 'qblocked', [
+          Component.text(
+            candidate.selectionBlockers.contains('NOT_APPROVED')
+                ? 'Review the question and measurement specification, then use Approve question below to enable selection.'
+                : question.blockedReason,
+          ),
+        ]),
+      if (candidate.measurementRules.isNotEmpty ||
+          candidate.measurementSpecification.isNotEmpty)
+        _measurementDetails(candidate),
       if (candidate.options.isNotEmpty)
         details(classes: 'qoptions', [
           summary([
@@ -552,8 +590,8 @@ class _StageFourQuestionDevelopmentState
             Component.text(
               'Choosing an option records what you expect respondents to answer. '
               'It is not a respondent answer and is never counted in a CQ or '
-              'EE-01 calculation — but the server requires one before it will '
-              'record an approval.',
+              'EE-01 calculation. The server requires an intended answer before '
+              'questionnaire pool confirmation; question approval is separate.',
             ),
           ]),
           div(classes: 'choices', [
@@ -566,7 +604,17 @@ class _StageFourQuestionDevelopmentState
                   'type': 'button',
                   'aria-pressed':
                       '${question.intendedAnswer.contains(option.code)}',
-                  if (busy || state.confirmed) 'disabled': 'true',
+                  // Per-question, not page-level: a question the server already
+                  // holds as confirmed keeps its recorded intention, but the
+                  // owner can still set intentions on the questions that are
+                  // not confirmed yet.
+                  if (busy || candidate.selectionConfirmed) ...{
+                    'disabled': 'true',
+                    'title': candidate.selectionConfirmed
+                        ? 'This question is in the confirmed pool; its recorded '
+                              'intention cannot be changed here.'
+                        : 'A request for this question is in flight.',
+                  },
                 },
                 events: events(
                   onClick: () => _notifier.recordIntention(
@@ -591,7 +639,7 @@ class _StageFourQuestionDevelopmentState
               onClick: () =>
                   _notifier.reviewV7Question(question.candidateId, 'APPROVED'),
             ),
-            [Component.text('Approve for review')],
+            [Component.text('Approve question')],
           ),
           button(
             attributes: {'type': 'button', if (busy) 'disabled': 'true'},
@@ -626,10 +674,19 @@ class _StageFourQuestionDevelopmentState
   /// cannot ask for. Clicking the only chosen option clears it.
   List<String> _nextIntention(Stage4Question question, CandidateOption option) {
     final current = question.intendedAnswer;
+    if (option.exclusive) {
+      return current.length == 1 && current.first == option.code
+          ? const []
+          : [option.code];
+    }
     if (question.candidate.responseFormat.toUpperCase() == 'MULTIPLE_CHOICE') {
+      final exclusiveCodes = question.candidate.options
+          .where((o) => o.exclusive)
+          .map((o) => o.code)
+          .toSet();
       final next = [
         for (final code in current)
-          if (code != option.code) code,
+          if (code != option.code && !exclusiveCodes.contains(code)) code,
       ];
       if (!current.contains(option.code)) next.add(option.code);
       return next;
@@ -647,9 +704,18 @@ class _StageFourQuestionDevelopmentState
   };
 
   String _executionLine(QgCandidate candidate) {
+    if (candidate.manualRevision.isNotEmpty) {
+      return 'Revised measurement interpretation of an original live question. '
+          'Original version ${candidate.manualRevision['parent_question_id']}; '
+          'this revision needs its own review and selection.';
+    }
     final provider = candidate.modelProvider.isEmpty
         ? 'an unnamed provider'
         : candidate.modelProvider;
+    if (candidate.executionMode == 'DETERMINISTIC' ||
+        candidate.modelRequested == 'deterministic-fixture') {
+      return 'Deterministic fixture via $provider, stored run ${candidate.runId ?? 'not recorded'}. No live provider call produced this question.';
+    }
     if (candidate.isSimulated) {
       return 'Simulated via $provider — no provider call produced this '
           'question, so it is a simulator artifact rather than live output.';
@@ -659,6 +725,68 @@ class _StageFourQuestionDevelopmentState
           'exists for this candidate.';
     }
     return 'Live via $provider, ledger run ${candidate.runId ?? 'not recorded'}.';
+  }
+
+  Component _measurementDetails(QgCandidate candidate) {
+    final rules = candidate.measurementRules;
+    final specification = candidate.measurementSpecification;
+    final denominator = rules['denominator_codes'];
+    final separate = rules['non_substantive_codes'];
+    return details(classes: 'qoptions qmeasurement', [
+      summary([Component.text('Measurement specification')]),
+      if (candidate.questionPurpose != null)
+        p([Component.text('Purpose: ${candidate.questionPurpose}')]),
+      p([
+        Component.text(
+          'Construct: ${rules['construct'] ?? specification['construct'] ?? 'Not recorded'}',
+        ),
+      ]),
+      p([
+        Component.text(
+          'Population: ${rules['population'] ?? specification['population'] ?? 'Not recorded'}',
+        ),
+      ]),
+      p([
+        Component.text(
+          'Interpretation: ${rules['interpretation'] ?? specification['interpretation'] ?? 'Not recorded'}',
+        ),
+      ]),
+      p([
+        Component.text(
+          'Reference period: ${rules['reference_period'] ?? specification['reference_period'] ?? 'Not specified'}',
+        ),
+      ]),
+      if (denominator is List)
+        p([Component.text('Denominator codes: ${denominator.join(', ')}')]),
+      if (separate is List && separate.isNotEmpty)
+        p([Component.text('Reported separately: ${separate.join(', ')}')]),
+      if (specification['min_selections'] != null)
+        p([
+          Component.text(
+            'Selections: ${specification['min_selections']}–${specification['max_selections']}',
+          ),
+        ]),
+      if (specification['options'] is List)
+        for (final option
+            in (specification['options'] as List).whereType<Map>())
+          p([
+            Component.text(
+              'Order ${option['order']}: ${option['code']} — ${option['label']}',
+            ),
+          ]),
+      if (specification['limitations'] != null)
+        p([
+          Component.text(
+            'Measurement limitations: ${specification['limitations']}',
+          ),
+        ]),
+      if (candidate.manualRevision.isNotEmpty)
+        p([
+          Component.text(
+            'Revision reason: ${candidate.manualRevision['rationale']}',
+          ),
+        ]),
+    ]);
   }
 
   // -- right rail ------------------------------------------------------------

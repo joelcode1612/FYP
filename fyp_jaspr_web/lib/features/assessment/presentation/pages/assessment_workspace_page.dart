@@ -2675,12 +2675,25 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           ..._savedPropertiesStep(record, property),
         if (selected.key == 'business_requirements')
           ..._preferencesStep(record, property),
-        if (selected.key == 'location_evidence')
+        if (selected.key == 'location_evidence') ...[
           // CP-RW-00: Stage 3 renders the research-objective shell, not the
           // governed BDJ panel. The panel and its sources are retained for
           // historical assessments and rollback, but they are no longer mounted
           // here, so opening this checkpoint issues no BDJ request of any kind.
           ResearchObjectiveSelectionPage(assessmentId: record.assessmentId),
+          ActionButton(
+            'Continue to Stage 4 →',
+            onClick: _busy
+                ? null
+                : () => _openStageWhenEnterable(record, 'ai_explanation'),
+          ),
+          if (!canViewAssessmentStage('ai_explanation', _workflowReadiness))
+            p(classes: 'small asw-muted', [
+              Component.text(
+                'Continue checks the current server requirements before opening question development.',
+              ),
+            ]),
+        ],
         if (selected.key == 'ai_explanation')
           // Stage 4 is the Question Development surface: the reference layout,
           // driven by the persisted proposals, eligibility reports and QG

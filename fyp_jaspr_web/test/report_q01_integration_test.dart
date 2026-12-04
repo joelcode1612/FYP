@@ -68,10 +68,10 @@ void main() {
     testComponents('renders the Q01 section in the questionnaire section', (tester) {
       tester.pumpComponent(_report(q01Preview: Q01SyntheticPreview.fromFixture()));
 
-      // The report's own section furniture is intact. "Customer questionnaire"
+      // The report's own section furniture is intact. "Customer Questionnaire Findings"
       // appears twice by design: once in the jump bar, once as the section
       // heading.
-      expect(find.text('Customer questionnaire'), findsNComponents(2));
+      expect(find.text('Customer Questionnaire Findings'), findsNComponents(2));
       expect(find.text('05'), findsComponents);
 
       // The Q01 card and its chart.
@@ -115,7 +115,7 @@ void main() {
       expect(find.text(ChartSpecView.syntheticPreviewBannerText), findsNothing);
       expect(find.text('I live in this area'), findsNothing);
       // The section is still there, in its held state.
-      expect(find.text('Customer questionnaire'), findsNComponents(2));
+      expect(find.text('Customer Questionnaire Findings'), findsNComponents(2));
       expect(find.text('R03 · Concept intent distribution — held'), findsOneComponent);
     });
 
@@ -166,7 +166,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Business description'), findsNComponents(2));
+      expect(find.text('Business Description'), findsNComponents(2));
       expect(find.text('Declared business'), findsOneComponent);
       expect(find.text('Neighbourhood café'), findsOneComponent);
     });

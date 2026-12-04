@@ -140,6 +140,19 @@ def resolve(session, *, assessment, candidate) -> dict:
     version = candidate.get('question_version')
     if question_id:
         version = version or catalogue_version(question_id)
+    if question_id and question_id.startswith('v7:'):
+        from sitewise.db.m2_session import get_m2_engine
+        from sitewise.services.routing_pool_integration import prepare
+        from sitewise.project1.contracts import WorkflowHeld
+        current=prepare(get_m2_engine(),actor_id=assessment['owner_user_id'],
+            assessment_id=assessment['id'],expected_revision=revision)
+        prompt=current.get('prompt')
+        question=next((q for q in (current.get('context') or {}).get('questions',[])
+                       if q['question_id']==question_id),None)
+        if (not question or question['question_version']!=version
+            or not prompt or candidate.get('context_digest')!=prompt['context_digest']
+            or candidate.get('assessment_revision')!=revision):
+            raise WorkflowHeld('RD_BINDING_CONFIRMED_POOL_STALE')
 
     return {
         'assessment_id': str(assessment['id']),

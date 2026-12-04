@@ -276,7 +276,7 @@ def _additional_item(composed_item: Mapping[str, Any],
         'codes': codes,
         'validation': deepcopy(validation),
         'required_for_presentation': True,
-        'required_for_answer': True,
+        'required_for_answer': composed_item.get('question_obligation')!='OPTIONAL',
         'wording': {'EN': stem},
         'labels': {'EN': labels},
         # Asked only of screened-in respondents, which is the whole meaning of
@@ -284,7 +284,7 @@ def _additional_item(composed_item: Mapping[str, Any],
         'dependencies': ['Q01'],
         'stimulus_dependencies': list(stimulus_requirements(probe, policy)),
         'feature_ids': [],
-        'version': str(composed_item.get('measurement_version')
+        'version': str(composed_item.get('question_version') or composed_item.get('measurement_version')
                        or composed_item.get('candidate_state') or ''),
         # Resolved through the policy, so a compiled gate wins. Before CP-ARD-47
         # this was the constant ``ADDITIONAL_GATE_TOKEN`` unconditionally, which
@@ -298,6 +298,9 @@ def _additional_item(composed_item: Mapping[str, Any],
         'objective_admission_id': composed_item.get('objective_admission_id'),
         'measurement_id': composed_item.get('measurement_id'),
         'measurement_version': composed_item.get('measurement_version'),
+        **({'measurement_specification':deepcopy(composed_item['measurement_specification']),
+            'question_purpose':composed_item.get('question_purpose')}
+           if composed_item.get('question_version') else {}),
         'semantic_basis': composed_item.get('semantic_basis'),
         'review_decision': composed_item.get('review_decision'),
     }

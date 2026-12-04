@@ -1,0 +1,37 @@
+{
+  "contract_version": "routing-pool-integration/1",
+  "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+  "revision": 37,
+  "confirmation_id": "0ab0327f-8a39-4109-963a-22a52fb9f998",
+  "context_packet_hash": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+  "confirmed_question_count": 0,
+  "configuration_targets": {
+    "10": {
+      "ready": false,
+      "available": 0,
+      "pool_policy": "ENTIRE_POOL_NO_SILENT_TRUNCATION"
+    },
+    "15": {
+      "ready": false,
+      "available": 0,
+      "pool_policy": "ENTIRE_POOL_NO_SILENT_TRUNCATION"
+    },
+    "20": {
+      "ready": false,
+      "available": 0,
+      "pool_policy": "ENTIRE_POOL_NO_SILENT_TRUNCATION"
+    }
+  },
+  "context": null,
+  "prompt": null,
+  "dynamic_question_charts": [],
+  "excluded_question_count": 13,
+  "blockers": [
+    "RD_AT_LEAST_TEN_CONFIRMED_QUESTIONS_REQUIRED",
+    "RD_CONFIRMED_POOL_PROMPT_NOT_REGISTERED_FOR_DISPATCH",
+    "RD_FRESH_EXECUTION_CONSENT_REQUIRED"
+  ],
+  "ready_for_cloud_dispatch": false,
+  "adoption_is_automatic": false,
+  "fielding_authorized": false
+}

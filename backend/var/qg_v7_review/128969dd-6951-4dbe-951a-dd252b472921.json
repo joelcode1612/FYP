@@ -1,0 +1,470 @@
+{
+  "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+  "assessment_id": "1ec3e873-265d-4c45-a4ed-1a121bfd66c5",
+  "receipt": {
+    "authority": {
+      "admission_id": null,
+      "objective_decision_id": null,
+      "measurement_basis": "PROPOSED_NOT_CONFIRMED"
+    },
+    "context_id": "a2aed936-2e80-5dc6-9de1-ffef6c8ff2c3",
+    "context_packet_hash": "41c19759c84713e8e78157fd669b096e81a87f612462c75daf3edae42435d537",
+    "prompt_version": "qg-v7-draft-02.1",
+    "prompt_sha256": "981612e93ccc6048f4a1db67c747d7401e262d7029cf5b0790d96ce83057d987",
+    "input_adapter": "QG-V7-INPUT/1.1",
+    "registry_authority_id": "7c6964eef909a1ed49929d942abf15efbbfe706044a51de8ea5697aeda252ed0",
+    "consent_id": "e50528ab-df9e-4ef3-acba-97591bc6b342",
+    "requested_count": 2,
+    "selected_objective_ids": [
+      "O04"
+    ],
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "service_version": "QG-V7-HTTP/1.1",
+    "authorization_id": "128969dd-6951-4dbe-951a-dd252b472921"
+  },
+  "execution": {
+    "execution_mode": "LIVE",
+    "model_provider": "tokenharbor",
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "max_tokens": 12000,
+    "identity_verified": true,
+    "http_status": 200,
+    "usage": {
+      "prompt_tokens": 12478,
+      "completion_tokens": 3247,
+      "total_tokens": 15725
+    },
+    "finish_reason": "stop",
+    "provider_reported_cost": null,
+    "cost_currency": null,
+    "schema_validation": "VALID",
+    "dispatched": true,
+    "dispatch_attempted": true,
+    "response_sha256": "04ce37ccc4ad88e18cca8fe44cecf143958f66fafdedc9b3c3caa105be1149eb",
+    "duration_seconds": 84.889
+  },
+  "validation_code": "QG_V7_COVERAGE_SCOPE",
+  "output": {
+    "contract_version": "qg-v7-draft-02",
+    "question_evaluations": [
+      {
+        "question_id": "Q01",
+        "objective_ids": [],
+        "assessment": "PARTIAL",
+        "evidence": "Area affiliation screener with exclusive fallback options; usable as a routing/segment variable but not tied to any selected objective.",
+        "weaknesses": [
+          "Placeholder [named area] unresolved in stem",
+          "No objective linkage; serves screening only",
+          "Option labels are raw codes without respondent-facing wording"
+        ],
+        "source_refs": [
+          "bank:Q01"
+        ]
+      },
+      {
+        "question_id": "Q02",
+        "objective_ids": [],
+        "assessment": "PARTIAL",
+        "evidence": "Presence-frequency item with bounded bands and a prefer-not-to-answer option; supports segment verification but not a selected objective directly.",
+        "weaknesses": [
+          "Placeholder [named area] unresolved",
+          "No objective linkage",
+          "Band boundaries not justified in supplied data"
+        ],
+        "source_refs": [
+          "bank:Q02"
+        ]
+      },
+      {
+        "question_id": "Q03",
+        "objective_ids": [],
+        "assessment": "PARTIAL",
+        "evidence": "Origin-type item referencing 'the café described above', which presumes a resolved concept stimulus.",
+        "weaknesses": [
+          "Depends on a concept description not resolved given the service-model conflict",
+          "No objective linkage"
+        ],
+        "source_refs": [
+          "bank:Q03"
+        ]
+      },
+      {
+        "question_id": "Q04",
+        "objective_ids": [],
+        "assessment": "ADEQUATE",
+        "evidence": "Existing-café usage frequency with bounded bands and non-substantive options; usable as a behavioural covariate.",
+        "weaknesses": [
+          "No objective linkage; covariate only"
+        ],
+        "source_refs": [
+          "bank:Q04"
+        ]
+      },
+      {
+        "question_id": "Q05",
+        "objective_ids": [
+          "O01"
+        ],
+        "assessment": "PARTIAL",
+        "evidence": "Concept-intent item with a five-point likelihood scale plus cannot-judge and prefer-not-to-answer; measures stated interest in the confirmed concept.",
+        "weaknesses": [
+          "References [concept_card_version] and [named area] placeholders",
+          "Concept card content not supplied, so stimulus is unresolved",
+          "Single item; no distinct exploration of unmet needs"
+        ],
+        "source_refs": [
+          "bank:Q05",
+          "bcb:concept"
+        ]
+      },
+      {
+        "question_id": "Q06",
+        "objective_ids": [
+          "O02"
+        ],
+        "assessment": "PARTIAL",
+        "evidence": "Product-category interest item with up to three selections and exclusive none/not-sure options; covers stated preference among specified products.",
+        "weaknesses": [
+          "Category-level only; does not distinguish the confirmed filter coffee or chicken puff specifically",
+          "Menu stimulus not supplied as a versioned card"
+        ],
+        "source_refs": [
+          "bank:Q06",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156"
+        ]
+      },
+      {
+        "question_id": "Q07",
+        "objective_ids": [
+          "O03"
+        ],
+        "assessment": "UNCERTAIN",
+        "evidence": "Exact-offer acceptability item with placeholders [exact_rm_price] and [one_exact_product_size_quantity_fulfilment_and_charges]; charges are null in the offer, so the exact-offer stimulus is incomplete.",
+        "weaknesses": [
+          "Charges term null; zero charges may not be inferred",
+          "Service model conflict (dine-in declared vs takeaway offered) leaves fulfilment unresolved",
+          "Placeholders unresolved in stem"
+        ],
+        "source_refs": [
+          "bank:Q07",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+        ]
+      },
+      {
+        "question_id": "Q08",
+        "objective_ids": [],
+        "assessment": "ADEQUATE",
+        "evidence": "Past-occasion item conditioned on reported existing-café visits, with cannot-remember and prefer-not-to-answer options.",
+        "weaknesses": [
+          "Conditional dependency on Q04 not encoded in applicability",
+          "No objective linkage"
+        ],
+        "source_refs": [
+          "bank:Q08"
+        ]
+      },
+      {
+        "question_id": "Q09",
+        "objective_ids": [],
+        "assessment": "PARTIAL",
+        "evidence": "Planned-occasion item for the proposed café; occasion options include work break and on-the-go.",
+        "weaknesses": [
+          "No objective linkage in supplied objectives",
+          "Presumes a resolved concept stimulus",
+          "Exclusive flags inconsistent (PREFER_NOT_TO_ANSWER not exclusive while NONE and CANNOT_JUDGE are)"
+        ],
+        "source_refs": [
+          "bank:Q09"
+        ]
+      },
+      {
+        "question_id": "Q10",
+        "objective_ids": [
+          "O05"
+        ],
+        "assessment": "PARTIAL",
+        "evidence": "Importance rating for described café features; measures stated preference for experience features.",
+        "weaknesses": [
+          "Feature list not supplied; stem references features without enumerating them",
+          "Single-item grid without per-feature codes"
+        ],
+        "source_refs": [
+          "bank:Q10"
+        ]
+      },
+      {
+        "question_id": "Q11",
+        "objective_ids": [
+          "O04"
+        ],
+        "assessment": "UNCERTAIN",
+        "evidence": "Service-format choice item offering DINE_IN and TAKEAWAY, but the BCB declares dine-in as primary while only takeaway is an offered format; the stimulus cannot be resolved to one service model.",
+        "weaknesses": [
+          "Service-model conflict unresolved (SERVICE_MODEL_NOT_OFFERED)",
+          "Stem references 'the proposed café offer' without a resolved format",
+          "Cannot be treated as measuring preference among allowed modes until owner reconfirms"
+        ],
+        "source_refs": [
+          "bank:Q11",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+        ]
+      },
+      {
+        "question_id": "Q12",
+        "objective_ids": [],
+        "assessment": "ADEQUATE",
+        "evidence": "Transport-mode item with other/not-sure/prefer-not-to-answer options; usable as a covariate.",
+        "weaknesses": [
+          "Placeholder [named area] unresolved",
+          "No objective linkage"
+        ],
+        "source_refs": [
+          "bank:Q12"
+        ]
+      },
+      {
+        "question_id": "Q13",
+        "objective_ids": [],
+        "assessment": "PARTIAL",
+        "evidence": "Price-expectation bands for a defined item, but the defined item is 'medium latte, dine-in', which is not the confirmed offer and conflicts with the takeaway-only offered format.",
+        "weaknesses": [
+          "Defined item does not match confirmed offer (filter coffee, 12 oz, takeaway)",
+          "Dine-in reference conflicts with offered formats",
+          "No objective linkage"
+        ],
+        "source_refs": [
+          "bank:Q13",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+        ]
+      }
+    ],
+    "objective_coverage": [
+      {
+        "objective_id": "O01",
+        "status": "PARTIAL",
+        "existing_question_ids": [
+          "Q05"
+        ],
+        "covered_requirements": [
+          "stated_interest_in_confirmed_concept"
+        ],
+        "missing_requirements": [
+          "resolved concept stimulus (concept card version and named area placeholders)"
+        ],
+        "evidence": "Q05 measures stated interest in the confirmed concept but depends on unresolved placeholders; concept card content not supplied.",
+        "source_refs": [
+          "bank:Q05",
+          "bcb:concept"
+        ]
+      },
+      {
+        "objective_id": "O02",
+        "status": "PARTIAL",
+        "existing_question_ids": [
+          "Q06"
+        ],
+        "covered_requirements": [
+          "stated_preference_among_specified_products"
+        ],
+        "missing_requirements": [
+          "item-level preference among the confirmed products (filter coffee, chicken puff)"
+        ],
+        "evidence": "Q06 covers category-level product interest only; confirmed specific products are not distinguished.",
+        "source_refs": [
+          "bank:Q06",
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156"
+        ]
+      },
+      {
+        "objective_id": "O03",
+        "status": "UNCERTAIN",
+        "existing_question_ids": [
+          "Q07"
+        ],
+        "covered_requirements": [],
+        "missing_requirements": [
+          "exact_offer_terms_complete (charges null)",
+          "resolved service/fulfilment term",
+          "stated_acceptability_of_exact_priced_offer"
+        ],
+        "evidence": "Q07 exists but its exact-offer stimulus is incomplete: charges are null and the service model is contested, so no exact-offer measurement can be treated as covered.",
+        "source_refs": [
+          "bank:Q07",
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+        ]
+      },
+      {
+        "objective_id": "O04",
+        "status": "UNCERTAIN",
+        "existing_question_ids": [
+          "Q11"
+        ],
+        "covered_requirements": [],
+        "missing_requirements": [
+          "stated_preference_among_allowed_service_modes (allowed modes unresolved)"
+        ],
+        "evidence": "Q11 offers dine-in and takeaway, but the BCB declares dine-in primary while only takeaway is offered; the allowed service modes cannot be resolved without owner reconfirmation.",
+        "source_refs": [
+          "bank:Q11",
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+        ]
+      },
+      {
+        "objective_id": "O05",
+        "status": "PARTIAL",
+        "existing_question_ids": [
+          "Q10"
+        ],
+        "covered_requirements": [
+          "stated_preference_for_experience_features"
+        ],
+        "missing_requirements": [
+          "enumerated feature list for the described café"
+        ],
+        "evidence": "Q10 measures importance of café features but the feature set is not supplied, limiting interpretability.",
+        "source_refs": [
+          "bank:Q10",
+          "bcb:concept"
+        ]
+      },
+      {
+        "objective_id": "O06",
+        "status": "PARTIAL",
+        "existing_question_ids": [
+          "Q01",
+          "Q02",
+          "Q04"
+        ],
+        "covered_requirements": [
+          "interest_reported_by_verified_segment"
+        ],
+        "missing_requirements": [
+          "verified segment definition linking screener items to interest measurement"
+        ],
+        "evidence": "Q01, Q02 and Q04 provide segment and usage covariates, but no item explicitly reports interest by verified segment.",
+        "source_refs": [
+          "bank:Q01",
+          "bank:Q02",
+          "bank:Q04"
+        ]
+      }
+    ],
+    "measurement_gaps": [
+      {
+        "objective_id": "O03",
+        "kind": "MISSING_BUSINESS_STIMULUS",
+        "requirement": "Charges term for the exact offer (charges is null; zero may not be inferred)",
+        "source_refs": [
+          "bcb:M2V2-14@ae98da8e979b9da087969056d8cd08d71eca5073790368b8b4d2efb44e180714"
+        ]
+      },
+      {
+        "objective_id": "O03",
+        "kind": "MISSING_BUSINESS_STIMULUS",
+        "requirement": "Resolved service/fulfilment term for the exact offer (dine-in declared vs takeaway offered)",
+        "source_refs": [
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+        ]
+      },
+      {
+        "objective_id": "O04",
+        "kind": "MISSING_BUSINESS_STIMULUS",
+        "requirement": "Owner reconfirmation of the service format so allowed service modes can be resolved",
+        "source_refs": [
+          "bcb:M2V2-02@f08e60252726c71cf9e3d349ea952b78726f7863114e41b559e497fd4d778aec",
+          "bcb:M2V2-15@8538b47df1ee5f770222487410938f92875e11299873f90e69c971ca13d23c30"
+        ]
+      },
+      {
+        "objective_id": "O01",
+        "kind": "MISSING_BUSINESS_STIMULUS",
+        "requirement": "Resolved concept card version and named area for Q05 placeholders",
+        "source_refs": [
+          "bank:Q05",
+          "bcb:concept"
+        ]
+      },
+      {
+        "objective_id": "O02",
+        "kind": "MEASUREMENT_GAP",
+        "requirement": "Item-level preference among the confirmed products (filter coffee, chicken puff)",
+        "source_refs": [
+          "bcb:M2V2-13@21ef2541606776a157ca5209c4d33f4ce02cff8b88008d446b9367553ec55156"
+        ]
+      },
+      {
+        "objective_id": "O05",
+        "kind": "MEASUREMENT_GAP",
+        "requirement": "Enumerated experience-feature list for Q10",
+        "source_refs": [
+          "bank:Q10",
+          "bcb:concept"
+        ]
+      },
+      {
+        "objective_id": "O06",
+        "kind": "MEASUREMENT_GAP",
+        "requirement": "Verified segment definition linking screener items to interest measurement",
+        "source_refs": [
+          "bank:Q01",
+          "bank:Q02",
+          "bank:Q04"
+        ]
+      },
+      {
+        "objective_id": "O01",
+        "kind": "MISSING_CUSTOMER_EVIDENCE",
+        "requirement": "No customer responses supplied; absence of responses alone does not justify new items",
+        "source_refs": [
+          "bcb:concept"
+        ]
+      }
+    ],
+    "generated_questions": [],
+    "unresolved_requirements": [
+      {
+        "objective_id": "O04",
+        "reason": "MISSING_STIMULUS",
+        "requirement": "Owner reconfirmation of service format (dine-in declared vs takeaway offered) before any service-preference item can be drafted"
+      },
+      {
+        "objective_id": "O03",
+        "reason": "MISSING_STIMULUS",
+        "requirement": "Charges term for the exact offer; zero charges may not be assumed"
+      },
+      {
+        "objective_id": "O03",
+        "reason": "MISSING_STIMULUS",
+        "requirement": "Resolved service/fulfilment term for the exact offer"
+      },
+      {
+        "objective_id": "O01",
+        "reason": "MISSING_STIMULUS",
+        "requirement": "Resolved concept card version and named area for Q05 placeholders"
+      },
+      {
+        "objective_id": "O02",
+        "reason": "HUMAN_REVIEW",
+        "requirement": "Item-level product preference among confirmed products requires human semantic review before drafting"
+      },
+      {
+        "objective_id": "O05",
+        "reason": "HUMAN_REVIEW",
+        "requirement": "Enumerated experience-feature list required before Q10 can be interpreted"
+      },
+      {
+        "objective_id": "O06",
+        "reason": "HUMAN_REVIEW",
+        "requirement": "Verified segment definition required before segment-interest measurement can be drafted"
+      }
+    ]
+  },
+  "persisted_as_validated": false
+}

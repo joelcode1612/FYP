@@ -1,0 +1,65 @@
+{
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "revision": 37,
+  "display_options": [
+    {
+      "code": "Café",
+      "label": "Café"
+    },
+    {
+      "code": "Restaurant",
+      "label": "Restaurant"
+    },
+    {
+      "code": "Fast food",
+      "label": "Fast food"
+    },
+    {
+      "code": "Bakery, dessert or beverage shop",
+      "label": "Bakery, dessert or beverage shop"
+    },
+    {
+      "code": "Not decided",
+      "label": "Not decided"
+    }
+  ],
+  "effective_options": [
+    "Café",
+    "Restaurant",
+    "Fast food",
+    "Bakery, dessert or beverage shop",
+    "Not decided"
+  ],
+  "encoding_projection": {
+    "version": "F2-UTF8-PROJECTION/1",
+    "item_version_id": "129aac29-33be-518e-9435-37430f681249",
+    "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+    "stored_option_values_sha256": "024123348f5e911b0994c51ce868a7f5b9ec867cd6dd44e8625d6617714cad2b",
+    "stored_definition_unchanged": true,
+    "correction": "CafÃ© -> Café"
+  },
+  "stored_options": [
+    {
+      "code": "CafÃ©",
+      "label": "CafÃ©"
+    },
+    {
+      "code": "Restaurant",
+      "label": "Restaurant"
+    },
+    {
+      "code": "Fast food",
+      "label": "Fast food"
+    },
+    {
+      "code": "Bakery, dessert or beverage shop",
+      "label": "Bakery, dessert or beverage shop"
+    },
+    {
+      "code": "Not decided",
+      "label": "Not decided"
+    }
+  ],
+  "confirmed_revision": 37,
+  "confirmation_pins_still_valid": true
+}
