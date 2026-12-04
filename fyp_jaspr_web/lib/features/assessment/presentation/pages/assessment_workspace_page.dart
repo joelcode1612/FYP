@@ -193,7 +193,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
 
   String? _readinessAssessmentId;
   Map<String, dynamic>? _workflowReadiness;
+
+  /// A server-side blocking reason: stage 3 not enterable, M2 link changed, or
+  /// a question the owner still has to answer. This is not a failed request.
   String? _readinessError;
+
+  /// True only when the readiness *retrieval itself* failed. This is the sole
+  /// condition that offers "Retry progress check": a blocking verdict is not
+  /// a transport failure and retrying it would only repeat the same answer.
+  bool _readinessRetrievalFailed = false;
+
+  /// A message about the owner's in-progress declaration edit, kept apart from
+  /// [_readinessError] so "save your changes" never reads as a server failure.
+  String? _declarationNotice;
+
   int _readinessRequest = 0;
   bool _declarationEditing = false;
 
@@ -221,6 +234,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _readinessAssessmentId = null;
     _workflowReadiness = null;
     _readinessError = null;
+    _readinessRetrievalFailed = false;
+    _declarationNotice = null;
     _declarationEditing = false;
     _m2LinkRequest++;
     _m2LinkFor = '';
@@ -266,6 +281,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       setState(() {
         _workflowReadiness = null;
         _readinessError = null;
+        _readinessRetrievalFailed = false;
       });
       final result = await _api.workflowReadiness(assessmentId);
       if (!mounted ||
@@ -280,6 +296,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       }
       setState(() {
         _workflowReadiness = result.value;
+        _readinessRetrievalFailed = !result.ok;
         if (!result.ok) {
           _readinessError =
               result.failure?.message ??
@@ -336,10 +353,13 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     if ((_workflowReadiness?['stage_3'] as Map?)?['enterable'] != true ||
         readinessM2 is! String ||
         readinessM2.isEmpty) {
-      setState(
-        () => _readinessError ??=
-            'Confirm the current saved M2 declaration before continuing.',
-      );
+      setState(() {
+        // A verdict from the server, not a failed request. Retrying the read
+        // would return the same answer, so no recovery control is offered.
+        _readinessRetrievalFailed = false;
+        _readinessError ??=
+            'Confirm the current saved M2 declaration before continuing.';
+      });
       return;
     }
     // Stage 2 may never have been opened in this page instance. Always verify
@@ -363,6 +383,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           _m2LinkFor = '';
           _m2LinkId = '';
           _workflowReadiness = null;
+          _readinessRetrievalFailed = false;
           _readinessError =
               'The M2 link changed. Reload the linked questionnaire before continuing.';
         });
@@ -382,7 +403,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           linkRequest != _m2LinkRequest) {
         return;
       }
-      setState(() => _readinessError = _m2FailureText(error));
+      setState(() {
+        _readinessError = _m2FailureText(error);
+        _readinessRetrievalFailed = true;
+      });
     }
   }
 
@@ -421,6 +445,27 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// document cannot be assembled without section 02, and two independent
   /// futures would let the document render once without it and again with it.
   Future<_ReportBundle>? _reportFuture;
+  String? _objectiveExecutionMessage;
+  bool _preparingObjectiveExplanation=false;
+
+  Future<void> _prepareObjectiveExplanation(AssessmentRecord record) async {
+    if(_preparingObjectiveExplanation)return;
+    final id=record.assessmentId;
+    setState((){_preparingObjectiveExplanation=true;_objectiveExecutionMessage='Preparing the evidence-bound request. No cloud call is being made.';});
+    final result=await _api.objectiveExplanationPreview(id);
+    if(!mounted)return;
+    setState((){
+      _preparingObjectiveExplanation=false;
+      if(result.ok && result.value != null){
+        final preview=result.value!;final manifest=preview['manifest'] as Map? ?? const {};
+        _objectiveExecutionMessage='Awaiting fresh execution consent. ${manifest['provider']} / ${manifest['model']}; '
+          '${manifest['maximum_calls']} call; objectives ${manifest['selected_objectives']}; '
+          '${manifest['actual_input_bytes']} input bytes; output ceiling ${manifest['max_output_tokens']} tokens; '
+          'timeout ${manifest['timeout_seconds']} seconds; no retries; cost estimate unavailable; no spending cap. '
+          'Manifest ${preview['manifest_sha256']}. No call was dispatched.';
+      } else {_objectiveExecutionMessage='The execution proposal could not be prepared. Existing charts remain available.';}
+    });
+  }
 
   // --- Assessments listing (the tab's default view) -------------------------
   //
@@ -784,9 +829,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         : await _api.report(record.assessmentId);
     if (!report.ok) return _ReportBundle(report, null);
 
-    final business = await _api.businessDescription(record.assessmentId);
-    final explanation = await _loadExplanation(record);
-    final chartPreviews = await _loadChartPreviews(
+    final businessRead = _api.businessDescription(record.assessmentId);
+    final explanationRead = _loadExplanation(record);
+    final chartPreviewsRead = _loadChartPreviews(
       record,
       report.value?.measurement,
     );
@@ -795,7 +840,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     // is a statement the report owes the reader. Whether any row may be *drawn*
     // is still the server's decision — with the preview switch off it attaches
     // no spec, so this call cannot put a chart on the page by itself.
-    final questionCharts = await _loadQuestionCharts(record);
+    final questionChartsRead = _loadQuestionCharts(record);
+    final business = await businessRead;
+    final explanation = await explanationRead;
+    final chartPreviews = await chartPreviewsRead;
+    final questionCharts = await questionChartsRead;
     // A failed composition is never fatal: the view falls back to its own
     // section list, which is what it did before the composition existed. It is
     // not silently "no composition" — the coverage section says the composition
@@ -2400,10 +2449,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         ]),
         p(classes: 'small asw-muted', [
           Component.text(
-            'The record, its saved requirements and its stage history are '
-            'removed permanently only for an eligible unfinished draft. Protected evidence is refused. This cannot be undone — if you want the '
-            'property assessed again, starting it later creates a fresh '
-            'assessment from stage 1.',
+            'Only eligible unfinished assessments can be deleted. Assessments '
+            'with protected research records cannot be deleted. This action '
+            'cannot be undone.',
           ),
         ]),
         if (_deleteError != null)
@@ -2578,6 +2626,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _readinessAssessmentId = record.assessmentId;
       _workflowReadiness = null;
       _readinessError = null;
+      _readinessRetrievalFailed = false;
+      _declarationNotice = null;
       _declarationEditing = false;
       Future.microtask(() => _refreshWorkflowReadiness(record.assessmentId));
     }
@@ -2640,7 +2690,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           p(classes: 'notice notice-warn', [
             Component.text(
               _workflowReadiness == null
-                  ? 'Checking assessment access. The requested stage is not yet verified.'
+                  ? 'Checking whether this stage is available…'
                   : 'This stage is unavailable until its current server-side requirements are met.',
             ),
           ]),
@@ -2708,6 +2758,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           StageFourQuestionDevelopment(
             key: ValueKey('s4d-${record.assessmentId}'),
             marketplaceAssessmentId: record.assessmentId,
+            onCompleteMissingInputs: () =>
+                _openStageWhenEnterable(record, 'business_requirements'),
             onContinue: () =>
                 _openStageWhenEnterable(record, 'assessment_report'),
           ),
@@ -2718,9 +2770,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         // Do not use the legacy stage footer: it bypassed research readiness.
         p(classes: 'disclaimer', [
           Component.text(
-            'Saved business declarations are planning inputs, not verified '
-            'evidence of demand or business viability. Review generated '
-            'research questions before they are considered for use.',
+            'Your business details describe your plans, not proven customer '
+            'demand or business viability. Review generated questions before '
+            'using them.',
           ),
         ]),
       ]),
@@ -2733,19 +2785,16 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// and the stages can never drift apart.
   static String _stageDescription(String stageKey) => switch (stageKey) {
     'select_property' =>
-      'This assessment is bound to its property. Review it, then move on to '
-          'your business preferences.',
+      'Review your selected property before entering your business details.',
     'business_requirements' =>
-      'Record your M2 business declaration and research priorities. '
-          'Your answers are saved to the linked M2 assessment.',
+      'Provide your business details and research priorities.',
     'location_evidence' =>
-      'Review your M2 declaration and research goals; catalogue evidence is '
-          'not used as BDJ findings.',
+      'Review your business information and relevant customer research '
+          'objectives.',
     'ai_explanation' =>
-      'Review source-linked Direct-QG candidates and recorded owner decisions. '
-          'Owner predictions are not measured customer demand.',
-    'assessment_report' =>
-      'Assemble and review the full suitability report for this assessment.',
+      'Generate and review customer research questions. Your expected answers '
+          'are not customer responses.',
+    'assessment_report' => 'Review and publish your customer questionnaire.',
     _ => 'Continue this assessment to move closer to your report.',
   };
 
@@ -3007,15 +3056,15 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       ),
       div(classes: 'panel__body stack stack--md', [
         _m2LinkBody(record),
+        // Declaration editing is the owner's own unfinished work, not a
+        // readiness failure. It gets its own line so neither reads as the other.
+        if (_declarationNotice != null)
+          p(classes: 'small asw-muted', [Component.text(_declarationNotice!)]),
         if (_readinessError != null)
           p(classes: 'small asw-muted', [Component.text(_readinessError!)]),
-        if (!_m2RestoredV3 &&
-            (_workflowReadiness?['stage_3'] as Map?)?['enterable'] == true)
-          ActionButton(
-            'Continue to ${stageLabels['location_evidence']}',
-            onClick: () => _continueToBusinessReview(record.assessmentId),
-          ),
-        if (_readinessError != null && !_declarationEditing)
+        // Recovery is offered only when the readiness request itself failed.
+        // A blocking verdict is authoritative; retrying it adds no information.
+        if (_readinessRetrievalFailed && !_declarationEditing)
           ActionButton(
             'Retry progress check',
             variant: 'secondary',
@@ -3033,6 +3082,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           requireExplicitId: true,
           embedded: true,
           marketplaceAssessmentId: record.assessmentId,
+          // The panel is the only Stage 2 submission surface. It calls this
+          // after save + confirmation + BCB verification have all succeeded;
+          // the host re-checks readiness before opening Stage 3, so a held
+          // declaration stays here with its real blocking reason.
           onSubmittedToStage3: () =>
               _continueToBusinessReview(record.assessmentId),
           onInstrumentResolved: (restoredV3) {
@@ -3053,6 +3106,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
               _declarationEditing = false;
               _readinessAssessmentId = record.assessmentId;
               _readinessError = null;
+              _readinessRetrievalFailed = false;
+              _declarationNotice = null;
             });
           },
           onAnswerSaved: () {
@@ -3064,14 +3119,18 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
             // autosave path set it on the first keystroke, and leaving it set
             // would block every later readiness refresh.
             if (!_declarationEditing) return;
-            setState(() => _declarationEditing = false);
+            setState(() {
+              _declarationEditing = false;
+              _declarationNotice = null;
+            });
           },
           onDeclarationEditing: () {
             _readinessRequest++;
             _declarationEditing = true;
             setState(() {
               _workflowReadiness = null;
-              _readinessError =
+              _readinessRetrievalFailed = false;
+              _declarationNotice =
                   'Save and review the changed declaration before continuing.';
             });
           },
@@ -3234,20 +3293,19 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         title: stageHeading('location_evidence'),
         icon: 'fact_check',
         description:
-            'Use your saved M2 declaration and its governed business review '
-            'to decide what needs customer research.',
+            'Review your business details to identify topics for customer '
+            'research.',
       ),
       section(classes: 'panel asw-inline', [
         div(classes: 'panel__body stack stack--md', [
           p(classes: 'body', [
             Component.text(
-              'Business findings and research objectives belong to the governed '
-              'M2 workflow. Research-question candidates must be reviewed '
-              'through their authorized process.',
+              'Review your research objectives and generated questions before '
+              'continuing.',
             ),
           ]),
           ActionButton(
-            'Return to M2 questionnaire',
+            'Return to business details',
             variant: 'secondary',
             onClick: () => _openCheckpoint('business_requirements'),
           ),
@@ -4652,6 +4710,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         // on, so this parameter widens what is *described* — never what is
         // authorized. Every row's admission block stays `HELD`.
         questionCharts: bundle?.questionCharts,
+        onRefreshReport: () => setState((){_reportFuture=null;_objectiveExecutionMessage=null;}),
+        onPrepareObjectiveExplanation: () => _prepareObjectiveExplanation(record),
+        objectiveExecutionMessage: _objectiveExecutionMessage,
         // RP-13: the confirmed business description this assessment is
         // bound to. `null` when the read failed, which leaves section 02 in
         // its declared/held state rather than inventing a description.

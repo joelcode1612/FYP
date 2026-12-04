@@ -31,6 +31,7 @@ class AdaptiveDesignCards extends StatelessComponent {
   const AdaptiveDesignCards({
     required this.designs,
     this.note,
+    this.onConfirmIndependent,
     super.key,
   });
 
@@ -40,6 +41,7 @@ class AdaptiveDesignCards extends StatelessComponent {
   /// instead of cards: an empty list after a failed read would say "no design
   /// exists", which is a different claim.
   final String? note;
+  final void Function(AdaptiveDesign)? onConfirmIndependent;
 
   @override
   Component build(BuildContext context) {
@@ -72,16 +74,35 @@ class AdaptiveDesignCards extends StatelessComponent {
     [
       div(classes: 'cqr-design__head', [
         h4(classes: 'cqr-design__title', [Component.text(design.title)]),
-        span(
-          classes: 'cqr-design__state ${_stateClass(design)}',
-          [Component.text(_stateLabel(design))],
-        ),
+        span(classes: 'cqr-design__state ${_stateClass(design)}', [
+          Component.text(_stateLabel(design)),
+        ]),
       ]),
       _row('Related research objectives', _objectives(design)),
       _row('Related questionnaire questions', _questions(design)),
+      for (final q in design.questionDetails)
+        _row('Question wording', '${q['wording']}'),
+      if (design.independent)
+        _row(
+          'Routing decision',
+          'Independent — no conditional clauses required.',
+        ),
       _row('Adaptive rule', design.rule),
       _row('Research contribution', design.contribution),
       _row('Research limitation', design.limitation),
+      if (design.provenance['transition_design'] is Map) ...[
+        _row(
+          'Validation',
+          '${(design.provenance['transition_design'] as Map)['validation']}',
+        ),
+        _row('Graph', _graph(design)),
+      ],
+      if (design.independent && !design.applied && onConfirmIndependent != null)
+        button(
+          attributes: {'type': 'button'},
+          events: events(onClick: () => onConfirmIndependent!(design)),
+          [Component.text('Adopt independent question')],
+        ),
       if (design.testOnly)
         p(classes: 'cqr-design__flag', [
           Component.text(
@@ -90,17 +111,22 @@ class AdaptiveDesignCards extends StatelessComponent {
             'respondents.',
           ),
         ]),
-      if (!design.applied && !design.testOnly && design.notAppliedReason.isNotEmpty)
-        p(classes: 'cqr-design__flag', [Component.text(design.notAppliedReason)]),
+      if (!design.applied &&
+          !design.testOnly &&
+          design.notAppliedReason.isNotEmpty)
+        p(classes: 'cqr-design__flag', [
+          Component.text(design.notAppliedReason),
+        ]),
     ],
   );
 
-  Component _row(String label, String value) => div(classes: 'cqr-design__row', [
-    span(classes: 'cqr-design__k', [Component.text(label)]),
-    span(classes: 'cqr-design__v', [
-      Component.text(value.isEmpty ? 'Not recorded' : value),
-    ]),
-  ]);
+  Component _row(String label, String value) =>
+      div(classes: 'cqr-design__row', [
+        span(classes: 'cqr-design__k', [Component.text(label)]),
+        span(classes: 'cqr-design__v', [
+          Component.text(value.isEmpty ? 'Not recorded' : value),
+        ]),
+      ]);
 
   String _objectives(AdaptiveDesign design) {
     if (design.objectives.isEmpty) {
@@ -122,6 +148,8 @@ class AdaptiveDesignCards extends StatelessComponent {
       design.questions.isEmpty ? 'Not recorded' : design.questions.join(', ');
 
   String _stateLabel(AdaptiveDesign design) {
+    if (design.independent)
+      return design.applied ? 'Independence confirmed' : 'Awaiting adoption';
     if (design.testOnly) return 'Test only';
     if (design.isFixedCore) return 'In force';
     if (design.applied) return 'Applied';
@@ -134,5 +162,20 @@ class AdaptiveDesignCards extends StatelessComponent {
     if (design.testOnly) return 'is-test';
     if (design.applied) return 'is-on';
     return 'is-off';
+  }
+
+  String _graph(AdaptiveDesign design) {
+    final graph =
+        (design.provenance['transition_design'] as Map?)?['design'] as Map?;
+    if (graph == null) return 'Not recorded';
+    final names = {
+      for (final d in designs)
+        for (final q in d.questionDetails) q['question_id']: q['wording'],
+    };
+    return 'Start → ' +
+        ((graph['questions'] as List?) ?? [])
+            .map((q) => names[q['question_id']] ?? q['question_id'])
+            .join(' → ') +
+        ' → Complete. No answer-based skips.';
   }
 }

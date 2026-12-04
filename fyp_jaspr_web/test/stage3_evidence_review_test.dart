@@ -155,7 +155,7 @@ void main() {
       );
       expect(find.text('Proposed method: '), findsNComponents(7));
       expect(
-        find.text('Routing audit — evidence and readiness'),
+        find.text('More details'),
         findsNComponents(7),
       );
       expect(find.text('Affordable pricing'), findsOneComponent);
@@ -198,7 +198,7 @@ void main() {
       );
       await tester.pump();
       expect(
-        find.text('Research evidence could not be verified'),
+        find.text('Unable to verify your research information'),
         findsOneComponent,
       );
       expect(css('s3e-concern'), findsNothing);
@@ -212,7 +212,7 @@ void main() {
       );
       await tester.pump();
       expect(
-        find.text('Research evidence could not be verified'),
+        find.text('Unable to verify your research information'),
         findsOneComponent,
       );
       expect(css('s3e-concern'), findsNothing);

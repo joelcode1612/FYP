@@ -1,0 +1,61 @@
+{
+  "property": {
+    "id": "MD-04816",
+    "title": "Pusat Perniagaan Alma｜Bukit Mertajam Corner Second Floor Shop lot Rent",
+    "address": "Alma, Penang",
+    "city": "",
+    "state": "Pulau Pinang",
+    "postcode": "",
+    "rental_rm": 900.0,
+    "size_sqft": 2460.0,
+    "latitude": 5.3513423,
+    "longitude": 100.4602481,
+    "property_type": "Shop lot",
+    "image_url": "https://cdn.rnudah.com/images/plain/49c88350022f70891a3c478b054620ad-3004822070734261086.jpg",
+    "source_url": "https://www.mudah.my/pusat-perniagaan-alma-bukit-mertajam-corner-second-floor-shop-lot-rent-115947613.htm",
+    "suitability_score": null,
+    "dataset_validation": "PU_RESEARCH_ONLY_NOT_VERIFIED",
+    "fnb_competitors_500m": 5.0,
+    "nearest_transit_walk_m": 1111.901645188882
+  },
+  "peers": [
+    {
+      "id": "MD-04816",
+      "state": "Pulau Pinang",
+      "property_type": "Shop lot",
+      "fnb_competitors_500m": 5.0
+    }
+  ],
+  "state": "CATALOGUE_AND_RECORDED_GEO",
+  "source": "fyp.catalogue_properties.source_data",
+  "property_evidence": {
+    "property": {
+      "id": "MD-04816",
+      "title": "Pusat Perniagaan Alma｜Bukit Mertajam Corner Second Floor Shop lot Rent",
+      "address": "Alma, Penang",
+      "city": "",
+      "state": "Pulau Pinang",
+      "postcode": "",
+      "rental_rm": 900.0,
+      "size_sqft": 2460.0,
+      "latitude": 5.3513423,
+      "longitude": 100.4602481,
+      "property_type": "Shop lot",
+      "image_url": "https://cdn.rnudah.com/images/plain/49c88350022f70891a3c478b054620ad-3004822070734261086.jpg",
+      "source_url": "https://www.mudah.my/pusat-perniagaan-alma-bukit-mertajam-corner-second-floor-shop-lot-rent-115947613.htm",
+      "suitability_score": null,
+      "dataset_validation": "PU_RESEARCH_ONLY_NOT_VERIFIED",
+      "fnb_competitors_500m": 5.0,
+      "nearest_transit_walk_m": 1111.901645188882
+    },
+    "source": "fyp.catalogue_properties.source_data",
+    "field_mapping": {
+      "fnb_competitors_500m": "source_data.fnb_competitors_500m",
+      "nearest_transit_walk_m": "source_data.nearest_transit_walk_m"
+    },
+    "feature_snapshot_at": "2026-11-03",
+    "inventory_snapshot_at": 46310.18975694444,
+    "availability": "UNKNOWN_NOT_VERIFIED",
+    "limitation": "Recorded catalogue evidence; neither current inventory nor independently verified business demand."
+  }
+}

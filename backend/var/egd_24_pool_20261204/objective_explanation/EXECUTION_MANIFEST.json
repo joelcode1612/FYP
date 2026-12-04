@@ -1,0 +1,42 @@
+{
+  "contract_version": "objective-synthesis/1",
+  "bundle_fingerprint": "aee6287ec897c7fe2965cbe2cdfeccc830664e8043517b73ad504f60bfb119ca",
+  "binding": {
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "release_id": "63268b5a-08c4-5215-b741-fc0ae5cfc72c",
+    "revision": 51,
+    "context_id": "bc2a6db4-e16f-5724-89fb-d3e8cc35d3ab",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+    "context_packet_hash": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729"
+  },
+  "prompt_version": "EE01-OBJECTIVE-SYNTHESIS-1",
+  "prompt_fingerprint": "8af89cd3854b56135979585db3f5ea5e1a6d65f51102f74d5bd17bbb8b42b4eb",
+  "model": "deepseek-v4.1-flash-1017",
+  "provider": "Token Harbor",
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "maximum_calls": 1,
+  "selected_objectives": [
+    "O01",
+    "O02",
+    "O04",
+    "O05",
+    "O06"
+  ],
+  "actual_input_bytes": 117671,
+  "max_input_bytes": 128000,
+  "max_output_tokens": 12000,
+  "timeout_seconds": 90,
+  "automatic_retries": false,
+  "model_substitution": false,
+  "cost_estimate": null,
+  "monetary_cap_enforced": false,
+  "estimated_input_tokens": {
+    "value": 26496,
+    "method": "characters/4 heuristic; not provider tokenizer"
+  },
+  "request_sha256": "6d0813103e009d6ab74ad6c6f772dbb3a2320c70cb0e74a9220ec1d6f856421e",
+  "state": "AWAITING_CONSENT",
+  "manifest_sha256": "45ec0a4956a1b28f68044da060c65ff4aa0c1892e9e5165a33ced2f89ba9c48e"
+}

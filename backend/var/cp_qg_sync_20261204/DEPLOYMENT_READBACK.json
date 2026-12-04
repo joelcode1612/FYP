@@ -1,0 +1,18 @@
+{
+  "questions_before": 18,
+  "questions_after": 18,
+  "same_question_ids": true,
+  "runs_after": 66,
+  "served_matches_build": true,
+  "served_sha256": "e255f4c57f457d5107c9c59cdae145f361873a5e1b1b3564109bf952ac2d0f52",
+  "browser": {
+    "generated_questions": 18,
+    "current_pool": 7,
+    "historical_pool": 11,
+    "selected_before_refresh": 10,
+    "selected_after_refresh": 10,
+    "last_persisted_confirmation": 9,
+    "refresh_alerts": 0
+  },
+  "no_generation_dispatched": true
+}

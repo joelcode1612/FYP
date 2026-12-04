@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-03T21:30:52.097438+08:00",
+  "health_http": 200,
+  "frontend_http": 200,
+  "openapi_http": 200,
+  "egd_routes": [
+    "/api/v1/routing-design/assessments/{assessment_id}/execution-contract",
+    "/api/v1/routing-design/assessments/{assessment_id}/execution-policy/prepare",
+    "/api/v1/routing-design/assessments/{assessment_id}/execution-policy/adopt"
+  ],
+  "unauthenticated_owner_read_http": 401,
+  "served_bundle_sha256": "891d2a96957e1a3892a6ad77224b5c3e7dba1fe527c5f461e5fae4a2850d7865",
+  "bundle_matches_build": true,
+  "new_stage5_controls_present": true,
+  "authenticated_new_owner_API_acceptance": "NOT_RUN_NO_VALID_CONFIGURED_OWNER_SESSION"
+}

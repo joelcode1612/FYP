@@ -20,7 +20,8 @@ def plain(value):
 
 
 class Ee01Service:
-    RULES = {'CUST03_CURRENT_ATTEMPT_DIAGNOSTIC', 'ACCEPTED_EFFECTIVE_DIAGNOSTIC'}
+    RULES = {'CUST03_CURRENT_ATTEMPT_DIAGNOSTIC', 'ACCEPTED_EFFECTIVE_DIAGNOSTIC',
+             'EE01_DYNAMIC_ACCEPTED_EFFECTIVE_V1'}
 
     def __init__(self, engine, synthetic_preview=None, *, transaction=None):
         self.engine = engine
@@ -57,10 +58,16 @@ class Ee01Service:
             m = release['manifest_json']
             if digest(m) != release['manifest_hash'] or digest(release['policy_json']) != release['policy_hash']:
                 raise CqRefused('EE01_SOURCE_INTEGRITY_INVALID', 503)
-            if release['source_class'] != 'SYNTHETIC_FIXTURE':
-                # The adopted qualification/revision/scientific adapter is
-                # intentionally not fabricated from a candidate manifest.
-                raise CqRefused('EE01_MEASUREMENT_AUTHORITY_UNVERIFIED', 503)
+            production=release['source_class']=='ADOPTED'
+            measurement_authority=None
+            if production:
+                from sitewise.services.cq_production_authority import require_measurement,MEASUREMENT_POLICY
+                from sitewise.services.dynamic_cq_release import verify
+                if synthetic or rule!=MEASUREMENT_POLICY:raise CqRefused('EE01_PRODUCTION_MEASUREMENT_POLICY_REQUIRED',409)
+                verify(m,release['policy_json'])
+                measurement_authority=require_measurement(c,campaign_id=campaign_id,release=release,cutoff=cutoff)
+            elif release['source_class']!='SYNTHETIC_FIXTURE' or rule=='EE01_DYNAMIC_ACCEPTED_EFFECTIVE_V1':
+                raise CqRefused('EE01_MEASUREMENT_AUTHORITY_UNVERIFIED',503)
             q = question_for_slot(m,slot)
             assignment = c.execute(text('SELECT * FROM cq_question_assignments WHERE release_id=:rid AND slot_id=:slot'),
                                    {'rid': release['id'], 'slot': slot}).mappings().first()
@@ -68,6 +75,7 @@ class Ee01Service:
             if not q or not assignment or assignment['content_hash'] != digest(q) or bank['content_hash'] != digest(m['questions']):
                 raise CqRefused('EE01_ITEM_BINDING_INVALID', 503)
             units = []
+            expected_stimuli = {k:digest(m['stimuli'][k]) for k in q['stimulus_dependencies'] if k in m['stimuli']}
             params = {'cid': campaign_id, 'cutoff': cutoff, 'slot': slot}
             sessions = c.execute(text('SELECT * FROM cq_sessions WHERE campaign_id=:cid AND created_at<=:cutoff ORDER BY id'), params).mappings()
             for s in sessions:
@@ -83,7 +91,26 @@ class Ee01Service:
                 from sitewise.services.customer_questionnaire_candidate import load_sources
                 history = c.execute(text('SELECT * FROM cq_answer_revisions WHERE session_id=:sid AND created_at<=:cutoff ORDER BY revision'), p).mappings()
                 latest = {a['slot_id']: dict(a) for a in history}
-                routing, _ = route(m, release['policy_json'], latest, {e['kind']: e['stimulus_hash'] for e in exposures}, load_sources()[2])
+                if production or (synthetic and m.get('contract_version')=='cq-dynamic-manifest/1'):
+                    from sitewise.services.dynamic_cq_release import seed_route
+                    from sitewise.services.cq_production_authority import current
+                    from sitewise.services.customer_questionnaire_service import CustomerQuestionnaireService
+                    from sitewise.services.ports.cq_store_port import CqGrant
+                    routing,effective_answers=seed_route(m)
+                    if control:
+                        if production:
+                            fielding=current(c,campaign_id=campaign_id,scope='FIELDING',release=release,cutoff=s['created_at'])
+                            if control['source_json'].get('receipt')!=str(fielding['event_id']):
+                                raise CqRefused('EE01_FIELDING_SOURCE_BINDING_INVALID',503)
+                            replay_grant=CqGrant('PRODUCTION',str(fielding['event_id']),True)
+                        else:
+                            replay_grant=CqGrant('ISOLATED_TEST','VERIFIED_SYNTHETIC_MEASUREMENT_REPLAY',False,
+                                {'synthetic_execution_run_id':str(synthetic['run_id'])})
+                        routing,_=CustomerQuestionnaireService._transition_route(release,m,release['policy_json'],
+                            replay_grant,latest,routing,effective_answers)
+                    else:routing=[]
+                else:
+                    routing, _ = route(m, release['policy_json'], latest, {e['kind']: e['stimulus_hash'] for e in exposures}, load_sources()[2])
                 effective = next((r for r in routing if r['slot_id'] == slot), None)
                 source_ok = bool(control and digest(control['source_json']) == control['source_hash'])
                 if source_ok:
@@ -92,6 +119,11 @@ class Ee01Service:
                                 'respondent_user_id': str(s['respondent_user_id']), 'manifest_hash': release['manifest_hash'],
                                 'bank_version': m['bank_version'], 'consent_version': m['consent_version']}
                     source_ok = all(control['source_json'].get(k) == v for k, v in expected.items())
+                    if production:
+                        source_ok=source_ok and all(control['source_json'].get(k)==v for k,v in {
+                            'instrument_version':m['version'],'routing_version':m['policy_version'],
+                            'consent_hash':digest(m['consent_text'][s['locale']]),
+                            'qualification_version':'INVITED_CONSENTED_RESPONDENT/1'}.items())
                 if control and (not source_ok or control['source_json'].get('source_class') != release['source_class']):
                     raise CqRefused('EE01_QUALIFICATION_INTEGRITY_INVALID', 503)
                 qualified = bool(source_ok and control['eligibility'] == 'ELIGIBLE'
@@ -156,6 +188,13 @@ class Ee01Service:
             metadata.update(question_id=q['id'],question_version=q['version'],
                 question_content_hash=digest(q),measurement_specification=q.get('measurement_specification'),
                 transition_design_digest=(release['policy_json'].get('confirmed_pool_transitions') or {}).get('design_digest'))
+            if production:
+                metadata.update(measurement_authority='AUTHORIZED',measurement_policy=rule,
+                    measurement_authority_event_id=str(measurement_authority['event_id']),
+                    measurement_authority_policy_hash=measurement_authority['policy_hash'],
+                    scientific_gaps=['MEASUREMENT_CLAIM_UNAUTHORIZED','REPORT_ADMISSION_REQUIRED'],
+                    qualification='INVITED_CONSENTED_RESPONDENT_NOT_VERIFIED_POPULATION_MEMBERSHIP',
+                    real_reportable=False,report_admission_granted=False)
             if q.get('measurement_specification'):
                 # Preserve separately reported codes such as NONE and
                 # PREFER_NOT_TO_SAY without assigning them V-based percentages.
@@ -226,6 +265,132 @@ class Ee01Service:
             boundary_run(c,'ee01_measurement_snapshots',{'id':str(snapshot_id)},
                          synthetic_preview if synthetic_preview is not None else self.synthetic_preview)
             return self._read(c, snapshot_id, assessment_id, campaign_id)
+
+    def dynamic_question_registry(self,actor,assessment_id,campaign_id,snapshot_id):
+        """Resolve immutable dynamic question sources, without granting findings.
+
+        Snapshot -> published assignment -> original question-version digest is
+        checked server-side. No model/client rule or current draft can stand in
+        for the version actually presented by the release.
+        """
+        from sitewise.project1.qg_v7_store import read as read_questions
+        from sitewise.db.m2_session import get_m2_engine
+        from sitewise.project1.contracts import digest as question_digest
+        from sitewise.project1.dynamic_question_registry import build_dynamic_registry
+        with self.connection(actor) as c:
+            snapshot=self._read(c,snapshot_id,assessment_id,campaign_id)
+            qid=str(snapshot.get('slot_id') or '')
+            if not qid.startswith('v7:'):raise CqRefused('EXPLANATION_DYNAMIC_ID_REQUIRED',409)
+            release=c.execute(text('SELECT * FROM cq_manifest_releases WHERE id=:r'),
+                {'r':snapshot['release_id']}).mappings().one_or_none()
+            if not release:
+                raise CqRefused('EXPLANATION_DYNAMIC_RELEASE_NOT_ADOPTED',409)
+            synthetic_release=release['source_class']=='SYNTHETIC_FIXTURE'
+            if synthetic_release:
+                # Reuse the existing per-run preview grant. This grants registry
+                # resolution for technical evaluation, never production findings.
+                from sitewise.services.synthetic_preview_boundary import boundary_run
+                run=boundary_run(c,'ee01_measurement_snapshots',{'id':str(snapshot_id)},self.synthetic_preview)
+                if not run:raise CqRefused('SYNTHETIC_PREVIEW_AUTHORIZATION_REQUIRED',403)
+            elif release['source_class']!='ADOPTED':
+                raise CqRefused('EXPLANATION_DYNAMIC_RELEASE_NOT_ADOPTED',409)
+            manifest=release['manifest_json']
+            if digest(manifest)!=release['manifest_hash'] or digest(release['policy_json'])!=release['policy_hash']:
+                raise CqRefused('EXPLANATION_DYNAMIC_RELEASE_INTEGRITY_INVALID',503)
+            bank=c.execute(text('SELECT content_hash,questions_json FROM cq_bank_versions WHERE version=:v'),
+                {'v':manifest['bank_version']}).mappings().one_or_none()
+            if not bank or bank['questions_json']!=manifest['questions'] or bank['content_hash']!=digest(manifest['questions']):
+                raise CqRefused('EXPLANATION_DYNAMIC_BANK_INTEGRITY_INVALID',503)
+            question=next((q for q in manifest['questions'] if q['id']==qid),None)
+            assignment=c.execute(text('SELECT * FROM cq_question_assignments WHERE release_id=:r AND slot_id=:q'),
+                {'r':release['id'],'q':qid}).mappings().one_or_none()
+            if (not question or not assignment or assignment['content_hash']!=digest(question)
+                or assignment['question_version']!=snapshot['question_version']
+                or question['version']!=snapshot['question_version']):
+                raise CqRefused('EXPLANATION_DYNAMIC_QUESTION_VERSION_MISMATCH',409)
+            from sitewise.project1.dynamic_question_registry import ServerReleaseProof
+            from sitewise.services.cq_production_authority import require_measurement,require_report_mapping
+            proof=None
+            try:
+                if synthetic_release:
+                    raise CqRefused('EE01_MEASUREMENT_AUTHORIZATION_REQUIRED',409)
+                measurement=require_measurement(c,campaign_id=campaign_id,release=release,
+                    cutoff=datetime.fromisoformat(str(snapshot['cutoff'])))
+                mapping=require_report_mapping(c,campaign_id=campaign_id,release=release,
+                    question_id=qid,question_version=snapshot['question_version'])
+                bundle=release['policy_json'].get('confirmed_pool_transitions') or {}
+                proof=ServerReleaseProof(str(release['id']),release['manifest_hash'],qid,
+                    snapshot['question_version'],manifest['bank_version'],release['manifest_hash'],'PRODUCTION',
+                    True,str(measurement['event_id']),digest(bundle.get('adoption_ids') or []),
+                    None,str(mapping['event_id']),tuple(mapping['policy_json']['report_sections'][qid]))
+            except CqRefused as exc:
+                if not exc.code.endswith('_AUTHORIZATION_REQUIRED'):raise
+        originals=read_questions(get_m2_engine(),actor_id=actor,assessment_id=assessment_id)['questions']
+        row=next((q for q in originals if 'v7:'+str(q['question_row_id'])==qid),None)
+        if (not row or question_digest(row['question_json'])!=snapshot['question_version']
+            or row['question_sha256']!=snapshot['question_version']):
+            raise CqRefused('EXPLANATION_DYNAMIC_SOURCE_DIGEST_MISMATCH',409)
+        body=row['question_json'];expected_spec=(body.get('legacy_candidate') or {}).get('fixed_measurement') or body['measurement_rules']
+        if (question.get('wording',{}).get('EN')!=body['stem']
+            or question.get('codes')!=[o['code'] for o in body['options']]
+            or question.get('labels',{}).get('EN')!={o['code']:o['label'] for o in body['options']}
+            or question.get('measurement_specification')!=expected_spec):
+            raise CqRefused('EXPLANATION_DYNAMIC_PRESENTED_SOURCE_MISMATCH',409)
+        # Measurement/mapping receipts never imply scientific claim admission.
+        return build_dynamic_registry(question_id=qid,question_version=snapshot['question_version'],
+            question_body=row['question_json'],instrument_version=manifest['bank_version'],
+            instrument_sha256=release['manifest_hash'],release_proof=proof)
+
+    def dynamic_chart(self,actor,assessment_id,campaign_id,snapshot_id):
+        """Existing ChartSpec renderer, durable scope receipts, admission held."""
+        from sitewise.services.cq_production_authority import require_measurement,require_report_mapping
+        from sitewise.project1.chart_spec import from_ee01,ProductionMeasurementProof
+        with self.connection(actor) as c:
+            snapshot=self._read(c,snapshot_id,assessment_id,campaign_id)
+            release=c.execute(text('SELECT * FROM cq_manifest_releases WHERE id=:r'),
+                {'r':snapshot['release_id']}).mappings().one()
+            if digest(release['manifest_json'])!=release['manifest_hash'] or digest(release['policy_json'])!=release['policy_hash']:
+                raise CqRefused('EE01_SOURCE_INTEGRITY_INVALID',503)
+            if release['source_class']=='SYNTHETIC_FIXTURE':
+                from sitewise.services.synthetic_preview_boundary import boundary_run
+                run=boundary_run(c,'ee01_measurement_snapshots',{'id':str(snapshot_id)},self.synthetic_preview)
+                if not run:raise CqRefused('SYNTHETIC_PREVIEW_AUTHORIZATION_REQUIRED',403)
+                q=question_for_slot(release['manifest_json'],snapshot['slot_id'])
+                assignment=c.execute(text('SELECT content_hash FROM cq_question_assignments WHERE release_id=:r AND slot_id=:q'),
+                    {'r':release['id'],'q':snapshot['slot_id']}).scalar_one_or_none()
+                if not q or assignment!=digest(q) or q['version']!=snapshot['question_version']:
+                    raise CqRefused('EE01_ITEM_BINDING_INVALID',503)
+                # Technical preview placement, never production report mapping.
+                source={'id':q['id'],'stem':q['wording']['EN'],'codes':q['codes'],
+                    'construct':'V7_MEASUREMENT_'+digest(q['measurement_specification'])[:24],
+                    'type':q['validation']['type'],'substantive_codes':q['validation']['substantive_codes'],
+                    'report_sections':['R12'],'display_order':q['codes'],
+                    'coverage_limitation':'SYNTHETIC TECHNICAL TEST ONLY. R12 preview placement grants no production mapping; simulated preferences do not establish customer demand or objective-level feasibility.'}
+                spec=from_ee01(snapshot,self._report_context(c,snapshot_id),source,title=q['wording']['EN'],
+                    labels=q['labels']['EN'],render_state_override=('SYNTHETIC_PREVIEW_ONLY' if int(snapshot['v']) else None))
+                return {'snapshot':snapshot,'spec':spec.model_dump(mode='json'),'admission':spec.admission.model_dump(mode='json'),
+                    'state':'MEASURED_HELD','reason_code':'SYNTHETIC_TECHNICAL_PREVIEW_NOT_REPORTABLE'}
+            measurement=require_measurement(c,campaign_id=campaign_id,release=release,
+                cutoff=datetime.fromisoformat(str(snapshot['cutoff'])))
+            qid=snapshot['slot_id'];version=snapshot['question_version']
+            mapping=require_report_mapping(c,campaign_id=campaign_id,release=release,question_id=qid,question_version=version)
+            q=question_for_slot(release['manifest_json'],qid)
+            assignment=c.execute(text('SELECT * FROM cq_question_assignments WHERE release_id=:r AND slot_id=:q'),
+                {'r':release['id'],'q':qid}).mappings().one_or_none()
+            if not q or not assignment or q['version']!=version or assignment['content_hash']!=digest(q):
+                raise CqRefused('EE01_ITEM_BINDING_INVALID',503)
+            sections=tuple(mapping['policy_json']['report_sections'][qid])
+            source={'id':qid,'stem':q['wording']['EN'],'codes':q['codes'],
+                'construct':snapshot['metadata_json'].get('construct_id') or 'V7_MEASUREMENT_'+digest(q['validation']['measurement_rules'])[:24],
+                'type':q['validation']['type'],'validation':q['validation'],
+                'substantive_codes':q['validation']['substantive_codes'],
+                'report_sections':list(sections),'coverage_limitation':q['validation'].get('limitations') or 'Question-level stated responses; no population prediction.'}
+            proof=ProductionMeasurementProof(str(snapshot['id']),snapshot['fingerprint'],qid,version,
+                str(measurement['event_id']),str(mapping['event_id']),sections)
+            readback=self._report_context(c,snapshot_id)
+            spec=from_ee01(snapshot,readback,source,title=q['wording']['EN'],labels=q['labels']['EN'],production_proof=proof)
+            return {'snapshot':snapshot,'spec':spec.model_dump(mode='json'),'admission':spec.admission.model_dump(mode='json'),
+                'state':'MEASURED_HELD','reason_code':'REPORT_ADMISSION_REQUIRED'}
 
     #: How the campaign behind an assessment's measurement chain is chosen.
     #:

@@ -41,6 +41,12 @@ class AssessmentChangeBus {
   static final AssessmentChangeBus instance = AssessmentChangeBus();
 
   final Map<String, _Channel> _channels = <String, _Channel>{};
+  final List<void Function()> _allListeners = [];
+  void attachAll(void Function() listener) {
+    if (!_allListeners.contains(listener)) _allListeners.add(listener);
+  }
+
+  void detachAll(void Function() listener) => _allListeners.remove(listener);
 
   /// The revision currently recorded for [assessmentId]. Zero when nothing has
   /// been published (including for an empty id, which is not an assessment).
@@ -72,6 +78,9 @@ class AssessmentChangeBus {
 
   void _flush(_Channel channel) {
     channel.scheduled = false;
+    for (final listener in List<void Function()>.of(_allListeners)) {
+      if (_allListeners.contains(listener)) listener();
+    }
     // A copy, because a listener may detach itself (or another) while running.
     // Membership is re-checked before each call: a widget that disposed during
     // this flush must not be invoked at all, rather than relying on its own
@@ -101,8 +110,9 @@ class AssessmentChangeBus {
 
   /// How many listeners are attached to [assessmentId]. Tests use this to prove
   /// a disposed widget left nothing behind.
-  int listenerCount(String assessmentId) =>
-      assessmentId.isEmpty ? 0 : (_channels[assessmentId]?.listeners.length ?? 0);
+  int listenerCount(String assessmentId) => assessmentId.isEmpty
+      ? 0
+      : (_channels[assessmentId]?.listeners.length ?? 0);
 }
 
 class _Channel {

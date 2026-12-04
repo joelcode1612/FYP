@@ -68,7 +68,7 @@ void main() {
     expect(cssClass('m2-declaration__rail'), findsOneComponent);
     expect(cssClass('asw-qnav'), findsNothing);
     expect(find.byType(textarea), findsNComponents(19));
-    expect(find.text('Questionnaire M2V2-20261122-1 · saved revision 1'), findsOneComponent);
+    expect(find.text('Saved business details.'), findsOneComponent);
     await tester.click(buttonText('Expand all groups'));
     await tester.pump();
     expect(client.calls.where((c) => !c.startsWith('GET ')), isEmpty);

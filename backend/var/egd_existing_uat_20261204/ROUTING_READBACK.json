@@ -1,0 +1,146 @@
+{
+  "ready": false,
+  "blockers": [
+    {
+      "question_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:44241339-71e4-546c-8c24-9fbd4a3c8fdf",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:c880e755-6762-547e-b787-3b0bd65d9745",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:2b114100-ecc1-5695-9c96-6299921021ec",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:94d18123-0d9e-57fa-83fd-1dc6e79e7b1a",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:24bfb5d4-7555-546c-93d0-4b5632598edf",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:994e05f0-c304-51cf-9da4-085a8ebfc50c",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:632d1281-0f24-547c-a67e-44f1a82482c0",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:42374237-bf57-55f2-86bf-1927347928de",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:ac2e0b21-9bf7-5ec4-bdd7-9d4df779ceed",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:ea1f7d26-224e-5e68-92ed-2ab6c2e67e76",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:e0e50f4d-022d-5a86-a74c-182f68641380",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:2b99c938-b289-5af4-93f9-7400004f9dbf",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:97588e61-ef1d-562d-a805-d1fe8cbe45c9",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:297484c7-426f-55bd-b37a-2dfe4fb8ff10",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    },
+    {
+      "question_id": "v7:15bbdf1f-cf0c-5ec0-8ba2-6078bbdd0d53",
+      "reason": "RD_ONE_CURRENT_OWNER_ROUTING_DISPOSITION_REQUIRED",
+      "available": 0
+    }
+  ],
+  "bundle": null
+}

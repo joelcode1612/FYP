@@ -183,12 +183,13 @@ def _context_payload(context: DesignContext) -> dict:
     }
 
 
-POOL_PROMPT_VERSION = 'AR-LT-PROMPT-4-POOL-1'
+HISTORICAL_POOL_PROMPT_VERSION = 'AR-LT-PROMPT-4-POOL-1'
+POOL_PROMPT_VERSION = 'AR-LT-PROMPT-4-POOL-2'
 POOL_PROMPT_KEY = 'ROUTING_DESIGN_POOL'
 POOL_ROLE = 'Propose dependencies for the entire confirmed question pool; never approve, adopt or publish.'
 
 
-def pool_instruction():
+def pool_instruction(prompt_version=POOL_PROMPT_VERSION):
     instruction=INSTRUCTION
     instruction=instruction.replace('fixed-core customer questionnaire','confirmed questionnaire')
     instruction=instruction.replace('It always contains six fixed research\nobjectives (O1-O6) and a fixed core of governed questions. It may also contain\nadditional objectives and their questions.',
@@ -197,27 +198,46 @@ def pool_instruction():
     instruction=instruction.replace('at most one abstention, because several different reasons for not\nproposing is an answer that has not decided what it is.',
         'independent questions may each have an explicit abstention. Every supplied question must be named by a proposal or abstention; never invent a dependency to meet a quota.')
     instruction += ('\nFor an independent question, use abstention_code INDEPENDENT_QUESTION and name exactly that question. '
+        'Copy its exact question_id verbatim from context.questions into a related_questions array with exactly one element. '
+        'Never append descriptions, answered flags, fact IDs, response codes or context notes to a question_id. Put explanations only in abstention_reason. '
         'Other abstention codes represent unresolved design information and do not authorize unconditional presentation. '
         'For conditional questions, use IS_TRUE on a supplied code-selection fact ending in _C<number>. '
         'Do not use an ANSWERED fact as a substitute for a substantive response dependency. '
         'A conditional dependency is an applicability condition, not evidence that the dependent question was exposed. '
         'Never infer verified segment membership or measurement coverage from question existence.')
+    if prompt_version==POOL_PROMPT_VERSION:
+        instruction += ('\nEXECUTABLE WHOLE-POOL SUBSET: ALL conditions only, one target and one ADMIT effect per proposal. '
+            'Every condition must use operator IS_TRUE, values [], and an exact fact from condition_fact_ids. '
+            'Only supplied question-option code facts are executable; ANSWERED flags, generic Boolean facts, '
+            'enum comparisons, IS_FALSE, EQ, NE, IN, NOT_IN, ANY and WITHHOLD are unsupported. '
+            'Cite exactly GOVERNED:<that option fact>. Do not approximate OR with ALL. '
+            'Use INDEPENDENT_QUESTION for genuinely independent items; preserve unresolved abstentions otherwise. '
+            'No group exits, evidence-sufficiency rules, utility or new termination authority may be proposed.')
+    elif prompt_version!=HISTORICAL_POOL_PROMPT_VERSION:
+        raise ValueError('Unsupported whole-pool prompt version')
     return instruction
 
 
-def build_prompt(context: DesignContext) -> dict:
+def build_prompt(context: DesignContext, *, pool_prompt_version=POOL_PROMPT_VERSION) -> dict:
     """The exact request body, with an identity that can be pinned."""
     from sitewise.project1.routing_design_contract import BoundResponseSchema
     payload = _context_payload(context)
     # The bound schema is what the provider is asked to enforce: the same shape
     # as RoutingDesignResponse, with ``fact`` narrowed to this packet's ids.
-    schema = BoundResponseSchema(context).model_json_schema()
+    schema = BoundResponseSchema(context,executable_pool=pool_prompt_version!=HISTORICAL_POOL_PROMPT_VERSION).model_json_schema()
     dynamic=any(q.origin=='CONFIRMED' for q in context.questions)
-    version=POOL_PROMPT_VERSION if dynamic else PROMPT_VERSION
+    version=pool_prompt_version if dynamic else PROMPT_VERSION
     role=POOL_ROLE if dynamic else ROLE
     instruction=INSTRUCTION
     if dynamic:
-        instruction=pool_instruction()
+        instruction=pool_instruction(pool_prompt_version)
+        if pool_prompt_version==POOL_PROMPT_VERSION:
+            from sitewise.project1.routing_design_contract import confirmed_code_facts
+            allowed=sorted(confirmed_code_facts(context))
+            payload['condition_fact_ids']=allowed
+            payload['facts']={k:payload['facts'][k] for k in allowed}
+            payload['citable_source_refs']=['GOVERNED:'+k for k in allowed]
+            payload['constant_facts']=[k for k in payload['constant_facts'] if k in allowed]
     body = {
         'prompt_version': version,
         'contract_version': CONTRACT_VERSION,

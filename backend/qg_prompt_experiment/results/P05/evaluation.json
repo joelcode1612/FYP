@@ -1,0 +1,25 @@
+{
+  "hard_errors": [],
+  "warnings": [
+    "Q5: repeated normalized construct; human review",
+    "Q6: 5 words, inspect stimulus necessity"
+  ],
+  "question_count": 6,
+  "mean_words": 10.0,
+  "ready_coverage": 4,
+  "scope_note": "Mechanical checks only; semantic quality and production validator compatibility require independent review.",
+  "status": "MECHANICAL_PASS",
+  "input_tokens": 1452,
+  "output_tokens": 2011,
+  "total_tokens": 3463,
+  "reasoning_tokens": null,
+  "finish_reason": "stop",
+  "returned_model": "deepseek-v4.1-flash-1017",
+  "visible_content_chars": 7621,
+  "reasoning_text_chars": null,
+  "duration_s": 59.625,
+  "provider_s": 59.609,
+  "local_validation_s": 0.016,
+  "profile": "original",
+  "max_tokens": 8000
+}

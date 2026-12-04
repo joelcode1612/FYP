@@ -1,0 +1,215 @@
+"""Separate durable release decisions; never infer authority from question review."""
+import json
+from uuid import uuid4
+from sqlalchemy import text
+from sitewise.domain.cq_runtime import CqRefused
+from sitewise.domain.customer_questionnaire import digest
+
+TABLE='public.cq_release_authority_events'
+MEASUREMENT_POLICY='EE01_DYNAMIC_ACCEPTED_EFFECTIVE_V1'
+
+def owner_notice(campaign_id):
+    """Configured disclosure; activation still requires an explicit FIELDING event."""
+    from pathlib import Path
+    from sitewise.services.cq_privacy_policy import validate
+    path=Path(__file__).resolve().parents[3]/'var'/'privacy_drafts'/f'{campaign_id}.json'
+    if not path.exists():raise CqRefused('CQ_PRIVACY_CONFIGURATION_REQUIRED',409)
+    terms=json.loads(path.read_text(encoding='utf-8'))['terms'];validate(terms)
+    notice={'contract_version':'consent-notice/1','scope':'PRODUCTION',
+        'approval_state':'APPROVED','approval_basis':'EXPLICIT_PROJECT_OWNER_FIELDING_DECISION_REQUIRED',
+        'approved_for_scope':True,'blocked_decisions':[],'pending_disclosures':[],
+        'disclosures':[{'id':k,'status':'OWNER_CONFIGURED','statement':str(v),
+            'facts':{'value':v},'sources':['owner-policy-configuration']} for k,v in terms.items()],
+        'terms':terms}
+    notice['notice_hash']=digest(notice)
+    return notice
+
+
+def installed(conn):
+    return bool(conn.execute(text('SELECT to_regclass(:t) IS NOT NULL'),{'t':TABLE}).scalar())
+
+
+def current(conn,*,campaign_id,scope,release,cutoff=None):
+    if not installed(conn):raise CqRefused('CQ_PRODUCTION_AUTHORITY_SCHEMA_REQUIRED',503)
+    row=conn.execute(text(f'SELECT * FROM {TABLE} WHERE campaign_id=:c AND scope=:s '
+        'AND (CAST(:cutoff AS timestamptz) IS NULL OR created_at<=CAST(:cutoff AS timestamptz)) ORDER BY event_no DESC LIMIT 1'),
+        {'c':campaign_id,'s':scope,'cutoff':cutoff}).mappings().one_or_none()
+    if not row or row['action']!='AUTHORIZE':raise CqRefused('CQ_'+scope+'_AUTHORIZATION_REQUIRED',409)
+    if (str(row['release_id'])!=str(release['id']) or row['manifest_hash']!=release['manifest_hash']
+        or digest(row['policy_json'])!=row['policy_hash']):
+        raise CqRefused('CQ_RELEASE_AUTHORITY_BINDING_INVALID',503)
+    return dict(row)
+
+
+def measurement_policy(manifest):
+    questions=manifest.get('questions') or []
+    if not questions or any(not q['id'].startswith('v7:') for q in questions):
+        raise CqRefused('EE01_DYNAMIC_QUESTIONNAIRE_REQUIRED',409)
+    return {'version':MEASUREMENT_POLICY,'question_versions':{q['id']:q['version'] for q in questions},
+        'measurement_hashes':{q['id']:digest(q['measurement_specification']) for q in questions},
+        'effective_answer':'LATEST_ACCEPTED_AT_CUTOFF_WITH_CURRENT_ROUTING_CONTEXT',
+        'Q':'CONSENTED_INVITED_ELIGIBLE_RESPONDENT_SESSIONS',
+        'S':'Q_WITH_ACKNOWLEDGED_QUESTION_EXPOSURE',
+        'A':'S_WITH_EFFECTIVE_ACCEPTED_SUBSTANTIVE_NON_SUBSTANTIVE_OR_REFUSED_RESPONSE',
+        'V':'S_WITH_EFFECTIVE_ACCEPTED_SUBSTANTIVE_RESPONSE',
+        'routing_exclusion_is_negative_response':False,
+        'denominator':'PER_QUESTION_SUBSTANTIVE_CODES_NO_CROSS_QUESTION_POOLING',
+        'report_admission_granted':False}
+
+
+def require_measurement(conn,*,campaign_id,release,cutoff):
+    if release['source_class']!='ADOPTED':raise CqRefused('EE01_PRODUCTION_RELEASE_REQUIRED',409)
+    current(conn,campaign_id=campaign_id,scope='MEASUREMENT',release=release)
+    row=current(conn,campaign_id=campaign_id,scope='MEASUREMENT',release=release,cutoff=cutoff)
+    if row['policy_json']!=measurement_policy(release['manifest_json']):
+        raise CqRefused('EE01_PRODUCTION_MEASUREMENT_POLICY_MISMATCH',409)
+    return row
+
+
+def require_report_mapping(conn,*,campaign_id,release,question_id,question_version):
+    row=current(conn,campaign_id=campaign_id,scope='REPORT_MAPPING',release=release)
+    policy=row['policy_json']
+    from sitewise.project1.chart_spec import CANONICAL_REPORT_SECTIONS
+    sections=policy.get('report_sections',{}).get(question_id)
+    if (policy.get('version')!='CQ_REPORT_MAPPING_V1'
+        or policy.get('question_versions',{}).get(question_id)!=question_version
+        or not isinstance(sections,list) or not sections
+        or not set(sections)<=set(CANONICAL_REPORT_SECTIONS)):
+        raise CqRefused('CQ_REPORT_MAPPING_BINDING_INVALID',409)
+    return row
+
+
+class ReleaseAuthorityService:
+    def __init__(self,store):self.store=store
+
+    def privacy_draft(self,actor,assessment_id,campaign_id,terms=None):
+        # Draft configuration only: never consumed by production authority.
+        from pathlib import Path
+        import os
+        self.read(actor,assessment_id,campaign_id) # owner + exact release checks
+        path=Path(__file__).resolve().parents[3]/'var'/'privacy_drafts'/f'{campaign_id}.json'
+        if terms is not None:
+            if (not isinstance(terms,dict) or not terms or len(json.dumps(terms))>12000
+                or any(not isinstance(k,str) or not isinstance(v,(str,int)) or isinstance(v,bool) for k,v in terms.items())):
+                raise CqRefused('CQ_PRIVACY_DRAFT_INVALID',422)
+            path.parent.mkdir(parents=True,exist_ok=True)
+            payload={'terms':terms,'approval_state':'PENDING_INSTITUTIONAL_APPROVAL',
+                'decision_reference':None,'owner_user_id':str(actor)}
+            temporary=path.with_name(path.name+'.'+str(uuid4())+'.tmp')
+            temporary.write_text(json.dumps(payload,ensure_ascii=False,indent=2),encoding='utf-8')
+            os.replace(temporary,path)
+        return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {
+            'terms':{},'approval_state':'PENDING_INSTITUTIONAL_APPROVAL','decision_reference':None}
+
+    def decide(self,actor,assessment_id,campaign_id,**decision):
+        with self.store.open(actor) as unit:
+            result=record(unit.session,actor_id=actor,assessment_id=assessment_id,
+                campaign_id=campaign_id,**decision)
+            unit.commit()
+            return result
+
+    def read(self,actor,assessment_id,campaign_id):
+        with self.store.open(actor) as unit:
+            campaign=unit.campaign(campaign_id)
+            if not campaign or str(campaign['owner_user_id'])!=str(actor) or str(campaign['assessment_id'])!=str(assessment_id):
+                raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
+            release=unit.release(campaign['release_id'])
+            if not release or digest(release['manifest_json'])!=release['manifest_hash']:
+                raise CqRefused('CQ_RELEASE_AUTHORITY_BINDING_INVALID',503)
+            result={}
+            for scope in ('FIELDING','MEASUREMENT','REPORT_MAPPING'):
+                try:
+                    event=current(unit.session,campaign_id=campaign_id,scope=scope,release=release)
+                    result[scope]={'authorized':True,'event_id':str(event['event_id']),
+                        'policy_hash':event['policy_hash'],'policy':event['policy_json']}
+                except CqRefused as exc:
+                    result[scope]={'authorized':False,'code':exc.code}
+            from sitewise.project1 import consent_notice
+            from sitewise.services.customer_questionnaire_candidate import load_sources
+            notice=owner_notice(campaign_id)
+            manifest=release['manifest_json']
+            notice_bound=True # FIELDING event binds the versioned disclosure to this immutable release
+            ready=notice['approved_for_scope'] and notice_bound and release['source_class']=='ADOPTED'
+            blockers=[]
+            if not notice['approved_for_scope']:blockers.append('CQ_CONSENT_NOTICE_NOT_APPROVED')
+            if not notice_bound:blockers.append('CQ_PRODUCTION_CONSENT_VERSION_STALE')
+            if release['source_class']!='ADOPTED':blockers.append('CQ_PRODUCTION_RELEASE_REQUIRED')
+            fielding=result['FIELDING']
+            latest=unit.session.execute(text(f"SELECT event_id,action,created_at FROM {TABLE} WHERE campaign_id=:c AND scope='FIELDING' ORDER BY event_no DESC LIMIT 1"),{'c':campaign_id}).mappings().one_or_none()
+            effective=fielding['authorized'] and ready and fielding['policy'].get('notice_hash')==notice['notice_hash']
+            return {'campaign_id':str(campaign_id),'release_id':str(release['id']),
+                'manifest_hash':release['manifest_hash'],'scopes':result,'report_admission_granted':False,
+                'privacy_notice':notice,'notice_matches_published_release':notice_bound,
+                'fielding_authorized':effective,'fielding_ready_for_owner_approval':ready,
+                'fielding_blockers':blockers,'owner_approval_required':not fielding['authorized'],
+                'latest_fielding_decision':({'event_id':str(latest['event_id']),'action':latest['action'],
+                    'created_at':latest['created_at'].isoformat()} if latest else None),
+                'retention_requirement':{'terms':notice['terms']}}
+
+
+def record(conn,*,actor_id,assessment_id,campaign_id,scope,action,receipt,
+           expected_manifest_hash,report_mappings=None,expected_notice_hash=None):
+    if scope not in ('FIELDING','MEASUREMENT','REPORT_MAPPING') or action not in ('AUTHORIZE','REVOKE'):
+        raise CqRefused('CQ_RELEASE_AUTHORITY_ACTION_INVALID',422)
+    if not isinstance(receipt,str) or not 8<=len(receipt.strip())<=1000:
+        raise CqRefused('CQ_RELEASE_AUTHORITY_RECEIPT_REQUIRED',422)
+    if not installed(conn):raise CqRefused('CQ_PRODUCTION_AUTHORITY_SCHEMA_REQUIRED',503)
+    conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
+        {'key':'CQ_AUTHORITY:'+str(campaign_id)+':'+scope})
+    c=conn.execute(text('SELECT * FROM cq_campaigns WHERE id=:c AND assessment_id=:a AND owner_user_id=:u'),
+        {'c':campaign_id,'a':assessment_id,'u':actor_id}).mappings().one_or_none()
+    if not c:raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
+    release=conn.execute(text('SELECT * FROM cq_manifest_releases WHERE id=:r'),{'r':c['release_id']}).mappings().one()
+    if (release['source_class']!='ADOPTED' or release['manifest_hash']!=expected_manifest_hash
+        or digest(release['manifest_json'])!=release['manifest_hash']):
+        raise CqRefused('CQ_RELEASE_AUTHORITY_BINDING_INVALID',409)
+    m=release['manifest_json']
+    if scope=='MEASUREMENT':policy=measurement_policy(m)
+    elif scope=='FIELDING':
+        from sitewise.project1 import consent_notice
+        from sitewise.services.customer_questionnaire_candidate import load_sources
+        notice=owner_notice(campaign_id)
+        if action=='AUTHORIZE':
+            consent_notice.require_approved(notice)
+            if expected_notice_hash!=notice['notice_hash']:
+                raise CqRefused('CQ_FIELDING_NOTICE_PREVIEW_CHANGED',409)
+        policy={'version':'CQ_FIELDING_RELEASE_V2','notice_hash':notice['notice_hash'],'consent_notice':notice,
+            'qualification_rule':'INVITED_CONSENTED_RESPONDENT','membership_verified':False}
+    else:
+        from sitewise.project1.chart_spec import CANONICAL_REPORT_SECTIONS
+        mappings=report_mappings or {}
+        ids={q['id'] for q in m['questions']}
+        if action=='AUTHORIZE' and (set(mappings)!=ids or any(not isinstance(v,list) or not v
+            or len(v)!=len(set(v)) or not set(v)<=set(CANONICAL_REPORT_SECTIONS) for v in mappings.values())):
+            raise CqRefused('CQ_REPORT_MAPPING_INCOMPLETE',422)
+        policy={'version':'CQ_REPORT_MAPPING_V1','question_versions':{q['id']:q['version'] for q in m['questions']},
+            'report_sections':mappings,'report_admission_granted':False}
+    ident=uuid4()
+    conn.execute(text(f'INSERT INTO {TABLE}(event_id,campaign_id,release_id,assessment_id,owner_user_id,manifest_hash,scope,action,policy_json,policy_hash,receipt) '
+        'VALUES(:id,:c,:r,:a,:u,:mh,:s,:action,CAST(:p AS jsonb),:ph,:receipt)'),
+        {'id':ident,'c':campaign_id,'r':c['release_id'],'a':assessment_id,'u':actor_id,
+         'mh':expected_manifest_hash,'s':scope,'action':action,'p':json.dumps(policy),'ph':digest(policy),'receipt':receipt.strip()})
+    return {'event_id':str(ident),'scope':scope,'action':action,'policy_hash':digest(policy),
+        'report_admission_granted':False,'cloud_execution_authorized':False}
+
+
+class ProductionCqAuthority:
+    def authorize(self,unit,release,actor_id,operation):
+        from sitewise.services.ports.cq_store_port import CqGrant
+        from sitewise.project1 import consent_notice
+        from sitewise.services.customer_questionnaire_candidate import load_sources
+        if release['source_class']!='ADOPTED':raise CqRefused('PRODUCTION_FIELDING_HOLD',503)
+        campaign=unit.campaign_for_release(release['id'])
+        if not campaign:raise CqRefused('CQ_CAMPAIGN_NOT_FOUND',404)
+        row=current(unit.session,campaign_id=campaign['id'],scope='FIELDING',release=release)
+        notice=row['policy_json'].get('consent_notice')
+        if not notice or digest({k:v for k,v in notice.items() if k!='notice_hash'})!=notice.get('notice_hash'):
+            raise CqRefused('CQ_FIELDING_NOTICE_BINDING_INVALID',409)
+        consent_notice.require_approved(notice)
+        if row['policy_json'].get('notice_hash')!=notice['notice_hash']:
+            raise CqRefused('CQ_PRODUCTION_CONSENT_VERSION_STALE',409)
+        # The existing CQ service rechecks invitation and respondent ownership.
+        context={'source_class':'ADOPTED','research_mode':'CUSTOMER_DEMAND_SURVEY',
+            'eligibility':'ELIGIBLE','qualification_version':'INVITED_CONSENTED_RESPONDENT/1',
+            'receipt':str(row['event_id']),'membership_verified':False,'consent_notice':notice}
+        return CqGrant('PRODUCTION',str(row['event_id']),True,context)

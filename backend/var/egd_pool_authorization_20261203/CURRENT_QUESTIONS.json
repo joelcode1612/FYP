@@ -1,0 +1,2954 @@
+{
+  "runs": [
+    {
+      "run_id": "b8ae3a8a-23d8-5892-8d91-533594beda8f",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "9aa8d02bb44edb1c2e57c82b4234c1565b099625fab6969bb7b16295d2e1c49d",
+      "output_sha256": "1c3cc3934f8ad5b9d0ec329933254012f537781ee06a93f8bbdc3301b9a0b417",
+      "created_at": "2026-12-03 02:48:27.251140+08:00"
+    },
+    {
+      "run_id": "a9f04306-5d96-5709-8b68-cafe7404a049",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "1e0fd26ffd01dc40d410500bc9cfc06a333e09d4007ce6dc9e382148d6e24793",
+      "output_sha256": "1facb7d743d0ce912e1e790eccb4edfc619913addbf9998797017b825d84ebc9",
+      "created_at": "2026-12-03 02:48:26.998754+08:00"
+    },
+    {
+      "run_id": "11b056e8-70f0-5d22-be64-340e30042733",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "ca3cfe5632427671274e60f8d4ad2e09f743376f65a33b4173f5c1b62a2b432d",
+      "output_sha256": "80b5706c7594c609b89d1589e7c02ebc1b6c245c18c3bc908363999a67aa2548",
+      "created_at": "2026-12-03 02:48:26.899533+08:00"
+    },
+    {
+      "run_id": "6a8ae922-f32b-57e5-affa-85a7aa38f749",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "d69984d5ac332f87e0b85d5633cd4dde83c5ca15d1536c2867337beddf892eed",
+      "output_sha256": "a0b71c2e0af56ff9ec80d2e1cad7b46272be24dc224b36cd583d26a83e553aef",
+      "created_at": "2026-12-03 02:48:25.972903+08:00"
+    },
+    {
+      "run_id": "8a117f94-2e74-5b04-b761-c462d4ea809f",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "f44607ee98cbae88f60185242117688bd4c7e1d76153e982bacdaf2b1cc37e83",
+      "output_sha256": "fe7a76f36fc543a8f006a705e89ce89a976a27d5ccb7256807512d1eaaf85633",
+      "created_at": "2026-12-03 02:48:22.906799+08:00"
+    },
+    {
+      "run_id": "93d50d8a-9f2b-5564-aac7-27ce003f8626",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "be186274499612d1c4cd47da0fd7acf438d544bf7d3f10e56d732ee3f30bf9cd",
+      "output_sha256": "fe7a76f36fc543a8f006a705e89ce89a976a27d5ccb7256807512d1eaaf85633",
+      "created_at": "2026-12-03 02:48:21.590937+08:00"
+    },
+    {
+      "run_id": "90fec220-d490-5287-8ae4-744bceb6a2ec",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "8e30e267519df876d0346c99b79a6757bd8febfc7599309e41544d425f601d52",
+      "output_sha256": "87d85417916ddcef17a23fcb5294aca5a9dbad9e090ebf7a91e56a25ab677a48",
+      "created_at": "2026-12-03 02:48:12.862572+08:00"
+    },
+    {
+      "run_id": "b6ddbadc-941a-506e-a3e5-0d598eca3aa3",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "250ffee525ffdae39ae6229bae5509d68fbdeff344d64741addf0621f3481b52",
+      "output_sha256": "23880ad2e3f888cc37906700c967590a3d1126cc4a5a66dabe44e19303f9ce93",
+      "created_at": "2026-12-03 02:48:12.217259+08:00"
+    },
+    {
+      "run_id": "fc62f709-1cb8-5254-bca3-35ec6847eee8",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "94bba4265eec94eaf2bd5d118a170fa723be13072b5955a32bb40f602a559931",
+      "output_sha256": "8393ecb8fa4c2550f42fa01df20b27a264bf6c585dd3ae853362067f970f1508",
+      "created_at": "2026-12-03 02:48:11.262856+08:00"
+    },
+    {
+      "run_id": "f6a30861-c5f1-518b-b360-04428317dddf",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "5f96eeff0fee26de6d27797af3d1e762d51a043d4e708c2483cb7e36a04ca756",
+      "output_sha256": "409c8bc8f10e9ce69f4e11f73816d36285bb8429ece2dc9dfe113c05df9dfd2a",
+      "created_at": "2026-12-03 02:48:07.931149+08:00"
+    },
+    {
+      "run_id": "331ecc46-2b23-5c94-9bd9-62d7424e1c65",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "be186274499612d1c4cd47da0fd7acf438d544bf7d3f10e56d732ee3f30bf9cd",
+      "output_sha256": "5ec64bf2417564f5e324fa1f276f4da00acf80871f10cf50360879ad95250c4e",
+      "created_at": "2026-12-03 01:31:18.773072+08:00"
+    },
+    {
+      "run_id": "02496fdd-15b8-56c7-b296-25f29c93e4e2",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "f44607ee98cbae88f60185242117688bd4c7e1d76153e982bacdaf2b1cc37e83",
+      "output_sha256": "df4dd5b83a424f8ba6f680a73e7c97442b7fd4834473a5c2a8c0fc5c763d52bd",
+      "created_at": "2026-12-03 01:31:17.360655+08:00"
+    },
+    {
+      "run_id": "2399abaa-7fb9-5a89-9598-547ab493426c",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "9aa8d02bb44edb1c2e57c82b4234c1565b099625fab6969bb7b16295d2e1c49d",
+      "output_sha256": "ac28abbf141fea169edc8dac561895949cd36ede8926daf0cf13aa5adf05128e",
+      "created_at": "2026-12-03 01:31:16.998745+08:00"
+    },
+    {
+      "run_id": "83e579e6-d91a-54d1-acf4-30c6aeb97b25",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "d69984d5ac332f87e0b85d5633cd4dde83c5ca15d1536c2867337beddf892eed",
+      "output_sha256": "870484d94b7a12d9d1952515bf1765fe3ad5f737041df07891b0bc30a823d027",
+      "created_at": "2026-12-03 01:31:16.477051+08:00"
+    },
+    {
+      "run_id": "cd778440-1347-5a49-a3c5-36ea87647ded",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "250ffee525ffdae39ae6229bae5509d68fbdeff344d64741addf0621f3481b52",
+      "output_sha256": "4b0626e10c3d6177417138297806203f4250bd4b04606bc30cb8a953d3f57f84",
+      "created_at": "2026-12-03 01:31:16.152367+08:00"
+    },
+    {
+      "run_id": "72d6064b-b12a-5624-86dd-11d69449e692",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "1e0fd26ffd01dc40d410500bc9cfc06a333e09d4007ce6dc9e382148d6e24793",
+      "output_sha256": "fe7a76f36fc543a8f006a705e89ce89a976a27d5ccb7256807512d1eaaf85633",
+      "created_at": "2026-12-03 01:31:13.071354+08:00"
+    },
+    {
+      "run_id": "ff3afe17-1a7c-5bb3-a897-fb0fcb638f03",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "ca3cfe5632427671274e60f8d4ad2e09f743376f65a33b4173f5c1b62a2b432d",
+      "output_sha256": "c222b715dfb7995f5524f589d5c396111afb56ab38d7f8b0c936683b60a576ac",
+      "created_at": "2026-12-03 01:31:11.025124+08:00"
+    },
+    {
+      "run_id": "a78fb5fb-4e73-5c7b-a8d6-f9d246dc16cd",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "94bba4265eec94eaf2bd5d118a170fa723be13072b5955a32bb40f602a559931",
+      "output_sha256": "814509201076085f61855cebd739e57d456e4a719ced837f0e91314e9c417091",
+      "created_at": "2026-12-03 01:30:57.161945+08:00"
+    },
+    {
+      "run_id": "135f6c95-6fbc-56bc-84c0-337278fb5b6d",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "5f96eeff0fee26de6d27797af3d1e762d51a043d4e708c2483cb7e36a04ca756",
+      "output_sha256": "f9b944ab6059741fbe40dc27d3c9e1ec908e7ca05303ecd587aed061fcb09646",
+      "created_at": "2026-12-03 01:30:56.927635+08:00"
+    },
+    {
+      "run_id": "1d79bc24-a8d1-54d2-b463-dae59dc41293",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "8e30e267519df876d0346c99b79a6757bd8febfc7599309e41544d425f601d52",
+      "output_sha256": "d7fcca4b3f2de2a739c30ce7a5ba2532c930c783e95e077cbd2b8525eaf877f0",
+      "created_at": "2026-12-03 01:30:55.085145+08:00"
+    },
+    {
+      "run_id": "8572dcd6-8020-5764-9cb5-de77dbb67113",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "fd68b677573cbb149fc883f89fc3033f34f5601ca8a920a4928da7b74a3a30d3",
+      "output_sha256": "fc5c320662b34e3337544b47659d0683426f7b9fc812faf292ab56a1cd4f435c",
+      "created_at": "2026-12-03 01:22:37.760321+08:00"
+    },
+    {
+      "run_id": "7111c615-9ea5-5287-8076-1aa03b811535",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "652f45b4127a37cb29c79a287a39ea5b9cfd1114a3408fdf70e6b2e5c32b3917",
+      "output_sha256": "fe7a76f36fc543a8f006a705e89ce89a976a27d5ccb7256807512d1eaaf85633",
+      "created_at": "2026-12-03 01:22:36.783247+08:00"
+    },
+    {
+      "run_id": "a059b746-1c4b-59e3-bd3c-1968542fd950",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "5857f905ff25c1cf53b3f110de6a7aa280476c4dc3b70552fb5085926076ab80",
+      "output_sha256": "6206c85c4b1456ff7b0585d9bd8e1a4455124b58d654721515080b4c134b7dbb",
+      "created_at": "2026-12-03 01:22:25.269136+08:00"
+    },
+    {
+      "run_id": "e3fabd93-09aa-5db6-9424-6a32d319c1bc",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "2fbc364cbe11a6d5d47fde86b5a13c949932556a81b0f2f56bc22ef238b3cd96",
+      "output_sha256": "60c24c756a5feb036dfb8a1dd1b1f64fdc6b44a81b33967bc915ea19fdb2d27a",
+      "created_at": "2026-12-03 01:22:18.610298+08:00"
+    },
+    {
+      "run_id": "084c4f1f-1aeb-52e9-a81b-859fde71deaa",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "2deaa78f5f4298132dcc9c5b85be02dbccaefcc3b187ec6eae9b116a891243fd",
+      "output_sha256": "030654fc1db0398020e7ffc122ad8dd82409e4ea7164f86e69b3e2b6fd88e626",
+      "created_at": "2026-12-03 01:22:18.409397+08:00"
+    },
+    {
+      "run_id": "5e5d19d0-1ca2-549a-b01f-c9378f71f7c4",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "3776e2ab04653b7588e9fa6e2bc478b7b596965057bca49bbeba90f0fc296ec6",
+      "output_sha256": "c8322116af74d3b5c7733e22c1f8214b9a619c50176e0ef26b4a6095b6331a47",
+      "created_at": "2026-12-03 01:22:18.040698+08:00"
+    },
+    {
+      "run_id": "05899d19-2c5e-5e9f-aa87-5021600f8314",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "ddc13e8d9aa2f789552174d6ab7cfcfed066cb3e5c65871cbdd7f1292ef92a7b",
+      "output_sha256": "f9b944ab6059741fbe40dc27d3c9e1ec908e7ca05303ecd587aed061fcb09646",
+      "created_at": "2026-12-03 01:22:17.719989+08:00"
+    },
+    {
+      "run_id": "6ca1b034-c612-5def-8757-5bf25b68f7a1",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "f1e559f49d74100f2d1dc784aac4d1aa972a836bcacad92ace51b192dc103f72",
+      "output_sha256": "614adf602567b3d80db73135ac046f539edf63b03869ce9250011558cd14c3c5",
+      "created_at": "2026-12-03 01:22:17.467702+08:00"
+    },
+    {
+      "run_id": "6540469b-5ccd-5f2b-aaab-422b0ee4ffc1",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "6a488e77e718a2a0c0cbe99b9080ccd9ddb9bd8fa4a03dcfaa9c0c343e99d00b",
+      "output_sha256": "f6ee6c84bbbd4d6b2c55a5b4111c3a918710c82bd942fcfbb317efcaef40883e",
+      "created_at": "2026-12-03 01:22:16.867252+08:00"
+    },
+    {
+      "run_id": "dae3d15e-1f98-5eed-bc12-bcf83e1d5583",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "00f53efff5472025c1698f6a0fe265b741ba09f9660652c3adc6a2ad4bfb0a31",
+      "output_sha256": "89225fbb385a391ea86a52567f0bd9e497abaa1b6fe4dc3bdbc4de83653a5d55",
+      "created_at": "2026-12-03 01:22:16.632345+08:00"
+    },
+    {
+      "run_id": "77bf1827-9285-545e-9dad-5fd51e2b3427",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "5857f905ff25c1cf53b3f110de6a7aa280476c4dc3b70552fb5085926076ab80",
+      "output_sha256": "912fedf9f6d4089353e73a02b1b268535b18de8d87cb52e5353fc4a9264fefc6",
+      "created_at": "2026-12-03 01:12:44.671528+08:00"
+    },
+    {
+      "run_id": "3f1bfd05-ac55-525f-8512-dc04cc1ffa82",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "652f45b4127a37cb29c79a287a39ea5b9cfd1114a3408fdf70e6b2e5c32b3917",
+      "output_sha256": "130c911edd4130726474b314b47f978ae531442673cb2bc2048a75e88f3c8423",
+      "created_at": "2026-12-03 01:12:36.440499+08:00"
+    },
+    {
+      "run_id": "9197e320-1dcb-5d98-991d-679f9c251157",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "ddc13e8d9aa2f789552174d6ab7cfcfed066cb3e5c65871cbdd7f1292ef92a7b",
+      "output_sha256": "e3e89b46de5c930ea201d18db15c5de1245eba5a34761e55b0a4a680a42eaf24",
+      "created_at": "2026-12-03 01:12:34.938551+08:00"
+    },
+    {
+      "run_id": "b4bbcdd7-fff6-5ec3-8ba7-da2b6e341696",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "2deaa78f5f4298132dcc9c5b85be02dbccaefcc3b187ec6eae9b116a891243fd",
+      "output_sha256": "4b017a448dca9bf5a2841407a1b3b2d879a1f5f46ff013752528b82eb9cfbd4d",
+      "created_at": "2026-12-03 01:12:33.681226+08:00"
+    },
+    {
+      "run_id": "f76cafb6-cb25-5521-bf46-dc23fd57d755",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "fd68b677573cbb149fc883f89fc3033f34f5601ca8a920a4928da7b74a3a30d3",
+      "output_sha256": "d02276cf5bd9b5572323d5cf4f5e3d9ee2c24804c4ff47e0bbc29f7b7aef5818",
+      "created_at": "2026-12-03 01:12:33.556635+08:00"
+    },
+    {
+      "run_id": "2c46b593-6b06-56d4-b052-fd4b33d90ebb",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "00f53efff5472025c1698f6a0fe265b741ba09f9660652c3adc6a2ad4bfb0a31",
+      "output_sha256": "7ef77a62809c9ba622cab6dcd88b633a7a778dc4a298b829c6bb88cc33a5eaa0",
+      "created_at": "2026-12-03 01:12:33.034436+08:00"
+    },
+    {
+      "run_id": "5afa8255-eac0-599c-80c6-dce5cbf6278c",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "f1e559f49d74100f2d1dc784aac4d1aa972a836bcacad92ace51b192dc103f72",
+      "output_sha256": "eea0735dc3a52b99411d6b1149a6454793eb74a33708f42717ac54bf90769a12",
+      "created_at": "2026-12-03 01:12:32.499473+08:00"
+    },
+    {
+      "run_id": "b6717838-c855-5a5d-a462-38cb9469d7ca",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "2fbc364cbe11a6d5d47fde86b5a13c949932556a81b0f2f56bc22ef238b3cd96",
+      "output_sha256": "de6fe62b2fcad35d8ecf4220265de336f828ef7a63cf1bcca3b48da1dcd049f6",
+      "created_at": "2026-12-03 01:12:31.134990+08:00"
+    },
+    {
+      "run_id": "39260778-2193-5c70-bb9a-cb86ca1bf76a",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "6a488e77e718a2a0c0cbe99b9080ccd9ddb9bd8fa4a03dcfaa9c0c343e99d00b",
+      "output_sha256": "f9b944ab6059741fbe40dc27d3c9e1ec908e7ca05303ecd587aed061fcb09646",
+      "created_at": "2026-12-03 01:12:31.116912+08:00"
+    },
+    {
+      "run_id": "6e18a59c-ccc1-5c3f-a05a-147f5763abdc",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "3776e2ab04653b7588e9fa6e2bc478b7b596965057bca49bbeba90f0fc296ec6",
+      "output_sha256": "4c985a33e71b6b8fa6063c65fcb4bdb7f21b9c79c862ee29440b9502140b4910",
+      "created_at": "2026-12-03 01:12:30.279636+08:00"
+    },
+    {
+      "run_id": "b1be462e-61c5-58e8-8de2-b9a8f3b4272e",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "2deaa78f5f4298132dcc9c5b85be02dbccaefcc3b187ec6eae9b116a891243fd",
+      "output_sha256": "dc36bb461a0bd7be711263b1a4641e1ee84de02be5f6bff3af5d5ccbbe5173a6",
+      "created_at": "2026-12-03 01:10:57.776164+08:00"
+    },
+    {
+      "run_id": "78eace3f-e04e-532e-8347-5bc445c1aa01",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "6a488e77e718a2a0c0cbe99b9080ccd9ddb9bd8fa4a03dcfaa9c0c343e99d00b",
+      "output_sha256": "9a2722d756a68c54b671ce527fff56d06b8b30eccee45b3b497f696ab591b542",
+      "created_at": "2026-12-03 01:10:41.974087+08:00"
+    },
+    {
+      "run_id": "b72a07d5-6998-5e0a-b103-2b9ffc08fae7",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "652f45b4127a37cb29c79a287a39ea5b9cfd1114a3408fdf70e6b2e5c32b3917",
+      "output_sha256": "f9b944ab6059741fbe40dc27d3c9e1ec908e7ca05303ecd587aed061fcb09646",
+      "created_at": "2026-12-03 01:10:40.299582+08:00"
+    },
+    {
+      "run_id": "7a140bb2-98db-5b6e-863e-8d19946ffaea",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "3776e2ab04653b7588e9fa6e2bc478b7b596965057bca49bbeba90f0fc296ec6",
+      "output_sha256": "d760053ca30a028fbe692f076978c2a5c7f5bf2cd8c8cf9c78c56c8473410639",
+      "created_at": "2026-12-03 01:10:36.935597+08:00"
+    },
+    {
+      "run_id": "eaa7837e-cc62-570c-b6bc-d1914a4c53fb",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "00f53efff5472025c1698f6a0fe265b741ba09f9660652c3adc6a2ad4bfb0a31",
+      "output_sha256": "ecc0329930fa7bafc7075d415d4eb3aa05efc000054c62ccd5d23d6d0807a2b7",
+      "created_at": "2026-12-03 01:10:35.745890+08:00"
+    },
+    {
+      "run_id": "aacd5100-04d4-5f58-af75-f45b650b1b4a",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "fd68b677573cbb149fc883f89fc3033f34f5601ca8a920a4928da7b74a3a30d3",
+      "output_sha256": "1292606c26f7589b737bda202527165caaa28c73ed1128ae7d63d8773039b263",
+      "created_at": "2026-12-03 01:10:35.730126+08:00"
+    },
+    {
+      "run_id": "ed5a0c71-62ab-5670-93ff-9dff6b8310e1",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "f1e559f49d74100f2d1dc784aac4d1aa972a836bcacad92ace51b192dc103f72",
+      "output_sha256": "fdd924b3298b369a28474df61c090db50c1e0b44b331bcf4231c019f607226a0",
+      "created_at": "2026-12-03 01:10:35.395200+08:00"
+    },
+    {
+      "run_id": "1990d860-d34c-5565-810a-11c101972b6b",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "5857f905ff25c1cf53b3f110de6a7aa280476c4dc3b70552fb5085926076ab80",
+      "output_sha256": "4b464c71b4a50df6131e0c52a700e145cac06c6e3ec77462616272487d5e0b34",
+      "created_at": "2026-12-03 01:10:35.108411+08:00"
+    },
+    {
+      "run_id": "1a16cbaf-01e4-5500-8e93-a1645df7b7e6",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "2fbc364cbe11a6d5d47fde86b5a13c949932556a81b0f2f56bc22ef238b3cd96",
+      "output_sha256": "f9b944ab6059741fbe40dc27d3c9e1ec908e7ca05303ecd587aed061fcb09646",
+      "created_at": "2026-12-03 01:10:35.065978+08:00"
+    },
+    {
+      "run_id": "3dbe0597-0d84-569e-a773-f310367bf2fb",
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "assessment_revision": 44,
+      "execution_mode": "LIVE",
+      "model_provider": "tokenharbor",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "model_returned": "deepseek-v4.1-flash-1017",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-1",
+      "prompt_sha256": "e26f379abd28b94b42eff373ebc469f0c3b7fd7ea689ecab21d5c6d94b6ef61f",
+      "input_sha256": "ddc13e8d9aa2f789552174d6ab7cfcfed066cb3e5c65871cbdd7f1292ef92a7b",
+      "output_sha256": "05972937084f07977fd05e0c3e9cd2ff2ec8675b5026f1ac32f7327931820e63",
+      "created_at": "2026-12-03 01:10:34.593919+08:00"
+    }
+  ],
+  "questions": [
+    {
+      "question_row_id": "b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "run_id": "ff3afe17-1a7c-5bb3-a897-fb0fcb638f03",
+      "objective_id": "O01",
+      "temp_key": "TMP_LEGACY_ACCE09B3FA354B8984A0AB3C2ACAF2D2",
+      "state": "APPROVED",
+      "question_sha256": "a16641bcf519b35c95e2bee4ed499779a3d867a69c0376d10dd1c5d5f963b3d3",
+      "question_json": {
+        "stem": "Thinking hypothetically about a planned caf\u00e9 in Alma, Penang, with a price band per customer below RM10, which one of the following occasions, if any, would you most likely find such a caf\u00e9 useful for? Select one.",
+        "options": [
+          {
+            "code": "BCS",
+            "basis": null,
+            "label": "Between classes or short study breaks",
+            "exclusive": false
+          },
+          {
+            "code": "STU",
+            "basis": null,
+            "label": "During an individual study or coursework session",
+            "exclusive": false
+          },
+          {
+            "code": "FRD",
+            "basis": null,
+            "label": "When meeting friends or classmates",
+            "exclusive": false
+          },
+          {
+            "code": "AFT",
+            "basis": null,
+            "label": "After classes before heading home",
+            "exclusive": false
+          },
+          {
+            "code": "COM",
+            "basis": null,
+            "label": "While waiting for transport or commuting",
+            "exclusive": false
+          },
+          {
+            "code": "NON",
+            "basis": null,
+            "label": "No occasion among these",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_ACCE09B3FA354B8984A0AB3C2ACAF2D2",
+        "rationale": "Grounded in the confirmed planned caf\u00e9, student target, below-RM10 price band and Alma location. Closed occasion options plus a none option meet the exploratory measurement intent without free text. Single-choice format captures one stated occasion. This is a proposal, not approval or customer observation, and does not claim the caf\u00e9 operates or measure demand.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Hypothetical occasion selection is exploratory; it does not measure purchase intent, frequency, willingness to pay, or demand. Listed occasions are not confirmed operating periods and may not cover all student routines. Location is specific to Alma, Penang. No reference period is needed because the item is hypothetical rather than retrospective. Single-choice format forces one occasion, so mixed or context-dependent usefulness is not captured."
+        ],
+        "source_refs": [
+          "objective:O01",
+          "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O01",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "AFT": "END",
+            "BCS": "END",
+            "COM": "END",
+            "FRD": "END",
+            "NON": "END",
+            "STU": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking hypothetically about a planned caf\u00e9 in Alma, Penang, with a price band per customer below RM10, which one of the following occasions, if any, would you most likely find such a caf\u00e9 useful for? Select one.",
+          "limitations": "Hypothetical occasion selection is exploratory; it does not measure purchase intent, frequency, willingness to pay, or demand. Listed occasions are not confirmed operating periods and may not cover all student routines. Location is specific to Alma, Penang. No reference period is needed because the item is hypothetical rather than retrospective. Single-choice format forces one occasion, so mixed or context-dependent usefulness is not captured.",
+          "justification": "Grounded in the confirmed planned caf\u00e9, student target, below-RM10 price band and Alma location. Closed occasion options plus a none option meet the exploratory measurement intent without free text. Single-choice format captures one stated occasion. This is a proposal, not approval or customer observation, and does not claim the caf\u00e9 operates or measure demand.",
+          "response_codes": [
+            "BCS",
+            "STU",
+            "FRD",
+            "AFT",
+            "COM",
+            "NON"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Between classes or short study breaks",
+            "During an individual study or coursework session",
+            "When meeting friends or classmates",
+            "After classes before heading home",
+            "While waiting for transport or commuting",
+            "No occasion among these"
+          ],
+          "fixed_measurement": {
+            "unit": "SINGLE_CHOICE",
+            "options": [
+              {
+                "code": "BCS",
+                "label": "Between classes or short study breaks",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "STU",
+                "label": "During an individual study or coursework session",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FRD",
+                "label": "When meeting friends or classmates",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "AFT",
+                "label": "After classes before heading home",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "COM",
+                "label": "While waiting for transport or commuting",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NON",
+                "label": "No occasion among these",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated hypothetical occasion usefulness of the planned caf\u00e9 concept (exploratory; not purchase intent or demand).",
+            "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status is a sampling/registry verification requirement, not assumed by this item.",
+            "limitations": "Hypothetical occasion selection is exploratory; it does not measure purchase intent, frequency, willingness to pay, or demand. Listed occasions are not confirmed operating periods and may not cover all student routines. Location is specific to Alma, Penang. No reference period is needed because the item is hypothetical rather than retrospective. Single-choice format forces one occasion, so mixed or context-dependent usefulness is not captured.",
+            "interpretation": "Selecting an occasion indicates only that the respondent reports the planned caf\u00e9 concept would be useful on that occasion; NON indicates no listed occasion. It is not a claim that the caf\u00e9 exists, will operate then, or that the respondent will buy. Display order is not a ranking; exactly one code is selected.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "RM10",
+            "10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Occasion categories are exploratory and not validated against observed student routines.",
+            "Respondent membership in the student population is a later sampling/registry verification requirement.",
+            "No assumption that the planned caf\u00e9 will operate during any listed occasion.",
+            "The location cue is limited to Alma, Penang."
+          ],
+          "measurement_description": "Stated hypothetical occasion usefulness of the planned caf\u00e9 concept (exploratory; not purchase intent or demand).",
+          "construct_interpretation": "Selecting an occasion indicates only that the respondent reports the planned caf\u00e9 concept would be useful on that occasion; NON indicates no listed occasion. It is not a claim that the caf\u00e9 exists, will operate then, or that the respondent will buy. Display order is not a ranking; exactly one code is selected.",
+          "denominator_specification": "Codes BCS, STU, FRD, AFT, COM and NON are in the denominator; no response code is excluded. NON is a valid answer and is not treated as missing."
+        },
+        "question_purpose": "EXPLORATION",
+        "measurement_rules": {
+          "construct": "Stated hypothetical occasion usefulness of the planned caf\u00e9 concept (exploratory; not purchase intent or demand).",
+          "population": "Students in the Alma/Bukit Mertajam area, Penang; individual student status is a sampling/registry verification requirement, not assumed by this item.",
+          "interpretation": "Selecting an occasion indicates only that the respondent reports the planned caf\u00e9 concept would be useful on that occasion; NON indicates no listed occasion. It is not a claim that the caf\u00e9 exists, will operate then, or that the respondent will buy. Display order is not a ranking; exactly one code is selected.",
+          "reference_period": "",
+          "denominator_codes": [
+            "BCS",
+            "STU",
+            "FRD",
+            "AFT",
+            "COM",
+            "NON"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Stated hypothetical occasion usefulness of the planned caf\u00e9 concept (exploratory; not purchase intent or demand).",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:36:00.774304+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 01:31:11.025124+08:00"
+    },
+    {
+      "question_row_id": "8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "run_id": "cd778440-1347-5a49-a3c5-36ea87647ded",
+      "objective_id": "O04",
+      "temp_key": "TMP_LEGACY_6CFE306561AF4253831E0FD300B3B5E8",
+      "state": "APPROVED",
+      "question_sha256": "d8106ccc26083a099b3622adebe96dac9d3cb328730a722a0f4bdabe7b946a8f",
+      "question_json": {
+        "stem": "Thinking about a hypothetical caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam that targets students and keeps spending below RM10 per customer, which one service mode would you most prefer if you visited? Please choose one.",
+        "options": [
+          {
+            "code": "DINE_IN",
+            "basis": null,
+            "label": "Dine in at the caf\u00e9",
+            "exclusive": false
+          },
+          {
+            "code": "TAKEAWAY",
+            "basis": null,
+            "label": "Take away to eat elsewhere",
+            "exclusive": false
+          },
+          {
+            "code": "DELIVERY",
+            "basis": null,
+            "label": "Delivery to my location",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference among these",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_6CFE306561AF4253831E0FD300B3B5E8",
+        "rationale": "Objective O04 asks for stated preference among allowed service modes; the concept (caf\u00e9, students, below RM10) is confirmed, so a hypothetical single-choice item is answerable. Service modes are framed as hypothetical, not confirmed offerings. Walking is a confirmed service decision but is not asserted as a mode; options stay generic and source-grounded.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Modes are hypothetical and not confirmed offerings; delivery feasibility, fees and availability are unverified. Single-choice forces one mode and cannot capture combined usage. Student membership is verified at sampling. No price, product or location claims are measured."
+        ],
+        "source_refs": [
+          "objective:O04",
+          "registry:7c6964eef909a1ed49929d942abf15efbbfe706044a51de8ea5697aeda252ed0",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O04",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "DINE_IN": "END",
+            "DELIVERY": "END",
+            "TAKEAWAY": "END",
+            "NO_PREFERENCE": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking about a hypothetical caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam that targets students and keeps spending below RM10 per customer, which one service mode would you most prefer if you visited? Please choose one.",
+          "limitations": "Modes are hypothetical and not confirmed offerings; delivery feasibility, fees and availability are unverified. Single-choice forces one mode and cannot capture combined usage. Student membership is verified at sampling. No price, product or location claims are measured.",
+          "justification": "Objective O04 asks for stated preference among allowed service modes; the concept (caf\u00e9, students, below RM10) is confirmed, so a hypothetical single-choice item is answerable. Service modes are framed as hypothetical, not confirmed offerings. Walking is a confirmed service decision but is not asserted as a mode; options stay generic and source-grounded.",
+          "response_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "DELIVERY",
+            "NO_PREFERENCE"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Dine in at the caf\u00e9",
+            "Take away to eat elsewhere",
+            "Delivery to my location",
+            "No preference among these"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "DINE_IN",
+                "label": "Dine in at the caf\u00e9",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TAKEAWAY",
+                "label": "Take away to eat elsewhere",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "DELIVERY",
+                "label": "Delivery to my location",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NO_PREFERENCE",
+                "label": "No preference among these",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated preference among explicitly hypothetical service modes for the planned caf\u00e9 concept",
+            "population": "Students identified as the target customer group for the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam",
+            "limitations": "Modes are hypothetical and not confirmed offerings; delivery feasibility, fees and availability are unverified. Single-choice forces one mode and cannot capture combined usage. Student membership is verified at sampling. No price, product or location claims are measured.",
+            "interpretation": "Share of respondents choosing each hypothetical service mode; NO_PREFERENCE captures indifference. Results describe stated preference only, not actual behaviour, demand or satisfaction with an existing service.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+            "RM10",
+            "10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Service modes are hypothetical and not confirmed offerings of the planned caf\u00e9.",
+            "Respondents can meaningfully distinguish dine-in, takeaway and delivery preference.",
+            "'Students' population membership is verified later at sampling, not here."
+          ],
+          "measurement_description": "Stated preference among explicitly hypothetical service modes for the planned caf\u00e9 concept",
+          "construct_interpretation": "Share of respondents choosing each hypothetical service mode; NO_PREFERENCE captures indifference. Results describe stated preference only, not actual behaviour, demand or satisfaction with an existing service.",
+          "denominator_specification": "Codes DINE_IN, TAKEAWAY, DELIVERY and NO_PREFERENCE are in the denominator (all respondents answering the item); no codes are excluded."
+        },
+        "question_purpose": "EXPLORATION",
+        "measurement_rules": {
+          "construct": "Stated preference among explicitly hypothetical service modes for the planned caf\u00e9 concept",
+          "population": "Students identified as the target customer group for the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam",
+          "interpretation": "Share of respondents choosing each hypothetical service mode; NO_PREFERENCE captures indifference. Results describe stated preference only, not actual behaviour, demand or satisfaction with an existing service.",
+          "reference_period": "",
+          "denominator_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "DELIVERY",
+            "NO_PREFERENCE"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Stated preference among explicitly hypothetical service modes for the planned caf\u00e9 concept",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:36:05.255873+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 01:31:16.152367+08:00"
+    },
+    {
+      "question_row_id": "b33a12a0-3727-5fd6-af75-77e669564d08",
+      "run_id": "83e579e6-d91a-54d1-acf4-30c6aeb97b25",
+      "objective_id": "O01",
+      "temp_key": "TMP_LEGACY_4BA3675D6AB84EEBA495D6FC97B7788F",
+      "state": "APPROVED",
+      "question_sha256": "13c2ae21e42bfbb9a3e13abe2ae3244c8584fa4d7734e8275526438b4f725243",
+      "question_json": {
+        "stem": "Using the confirmed concept (a caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam, second-floor shop lot, targeting students, price band below RM10 per customer), how interested would you be in visiting such a caf\u00e9?",
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NAND",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SI_NA",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "NI",
+            "basis": null,
+            "label": "Not at all interested",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_4BA3675D6AB84EEBA495D6FC97B7788F",
+        "rationale": "Objective O01 is stated interest in the confirmed concept; a single fixed-choice interest item is answerable from confirmed facts (caf\u00e9, location, student target, below-RM10 band). Contradictory service declarations (walking) are not resolved or referenced. No price, product or location invented beyond confirmed facts.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Self-reported hypothetical interest; no behavioral or revenue inference. Contradictory service declarations (walking) are not addressed. Student segment membership is verified later, not by this item. Price band below RM10 is context, not a tested price."
+        ],
+        "source_refs": [
+          "objective:O01",
+          "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O01",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "ORDERED_SCALE",
+        "legacy_candidate": {
+          "routing": {
+            "NI": "END",
+            "SI": "END",
+            "VI": "END",
+            "NAND": "END",
+            "SI_NA": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Using the confirmed concept (a caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam, second-floor shop lot, targeting students, price band below RM10 per customer), how interested would you be in visiting such a caf\u00e9?",
+          "limitations": "Self-reported hypothetical interest; no behavioral or revenue inference. Contradictory service declarations (walking) are not addressed. Student segment membership is verified later, not by this item. Price band below RM10 is context, not a tested price.",
+          "justification": "Objective O01 is stated interest in the confirmed concept; a single fixed-choice interest item is answerable from confirmed facts (caf\u00e9, location, student target, below-RM10 band). Contradictory service declarations (walking) are not resolved or referenced. No price, product or location invented beyond confirmed facts.",
+          "response_codes": [
+            "VI",
+            "SI",
+            "NAND",
+            "SI_NA",
+            "NI"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neither interested nor uninterested",
+            "Somewhat uninterested",
+            "Not at all interested"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VI",
+                "label": "Very interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SI",
+                "label": "Somewhat interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NAND",
+                "label": "Neither interested nor uninterested",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SI_NA",
+                "label": "Somewhat uninterested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NI",
+                "label": "Not at all interested",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated interest in the confirmed caf\u00e9 concept (Alma, Bukit Mertajam; students; below RM10 per customer).",
+            "population": "Students identified as the confirmed target customers; membership verified at sampling stage.",
+            "limitations": "Self-reported hypothetical interest; no behavioral or revenue inference. Contradictory service declarations (walking) are not addressed. Student segment membership is verified later, not by this item. Price band below RM10 is context, not a tested price.",
+            "interpretation": "Higher codes indicate lower stated interest; VI is the strongest positive response. Measures stated interest only, not purchase intent, demand or willingness to pay.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Respondents can be identified as belonging to the student target segment at analysis stage.",
+            "Interest is self-reported and hypothetical; no behavioral claim is made."
+          ],
+          "measurement_description": "Stated interest in the confirmed caf\u00e9 concept (Alma, Bukit Mertajam; students; below RM10 per customer).",
+          "construct_interpretation": "Higher codes indicate lower stated interest; VI is the strongest positive response. Measures stated interest only, not purchase intent, demand or willingness to pay.",
+          "denominator_specification": "Codes VI, SI, NAND, SI_NA and NI are in the denominator (all respondents answering the item); no codes excluded."
+        },
+        "question_purpose": "VALIDATION",
+        "measurement_rules": {
+          "construct": "Stated interest in the confirmed caf\u00e9 concept (Alma, Bukit Mertajam; students; below RM10 per customer).",
+          "population": "Students identified as the confirmed target customers; membership verified at sampling stage.",
+          "interpretation": "Higher codes indicate lower stated interest; VI is the strongest positive response. Measures stated interest only, not purchase intent, demand or willingness to pay.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NAND",
+            "SI_NA",
+            "NI"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Stated interest in the confirmed caf\u00e9 concept (Alma, Bukit Mertajam; students; below RM10 per customer).",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:36:03.096244+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 01:31:16.477051+08:00"
+    },
+    {
+      "question_row_id": "4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "run_id": "2399abaa-7fb9-5a89-9598-547ab493426c",
+      "objective_id": "O06",
+      "temp_key": "TMP_LEGACY_D24FD4FF81EB42B3A201D6DC69BF00F0",
+      "state": "APPROVED",
+      "question_sha256": "830f8472b3b68d236fc423343c928d900d7ba4229a2cdf3c2102c7de4f28bb5a",
+      "question_json": {
+        "stem": "Thinking about a caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam that serves students with prices below RM10 per customer, how interested would you be in visiting such a caf\u00e9?",
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NAND",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "NI",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "VNI",
+            "basis": null,
+            "label": "Very uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "DK",
+            "basis": null,
+            "label": "Don't know / not sure",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_D24FD4FF81EB42B3A201D6DC69BF00F0",
+        "rationale": "Objective O06 asks for self-reported interest; a fixed ordered scale is answerable from confirmed facts (caf\u00e9, students, below RM10, Alma location). No price, product or period is invented; the caf\u00e9 is framed as a described concept, not a confirmed offering. Segment membership is a later sampling requirement, not a drafting prerequisite.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Hypothetical concept framing may inflate or depress stated interest. Students are an intended group, not a verified respondent segment. No price points, menu items or time window are specified, so results cannot support revenue or demand inference. Single-item scale, no behavioral validation."
+        ],
+        "source_refs": [
+          "objective:O06",
+          "registry:18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O06",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "ORDERED_SCALE",
+        "legacy_candidate": {
+          "routing": {
+            "DK": "END",
+            "NI": "END",
+            "SI": "END",
+            "VI": "END",
+            "VNI": "END",
+            "NAND": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking about a caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam that serves students with prices below RM10 per customer, how interested would you be in visiting such a caf\u00e9?",
+          "limitations": "Hypothetical concept framing may inflate or depress stated interest. Students are an intended group, not a verified respondent segment. No price points, menu items or time window are specified, so results cannot support revenue or demand inference. Single-item scale, no behavioral validation.",
+          "justification": "Objective O06 asks for self-reported interest; a fixed ordered scale is answerable from confirmed facts (caf\u00e9, students, below RM10, Alma location). No price, product or period is invented; the caf\u00e9 is framed as a described concept, not a confirmed offering. Segment membership is a later sampling requirement, not a drafting prerequisite.",
+          "response_codes": [
+            "VI",
+            "SI",
+            "NAND",
+            "NI",
+            "VNI",
+            "DK"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neither interested nor uninterested",
+            "Somewhat uninterested",
+            "Very uninterested",
+            "Don't know / not sure"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VI",
+                "label": "Very interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SI",
+                "label": "Somewhat interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NAND",
+                "label": "Neither interested nor uninterested",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NI",
+                "label": "Somewhat uninterested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VNI",
+                "label": "Very uninterested",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "DK",
+                "label": "Don't know / not sure",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Self-reported interest in visiting a described student-oriented caf\u00e9 concept priced below RM10 per customer near Pusat Perniagaan Alma.",
+            "population": "Students in the vicinity of Pusat Perniagaan Alma, Bukit Mertajam, Penang; segment membership verified at sampling.",
+            "limitations": "Hypothetical concept framing may inflate or depress stated interest. Students are an intended group, not a verified respondent segment. No price points, menu items or time window are specified, so results cannot support revenue or demand inference. Single-item scale, no behavioral validation.",
+            "interpretation": "Higher codes toward VI indicate greater stated interest in the described caf\u00e9 concept; DK captures no formed view. The item measures stated interest only, not demand, willingness to pay or actual visits.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "10",
+            "RM10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Respondents are drawn from the intended student segment; membership is verified at sampling, not by this item.",
+            "The described caf\u00e9 concept is hypothetical framing, not a confirmed offering.",
+            "Interest is self-reported and not a demand or purchase estimate."
+          ],
+          "measurement_description": "Self-reported interest in visiting a described student-oriented caf\u00e9 concept priced below RM10 per customer near Pusat Perniagaan Alma.",
+          "construct_interpretation": "Higher codes toward VI indicate greater stated interest in the described caf\u00e9 concept; DK captures no formed view. The item measures stated interest only, not demand, willingness to pay or actual visits.",
+          "denominator_specification": "Codes VI, SI, NAND, NI and VNI form the stated-interest denominator; code DK is reported separately and excluded from the denominator."
+        },
+        "question_purpose": "VALIDATION",
+        "measurement_rules": {
+          "construct": "Self-reported interest in visiting a described student-oriented caf\u00e9 concept priced below RM10 per customer near Pusat Perniagaan Alma.",
+          "population": "Students in the vicinity of Pusat Perniagaan Alma, Bukit Mertajam, Penang; segment membership verified at sampling.",
+          "interpretation": "Higher codes toward VI indicate greater stated interest in the described caf\u00e9 concept; DK captures no formed view. The item measures stated interest only, not demand, willingness to pay or actual visits.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NAND",
+            "NI",
+            "VNI"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ]
+        },
+        "measurement_purpose": "Self-reported interest in visiting a described student-oriented caf\u00e9 concept priced below RM10 per customer near Pusat Perniagaan Alma.",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:36:19.999511+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 01:31:16.998745+08:00"
+    },
+    {
+      "question_row_id": "4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "run_id": "02496fdd-15b8-56c7-b296-25f29c93e4e2",
+      "objective_id": "O05",
+      "temp_key": "TMP_LEGACY_AADCE3B8E573400BA9C7367B43A1C2A9",
+      "state": "APPROVED",
+      "question_sha256": "d14782fc664ca9077313dfd4ff3bbab62bef7e86ee1e031c84a2ac4cd5d59e49",
+      "question_json": {
+        "stem": "Thinking hypothetically about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experience features, if offered, would most improve your caf\u00e9 experience? Please choose the single option that best applies.",
+        "options": [
+          {
+            "code": "FEAT_WIFI",
+            "basis": null,
+            "label": "Reliable free Wi-Fi",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_SEATING",
+            "basis": null,
+            "label": "Comfortable seating for groups",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_STUDY",
+            "basis": null,
+            "label": "Study-friendly tables and power points",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_MENU",
+            "basis": null,
+            "label": "Wider budget menu below RM10",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_SPEED",
+            "basis": null,
+            "label": "Faster order and service speed",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_LOYALTY",
+            "basis": null,
+            "label": "Student loyalty or stamp card",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_QUIET",
+            "basis": null,
+            "label": "Quieter, calmer atmosphere",
+            "exclusive": false
+          },
+          {
+            "code": "FEAT_NONE",
+            "basis": null,
+            "label": "None of these would improve my experience",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_AADCE3B8E573400BA9C7367B43A1C2A9",
+        "rationale": "Objective O05 (stated preference for experience features) is measurable with a fixed single-choice item. Features are framed as explicitly hypothetical, not confirmed offerings. Price band and walk-in service are used only as scenario context, not as measured attributes. No reference period is needed for a stated preference.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Features are hypothetical and not confirmed offerings; no prices, package sizes or product specifics are asserted beyond the stated below-RM10 band. Single-choice forces relative ranking and cannot capture intensity or combinations. Student status is self-declared; membership verification is a later sampling step. No reference period applies to stated preference."
+        ],
+        "source_refs": [
+          "objective:O05",
+          "registry:619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O05",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "FEAT_MENU": "END",
+            "FEAT_NONE": "END",
+            "FEAT_WIFI": "END",
+            "FEAT_QUIET": "END",
+            "FEAT_SPEED": "END",
+            "FEAT_STUDY": "END",
+            "FEAT_LOYALTY": "END",
+            "FEAT_SEATING": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking hypothetically about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experience features, if offered, would most improve your caf\u00e9 experience? Please choose the single option that best applies.",
+          "limitations": "Features are hypothetical and not confirmed offerings; no prices, package sizes or product specifics are asserted beyond the stated below-RM10 band. Single-choice forces relative ranking and cannot capture intensity or combinations. Student status is self-declared; membership verification is a later sampling step. No reference period applies to stated preference.",
+          "justification": "Objective O05 (stated preference for experience features) is measurable with a fixed single-choice item. Features are framed as explicitly hypothetical, not confirmed offerings. Price band and walk-in service are used only as scenario context, not as measured attributes. No reference period is needed for a stated preference.",
+          "response_codes": [
+            "FEAT_WIFI",
+            "FEAT_SEATING",
+            "FEAT_STUDY",
+            "FEAT_MENU",
+            "FEAT_SPEED",
+            "FEAT_LOYALTY",
+            "FEAT_QUIET",
+            "FEAT_NONE"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Reliable free Wi-Fi",
+            "Comfortable seating for groups",
+            "Study-friendly tables and power points",
+            "Wider budget menu below RM10",
+            "Faster order and service speed",
+            "Student loyalty or stamp card",
+            "Quieter, calmer atmosphere",
+            "None of these would improve my experience"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "FEAT_WIFI",
+                "label": "Reliable free Wi-Fi",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FEAT_SEATING",
+                "label": "Comfortable seating for groups",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FEAT_STUDY",
+                "label": "Study-friendly tables and power points",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FEAT_MENU",
+                "label": "Wider budget menu below RM10",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FEAT_SPEED",
+                "label": "Faster order and service speed",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FEAT_LOYALTY",
+                "label": "Student loyalty or stamp card",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FEAT_QUIET",
+                "label": "Quieter, calmer atmosphere",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FEAT_NONE",
+                "label": "None of these would improve my experience",
+                "lower": null,
+                "order": 7,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated preference for hypothetical caf\u00e9 experience features among students, single most-preferred feature.",
+            "population": "Students who are potential customers of a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, Penang.",
+            "limitations": "Features are hypothetical and not confirmed offerings; no prices, package sizes or product specifics are asserted beyond the stated below-RM10 band. Single-choice forces relative ranking and cannot capture intensity or combinations. Student status is self-declared; membership verification is a later sampling step. No reference period applies to stated preference.",
+            "interpretation": "Each respondent selects exactly one hypothetical feature they believe would most improve their caf\u00e9 experience. Results indicate relative stated preference among listed features, not confirmed demand, willingness to pay or actual offering. FEAT_NONE captures no-improvement responses.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "RM10",
+            "10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Hypothetical features are not confirmed offerings of the planned caf\u00e9.",
+            "Respondents are assumed able to judge stated preference without price or product detail beyond the RM10 band.",
+            "'Most improve' assumes features are comparable in respondent perception."
+          ],
+          "measurement_description": "Stated preference for hypothetical caf\u00e9 experience features among students, single most-preferred feature.",
+          "construct_interpretation": "Each respondent selects exactly one hypothetical feature they believe would most improve their caf\u00e9 experience. Results indicate relative stated preference among listed features, not confirmed demand, willingness to pay or actual offering. FEAT_NONE captures no-improvement responses.",
+          "denominator_specification": "Codes FEAT_WIFI, FEAT_SEATING, FEAT_STUDY, FEAT_MENU, FEAT_SPEED, FEAT_LOYALTY, FEAT_QUIET and FEAT_NONE are in the denominator (all respondents answering the item). No codes are excluded; single choice means exactly one code per respondent."
+        },
+        "question_purpose": "EXPLORATION",
+        "measurement_rules": {
+          "construct": "Stated preference for hypothetical caf\u00e9 experience features among students, single most-preferred feature.",
+          "population": "Students who are potential customers of a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, Penang.",
+          "interpretation": "Each respondent selects exactly one hypothetical feature they believe would most improve their caf\u00e9 experience. Results indicate relative stated preference among listed features, not confirmed demand, willingness to pay or actual offering. FEAT_NONE captures no-improvement responses.",
+          "reference_period": "",
+          "denominator_codes": [
+            "FEAT_WIFI",
+            "FEAT_SEATING",
+            "FEAT_STUDY",
+            "FEAT_MENU",
+            "FEAT_SPEED",
+            "FEAT_LOYALTY",
+            "FEAT_QUIET",
+            "FEAT_NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Stated preference for hypothetical caf\u00e9 experience features among students, single most-preferred feature.",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:36:08.044300+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 01:31:17.360655+08:00"
+    },
+    {
+      "question_row_id": "7d89fe57-0047-550a-942e-24dfbab0592a",
+      "run_id": "331ecc46-2b23-5c94-9bd9-62d7424e1c65",
+      "objective_id": "O05",
+      "temp_key": "TMP_LEGACY_3418FE2A218D4846B0B3B43A83273320",
+      "state": "APPROVED",
+      "question_sha256": "f050151f2acc4ebd49622144d6f01031761119a984801d4015538880f2c37ebd",
+      "question_json": {
+        "stem": "Thinking about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience features to you? Select one answer per feature is not possible here, so instead: which ONE of these convenience features would matter MOST to you?",
+        "options": [
+          {
+            "code": "NEAR_CAMPUS",
+            "basis": null,
+            "label": "Being close to campus/study area",
+            "exclusive": false
+          },
+          {
+            "code": "FAST_SERVICE",
+            "basis": null,
+            "label": "Fast service so I don't wait long",
+            "exclusive": false
+          },
+          {
+            "code": "LONG_HOURS",
+            "basis": null,
+            "label": "Long opening hours for studying or late visits",
+            "exclusive": false
+          },
+          {
+            "code": "SEATING",
+            "basis": null,
+            "label": "Comfortable seating to sit and study",
+            "exclusive": false
+          },
+          {
+            "code": "WIFI_STUDY",
+            "basis": null,
+            "label": "Reliable Wi-Fi for study use",
+            "exclusive": false
+          },
+          {
+            "code": "TAKEAWAY_SPEED",
+            "basis": null,
+            "label": "Quick takeaway for walk-in customers",
+            "exclusive": false
+          },
+          {
+            "code": "NONE_MATTER",
+            "basis": null,
+            "label": "None of these matter much to me",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_3418FE2A218D4846B0B3B43A83273320",
+        "rationale": "Objective O05 (stated preference for experience features) with a confirmed convenience emphasis is measurable via a single forced-choice importance item. Confirmed facts supply the caf\u00e9 format, student target, below-RM10 price band, walk-in service and Alma location, so options are grounded in the confirmed concept rather than invented products. Forced single choice avoids free text and ranking while yielding a usable preference distribution. No price, product or location is asserted beyond confirmed facts.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Hypothetical features; no menu, price points or opening hours are confirmed, so options are generic convenience attributes. Single forced choice cannot express relative importance across multiple features. Walk-in service and below-RM10 band are context only. Student membership verification is a later sampling requirement. Not evidence of demand, profit or viability."
+        ],
+        "source_refs": [
+          "objective:O05",
+          "registry:619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O05",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "SEATING": "END",
+            "LONG_HOURS": "END",
+            "WIFI_STUDY": "END",
+            "NEAR_CAMPUS": "END",
+            "NONE_MATTER": "END",
+            "FAST_SERVICE": "END",
+            "TAKEAWAY_SPEED": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience features to you? Select one answer per feature is not possible here, so instead: which ONE of these convenience features would matter MOST to you?",
+          "limitations": "Hypothetical features; no menu, price points or opening hours are confirmed, so options are generic convenience attributes. Single forced choice cannot express relative importance across multiple features. Walk-in service and below-RM10 band are context only. Student membership verification is a later sampling requirement. Not evidence of demand, profit or viability.",
+          "justification": "Objective O05 (stated preference for experience features) with a confirmed convenience emphasis is measurable via a single forced-choice importance item. Confirmed facts supply the caf\u00e9 format, student target, below-RM10 price band, walk-in service and Alma location, so options are grounded in the confirmed concept rather than invented products. Forced single choice avoids free text and ranking while yielding a usable preference distribution. No price, product or location is asserted beyond confirmed facts.",
+          "response_codes": [
+            "NEAR_CAMPUS",
+            "FAST_SERVICE",
+            "LONG_HOURS",
+            "SEATING",
+            "WIFI_STUDY",
+            "TAKEAWAY_SPEED",
+            "NONE_MATTER"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Being close to campus/study area",
+            "Fast service so I don't wait long",
+            "Long opening hours for studying or late visits",
+            "Comfortable seating to sit and study",
+            "Reliable Wi-Fi for study use",
+            "Quick takeaway for walk-in customers",
+            "None of these matter much to me"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "NEAR_CAMPUS",
+                "label": "Being close to campus/study area",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "FAST_SERVICE",
+                "label": "Fast service so I don't wait long",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "LONG_HOURS",
+                "label": "Long opening hours for studying or late visits",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SEATING",
+                "label": "Comfortable seating to sit and study",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "WIFI_STUDY",
+                "label": "Reliable Wi-Fi for study use",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TAKEAWAY_SPEED",
+                "label": "Quick takeaway for walk-in customers",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE_MATTER",
+                "label": "None of these matter much to me",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated importance of convenience experience features for a student-oriented caf\u00e9 concept.",
+            "population": "Students identified as target customers of the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam.",
+            "limitations": "Hypothetical features; no menu, price points or opening hours are confirmed, so options are generic convenience attributes. Single forced choice cannot express relative importance across multiple features. Walk-in service and below-RM10 band are context only. Student membership verification is a later sampling requirement. Not evidence of demand, profit or viability.",
+            "interpretation": "Each respondent picks the single convenience feature most important to them, yielding a preference share across grounded convenience attributes. NONE_MATTER captures low salience. Results describe stated preference, not observed behaviour or demand.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+            "RM10",
+            "10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Respondents can judge importance of hypothetical convenience features without a defined menu.",
+            "Walk-in service is treated as fixed context, not a selectable option.",
+            "'Near campus' is interpreted relative to the confirmed Alma location without specifying a distance."
+          ],
+          "measurement_description": "Stated importance of convenience experience features for a student-oriented caf\u00e9 concept.",
+          "construct_interpretation": "Each respondent picks the single convenience feature most important to them, yielding a preference share across grounded convenience attributes. NONE_MATTER captures low salience. Results describe stated preference, not observed behaviour or demand.",
+          "denominator_specification": "Codes NEAR_CAMPUS, FAST_SERVICE, LONG_HOURS, SEATING, WIFI_STUDY, TAKEAWAY_SPEED and NONE_MATTER are all in the denominator; no codes excluded. Percentages computed over all respondents selecting exactly one code."
+        },
+        "question_purpose": "VALIDATION",
+        "measurement_rules": {
+          "construct": "Stated importance of convenience experience features for a student-oriented caf\u00e9 concept.",
+          "population": "Students identified as target customers of the planned caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam.",
+          "interpretation": "Each respondent picks the single convenience feature most important to them, yielding a preference share across grounded convenience attributes. NONE_MATTER captures low salience. Results describe stated preference, not observed behaviour or demand.",
+          "reference_period": "",
+          "denominator_codes": [
+            "NEAR_CAMPUS",
+            "FAST_SERVICE",
+            "LONG_HOURS",
+            "SEATING",
+            "WIFI_STUDY",
+            "TAKEAWAY_SPEED",
+            "NONE_MATTER"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Stated importance of convenience experience features for a student-oriented caf\u00e9 concept.",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:36:16.854729+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 01:31:18.773072+08:00"
+    },
+    {
+      "question_row_id": "a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "run_id": "b6ddbadc-941a-506e-a3e5-0d598eca3aa3",
+      "objective_id": "O04",
+      "temp_key": "TMP_LEGACY_D2F7D605A96A4DF4BBC14908973081F9",
+      "state": "APPROVED",
+      "question_sha256": "bc0428c9cacd534caff2346213254f0de2d1890ace168cc857072d1e4d217caa",
+      "question_json": {
+        "stem": "Assuming each of the following service modes were available at a student-oriented caf\u00e9 in the Alma area of Penang, which one would you most prefer? (This describes a hypothetical caf\u00e9; none of these modes is confirmed to be offered.)",
+        "options": [
+          {
+            "code": "DINE_IN",
+            "basis": null,
+            "label": "Sit in at the caf\u00e9 (dine-in)",
+            "exclusive": false
+          },
+          {
+            "code": "TAKEAWAY",
+            "basis": null,
+            "label": "Buy and take away to eat elsewhere",
+            "exclusive": false
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "basis": null,
+            "label": "No preference between these, or would not use either",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_D2F7D605A96A4DF4BBC14908973081F9",
+        "rationale": "Objective O04 (stated preference among allowed service modes) is measurable here because the modes are framed explicitly as hypothetical, so the item does not assert confirmed offerings, prices or formats. The confirmed target segment and caf\u00e9 concept set the frame; a neither/no-preference option is included to avoid forcing a choice. No price, package size or reference period is required for a single stated-preference item, so no missing business fact blocks a draft. Preference is a research target, not a missing prerequisite. Proposal only; not an approval, not a respondent observation.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Both named modes are hypothetical; the sources do not confirm dine-in or takeaway is provided, and no price, menu, package size or format is invoked or tested. The item cannot separate indifference from rejection within NO_PREFERENCE, cannot order intensity, and is not a segment-interest or willingness-to-pay measure. It assumes respondents can imagine a caf\u00e9 that does not yet exist and that hypothetical preference approximates real mode choice weakly at best. Ambiguity in the confirmed service decision ('Walking') means the mode list may be incomplete. Segment eligibility and location are not verified; non-student answers must be flagged or excluded at analysis using declared codes, which this draft does not yet define."
+        ],
+        "source_refs": [
+          "objective:O04",
+          "registry:7c6964eef909a1ed49929d942abf15efbbfe706044a51de8ea5697aeda252ed0",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O04",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "DINE_IN": "END",
+            "TAKEAWAY": "END",
+            "NO_PREFERENCE": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Assuming each of the following service modes were available at a student-oriented caf\u00e9 in the Alma area of Penang, which one would you most prefer? (This describes a hypothetical caf\u00e9; none of these modes is confirmed to be offered.)",
+          "limitations": "Both named modes are hypothetical; the sources do not confirm dine-in or takeaway is provided, and no price, menu, package size or format is invoked or tested. The item cannot separate indifference from rejection within NO_PREFERENCE, cannot order intensity, and is not a segment-interest or willingness-to-pay measure. It assumes respondents can imagine a caf\u00e9 that does not yet exist and that hypothetical preference approximates real mode choice weakly at best. Ambiguity in the confirmed service decision ('Walking') means the mode list may be incomplete. Segment eligibility and location are not verified; non-student answers must be flagged or excluded at analysis using declared codes, which this draft does not yet define.",
+          "justification": "Objective O04 (stated preference among allowed service modes) is measurable here because the modes are framed explicitly as hypothetical, so the item does not assert confirmed offerings, prices or formats. The confirmed target segment and caf\u00e9 concept set the frame; a neither/no-preference option is included to avoid forcing a choice. No price, package size or reference period is required for a single stated-preference item, so no missing business fact blocks a draft. Preference is a research target, not a missing prerequisite. Proposal only; not an approval, not a respondent observation.",
+          "response_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "NO_PREFERENCE"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Sit in at the caf\u00e9 (dine-in)",
+            "Buy and take away to eat elsewhere",
+            "No preference between these, or would not use either"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "DINE_IN",
+                "label": "Sit in at the caf\u00e9 (dine-in)",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TAKEAWAY",
+                "label": "Buy and take away to eat elsewhere",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NO_PREFERENCE",
+                "label": "No preference between these, or would not use either",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated preference, on an explicitly hypothetical basis, for one service mode (dine-in, takeaway, or no preference) for a planned student-oriented caf\u00e9.",
+            "population": "Students, the confirmed target customer segment for the planned caf\u00e9 in Alma, Penang; individual segment eligibility and sampling frame to be verified and reported at sampling, not asserted by this item.",
+            "limitations": "Both named modes are hypothetical; the sources do not confirm dine-in or takeaway is provided, and no price, menu, package size or format is invoked or tested. The item cannot separate indifference from rejection within NO_PREFERENCE, cannot order intensity, and is not a segment-interest or willingness-to-pay measure. It assumes respondents can imagine a caf\u00e9 that does not yet exist and that hypothetical preference approximates real mode choice weakly at best. Ambiguity in the confirmed service decision ('Walking') means the mode list may be incomplete. Segment eligibility and location are not verified; non-student answers must be flagged or excluded at analysis using declared codes, which this draft does not yet define.",
+            "interpretation": "Reports the distribution of stated preference across hypothetical modes, not observed behaviour, demand or satisfaction with any existing service. DINE_IN and TAKEAWAY shares indicate relative stated pull between two research-suggested modes only; they do not confirm either mode is offered, feasible or profitable at the premises. NO_PREFERENCE covers both genuine indifference and rejection of either mode, so it must not be read as intent to visit; it is kept in the denominator to avoid a forced distribution.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "10",
+            "RM10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Whether confirmed fact A5 ('Service decision: Walking') denotes walk-in service and whether it constrains the allowed mode set is not stated in the supplied sources.",
+            "Dine-in and takeaway are treated as hypothetical modes only; the sources do not confirm either is operationally offered at the premises.",
+            "Student segment membership and the geographic sampling frame around Alma are verification tasks at sampling, not settled by this item.",
+            "Respondents drawn outside the student segment would still answer; segment eligibility must be enforced or reported separately at analysis."
+          ],
+          "measurement_description": "Stated preference, on an explicitly hypothetical basis, for one service mode (dine-in, takeaway, or no preference) for a planned student-oriented caf\u00e9.",
+          "construct_interpretation": "Reports the distribution of stated preference across hypothetical modes, not observed behaviour, demand or satisfaction with any existing service. DINE_IN and TAKEAWAY shares indicate relative stated pull between two research-suggested modes only; they do not confirm either mode is offered, feasible or profitable at the premises. NO_PREFERENCE covers both genuine indifference and rejection of either mode, so it must not be read as intent to visit; it is kept in the denominator to avoid a forced distribution.",
+          "denominator_specification": "Denominator = all respondents answering the item with one of codes DINE_IN, TAKEAWAY or NO_PREFERENCE; these three codes are each tabulated as a share of that same total. No codes are excluded and no separate nonresponse or screening codes are declared in this draft; if such codes are added later they must be named explicitly."
+        },
+        "question_purpose": "EXPLORATION",
+        "measurement_rules": {
+          "construct": "Stated preference, on an explicitly hypothetical basis, for one service mode (dine-in, takeaway, or no preference) for a planned student-oriented caf\u00e9.",
+          "population": "Students, the confirmed target customer segment for the planned caf\u00e9 in Alma, Penang; individual segment eligibility and sampling frame to be verified and reported at sampling, not asserted by this item.",
+          "interpretation": "Reports the distribution of stated preference across hypothetical modes, not observed behaviour, demand or satisfaction with any existing service. DINE_IN and TAKEAWAY shares indicate relative stated pull between two research-suggested modes only; they do not confirm either mode is offered, feasible or profitable at the premises. NO_PREFERENCE covers both genuine indifference and rejection of either mode, so it must not be read as intent to visit; it is kept in the denominator to avoid a forced distribution.",
+          "reference_period": "",
+          "denominator_codes": [
+            "DINE_IN",
+            "TAKEAWAY",
+            "NO_PREFERENCE"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Stated preference, on an explicitly hypothetical basis, for one service mode (dine-in, takeaway, or no preference) for a planned student-oriented caf\u00e9.",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 06:08:16.730800+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 02:48:12.217259+08:00"
+    },
+    {
+      "question_row_id": "b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "run_id": "6a8ae922-f32b-57e5-affa-85a7aa38f749",
+      "objective_id": "O01",
+      "temp_key": "TMP_LEGACY_642F9D1B6C234CDBB806E2E586638DD4",
+      "state": "APPROVED",
+      "question_sha256": "84a7cf825f7dae8ff84a19ed9498191f07f217db3efe2aa627c60a2f8f0f13a9",
+      "question_json": {
+        "stem": "How interested would you be in a student-oriented caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam (second-floor shop lot), with per-customer spending below RM10?",
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "N",
+            "basis": null,
+            "label": "Neither interested nor uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "SU",
+            "basis": null,
+            "label": "Somewhat uninterested",
+            "exclusive": false
+          },
+          {
+            "code": "VU",
+            "basis": null,
+            "label": "Very uninterested",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_642F9D1B6C234CDBB806E2E586638DD4",
+        "rationale": "Objective O01 (stated interest) is measurable with a fixed ordered scale. Concept location, caf\u00e9 format, student target and below-RM10 price band are confirmed; no price, product or location is invented. Service-format conflict (walking) is left unresolved and not referenced in the item.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Hypothetical concept description; no menu, product or service format specified. Service-format conflict (walking) unresolved and not referenced. Student membership not verified at item level. Stated interest is not a demand or revenue estimate."
+        ],
+        "source_refs": [
+          "objective:O01",
+          "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O01",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "ORDERED_SCALE",
+        "legacy_candidate": {
+          "routing": {
+            "N": "END",
+            "SI": "END",
+            "SU": "END",
+            "VI": "END",
+            "VU": "END"
+          },
+          "decision": "DRAFT",
+          "question": "How interested would you be in a student-oriented caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam (second-floor shop lot), with per-customer spending below RM10?",
+          "limitations": "Hypothetical concept description; no menu, product or service format specified. Service-format conflict (walking) unresolved and not referenced. Student membership not verified at item level. Stated interest is not a demand or revenue estimate.",
+          "justification": "Objective O01 (stated interest) is measurable with a fixed ordered scale. Concept location, caf\u00e9 format, student target and below-RM10 price band are confirmed; no price, product or location is invented. Service-format conflict (walking) is left unresolved and not referenced in the item.",
+          "response_codes": [
+            "VI",
+            "SI",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neither interested nor uninterested",
+            "Somewhat uninterested",
+            "Very uninterested"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VI",
+                "label": "Very interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SI",
+                "label": "Somewhat interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "N",
+                "label": "Neither interested nor uninterested",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SU",
+                "label": "Somewhat uninterested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VU",
+                "label": "Very uninterested",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated interest in the confirmed student-oriented caf\u00e9 concept at the confirmed Alma location with a below-RM10 per-customer price band.",
+            "population": "Students, as the confirmed target customers, aware of the Pusat Perniagaan Alma area; membership verification deferred to sampling.",
+            "limitations": "Hypothetical concept description; no menu, product or service format specified. Service-format conflict (walking) unresolved and not referenced. Student membership not verified at item level. Stated interest is not a demand or revenue estimate.",
+            "interpretation": "Higher codes indicate lower stated interest. VI/SI are positive interest; N is neutral; SU/VU are negative. Measures stated interest only, not purchase intent, demand or profitability.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "10",
+            "RM10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Respondents can judge interest from a concept description without a menu or product list.",
+            "Second-floor location is acceptable to respondents; not tested here.",
+            "Service format (walking) is contradictory and excluded from the item."
+          ],
+          "measurement_description": "Stated interest in the confirmed student-oriented caf\u00e9 concept at the confirmed Alma location with a below-RM10 per-customer price band.",
+          "construct_interpretation": "Higher codes indicate lower stated interest. VI/SI are positive interest; N is neutral; SU/VU are negative. Measures stated interest only, not purchase intent, demand or profitability.",
+          "denominator_specification": "Codes VI, SI, N, SU and VU are in the denominator (all stated interest levels). No exclusion codes are used; every respondent selects exactly one code."
+        },
+        "question_purpose": "VALIDATION",
+        "measurement_rules": {
+          "construct": "Stated interest in the confirmed student-oriented caf\u00e9 concept at the confirmed Alma location with a below-RM10 per-customer price band.",
+          "population": "Students, as the confirmed target customers, aware of the Pusat Perniagaan Alma area; membership verification deferred to sampling.",
+          "interpretation": "Higher codes indicate lower stated interest. VI/SI are positive interest; N is neutral; SU/VU are negative. Measures stated interest only, not purchase intent, demand or profitability.",
+          "reference_period": "",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Stated interest in the confirmed student-oriented caf\u00e9 concept at the confirmed Alma location with a below-RM10 per-customer price band.",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:49:20.243099+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 02:48:25.972903+08:00"
+    },
+    {
+      "question_row_id": "cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "run_id": "11b056e8-70f0-5d22-be64-340e30042733",
+      "objective_id": "O01",
+      "temp_key": "TMP_LEGACY_59A1A14340A74A20B9B7B859AEAE5B37",
+      "state": "APPROVED",
+      "question_sha256": "427eaa07ec0e9761a2b14f0bdd748ac90fc4d4f0e0f8ce53ec64630644f38494",
+      "question_json": {
+        "stem": "Thinking about a caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam (Alma, Penang) with a price band below RM10 per customer, which of the following occasions would be the most likely reason you would visit? Please select one.",
+        "options": [
+          {
+            "code": "STU",
+            "basis": null,
+            "label": "Studying or doing coursework",
+            "exclusive": false
+          },
+          {
+            "code": "BREAK",
+            "basis": null,
+            "label": "A short break between classes or study sessions",
+            "exclusive": false
+          },
+          {
+            "code": "GROUP",
+            "basis": null,
+            "label": "Meeting friends or a study group",
+            "exclusive": false
+          },
+          {
+            "code": "SOLO",
+            "basis": null,
+            "label": "A quiet solo break alone",
+            "exclusive": false
+          },
+          {
+            "code": "TAKE",
+            "basis": null,
+            "label": "Grabbing something to take away",
+            "exclusive": false
+          },
+          {
+            "code": "NONE",
+            "basis": null,
+            "label": "None of these occasions",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_59A1A14340A74A20B9B7B859AEAE5B37",
+        "rationale": "Objective O01 (stated interest) explored via a hypothetical-occasion closed item; concept, location, price band and student target are source-bound. Options are hypothetical occasions, not confirmed offerings. Single choice with a none option avoids asserting demand.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Hypothetical occasions only; no prices, products or service formats asserted. Single choice forces one occasion. Student membership not verified at item stage. No reference period needed for a stated-likelihood occasion item."
+        ],
+        "source_refs": [
+          "objective:O01",
+          "registry:980ddd7dd7da0aafde8401f0e3ce59396b0974dc2852ca1e47cfa198280992a5",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O01",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "STU": "END",
+            "NONE": "END",
+            "SOLO": "END",
+            "TAKE": "END",
+            "BREAK": "END",
+            "GROUP": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Thinking about a caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam (Alma, Penang) with a price band below RM10 per customer, which of the following occasions would be the most likely reason you would visit? Please select one.",
+          "limitations": "Hypothetical occasions only; no prices, products or service formats asserted. Single choice forces one occasion. Student membership not verified at item stage. No reference period needed for a stated-likelihood occasion item.",
+          "justification": "Objective O01 (stated interest) explored via a hypothetical-occasion closed item; concept, location, price band and student target are source-bound. Options are hypothetical occasions, not confirmed offerings. Single choice with a none option avoids asserting demand.",
+          "response_codes": [
+            "STU",
+            "BREAK",
+            "GROUP",
+            "SOLO",
+            "TAKE",
+            "NONE"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "Studying or doing coursework",
+            "A short break between classes or study sessions",
+            "Meeting friends or a study group",
+            "A quiet solo break alone",
+            "Grabbing something to take away",
+            "None of these occasions"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "STU",
+                "label": "Studying or doing coursework",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "BREAK",
+                "label": "A short break between classes or study sessions",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "GROUP",
+                "label": "Meeting friends or a study group",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOLO",
+                "label": "A quiet solo break alone",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TAKE",
+                "label": "Grabbing something to take away",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE",
+                "label": "None of these occasions",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Most likely hypothetical occasion for visiting the confirmed caf\u00e9 concept (stated interest, exploration).",
+            "population": "Students identified as target customers of the confirmed caf\u00e9 concept near Alma, Penang.",
+            "limitations": "Hypothetical occasions only; no prices, products or service formats asserted. Single choice forces one occasion. Student membership not verified at item stage. No reference period needed for a stated-likelihood occasion item.",
+            "interpretation": "Identifies which hypothetical occasion respondents say is most likely; NONE captures no-occasion respondents. Occasions are illustrative, not confirmed menu or service offerings.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "RM10",
+            "10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Occasion labels are hypothetical and not confirmed caf\u00e9 offerings.",
+            "Respondents are assumed able to judge their own likely occasion; no membership verification at item stage."
+          ],
+          "measurement_description": "Most likely hypothetical occasion for visiting the confirmed caf\u00e9 concept (stated interest, exploration).",
+          "construct_interpretation": "Identifies which hypothetical occasion respondents say is most likely; NONE captures no-occasion respondents. Occasions are illustrative, not confirmed menu or service offerings.",
+          "denominator_specification": "Codes STU, BREAK, GROUP, SOLO, TAKE and NONE are all in the denominator (single choice, one code per respondent); no codes excluded."
+        },
+        "question_purpose": "EXPLORATION",
+        "measurement_rules": {
+          "construct": "Most likely hypothetical occasion for visiting the confirmed caf\u00e9 concept (stated interest, exploration).",
+          "population": "Students identified as target customers of the confirmed caf\u00e9 concept near Alma, Penang.",
+          "interpretation": "Identifies which hypothetical occasion respondents say is most likely; NONE captures no-occasion respondents. Occasions are illustrative, not confirmed menu or service offerings.",
+          "reference_period": "",
+          "denominator_codes": [
+            "STU",
+            "BREAK",
+            "GROUP",
+            "SOLO",
+            "TAKE",
+            "NONE"
+          ],
+          "non_substantive_codes": []
+        },
+        "measurement_purpose": "Most likely hypothetical occasion for visiting the confirmed caf\u00e9 concept (stated interest, exploration).",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 02:49:17.906783+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 02:48:26.899533+08:00"
+    },
+    {
+      "question_row_id": "fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "run_id": "a9f04306-5d96-5709-8b68-cafe7404a049",
+      "objective_id": "O06",
+      "temp_key": "TMP_LEGACY_7F0A272C45984425913ADD7E92FC49D7",
+      "state": "APPROVED",
+      "question_sha256": "edeaaa4b1b8b6c6518ea3d2782f2085acbf6dc54dc96637163e08b4b2df9e1f8",
+      "question_json": {
+        "stem": "Which best describes your relationship to the Pusat Perniagaan Alma / Bukit Mertajam area in Penang?",
+        "options": [
+          {
+            "code": "WORK",
+            "basis": null,
+            "label": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "VISIT",
+            "basis": null,
+            "label": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+            "exclusive": false
+          },
+          {
+            "code": "BOTH",
+            "basis": null,
+            "label": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "NEITHER",
+            "basis": null,
+            "label": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "exclusive": false
+          },
+          {
+            "code": "PNS",
+            "basis": null,
+            "label": "Prefer not to say",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_7F0A272C45984425913ADD7E92FC49D7",
+        "rationale": "Objective O06 concerns interest reported by a verified respondent segment; this support item collects self-reported relationship to the study area for later same-session linkage to an independently answered interest item. It does not itself measure interest or verify membership. Confirmed location and target-customer facts ground the area reference; no price, product or time window is needed for this self-identification construct.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Self-reported only; membership is not externally verified. Requires same-session linkage to the interest item. Area boundary follows the confirmed location and may not match respondents' own definitions. PNS is excluded from the denominator."
+        ],
+        "source_refs": [
+          "objective:O06",
+          "registry:18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O06",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "PNS": "END",
+            "BOTH": "END",
+            "WORK": "END",
+            "VISIT": "END",
+            "NEITHER": "END"
+          },
+          "decision": "DRAFT",
+          "question": "Which best describes your relationship to the Pusat Perniagaan Alma / Bukit Mertajam area in Penang?",
+          "limitations": "Self-reported only; membership is not externally verified. Requires same-session linkage to the interest item. Area boundary follows the confirmed location and may not match respondents' own definitions. PNS is excluded from the denominator.",
+          "justification": "Objective O06 concerns interest reported by a verified respondent segment; this support item collects self-reported relationship to the study area for later same-session linkage to an independently answered interest item. It does not itself measure interest or verify membership. Confirmed location and target-customer facts ground the area reference; no price, product or time window is needed for this self-identification construct.",
+          "response_codes": [
+            "WORK",
+            "VISIT",
+            "BOTH",
+            "NEITHER",
+            "PNS"
+          ],
+          "abstention_code": null,
+          "reference_period": "",
+          "response_options": [
+            "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+            "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+            "Prefer not to say"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "WORK",
+                "label": "I work in the Pusat Perniagaan Alma / Bukit Mertajam area",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VISIT",
+                "label": "I visit the Pusat Perniagaan Alma / Bukit Mertajam area but do not work there",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "BOTH",
+                "label": "I both work in and visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER",
+                "label": "I neither work in nor visit the Pusat Perniagaan Alma / Bukit Mertajam area",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PNS",
+                "label": "Prefer not to say",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Self-reported relationship to the study area (segment-identification support item)",
+            "population": "Respondents in the verified respondent segment for the Alma, Penang caf\u00e9 study",
+            "limitations": "Self-reported only; membership is not externally verified. Requires same-session linkage to the interest item. Area boundary follows the confirmed location and may not match respondents' own definitions. PNS is excluded from the denominator.",
+            "interpretation": "Each respondent selects one mutually exclusive self-description of their relationship to the confirmed study area. This supports later linkage to an independently answered interest item; it does not measure interest, verify external membership, or establish a segment finding.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "used_confirmed_facts": [
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Self-reported relationship is not externally verified membership.",
+            "Linkage to the interest item requires same-session administration.",
+            "'Study area' boundary is taken as the confirmed Pusat Perniagaan Alma / Bukit Mertajam location."
+          ],
+          "measurement_description": "Self-reported relationship to the study area (segment-identification support item)",
+          "construct_interpretation": "Each respondent selects one mutually exclusive self-description of their relationship to the confirmed study area. This supports later linkage to an independently answered interest item; it does not measure interest, verify external membership, or establish a segment finding.",
+          "denominator_specification": "Codes WORK, VISIT, BOTH and NEITHER are in the denominator; code PNS is reported separately and excluded from the denominator."
+        },
+        "question_purpose": "EXPLORATION",
+        "measurement_rules": {
+          "construct": "Self-reported relationship to the study area (segment-identification support item)",
+          "population": "Respondents in the verified respondent segment for the Alma, Penang caf\u00e9 study",
+          "interpretation": "Each respondent selects one mutually exclusive self-description of their relationship to the confirmed study area. This supports later linkage to an independently answered interest item; it does not measure interest, verify external membership, or establish a segment finding.",
+          "reference_period": "",
+          "denominator_codes": [
+            "WORK",
+            "VISIT",
+            "BOTH",
+            "NEITHER"
+          ],
+          "non_substantive_codes": [
+            "PNS"
+          ]
+        },
+        "measurement_purpose": "Self-reported relationship to the study area (segment-identification support item)",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 03:07:44.188844+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 02:48:26.998754+08:00"
+    },
+    {
+      "question_row_id": "0f767905-a193-5735-8b98-a08188c4a0f3",
+      "run_id": "b8ae3a8a-23d8-5892-8d91-533594beda8f",
+      "objective_id": "O06",
+      "temp_key": "TMP_LEGACY_5F1B596AE649414B922D5CEB720CE1D6",
+      "state": "APPROVED",
+      "question_sha256": "a032220e9802c06ca531d6cb654240711a48ee3eb1e14ae4720c732d6d92bc4c",
+      "question_json": {
+        "stem": "How interested would you be in a student-oriented caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer?",
+        "options": [
+          {
+            "code": "VI",
+            "basis": null,
+            "label": "Very interested",
+            "exclusive": false
+          },
+          {
+            "code": "SI",
+            "basis": null,
+            "label": "Somewhat interested",
+            "exclusive": false
+          },
+          {
+            "code": "NI",
+            "basis": null,
+            "label": "Neutral",
+            "exclusive": false
+          },
+          {
+            "code": "VNI",
+            "basis": null,
+            "label": "Not very interested",
+            "exclusive": false
+          },
+          {
+            "code": "DNK",
+            "basis": null,
+            "label": "Don't know",
+            "exclusive": false
+          },
+          {
+            "code": "NS",
+            "basis": null,
+            "label": "Prefer not to say",
+            "exclusive": false
+          }
+        ],
+        "temp_key": "TMP_LEGACY_5F1B596AE649414B922D5CEB720CE1D6",
+        "rationale": "Objective O06 asks for self-reported interest; confirmed facts supply a caf\u00e9 concept, a location, a student target group and a below-RM10 price band, so a fixed single-choice interest item is answerable. The item measures stated interest only, not verified segment membership, demand or profit.",
+        "obligation": "OPTIONAL",
+        "open_ended": false,
+        "limitations": [
+          "Concept is hypothetical and described only by location, student orientation and a below-RM10 per-customer band; no menu, format details or opening period are asserted. Student membership is not verified by this item. Stated interest may not predict actual visits. No demand, profit or price threshold is inferred."
+        ],
+        "source_refs": [
+          "objective:O06",
+          "registry:18d7f13284752c5992fd6418ccc4201e578fdf852358f314db62a6932257a5e9",
+          "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+          "bcb:F1@9642977a-f6af-4f4d-bee4-cd533b61dde4",
+          "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+          "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+          "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+          "bcb:A5@50a4e58f-0653-448c-ab7c-a0346d49f8a7",
+          "bcb:A6@7871ed5a-869f-48cc-b424-19eee0bb5c13"
+        ],
+        "objective_id": "O06",
+        "applicability": [],
+        "max_selections": 1,
+        "min_selections": 1,
+        "business_anchor": null,
+        "response_format": "SINGLE_CHOICE",
+        "legacy_candidate": {
+          "routing": {
+            "NI": "END",
+            "NS": "END",
+            "SI": "END",
+            "VI": "END",
+            "DNK": "END",
+            "VNI": "END"
+          },
+          "decision": "DRAFT",
+          "question": "How interested would you be in a student-oriented caf\u00e9 at Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer?",
+          "limitations": "Concept is hypothetical and described only by location, student orientation and a below-RM10 per-customer band; no menu, format details or opening period are asserted. Student membership is not verified by this item. Stated interest may not predict actual visits. No demand, profit or price threshold is inferred.",
+          "justification": "Objective O06 asks for self-reported interest; confirmed facts supply a caf\u00e9 concept, a location, a student target group and a below-RM10 price band, so a fixed single-choice interest item is answerable. The item measures stated interest only, not verified segment membership, demand or profit.",
+          "response_codes": [
+            "VI",
+            "SI",
+            "NI",
+            "VNI",
+            "DNK",
+            "NS"
+          ],
+          "abstention_code": null,
+          "reference_period": "Not applicable; interest is reported at time of response.",
+          "response_options": [
+            "Very interested",
+            "Somewhat interested",
+            "Neutral",
+            "Not very interested",
+            "Don't know",
+            "Prefer not to say"
+          ],
+          "fixed_measurement": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VI",
+                "label": "Very interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SI",
+                "label": "Somewhat interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NI",
+                "label": "Neutral",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VNI",
+                "label": "Not very interested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "DNK",
+                "label": "Don't know",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NS",
+                "label": "Prefer not to say",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Self-reported interest in a student-oriented caf\u00e9 concept at the stated location within the stated price band.",
+            "population": "Students identified as the intended target customer group; membership is verified at sampling, not by this item.",
+            "limitations": "Concept is hypothetical and described only by location, student orientation and a below-RM10 per-customer band; no menu, format details or opening period are asserted. Student membership is not verified by this item. Stated interest may not predict actual visits. No demand, profit or price threshold is inferred.",
+            "interpretation": "Each respondent selects one interest level for the described caf\u00e9 concept. VI and SI indicate positive stated interest; VNI indicates negative stated interest; NI is neutral; DNK and NS are non-substantive. Results describe stated interest among the sampled student group only and do not establish demand, willingness to pay or segment verification.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "Not applicable; interest is reported at time of response."
+          },
+          "used_confirmed_facts": [
+            "bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802",
+            "bcb:F2@640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+            "bcb:F3@83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+            "bcb:F4@9573c142-0f0b-4ecf-bff7-521a42f38d94",
+            "10",
+            "RM10"
+          ],
+          "missing_business_facts": [],
+          "unresolved_assumptions": [
+            "Respondents can be screened to the student target group at analysis time.",
+            "The below-RM10 band is understood as a per-customer price band, not a product price.",
+            "Stated interest is not treated as purchase intent or demand."
+          ],
+          "measurement_description": "Self-reported interest in a student-oriented caf\u00e9 concept at the stated location within the stated price band.",
+          "construct_interpretation": "Each respondent selects one interest level for the described caf\u00e9 concept. VI and SI indicate positive stated interest; VNI indicates negative stated interest; NI is neutral; DNK and NS are non-substantive. Results describe stated interest among the sampled student group only and do not establish demand, willingness to pay or segment verification.",
+          "denominator_specification": "Codes VI, SI, NI, VNI and DNK are in the denominator for the interest distribution; code NS is excluded from the denominator and reported separately as no stated interest."
+        },
+        "question_purpose": "VALIDATION",
+        "measurement_rules": {
+          "construct": "Self-reported interest in a student-oriented caf\u00e9 concept at the stated location within the stated price band.",
+          "population": "Students identified as the intended target customer group; membership is verified at sampling, not by this item.",
+          "interpretation": "Each respondent selects one interest level for the described caf\u00e9 concept. VI and SI indicate positive stated interest; VNI indicates negative stated interest; NI is neutral; DNK and NS are non-substantive. Results describe stated interest among the sampled student group only and do not establish demand, willingness to pay or segment verification.",
+          "reference_period": "Not applicable; interest is reported at time of response.",
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NI",
+            "VNI",
+            "DNK"
+          ],
+          "non_substantive_codes": [
+            "NS"
+          ]
+        },
+        "measurement_purpose": "Self-reported interest in a student-oriented caf\u00e9 concept at the stated location within the stated price band.",
+        "measurement_requirements": []
+      },
+      "decided_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "decided_at": "2026-12-03 03:07:49.202929+08:00",
+      "decision_note": "Owner review in Stage 4.",
+      "created_at": "2026-12-03 02:48:27.251140+08:00"
+    }
+  ]
+}

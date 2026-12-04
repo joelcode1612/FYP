@@ -557,6 +557,11 @@ final class QgCandidate {
     this.measurementSpecification = const {},
     this.manualRevision = const {},
     this.questionPurpose,
+    this.poolMembership,
+    this.applicability = const {},
+    this.contextPacketHash,
+    this.generationBatchId,
+    this.compatibility = const {},
   });
 
   final String candidateId;
@@ -606,6 +611,11 @@ final class QgCandidate {
   final Map<String, dynamic> measurementSpecification;
   final Map<String, dynamic> manualRevision;
   final String? questionPurpose;
+  final String? poolMembership;
+  final Map<String, dynamic> applicability;
+  final String? contextPacketHash;
+  final String? generationBatchId;
+  final Map<String, dynamic> compatibility;
 
   factory QgCandidate.fromJson(Map<String, dynamic> json) {
     final rawOptions = json['options'];
@@ -689,6 +699,15 @@ final class QgCandidate {
           ? Map<String, dynamic>.from(json['manual_revision'] as Map)
           : const {},
       questionPurpose: json['question_purpose'] as String?,
+      poolMembership: json['pool_membership'] as String?,
+      applicability: json['applicability'] is Map
+          ? Map<String, dynamic>.from(json['applicability'] as Map)
+          : const {},
+      contextPacketHash: json['context_packet_hash'] as String?,
+      generationBatchId: json['generation_batch_id'] as String?,
+      compatibility: json['compatibility'] is Map
+          ? Map<String, dynamic>.from(json['compatibility'] as Map)
+          : const {},
     );
   }
 
@@ -1571,8 +1590,79 @@ abstract interface class StageFourFivePort {
   });
 }
 
-final class StageFourFiveApi implements StageFourFivePort {
+abstract interface class Stage4QuestionReviewPort {
+  Future<ApiResult<Map<String, dynamic>>> v7Review({
+    required String assessmentId,
+    required String candidateId,
+    required String decision,
+  });
+}
+
+abstract interface class Stage4RequiredInputsPort {
+  Future<ApiResult<Map<String, dynamic>>> requiredInputs(String assessmentId);
+}
+
+abstract interface class AtomicQuestionPoolPort {
+  Future<ApiResult<Map<String, dynamic>>> confirmQuestionPool({
+    required String assessmentId,
+    required String confirmationId,
+    required int expectedRevision,
+    required List<Map<String, dynamic>> questions,
+  });
+}
+
+final class StageFourFiveApi
+    implements
+        StageFourFivePort,
+        AtomicQuestionPoolPort,
+        Stage4RequiredInputsPort,
+        Stage4QuestionReviewPort {
   const StageFourFiveApi();
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> requiredInputs(String assessmentId) =>
+      _call(
+        '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/required-inputs',
+        (json) => json,
+      );
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> confirmQuestionPool({
+    required String assessmentId,
+    required String confirmationId,
+    required int expectedRevision,
+    required List<Map<String, dynamic>> questions,
+  }) async {
+    final path = '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-v7';
+    final current = await _call('$path/selection', (json) => json);
+    if (!current.ok) return ApiResult.error(current.failure!);
+    final response = await WebAuth.requestDetailed(
+      '$path/confirmed-selection',
+      method: 'POST',
+      body: {
+        'confirmation_id': confirmationId,
+        'expected_revision': expectedRevision,
+        'expected_bcb_fingerprint': current.value!['bcb_fingerprint'],
+        'expected_pool_fingerprint': current.value!['pool_fingerprint'],
+        'questions': questions,
+      },
+    );
+    if (response['ok'] == true)
+      return ApiResult.success(
+        Map<String, dynamic>.from(response['body'] as Map),
+      );
+    final body = response['body'];
+    final detail = body is Map ? body['detail'] : null;
+    final blockers = detail is Map ? detail['blockers'] : null;
+    return ApiResult.error(
+      AssessmentFailure(
+        status: response['status'] as int?,
+        code: response['code'] as String?,
+        message:
+            '${response['code'] ?? "Confirmation refused"}: ${response['message'] ?? "Previous pool preserved."} ${blockers ?? ""}',
+      ),
+    );
+  }
 
   @override
   Future<ApiResult<ObjectiveAuthority>> objectiveAuthority({
@@ -1656,12 +1746,43 @@ final class StageFourFiveApi implements StageFourFivePort {
       '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-candidates',
       (json) => json,
     );
-    if (!legacy.ok) return ApiResult.error(legacy.failure!);
     final v7 = await _call(
       '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-v7/selection',
       (json) => json,
     );
-    if (!v7.ok) return ApiResult.error(v7.failure!);
+    if (!v7.ok) {
+      final stored = await _call(
+        '$_m2/assessments/${Uri.encodeComponent(assessmentId)}/qg-v7/questions',
+        (json) => json,
+      );
+      if (!stored.ok) return ApiResult.error(stored.failure!);
+      final runs = {
+        for (final run
+            in (stored.value!['runs'] as List? ?? []).whereType<Map>())
+          '${run['run_id']}': run,
+      };
+      return ApiResult.success([
+        for (final row
+            in (stored.value!['questions'] as List? ?? []).whereType<Map>())
+          QgCandidate.fromJson({
+            ...Map<String, dynamic>.from(row['question_json'] as Map),
+            'candidate_id': 'v7:${row['question_row_id']}',
+            'assessment_id': assessmentId,
+            'assessment_revision': row['assessment_revision'],
+            'context_packet_hash': runs['${row['run_id']}']?['bcb_fingerprint'],
+            'run_id': '${row['run_id']}',
+            'created_at': '${row['created_at']}',
+            'execution_mode': runs['${row['run_id']}']?['execution_mode'],
+            'model_provider': runs['${row['run_id']}']?['model_provider'],
+            'review': {
+              'decision': row['state'],
+              'reviewed': row['state'] != 'UNDER_REVIEW',
+            },
+            'eligible_for_selection': false,
+            'selection_blockers': ['SELECTION_READ_UNAVAILABLE'],
+          }),
+      ]);
+    }
     final binding = v7.value!;
     final pool = await _call(
       '$_workflow/${Uri.encodeComponent(assessmentId)}/confirmed-question-pool'
@@ -1669,16 +1790,16 @@ final class StageFourFiveApi implements StageFourFivePort {
       '&confirmation_id=${Uri.encodeQueryComponent('${binding['confirmation_id']}')}',
       (json) => json,
     );
-    if (!pool.ok) return ApiResult.error(pool.failure!);
+    final poolData = pool.ok ? pool.value! : <String, dynamic>{};
     final accepted = {
       for (final row
-          in (pool.value!['questions'] as List? ?? const []).whereType<Map>())
+          in (poolData['questions'] as List? ?? const []).whereType<Map>())
         '${row['candidate_id']}',
     };
     final excluded = <String, List<String>>{};
     for (final field in ['excluded', 'v7_excluded']) {
       for (final row
-          in (pool.value![field] as List? ?? const []).whereType<Map>()) {
+          in (poolData[field] as List? ?? const []).whereType<Map>()) {
         excluded['${row['candidate_id'] ?? row['question_id']}'] =
             (row['reasons'] as List? ?? const [])
                 .whereType<String>()
@@ -1687,20 +1808,36 @@ final class StageFourFiveApi implements StageFourFivePort {
       }
     }
     final candidates = <QgCandidate>[];
-    for (final payload in [legacy.value!, binding]) {
+    for (final payload in [if (legacy.ok) legacy.value!, binding]) {
       for (final row
           in (payload['candidates'] as List? ?? const []).whereType<Map>()) {
         final id = '${row['candidate_id']}';
-        final blockers = excluded[id] ?? const <String>[];
+        final blockers =
+            (excluded[id] ??
+                    (row['selection_blockers'] as List? ?? const [])
+                        .whereType<String>()
+                        .toList())
+                .where(
+                  (reason) =>
+                      reason !=
+                      'QUESTION_CONTEXT_COMPATIBILITY_REVIEW_REQUIRED',
+                )
+                .toList();
+        if (!pool.ok) blockers.add('CONFIRMED_POOL_READ_UNAVAILABLE');
         candidates.add(
           QgCandidate.fromJson({
             ...Map<String, dynamic>.from(row),
             'selected':
-                blockers.isEmpty &&
-                (row['selected'] == true || row['selection_confirmed'] == true),
+                row['selected'] == true || row['selection_confirmed'] == true,
             'selection_confirmed': accepted.contains(id),
             'eligible_for_selection': blockers.isEmpty,
             'selection_blockers': blockers,
+            'pool_membership': accepted.contains(id)
+                ? 'CONFIRMED'
+                : blockers.isEmpty && row['selected'] == true
+                ? 'SELECTED_PENDING_CONFIRMATION'
+                : 'NOT_CONFIRMED',
+            'applicability': (poolData['question_applicability'] as Map?)?[id],
           }),
         );
       }

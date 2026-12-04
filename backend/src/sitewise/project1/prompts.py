@@ -1288,10 +1288,22 @@ _compact_instruction += ('Return measurement fields once inside fixed_measuremen
     'The server copies interpretation, construct, limitations and reference period from fixed_measurement and derives option projections and END routing from its options. '
     'Use concise justification and limitations; retain construct, population, selection limits, reference period when applicable, interpretation, denominator codes and source citations. '
     'No extra narrative or duplicate question text in explanations. One individual candidate only.')
-PROMPTS['QG_FIXED_OPTION_COMPACT']=Prompt('QG-FIXED-OPTION-4-CAND-COMPACT-1',
+_compact_instruction += (' CONTEXT-GROUNDED QUESTION QUALITY: Use a concise respondent-facing stem (aim at 35 words or fewer, excluding necessary neutral stimulus text). '
+    'Measure a distinct construct in the selected objective; omit long listing titles, metadata and background explanations from the stem. '
+    'Use semantic_attributes and source-bound confirmed_facts as the declaration. Walking is expected travel mode, never walk-in service. '
+    'Keep service fulfilment, ordering capabilities, customer-facing features, product categories and respondent segment membership distinct. '
+    'O02 may measure the supplied product categories without inventing named menu items. Below RM10 is a spending band, never an exact priced offer. '
+    'For VALIDATION use confirmed offerings/features and the stated customer group. For EXPLORATION frame relevant alternatives as hypothetical suggestions, not offerings. '
+    'Do not repeat a prior_question_measurements construct with equivalent population, response meaning and measurement context merely under a different objective or wording. '
+    'Prior question text is duplicate-check data only, not business truth or approved coverage. Explain any necessary construct narrowing in metadata, not in a lengthy stem.')
+PROMPTS['QG_FIXED_OPTION_COMPACT']=Prompt('QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2',
     PROMPTS['QG_FIXED_OPTION'].role,_compact_instruction)
 
 # Owner-authorized whole confirmed pool variant; execution still requires exact consent.
+# Historical prompt remains addressable; new consent uses the new fingerprint.
+PROMPTS['ROUTING_DESIGN_POOL_V1'] = Prompt(
+    _routing_design.HISTORICAL_POOL_PROMPT_VERSION, _routing_design.POOL_ROLE,
+    _routing_design.pool_instruction(_routing_design.HISTORICAL_POOL_PROMPT_VERSION))
 PROMPTS['ROUTING_DESIGN_POOL'] = Prompt(
     _routing_design.POOL_PROMPT_VERSION, _routing_design.POOL_ROLE,
     _routing_design.pool_instruction())

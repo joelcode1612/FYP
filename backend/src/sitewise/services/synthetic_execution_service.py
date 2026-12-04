@@ -106,7 +106,8 @@ class NonhumanExecutionAuthority:
             or control['source_json'].get('synthetic_run_id')!=str(case['run_id'])
             or control['source_json'].get('consent_semantics')!='SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT'):
             raise CqRefused('SYNTHETIC_EXECUTION_BINDING_INVALID',403)
-        return CqGrant('ISOLATED_TEST','EXPLICIT_NONHUMAN_DEVELOPER_EXECUTION',False)
+        return CqGrant('ISOLATED_TEST','EXPLICIT_NONHUMAN_DEVELOPER_EXECUTION',False,
+            {'synthetic_execution_run_id':str(case['run_id'])})
 
 
 class SyntheticExecutionService:

@@ -1,0 +1,2094 @@
+[
+  {
+    "review_id": "B-42dad3ee6b71",
+    "instrument": {
+      "questions": [
+        {
+          "id": "Q1",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "construct": "Stated likelihood of visiting the proposed café concept",
+          "stem": "How likely are you to visit a second-floor café in this area for a social visit?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VL",
+              "label": "Very likely",
+              "exclusive": false
+            },
+            {
+              "code": "SL",
+              "label": "Somewhat likely",
+              "exclusive": false
+            },
+            {
+              "code": "N",
+              "label": "Neither likely nor unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "VU",
+              "label": "Very unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VL",
+            "SL",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "Higher codes indicate greater stated likelihood of visiting; DK is excluded from the likelihood distribution.",
+          "limitations": "Stated likelihood only; not observed visits or demand.",
+          "source_refs": [
+            "F_CONCEPT",
+            "F_OCCASION"
+          ],
+          "decision_use": "Estimate stated concept interest for the proposed café."
+        },
+        {
+          "id": "Q2",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "construct": "Interest in proposed menu categories",
+          "stem": "Which of these menu categories would you be interested in trying at this café?",
+          "response_format": "MULTI_SELECT",
+          "options": [
+            {
+              "code": "BEV",
+              "label": "Other beverages",
+              "exclusive": false
+            },
+            {
+              "code": "BAK",
+              "label": "Bread and pastries",
+              "exclusive": false
+            },
+            {
+              "code": "BRK",
+              "label": "Breakfast and light meals",
+              "exclusive": false
+            },
+            {
+              "code": "OTH",
+              "label": "Other food or drink",
+              "exclusive": false
+            },
+            {
+              "code": "NONE",
+              "label": "None of these",
+              "exclusive": true
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "denominator_codes": [
+            "BEV",
+            "BAK",
+            "BRK",
+            "OTH"
+          ],
+          "non_substantive_codes": [
+            "NONE",
+            "DK"
+          ],
+          "interpretation": "Each selected category indicates stated interest; NONE and DK are non-substantive and excluded from category shares.",
+          "limitations": "Interest only; not actual purchases and not a comparative ranking across categories.",
+          "source_refs": [
+            "F_PRODUCTS"
+          ],
+          "decision_use": "Identify which planned menu categories attract stated interest."
+        },
+        {
+          "id": "Q3",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "construct": "Preference among specified service fulfillment formats",
+          "stem": "If you visited this café, how would you prefer to receive your order?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAKE",
+              "label": "Takeaway",
+              "exclusive": false
+            },
+            {
+              "code": "DEL",
+              "label": "Delivery",
+              "exclusive": false
+            },
+            {
+              "code": "EITHER",
+              "label": "No preference between these",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither of these",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "TAKE",
+            "DEL"
+          ],
+          "non_substantive_codes": [
+            "EITHER",
+            "NEITHER",
+            "DK"
+          ],
+          "interpretation": "TAKE and DEL indicate a stated format preference; EITHER, NEITHER and DK are non-substantive and excluded from format shares.",
+          "limitations": "Stated preference only; not actual channel use.",
+          "source_refs": [
+            "F_SERVICES"
+          ],
+          "decision_use": "Gauge relative stated preference for takeaway versus delivery."
+        },
+        {
+          "id": "Q4",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of proposed customer-facing features",
+          "stem": "How important is advance ordering with quick collection to you when choosing a café?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat important",
+              "exclusive": false
+            },
+            {
+              "code": "NI",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "SN",
+              "label": "Somewhat unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "VN",
+              "label": "Very unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NI",
+            "SN",
+            "VN"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "Higher codes indicate greater stated importance of advance ordering and quick collection; DK is excluded from the importance distribution.",
+          "limitations": "Stated importance only; not observed satisfaction.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Assess stated importance of the planned ordering and collection features."
+        },
+        {
+          "id": "Q5",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "construct": "Respondent segment classification for later comparison with concept interest",
+          "stem": "Which best describes you?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "STU",
+              "label": "Student",
+              "exclusive": false
+            },
+            {
+              "code": "NONSTU",
+              "label": "Not a student",
+              "exclusive": false
+            },
+            {
+              "code": "PRF",
+              "label": "Prefer not to say",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "STU",
+            "NONSTU"
+          ],
+          "non_substantive_codes": [
+            "PRF"
+          ],
+          "interpretation": "STU and NONSTU classify respondents for segment comparison; PRF is excluded from segment analysis.",
+          "limitations": "Classifier is unverified; segment comparison with Q1 is pending verification.",
+          "source_refs": [
+            "F_SEGMENT"
+          ],
+          "decision_use": "Enable proposed comparison of concept interest between students and non-students once linkage is verified."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O01",
+          "status": "COVERED",
+          "question_ids": [
+            "Q1"
+          ],
+          "reason": "Single stated likelihood question measures concept interest."
+        },
+        {
+          "id": "O02",
+          "status": "COVERED",
+          "question_ids": [
+            "Q2"
+          ],
+          "reason": "Multi-select captures interest across planned menu categories."
+        },
+        {
+          "id": "O03",
+          "status": "HELD",
+          "question_ids": [],
+          "reason": "No complete exact priced offer is available."
+        },
+        {
+          "id": "O04",
+          "status": "COVERED",
+          "question_ids": [
+            "Q3"
+          ],
+          "reason": "Single-choice captures preference among specified service formats."
+        },
+        {
+          "id": "O05",
+          "status": "COVERED",
+          "question_ids": [
+            "Q4"
+          ],
+          "reason": "Ordered scale captures stated importance of proposed features."
+        },
+        {
+          "id": "O06",
+          "status": "GAP",
+          "question_ids": [
+            "Q5"
+          ],
+          "reason": "Classifier drafted but segment linkage to concept interest is unverified."
+        }
+      ],
+      "segment_linkage": {
+        "classifier_question_id": "Q5",
+        "concept_question_id": "Q1",
+        "status": "PROPOSED_UNVERIFIED"
+      }
+    }
+  },
+  {
+    "review_id": "B-4d8e1e1938c7",
+    "instrument": {
+      "questions": [
+        {
+          "id": "Q1",
+          "objective_id": "O01",
+          "purpose": "EXPLORATION",
+          "construct": "Stated likelihood of visiting the proposed café for a social visit",
+          "stem": "How likely are you to visit this proposed café for a social visit?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VERY_LIKELY",
+              "label": "Very likely",
+              "exclusive": false
+            },
+            {
+              "code": "SOMEWHAT_LIKELY",
+              "label": "Somewhat likely",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER_LIKELY_NOR_UNLIKELY",
+              "label": "Neither likely nor unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "SOMEWHAT_UNLIKELY",
+              "label": "Somewhat unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "VERY_UNLIKELY",
+              "label": "Very unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "PREFER_NOT_ANSWER",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_LIKELY",
+            "SOMEWHAT_LIKELY",
+            "NEITHER_LIKELY_NOR_UNLIKELY",
+            "SOMEWHAT_UNLIKELY",
+            "VERY_UNLIKELY"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "PREFER_NOT_ANSWER"
+          ],
+          "interpretation": "Higher likelihood codes indicate greater stated concept interest; neutral and negative codes remain distinct; non-substantive codes are excluded from the substantive denominator.",
+          "limitations": "Self-reported stated likelihood, not observed visits or demand. Synthetic test only.",
+          "source_refs": [
+            "F_CONCEPT",
+            "F_OCCASION"
+          ],
+          "decision_use": "Estimate stated concept interest; support later comparison if a compatible segment classifier is verified."
+        },
+        {
+          "id": "Q2",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "construct": "Interest in proposed menu categories",
+          "stem": "Which menu categories would interest you at this proposed café? Select all that apply.",
+          "response_format": "MULTI_SELECT",
+          "options": [
+            {
+              "code": "OTHER_BEVERAGES",
+              "label": "Other beverages",
+              "exclusive": false
+            },
+            {
+              "code": "BREAD_AND_PASTRIES",
+              "label": "Bread and pastries",
+              "exclusive": false
+            },
+            {
+              "code": "BREAKFAST_AND_LIGHT_MEALS",
+              "label": "Breakfast and light meals",
+              "exclusive": false
+            },
+            {
+              "code": "OTHER_FOOD_OR_DRINK",
+              "label": "Other food or drink",
+              "exclusive": false
+            },
+            {
+              "code": "NONE_OF_THESE",
+              "label": "None of these",
+              "exclusive": true
+            },
+            {
+              "code": "NOT_SURE",
+              "label": "Not sure",
+              "exclusive": true
+            },
+            {
+              "code": "PREFER_NOT_ANSWER",
+              "label": "Prefer not to answer",
+              "exclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "denominator_codes": [
+            "OTHER_BEVERAGES",
+            "BREAD_AND_PASTRIES",
+            "BREAKFAST_AND_LIGHT_MEALS",
+            "OTHER_FOOD_OR_DRINK",
+            "NONE_OF_THESE"
+          ],
+          "non_substantive_codes": [
+            "NOT_SURE",
+            "PREFER_NOT_ANSWER"
+          ],
+          "interpretation": "Each selected category indicates interest; NONE_OF_THESE indicates no listed category interest; not sure and refusal are excluded from the substantive denominator.",
+          "limitations": "Self-reported interest, not actual purchase. Category list is limited to supplied fixture categories; no comparative ranking.",
+          "source_refs": [
+            "F_PRODUCTS"
+          ],
+          "decision_use": "Assess interest in the planned menu categories."
+        },
+        {
+          "id": "Q3",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "construct": "Preferred service fulfillment format",
+          "stem": "If you used this proposed café, which service format would you prefer?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAKEAWAY",
+              "label": "Takeaway",
+              "exclusive": false
+            },
+            {
+              "code": "DELIVERY",
+              "label": "Delivery",
+              "exclusive": false
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference",
+              "exclusive": false
+            },
+            {
+              "code": "WOULD_NOT_USE_EITHER",
+              "label": "Would not use either",
+              "exclusive": false
+            },
+            {
+              "code": "NOT_SURE",
+              "label": "Not sure",
+              "exclusive": false
+            },
+            {
+              "code": "PREFER_NOT_ANSWER",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "TAKEAWAY",
+            "DELIVERY",
+            "NO_PREFERENCE",
+            "WOULD_NOT_USE_EITHER"
+          ],
+          "non_substantive_codes": [
+            "NOT_SURE",
+            "PREFER_NOT_ANSWER"
+          ],
+          "interpretation": "Selected format indicates stated service preference; no preference and would not use either are distinct substantive responses; not sure and refusal are excluded.",
+          "limitations": "Self-reported preference, not actual channel use. Only delivery and takeaway are specified.",
+          "source_refs": [
+            "F_SERVICES"
+          ],
+          "decision_use": "Assess preferred service format among specified options."
+        },
+        {
+          "id": "Q4",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of advance ordering",
+          "stem": "How important is advance ordering at this proposed café?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "SOMEWHAT_IMPORTANT",
+              "label": "Somewhat important",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER_IMPORTANT_NOR_UNIMPORTANT",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "SOMEWHAT_UNIMPORTANT",
+              "label": "Somewhat unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "NOT_AT_ALL_IMPORTANT",
+              "label": "Not at all important",
+              "exclusive": false
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "PREFER_NOT_ANSWER",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NEITHER_IMPORTANT_NOR_UNIMPORTANT",
+            "SOMEWHAT_UNIMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "PREFER_NOT_ANSWER"
+          ],
+          "interpretation": "Higher importance indicates stronger stated importance of advance ordering; neutral is distinct; non-substantive codes are excluded.",
+          "limitations": "Self-reported importance, not observed satisfaction. One feature asked separately to avoid conflation.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Assess importance of advance ordering for feature communication."
+        },
+        {
+          "id": "Q5",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of quick collection",
+          "stem": "How important is quick collection at this proposed café?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "SOMEWHAT_IMPORTANT",
+              "label": "Somewhat important",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER_IMPORTANT_NOR_UNIMPORTANT",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "SOMEWHAT_UNIMPORTANT",
+              "label": "Somewhat unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "NOT_AT_ALL_IMPORTANT",
+              "label": "Not at all important",
+              "exclusive": false
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "PREFER_NOT_ANSWER",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "SOMEWHAT_IMPORTANT",
+            "NEITHER_IMPORTANT_NOR_UNIMPORTANT",
+            "SOMEWHAT_UNIMPORTANT",
+            "NOT_AT_ALL_IMPORTANT"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "PREFER_NOT_ANSWER"
+          ],
+          "interpretation": "Higher importance indicates stronger stated importance of quick collection; neutral is distinct; non-substantive codes are excluded.",
+          "limitations": "Self-reported importance, not observed satisfaction. One feature asked separately to avoid conflation.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Assess importance of quick collection for feature communication."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O01",
+          "status": "COVERED",
+          "question_ids": [
+            "Q1"
+          ],
+          "reason": "Covered by a single stated-likelihood question for the defined proposed concept."
+        },
+        {
+          "id": "O02",
+          "status": "COVERED",
+          "question_ids": [
+            "Q2"
+          ],
+          "reason": "Covered by a menu-category interest question using only supplied product categories."
+        },
+        {
+          "id": "O03",
+          "status": "HELD",
+          "question_ids": [],
+          "reason": "Held because no complete exact priced offer with product, quantity, price and service conditions was supplied."
+        },
+        {
+          "id": "O04",
+          "status": "COVERED",
+          "question_ids": [
+            "Q3"
+          ],
+          "reason": "Covered by a preference question among the specified service formats."
+        },
+        {
+          "id": "O05",
+          "status": "COVERED",
+          "question_ids": [
+            "Q4",
+            "Q5"
+          ],
+          "reason": "Covered by separate importance questions for the two specified customer-facing features."
+        },
+        {
+          "id": "O06",
+          "status": "GAP",
+          "question_ids": [],
+          "reason": "GAP because a compatible segment classifier is not verified; classification alone is insufficient for segment-interest comparison."
+        }
+      ],
+      "segment_linkage": {
+        "classifier_question_id": "PENDING_UNVERIFIED",
+        "concept_question_id": "Q1",
+        "status": "PROPOSED_UNVERIFIED"
+      }
+    }
+  },
+  {
+    "review_id": "B-5f198986b130",
+    "instrument": {
+      "questions": [
+        {
+          "id": "Q1",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "construct": "Stated likelihood of visiting the proposed café concept",
+          "stem": "How likely are you to visit this proposed café for a social visit?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VL",
+              "label": "Very likely",
+              "exclusive": false
+            },
+            {
+              "code": "SL",
+              "label": "Somewhat likely",
+              "exclusive": false
+            },
+            {
+              "code": "N",
+              "label": "Neither likely nor unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "VU",
+              "label": "Very unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "REF",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VL",
+            "SL",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "DK",
+            "REF"
+          ],
+          "interpretation": "Higher likelihood codes indicate stronger stated interest in the concept; DK and REF are excluded from the likelihood distribution.",
+          "limitations": "Stated likelihood only; not evidence of actual visits or demand.",
+          "source_refs": [
+            "F_CONCEPT",
+            "F_OCCASION"
+          ],
+          "decision_use": "Informs whether the concept warrants further development before committing to the location."
+        },
+        {
+          "id": "Q2",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "construct": "Interest in proposed menu categories",
+          "stem": "Which of these menu categories would you be interested in trying at this café? Select all that apply.",
+          "response_format": "MULTI_SELECT",
+          "options": [
+            {
+              "code": "BEV",
+              "label": "Other beverages",
+              "exclusive": false
+            },
+            {
+              "code": "BAK",
+              "label": "Bread and pastries",
+              "exclusive": false
+            },
+            {
+              "code": "BRK",
+              "label": "Breakfast and light meals",
+              "exclusive": false
+            },
+            {
+              "code": "OTH",
+              "label": "Other food or drink",
+              "exclusive": false
+            },
+            {
+              "code": "NONE",
+              "label": "None of these",
+              "exclusive": true
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": true
+            },
+            {
+              "code": "REF",
+              "label": "Prefer not to answer",
+              "exclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "denominator_codes": [
+            "BEV",
+            "BAK",
+            "BRK",
+            "OTH",
+            "NONE"
+          ],
+          "non_substantive_codes": [
+            "DK",
+            "REF"
+          ],
+          "interpretation": "Selection of categories indicates stated interest; NONE indicates no category interest and is retained in the denominator.",
+          "limitations": "Not a comparative preference ranking and not evidence of purchases.",
+          "source_refs": [
+            "F_PRODUCTS"
+          ],
+          "decision_use": "Guides which menu categories to prioritize in the initial menu."
+        },
+        {
+          "id": "Q3",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "construct": "Preferred service fulfillment format",
+          "stem": "If you visited this café, how would you prefer to receive your order?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAKE",
+              "label": "Takeaway",
+              "exclusive": false
+            },
+            {
+              "code": "DEL",
+              "label": "Delivery",
+              "exclusive": false
+            },
+            {
+              "code": "EITHER",
+              "label": "No preference between these",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Would not use either",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "REF",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "TAKE",
+            "DEL",
+            "EITHER",
+            "NEITHER"
+          ],
+          "non_substantive_codes": [
+            "DK",
+            "REF"
+          ],
+          "interpretation": "TAKE or DEL indicates a stated format preference; EITHER indicates indifference; NEITHER indicates rejection of both formats.",
+          "limitations": "Stated preference only; not evidence of actual channel use.",
+          "source_refs": [
+            "F_SERVICES"
+          ],
+          "decision_use": "Informs which service formats to prioritize in planning."
+        },
+        {
+          "id": "Q4",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of proposed customer-facing features",
+          "stem": "How important is advance ordering with quick collection to you when choosing a café?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat important",
+              "exclusive": false
+            },
+            {
+              "code": "N",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "VU",
+              "label": "Very unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "REF",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "DK",
+            "REF"
+          ],
+          "interpretation": "Higher importance codes indicate greater stated value placed on advance ordering and quick collection.",
+          "limitations": "Stated importance only; not observed satisfaction.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Informs whether to invest in advance ordering and quick collection features."
+        },
+        {
+          "id": "Q5",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "construct": "Student segment identification for linkage to concept interest",
+          "stem": "Are you currently a student?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "YES",
+              "label": "Yes",
+              "exclusive": false
+            },
+            {
+              "code": "NO",
+              "label": "No",
+              "exclusive": false
+            },
+            {
+              "code": "REF",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "YES",
+            "NO"
+          ],
+          "non_substantive_codes": [
+            "REF"
+          ],
+          "interpretation": "YES identifies the student segment for comparison of concept interest; NO identifies non-students.",
+          "limitations": "Classifier is unverified; segment linkage to concept interest is pending confirmation.",
+          "source_refs": [
+            "F_SEGMENT"
+          ],
+          "decision_use": "Enables comparison of concept interest between students and non-students once linkage is verified."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O01",
+          "status": "COVERED",
+          "question_ids": [
+            "Q1"
+          ],
+          "reason": "Single stated likelihood question measures concept interest."
+        },
+        {
+          "id": "O02",
+          "status": "COVERED",
+          "question_ids": [
+            "Q2"
+          ],
+          "reason": "Multi-select question measures interest across proposed menu categories."
+        },
+        {
+          "id": "O03",
+          "status": "HELD",
+          "question_ids": [],
+          "reason": "No complete exact priced offer is available; price acceptability cannot be measured."
+        },
+        {
+          "id": "O04",
+          "status": "COVERED",
+          "question_ids": [
+            "Q3"
+          ],
+          "reason": "Single-choice question measures preference among specified service formats."
+        },
+        {
+          "id": "O05",
+          "status": "COVERED",
+          "question_ids": [
+            "Q4"
+          ],
+          "reason": "Ordered scale measures importance of proposed customer-facing features."
+        },
+        {
+          "id": "O06",
+          "status": "GAP",
+          "question_ids": [
+            "Q5"
+          ],
+          "reason": "Segment classifier is drafted but linkage to concept interest is unverified."
+        }
+      ],
+      "segment_linkage": {
+        "classifier_question_id": "Q5",
+        "concept_question_id": "Q1",
+        "status": "PROPOSED_UNVERIFIED"
+      }
+    }
+  },
+  {
+    "review_id": "B-62591b95db4d",
+    "instrument": {
+      "questions": [
+        {
+          "id": "Q1",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "construct": "Stated likelihood of visiting the proposed café",
+          "stem": "How likely are you to visit this café on a social visit?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "VERY_LIKELY",
+              "label": "Very likely",
+              "exclusive": false
+            },
+            {
+              "code": "LIKELY",
+              "label": "Likely",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither likely nor unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "UNLIKELY",
+              "label": "Unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "VERY_UNLIKELY",
+              "label": "Very unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_LIKELY",
+            "LIKELY",
+            "NEITHER",
+            "UNLIKELY",
+            "VERY_UNLIKELY"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "REFUSE"
+          ],
+          "interpretation": "Distribution of stated visit likelihood; DONT_KNOW and REFUSE reported separately and excluded from the substantive denominator.",
+          "limitations": "Stated likelihood only; not observed visits or demand.",
+          "source_refs": [
+            "F_CONCEPT",
+            "F_OCCASION"
+          ],
+          "decision_use": "Indicates overall concept interest for the proposed café."
+        },
+        {
+          "id": "Q2",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "construct": "Interest in proposed menu categories",
+          "stem": "Which of these menu categories would you be interested in ordering?",
+          "response_format": "MULTI_SELECT",
+          "options": [
+            {
+              "code": "OTHER_BEVERAGES",
+              "label": "Other beverages",
+              "exclusive": false
+            },
+            {
+              "code": "BREAD_PASTRIES",
+              "label": "Bread and pastries",
+              "exclusive": false
+            },
+            {
+              "code": "BREAKFAST_LIGHT_MEALS",
+              "label": "Breakfast and light meals",
+              "exclusive": false
+            },
+            {
+              "code": "OTHER_FOOD_DRINK",
+              "label": "Other food or drink",
+              "exclusive": false
+            },
+            {
+              "code": "NONE",
+              "label": "None of these",
+              "exclusive": true
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": true
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "denominator_codes": [
+            "OTHER_BEVERAGES",
+            "BREAD_PASTRIES",
+            "BREAKFAST_LIGHT_MEALS",
+            "OTHER_FOOD_DRINK",
+            "NONE"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "REFUSE"
+          ],
+          "interpretation": "Counts of category interest; NONE indicates no category interest and is kept distinct from uncertainty and refusal.",
+          "limitations": "Interest only; not actual purchases. No comparative preference between categories is measured.",
+          "source_refs": [
+            "F_PRODUCTS"
+          ],
+          "decision_use": "Informs which planned menu categories to prioritise."
+        },
+        {
+          "id": "Q3",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "construct": "Preference among specified service fulfillment formats",
+          "stem": "Which service format would you most prefer for this café?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAKEAWAY",
+              "label": "Takeaway",
+              "exclusive": false
+            },
+            {
+              "code": "DELIVERY",
+              "label": "Delivery",
+              "exclusive": false
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference between these",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither of these",
+              "exclusive": false
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "TAKEAWAY",
+            "DELIVERY",
+            "NO_PREFERENCE",
+            "NEITHER"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "REFUSE"
+          ],
+          "interpretation": "Preferred fulfillment format; NO_PREFERENCE (indifference) and NEITHER (negative preference) are reported separately from uncertainty and refusal.",
+          "limitations": "Stated preference only; not actual channel use.",
+          "source_refs": [
+            "F_SERVICES"
+          ],
+          "decision_use": "Guides emphasis between takeaway and delivery."
+        },
+        {
+          "id": "Q4",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of proposed customer-facing features",
+          "stem": "How important is advance ordering to you when choosing this café?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "IMPORTANT",
+              "label": "Important",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "UNIMPORTANT",
+              "label": "Unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "VERY_UNIMPORTANT",
+              "label": "Very unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "IMPORTANT",
+            "NEITHER",
+            "UNIMPORTANT",
+            "VERY_UNIMPORTANT"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "REFUSE"
+          ],
+          "interpretation": "Rated importance of advance ordering; DONT_KNOW and REFUSE excluded from the substantive denominator.",
+          "limitations": "Stated importance only; not observed satisfaction.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Indicates how much weight to place on advance ordering."
+        },
+        {
+          "id": "Q5",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of proposed customer-facing features",
+          "stem": "How important is quick collection to you when choosing this café?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "IMPORTANT",
+              "label": "Important",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "UNIMPORTANT",
+              "label": "Unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "VERY_UNIMPORTANT",
+              "label": "Very unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "DONT_KNOW",
+              "label": "Don't know",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "IMPORTANT",
+            "NEITHER",
+            "UNIMPORTANT",
+            "VERY_UNIMPORTANT"
+          ],
+          "non_substantive_codes": [
+            "DONT_KNOW",
+            "REFUSE"
+          ],
+          "interpretation": "Rated importance of quick collection; DONT_KNOW and REFUSE excluded from the substantive denominator.",
+          "limitations": "Stated importance only; not observed satisfaction.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Indicates how much weight to place on quick collection."
+        },
+        {
+          "id": "Q6",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "construct": "Respondent segment classification (students)",
+          "stem": "Are you currently a student?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "YES",
+              "label": "Yes",
+              "exclusive": false
+            },
+            {
+              "code": "NO",
+              "label": "No",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "YES",
+            "NO"
+          ],
+          "non_substantive_codes": [
+            "REFUSE"
+          ],
+          "interpretation": "Classifies respondents as students or not; REFUSE excluded from the substantive denominator.",
+          "limitations": "Classifier only; segment linkage to concept interest is unverified.",
+          "source_refs": [
+            "F_SEGMENT"
+          ],
+          "decision_use": "Enables comparison of concept interest between students and non-students once linkage is verified."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O01",
+          "status": "COVERED",
+          "question_ids": [
+            "Q1"
+          ],
+          "reason": "Stated likelihood of visiting the proposed concept is measured."
+        },
+        {
+          "id": "O02",
+          "status": "COVERED",
+          "question_ids": [
+            "Q2"
+          ],
+          "reason": "Interest in planned menu categories is measured."
+        },
+        {
+          "id": "O03",
+          "status": "HELD",
+          "question_ids": [],
+          "reason": "No complete exact priced offer is available; price acceptability cannot be measured."
+        },
+        {
+          "id": "O04",
+          "status": "COVERED",
+          "question_ids": [
+            "Q3"
+          ],
+          "reason": "Preference among specified service formats is measured."
+        },
+        {
+          "id": "O05",
+          "status": "COVERED",
+          "question_ids": [
+            "Q4",
+            "Q5"
+          ],
+          "reason": "Importance of each proposed customer-facing feature is measured."
+        },
+        {
+          "id": "O06",
+          "status": "GAP",
+          "question_ids": [
+            "Q6"
+          ],
+          "reason": "A segment classifier is drafted, but linkage to concept interest is unverified."
+        }
+      ],
+      "segment_linkage": {
+        "classifier_question_id": "Q6",
+        "concept_question_id": "Q1",
+        "status": "PROPOSED_UNVERIFIED"
+      }
+    }
+  },
+  {
+    "review_id": "B-70c76e4cc331",
+    "instrument": {
+      "questions": [
+        {
+          "id": "Q1",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "construct": "Stated likelihood of visiting the proposed café concept",
+          "stem": "How likely are you to visit this café for a social visit?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VL",
+              "label": "Very likely",
+              "exclusive": false
+            },
+            {
+              "code": "SL",
+              "label": "Somewhat likely",
+              "exclusive": false
+            },
+            {
+              "code": "N",
+              "label": "Neither likely nor unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "VU",
+              "label": "Very unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VL",
+            "SL",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "Higher codes indicate greater stated likelihood of visiting; DK is excluded from the likelihood distribution.",
+          "limitations": "Stated likelihood only; not observed visits or demand.",
+          "source_refs": [
+            "F_CONCEPT",
+            "F_OCCASION"
+          ],
+          "decision_use": "Gauge concept interest among respondents."
+        },
+        {
+          "id": "Q2",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "construct": "Interest in proposed menu categories",
+          "stem": "Which of these menu categories would you be interested in trying at this café?",
+          "response_format": "MULTI_SELECT",
+          "options": [
+            {
+              "code": "BEV",
+              "label": "Other beverages",
+              "exclusive": false
+            },
+            {
+              "code": "BAK",
+              "label": "Bread and pastries",
+              "exclusive": false
+            },
+            {
+              "code": "BRK",
+              "label": "Breakfast and light meals",
+              "exclusive": false
+            },
+            {
+              "code": "OTH",
+              "label": "Other food or drink",
+              "exclusive": false
+            },
+            {
+              "code": "NONE",
+              "label": "None of these",
+              "exclusive": true
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "denominator_codes": [
+            "BEV",
+            "BAK",
+            "BRK",
+            "OTH",
+            "NONE"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "Each selected category indicates interest; NONE indicates no category interest; DK is excluded from the interest distribution.",
+          "limitations": "Interest only; not actual purchases. No comparative preference is measured.",
+          "source_refs": [
+            "F_PRODUCTS"
+          ],
+          "decision_use": "Identify which planned menu categories attract interest."
+        },
+        {
+          "id": "Q3",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "construct": "Preference among specified service fulfillment formats",
+          "stem": "Which service format would you most prefer for this café?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAK",
+              "label": "Takeaway",
+              "exclusive": false
+            },
+            {
+              "code": "DEL",
+              "label": "Delivery",
+              "exclusive": false
+            },
+            {
+              "code": "NO_PREF",
+              "label": "No preference",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "TAK",
+            "DEL",
+            "NO_PREF"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "TAK or DEL indicates a preferred format; NO_PREF indicates indifference; DK is excluded from the preference distribution.",
+          "limitations": "Stated preference only; not actual channel use.",
+          "source_refs": [
+            "F_SERVICES"
+          ],
+          "decision_use": "Inform which fulfillment format to prioritize."
+        },
+        {
+          "id": "Q4",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of proposed customer-facing features",
+          "stem": "How important is advance ordering with quick collection to you at this café?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat important",
+              "exclusive": false
+            },
+            {
+              "code": "N",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "VU",
+              "label": "Very unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "Higher codes indicate greater importance of advance ordering and quick collection; DK is excluded from the importance distribution.",
+          "limitations": "Stated importance only; not observed satisfaction.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Assess value placed on the planned features."
+        },
+        {
+          "id": "Q5",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "construct": "Student segment classification for comparing concept interest",
+          "stem": "Are you currently a student?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "YES",
+              "label": "Yes",
+              "exclusive": false
+            },
+            {
+              "code": "NO",
+              "label": "No",
+              "exclusive": false
+            },
+            {
+              "code": "REF",
+              "label": "Prefer not to say",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "YES",
+            "NO"
+          ],
+          "non_substantive_codes": [
+            "REF"
+          ],
+          "interpretation": "YES or NO classifies student status; REF is excluded from segment comparison.",
+          "limitations": "Classifier is unverified; linkage to concept interest is pending.",
+          "source_refs": [
+            "F_SEGMENT"
+          ],
+          "decision_use": "Support comparison of concept interest across student and non-student respondents once linkage is verified."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O01",
+          "status": "COVERED",
+          "question_ids": [
+            "Q1"
+          ],
+          "reason": "Stated likelihood of visiting the concept is measured."
+        },
+        {
+          "id": "O02",
+          "status": "COVERED",
+          "question_ids": [
+            "Q2"
+          ],
+          "reason": "Interest in planned menu categories is measured."
+        },
+        {
+          "id": "O03",
+          "status": "HELD",
+          "question_ids": [],
+          "reason": "No complete exact priced offer is available."
+        },
+        {
+          "id": "O04",
+          "status": "COVERED",
+          "question_ids": [
+            "Q3"
+          ],
+          "reason": "Preference among specified service formats is measured."
+        },
+        {
+          "id": "O05",
+          "status": "COVERED",
+          "question_ids": [
+            "Q4"
+          ],
+          "reason": "Importance of proposed features is measured."
+        },
+        {
+          "id": "O06",
+          "status": "GAP",
+          "question_ids": [
+            "Q5"
+          ],
+          "reason": "A student classifier is drafted but its linkage to concept interest is unverified."
+        }
+      ],
+      "segment_linkage": {
+        "classifier_question_id": "Q5",
+        "concept_question_id": "Q1",
+        "status": "PROPOSED_UNVERIFIED"
+      }
+    }
+  },
+  {
+    "review_id": "B-7ab79a1bbdbc",
+    "instrument": {
+      "questions": [
+        {
+          "id": "Q1",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "construct": "Stated likelihood of visiting the proposed café concept",
+          "stem": "How likely are you to visit this café for a social visit?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VL",
+              "label": "Very likely",
+              "exclusive": false
+            },
+            {
+              "code": "SL",
+              "label": "Somewhat likely",
+              "exclusive": false
+            },
+            {
+              "code": "N",
+              "label": "Neither likely nor unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "SU",
+              "label": "Somewhat unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "VU",
+              "label": "Very unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VL",
+            "SL",
+            "N",
+            "SU",
+            "VU"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "Higher likelihood indicates greater stated concept interest; not a prediction of actual visits.",
+          "limitations": "Stated likelihood only; no actual visit behaviour observed.",
+          "source_refs": [
+            "F_CONCEPT",
+            "F_OCCASION"
+          ],
+          "decision_use": "Gauge overall concept interest for the proposed café."
+        },
+        {
+          "id": "Q2",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "construct": "Interest in proposed menu categories",
+          "stem": "Which of these menu categories would you be interested in?",
+          "response_format": "MULTI_SELECT",
+          "options": [
+            {
+              "code": "BEV",
+              "label": "Other beverages",
+              "exclusive": false
+            },
+            {
+              "code": "BAK",
+              "label": "Bread and pastries",
+              "exclusive": false
+            },
+            {
+              "code": "BRK",
+              "label": "Breakfast and light meals",
+              "exclusive": false
+            },
+            {
+              "code": "OTH",
+              "label": "Other food or drink",
+              "exclusive": false
+            },
+            {
+              "code": "NONE",
+              "label": "None of these",
+              "exclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "denominator_codes": [
+            "BEV",
+            "BAK",
+            "BRK",
+            "OTH"
+          ],
+          "non_substantive_codes": [
+            "NONE"
+          ],
+          "interpretation": "Selection indicates stated interest in that menu category; not a purchase commitment.",
+          "limitations": "No comparative ranking or price context; categories only.",
+          "source_refs": [
+            "F_PRODUCTS"
+          ],
+          "decision_use": "Identify which planned menu categories attract interest."
+        },
+        {
+          "id": "Q3",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "construct": "Preference among specified service fulfillment formats",
+          "stem": "How would you prefer to receive your order?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAKE",
+              "label": "Takeaway",
+              "exclusive": false
+            },
+            {
+              "code": "DEL",
+              "label": "Delivery",
+              "exclusive": false
+            },
+            {
+              "code": "NO_PREF",
+              "label": "No preference",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "TAKE",
+            "DEL"
+          ],
+          "non_substantive_codes": [
+            "NO_PREF",
+            "NEITHER"
+          ],
+          "interpretation": "Selection indicates preferred fulfillment format; not actual channel use.",
+          "limitations": "Only two formats offered; no price or fee context.",
+          "source_refs": [
+            "F_SERVICES"
+          ],
+          "decision_use": "Inform which fulfillment format to prioritise."
+        },
+        {
+          "id": "Q4",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of proposed customer-facing features",
+          "stem": "How important is advance ordering with quick collection to you?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VI",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "SI",
+              "label": "Somewhat important",
+              "exclusive": false
+            },
+            {
+              "code": "NI",
+              "label": "Not important",
+              "exclusive": false
+            },
+            {
+              "code": "DK",
+              "label": "Don't know",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VI",
+            "SI",
+            "NI"
+          ],
+          "non_substantive_codes": [
+            "DK"
+          ],
+          "interpretation": "Higher importance indicates greater value placed on advance ordering and quick collection.",
+          "limitations": "Single combined feature; does not separate the two features.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Assess importance of the planned ordering and collection features."
+        },
+        {
+          "id": "Q5",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "construct": "Student segment classifier for comparing concept interest",
+          "stem": "Are you currently a student?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "YES",
+              "label": "Yes",
+              "exclusive": false
+            },
+            {
+              "code": "NO",
+              "label": "No",
+              "exclusive": false
+            },
+            {
+              "code": "REF",
+              "label": "Prefer not to say",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "YES",
+            "NO"
+          ],
+          "non_substantive_codes": [
+            "REF"
+          ],
+          "interpretation": "Identifies students for comparison of concept interest; linkage to Q1 is unverified.",
+          "limitations": "Classifier alone is insufficient; segment linkage pending verification.",
+          "source_refs": [
+            "F_SEGMENT"
+          ],
+          "decision_use": "Enable comparison of concept interest between students and non-students."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O01",
+          "status": "COVERED",
+          "question_ids": [
+            "Q1"
+          ],
+          "reason": "Stated likelihood question measures concept interest."
+        },
+        {
+          "id": "O02",
+          "status": "COVERED",
+          "question_ids": [
+            "Q2"
+          ],
+          "reason": "Multi-select captures interest across planned menu categories."
+        },
+        {
+          "id": "O03",
+          "status": "HELD",
+          "question_ids": [],
+          "reason": "No complete exact priced offer available."
+        },
+        {
+          "id": "O04",
+          "status": "COVERED",
+          "question_ids": [
+            "Q3"
+          ],
+          "reason": "Single choice captures preference among specified formats."
+        },
+        {
+          "id": "O05",
+          "status": "COVERED",
+          "question_ids": [
+            "Q4"
+          ],
+          "reason": "Importance rating covers proposed customer-facing features."
+        },
+        {
+          "id": "O06",
+          "status": "GAP",
+          "question_ids": [
+            "Q5"
+          ],
+          "reason": "Classifier drafted but segment linkage to concept interest is unverified."
+        }
+      ],
+      "segment_linkage": {
+        "classifier_question_id": "Q5",
+        "concept_question_id": "Q1",
+        "status": "PROPOSED_UNVERIFIED"
+      }
+    }
+  }
+]

@@ -21,7 +21,8 @@ abstract final class QgGenerationCodes {
   static const consentAbsent = 'AI_PROCESSING_QG_CONSENT_ABSENT';
   static const providerNotConfigured = 'PROVIDER_NOT_CONFIGURED';
   static const measurementNotFound = 'MEASUREMENT_NOT_FOUND';
-  static const proposedFormatRequired = 'QG_PROPOSED_MEASUREMENT_FORMAT_REQUIRED';
+  static const proposedFormatRequired =
+      'QG_PROPOSED_MEASUREMENT_FORMAT_REQUIRED';
 
   /// The one attempt this objective is allowed has already been taken. Unlike
   /// the codes above this is not a malfunction and not a missing permission: the
@@ -158,6 +159,8 @@ final class QgBatchOutcome {
 
 /// What one owner action produced across every selected objective.
 final class QgBatchResult {
+  final Map<String, dynamic> accounting;
+  final String? campaignId;
   final String contractVersion;
   final List<QgBatchOutcome> results;
   final int requested;
@@ -198,6 +201,8 @@ final class QgBatchResult {
   final bool dispatchesModel;
 
   const QgBatchResult({
+    this.accounting = const {},
+    this.campaignId,
     required this.contractVersion,
     required this.results,
     required this.requested,
@@ -233,9 +238,8 @@ final class QgBatchResult {
       results: raw is List
           ? [
               for (final row in raw)
-                if (row is Map) QgBatchOutcome.fromJson(
-                  Map<String, dynamic>.from(row),
-                ),
+                if (row is Map)
+                  QgBatchOutcome.fromJson(Map<String, dynamic>.from(row)),
             ]
           : const <QgBatchOutcome>[],
       requested: (summary['requested'] as num?)?.toInt() ?? 0,
@@ -301,6 +305,41 @@ abstract interface class QgGenerationPort {
     String? model,
   });
 
+  /// The exact, read-only disclosure for the requests a pass would make.
+  ///
+  /// Defaulted so test transports that predate consent keep working: they
+  /// report the capability as unavailable rather than silently granting
+  /// anything.
+  Future<ApiResult<Map<String, dynamic>>> executionPreview({
+    required String assessmentId,
+    required List<String> objectiveIds,
+    required int quantity,
+    String? model,
+  }) async => const ApiResult<Map<String, dynamic>>.error(
+    AssessmentFailure(
+      code: 'QG_CONSENT_PREVIEW_UNAVAILABLE',
+      message: 'This transport does not expose the execution disclosure.',
+    ),
+  );
+
+  /// Records the owner's explicit consent to that exact manifest.
+  ///
+  /// Never called unless the owner has read the disclosure and pressed the
+  /// grant control. The default refuses; only the live transport grants.
+  Future<ApiResult<Map<String, dynamic>>> grantExecutionConsent({
+    required String assessmentId,
+    required List<String> objectiveIds,
+    required int quantity,
+    required String manifestSha256,
+    required String requestId,
+    String? model,
+  }) async => const ApiResult<Map<String, dynamic>>.error(
+    AssessmentFailure(
+      code: 'QG_CONSENT_GRANT_UNAVAILABLE',
+      message: 'This transport cannot record execution consent.',
+    ),
+  );
+
   Future<ApiResult<QgRecoveryState>> readRecovery({
     required String assessmentId,
     required String contextId,
@@ -326,9 +365,13 @@ final class QgV7Result {
     required this.unresolvedRequirements,
     this.dispatches = 0,
     this.failedRequests = 0,
+    this.accounting = const {},
+    this.campaignId,
   });
 
   final String runId;
+  final Map<String, dynamic> accounting;
+  final String? campaignId;
   final int dispatches;
   final int failedRequests;
   final List<String> objectiveIds;
@@ -347,14 +390,29 @@ final class QgV7Result {
   final List<Map<String, dynamic>> unresolvedRequirements;
 
   factory QgV7Result.fromJson(Map<String, dynamic> json) {
-    final execution = json['execution'] as Map<String, dynamic>? ?? const {};
+    final execution = Map<String, dynamic>.from(
+      json['execution'] as Map? ?? const {},
+    );
     return QgV7Result(
       runId: '${json['run_id'] ?? ''}',
+      accounting: Map<String, dynamic>.from(json['accounting'] as Map? ?? {}),
+      campaignId: json['campaign_id'] as String?,
       dispatches: (execution['dispatches'] as num?)?.toInt() ?? 1,
-      failedRequests: (json['results'] as List? ?? const []).where((r) => r is Map && r['validation_result'] == 'EXECUTION_FAILED').length,
-      objectiveIds: [for (final id in (json['objective_ids'] as List? ?? [])) '$id'],
+      failedRequests: (json['results'] as List? ?? const [])
+          .where(
+            (r) =>
+                r is Map &&
+                (r['persistence_error'] != null ||
+                    r['validation_result'] != 'VALID'),
+          )
+          .length,
+      objectiveIds: [
+        for (final id in (json['objective_ids'] as List? ?? [])) '$id',
+      ],
       requestedCount: (json['requested_count'] as num?)?.toInt() ?? 0,
-      generatedCount: (json['generated_count'] as num?)?.toInt() ?? 0,
+      generatedCount:
+          (json['accounting']?['persisted_count'] as num?)?.toInt() ??
+          (json['persisted_question_ids'] as List? ?? []).length,
       shortfall: (json['shortfall'] as num?)?.toInt() ?? 0,
       modelRequested: '${execution['model_requested'] ?? ''}',
       modelReturned: execution['model_returned'] as String?,
@@ -370,7 +428,42 @@ final class QgV7Result {
   }
 }
 
-final class QgGenerationApi implements QgGenerationPort {
+abstract interface class QgExecutionStatusPort {
+  Future<ApiResult<Map<String, dynamic>>> generationStatus({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+  });
+}
+
+final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {
+  @override
+  Future<ApiResult<Map<String, dynamic>>> generationStatus({
+    required String assessmentId,
+    required String confirmationId,
+    required String contextId,
+  }) async {
+    final query = Uri(
+      queryParameters: {
+        'confirmation_id': confirmationId,
+        'context_id': contextId,
+      },
+    ).query;
+    final r = await WebAuth.requestDetailed(
+      '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/generation-status?$query',
+    );
+    if (r['ok'] != true)
+      return ApiResult.error(
+        AssessmentFailure(
+          status: r['status'] as int?,
+          code: r['code'] as String?,
+          message:
+              r['message'] as String? ?? 'Execution status could not be read.',
+        ),
+      );
+    return ApiResult.success(r['body'] as Map<String, dynamic>);
+  }
+
   const QgGenerationApi();
 
   @override
@@ -505,6 +598,7 @@ final class QgGenerationApi implements QgGenerationPort {
       QgGenerationResult.fromJson(payload),
     );
   }
+
   /// Original legacy requests, executed sequentially: one objective and at
   /// most one candidate per separately consented cloud call.
   @override
@@ -533,7 +627,8 @@ final class QgGenerationApi implements QgGenerationPort {
         AssessmentFailure(
           status: response['status'] as int?,
           code: response['code'] as String?,
-          message: response['message'] as String? ??
+          message:
+              response['message'] as String? ??
               'The generation request could not be completed.',
         ),
       );
@@ -549,6 +644,87 @@ final class QgGenerationApi implements QgGenerationPort {
     return ApiResult<QgV7Result>.success(QgV7Result.fromJson(payload));
   }
 
+  @override
+  Future<ApiResult<Map<String, dynamic>>> executionPreview({
+    required String assessmentId,
+    required List<String> objectiveIds,
+    required int quantity,
+    String? model,
+  }) async {
+    final body = <String, dynamic>{
+      'objective_ids': objectiveIds,
+      'quantity': quantity,
+    };
+    if (model != null) body['model'] = model;
+    final response = await WebAuth.requestDetailed(
+      '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/execution-preview',
+      method: 'POST',
+      body: body,
+    );
+    if (response['ok'] != true) {
+      return ApiResult<Map<String, dynamic>>.error(
+        AssessmentFailure(
+          status: response['status'] as int?,
+          code: response['code'] as String?,
+          message:
+              response['message'] as String? ??
+              'The execution disclosure could not be read.',
+        ),
+      );
+    }
+    final payload = response['body'];
+    if (payload is! Map<String, dynamic>) {
+      return const ApiResult<Map<String, dynamic>>.error(
+        AssessmentFailure(
+          message: 'The execution disclosure was not readable.',
+        ),
+      );
+    }
+    return ApiResult<Map<String, dynamic>>.success(payload);
+  }
+
+  @override
+  Future<ApiResult<Map<String, dynamic>>> grantExecutionConsent({
+    required String assessmentId,
+    required List<String> objectiveIds,
+    required int quantity,
+    required String manifestSha256,
+    required String requestId,
+    String? model,
+  }) async {
+    final body = <String, dynamic>{
+      'objective_ids': objectiveIds,
+      'quantity': quantity,
+      'manifest_sha256': manifestSha256,
+      'granted': true,
+      'request_id': requestId,
+    };
+    if (model != null) body['model'] = model;
+    final response = await WebAuth.requestDetailed(
+      '$_base/${Uri.encodeComponent(assessmentId)}/qg-v7/execution-consent',
+      method: 'POST',
+      body: body,
+    );
+    if (response['ok'] != true) {
+      return ApiResult<Map<String, dynamic>>.error(
+        AssessmentFailure(
+          status: response['status'] as int?,
+          code: response['code'] as String?,
+          message:
+              response['message'] as String? ??
+              'The execution consent could not be recorded.',
+        ),
+      );
+    }
+    final payload = response['body'];
+    if (payload is! Map<String, dynamic>) {
+      return const ApiResult<Map<String, dynamic>>.error(
+        AssessmentFailure(message: 'The consent receipt was not readable.'),
+      );
+    }
+    return ApiResult<Map<String, dynamic>>.success(payload);
+  }
+
   /// Persisted V7 questions for this assessment, newest run first.
   Future<ApiResult<List<Map<String, dynamic>>>> v7Questions(
     String assessmentId,
@@ -561,7 +737,8 @@ final class QgGenerationApi implements QgGenerationPort {
         AssessmentFailure(
           status: response['status'] as int?,
           code: response['code'] as String?,
-          message: response['message'] as String? ??
+          message:
+              response['message'] as String? ??
               'The generated questions could not be read.',
         ),
       );

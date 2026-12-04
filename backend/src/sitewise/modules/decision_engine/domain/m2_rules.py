@@ -4,8 +4,71 @@ from sitewise.modules.decision_engine.domain.geo_catalogue import (
     UNVERIFIED_STATUS, m2_geography_catalogue,
 )
 
+def canonical_registered_spelling(value: str) -> str:
+    """Repair one UTF-8→Latin-1 double decode, and nothing else.
+
+    A registered option code and a saved answer must still match *exactly*
+    after this function runs. It does not accept near spellings, case changes,
+    trimmed whitespace or unknown values: it only reverses the specific byte
+    corruption where UTF-8 bytes were decoded as Latin-1 ("CafÃ©" -> "Café",
+    "â€“" -> "–"). If the string is not a valid Latin-1 encoding of UTF-8, or
+    the round trip changes nothing, the original is returned.
+
+    This is a comparison repair, not a data repair: no stored definition,
+    answer, confirmation hash or BCB record is rewritten.
+    """
+    if not isinstance(value, str):
+        return value
+    # Latin-1 first, then CP1252: the latter also covers the Euro sign that
+    # Windows produced for byte 0x80 in the three-byte en dash sequence.
+    for codec in ('latin-1', 'cp1252'):
+        try:
+            repaired = value.encode(codec).decode('utf-8')
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+        if repaired != value:
+            return repaired
+    return value
+
+
+def _m2_validation_reason(message: str) -> str:
+    """The machine reason behind a validation message.
+
+    Kept beside the rules rather than in the API layer so every caller that
+    re-raises the error carries the same vocabulary. A message the rules do not
+    classify stays generic instead of being guessed at downstream.
+    """
+    if message in {
+        'Answer must match one registered option value.',
+        'Answer contains an unregistered option value.',
+    }:
+        return 'SAVED_ANSWER_NOT_A_REGISTERED_OPTION'
+    return 'M2_ANSWER_VALIDATION_FAILED'
+
+
 class M2ValidationError(ValueError):
-    pass
+    """A saved answer cannot be validated against its registered item.
+
+    The message is safe to show as-is. The three optional fields are *context*,
+    not authority: they let an API boundary name the item and the instrument
+    version an owner must look at, without changing which answers are accepted.
+    """
+
+    def __init__(self, message, *, item_key=None, instrument_version=None,
+                 reason=None):
+        super().__init__(message)
+        self.item_key = item_key
+        self.instrument_version = instrument_version
+        self.reason = reason or _m2_validation_reason(message)
+
+    def with_context(self, *, item_key, instrument_version):
+        """Re-raise with version context, keeping the original rule verdict."""
+        return M2ValidationError(
+            str(self),
+            item_key=item_key,
+            instrument_version=instrument_version,
+            reason=self.reason,
+        )
 
 
 def _rules_of(item_key: str, items: list[dict]) -> dict:
@@ -230,6 +293,12 @@ def validate_m2_answer(item: dict, state: str, value: object, items=None) -> Non
         return
     kind = item["answer_kind"]
     options = item.get('effective_options', [o['code'] for o in data.get('options', [])] if isinstance(data, dict) else data)
+    # Registered-option membership is still exact. Both sides are put through
+    # the same byte-level spelling repair so a stored mojibake code cannot
+    # reject the correctly spelled answer it was registered for. No value is
+    # written back: the registered definition and the saved answer stay as they
+    # are, so confirmation hashes and historical records are untouched.
+    registered = {canonical_registered_spelling(o) for o in options}
     if kind == 'GEO':
         if value == 'UNDECIDED':
             return
@@ -245,12 +314,14 @@ def validate_m2_answer(item: dict, state: str, value: object, items=None) -> Non
             raise M2ValidationError('Area is not registered in the approved GEO catalogue.')
         return
     if kind == "SINGLE":
-        if not isinstance(value, str) or value not in options:
+        if (not isinstance(value, str)
+                or canonical_registered_spelling(value) not in registered):
             raise M2ValidationError("Answer must match one registered option value.")
     elif kind == "MULTI":
         if not isinstance(value, list) or not value or len(value) != len(set(map(str, value))):
             raise M2ValidationError("Select one or more distinct registered options.")
-        if not all(isinstance(x, str) and x in options for x in value):
+        if not all(isinstance(x, str)
+                   and canonical_registered_spelling(x) in registered for x in value):
             raise M2ValidationError("Answer contains an unregistered option value.")
         if "NONE" in value and len(value) != 1:
             raise M2ValidationError("NONE must be exclusive.")

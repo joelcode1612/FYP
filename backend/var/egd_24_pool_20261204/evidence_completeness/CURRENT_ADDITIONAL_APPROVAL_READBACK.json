@@ -1,0 +1,35 @@
+{
+  "revision": 51,
+  "current_approved_applicable_objectives": {
+    "AO03": {
+      "decision_id": "0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "objective_id": "AO03",
+      "finding_key": "BP05",
+      "decision": "APPROVED",
+      "assessment_revision": 44,
+      "confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+      "context_packet_hash": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652",
+      "objective_catalogue_version": "restored-v3-source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+      "justification_sha256": "15568c875009e9b1ac5a51c89c823aa01f24ca34f6ef865a64dbd38418905fe7",
+      "rules_source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+      "decided_at": "2026-12-03 02:48:29.260237+08:00",
+      "current_association": {
+        "policy": "RESTORED-OBJECTIVE-APPLICABILITY/AO03-1",
+        "applicable": true,
+        "decision_id": "0df2bea0-5fa6-4fae-96b8-a1c79ae14a3a",
+        "original_revision": 44,
+        "original_confirmation_id": "617dbde4-dcde-46b4-b694-88efa6f0f5ed",
+        "reason": "SAME_LOCATION_AND_ACCESSIBILITY_CONSTRUCT_REMAINS_RELEVANT",
+        "changed_context_fields": [
+          "A5",
+          "A6"
+        ],
+        "question_revalidation_required_separately": true
+      }
+    }
+  },
+  "release_additional_question_count": 0,
+  "execution_extension": "DEFERRED_BY_OWNER_CP_QG_13B",
+  "historical_release_obligations_changed": false
+}

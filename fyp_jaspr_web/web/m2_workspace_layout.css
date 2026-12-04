@@ -143,15 +143,8 @@
 .m2-declaration__jump { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; font-size: 13px; text-decoration: none; color: inherit; }
 .m2-declaration__rail .actions-row { border-top: 1px solid var(--border); padding-top: 14px; }
 .m2-declaration :is(button, a, input, textarea):focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
-/* The shared journey is retained; completed states follow the blue handover
-   only while this M2 view is mounted. No stage's completion is recomputed. */
-.asw-page:has(.m2-declaration) .sw-assessment-journey__step--complete .sw-assessment-journey__circle {
-  background: var(--asw-action, #1744bf) !important;
-  border-color: var(--asw-action, #1744bf) !important;
-}
-.asw-page:has(.m2-declaration) .sw-assessment-journey__step--complete::before {
-  background: var(--asw-action, #1744bf) !important;
-}
+/* The shared journey is retained. Completion colours live in the journey's own
+   stylesheet now, so this view cannot give stages 3–5 a different meaning. */
 .asw-inline:has(.m2-declaration) .btn--primary {
   background: var(--asw-action, #1744bf);
   border-color: var(--asw-action, #1744bf);

@@ -72,7 +72,8 @@ def _bind(conn, actor_id) -> None:
         raise QgV7Refused(exc.code, 403) from None
 
 
-def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id):
+def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id,
+               restored_decisions=None):
     """Resolve registry scope against the current BCB, never a V6 proposal link.
 
     This is objective identity/applicability, not execution consent or approval
@@ -103,8 +104,63 @@ def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id):
                 'source_fingerprint':str(row['snapshot_digest']),
                 'context_id':str(row['context_id']),
                 'context_packet_hash':str(row['packet_hash'])}
+    from sitewise.project1.objective_identity import ADDITIONAL_IDS
+    if objective_id not in ADDITIONAL_IDS:
+        raise QgV7Refused('OBJECTIVE_CATALOGUE_MAPPING_REQUIRED',409)
     # Additional objectives keep their own persisted approval requirements.
     # A historical link to O01 is never authority for permanent Concept Interest.
+    #
+    # Restored V3 records that approval in its own immutable justification
+    # decisions; no BDJ proposal, decision or admission exists for a
+    # deterministic assessment, so requiring one would make every approved
+    # additional objective ungeneratable. The decision is authority only for the
+    # confirmation, revision and context it was taken against.
+    context_row = conn.execute(text("""
+        SELECT c.context_id, c.packet_hash, c.snapshot_digest
+          FROM public.m2_assessments a
+          JOIN public.m2_confirmation_snapshots s ON s.assessment_id=a.id
+          JOIN public.m2_business_context_builds b ON b.assessment_id=a.id AND b.confirmation_id=s.id
+          JOIN public.m2_business_contexts c ON c.context_id=b.context_id AND c.confirmation_id=s.id AND c.assessment_id=a.id
+         WHERE a.id=:a AND s.id=:c AND a.revision=:r AND a.confirmed_revision=:r
+           AND s.assessment_revision=:r AND c.assessment_revision=:r
+           AND b.assessment_revision=:r AND b.status='PERSISTED'
+           AND c.lifecycle_status='PERSISTED' AND c.snapshot_digest=s.snapshot_digest
+    """), {'a':str(assessment_id),'c':str(confirmation_id),'r':int(revision)}).mappings().one_or_none()
+    if context_row is None:
+        raise QgV7Refused('QG_V7_CURRENT_CONTEXT_REQUIRED')
+    carried = (restored_decisions or {}).get(str(objective_id))
+    if carried:
+        # The input assembly revalidated this approval against the current
+        # packet (rules source, catalogue version and justification hash), so
+        # the decision stands for this confirmation without a second approval.
+        return {'authority_basis':'RESTORED_V3_JUSTIFICATION',
+                'registry_authority_id':None,'admission_id':None,
+                'decision_id':str(carried),
+                'objective_kind':qg_authorization.KIND_ADDITIONAL,
+                'measurement_basis':qg_authorization.BASIS_PROPOSED,
+                'source_fingerprint':str(context_row['snapshot_digest']),
+                'context_id':str(context_row['context_id']),
+                'context_packet_hash':str(context_row['packet_hash'])}
+    justification = conn.execute(text("""
+        SELECT decision_id, objective_id, decision, context_packet_hash,
+               assessment_revision, objective_catalogue_version
+          FROM public.m2_restored_v3_justification_decisions
+         WHERE assessment_id=:a AND confirmation_id=:c AND assessment_revision=:r
+           AND objective_id=:o
+         ORDER BY decided_at DESC LIMIT 1
+    """), {'a':str(assessment_id),'c':str(confirmation_id),
+             'r':int(revision),'o':str(objective_id)}).mappings().one_or_none()
+    if justification is not None and str(justification['decision']) == 'APPROVED':
+        if str(justification['context_packet_hash']) != str(context_row['packet_hash']):
+            raise QgV7Refused(f'QG_V7_OBJECTIVE_AUTHORITY_STALE_{objective_id}', 409)
+        return {'authority_basis':'RESTORED_V3_JUSTIFICATION',
+                'registry_authority_id':None,'admission_id':None,
+                'decision_id':str(justification['decision_id']),
+                'objective_kind':qg_authorization.KIND_ADDITIONAL,
+                'measurement_basis':qg_authorization.BASIS_PROPOSED,
+                'source_fingerprint':str(context_row['snapshot_digest']),
+                'context_id':str(context_row['context_id']),
+                'context_packet_hash':str(context_row['packet_hash'])}
     # The registry uses O01..O06; the admission table stores the legacy O1..O6.
     # Strip the zero padding rather than the first character, or O03 looks up
     # '03' and never matches.
@@ -112,6 +168,7 @@ def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id):
     row = conn.execute(text("""
         SELECT a.admission_id, a.proposal_id, a.objective_id,
                a.confirmation_id, a.confirmation_revision,
+               a.decision as admission_decision, a.policy_disposition,
                d.decision_id, d.decision, d.source_fingerprint,
                d.context_packet_hash
           FROM public.m2_bdj_objective_admissions a
@@ -133,9 +190,17 @@ def _authority(conn, *, assessment_id, confirmation_id, revision, objective_id):
         raise QgV7Refused(f'QG_V7_OBJECTIVE_AUTHORITY_STALE_{objective_id}', 409)
     if not row['decision_id'] or str(row['decision']) != 'APPROVED':
         raise QgV7Refused(f'QG_V7_OBJECTIVE_NOT_APPROVED_{objective_id}', 409)
-    return {'admission_id': str(row['admission_id']),
+    from sitewise.services.objective_resolution import _QUESTIONNAIRE_DISPOSITIONS
+    if (row['admission_decision'] != 'WORTH_RESEARCHING'
+            or row['policy_disposition'] not in _QUESTIONNAIRE_DISPOSITIONS):
+        raise QgV7Refused(f'QG_V7_OBJECTIVE_NOT_AUTHORIZED_{objective_id}',409)
+    if str(row['context_packet_hash']) != str(context_row['packet_hash']):
+        raise QgV7Refused(f'QG_V7_OBJECTIVE_AUTHORITY_STALE_{objective_id}',409)
+    return {'authority_basis':'APPROVED_CATALOGUE_ADMISSION',
+            'registry_authority_id':None,
+            'admission_id': str(row['admission_id']),
             'decision_id': str(row['decision_id']),
-            'objective_kind': qg_authorization.KIND_MANDATORY,
+            'objective_kind': qg_authorization.KIND_ADDITIONAL,
             'measurement_basis': qg_authorization.BASIS_PROPOSED,
             # The authorization must bind the fingerprint and context hash the
             # *approval* was recorded against, which is what the decision row
@@ -192,7 +257,8 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
         authorities = {
             oid: _authority(conn, assessment_id=assessment_id,
                             confirmation_id=confirmation_id,
-                            revision=provenance['revision'], objective_id=oid)
+                            revision=provenance['revision'], objective_id=oid,
+                            restored_decisions=provenance.get('restored_decisions'))
             for oid in dict.fromkeys(objective_ids)
         }
         authority = authorities[objective_ids[0]]
@@ -202,7 +268,8 @@ def generate(engine, *, actor_id, assessment_id, confirmation_id, context_id,
             raise QgV7Refused('QG_V7_MULTI_OBJECTIVE_AUTHORIZATION_REQUIRED', 409,
                               {'objectives': list(authorities)})
 
-    if authority.get('authority_basis') == 'PERMANENT_REGISTRY':
+    if authority.get('authority_basis') in ('PERMANENT_REGISTRY',
+                                            'RESTORED_V3_JUSTIFICATION'):
         from sitewise.services import qg_v7_execution
         objective = next(o for o in source.objectives if o.objective_id == objective_ids[0])
         if authority['context_packet_hash'] != source.binding.bcb_fingerprint:

@@ -1,0 +1,140 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "scenario_id": "CAFE-SYNTH-01",
+  "shared_stimulus": {
+    "business_type": "Café",
+    "location": "A fictional commercial area in Penang",
+    "premises": "Second-floor shop lot",
+    "target_segment": "Students",
+    "expected_spending": "Below RM10 per customer",
+    "planned_products": [
+      "Other beverages",
+      "Bread and pastries",
+      "Breakfast and light meals",
+      "Other food or drink"
+    ],
+    "planned_services": [
+      "Delivery",
+      "Takeaway"
+    ],
+    "planned_features": [
+      "Advance ordering",
+      "Quick collection"
+    ],
+    "intended_occasion": "Social visit"
+  },
+  "facts": {
+    "F_CONCEPT": "Proposed café in a fictional commercial area in Penang, second-floor shop lot",
+    "F_SEGMENT": "Students",
+    "F_SPEND": "Expected spending below RM10 per customer; not an exact offer",
+    "F_PRODUCTS": [
+      "Other beverages",
+      "Bread and pastries",
+      "Breakfast and light meals",
+      "Other food or drink"
+    ],
+    "F_SERVICES": [
+      "Delivery",
+      "Takeaway"
+    ],
+    "F_FEATURES": [
+      "Advance ordering",
+      "Quick collection"
+    ],
+    "F_OCCASION": "Social visit",
+    "F_TRAVEL": "Walking (travel mode only, not walk-in service)",
+    "F_OFFER": "No complete exact priced offer"
+  },
+  "objectives": [
+    {
+      "id": "O01",
+      "ref": [
+        "R1",
+        "R2"
+      ],
+      "name": "Concept Interest",
+      "needs": "Defined concept and location",
+      "scope": "Permanent",
+      "overlap": "Q05",
+      "boundary": "Not actual visits or demand.",
+      "definition": "Stated likelihood of visiting the proposed concept.",
+      "ready": true
+    },
+    {
+      "id": "O02",
+      "ref": [
+        "R2",
+        "R3"
+      ],
+      "name": "Product Preference",
+      "needs": "Planned product categories",
+      "scope": "Permanent",
+      "overlap": "Q06",
+      "boundary": "Not actual purchases.",
+      "definition": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+      "ready": true
+    },
+    {
+      "id": "O03",
+      "ref": [
+        "R2",
+        "R4"
+      ],
+      "name": "Price Acceptability",
+      "needs": "Complete exact offer",
+      "scope": "Permanent",
+      "overlap": "Q07",
+      "boundary": "Not spending range, price fairness or willingness to pay.",
+      "definition": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+      "ready": false
+    },
+    {
+      "id": "O04",
+      "ref": [
+        "R3",
+        "R5"
+      ],
+      "name": "Service Preference",
+      "needs": "Planned or feasible formats",
+      "scope": "Permanent",
+      "overlap": "Q11",
+      "boundary": "Not actual channel use.",
+      "definition": "Preference among specified service fulfillment formats.",
+      "ready": true
+    },
+    {
+      "id": "O05",
+      "ref": [
+        "R2",
+        "R3"
+      ],
+      "name": "Experience Preference",
+      "needs": "Defined customer-facing features",
+      "scope": "Permanent",
+      "overlap": "Q10",
+      "boundary": "Not observed satisfaction.",
+      "definition": "Importance of proposed customer-facing features.",
+      "ready": true
+    },
+    {
+      "id": "O06",
+      "ref": [
+        "R1",
+        "R2",
+        "R13"
+      ],
+      "name": "Segment Interest",
+      "needs": "Defined concept, location and compatible segment classifier",
+      "scope": "Permanent",
+      "overlap": "Classifier + Q05 (classifier unverified)",
+      "boundary": "Classification alone is insufficient.",
+      "definition": "Compare concept interest across meaningful respondent segments.",
+      "ready": true
+    }
+  ],
+  "measurement_engine": {
+    "same_session_segment_linkage": "PROPOSE_ONLY_UNVERIFIED",
+    "previous_eligible_questions": [],
+    "note": "Fresh alternative questionnaire experiment; do not accumulate outputs from competing variants. No existing live question IDs or customer data."
+  }
+}

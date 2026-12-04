@@ -1,0 +1,15 @@
+{
+  "assets": {
+    "main.client.dart.js": {
+      "matches_build": true,
+      "sha256": "68ee9f79de7ef3424a66e7d616c5ccbc023892fc35bf66de2802f91dd457071f"
+    },
+    "sitewise_stage4_question_development.css": {
+      "matches_build": true,
+      "sha256": "afda9ea6752f5596fc927d8d3aefea78298a4ebd3162e0fa86fce2d442984579"
+    }
+  },
+  "blue_completed_checklist_rule_present": true,
+  "required_inputs_green": true,
+  "health": 200
+}

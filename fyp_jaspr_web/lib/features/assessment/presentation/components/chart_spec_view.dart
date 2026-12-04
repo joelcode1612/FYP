@@ -194,19 +194,20 @@ class ChartSpecView extends StatelessComponent {
       ),
       ChartRenderState.withheldNotAuthorized => (
         'lock',
-        'Findings withheld',
-        'The measurement exists, but no authorized report source is adopted. '
-            'Counts and percentages are withheld rather than estimated.',
+        'Results unavailable',
+        'Measurement results exist but are not yet approved for this report. '
+            'Counts and percentages are not shown.',
       ),
       ChartRenderState.unavailableMissingApprovedStimulus => (
         'block',
-        'Unavailable',
-        'The required approved stimulus does not exist, so this section cannot be measured.',
+        'Information unavailable',
+        'The required information does not exist, so this section cannot be '
+            'measured.',
       ),
       ChartRenderState.unauthorizedClaim => (
         'gpp_bad',
-        'Not authorized',
-        'The claim is not authorized and must not be rendered.',
+        'Not approved for display',
+        'This claim is not approved and must not be rendered.',
       ),
       ChartRenderState.renderable => ('info', 'Available', ''),
       // Unreachable through [build]: a disclosing state draws bars instead. The
@@ -260,7 +261,7 @@ class ChartSpecView extends StatelessComponent {
                 Component.text(option.ordinalValue?.toString() ?? '—'),
               ]),
             td([
-              Component.text(disclosesCounts ? '${option.count}' : 'withheld'),
+              Component.text(disclosesCounts ? '${option.count}' : 'not shown'),
             ]),
             td([
               Component.text(disclosesCounts ? _percentage(option) : _statusCell(option)),
@@ -274,10 +275,10 @@ class ChartSpecView extends StatelessComponent {
   /// withheld finding is not partially published.
   String _statusCell(ChartOptionModel option) => switch (option.percentageStatus) {
     ChartPercentageStatus.estimable => '—',
-    ChartPercentageStatus.notEstimable => 'not estimable',
-    ChartPercentageStatus.withheldNotAuthorized => 'withheld',
+    ChartPercentageStatus.notEstimable => 'no percentage available',
+    ChartPercentageStatus.withheldNotAuthorized => 'not shown',
     ChartPercentageStatus.notShown => 'not shown',
-    ChartPercentageStatus.syntheticPreviewEstimable => 'synthetic preview',
+    ChartPercentageStatus.syntheticPreviewEstimable => 'simulated preview',
   };
 
   // ---------------------------------------------------------------------
@@ -295,7 +296,7 @@ class ChartSpecView extends StatelessComponent {
             Component.text(
               disclosesCounts
                   ? '${line.count} · ${line.percentageText == null ? '—' : '${_trimZeros(line.percentageText!)}%'}'
-                  : 'withheld',
+                  : 'not shown',
             ),
           ]),
           span(classes: 'sw-chart__derived-formula', [

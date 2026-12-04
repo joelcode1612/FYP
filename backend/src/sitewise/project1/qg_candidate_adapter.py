@@ -191,6 +191,20 @@ def facts_from_objective(packet: dict, *, objective_id: str,
     revision_ids = [str(a['answer_revision_id']) for a in answers
                     if a.get('answer_revision_id')]
     if not revision_ids:
+        # Restored V3 carries the identical provenance under
+        # ``source_references.answer_revisions`` rather than ``m2_answers``.
+        # The packet hash is computed over that block, so it is exactly as
+        # verified as ``m2_answers``; reading it here is a contract-shape
+        # repair, not a relaxation — a packet with neither block still fails.
+        restored = [row for row in
+                    ((packet.get('source_references') or {})
+                     .get('answer_revisions') or [])
+                    if row.get('answer_revision_id')]
+        answers = [{'value': row.get('value'),
+                    'answer_revision_id': row.get('answer_revision_id')}
+                   for row in restored]
+        revision_ids = [str(row['answer_revision_id']) for row in restored]
+    if not revision_ids:
         raise WorkflowHeld('QG_CONFIRMED_FACTS_INCOMPLETE')
 
     texts: list[str] = []

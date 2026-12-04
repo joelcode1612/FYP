@@ -205,7 +205,7 @@ void main() {
       expect(client.stored, 'A');
       expect(find.textContaining('REVISION_CONFLICT'), findsOneComponent);
       expect(
-        find.textContaining('Reload the current assessment revision.'),
+        find.textContaining('Refresh your assessment.'),
         findsOneComponent,
       );
       expect(

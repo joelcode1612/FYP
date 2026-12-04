@@ -36,6 +36,30 @@ def _require_schema(conn):
         raise WorkflowHeld('QG_V7_REGISTRY_EXECUTION_SCHEMA_NOT_ADOPTED')
 
 
+def objective_execution_blockers(conn, objective_id):
+    """Report deployed consent/authority limitations separately from relevance."""
+    if objective_id in PERMANENT:
+        return []
+    definitions=conn.execute(text("""
+        SELECT conname,pg_get_constraintdef(oid) AS definition FROM pg_constraint
+        WHERE conrelid IN ('public.m2_qg_v7_execution_consents'::regclass,
+                          'public.m2_qg_authorizations'::regclass) AND contype='c'
+    """)).mappings().all()
+    consent=next((str(r['definition']) for r in definitions
+        if r['conname']=='m2_qg_v7_execution_consents_objective_id_check'),'')
+    authority=next((str(r['definition']) for r in definitions
+        if r['conname']=='m2_qg_authorizations_authority_present'),'')
+    nullable=conn.execute(text("""SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema='public' AND table_name='m2_qg_v7_execution_consents'
+          AND column_name='registry_authority_id'""")).scalar()
+    blockers=[]
+    if not ("'"+objective_id+"'") in consent and 'AO0[1-7]' not in consent:
+        blockers.append('QG_ADDITIONAL_EXECUTION_CONSENT_SCHEMA_UNSUPPORTED')
+    if 'ADDITIONAL_ASSESSMENT_OBJECTIVE' not in authority or nullable!='YES':
+        blockers.append('QG_ADDITIONAL_EXECUTION_AUTHORITY_SCHEMA_UNSUPPORTED')
+    return blockers
+
+
 def execution_limits(output_token_limit=4000):
     from sitewise.core import config
     if type(output_token_limit) is not int or output_token_limit not in (4000,8000):
@@ -66,7 +90,20 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
     model = model or provider.MODEL
     if model not in ALLOWED_MODELS or not 1 <= quantity <= 20:
         raise WorkflowHeld('QG_V7_INVALID_EXECUTION_REQUEST')
-    if not objective_ids or any(oid not in PERMANENT for oid in objective_ids):
+    # Permanent objectives come from the registry; an approved additional
+    # objective is eligible only when the current source says so (relevance,
+    # owner approval, applicability and measurement readiness). Refusing every
+    # non-permanent id made a selectable additional objective impossible to
+    # generate for; accepting an ineligible one would dispatch a measurement the
+    # declaration does not support. The source is the one authority for both.
+    if not objective_ids:
+        raise WorkflowHeld('QG_V7_REGISTRY_OBJECTIVE_REQUIRED')
+    from sitewise.project1.qg_v7_input import build_input as _build_input
+    _source, _provenance = _build_input(engine, actor_id=actor_id,
+                                        assessment_id=assessment_id, bank='customer')
+    _eligible = {o.objective_id for o in _source.objectives if o.eligible()}
+    _unknown = [oid for oid in objective_ids if oid not in _eligible]
+    if _unknown:
         raise WorkflowHeld('QG_V7_REGISTRY_OBJECTIVE_REQUIRED')
     from sitewise.services.legacy_qg_generation import prepare_requests
     requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
@@ -76,9 +113,15 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
         _bind(conn,actor_id)
         schema=adopted(conn)
         for source,p,info in requests:
+            blockers=objective_execution_blockers(conn,info['objective_id'])
+            if blockers:
+                held.append({**info,'scope':'EXECUTION_SCHEMA','reason':blockers[0],
+                    'blockers':blockers})
+                continue
             source.execution_limits={**execution_limits(output_token_limit),'maximum_concurrency':min(10,len(requests))}
             authority=_authority(conn,assessment_id=assessment_id,confirmation_id=p['confirmation_id'],
-                                 revision=p['revision'],objective_id=info['objective_id'])
+                                 revision=p['revision'],objective_id=info['objective_id'],
+                                 restored_decisions=p.get('restored_decisions'))
             calls.append(call_binding(source,p,authority,model))
             request_details.append(info)
     eligible=list(dict.fromkeys(info['objective_id'] for _,_,info in requests))
@@ -142,6 +185,9 @@ def issue(engine, *, actor_id, source, provenance, authority, model, consent_id,
     with engine.begin() as conn:
         _bind(conn,actor_id)
         _require_schema(conn)
+        blockers=objective_execution_blockers(conn,call['objective_id'])
+        if blockers:
+            raise WorkflowHeld(blockers[0])
         if consent_id is None:
             # The existing Stage 4 client does not carry grant ids. Resolve
             # only a previously granted, exact input/prompt/model permission;
@@ -190,7 +236,7 @@ def issue(engine, *, actor_id, source, provenance, authority, model, consent_id,
                      :request,:purpose,:scope,:cv,:digest,:consent)"""),
              {'id':aid,'a':call['assessment_id'],'c':call['confirmation_id'],'r':call['revision'],
               'source':authority['source_fingerprint'],'ctx':call['context_id'],'h':call['bcb_fingerprint'],
-              'o':call['objective_id'],'kind':qg_authorization.KIND_MANDATORY,'basis':objective.measurement_basis,
+              'o':call['objective_id'],'kind':authority['objective_kind'],'basis':objective.measurement_basis,
               'mid':spec.get('measurement_id'),'mv':spec.get('measurement_version'),
               'pv':call['prompt_version'],'ph':call['prompt_sha256'],'u':str(actor_id),
               'expires':row['expires_at'],'request':str(uuid4()),'purpose':qg_authorization.QG_PURPOSE,

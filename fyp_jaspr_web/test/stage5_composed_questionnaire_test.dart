@@ -455,7 +455,7 @@ void main() {
     );
     expect(find.textContaining('Your intended answer'), findsOneComponent);
     expect(
-      find.textContaining('Entrepreneur-only metadata'),
+      find.textContaining('Your expected answer is for your reference only'),
       findsOneComponent,
     );
 
@@ -470,7 +470,7 @@ void main() {
       findsOneComponent,
     );
     expect(
-      find.textContaining('no question survived authorisation'),
+      find.textContaining('no question was authorized'),
       findsOneComponent,
     );
     expect(publication.previews, 1);
@@ -530,7 +530,7 @@ void main() {
         expect(find.textContaining('Disabled:'), findsNothing);
         // The document verdict survives as a separate, non-blocking note.
         expect(
-          find.textContaining('Separately, the document still reports'),
+          find.textContaining('questionnaire requirement'),
           findsOneComponent,
         );
       },
@@ -548,12 +548,12 @@ void main() {
       );
 
       expect(
-        find.textContaining('Questionnaire already published as release'),
+        find.textContaining('This questionnaire version has already been published'),
         findsOneComponent,
       );
       // Published is not the same claim as servable.
       expect(
-        find.textContaining('Not authorised for production fielding'),
+        find.textContaining('customers cannot answer it yet'),
         findsOneComponent,
       );
       expect(find.textContaining('Disabled:'), findsNothing);
@@ -572,14 +572,14 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('Questionnaire published successfully as release'),
+      expect(find.textContaining('Questionnaire published successfully with'),
           findsOneComponent);
       expect(
-        find.textContaining('Customer fielding is authorised.'),
+        find.textContaining('Response collection authorized.'),
         findsOneComponent,
       );
       expect(
-        find.textContaining('Not authorised for production fielding'),
+        find.textContaining('customers cannot answer it yet'),
         findsNothing,
       );
     });
@@ -596,7 +596,7 @@ void main() {
       );
 
       expect(
-        find.textContaining('no release receipt'),
+        find.textContaining('Publication could not be verified'),
         findsOneComponent,
       );
       expect(
@@ -611,7 +611,7 @@ void main() {
 
       expect(disabledPublishButton(), findsOneComponent);
       expect(
-        find.textContaining('no question survived authorisation'),
+        find.textContaining('no question was authorized'),
         findsOneComponent,
       );
       expect(find.textContaining('Ready to publish.'), findsNothing);
@@ -797,7 +797,7 @@ void main() {
     }
 
     expect(find.text('No additional question is included'), findsOneComponent);
-    expect(find.textContaining('Excluded candidates'), findsOneComponent);
+    expect(find.textContaining('Excluded questions'), findsOneComponent);
     expect(
       find.textContaining('You have not approved this question for review.'),
       findsOneComponent,
@@ -850,7 +850,7 @@ void main() {
       expect(find.textContaining('SYNTHETIC rejected wording'), findsNothing);
       expect(find.textContaining('CANDIDATE_NOT_APPROVED'), findsNothing);
       expect(find.text('Show more'), findsOneComponent);
-      expect(find.textContaining('Excluded candidates'), findsOneComponent);
+      expect(find.textContaining('Excluded questions'), findsOneComponent);
     },
   );
 
@@ -1007,7 +1007,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.textContaining('Per-respondent routing is not recorded'),
+      find.textContaining('Questionnaire flow not available'),
       findsOneComponent,
     );
     expect(find.textContaining('All respondents'), findsNothing);
@@ -1083,11 +1083,11 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text('Business context this was composed against'),
+      find.text('Business details used'),
       findsOneComponent,
     );
     expect(find.text('Persisted'), findsNothing);
-    expect(find.textContaining('persisted business context is current'), findsOneComponent);
+    expect(find.textContaining('current confirmed business details'), findsOneComponent);
   });
 
   testComponents('a failed business-context read still renders the document', (
@@ -1119,7 +1119,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text('Business context this was composed against'),
+      find.text('Business details used'),
       findsOneComponent,
     );
     // §14 on the failure path. This used to assert the raw `UNRESOLVED`
@@ -1280,9 +1280,9 @@ void main() {
 
     // The requirement rows are hidden; the card header still reports the
     // already-published state, and the caption explains the idempotent re-publish.
-    expect(find.text('Already published'), findsOneComponent);
+    expect(find.text('Published'), findsOneComponent);
     expect(find.text('Publication blocked'), findsNothing);
-    expect(find.textContaining('Already published'), findsOneComponent);
+    expect(find.textContaining('already been published'), findsOneComponent);
 
     // The control is live: clicking it reaches the port. A disabled control
     // never fires (the sibling test asserts `publishes == 0` in that case).

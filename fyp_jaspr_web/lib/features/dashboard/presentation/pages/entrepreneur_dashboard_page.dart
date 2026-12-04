@@ -1,3 +1,4 @@
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
@@ -41,6 +42,22 @@ class _DashboardPageState extends State<DashboardPage> {
   /// Current Assessment card always render; a failed read degrades only the
   /// section that needs it (an em dash on the KPI, an inline retry on Recent).
   late Future<HistoryLoad> _history = _loadHistory();
+  void _assessmentChanged() {
+    if (mounted) setState(() => _history = _loadHistory());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AssessmentChangeBus.instance.attachAll(_assessmentChanged);
+  }
+
+  @override
+  void dispose() {
+    AssessmentChangeBus.instance.detachAll(_assessmentChanged);
+    super.dispose();
+  }
+
   late Future<int?> _catalogue = _loadCatalogueCount();
 
   /// Assessment history for the Assessments/Reports KPIs and the Recent
@@ -68,7 +85,6 @@ class _DashboardPageState extends State<DashboardPage> {
 
   void _reloadHistory() => setState(() => _history = _loadHistory());
 
-
   /// First word of the backend-verified profile name — never a hardcoded
   /// demo identity. An empty name degrades to a plain welcome.
   String get _welcomeName {
@@ -84,9 +100,11 @@ class _DashboardPageState extends State<DashboardPage> {
     final saved = context.watch(
       appNotifierProvider.select((state) => state.saved),
     );
-    final savedUnavailable = context.watch(appNotifierProvider.select(
-      (state) => state.savedLoading || state.savedError != null,
-    ));
+    final savedUnavailable = context.watch(
+      appNotifierProvider.select(
+        (state) => state.savedLoading || state.savedError != null,
+      ),
+    );
     final name = _welcomeName;
     return AppLayout(
       role: AppRole.entrepreneur,
@@ -146,9 +164,13 @@ class _DashboardPageState extends State<DashboardPage> {
         '#7c3aed',
         'Saved Properties',
         Component.text(savedUnavailable ? '—' : '${saved.length}'),
-        Component.text(savedUnavailable ? 'Saved list unavailable' : saved.length == 1
-            ? 'Property shortlisted'
-            : 'Properties shortlisted'),
+        Component.text(
+          savedUnavailable
+              ? 'Saved list unavailable'
+              : saved.length == 1
+              ? 'Property shortlisted'
+              : 'Properties shortlisted',
+        ),
         '/entrepreneur/saved',
       ),
       _kpi(
@@ -229,7 +251,8 @@ class _DashboardPageState extends State<DashboardPage> {
       future: _history,
       builder: (context, snapshot) {
         final load = snapshot.data;
-        final reports = (snapshot.connectionState == ConnectionState.done &&
+        final reports =
+            (snapshot.connectionState == ConnectionState.done &&
                 load != null &&
                 load.failure == null)
             ? load.value!.reportsOpenableTotal
@@ -246,9 +269,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Component _head(String name) {
     return header(classes: 'sw-dash-head', [
-      p(classes: 'sw-dash-kicker', [
-        Component.text('Entrepreneur Workspace'),
-      ]),
+      p(classes: 'sw-dash-kicker', [Component.text('Entrepreneur Workspace')]),
       h1(classes: 'sw-dash-title', [
         Component.text(name.isEmpty ? 'Welcome back' : 'Welcome back, $name'),
       ]),
@@ -288,36 +309,40 @@ class _DashboardPageState extends State<DashboardPage> {
   // ------------------------------------------------------------ quick actions
 
   Component _quickActions(Set<String>? saved) {
-    return section(classes: 'sw-dash-section', styles: Styles(raw: {'margin-top': '0'}), [
-      div(classes: 'sw-dash-section-head', [
-        h2([Component.text('Quick Actions')]),
-      ]),
-      div(classes: 'sw-dash-quick-grid', [
-        _quick(
-          'search',
-          'Explore Properties',
-          'Discover commercial properties in your area.',
-          '/entrepreneur/explore',
-        ),
-        _quick(
-          'auto_awesome',
-          'View Recommendations',
-          'See properties matched to your preferences.',
-          '/entrepreneur/recommendations',
-        ),
-        _quick(
-          'bookmark',
-          'Saved Properties',
-          saved == null
-              ? 'Check your saved properties'
-              : saved.isEmpty
-              ? 'Review your shortlisted properties.'
-              : 'Review your ${saved.length} shortlisted '
-                    '${saved.length == 1 ? 'property' : 'properties'}.',
-          '/entrepreneur/saved',
-        ),
-      ]),
-    ]);
+    return section(
+      classes: 'sw-dash-section',
+      styles: Styles(raw: {'margin-top': '0'}),
+      [
+        div(classes: 'sw-dash-section-head', [
+          h2([Component.text('Quick Actions')]),
+        ]),
+        div(classes: 'sw-dash-quick-grid', [
+          _quick(
+            'search',
+            'Explore Properties',
+            'Discover commercial properties in your area.',
+            '/entrepreneur/explore',
+          ),
+          _quick(
+            'auto_awesome',
+            'View Recommendations',
+            'See properties matched to your preferences.',
+            '/entrepreneur/recommendations',
+          ),
+          _quick(
+            'bookmark',
+            'Saved Properties',
+            saved == null
+                ? 'Check your saved properties'
+                : saved.isEmpty
+                ? 'Review your shortlisted properties.'
+                : 'Review your ${saved.length} shortlisted '
+                      '${saved.length == 1 ? 'property' : 'properties'}.',
+            '/entrepreneur/saved',
+          ),
+        ]),
+      ],
+    );
   }
 
   Component _quick(String icon, String title, String hint, String href) =>
@@ -337,51 +362,54 @@ class _DashboardPageState extends State<DashboardPage> {
   /// renders an inline retry scoped to this section only — the KPI row, the
   /// Current Assessment card and Quick Actions remain usable.
   Component _recent() {
-    return section(classes: 'sw-dash-section sw-dash-recent-section', styles: Styles(raw: {'margin-top': '0'}), [
-      div(classes: 'sw-dash-section-head', [
-        h2([Component.text('Recent Assessments')]),
-        AppLink(
-          to: '/entrepreneur/assessments',
-          classes: 'sw-dash-viewall',
-          children: [
-            Component.text('View All'),
-            span(attributes: const {'aria-hidden': 'true'}, [
-              Icon('arrow_forward', size: 'sm'),
-            ]),
-          ],
+    return section(
+      classes: 'sw-dash-section sw-dash-recent-section',
+      styles: Styles(raw: {'margin-top': '0'}),
+      [
+        div(classes: 'sw-dash-section-head', [
+          h2([Component.text('Recent Assessments')]),
+          AppLink(
+            to: '/entrepreneur/assessments',
+            classes: 'sw-dash-viewall',
+            children: [
+              Component.text('View All'),
+              span(
+                attributes: const {'aria-hidden': 'true'},
+                [Icon('arrow_forward', size: 'sm')],
+              ),
+            ],
+          ),
+        ]),
+        FutureBuilder<HistoryLoad>(
+          future: _history,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return div(classes: 'sw-dash-recent', [
+                const Skeleton(variant: 'row', count: 2),
+              ]);
+            }
+            final load = snapshot.data;
+            if (load == null || load.failure != null) {
+              return div(classes: 'sw-dash-recent', [
+                _recentError(load?.failure?.message),
+              ]);
+            }
+            final rows = load.value!.items.take(4).toList();
+            if (rows.isEmpty) {
+              return div(classes: 'sw-dash-recent', [_recentEmpty()]);
+            }
+            final rest = rows.skip(1).toList();
+            return div(classes: 'sw-dash-recent-stack', [
+              _featuredCard(rows.first),
+              if (rest.isNotEmpty)
+                div(classes: 'sw-dash-recent', [
+                  for (final record in rest) _recentRow(record),
+                ]),
+            ]);
+          },
         ),
-      ]),
-      FutureBuilder<HistoryLoad>(
-        future: _history,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return div(
-              classes: 'sw-dash-recent',
-              [const Skeleton(variant: 'row', count: 2)],
-            );
-          }
-          final load = snapshot.data;
-          if (load == null || load.failure != null) {
-            return div(
-              classes: 'sw-dash-recent',
-              [_recentError(load?.failure?.message)],
-            );
-          }
-          final rows = load.value!.items.take(4).toList();
-          if (rows.isEmpty) {
-            return div(classes: 'sw-dash-recent', [_recentEmpty()]);
-          }
-          final rest = rows.skip(1).toList();
-          return div(classes: 'sw-dash-recent-stack', [
-            _featuredCard(rows.first),
-            if (rest.isNotEmpty)
-              div(classes: 'sw-dash-recent', [
-                for (final record in rest) _recentRow(record),
-              ]),
-          ]);
-        },
-      ),
-    ]);
+      ],
+    );
   }
 
   /// A failure is contained here and never pretends the account has no
@@ -413,9 +441,10 @@ class _DashboardPageState extends State<DashboardPage> {
         classes: 'sw-home-primary',
         children: [
           Component.text('Find a property to assess '),
-          span(attributes: const {'aria-hidden': 'true'}, [
-            Icon('arrow_forward', size: 'sm'),
-          ]),
+          span(
+            attributes: const {'aria-hidden': 'true'},
+            [Icon('arrow_forward', size: 'sm')],
+          ),
         ],
       ),
     ]);
@@ -428,9 +457,10 @@ class _DashboardPageState extends State<DashboardPage> {
     final href = '/entrepreneur/assessments?id=${record.propertyId}';
     final place = property == null
         ? 'Property ${record.propertyId}'
-        : [property.city, property.state]
-            .where((part) => part.trim().isNotEmpty)
-            .join(', ');
+        : [
+            property.city,
+            property.state,
+          ].where((part) => part.trim().isNotEmpty).join(', ');
     return section(classes: 'sw-dash-featured', [
       div(classes: 'sw-dash-assessment-top', [
         span(classes: 'sw-dash-assessment-kicker', [
@@ -455,9 +485,11 @@ class _DashboardPageState extends State<DashboardPage> {
               Component.text(place),
             ]),
           p(classes: 'sw-dash-assessment-description', [
-            Component.text(record.isCompleted
-                ? 'Review your saved assessment results.'
-                : 'Continue where you left off.'),
+            Component.text(
+              record.isCompleted
+                  ? 'Review your saved assessment results.'
+                  : 'Continue where you left off.',
+            ),
           ]),
         ]),
       ]),
@@ -467,7 +499,8 @@ class _DashboardPageState extends State<DashboardPage> {
           strong([Component.text('$pct%')]),
         ]),
         div(
-          classes: 'sw-dash-assessment-track'
+          classes:
+              'sw-dash-assessment-track'
               '${record.isCompleted ? ' sw-dash-assessment-track--done' : ''}',
           attributes: {
             'role': 'progressbar',
@@ -476,7 +509,9 @@ class _DashboardPageState extends State<DashboardPage> {
             'aria-valuemax': '100',
             'aria-valuenow': '$pct',
           },
-          [span(styles: Styles(raw: {'width': '$pct%'}), [])],
+          [
+            span(styles: Styles(raw: {'width': '$pct%'}), []),
+          ],
         ),
       ]),
       div(classes: 'sw-dash-assessment-actions', [
@@ -487,14 +522,16 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         AppLink(
           to: href,
-          classes: 'sw-dash-assessment-action sw-dash-assessment-action--primary',
+          classes:
+              'sw-dash-assessment-action sw-dash-assessment-action--primary',
           children: [
-            Component.text(record.isCompleted
-                ? 'Review Assessment'
-                : 'Continue Assessment'),
-            span(attributes: const {'aria-hidden': 'true'}, [
-              Icon('arrow_forward', size: 'sm'),
-            ]),
+            Component.text(
+              record.isCompleted ? 'Review Assessment' : 'Continue Assessment',
+            ),
+            span(
+              attributes: const {'aria-hidden': 'true'},
+              [Icon('arrow_forward', size: 'sm')],
+            ),
           ],
         ),
       ]),
@@ -528,19 +565,19 @@ class _DashboardPageState extends State<DashboardPage> {
           tone: record.isCompleted ? 'success' : 'action',
         ),
         span(
-          classes: 'sw-dash-rrow-track${record.isCompleted ? ' sw-dash-rrow-track--done' : ''}',
+          classes:
+              'sw-dash-rrow-track${record.isCompleted ? ' sw-dash-rrow-track--done' : ''}',
           attributes: {
             'role': 'progressbar',
             'aria-label': 'Assessment progress',
             'aria-valuemin': '0',
             'aria-valuemax': '100',
             'aria-valuenow': '$pct',
-          }, [
-          span(
-            styles: Styles(raw: {'width': '$pct%'}),
-            [],
-          ),
-        ]),
+          },
+          [
+            span(styles: Styles(raw: {'width': '$pct%'}), []),
+          ],
+        ),
         span(classes: 'sw-dash-rrow-pct', [Component.text('$pct%')]),
         Icon('chevron_right', size: 'sm'),
       ],
@@ -603,6 +640,21 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
   static const _api = AssessmentApi();
 
   late Future<ApiResult<AssessmentRecord?>> _future = _api.current();
+  void _assessmentChanged() {
+    if (mounted) setState(() => _future = _api.current());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AssessmentChangeBus.instance.attachAll(_assessmentChanged);
+  }
+
+  @override
+  void dispose() {
+    AssessmentChangeBus.instance.detachAll(_assessmentChanged);
+    super.dispose();
+  }
 
   void _reload() => setState(() => _future = _api.current());
 
@@ -630,22 +682,27 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
 
   /// The shared card frame, so loading, empty, error and summary states all
   /// occupy the same place in the page and the layout never jumps.
-  Component _frame(Component body) => section(classes: 'sw-dash-section', styles: Styles(raw: {'margin-top': '0'}), [
-    div(classes: 'sw-dash-section-head', [
-      h2([Component.text('Current Assessment')]),
-      AppLink(
-        to: '/entrepreneur/assessments',
-        classes: 'sw-dash-viewall',
-        children: [
-          Component.text('View all assessments'),
-          span(attributes: const {'aria-hidden': 'true'}, [
-            Icon('arrow_forward', size: 'sm'),
-          ]),
-        ],
-      ),
-    ]),
-    div(classes: 'sw-dash-ca', [body]),
-  ]);
+  Component _frame(Component body) => section(
+    classes: 'sw-dash-section',
+    styles: Styles(raw: {'margin-top': '0'}),
+    [
+      div(classes: 'sw-dash-section-head', [
+        h2([Component.text('Current Assessment')]),
+        AppLink(
+          to: '/entrepreneur/assessments',
+          classes: 'sw-dash-viewall',
+          children: [
+            Component.text('View all assessments'),
+            span(
+              attributes: const {'aria-hidden': 'true'},
+              [Icon('arrow_forward', size: 'sm')],
+            ),
+          ],
+        ),
+      ]),
+      div(classes: 'sw-dash-ca', [body]),
+    ],
+  );
 
   Component _empty() => div(classes: 'sw-home-empty sw-dash-ca-empty', [
     Icon('fact_check', size: 'lg'),
@@ -661,7 +718,10 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
       classes: 'sw-home-primary',
       children: [
         Component.text('Find a property to assess '),
-        span(attributes: const {'aria-hidden': 'true'}, [Icon('arrow_forward', size: 'sm')]),
+        span(
+          attributes: const {'aria-hidden': 'true'},
+          [Icon('arrow_forward', size: 'sm')],
+        ),
       ],
     ),
   ]);
@@ -705,9 +765,10 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
         Component.text(
           property == null
               ? 'Property ${record.propertyId}'
-              : [property.address, property.city]
-                    .where((part) => part.trim().isNotEmpty)
-                    .join(', '),
+              : [
+                  property.address,
+                  property.city,
+                ].where((part) => part.trim().isNotEmpty).join(', '),
         ),
       ]),
       div(classes: 'sw-home-progress-copy', [
@@ -734,10 +795,7 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
               'complete, ${record.stagesRemaining} remaining',
         },
         [
-          span(
-            styles: Styles(raw: {'width': '$pct%'}),
-            [],
-          ),
+          span(styles: Styles(raw: {'width': '$pct%'}), []),
         ],
       ),
       div(classes: 'sw-dash-stage-row', [
@@ -755,9 +813,10 @@ class _CurrentAssessmentState extends State<_CurrentAssessment> {
             Component.text(
               record.isCompleted ? 'Review Assessment' : 'Continue Assessment',
             ),
-            span(attributes: const {'aria-hidden': 'true'}, [
-              Component.text(' →'),
-            ]),
+            span(
+              attributes: const {'aria-hidden': 'true'},
+              [Component.text(' →')],
+            ),
           ],
         ),
       ]),

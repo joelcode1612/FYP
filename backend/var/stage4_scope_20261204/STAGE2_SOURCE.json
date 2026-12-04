@@ -1,0 +1,948 @@
+{
+  "items": [
+    {
+      "id": "9e463d39-ab23-5a71-821a-7c2d89263280",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "F1",
+      "question_text": "Which statement best describes your business experience?",
+      "requiredness": "REQUIRED",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "First F&B business",
+            "label": "First F&B business"
+          },
+          {
+            "code": "Previous F&B experience",
+            "label": "Previous F&B experience"
+          },
+          {
+            "code": "Expanding an existing F&B business",
+            "label": "Expanding an existing F&B business"
+          },
+          {
+            "code": "Experience outside F&B",
+            "label": "Experience outside F&B"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 1,
+      "applicable": true,
+      "effective_required": true,
+      "effective_options": [
+        "First F&B business",
+        "Previous F&B experience",
+        "Expanding an existing F&B business",
+        "Experience outside F&B"
+      ],
+      "option_labels": {
+        "First F&B business": "First F&B business",
+        "Previous F&B experience": "Previous F&B experience",
+        "Expanding an existing F&B business": "Expanding an existing F&B business",
+        "Experience outside F&B": "Experience outside F&B"
+      },
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "129aac29-33be-518e-9435-37430f681249",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "F2",
+      "question_text": "What type of F&B business are you planning?",
+      "requiredness": "REQUIRED",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Caf\u00e9",
+            "label": "Caf\u00e9"
+          },
+          {
+            "code": "Restaurant",
+            "label": "Restaurant"
+          },
+          {
+            "code": "Fast food",
+            "label": "Fast food"
+          },
+          {
+            "code": "Bakery, dessert or beverage shop",
+            "label": "Bakery, dessert or beverage shop"
+          },
+          {
+            "code": "Not decided",
+            "label": "Not decided"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 2,
+      "applicable": true,
+      "effective_required": true,
+      "effective_options": [
+        "Caf\u00e9",
+        "Restaurant",
+        "Fast food",
+        "Bakery, dessert or beverage shop",
+        "Not decided"
+      ],
+      "option_labels": {
+        "Caf\u00e9": "Caf\u00e9",
+        "Restaurant": "Restaurant",
+        "Fast food": "Fast food",
+        "Bakery, dessert or beverage shop": "Bakery, dessert or beverage shop",
+        "Not decided": "Not decided"
+      },
+      "encoding_projection": {
+        "version": "F2-UTF8-PROJECTION/1",
+        "item_version_id": "129aac29-33be-518e-9435-37430f681249",
+        "source_sha256": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "stored_option_values_sha256": "024123348f5e911b0994c51ce868a7f5b9ec867cd6dd44e8625d6617714cad2b",
+        "stored_definition_unchanged": true,
+        "correction": "Caf\u00c3\u00a9 -> Caf\u00e9"
+      },
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "d7f2ab05-2a35-5e0f-a32e-2fcd1d136f00",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "F3",
+      "question_text": "Who is your main intended customer group?",
+      "requiredness": "REQUIRED",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Nearby residents",
+            "label": "Nearby residents"
+          },
+          {
+            "code": "Office workers",
+            "label": "Office workers"
+          },
+          {
+            "code": "Students",
+            "label": "Students"
+          },
+          {
+            "code": "Families",
+            "label": "Families"
+          },
+          {
+            "code": "Visitors",
+            "label": "Visitors"
+          },
+          {
+            "code": "Not sure",
+            "label": "Not sure"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 3,
+      "applicable": true,
+      "effective_required": true,
+      "effective_options": [
+        "Nearby residents",
+        "Office workers",
+        "Students",
+        "Families",
+        "Visitors",
+        "Not sure"
+      ],
+      "option_labels": {
+        "Nearby residents": "Nearby residents",
+        "Office workers": "Office workers",
+        "Students": "Students",
+        "Families": "Families",
+        "Visitors": "Visitors",
+        "Not sure": "Not sure"
+      },
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "8240910a-b39f-532d-a16a-be9c210688d3",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "F4",
+      "question_text": "How much do you expect each customer to spend per visit?",
+      "requiredness": "REQUIRED",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Below RM10",
+            "label": "Below RM10"
+          },
+          {
+            "code": "RM10\u00e2\u20ac\u201c19.99",
+            "label": "RM10\u00e2\u20ac\u201c19.99"
+          },
+          {
+            "code": "RM20\u00e2\u20ac\u201c29.99",
+            "label": "RM20\u00e2\u20ac\u201c29.99"
+          },
+          {
+            "code": "RM30\u00e2\u20ac\u201c49.99",
+            "label": "RM30\u00e2\u20ac\u201c49.99"
+          },
+          {
+            "code": "RM50 and above",
+            "label": "RM50 and above"
+          },
+          {
+            "code": "Not decided",
+            "label": "Not decided"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 4,
+      "applicable": true,
+      "effective_required": true,
+      "effective_options": [
+        "Below RM10",
+        "RM10\u201319.99",
+        "RM20\u201329.99",
+        "RM30\u201349.99",
+        "RM50 and above",
+        "Not decided"
+      ],
+      "option_labels": {
+        "Below RM10": "Below RM10",
+        "RM10\u201319.99": "RM10\u201319.99",
+        "RM20\u201329.99": "RM20\u201329.99",
+        "RM30\u201349.99": "RM30\u201349.99",
+        "RM50 and above": "RM50 and above",
+        "Not decided": "Not decided"
+      },
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "b5787aff-fe34-5223-816b-bf0afebb27c2",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "F5",
+      "question_text": "Which preparations have you completed?",
+      "requiredness": "REQUIRED",
+      "answer_kind": "MULTI",
+      "option_values": {
+        "options": [
+          {
+            "code": "Customer demand research",
+            "label": "Customer demand research"
+          },
+          {
+            "code": "Competitor analysis",
+            "label": "Competitor analysis"
+          },
+          {
+            "code": "Financial planning",
+            "label": "Financial planning"
+          },
+          {
+            "code": "Pricing research",
+            "label": "Pricing research"
+          },
+          {
+            "code": "Site inspection",
+            "label": "Site inspection"
+          },
+          {
+            "code": "None yet",
+            "label": "None yet"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+          "exclusive": [
+            "None yet"
+          ]
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 5,
+      "applicable": true,
+      "effective_required": true,
+      "effective_options": [
+        "Customer demand research",
+        "Competitor analysis",
+        "Financial planning",
+        "Pricing research",
+        "Site inspection",
+        "None yet"
+      ],
+      "option_labels": {
+        "Customer demand research": "Customer demand research",
+        "Competitor analysis": "Competitor analysis",
+        "Financial planning": "Financial planning",
+        "Pricing research": "Pricing research",
+        "Site inspection": "Site inspection",
+        "None yet": "None yet"
+      },
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "b1c33b1e-eb8d-5c2d-bef4-c905cfee99fc",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "A5",
+      "question_text": "How do you expect most customers to reach this property?",
+      "requiredness": "CONDITIONAL",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Walking",
+            "label": "Walking"
+          },
+          {
+            "code": "Public transport",
+            "label": "Public transport"
+          },
+          {
+            "code": "Private vehicle",
+            "label": "Private vehicle"
+          },
+          {
+            "code": "Delivery only",
+            "label": "Delivery only"
+          },
+          {
+            "code": "Not sure",
+            "label": "Not sure"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 9,
+      "applicable": true,
+      "effective_required": true,
+      "effective_options": [
+        "Walking",
+        "Public transport",
+        "Private vehicle",
+        "Delivery only",
+        "Not sure"
+      ],
+      "option_labels": {
+        "Walking": "Walking",
+        "Public transport": "Public transport",
+        "Private vehicle": "Private vehicle",
+        "Delivery only": "Delivery only",
+        "Not sure": "Not sure"
+      },
+      "selection_reason": "Transit walk 1,111.9 m; threshold 500m; site inspection not reported; delivery-only no.",
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "ddf6990a-4106-5e33-806b-45d602371142",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "A6",
+      "question_text": "What supports your intended spending range?",
+      "requiredness": "CONDITIONAL",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Local customer feedback",
+            "label": "Local customer feedback"
+          },
+          {
+            "code": "Competitor price comparison",
+            "label": "Competitor price comparison"
+          },
+          {
+            "code": "Cost-based estimate",
+            "label": "Cost-based estimate"
+          },
+          {
+            "code": "Not validated",
+            "label": "Not validated"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 11,
+      "applicable": true,
+      "effective_required": true,
+      "effective_options": [
+        "Local customer feedback",
+        "Competitor price comparison",
+        "Cost-based estimate",
+        "Not validated"
+      ],
+      "option_labels": {
+        "Local customer feedback": "Local customer feedback",
+        "Competitor price comparison": "Competitor price comparison",
+        "Cost-based estimate": "Cost-based estimate",
+        "Not validated": "Not validated"
+      },
+      "selection_reason": "Pricing research not reported.",
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "7153d66f-7424-5ec1-b79a-f9e938603a67",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "A1",
+      "question_text": "Is your stated rental limit flexible?",
+      "requiredness": "CONDITIONAL",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Strict limit",
+            "label": "Strict limit"
+          },
+          {
+            "code": "Flexible, but not assessed",
+            "label": "Flexible, but not assessed"
+          },
+          {
+            "code": "Flexible with financial plan",
+            "label": "Flexible with financial plan"
+          },
+          {
+            "code": "Not sure",
+            "label": "Not sure"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 6,
+      "applicable": false,
+      "effective_required": false,
+      "effective_options": [
+        "Strict limit",
+        "Flexible, but not assessed",
+        "Flexible with financial plan",
+        "Not sure"
+      ],
+      "option_labels": {
+        "Strict limit": "Strict limit",
+        "Flexible, but not assessed": "Flexible, but not assessed",
+        "Flexible with financial plan": "Flexible with financial plan",
+        "Not sure": "Not sure"
+      },
+      "selection_reason": "Listed rent RM900; declared limit RM2,000.",
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "6e629d16-27c7-518b-97e9-c49068d72bc9",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "A2",
+      "question_text": "What is the main factor holding back your business concept decision?",
+      "requiredness": "CONDITIONAL",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Customer demand",
+            "label": "Customer demand"
+          },
+          {
+            "code": "Competition",
+            "label": "Competition"
+          },
+          {
+            "code": "Investment cost",
+            "label": "Investment cost"
+          },
+          {
+            "code": "Not sure",
+            "label": "Not sure"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 7,
+      "applicable": false,
+      "effective_required": false,
+      "effective_options": [
+        "Customer demand",
+        "Competition",
+        "Investment cost",
+        "Not sure"
+      ],
+      "option_labels": {
+        "Customer demand": "Customer demand",
+        "Competition": "Competition",
+        "Investment cost": "Investment cost",
+        "Not sure": "Not sure"
+      },
+      "selection_reason": "Business concept undecided (F2).",
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "bef81c98-b65d-5c16-aa0a-9ac1eb165c87",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "A3",
+      "question_text": "How do you intend to differentiate your business from nearby F&B outlets?",
+      "requiredness": "CONDITIONAL",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Price",
+            "label": "Price"
+          },
+          {
+            "code": "Distinct products",
+            "label": "Distinct products"
+          },
+          {
+            "code": "Experience or convenience",
+            "label": "Experience or convenience"
+          },
+          {
+            "code": "No clear strategy yet",
+            "label": "No clear strategy yet"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 8,
+      "applicable": false,
+      "effective_required": false,
+      "effective_options": [
+        "Price",
+        "Distinct products",
+        "Experience or convenience",
+        "No clear strategy yet"
+      ],
+      "option_labels": {
+        "Price": "Price",
+        "Distinct products": "Distinct products",
+        "Experience or convenience": "Experience or convenience",
+        "No clear strategy yet": "No clear strategy yet"
+      },
+      "selection_reason": "5 mapped outlets within 500m; P75 Unknown (n=1); competitor analysis not reported.",
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "0171f6af-9bf9-50bb-8e03-5fe1369ddc20",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "A4",
+      "question_text": "What evidence supports demand among your intended customers at this property?",
+      "requiredness": "CONDITIONAL",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Direct customer feedback",
+            "label": "Direct customer feedback"
+          },
+          {
+            "code": "Comparable outlet observations",
+            "label": "Comparable outlet observations"
+          },
+          {
+            "code": "Personal expectation only",
+            "label": "Personal expectation only"
+          },
+          {
+            "code": "No evidence yet",
+            "label": "No evidence yet"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 10,
+      "applicable": false,
+      "effective_required": false,
+      "effective_options": [
+        "Direct customer feedback",
+        "Comparable outlet observations",
+        "Personal expectation only",
+        "No evidence yet"
+      ],
+      "option_labels": {
+        "Direct customer feedback": "Direct customer feedback",
+        "Comparable outlet observations": "Comparable outlet observations",
+        "Personal expectation only": "Personal expectation only",
+        "No evidence yet": "No evidence yet"
+      },
+      "selection_reason": "Customer demand research reported.",
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "aaeafadc-3080-5da0-a537-07f1ae4be040",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "D1",
+      "question_text": "Have local customers confirmed that they value your proposed competitive advantage?",
+      "requiredness": "CONDITIONAL",
+      "answer_kind": "SINGLE",
+      "option_values": {
+        "options": [
+          {
+            "code": "Yes, direct feedback",
+            "label": "Yes, direct feedback"
+          },
+          {
+            "code": "Only informal assumptions",
+            "label": "Only informal assumptions"
+          },
+          {
+            "code": "No research yet",
+            "label": "No research yet"
+          }
+        ],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 12,
+      "applicable": false,
+      "effective_required": false,
+      "effective_options": [
+        "Yes, direct feedback",
+        "Only informal assumptions",
+        "No research yet"
+      ],
+      "option_labels": {
+        "Yes, direct feedback": "Yes, direct feedback",
+        "Only informal assumptions": "Only informal assumptions",
+        "No research yet": "No research yet"
+      },
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "81af6432-1748-5710-8463-75ce3dcddf15",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "V3_DETAILS",
+      "question_text": "Supporting business details \u00e2\u20ac\u201d optional context, not additional diagnostic questions",
+      "requiredness": "OPTIONAL",
+      "answer_kind": "COMPOSITE",
+      "option_values": {
+        "options": [],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+          "supplementary": true
+        },
+        "value_schema": {
+          "fields": [
+            {
+              "name": "products",
+              "label": "Planned product categories",
+              "type": "MULTI",
+              "values": [
+                "Coffee and tea",
+                "Other beverages",
+                "Bread and pastries",
+                "Cakes and desserts",
+                "Breakfast and light meals",
+                "Main meals",
+                "Snacks",
+                "Other food or drink",
+                "Not decided"
+              ]
+            },
+            {
+              "name": "services",
+              "label": "Planned service formats",
+              "type": "MULTI",
+              "values": [
+                "Dine-in",
+                "Takeaway",
+                "Delivery",
+                "Not decided"
+              ]
+            },
+            {
+              "name": "features",
+              "label": "Planned customer-facing features",
+              "type": "MULTI",
+              "values": [
+                "Quick collection",
+                "Advance ordering",
+                "None planned",
+                "Not decided"
+              ]
+            },
+            {
+              "name": "occasion",
+              "label": "Intended purchasing occasion",
+              "type": "ENUM",
+              "values": [
+                "Breakfast",
+                "Meal break",
+                "Social visit",
+                "During a usual journey",
+                "Other occasion",
+                "Not decided"
+              ]
+            },
+            {
+              "name": "exact",
+              "label": "I have decided on a specific priced offer (optional)",
+              "type": "ENUM",
+              "values": [
+                "YES",
+                "NO"
+              ],
+              "ui_checkbox": true
+            },
+            {
+              "name": "product",
+              "label": "Product name",
+              "type": "TEXT"
+            },
+            {
+              "name": "portion",
+              "label": "Quantity / portion",
+              "type": "TEXT"
+            },
+            {
+              "name": "price",
+              "label": "Total price (RM)",
+              "type": "TEXT"
+            },
+            {
+              "name": "fulfil",
+              "label": "Service format",
+              "type": "ENUM",
+              "values": [
+                "Delivery",
+                "Takeaway"
+              ]
+            },
+            {
+              "name": "charges",
+              "label": "Charge condition",
+              "type": "ENUM",
+              "values": [
+                "All charges included",
+                "Additional charges not yet specified",
+                "Not decided"
+              ]
+            }
+          ]
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 13,
+      "applicable": true,
+      "effective_required": false,
+      "restored_v3_resolved": true
+    },
+    {
+      "id": "ff3d336a-c8c8-5bab-88ee-c4d3e9f07761",
+      "instrument_id": "0ec2dd5f-384c-5aae-a3ee-d83bbc885358",
+      "item_key": "V3_SETUP",
+      "question_text": "Optional monthly rental limit",
+      "requiredness": "OPTIONAL",
+      "answer_kind": "COMPOSITE",
+      "option_values": {
+        "options": [],
+        "rules": {
+          "restored_v3_source": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+          "supplementary": true
+        },
+        "value_schema": {
+          "fields": [
+            {
+              "name": "budget",
+              "label": "Monthly rental limit (RM)",
+              "type": "AMOUNT_MYR"
+            }
+          ]
+        }
+      },
+      "allowed_states": [
+        "ANSWERED",
+        "NOT_PROVIDED"
+      ],
+      "lifecycle": "ACTIVE",
+      "sort_order": 14,
+      "applicable": true,
+      "effective_required": false,
+      "restored_v3_resolved": true
+    }
+  ],
+  "answers": {
+    "F1": {
+      "id": "9642977a-f6af-4f4d-bee4-cd533b61dde4",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "9e463d39-ab23-5a71-821a-7c2d89263280",
+      "assessment_revision": 38,
+      "answer_state": "ANSWERED",
+      "value_json": "Previous F&B experience",
+      "created_at": "2026-12-02 23:33:44.939607+08:00"
+    },
+    "F2": {
+      "id": "640ca90f-5d80-443b-9d0e-c449e36b0dd7",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "129aac29-33be-518e-9435-37430f681249",
+      "assessment_revision": 2,
+      "answer_state": "ANSWERED",
+      "value_json": "Caf\u00e9",
+      "created_at": "2026-12-01 18:13:03.585069+08:00"
+    },
+    "F3": {
+      "id": "83b2b7d9-80d2-472a-8379-f1317aa03bf1",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "d7f2ab05-2a35-5e0f-a32e-2fcd1d136f00",
+      "assessment_revision": 10,
+      "answer_state": "ANSWERED",
+      "value_json": "Students",
+      "created_at": "2026-12-01 18:31:04.281155+08:00"
+    },
+    "F4": {
+      "id": "9573c142-0f0b-4ecf-bff7-521a42f38d94",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "8240910a-b39f-532d-a16a-be9c210688d3",
+      "assessment_revision": 4,
+      "answer_state": "ANSWERED",
+      "value_json": "Below RM10",
+      "created_at": "2026-12-01 18:13:38.789288+08:00"
+    },
+    "F5": {
+      "id": "cfcf3ee4-83d1-428a-b3df-901e71bd60ce",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "b5787aff-fe34-5223-816b-bf0afebb27c2",
+      "assessment_revision": 11,
+      "answer_state": "ANSWERED",
+      "value_json": [
+        "Customer demand research",
+        "Financial planning"
+      ],
+      "created_at": "2026-12-01 18:31:06.464653+08:00"
+    },
+    "A5": {
+      "id": "3f978e4a-4656-4d20-ad1c-237ca15f1deb",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "b1c33b1e-eb8d-5c2d-bef4-c905cfee99fc",
+      "assessment_revision": 51,
+      "answer_state": "ANSWERED",
+      "value_json": "Public transport",
+      "created_at": "2026-12-03 17:57:58.069897+08:00"
+    },
+    "A6": {
+      "id": "31621960-56b9-4e18-ba83-dddb3daf00e9",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "ddf6990a-4106-5e33-806b-45d602371142",
+      "assessment_revision": 50,
+      "answer_state": "ANSWERED",
+      "value_json": "Cost-based estimate",
+      "created_at": "2026-12-03 16:38:40.022249+08:00"
+    },
+    "V3_DETAILS": {
+      "id": "64900b2b-dbcf-4f17-bd32-2281efdbf167",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "81af6432-1748-5710-8463-75ce3dcddf15",
+      "assessment_revision": 41,
+      "answer_state": "ANSWERED",
+      "value_json": {
+        "products": [
+          "Other beverages",
+          "Bread and pastries",
+          "Breakfast and light meals",
+          "Other food or drink"
+        ],
+        "services": [
+          "Delivery",
+          "Takeaway"
+        ],
+        "features": [
+          "Advance ordering",
+          "Quick collection"
+        ],
+        "occasion": "Social visit",
+        "exact": "NO"
+      },
+      "created_at": "2026-12-02 23:57:26.970865+08:00"
+    },
+    "V3_SETUP": {
+      "id": "899bcdc2-078c-4c0b-b232-63d870a44f5b",
+      "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "item_version_id": "ff3d336a-c8c8-5bab-88ee-c4d3e9f07761",
+      "assessment_revision": 31,
+      "answer_state": "ANSWERED",
+      "value_json": {
+        "budget": "2000"
+      },
+      "created_at": "2026-12-02 03:34:35.964362+08:00"
+    }
+  }
+}

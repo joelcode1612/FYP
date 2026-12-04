@@ -1,0 +1,5 @@
+{
+  "bundle_http_status": 200,
+  "served_sha256": "41E0D42F167A4A28901EDE07A332AE2D928C205BCF6C7A256F03046B3DD77611",
+  "unauthenticated_objectives_http_status": 401
+}

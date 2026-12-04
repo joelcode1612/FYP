@@ -39,6 +39,10 @@ def require_complete_instrument(m):
     Returns the additional (Section B) ids, in render order.
     """
     ids=[q['id'] for q in m['questions']]
+    if m.get('contract_version')=='cq-dynamic-manifest/1':
+        if not ids or len(set(ids))!=len(ids) or set(ids)!=set(m['authorized_question_ids']):
+            raise ValueError('Exact authorized dynamic questionnaire required')
+        return tuple(ids)
     if tuple(ids[:len(FIXED_CORE_IDS)])!=FIXED_CORE_IDS:
         raise ValueError('Exact full questionnaire required')
     additional=ids[len(FIXED_CORE_IDS):]

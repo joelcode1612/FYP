@@ -85,6 +85,14 @@ REASON_STAGE_3_CONTRACT_UNSATISFIED = "STAGE_3_CONTRACT_PREDICATES_UNSATISFIED"
 REASON_QUESTION_GENERATION_REQUIRED = "QUESTION_GENERATION_AUTHORIZATION_REQUIRED"
 REASON_CANDIDATE_REVIEW_PENDING = "CANDIDATE_REVIEW_PENDING"
 REASON_CANDIDATE_REJECTED = "CANDIDATE_REJECTED"
+#: Stage 4 holds questions that cover every applicable objective, but the owner
+#: has already confirmed at least one valid question into the questionnaire
+#: pool. The uncovered objectives are a research limitation (they stay in the
+#: outstanding list and in coverage's own blockers), not a barrier: Stage 5
+#: continuation and Adaptive Routing preparation need a non-empty confirmed
+#: pool, not full coverage. Reporting BLOCKED here would contradict what the
+#: owner can actually do.
+REASON_RESEARCH_SCOPE_PARTIAL = "RESEARCH_SCOPE_PARTIALLY_COVERED"
 REASON_PREVIEW_CONTRACT_UNADOPTED = "QUESTIONNAIRE_PREVIEW_CONTRACT_UNADOPTED"
 
 # Stage 5's completion rule. This replaces the proposed rule that stood here
@@ -216,7 +224,8 @@ def empty_evidence(property_selected_at: Any = None,
         # (``stage3_completion.decide``). Absent means "not evaluated", which is
         # BLOCKED -- never COMPLETE. Objective rows cannot substitute for it.
         "stage3": {},
-        "candidates": {"current": 0, "approved": 0, "rejected": 0, "pending": 0},
+        "candidates": {"current": 0, "approved": 0, "rejected": 0, "pending": 0,
+                       "confirmed": 0},
         # The composed questionnaire's own verdict, when a caller has assembled
         # it. Absent means "not composed", which does not block stage 4 (the
         # candidate counts still decide it) but is never read as VALID.
@@ -356,10 +365,16 @@ def evaluate(evidence: dict) -> dict:
     elif stage_3_contract.get("complete") is True:
         add("location_evidence", 3, COMPLETE,
             completed_at=stage_3_contract.get("completed_at"))
-    elif _objective_contract_missing(evidence):
+    elif objectives["total"] == 0 and _objective_contract_missing(evidence):
         # An M2V2 declaration has no adopted objective adapter: the entrepreneur
         # path is pinned to M2V1 and the BDJ path refuses a declaration-only
         # snapshot. Reported as BLOCKED so nobody reads it as "just do it".
+        #
+        # Gate only when *no* objective could be recorded. An instrument whose
+        # objectives already exist and verify (the restored contract's
+        # findings-based path: T3-01 OWNER_VERIFIED, T3-06 six fixed objectives
+        # valid) obviously has a path, and reporting "no adapter" here masked
+        # the contract verdict's own -- truthful -- predicate failures.
         add("location_evidence", 3, BLOCKED, REASON_OBJECTIVE_CONTRACT_UNAVAILABLE)
     elif objectives["total"] > 0 and objectives["verified"] == 0:
         # Objectives were saved but their provenance does not verify against
@@ -440,7 +455,17 @@ def evaluate(evidence: dict) -> dict:
         # covered. Reported as the coverage blocker itself: it names either an
         # approved question or an approved catalogue item as the way to close
         # the gap, so this is not a demand to generate more questions.
-        add("ai_explanation", 4, BLOCKED, _first_coverage_blocker(coverage))
+        #
+        # Once at least one valid owner-confirmed question is in the pool, the
+        # gap is a research limitation rather than a barrier: Stage 5
+        # continuation and Adaptive Routing preparation read the confirmed
+        # pool, which is non-empty. The stage still is not COMPLETE -- full
+        # coverage of applicable objectives remains the adopted measurement
+        # contract -- but it no longer claims a block the owner can walk past.
+        if (evidence.get("confirmed_question_pool") or {}).get("accepted", 0) > 0:
+            add("ai_explanation", 4, IN_PROGRESS, REASON_RESEARCH_SCOPE_PARTIAL)
+        else:
+            add("ai_explanation", 4, BLOCKED, _first_coverage_blocker(coverage))
     elif candidates["current"] > 0:
         # Questions exist but coverage is still incomplete, so the owner's next
         # action is a review, not a generation.
@@ -602,7 +627,8 @@ _OBJECTIVES_SQL = f"""
                COALESCE({_VERIFIED}, false) AS verified,
                NULL::uuid AS version_id,
                NULL::text AS review_decision,
-               NULL::timestamptz AS review_recorded_at
+               NULL::timestamptz AS review_recorded_at,
+               NULL::boolean AS selection_confirmed
         FROM cur
         LEFT JOIN public.m2_confirmed_uncertainties u
                ON u.confirmation_id = cur.confirmation_id
@@ -616,7 +642,8 @@ _OBJECTIVES_SQL = f"""
                false AS verified,
                qc.candidate_id AS version_id,
                rv.decision AS review_decision,
-               rv.recorded_at AS review_recorded_at
+               rv.recorded_at AS review_recorded_at,
+               NULL::boolean AS selection_confirmed
         FROM cur
         JOIN public.m2_qg_candidates qc
           ON qc.assessment_id = cur.m2_id
@@ -636,10 +663,43 @@ _OBJECTIVES_SQL = f"""
              ORDER BY r.recorded_at DESC
              LIMIT 1
         ) rv ON true
+    ),
+    -- The canonical V7 questions and their owner selection events. Without
+    -- this arm stage 4 reported 0 current questions for an assessment whose
+    -- eleven LIVE questions sat in ``m2_qg_v7_questions`` -- the same
+    -- dead-source class of defect CP-INT-02 fixed for ``m2_qg_candidates``.
+    -- The confirmed flag is the owner's own SELECT/CONFIRM act read from the
+    -- newest pool event, so progress evidence and the confirmed pool readback
+    -- answer from the same record.
+    v7_questions AS (
+        SELECT cur.mid,
+               NULL::uuid AS objective_id,
+               NULL::timestamptz AS objective_created_at,
+               false AS verified,
+               q.question_row_id AS version_id,
+               CASE q.state
+                    WHEN 'APPROVED' THEN 'APPROVE_FOR_REVIEW'
+                    WHEN 'REJECTED' THEN 'REJECT'
+                    ELSE NULL END AS review_decision,
+               q.decided_at AS review_recorded_at,
+               pd.action IN ('SELECT','CONFIRM') AS selection_confirmed
+        FROM cur
+        JOIN public.m2_qg_v7_questions q
+          ON q.assessment_id = cur.m2_id
+         AND q.owner_user_id = cur.owner_user_id
+        LEFT JOIN LATERAL (
+            SELECT d.action
+              FROM public.m2_qg_v7_pool_decisions d
+             WHERE d.question_row_id = q.question_row_id
+             ORDER BY d.event_no DESC
+             LIMIT 1
+        ) pd ON true
     )
     SELECT * FROM objectives
     UNION ALL
     SELECT * FROM candidates
+    UNION ALL
+    SELECT * FROM v7_questions
 """
 
 
@@ -839,6 +899,28 @@ def _attach_stage3(result: dict, session, actor_id, linked: list) -> None:
         m2_id = evidence.get("m2_assessment_id")
         if not m2_id:
             continue
+        if str(evidence.get('instrument_version') or '').startswith('M2V3-RESTORED-'):
+            # Restored V3 persists deterministic findings and source-bound owner
+            # decisions, not a BDJ objective-generation attempt.
+            from sitewise.services.restored_v3_review import RestoredV3Review,CATALOGUE_VERSION
+            savepoint=session.begin_nested()
+            try:
+                review=RestoredV3Review(session)._read(m2_id,actor_id,lock=False)
+                pending=[f['id'] for f in review.get('findings',[]) if f.get('reviewable')
+                         and f.get('decision') not in ('APPROVED','REJECTED')]
+                complete=review.get('status')=='READY' and not pending
+                evidence['stage3']={'contract_version':'restored-v3-review/1','complete':complete,
+                    'reason':None if complete else review.get('code') or 'RESTORED_V3_REVIEW_PENDING',
+                    'blockers':[{'finding_id':f,'reason':'OWNER_DECISION_REQUIRED'} for f in pending],
+                    'registration':{'rows':[{'objective_id':o['id'],'registered':True}
+                        for o in review.get('objectives',[]) if o['id'] in ('O01','O02','O03','O04','O05','O06')]},
+                    'objective_catalogue_version':CATALOGUE_VERSION,
+                    'completed_at':evidence['declaration'].get('confirmed_at') if complete else None}
+                savepoint.commit()
+            except Exception:
+                savepoint.rollback()
+                evidence['stage3']={'complete':False,'reason':'RESTORED_V3_REVIEW_UNAVAILABLE','blockers':[]}
+            continue
         # ``stage3_completion`` is written against a DBAPI cursor (it uses
         # pyformat placeholders and ``cur.description``), while this module
         # holds a SQLAlchemy Session. The raw cursor is taken from the *same*
@@ -918,7 +1000,13 @@ def _attach_canonical_objectives(result: dict, session, actor_id, linked: list) 
         if evidence is None or evidence.get("declaration") is None:
             continue
         stage3 = evidence.get("stage3") or {}
-        if stage3.get("complete") is not True:
+        # The registry objectives exist independently of the stage-3 verdict:
+        # they are catalogue facts the confirmation resolves, and the verdict's
+        # own predicates (T3-06) read them. Attaching them whenever the verdict
+        # was evaluated -- not only when it completes -- keeps the stage-3
+        # reason truthful (the verdict names its real gap) without weakening
+        # completion: every predicate must still hold for COMPLETE.
+        if not stage3:
             continue
         savepoint = session.begin_nested()
         try:
@@ -932,6 +1020,11 @@ def _attach_canonical_objectives(result: dict, session, actor_id, linked: list) 
                 objective_identity.canonical(row["objective_id"])
                 for row in (stage3.get("registration") or {}).get("rows") or ()
                 if row.get("registered")
+            } | {
+                objective_identity.canonical(o["qg_identity"])
+                for o in resolution["objectives"]
+                if o.get("kind") == "FIXED" and o.get("in_scope")
+                and o.get("evidence_requirement") == "QUESTIONNAIRE"
             }
             fixed = [
                 obj for obj in resolution["objectives"]
@@ -1012,7 +1105,13 @@ def _attach_coverage(result: dict, session, actor_id, linked: list) -> None:
         evidence = result.get(mid)
         if evidence is None or evidence.get("declaration") is None:
             continue
-        if (evidence.get("stage3") or {}).get("complete") is not True:
+        # Coverage is derived from the confirmed declaration's own pool, so it
+        # is attached whenever the stage-3 verdict has been evaluated -- not
+        # only when it completes. Stage 4's rule ordering still refuses to
+        # complete on STAGE_3_INCOMPLETE; attaching the evidence early keeps
+        # the reported limitation truthful (which objectives are held or
+        # uncovered) without weakening any completion predicate.
+        if not (evidence.get("stage3") or {}):
             continue
         m2_id = evidence.get("m2_assessment_id")
         if not m2_id:
@@ -1298,6 +1397,8 @@ def _absorb(result: dict, rows) -> None:
                         objectives["completed_at"] = stamp
         if row["version_id"] is not None:
             candidates["current"] += 1
+            if row["selection_confirmed"]:
+                candidates["confirmed"] += 1
             decision = row["review_decision"]
             if decision == "APPROVE_FOR_REVIEW":
                 candidates["approved"] += 1

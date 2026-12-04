@@ -425,10 +425,26 @@ class PublicationService:
         # validated, questionnaire-eligible and entrepreneur-selected for this
         # exact revision. Exclusions stay in the projection's ledger.
         from sitewise.services import confirmed_question_pool
+        from sitewise.db.m2_session import m2_session_for
 
-        pool = confirmed_question_pool.build(
-            session=session, actor_id=actor_id, assessment_id=assessment_id,
-            revision=revision, confirmation_id=str(confirmation['id']))
+        # Objective resolution legitimately reads
+        # public.m2_confirmed_uncertainties. That table is deliberately NOT in
+        # the publisher's grant list (migration cq/20261125_02 grants only
+        # assessments, confirmation snapshots, business contexts, answer
+        # revisions and item definitions). Reading it through the publisher
+        # session therefore raised InsufficientPrivilege and surfaced as an
+        # unhandled ASGI 500.
+        #
+        # Use the owner-bound M2 session for this one read instead of widening
+        # the publication role: RLS still scopes every row to this actor, and
+        # the publisher keeps its least-privilege isolation from respondent
+        # evidence. The legacy path remains available for assessments with no
+        # dynamic question pool; it must simply use the right principal.
+        with m2_session_for(UUID(str(actor_id))) as m2_session:
+            pool = confirmed_question_pool.build(
+                session=m2_session, actor_id=actor_id,
+                assessment_id=assessment_id, revision=revision,
+                confirmation_id=str(confirmation['id']))
         candidates = pool['questions']
 
         admitted = session.execute(text(_ADMITTED_OBJECTIVE_SQL), {

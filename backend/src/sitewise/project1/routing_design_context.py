@@ -293,6 +293,7 @@ __all__ = [
 def build_confirmed_pool_context(pool: dict) -> DesignContext:
     """All and only current owner-confirmed questions; no fixture bank or slicing."""
     from sitewise.project1.contracts import digest
+    from sitewise.project1.objective_identity import catalogue_identity,ADDITIONAL_IDS,additional_definitions,ObjectiveIdentityError
     if pool.get('contract')!='sitewise-confirmed-question-pool/1':
         raise WorkflowHeld('RD_CONFIRMED_POOL_REQUIRED')
     if not pool.get('questions'): raise WorkflowHeld('RD_CONFIRMED_POOL_EMPTY')
@@ -307,7 +308,10 @@ def build_confirmed_pool_context(pool: dict) -> DesignContext:
             raise WorkflowHeld('RD_POOL_QUESTION_VERSION_ADAPTER_REQUIRED')
         version=digest(body);codes=tuple(o['code'] for o in body['options'])
         if len(set(codes))!=len(codes): raise WorkflowHeld('RD_POOL_CODEBOOK_INVALID')
-        objective=str(item['objective_id'])
+        try:
+            objective=catalogue_identity(item['objective_id'])
+        except ObjectiveIdentityError as exc:
+            raise WorkflowHeld(exc.code) from None
         questions.append(DesignQuestion(qid,'CONFIRMED',body['response_format'],body['stem'],codes,
             (objective,),question_version=version,measurement_specification={
                 'rules':body['measurement_rules'],'question_purpose':body.get('question_purpose'),
@@ -322,7 +326,10 @@ def build_confirmed_pool_context(pool: dict) -> DesignContext:
     return DesignContext('POOL:'+digest({'assessment_id':pool['assessment_id'],
         'confirmation_id':pool['confirmation_id'],'revision':pool['assessment_revision'],
         'context':pool['context_packet_hash'],'questions':[q.as_dict() for q in questions]}),
-        ('O01','O02','O03','O04','O05','O06'),(),
+        ('O01','O02','O03','O04','O05','O06'),
+        tuple(AdditionalObjective(oid,additional_definitions()[oid]['definition'],
+            'OWNER_CONFIRMED_POOL_CATALOGUE_OBJECTIVE',additional_definitions()[oid]['definition'])
+            for oid in sorted({oid for q in questions for oid in q.objective_ids if oid in ADDITIONAL_IDS})),
         tuple(questions),facts,notes=['Entire confirmed pool; multiple questions per objective; no fixed fallback coverage.'])
 
 

@@ -59,15 +59,27 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
         // Plain language on purpose. `reason` separates the two causes the API
         // used to collapse into one `held` state: the feature being switched off
         // versus this respondent not being authorized.
-        message = result.state == 'held'
-            ? result.reason == 'CQ_RUNTIME_DISABLED'
-                  ? 'Questionnaires are not available right now. '
-                        'Please try again later.'
-                  : 'Questionnaires are not open yet. They will appear here '
-                        'once they have been approved.'
-            : result.state == 'empty'
-            ? 'You have no questionnaires to answer right now.'
-            : null;
+        const reasons = {
+          'CQ_FIELDING_AUTHORIZATION_REQUIRED':
+              'The questionnaire is published, but the owner has not enabled customer participation.',
+          'CQ_CONSENT_NOTICE_NOT_APPROVED':
+              'Customer participation is held until the privacy notice and retention policy are authorized.',
+          'CQ_PRODUCTION_CONSENT_VERSION_STALE':
+              'The authorized privacy notice does not match this release. The owner must resolve the policy binding.',
+          'NO_INVITATION_FOR_ACCOUNT':
+              'No questionnaire invitation is assigned to this signed-in account. Publication alone does not invite respondents.',
+        };
+        message =
+            reasons[result.reason] ??
+            (result.state == 'held'
+                ? result.reason == 'CQ_RUNTIME_DISABLED'
+                      ? 'Questionnaires are not available right now. '
+                            'Please try again later.'
+                      : 'Questionnaires are not open yet. They will appear here '
+                            'once they have been approved.'
+                : result.state == 'empty'
+                ? 'You have no questionnaires to answer right now.'
+                : null);
       });
     } on UnauthorizedFailure catch (e) {
       if (mounted) {
@@ -78,18 +90,13 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
       logCqFailure('invitations load', e);
       if (mounted) {
         setState(
-          () => message = cqErrorMessage(
-            e,
-            fallback: _genericLoadError,
-          ),
+          () => message = cqErrorMessage(e, fallback: _genericLoadError),
         );
       }
     } catch (e) {
       logCqFailure('invitations load', e);
       if (mounted) {
-        setState(
-          () => message = _genericLoadError,
-        );
+        setState(() => message = _genericLoadError);
       }
     } finally {
       if (mounted) setState(() => busy = false);

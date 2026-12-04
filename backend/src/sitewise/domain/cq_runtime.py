@@ -152,6 +152,8 @@ def refusal_detail(exc: 'CqRefused') -> dict:
 
 
 def verify_release(manifest, policy, contract, reference):
+    from sitewise.services.dynamic_cq_release import is_dynamic,verify
+    if is_dynamic(manifest):return verify(manifest,policy)
     if manifest.get('contract_version')!='cq-manifest/1' or manifest.get('lane') not in {'BASELINE','ENTREPRENEUR_SPECIFIC'}:
         raise CqRefused('CQ_MANIFEST_INVALID')
     items=manifest.get('questions',[])

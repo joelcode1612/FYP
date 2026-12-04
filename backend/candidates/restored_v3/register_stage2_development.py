@@ -8,10 +8,10 @@ from sitewise.modules.decision_engine.domain.restored_v3_stage2 import VERSION,s
 
 root=Path(__file__).parent
 backup=Path(r'C:\Users\HP\Documents\SiteWise_Design_Deliverables\database_backups\20261201T073215Z')
-receipt=json.loads((backup/'BACKUP_VERIFICATION.json').read_text())
+receipt=json.loads((backup/'BACKUP_VERIFICATION.json').read_text(encoding='utf-8'))
 assert hashlib.sha256(Path(receipt['archive']).read_bytes()).hexdigest()==receipt['sha256']
 assert receipt['full_archive_decode']=='PASS'
-sql=(root/'STAGE2_REGISTRATION_REVIEW.sql').read_text()
+sql=(root/'STAGE2_REGISTRATION_REVIEW.sql').read_text(encoding='utf-8')
 sql=sql.replace('BEGIN;','',1).rsplit('ROLLBACK;',1)[0].replace("'PROPOSED_NOT_AUTHORIZED'","'AUTHORIZED'")
 with create_engine(target(),hide_parameters=True).begin() as c:
     identity=c.execute(text('SELECT current_database(),inet_server_port()')).one()

@@ -76,6 +76,7 @@ def _unavailable(reason: str, detail: str) -> dict:
 def load_findings_state(
     session: Any, *, actor_id: Any, m2_assessment_id: str | None,
     has_measurement: bool = False,
+    restored_sources: dict | None = None,
 ) -> dict:
     """Establish whether findings exist for one M2 assessment, at its revision.
 
@@ -88,6 +89,8 @@ def load_findings_state(
     claim a finding exists because a query failed, and must not claim one does
     not.
     """
+    if restored_sources is not None:
+        return restored_sources['findings']
     if not m2_assessment_id:
         return {'state': 'NO_FINDINGS_RECORDED',
                 'reason_code': 'NO_M2_LINK',

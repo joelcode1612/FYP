@@ -381,6 +381,71 @@ class TransitionDesign:
     version: str = TRANSITION_VERSION
 
 
+# New fields live on a versioned extension, so asdict()/hashes of historical
+# TransitionDesign objects remain byte-for-byte unchanged.
+EGD_TRANSITION_VERSION = 'ar-transition-egd/1'
+EGD_EXECUTION_MODE = 'EGD_CS_READY_SET/1'
+
+
+@dataclass(frozen=True)
+class EvidenceRequirement:
+    requirement_id: str
+    construct: str
+    population: str
+    mandatory: bool
+    applicability: tuple[AnswerCondition, ...] = ()
+    unavailable_reason: str = ''
+    evidence_role: str = 'RESEARCH'
+
+
+@dataclass(frozen=True)
+class EvidenceMapping:
+    question_id: str
+    requirement_id: str
+    substantive_codes: tuple[str, ...]
+    approval_ref: str
+
+
+@dataclass(frozen=True)
+class ReadyQuestionRule:
+    question_id: str
+    item_obligation: str
+    priority: int | None
+    stimulus_versions: tuple[tuple[str, str], ...] = ()
+    availability: str = 'AVAILABLE'
+    unavailable_reason: str = ''
+
+
+@dataclass(frozen=True)
+class ReadySetPolicy:
+    version: str
+    selection_policy_id: str
+    stopping_policy_id: str
+    catalogue_id: str
+    catalogue_version: str
+    catalogue_digest: str
+    catalogue_approval_ref: str
+    requirements: tuple[EvidenceRequirement, ...]
+    mappings: tuple[EvidenceMapping, ...]
+    question_rules: tuple[ReadyQuestionRule, ...]
+    hard_dependencies: tuple[tuple[str, str], ...]
+    priority_mode: str
+    equivalence_approval_refs: tuple[tuple[str, str], ...] = ()
+    alternative_attempt_policy_refs: tuple[tuple[str, str], ...] = ()
+    evidence_completion_policy_id: str = ''
+    allow_supplementary_omission: bool = False
+    allow_incomplete_submission: bool = False
+    group_policy_id: str = ''
+    burden_policy_id: str = ''
+
+
+@dataclass(frozen=True)
+class ReadySetTransitionDesign(TransitionDesign):
+    execution_mode: str = EGD_EXECUTION_MODE
+    ready_set_policy: ReadySetPolicy | None = None
+    version: str = EGD_TRANSITION_VERSION
+
+
 @dataclass(frozen=True)
 class RecordedTransitionAnswer:
     question_id: str
@@ -435,7 +500,8 @@ def validate_transition_design(design: TransitionDesign) -> None:
 
     if not isinstance(design, TransitionDesign):
         refuse('AR_DESIGN_MALFORMED')
-    if (design.version != TRANSITION_VERSION or not isinstance(design.configuration_id, str)
+    expected_version=EGD_TRANSITION_VERSION if isinstance(design,ReadySetTransitionDesign) else TRANSITION_VERSION
+    if (design.version != expected_version or not isinstance(design.configuration_id, str)
             or not design.configuration_id
             or type(design.revision) is not int or design.revision < 0):
         refuse('AR_DESIGN_VERSION_OR_BINDING_INVALID')
@@ -524,7 +590,9 @@ def validate_transition_design(design: TransitionDesign) -> None:
         visited.add(node)
 
     walk(design.start)
-    if visited != nodes:
+    optional_terminals=({t.terminal_id for t in design.terminals if t.kind in {'SCREEN_OUT','EARLY_COMPLETE'}}
+        if isinstance(design,ReadySetTransitionDesign) else set())
+    if visited|optional_terminals != nodes:
         refuse('AR_UNREACHABLE_NODE')
     if any(not edges[q] for q in questions):
         refuse('AR_NONTERMINATING_QUESTION')
@@ -550,6 +618,257 @@ def validate_transition_design(design: TransitionDesign) -> None:
     edges=dependencies
     for q in questions: walk(q)
     edges=transition_edges
+    if isinstance(design,ReadySetTransitionDesign):
+        try:_validate_ready_set_policy(design)
+        except (TypeError,AttributeError):
+            raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED') from None
+
+
+def evidence_catalogue_digest(policy: ReadySetPolicy) -> str:
+    return transition_digest({'catalogue_id':policy.catalogue_id,'catalogue_version':policy.catalogue_version,
+        'requirements':[asdict(r) for r in policy.requirements],
+        'mappings':[asdict(m) for m in policy.mappings],
+        'equivalence_approval_refs':list(policy.equivalence_approval_refs),
+        'alternative_attempt_policy_refs':list(policy.alternative_attempt_policy_refs)})
+
+
+def ready_set_dependencies(design):
+    """Hard edges and evidence/framing sources, never traversal-only wiring."""
+    parents={q.question_id:{c.question_id for c in q.applicability} for q in design.questions}
+    for source,target in design.ready_set_policy.hard_dependencies:parents[target].add(source)
+    requirements={r.requirement_id:r for r in design.ready_set_policy.requirements}
+    for mapping in design.ready_set_policy.mappings:
+        parents[mapping.question_id].update(c.question_id for c in requirements[mapping.requirement_id].applicability
+            if c.question_id!=mapping.question_id)
+    return parents
+
+
+def _validate_ready_set_policy(design):
+    """Configuration integrity, not scientific approval of supplied mappings.
+
+    The normal release/adoption port must resolve the catalogue approval; neither
+    an LLM response nor an HTTP answer can supply this server-owned policy.
+    """
+    p=design.ready_set_policy;questions={q.question_id:q for q in design.questions}
+    def refuse():raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED')
+    if (design.execution_mode!=EGD_EXECUTION_MODE or not isinstance(p,ReadySetPolicy)
+        or p.version!='egd-cs-policy/1' or p.priority_mode not in {'DISABLED','ORDINAL_ASCENDING'}
+        or p.group_policy_id or p.burden_policy_id
+        or any(type(v) is not bool for v in (p.allow_supplementary_omission,p.allow_incomplete_submission))
+        or any(not isinstance(v,str) or not v.strip() for v in
+            (p.selection_policy_id,p.stopping_policy_id,p.catalogue_id,p.catalogue_version,p.catalogue_approval_ref))
+        or not isinstance(p.requirements,tuple) or not p.requirements
+        or not isinstance(p.mappings,tuple) or not isinstance(p.question_rules,tuple)
+        or not isinstance(p.hard_dependencies,tuple) or not isinstance(p.equivalence_approval_refs,tuple)
+        or not isinstance(p.alternative_attempt_policy_refs,tuple)):
+        refuse()
+    if (any(not isinstance(r,EvidenceRequirement) for r in p.requirements)
+        or any(not isinstance(m,EvidenceMapping) for m in p.mappings)
+        or any(not isinstance(r,ReadyQuestionRule) for r in p.question_rules)):refuse()
+    reqs={r.requirement_id:r for r in p.requirements};rules={r.question_id:r for r in p.question_rules}
+    if len(reqs)!=len(p.requirements) or len(rules)!=len(p.question_rules) or set(rules)!=set(questions):refuse()
+    for r in p.requirements:
+        if (any(not isinstance(v,str) or not v.strip() for v in (r.requirement_id,r.construct,r.population))
+            or type(r.mandatory) is not bool or not isinstance(r.applicability,tuple)
+            or not isinstance(r.unavailable_reason,str)
+            or r.evidence_role not in {'RESEARCH','RESPONDENT_QUALIFICATION'}):refuse()
+        for c in r.applicability:
+            if (not isinstance(c,AnswerCondition) or c.question_id not in questions
+                or c.operator not in {'EQ','CONTAINS'} or c.code not in questions[c.question_id].codes):refuse()
+    pairs=set()
+    for m in p.mappings:
+        if (m.question_id not in questions or m.requirement_id not in reqs
+            or not isinstance(m.approval_ref,str) or not m.approval_ref.strip()
+            or not isinstance(m.substantive_codes,tuple) or not m.substantive_codes
+            or len(set(m.substantive_codes))!=len(m.substantive_codes)
+            or any(c not in questions[m.question_id].resolution_codes for c in m.substantive_codes)
+            or (m.question_id,m.requirement_id) in pairs):refuse()
+        pairs.add((m.question_id,m.requirement_id))
+    if {m.question_id for m in p.mappings}!=set(questions):refuse()
+    for r in p.requirements:
+        if not any(m.requirement_id==r.requirement_id for m in p.mappings) and not r.unavailable_reason:refuse()
+    equivalence={}
+    for entry in p.equivalence_approval_refs:
+        if (not isinstance(entry,tuple) or len(entry)!=2 or entry[0] not in reqs
+            or not isinstance(entry[1],str) or not entry[1].strip() or entry[0] in equivalence):refuse()
+        equivalence[entry[0]]=entry[1]
+    for r in p.requirements:
+        if sum(m.requirement_id==r.requirement_id for m in p.mappings)>1 and r.requirement_id not in equivalence:
+            raise TransitionRefused('AR_EGD_EQUIVALENCE_AUTHORITY_REQUIRED')
+    for entry in p.alternative_attempt_policy_refs:
+        if (not isinstance(entry,tuple) or len(entry)!=2 or entry[0] not in reqs
+            or not isinstance(entry[1],str) or not entry[1].strip()):refuse()
+    if len(dict(p.alternative_attempt_policy_refs))!=len(p.alternative_attempt_policy_refs):refuse()
+    if (sum(t.kind=='NORMAL_COMPLETE' for t in design.terminals)!=1
+        or (p.evidence_completion_policy_id and not any(t.kind=='EARLY_COMPLETE'
+            and t.policy_id==p.evidence_completion_policy_id for t in design.terminals))):refuse()
+    for rule in p.question_rules:
+        if (rule.item_obligation not in {'ASK_WHEN_APPLICABLE','EVIDENCE_ONLY'}
+            or (questions[rule.question_id].required and rule.item_obligation!='ASK_WHEN_APPLICABLE')
+            or (p.priority_mode=='DISABLED' and rule.priority is not None)
+            or (p.priority_mode=='ORDINAL_ASCENDING' and (type(rule.priority) is not int or rule.priority<0))
+            or rule.availability not in {'AVAILABLE','UNAVAILABLE'}
+            or (rule.availability=='UNAVAILABLE' and not rule.unavailable_reason)
+            or not isinstance(rule.stimulus_versions,tuple)):refuse()
+        if (any(not isinstance(v,tuple) or len(v)!=2 or any(not isinstance(x,str) or not x for x in v)
+                for v in rule.stimulus_versions)
+            or len({v[0] for v in rule.stimulus_versions})!=len(rule.stimulus_versions)):refuse()
+    for edge in p.hard_dependencies:
+        if (not isinstance(edge,tuple) or len(edge)!=2 or any(q not in questions for q in edge)
+            or edge[0]==edge[1]):refuse()
+    if len(set(p.hard_dependencies))!=len(p.hard_dependencies):refuse()
+    parents=ready_set_dependencies(design);remaining=set(questions);done=set()
+    while remaining:
+        ready={q for q in remaining if parents[q]<=done}
+        if not ready:raise TransitionRefused('AR_CIRCULAR_DEPENDENCY')
+        remaining-=ready;done|=ready
+    if p.catalogue_digest!=evidence_catalogue_digest(p):
+        raise TransitionRefused('AR_EGD_CATALOGUE_BINDING_INVALID')
+
+
+def _ready_condition_state(conditions, answers, questions, skipped):
+    values=[]
+    for condition in conditions:
+        answer=answers.get(condition.question_id)
+        if answer is None:
+            values.append(False if condition.question_id in skipped else None);continue
+        if not answer.codes or any(c not in questions[condition.question_id].resolution_codes for c in answer.codes):
+            values.append(None);continue
+        values.append(answer.codes==(condition.code,) if condition.operator=='EQ' else condition.code in answer.codes)
+    return None if None in values else all(values)
+
+
+def ready_set_answer_context(design,manifest,question_id,latest):
+    """Dependency event identity prevents A→B→A resurrection; unrelated events
+    deliberately do not participate. This is a new-mode context contract only.
+    """
+    dependencies=ready_set_dependencies(design);closure=set();pending=list(dependencies[question_id])
+    while pending:
+        source=pending.pop()
+        if source not in closure:closure.add(source);pending.extend(dependencies[source])
+    rule=next(r for r in design.ready_set_policy.question_rules if r.question_id==question_id)
+    question=next(q for q in manifest['questions'] if q['id']==question_id)
+    return transition_digest({'version':'egd-answer-context/1','manifest':manifest['version'],
+        'policy':manifest['policy_version'],'design':transition_digest(design),
+        'question_id':question_id,'question_version':question['version'],
+        'stimulus_versions':list(rule.stimulus_versions),
+        'source_events':[(q,str(latest[q]['id']) if q in latest else None) for q in sorted(closure)]})
+
+
+def _execute_ready_set(design, *, authority, answers, fingerprint,blocked_questions=()):
+    """Versioned ready-set branch of the existing TransitionDesign interpreter."""
+    p=design.ready_set_policy;questions={q.question_id:q for q in design.questions}
+    rules={r.question_id:r for r in p.question_rules};recorded={a.question_id:a for a in answers}
+    parents=ready_set_dependencies(design);skipped=set();applicability={}
+    # Propagate definite inapplicability, never interpreting a missing answer as NO.
+    for _ in range(len(questions)+1):
+        changed=False
+        for qid in sorted(questions):
+            state=_ready_condition_state(questions[qid].applicability,recorded,questions,skipped)
+            applicability[qid]=state
+            if state is False and qid not in skipped:skipped.add(qid);changed=True
+        if not changed:break
+    for qid in recorded:
+        if (rules[qid].availability!='AVAILABLE' or applicability[qid] is not True
+            or not parents[qid]<=set(recorded)|skipped):
+            raise TransitionRefused('AR_ANSWER_CONTEXT_UNVERIFIED')
+    evidence=[];unresolved=set();mandatory=set()
+    for requirement in sorted(p.requirements,key=lambda r:r.requirement_id):
+        applicable=_ready_condition_state(requirement.applicability,recorded,questions,skipped)
+        proof=[]
+        if applicable is True:
+            for mapping in p.mappings:
+                a=recorded.get(mapping.question_id)
+                if (mapping.requirement_id==requirement.requirement_id and a and a.codes
+                    and all(c in mapping.substantive_codes for c in a.codes)):
+                    proof.append({'question_id':a.question_id,'event_id':a.event_id,'mapping_approval_ref':mapping.approval_ref})
+        state=('INAPPLICABLE' if applicable is False else 'RESOLVED' if proof else
+            'APPLICABILITY_UNRESOLVED' if applicable is None else
+            'UNAVAILABLE' if requirement.unavailable_reason else 'UNRESOLVED')
+        if state not in {'INAPPLICABLE','RESOLVED'}:
+            unresolved.add(requirement.requirement_id)
+            if requirement.mandatory:mandatory.add(requirement.requirement_id)
+        evidence.append({'requirement_id':requirement.requirement_id,'state':state,'mandatory':requirement.mandatory,
+            'proof':sorted(proof,key=lambda v:v['question_id']),'reason':requirement.unavailable_reason or None})
+    necessary=set();mandatory_targets=set()
+    for qid in questions:
+        mapped={m.requirement_id for m in p.mappings if m.question_id==qid}
+        if mapped&mandatory:mandatory_targets.add(qid)
+        if rules[qid].item_obligation=='ASK_WHEN_APPLICABLE' or mapped&unresolved:necessary.add(qid)
+    # Necessary prerequisite questions inherit the mandatory tier, never a score.
+    mandatory_paths=set(mandatory_targets)
+    pending=list(mandatory_targets)
+    while pending:
+        for source in parents[pending.pop()]:
+            if source not in mandatory_paths:mandatory_paths.add(source);pending.append(source)
+    necessary|=mandatory_paths
+    pending=list(necessary)
+    while pending:
+        for source in parents[pending.pop()]:
+            if source not in necessary:necessary.add(source);pending.append(source)
+    eligibility={};ready=[]
+    for qid in sorted(questions):
+        mapped={m.requirement_id for m in p.mappings if m.question_id==qid}&unresolved
+        refusal_alternatives={m.requirement_id for m in p.mappings if m.requirement_id in mapped
+            and m.question_id!=qid and m.question_id in recorded and (not recorded[m.question_id].codes
+                or any(c not in m.substantive_codes for c in recorded[m.question_id].codes))}
+        if qid in recorded:state='ATTEMPT_RESOLVED'
+        elif qid in skipped:state='INAPPLICABLE'
+        elif rules[qid].availability=='UNAVAILABLE':state='UNAVAILABLE'
+        elif qid in blocked_questions:state='TEMPORARILY_BLOCKED'
+        elif applicability[qid] is None or not parents[qid]<=set(recorded)|skipped:state='TEMPORARILY_BLOCKED'
+        elif (rules[qid].item_obligation=='EVIDENCE_ONLY' and refusal_alternatives
+            and not refusal_alternatives<=set(dict(p.alternative_attempt_policy_refs))):state='ALTERNATIVE_ATTEMPT_NOT_AUTHORIZED'
+        elif qid not in necessary:state='EVIDENCE_ALREADY_RESOLVED'
+        else:state='ELIGIBLE';ready.append(qid)
+        eligibility[qid]=state
+    def ranking(qid):
+        return (0 if qid in mandatory_paths else 1,)+((rules[qid].priority,) if p.priority_mode=='ORDINAL_ASCENDING' else ())+ (qid,)
+    ready.sort(key=ranking)
+    trace=[{'question_id':q,'state':'SKIP_NOT_APPLICABLE' if state=='INAPPLICABLE' else state,
+        **({'event_id':recorded[q].event_id} if q in recorded else {}),
+        **({'reason':rules[q].unavailable_reason} if state=='UNAVAILABLE' else {})}
+        for q,state in eligibility.items()]
+    def result(status,next_id=None,reason=None,policy_id=None):
+        body={'version':design.version,'execution_mode':design.execution_mode,'design_digest':fingerprint,
+            'configuration_id':design.configuration_id,'revision':design.revision,
+            'authority_receipt':authority.receipt,'scope':authority.scope,
+            'answer_digest':transition_digest([asdict(a) for a in sorted(answers,key=lambda a:a.question_id)]),
+            'status':status,'next_question_id':next_id,'reason':reason,'policy_id':policy_id,
+            'can_submit':status in {'NORMAL_COMPLETE','EARLY_COMPLETE','SCREEN_OUT'} or
+                (status=='EVIDENCE_INSUFFICIENT' and p.allow_incomplete_submission),
+            'ready_set':ready,'ranking':[{'question_id':q,'rank':list(ranking(q))} for q in ready],
+            'eligibility':eligibility,'evidence':evidence,'unresolved_mandatory':sorted(mandatory),
+            'catalogue_digest':p.catalogue_digest,'selection_policy_id':p.selection_policy_id,
+            'stopping_policy_id':p.stopping_policy_id,'trace':trace}
+        return {**body,'execution_digest':transition_digest(body)}
+    permitted={t.policy_id:t for t in design.terminals if t.policy_id}
+    for policy in authority.policies:
+        if policy.kind=='SCREEN_OUT' and policy.policy_id in permitted and permitted[policy.policy_id].kind=='SCREEN_OUT':
+            if _ready_condition_state(policy.conditions,recorded,questions,skipped) is True:
+                return result('SCREEN_OUT',reason='INDEPENDENT_QUALIFICATION_POLICY',policy_id=policy.policy_id)
+    outstanding_items={q for q in questions if rules[q].item_obligation=='ASK_WHEN_APPLICABLE'
+        and q not in recorded and q not in skipped}
+    if not mandatory and not outstanding_items and p.allow_supplementary_omission and p.evidence_completion_policy_id:
+        authorized=next((a for a in authority.policies if a.kind=='EARLY_COMPLETE'
+            and a.policy_id==p.evidence_completion_policy_id and a.policy_id in permitted),None)
+        if authorized and _ready_condition_state(authorized.conditions,recorded,questions,skipped) is True:
+            return result('EARLY_COMPLETE',reason='ADOPTED_EVIDENCE_SUFFICIENCY',policy_id=authorized.policy_id)
+    if ready:return result('AWAITING_ANSWER',ready[0],reason='GOVERNED_READY_SET')
+    blocked={q for q,s in eligibility.items() if s=='TEMPORARILY_BLOCKED'}
+    # Unanswered sources can still be supplied. A refused source cannot be
+    # manufactured or coerced into substantive evidence.
+    # A blocked descendant cannot turn a definitely unavailable ancestor into a
+    # recoverable blocker. Only the trusted runtime can identify a temporary
+    # external gate (e.g. stimulus not yet presented).
+    recoverable=any(q in necessary and q not in recorded and q not in skipped
+        and rules[q].availability=='AVAILABLE' for q in blocked_questions)
+    if recoverable:return result('HOLD_BLOCKED',reason='UNRESOLVED_HARD_PREREQUISITE')
+    unfinished={q for q in necessary if q not in recorded and q not in skipped}
+    if mandatory or outstanding_items or unfinished:
+        return result('EVIDENCE_INSUFFICIENT',reason='NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS')
+    if blocked:return result('HOLD_BLOCKED',reason='UNRESOLVED_APPLICABILITY')
+    return result('NORMAL_COMPLETE',reason='DECLARED_COLLECTION_SCOPE_COMPLETE')
 
 
 def _transition_conditions(conditions, answers,not_applicable=frozenset()):
@@ -571,7 +890,7 @@ def _transition_conditions(conditions, answers,not_applicable=frozenset()):
 
 def execute_test_transitions(design: TransitionDesign, *, authority: TransitionTestAuthority,
                              configuration_id: str, revision: int,
-                             answers: tuple[RecordedTransitionAnswer, ...] = ()) -> dict:
+                             answers: tuple[RecordedTransitionAnswer, ...] = (),blocked_questions=()) -> dict:
     """Replay recorded answers from the start; return one next question or terminal.
 
     No persistence, provider calls, selector fallback, public endpoint or ordinary
@@ -581,10 +900,39 @@ def execute_test_transitions(design: TransitionDesign, *, authority: TransitionT
     if not isinstance(authority,TransitionTestAuthority):
         raise TransitionRefused('AR_DESIGN_UNAUTHORIZED')
     return _execute_transitions(design,authority=authority,configuration_id=configuration_id,
-                                revision=revision,answers=answers)
+                                revision=revision,answers=answers,blocked_questions=blocked_questions)
 
 
-def _execute_transitions(design, *, authority,configuration_id,revision,answers=()):
+def validate_terminal_policies(design,policies):
+    questions={q.question_id:q for q in design.questions}
+    if not isinstance(policies,tuple) or any(not isinstance(p,AuthorizedTerminalPolicy) for p in policies):
+        raise TransitionRefused('AR_POLICY_INVALID')
+    for p in policies:
+        if (not isinstance(p.policy_id,str) or not p.policy_id or not isinstance(p.kind,str)
+            or p.kind not in {'SCREEN_OUT','EARLY_COMPLETE'}
+            or not isinstance(p.conditions,tuple) or (not p.conditions and not (
+                isinstance(design,ReadySetTransitionDesign) and p.kind=='EARLY_COMPLETE'
+                and p.policy_id==design.ready_set_policy.evidence_completion_policy_id))):
+            raise TransitionRefused('AR_POLICY_INVALID')
+        for c in p.conditions:
+            if (not isinstance(c,AnswerCondition) or not isinstance(c.question_id,str)
+                or c.question_id not in questions or not isinstance(c.operator,str) or c.operator not in {'EQ','CONTAINS'}
+                or c.code not in questions[c.question_id].codes):raise TransitionRefused('AR_POLICY_INVALID')
+        if isinstance(design,ReadySetTransitionDesign) and p.kind=='SCREEN_OUT':
+            qualification_ids={r.requirement_id for r in design.ready_set_policy.requirements
+                if r.evidence_role=='RESPONDENT_QUALIFICATION'}
+            qualification_questions={m.question_id for m in design.ready_set_policy.mappings
+                if m.requirement_id in qualification_ids}
+            if any(c.question_id not in qualification_questions for c in p.conditions):
+                raise TransitionRefused('AR_INDEPENDENT_QUALIFICATION_AUTHORITY_REQUIRED')
+    by_id={p.policy_id:p for p in policies}
+    if len(by_id)!=len(policies):raise TransitionRefused('AR_POLICY_INVALID')
+    if isinstance(design,ReadySetTransitionDesign) and any(not any(t.policy_id==p.policy_id and t.kind==p.kind
+        for t in design.terminals) for p in policies):raise TransitionRefused('AR_TERMINATION_UNAUTHORIZED')
+    return by_id
+
+
+def _execute_transitions(design, *, authority,configuration_id,revision,answers=(),blocked_questions=()):
     validate_transition_design(design)
     fingerprint = transition_digest(design)
     authorized_type=((isinstance(authority,TransitionTestAuthority) and authority.scope=='INTERNAL_TEST_ONLY')
@@ -598,24 +946,13 @@ def _execute_transitions(design, *, authority,configuration_id,revision,answers=
             or authority.configuration_id != configuration_id or authority.revision != revision):
         raise TransitionRefused('AR_CONFIGURATION_STALE')
     questions = {q.question_id: q for q in design.questions}
+    if (not isinstance(blocked_questions,tuple) or any(not isinstance(q,str) for q in blocked_questions)
+        or len(set(blocked_questions))!=len(blocked_questions)
+        or any(q not in questions for q in blocked_questions)
+        or (blocked_questions and not isinstance(design,ReadySetTransitionDesign))):
+        raise TransitionRefused('AR_EGD_RUNTIME_ELIGIBILITY_INVALID')
     terminals = {t.terminal_id: t for t in design.terminals}
-    if not isinstance(authority.policies, tuple) or any(
-            not isinstance(p, AuthorizedTerminalPolicy) for p in authority.policies):
-        raise TransitionRefused('AR_POLICY_INVALID')
-    for p in authority.policies:
-        if (not isinstance(p.policy_id, str) or not p.policy_id or not isinstance(p.kind, str)
-                or p.kind not in {'SCREEN_OUT', 'EARLY_COMPLETE'}
-                or not isinstance(p.conditions, tuple) or not p.conditions):
-            raise TransitionRefused('AR_POLICY_INVALID')
-        for c in p.conditions:
-            if (not isinstance(c, AnswerCondition) or not isinstance(c.question_id, str)
-                    or c.question_id not in questions or not isinstance(c.operator, str)
-                    or c.operator not in {'EQ', 'CONTAINS'}
-                    or c.code not in questions[c.question_id].codes):
-                raise TransitionRefused('AR_POLICY_INVALID')
-    policies = {p.policy_id: p for p in authority.policies}
-    if len(policies) != len(authority.policies):
-        raise TransitionRefused('AR_POLICY_INVALID')
+    policies=validate_terminal_policies(design,authority.policies)
     if not isinstance(answers, tuple):
         raise TransitionRefused('AR_ANSWER_MALFORMED')
     event_ids, answer_ids = set(), set()
@@ -632,6 +969,9 @@ def _execute_transitions(design, *, authority,configuration_id,revision,answers=
             raise TransitionRefused('AR_INVALID_ANSWER_CODE')
         answer_ids.add(a.question_id)
         event_ids.add(a.event_id)
+    if isinstance(design,ReadySetTransitionDesign):
+        return _execute_ready_set(design,authority=authority,answers=answers,fingerprint=fingerprint,
+            blocked_questions=blocked_questions)
     resolved, visited, trace = {}, set(), []
     not_applicable=set()
     current, index = design.start, 0
@@ -696,20 +1036,43 @@ def transition_design_from_dict(body):
     """Decode the pinned server-side representation, then validate the full DAG."""
     try:
         condition=lambda c:AnswerCondition(**c)
-        design=TransitionDesign(configuration_id=body['configuration_id'],revision=body['revision'],
+        extras={}
+        cls=TransitionDesign
+        if body.get('version')==EGD_TRANSITION_VERSION:
+            if body.get('execution_mode')!=EGD_EXECUTION_MODE:raise ValueError('mode')
+            cls=ReadySetTransitionDesign
+            extras={'execution_mode':body['execution_mode'],'ready_set_policy':ready_set_policy_from_dict(body['ready_set_policy'])}
+        elif 'execution_mode' in body or 'ready_set_policy' in body:
+            raise ValueError('unsupported mode')
+        if set(body)-set(cls.__dataclass_fields__):raise ValueError('unknown design field')
+        design=cls(configuration_id=body['configuration_id'],revision=body['revision'],
             start=body['start'],version=body['version'],
             questions=tuple(TransitionQuestion(**{**q,'codes':tuple(q['codes']),
                 'resolution_codes':tuple(q['resolution_codes']),
                 'applicability':tuple(condition(c) for c in q['applicability'])}) for q in body['questions']),
             transitions=tuple(QuestionTransition(**{**e,'conditions':tuple(condition(c) for c in e['conditions'])}) for e in body['transitions']),
-            terminals=tuple(TransitionTerminal(**t) for t in body['terminals']))
+            terminals=tuple(TransitionTerminal(**t) for t in body['terminals']),**extras)
     except (KeyError,TypeError,ValueError):
         raise TransitionRefused('AR_DESIGN_MALFORMED') from None
     validate_transition_design(design)
     return design
 
 
-def compile_confirmed_pool_design(context,candidates,*,revision):
+def ready_set_policy_from_dict(body):
+    try:
+        return ReadySetPolicy(**{**body,
+            'requirements':tuple(EvidenceRequirement(**{**r,'applicability':tuple(AnswerCondition(**c)
+                for c in r.get('applicability',[]))}) for r in body['requirements']),
+            'mappings':tuple(EvidenceMapping(**{**m,'substantive_codes':tuple(m['substantive_codes'])}) for m in body['mappings']),
+            'question_rules':tuple(ReadyQuestionRule(**{**r,'stimulus_versions':tuple(tuple(v) for v in r.get('stimulus_versions',[]))}) for r in body['question_rules']),
+            'hard_dependencies':tuple(tuple(e) for e in body['hard_dependencies']),
+            'alternative_attempt_policy_refs':tuple(tuple(e) for e in body.get('alternative_attempt_policy_refs',[])),
+            'equivalence_approval_refs':tuple(tuple(e) for e in body.get('equivalence_approval_refs',[]))})
+    except (KeyError,TypeError,ValueError):
+        raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED') from None
+
+
+def compile_confirmed_pool_design(context,candidates,*,revision,ready_set_policy=None,terminal_policies=()):
     """Compile admitted classifications to the existing DAG; grants no adoption."""
     questions={q.question_id:q for q in context.questions}
     if not questions or any(q.origin!='CONFIRMED' for q in questions.values()):
@@ -726,6 +1089,9 @@ def compile_confirmed_pool_design(context,candidates,*,revision):
         else:
             if candidate.logical_operator!='ALL' or any(e.effect!='ADMIT' for e in candidate.routing_effects):
                 raise TransitionRefused('AR_CONDITION_NOT_COMPILABLE')
+            from sitewise.project1.routing_design_contract import pool_compiler_defects
+            if pool_compiler_defects(candidate.model_dump(),context):
+                raise TransitionRefused('AR_CONDITION_NOT_COMPILABLE')
             for c in candidate.cause_conditions:
                 spec=context.facts.get(c.fact)
                 if not spec or c.operator!='IS_TRUE' or '_C' not in c.fact:
@@ -740,7 +1106,7 @@ def compile_confirmed_pool_design(context,candidates,*,revision):
                     raise TransitionRefused('AR_CONTRADICTORY_CONDITIONS')
         dispositions[target]=candidate.candidate_id;conditions[target]=tuple(resolved)
     if set(dispositions)!=set(questions): raise TransitionRefused('AR_POOL_DISPOSITIONS_INCOMPLETE')
-    ordered=[];pending=list(questions)
+    ordered=[];pending=sorted(questions) if ready_set_policy is not None else list(questions)
     while pending:
         ready=[qid for qid in pending if all(c.question_id in ordered for c in conditions[qid])]
         if not ready: raise TransitionRefused('AR_CIRCULAR_DEPENDENCY')
@@ -752,21 +1118,73 @@ def compile_confirmed_pool_design(context,candidates,*,revision):
     edges=tuple(QuestionTransition(qid,ordered[i+1] if i+1<len(ordered) else terminal) for i,qid in enumerate(ordered))
     design=TransitionDesign(context.configuration_id,revision,ordered[0],nodes,edges,
         (TransitionTerminal(terminal,'NORMAL_COMPLETE','All applicable confirmed-pool questions resolved.'),))
+    if ready_set_policy is not None:
+        design=bind_ready_set_policy(design,context,ready_set_policy,terminal_policies)
     validate_transition_design(design)
     return design
 
 
-def execute_release_transitions(design, *, grant,release,answers=()):
+def bind_ready_set_policy(design,context,policy,terminal_policies=()):
+    """Compile a reviewed policy onto the same confirmed graph, not a new engine."""
+    if not isinstance(policy,ReadySetPolicy):raise TransitionRefused('AR_EGD_POLICY_INCOMPLETE_OR_UNSUPPORTED')
+    if {q.question_id for q in design.questions}!={q.question_id for q in context.questions}:
+        raise TransitionRefused('AR_RELEASE_QUESTION_SET_MISMATCH')
+    from dataclasses import replace
+    canonical_codes={}
+    for question in context.questions:
+        rules=(question.measurement_specification or {}).get('rules') or {}
+        substantive=rules.get('denominator_codes');non=rules.get('non_substantive_codes')
+        if (not isinstance(substantive,list) or not isinstance(non,list)
+            or set(substantive)&set(non) or set(substantive)|set(non)!=set(question.codes)):
+            raise TransitionRefused('AR_EGD_MEASUREMENT_BINDING_REQUIRED')
+        canonical_codes[question.question_id]=tuple(c for c in question.codes if c in substantive)
+    nodes=tuple(replace(q,resolution_codes=canonical_codes[q.question_id]) for q in design.questions)
+    extra=tuple(TransitionTerminal('POLICY_'+str(i),p.kind,'Explicitly adopted terminal policy',p.policy_id)
+        for i,p in enumerate(terminal_policies))
+    bound=ReadySetTransitionDesign(context.configuration_id,design.revision,design.start,nodes,design.transitions,
+        tuple(t for t in design.terminals if t.kind=='NORMAL_COMPLETE')+extra,ready_set_policy=policy)
+    validate_transition_design(bound)
+    validate_terminal_policies(bound,terminal_policies)
+    if any(e.conditions for e in design.transitions):
+        raise TransitionRefused('AR_EGD_TYPED_EDGE_REVIEW_REQUIRED')
+    parents=ready_set_dependencies(bound);ordered=[];pending=set(parents)
+    while pending:
+        ready=sorted(q for q in pending if parents[q]<=set(ordered))
+        if not ready:raise TransitionRefused('AR_CIRCULAR_DEPENDENCY')
+        ordered.extend(ready);pending-=set(ready)
+    terminal=next(t.terminal_id for t in bound.terminals if t.kind=='NORMAL_COMPLETE')
+    by_id={q.question_id:q for q in nodes}
+    bound=replace(bound,start=ordered[0],questions=tuple(by_id[q] for q in ordered),
+        transitions=tuple(QuestionTransition(q,ordered[i+1] if i+1<len(ordered) else terminal) for i,q in enumerate(ordered)))
+    validate_transition_design(bound)
+    return bound
+
+
+def execute_release_transitions(design, *, grant,release,answers=(),blocked_questions=()):
     """Reuse the same interpreter after the actual CQ release authority passes."""
     from sitewise.services.ports.cq_store_port import CqGrant
-    if (not isinstance(grant,CqGrant) or grant.scope!='PRODUCTION' or not grant.receipt
-        or grant.production_fielding_authorized is not True or release.get('source_class')!='ADOPTED'):
+    production=(isinstance(grant,CqGrant) and grant.scope=='PRODUCTION' and grant.receipt
+        and grant.production_fielding_authorized is True and release.get('source_class')=='ADOPTED')
+    synthetic=(isinstance(grant,CqGrant) and grant.scope=='ISOLATED_TEST' and grant.receipt
+        and not grant.production_fielding_authorized and release.get('source_class')=='SYNTHETIC_FIXTURE'
+        and (grant.measurement_context or {}).get('synthetic_execution_run_id')
+            ==(release.get('manifest_json',{}).get('synthetic_test') or {}).get('run_id')
+        and bool((grant.measurement_context or {}).get('synthetic_execution_run_id')))
+    if not (production or synthetic):
         raise TransitionRefused('AR_PRODUCTION_RELEASE_UNAUTHORIZED')
     bundle=release['policy_json'].get('confirmed_pool_transitions') or {}
     if (bundle.get('design_digest')!=transition_digest(design) or not bundle.get('adoption_ids')
         or transition_digest(bundle.get('design'))!=transition_digest(design)):
         raise TransitionRefused('AR_ADOPTED_DESIGN_BINDING_MISMATCH')
+    policies=()
+    if isinstance(design,ReadySetTransitionDesign):
+        try:
+            policies=tuple(AuthorizedTerminalPolicy(p['policy_id'],p['kind'],tuple(AnswerCondition(**c)
+                for c in p['conditions'])) for p in bundle.get('terminal_policies',[]))
+        except (KeyError,TypeError):raise TransitionRefused('AR_POLICY_INVALID') from None
+        if not bundle.get('evidence_catalogue_adoption_ids'):
+            raise TransitionRefused('AR_EGD_CATALOGUE_AUTHORITY_REQUIRED')
     authority=TransitionReleaseAuthority(transition_digest(design),design.configuration_id,
-        design.revision,grant.receipt)
+        design.revision,grant.receipt,policies)
     return _execute_transitions(design,authority=authority,configuration_id=design.configuration_id,
-        revision=design.revision,answers=answers)
+        revision=design.revision,answers=answers,blocked_questions=blocked_questions)

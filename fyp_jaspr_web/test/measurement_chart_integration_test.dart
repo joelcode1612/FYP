@@ -9,7 +9,7 @@ import 'package:sitewise_jaspr_web/features/assessment/data/measurement_chart_pr
 import 'package:sitewise_jaspr_web/features/assessment/data/q01_synthetic_preview.dart';
 import 'package:sitewise_jaspr_web/features/assessment/presentation/pages/assessment_report_view.dart';
 
-/// RP-02/RP-04 — the real EE-01 measurement readback, inside the existing
+/// RP-02/RP-04 — the real EE-01 measurement preview, inside the existing
 /// report.
 ///
 /// These tests assert three things and nothing more: that the payload is a
@@ -164,7 +164,7 @@ void main() {
     });
   });
 
-  group('RP-04 measurement readback inside the existing report', () {
+  group('RP-04 measurement preview inside the existing report', () {
     testComponents('renders beside the held R03 notice and the Q01 demo',
         (tester) {
       tester.pumpComponent(_report(
@@ -177,15 +177,15 @@ void main() {
       expect(find.text('05'), findsComponents);
 
       // R03 keeps its held state — the readback is added, not substituted.
-      expect(find.text('R03 · Concept intent distribution — held'),
+      expect(find.text('Concept interest — results unavailable'),
           findsOneComponent);
 
       // The measurement card, in the report's own card style. "Findings
       // withheld" appears twice by design: the card's provenance pill and the
       // chart figure's own notice title.
-      expect(find.textContaining('Q05 · d01 concept intent — measurement readback'),
+      expect(find.textContaining('Q05 · d01 concept intent — measurement preview'),
           findsOneComponent);
-      expect(find.text('Findings withheld'), findsNComponents(2));
+      expect(find.text('Results unavailable'), findsNComponents(2));
 
       // The real funnel is printed, from the persisted snapshot.
       expect(
@@ -217,10 +217,10 @@ void main() {
         (tester) {
       tester.pumpComponent(_report());
 
-      expect(find.textContaining('measurement readback'), findsNothing);
-      expect(find.text('Findings withheld'), findsNothing);
+      expect(find.textContaining('measurement preview'), findsNothing);
+      expect(find.text('Results unavailable'), findsNothing);
       // The held R03 state remains, exactly as before this change.
-      expect(find.text('R03 · Concept intent distribution — held'),
+      expect(find.text('Concept interest — results unavailable'),
           findsOneComponent);
     });
   });

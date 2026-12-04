@@ -1,0 +1,2176 @@
+[
+  {
+    "scenario": "Substantive answers resolve every mandatory evidence target",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "YES"
+        ]
+      },
+      {
+        "question_id": "b",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "0d3f89ff90e78ca07d85d9f25f805d682abd7c0405e371849b112e6b0f280f47"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "f4ad5f740e3809517825b543734b558a941188daee844442aee334f4b1c94d98",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "b",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "69a8fefdbb86b184bb97b955c322ab902846a6013695e6e286850a5740bfea32"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4eef753d8f7edb066b9fbdb16ea8245844c534dd4c1a472cf016b914d7b014c4",
+        "status": "NORMAL_COMPLETE",
+        "next_question_id": null,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null,
+        "can_submit": true,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ATTEMPT_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "b",
+                "event_id": "b1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "b1"
+          }
+        ],
+        "execution_digest": "4eeb33fc9505fbfa5aa0e1281e6404700b969057e55ad548e8b76b7c39dcdd3a"
+      }
+    ],
+    "outcome": "NORMAL_COMPLETE"
+  },
+  {
+    "scenario": "Negative substantive preference is evidence, not screen-out",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "NO"
+        ]
+      },
+      {
+        "question_id": "b",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "0d3f89ff90e78ca07d85d9f25f805d682abd7c0405e371849b112e6b0f280f47"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "e4633c0866d2cb2b80048ca41015aa179da10cb2b067d054dbe5701c53ba5a65",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "b",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "2bb7f0062dda8dad57554ef7971deadfb67c877dd83218a975d50d9d76704984"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "e2b5b0c937afec6623b79e6551917d4ea245a5d0e624b6bf0c9a04bf0a49e2fa",
+        "status": "NORMAL_COMPLETE",
+        "next_question_id": null,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null,
+        "can_submit": true,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ATTEMPT_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "b",
+                "event_id": "b1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "b1"
+          }
+        ],
+        "execution_digest": "e0a9bd7248381661ec9763df455f79fe97ec8fb0cd7e2f85e90061964fc47779"
+      }
+    ],
+    "outcome": "NORMAL_COMPLETE"
+  },
+  {
+    "scenario": "Uncertainty resolves item attempt but not evidence",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "UNSURE"
+        ]
+      },
+      {
+        "question_id": "b",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "0d3f89ff90e78ca07d85d9f25f805d682abd7c0405e371849b112e6b0f280f47"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "1b86cd6b78d98c17f62a467e0c4e03e2e44a755f6fff48652a0cbed0498b171a",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "b",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "a2f60d91955d48784ac64a05f3828bb75290bfa89d6bf0c56ea48e39bae1167a"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "9db015b49ce208413f352dd6a6741057a36e2a709315d676f06b26b23053f4a6",
+        "status": "EVIDENCE_INSUFFICIENT",
+        "next_question_id": null,
+        "reason": "NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ATTEMPT_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "b",
+                "event_id": "b1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "b1"
+          }
+        ],
+        "execution_digest": "6a3023a2d15dcf3bbf0459b4f4dd7919a7c8bf29874a23773cb7b140833b0b22"
+      }
+    ],
+    "outcome": "EVIDENCE_INSUFFICIENT"
+  },
+  {
+    "scenario": "Refusal is not substantive and does not create screen-out",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "REFUSED"
+        ]
+      },
+      {
+        "question_id": "b",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "0d3f89ff90e78ca07d85d9f25f805d682abd7c0405e371849b112e6b0f280f47"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "fe03fbb9322728e61c81fc250745b0373de688054adbbc58903afaf00af91da5",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "b",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "8e29b3a9210e2cfcc63dd61738602e154e262b2d59ba38d4c08f20cfba709671"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "666fa6f6555d3fff495e7116552c942bb6682c6fa36fe4c28083e2f13f626e35",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "734d0d6477b14602324d828bc2b1787a51d05fbf3ea70a967547a468a0359b5c",
+        "status": "EVIDENCE_INSUFFICIENT",
+        "next_question_id": null,
+        "reason": "NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ATTEMPT_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "b",
+                "event_id": "b1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a"
+        ],
+        "catalogue_digest": "dde0b7ffd751b42b37acc6a8c1f9493c1b4c7bc71a332a2e2e194ad7e092b998",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "b1"
+          }
+        ],
+        "execution_digest": "81fbf61579dd7c507f83b1d787f9d1d2e8f2a8d1f81c0b021f2b9a8f4a77ec44"
+      }
+    ],
+    "outcome": "EVIDENCE_INSUFFICIENT"
+  },
+  {
+    "scenario": "Unavailable mandatory stimulus, all actionable work exhausted",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "YES"
+        ]
+      },
+      {
+        "question_id": "b",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "4d5d1f1cbdfe2b2b1628e307544d94889d46b70f737b4917779cb73dd9dab835",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "EXACT_OFFER",
+            "state": "UNAVAILABLE",
+            "mandatory": true,
+            "proof": [],
+            "reason": "Required offer not supplied"
+          },
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "EXACT_OFFER",
+          "R_a",
+          "R_b"
+        ],
+        "catalogue_digest": "ca31167c536f8207a298478eccbcab445eb58d3f235da3c406e6a247fdfab8c7",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "259081f3a29da577796cf368cee80f0494109fd4c72834633b3d1d5619bbe6c5"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "4d5d1f1cbdfe2b2b1628e307544d94889d46b70f737b4917779cb73dd9dab835",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "f4ad5f740e3809517825b543734b558a941188daee844442aee334f4b1c94d98",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "b",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "EXACT_OFFER",
+            "state": "UNAVAILABLE",
+            "mandatory": true,
+            "proof": [],
+            "reason": "Required offer not supplied"
+          },
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "EXACT_OFFER",
+          "R_b"
+        ],
+        "catalogue_digest": "ca31167c536f8207a298478eccbcab445eb58d3f235da3c406e6a247fdfab8c7",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "dfa825d6f833e0d9ca66140a380450dddd88b42febb4d119145210da66bc57a5"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "4d5d1f1cbdfe2b2b1628e307544d94889d46b70f737b4917779cb73dd9dab835",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4eef753d8f7edb066b9fbdb16ea8245844c534dd4c1a472cf016b914d7b014c4",
+        "status": "EVIDENCE_INSUFFICIENT",
+        "next_question_id": null,
+        "reason": "NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ATTEMPT_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "EXACT_OFFER",
+            "state": "UNAVAILABLE",
+            "mandatory": true,
+            "proof": [],
+            "reason": "Required offer not supplied"
+          },
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "b",
+                "event_id": "b1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "EXACT_OFFER"
+        ],
+        "catalogue_digest": "ca31167c536f8207a298478eccbcab445eb58d3f235da3c406e6a247fdfab8c7",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "b1"
+          }
+        ],
+        "execution_digest": "ecda940321bbb68d30c2a5ba4a67e1e96c2287bef4e4bde4d99179ab13464bd8"
+      }
+    ],
+    "outcome": "EVIDENCE_INSUFFICIENT"
+  },
+  {
+    "scenario": "Approved fixture alternative omitted after substantive evidence",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "cff88c43813521907d9b2101b84a33ecbe8817fe2cc13d8aca1e6d0f50d6eeb1",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a"
+        ],
+        "catalogue_digest": "5a811a43ba76805d5bbd1d2c6d28a2ed65cbbc00a0c6cdaebfa2810d6b6e1a6d",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "187e2fba3548e7e132ff6d91e272e506d7d8049f01116e64a058d4dce36de8f8"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "cff88c43813521907d9b2101b84a33ecbe8817fe2cc13d8aca1e6d0f50d6eeb1",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "f4ad5f740e3809517825b543734b558a941188daee844442aee334f4b1c94d98",
+        "status": "NORMAL_COMPLETE",
+        "next_question_id": null,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null,
+        "can_submit": true,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "EVIDENCE_ALREADY_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "TEST-ONLY"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [],
+        "catalogue_digest": "5a811a43ba76805d5bbd1d2c6d28a2ed65cbbc00a0c6cdaebfa2810d6b6e1a6d",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "EVIDENCE_ALREADY_RESOLVED"
+          }
+        ],
+        "execution_digest": "c72ab665b4aa92ad6db54d81e9933bf77a17e80d1427b4544eebf2569bbd5a25"
+      }
+    ],
+    "outcome": "NORMAL_COMPLETE"
+  },
+  {
+    "scenario": "Alternative not retried after refusal without extra authority",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "REFUSED"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "cff88c43813521907d9b2101b84a33ecbe8817fe2cc13d8aca1e6d0f50d6eeb1",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "b"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a"
+        ],
+        "catalogue_digest": "5a811a43ba76805d5bbd1d2c6d28a2ed65cbbc00a0c6cdaebfa2810d6b6e1a6d",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "187e2fba3548e7e132ff6d91e272e506d7d8049f01116e64a058d4dce36de8f8"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "cff88c43813521907d9b2101b84a33ecbe8817fe2cc13d8aca1e6d0f50d6eeb1",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "fe03fbb9322728e61c81fc250745b0373de688054adbbc58903afaf00af91da5",
+        "status": "EVIDENCE_INSUFFICIENT",
+        "next_question_id": null,
+        "reason": "NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ALTERNATIVE_ATTEMPT_NOT_AUTHORIZED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a"
+        ],
+        "catalogue_digest": "5a811a43ba76805d5bbd1d2c6d28a2ed65cbbc00a0c6cdaebfa2810d6b6e1a6d",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ALTERNATIVE_ATTEMPT_NOT_AUTHORIZED"
+          }
+        ],
+        "execution_digest": "ff2d26143385d55c1f24a50c72914336eac04e093f5dff0c5a171635c794ac88"
+      }
+    ],
+    "outcome": "EVIDENCE_INSUFFICIENT"
+  },
+  {
+    "scenario": "Answer revision reevaluates evidence; old proof cannot reappear",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_NOT_PERSISTED",
+    "before": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "cff88c43813521907d9b2101b84a33ecbe8817fe2cc13d8aca1e6d0f50d6eeb1",
+      "configuration_id": "TECHNICAL-UNIT",
+      "revision": 1,
+      "authority_receipt": "UNIT-ONLY",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "c403f1426dc43a5538aadab16fb9c5428064fab847fdb4373de31b0776ca8c08",
+      "status": "NORMAL_COMPLETE",
+      "next_question_id": null,
+      "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+      "policy_id": null,
+      "can_submit": true,
+      "ready_set": [],
+      "ranking": [],
+      "eligibility": {
+        "a": "ATTEMPT_RESOLVED",
+        "b": "EVIDENCE_ALREADY_RESOLVED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "R_a",
+          "state": "RESOLVED",
+          "mandatory": true,
+          "proof": [
+            {
+              "question_id": "a",
+              "event_id": "old-event",
+              "mapping_approval_ref": "TEST-ONLY"
+            }
+          ],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [],
+      "catalogue_digest": "5a811a43ba76805d5bbd1d2c6d28a2ed65cbbc00a0c6cdaebfa2810d6b6e1a6d",
+      "selection_policy_id": "RANK/1",
+      "stopping_policy_id": "STOP/1",
+      "trace": [
+        {
+          "question_id": "a",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "old-event"
+        },
+        {
+          "question_id": "b",
+          "state": "EVIDENCE_ALREADY_RESOLVED"
+        }
+      ],
+      "execution_digest": "5eb93e0d1ad3d5b41aaa37da5962cab4cf36ae61affffe9754958ef6f19fc37d"
+    },
+    "after": {
+      "version": "ar-transition-egd/1",
+      "execution_mode": "EGD_CS_READY_SET/1",
+      "design_digest": "cff88c43813521907d9b2101b84a33ecbe8817fe2cc13d8aca1e6d0f50d6eeb1",
+      "configuration_id": "TECHNICAL-UNIT",
+      "revision": 1,
+      "authority_receipt": "UNIT-ONLY",
+      "scope": "INTERNAL_TEST_ONLY",
+      "answer_digest": "75133ef941f9f2a7c5eaac281b170e05074667a43ad53e1d67fe33138a7f3448",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "next_question_id": null,
+      "reason": "NO_ACTIONABLE_QUESTION_FOR_OUTSTANDING_OBLIGATIONS",
+      "policy_id": null,
+      "can_submit": false,
+      "ready_set": [],
+      "ranking": [],
+      "eligibility": {
+        "a": "ATTEMPT_RESOLVED",
+        "b": "ALTERNATIVE_ATTEMPT_NOT_AUTHORIZED"
+      },
+      "evidence": [
+        {
+          "requirement_id": "R_a",
+          "state": "UNRESOLVED",
+          "mandatory": true,
+          "proof": [],
+          "reason": null
+        }
+      ],
+      "unresolved_mandatory": [
+        "R_a"
+      ],
+      "catalogue_digest": "5a811a43ba76805d5bbd1d2c6d28a2ed65cbbc00a0c6cdaebfa2810d6b6e1a6d",
+      "selection_policy_id": "RANK/1",
+      "stopping_policy_id": "STOP/1",
+      "trace": [
+        {
+          "question_id": "a",
+          "state": "ATTEMPT_RESOLVED",
+          "event_id": "new-event"
+        },
+        {
+          "question_id": "b",
+          "state": "ALTERNATIVE_ATTEMPT_NOT_AUTHORIZED"
+        }
+      ],
+      "execution_digest": "66fd59b22defef856f7e2cef0a781aace6b57a10d2f137f8a0ea6c7e60dd9184"
+    }
+  },
+  {
+    "scenario": "Existing governed dependency fixture YES path a-b-c",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "YES"
+        ]
+      },
+      {
+        "question_id": "b",
+        "codes": [
+          "YES"
+        ]
+      },
+      {
+        "question_id": "c",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "ec81b6f8214283aac037f82087b7ed67fb0da7749890acdaa06abcc027b1a295",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "c"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "c",
+            "rank": [
+              0,
+              "c"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "TEMPORARILY_BLOCKED",
+          "c": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "APPLICABILITY_UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_c",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b",
+          "R_c"
+        ],
+        "catalogue_digest": "f37972d78750e15af19318fa1c5a46545ba466bd7d0ac8151c85eac1f6d1026a",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "TEMPORARILY_BLOCKED"
+          },
+          {
+            "question_id": "c",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "8b57773ecd5e7f3ed252888bcf714edff371e8f91287035af4b337301ee277d2"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "ec81b6f8214283aac037f82087b7ed67fb0da7749890acdaa06abcc027b1a295",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "f4ad5f740e3809517825b543734b558a941188daee844442aee334f4b1c94d98",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "b",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "b",
+          "c"
+        ],
+        "ranking": [
+          {
+            "question_id": "b",
+            "rank": [
+              0,
+              "b"
+            ]
+          },
+          {
+            "question_id": "c",
+            "rank": [
+              0,
+              "c"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ELIGIBLE",
+          "c": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_c",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_b",
+          "R_c"
+        ],
+        "catalogue_digest": "f37972d78750e15af19318fa1c5a46545ba466bd7d0ac8151c85eac1f6d1026a",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "c",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "69b5bfe29dbd81d8d10fa3ab7c155a01d031b1e5c694039b79bcf038801a2412"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "ec81b6f8214283aac037f82087b7ed67fb0da7749890acdaa06abcc027b1a295",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4eef753d8f7edb066b9fbdb16ea8245844c534dd4c1a472cf016b914d7b014c4",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "c",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "c"
+        ],
+        "ranking": [
+          {
+            "question_id": "c",
+            "rank": [
+              0,
+              "c"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ATTEMPT_RESOLVED",
+          "c": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "b",
+                "event_id": "b1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_c",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_c"
+        ],
+        "catalogue_digest": "f37972d78750e15af19318fa1c5a46545ba466bd7d0ac8151c85eac1f6d1026a",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "b1"
+          },
+          {
+            "question_id": "c",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "30aa0ab62c6de1c59a999f063c85d7c38d56a24ee897a083138ea93b27a6abac"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "ec81b6f8214283aac037f82087b7ed67fb0da7749890acdaa06abcc027b1a295",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "e4116fc937e9a34ac1c9e4490d1d21def398aeb0db38c2e5383fe0445503cbba",
+        "status": "NORMAL_COMPLETE",
+        "next_question_id": null,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null,
+        "can_submit": true,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "ATTEMPT_RESOLVED",
+          "c": "ATTEMPT_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "b",
+                "event_id": "b1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_c",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "c",
+                "event_id": "c1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [],
+        "catalogue_digest": "f37972d78750e15af19318fa1c5a46545ba466bd7d0ac8151c85eac1f6d1026a",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "b1"
+          },
+          {
+            "question_id": "c",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "c1"
+          }
+        ],
+        "execution_digest": "439b90d2a20fad8f649546f012626fb1ece2597a154d87797e42f9a6a463c87b"
+      }
+    ],
+    "outcome": "NORMAL_COMPLETE"
+  },
+  {
+    "scenario": "Same governed dependency fixture NO path a-c; b inapplicable",
+    "provenance": "SYMBOLIC_UNIT_FIXTURE_EXISTING_TRANSITION_INTERPRETER_NOT_ACTUAL_RELEASE",
+    "answers": [
+      {
+        "question_id": "a",
+        "codes": [
+          "NO"
+        ]
+      },
+      {
+        "question_id": "c",
+        "codes": [
+          "YES"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "ec81b6f8214283aac037f82087b7ed67fb0da7749890acdaa06abcc027b1a295",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "a",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "a",
+          "c"
+        ],
+        "ranking": [
+          {
+            "question_id": "a",
+            "rank": [
+              0,
+              "a"
+            ]
+          },
+          {
+            "question_id": "c",
+            "rank": [
+              0,
+              "c"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ELIGIBLE",
+          "b": "TEMPORARILY_BLOCKED",
+          "c": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "APPLICABILITY_UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_c",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_a",
+          "R_b",
+          "R_c"
+        ],
+        "catalogue_digest": "f37972d78750e15af19318fa1c5a46545ba466bd7d0ac8151c85eac1f6d1026a",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ELIGIBLE"
+          },
+          {
+            "question_id": "b",
+            "state": "TEMPORARILY_BLOCKED"
+          },
+          {
+            "question_id": "c",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "8b57773ecd5e7f3ed252888bcf714edff371e8f91287035af4b337301ee277d2"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "ec81b6f8214283aac037f82087b7ed67fb0da7749890acdaa06abcc027b1a295",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "e4633c0866d2cb2b80048ca41015aa179da10cb2b067d054dbe5701c53ba5a65",
+        "status": "AWAITING_ANSWER",
+        "next_question_id": "c",
+        "reason": "GOVERNED_READY_SET",
+        "policy_id": null,
+        "can_submit": false,
+        "ready_set": [
+          "c"
+        ],
+        "ranking": [
+          {
+            "question_id": "c",
+            "rank": [
+              0,
+              "c"
+            ]
+          }
+        ],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "INAPPLICABLE",
+          "c": "ELIGIBLE"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "INAPPLICABLE",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_c",
+            "state": "UNRESOLVED",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [
+          "R_c"
+        ],
+        "catalogue_digest": "f37972d78750e15af19318fa1c5a46545ba466bd7d0ac8151c85eac1f6d1026a",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "SKIP_NOT_APPLICABLE"
+          },
+          {
+            "question_id": "c",
+            "state": "ELIGIBLE"
+          }
+        ],
+        "execution_digest": "df61829a42b23207327b4d6287eaf64a8b352a673ce63550425519f601f9d53d"
+      },
+      {
+        "version": "ar-transition-egd/1",
+        "execution_mode": "EGD_CS_READY_SET/1",
+        "design_digest": "ec81b6f8214283aac037f82087b7ed67fb0da7749890acdaa06abcc027b1a295",
+        "configuration_id": "TECHNICAL-UNIT",
+        "revision": 1,
+        "authority_receipt": "UNIT-ONLY",
+        "scope": "INTERNAL_TEST_ONLY",
+        "answer_digest": "b1b1e7cff25d9cd716d0fae0d5239d7d9208ea6fde213a8bdd3f3e01de12aa06",
+        "status": "NORMAL_COMPLETE",
+        "next_question_id": null,
+        "reason": "DECLARED_COLLECTION_SCOPE_COMPLETE",
+        "policy_id": null,
+        "can_submit": true,
+        "ready_set": [],
+        "ranking": [],
+        "eligibility": {
+          "a": "ATTEMPT_RESOLVED",
+          "b": "INAPPLICABLE",
+          "c": "ATTEMPT_RESOLVED"
+        },
+        "evidence": [
+          {
+            "requirement_id": "R_a",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "a",
+                "event_id": "a1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_b",
+            "state": "INAPPLICABLE",
+            "mandatory": true,
+            "proof": [],
+            "reason": null
+          },
+          {
+            "requirement_id": "R_c",
+            "state": "RESOLVED",
+            "mandatory": true,
+            "proof": [
+              {
+                "question_id": "c",
+                "event_id": "c1",
+                "mapping_approval_ref": "UNIT-TEST-MAPPING"
+              }
+            ],
+            "reason": null
+          }
+        ],
+        "unresolved_mandatory": [],
+        "catalogue_digest": "f37972d78750e15af19318fa1c5a46545ba466bd7d0ac8151c85eac1f6d1026a",
+        "selection_policy_id": "RANK/1",
+        "stopping_policy_id": "STOP/1",
+        "trace": [
+          {
+            "question_id": "a",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "a1"
+          },
+          {
+            "question_id": "b",
+            "state": "SKIP_NOT_APPLICABLE"
+          },
+          {
+            "question_id": "c",
+            "state": "ATTEMPT_RESOLVED",
+            "event_id": "c1"
+          }
+        ],
+        "execution_digest": "45615c021dfcc13a7919256926e8fa9b20b64124255fafaaa6895c0fc7bf123e"
+      }
+    ],
+    "outcome": "NORMAL_COMPLETE"
+  }
+]

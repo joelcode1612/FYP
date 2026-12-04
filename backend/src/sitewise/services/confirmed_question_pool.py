@@ -125,6 +125,24 @@ def exclusion_reasons(*, candidate: dict, record: dict,
     return reasons
 
 
+def applicability_details(candidate: dict, revision, packet_hash) -> dict:
+    """Read-only explanation of the existing applicability verdict, not authority."""
+    _, status = question_provenance.applicability(candidate, revision, packet_hash)
+    reasons = {
+        question_provenance.APPLICABLE: 'The recorded business context matches the current declaration, or the item is not revision-scoped.',
+        question_provenance.APPLICABLE_DECLARATION_UNCHANGED: 'No context fingerprint was recorded; the original revision matches the current confirmed revision.',
+        question_provenance.NEEDS_REVALIDATION: (
+            'The recorded business context fingerprint differs from the current confirmed BCB.'
+            if candidate.get('context_packet_hash') is not None and packet_hash is not None
+            else 'The original revision differs and the saved context does not establish that the business declaration is unchanged.'),
+        question_provenance.STALE: 'The original revision binding cannot be verified against the current business declaration.',
+    }
+    return {'status': status, 'reason': reasons.get(status, 'Applicability has not been established.'),
+            'original_revision': candidate.get('assessment_revision'),
+            'original_context_hash': candidate.get('context_packet_hash'),
+            'current_revision': int(revision), 'current_context_hash': packet_hash}
+
+
 def build(*, session, actor_id, assessment_id, revision,
           confirmation_id=None, candidates: Iterable[dict] | None = None) -> dict:
     """Return the accepted pool and a full exclusion ledger. Read-only."""
@@ -156,8 +174,10 @@ def build(*, session, actor_id, assessment_id, revision,
     accepted: list[dict] = []
     excluded: list[dict] = []
 
+    applicability = {}
     for candidate in source_rows:
         cid = str(candidate.get('candidate_id') or '')
+        applicability[cid] = applicability_details(candidate, revision, packet_hash)
         record = by_id.get(cid) or {}
         # A prior selection remains evidence only if applicability below proves
         # the declaration unchanged; an absent current objective still blocks.
@@ -197,14 +217,19 @@ def build(*, session, actor_id, assessment_id, revision,
     v7_excluded = []
     for row in v7.rows(session, actor_id=actor_id, assessment_id=assessment_id):
         item = v7.project(row, v7_events.get(str(row['question_row_id'])), source, binding, session, requirement.get(row['objective_id']))
-        reasons = list(item['selection_blockers'])
+        applicability[item['candidate_id']] = applicability_details(item, revision, packet_hash)
+        reasons = list(item.get('confirmation_blockers', item['selection_blockers']))
         if not item['selection_confirmed']:
             reasons.append('NO_CONFIRMED_SELECTION')
         if reasons:
             v7_excluded.append({'question_id': item['candidate_id'],
                                 'objective_id': item['objective_id'], 'reasons': reasons})
         else:
-            accepted.append({**item, 'accepted_for_questionnaire': True})
+            accepted.append({**item, 'accepted_for_questionnaire': True,
+                'source_context_packet_hash': item['context_packet_hash'],
+                'context_packet_hash': binding['bcb_fingerprint'],
+                'source_assessment_revision': item['assessment_revision'],
+                'assessment_revision': binding['revision']})
 
     baseline = baseline_questions()
     fixed_items = [
@@ -223,7 +248,11 @@ def build(*, session, actor_id, assessment_id, revision,
         'assessment_revision': int(revision),
         'resolution': resolution,
         'questions': accepted,
+        'development_only':any(q.get('development_only') for q in accepted),
+        'deferred_research_review':[{'question_id':q['candidate_id'],'advisories':q.get('research_advisories',[])} for q in accepted if q.get('development_only')],
+        'scientifically_accepted':False,'fielding_authorized':False,
         'context_packet_hash': packet_hash,
+        'question_applicability': applicability,
         'v7_selection_schema_adopted': v7.adopted(session),
         'excluded': excluded,
         'v7_excluded': v7_excluded,

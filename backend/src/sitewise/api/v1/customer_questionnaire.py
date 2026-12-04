@@ -7,10 +7,12 @@ from uuid import UUID
 
 from fastapi import APIRouter,Depends,HTTPException,Response
 from pydantic import BaseModel,ConfigDict,Field,model_validator
+from sqlalchemy.exc import SQLAlchemyError
 
 from sitewise.core.config import settings
 from sitewise.dependencies import AuthenticatedUser,get_active_user,require_entrepreneur
 from sitewise.domain.cq_runtime import CqRefused,refusal_detail
+from sitewise.project1.contracts import WorkflowHeld
 
 logger = logging.getLogger(__name__)
 
@@ -20,8 +22,8 @@ Owner=Annotated[AuthenticatedUser,Depends(require_entrepreneur)]
 
 
 def get_cq_authority():
-    from sitewise.repositories.cq_repository import UnverifiedCqAuthority
-    return UnverifiedCqAuthority()
+    from sitewise.services.cq_production_authority import ProductionCqAuthority
+    return ProductionCqAuthority()
 
 
 def get_cq_service(authority=Depends(get_cq_authority)):
@@ -143,8 +145,9 @@ def get_publication_service():
     """
     from sitewise.repositories.cq_repository import PostgresCqStore,get_publication_engine
     from sitewise.services.cq_publication_service import PublicationService
-    return PublicationService(PostgresCqStore(get_publication_engine()),
-                              rule_reader=_compile_routing_gates)
+    from sitewise.services.dynamic_cq_publication import DynamicPublicationService
+    return DynamicPublicationService(PublicationService(PostgresCqStore(get_publication_engine()),
+                              rule_reader=_compile_routing_gates))
 
 
 def get_collection_state_service():
@@ -196,12 +199,14 @@ class PublicationRequest(BaseModel):
     #: The manifest digest the preview reported. Checked against the manifest
     #: this call would actually write, which is what makes the check a check.
     expected_manifest_hash:str|None=Field(default=None,pattern=r'^[0-9a-f]{64}$')
+    synthetic_run_id:UUID|None=None
 
 
 @router.get('/publication/{assessment_id}')
-def publication_preview(assessment_id:UUID,user:Owner,service:Publication,response:Response):
+def publication_preview(assessment_id:UUID,user:Owner,service:Publication,response:Response,synthetic_run_id:UUID|None=None):
     """What publishing would do. Read-only; writes no row."""
-    return call(response,lambda:service.preview(str(assessment_id),user.user_id))
+    return call(response,lambda:service.preview(str(assessment_id),user.user_id,
+        **({'synthetic_run_id':synthetic_run_id} if synthetic_run_id else {})))
 
 
 @router.post('/publication/{assessment_id}')
@@ -216,7 +221,8 @@ def publication_publish(assessment_id:UUID,user:Owner,service:Publication,respon
     return call(response,lambda:service.publish(
         str(assessment_id),user.user_id,
         expected_revision=body.expected_revision,
-        expected_manifest_hash=body.expected_manifest_hash))
+        expected_manifest_hash=body.expected_manifest_hash,
+        **({'synthetic_run_id':body.synthetic_run_id} if body.synthetic_run_id else {})))
 
 
 def _synthetic_preview(user):
@@ -251,9 +257,93 @@ def call(response,operation):
         raise HTTPException(exc.status,detail=refusal_detail(exc),headers={'Cache-Control':'no-store'}) from exc
     except (KeyError,TypeError,ValueError) as exc:
         raise HTTPException(503,detail={'code':'CQ_CONTRACT_UNAVAILABLE','category':'INFRASTRUCTURE','message':'The versioned questionnaire contract is unavailable.'},headers={'Cache-Control':'no-store'}) from exc
+    except SQLAlchemyError as exc:
+        # A source-read failure used to escape as an unhandled ASGI 500 with
+        # psycopg2 detail in the server log and nothing usable for the owner.
+        # Name the class of failure without leaking table names or SQL to the
+        # client; keep the full traceback server-side only.
+        original = getattr(exc, 'orig', None)
+        pgcode = str(getattr(original, 'pgcode', '') or '')
+        # SQLAlchemy's DBAPI subclasses carry .orig; a bare SQLAlchemyError may
+        # not, so fall back to the driver's own text to pick the right code.
+        denied = (pgcode == '42501' or
+                  'permission denied' in str(original or exc).lower())
+        logger.exception('CQ publication source read failed (pgcode=%s)',
+                         pgcode or '-')
+        raise HTTPException(
+            503,
+            detail={
+                'code': ('CQ_PUBLICATION_SOURCE_PRIVILEGE_INSUFFICIENT'
+                         if denied else 'CQ_PUBLICATION_SOURCE_UNAVAILABLE'),
+                'category': 'INFRASTRUCTURE',
+                'message': ('The questionnaire source could not be read. '
+                            'Nothing was published or changed.'),
+            },
+            headers={'Cache-Control': 'no-store'},
+        ) from exc
 
 
 class Strict(BaseModel): model_config=ConfigDict(extra='forbid')
+
+
+class ReleaseAuthorityRequest(Strict):
+    scope:Literal['FIELDING','MEASUREMENT','REPORT_MAPPING']
+    action:Literal['AUTHORIZE','REVOKE']
+    receipt:str=Field(min_length=8,max_length=1000)
+    expected_manifest_hash:str=Field(pattern=r'^[0-9a-f]{64}$')
+    report_mappings:dict[str,list[str]]|None=None
+    expected_notice_hash:str|None=Field(default=None,pattern=r'^[0-9a-f]{64}$')
+
+
+class ProductionMeasurementRequest(Strict):
+    question_id:str=Field(pattern=r'^v7:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
+    cutoff:datetime
+
+
+@router.post('/assessments/{assessment_id}/campaigns/{campaign_id}/measurements')
+def production_measurement(assessment_id:UUID,campaign_id:UUID,body:ProductionMeasurementRequest,
+                           user:Owner,response:Response,service:Ee01):
+    from sitewise.services.cq_production_authority import MEASUREMENT_POLICY
+    return call(response,lambda:service.build_diagnostic(user.user_id,assessment_id,campaign_id,
+        body.question_id,body.cutoff,MEASUREMENT_POLICY))
+
+
+@router.get('/assessments/{assessment_id}/campaigns/{campaign_id}/measurements/{snapshot_id}/chart')
+def production_chart(assessment_id:UUID,campaign_id:UUID,snapshot_id:UUID,user:Owner,
+                      response:Response,service:Ee01):
+    reader=build_ee01_service(_synthetic_preview(user)) if settings.cq_synthetic_preview_enabled else service
+    return call(response,lambda:reader.dynamic_chart(user.user_id,assessment_id,campaign_id,snapshot_id))
+
+
+def get_release_authority_service():
+    from sitewise.repositories.cq_repository import PostgresCqStore,get_cq_engine
+    from sitewise.services.cq_production_authority import ReleaseAuthorityService
+    return ReleaseAuthorityService(PostgresCqStore(get_cq_engine()))
+
+class PrivacyDraft(Strict):
+    terms:dict[str,str|int]
+
+@router.get('/assessments/{assessment_id}/campaigns/{campaign_id}/privacy-draft')
+def privacy_draft_read(assessment_id:UUID,campaign_id:UUID,user:Owner,response:Response,
+                       service=Depends(get_release_authority_service)):
+    return call(response,lambda:service.privacy_draft(user.user_id,assessment_id,campaign_id))
+
+@router.post('/assessments/{assessment_id}/campaigns/{campaign_id}/privacy-draft')
+def privacy_draft_save(assessment_id:UUID,campaign_id:UUID,body:PrivacyDraft,user:Owner,response:Response,
+                       service=Depends(get_release_authority_service)):
+    return call(response,lambda:service.privacy_draft(user.user_id,assessment_id,campaign_id,body.terms))
+
+
+@router.get('/assessments/{assessment_id}/campaigns/{campaign_id}/authority')
+def release_authority_read(assessment_id:UUID,campaign_id:UUID,user:Owner,response:Response,
+                           service=Depends(get_release_authority_service)):
+    return call(response,lambda:service.read(user.user_id,assessment_id,campaign_id))
+
+
+@router.post('/assessments/{assessment_id}/campaigns/{campaign_id}/authority')
+def release_authority_decide(assessment_id:UUID,campaign_id:UUID,body:ReleaseAuthorityRequest,
+                             user:Owner,response:Response,service=Depends(get_release_authority_service)):
+    return call(response,lambda:service.decide(user.user_id,assessment_id,campaign_id,**body.model_dump()))
 class Campaign(Strict): release_id:UUID
 class Participant(Strict): respondent_id:UUID
 class Start(Strict):
@@ -707,6 +797,9 @@ def _explanation_state(reason_code: str | None, *, state: str,
         'context_hash': context_hash,
         'result_id': (result or {}).get('result_id'),
         'registry_version': (result or {}).get('registry_version'),
+        'model_returned': (result or {}).get('model_returned'),
+        'execution_kind': (result or {}).get('execution_kind'),
+        'interpretation_scope': (result or {}).get('interpretation_scope'),
         'validation_status': (result or {}).get('validation_status'),
         'candidate': (result or {}).get('candidate'),
     }
@@ -1035,15 +1128,53 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
             if row['spec'] else None)
         questions.append(row)
 
-    # Dynamic owner-confirmed items share this API inventory. This does not
-    # authorize a measurement or convert a draft into a report finding.
+    # Resolve the frozen release, never the current Stage 4 design pool. A pool
+    # may change after fielding; it is not the instrument respondents answered.
     dynamic_binding={'status':'UNAVAILABLE','reason_code':binding_code}
-    if m2_id:
+    research_limitations=[]
+    technical_summary=None
+    objective_explanations={'state':'UNAVAILABLE','objectives':[]}
+    objective_bundle=None
+    if m2_id and binding and binding.get('release_id'):
         try:
-            from sitewise.db.m2_session import get_m2_engine
-            from sitewise.services.routing_pool_integration import prepare as prepare_pool
-            pool_input=prepare_pool(get_m2_engine(),actor_id=actor,assessment_id=m2_id)
-            for dynamic in pool_input['dynamic_question_charts']:
+            from sqlalchemy import text
+            from sitewise.domain.customer_questionnaire import digest
+            with service.connection(actor) as connection:
+                release=connection.execute(text('SELECT r.* FROM cq_manifest_releases r '
+                    'JOIN cq_campaigns c ON c.release_id=r.id WHERE c.id=:c '
+                    'AND c.assessment_id=:a AND c.owner_user_id=:u'),
+                    {'c':campaign_id,'a':m2_id,'u':actor}).mappings().one()
+                released=release['manifest_json']
+                adopted_design=((release['policy_json'].get('confirmed_pool_transitions') or {}).get('design') or {})
+                adopted_requirements=(adopted_design.get('ready_set_policy') or {}).get('requirements') or []
+                research_limitations=[r['requirement_id']+': '+r['construct']+' — '+r['unavailable_reason']
+                    for r in adopted_requirements if r.get('unavailable_reason')]
+                if released.get('synthetic_test'):
+                    research_limitations.insert(0,'Synthetic technical testing only. These responses do not establish customer demand or market preference; production report admission remains held.')
+                    research_limitations.append('EVIDENCE_INSUFFICIENT submissions do not establish complete six-objective coverage. O02 alternative versions retain separate response codes and measurements; no psychometric equivalence is claimed.')
+                if str(release['id'])!=str(binding['release_id']) or digest(released)!=release['manifest_hash']:
+                    raise CqRefused('REPORT_RELEASE_INTEGRITY_INVALID',503)
+                assignments={r['slot_id']:r['content_hash'] for r in connection.execute(
+                    text('SELECT slot_id,content_hash FROM cq_question_assignments WHERE release_id=:r'),
+                    {'r':release['id']}).mappings()}
+                for item in released['questions']:
+                    if assignments.get(item['id'])!=digest(item):
+                        raise CqRefused('REPORT_ASSIGNMENT_INTEGRITY_INVALID',503)
+            released_ids={q['id'] for q in released['questions']}
+            questions=[q for q in questions if q['question_id'] in released_ids]
+            for item in released['questions']:
+                if not item['id'].startswith('v7:'):continue
+                measurement=item.get('measurement_specification') or {}
+                dynamic={'question_id':item['id'],'question_version':item['version'],
+                    'title':item['wording']['EN'],'research_objective':item.get('objective_id',item['validation'].get('objective_id','')),
+                    'objective_id':item.get('objective_id',item['validation'].get('objective_id')), 'construct_id':measurement.get('construct',''),
+                    'question_purpose':item.get('question_purpose',item['validation'].get('question_purpose')),
+                    'response_kind':item['validation']['type'],'report_sections':[],
+                    'chart_supported':item['validation']['type'] in ('single_select','multi_select','ordinal_single','nominal_single'),
+                    'state':'NOT_MEASURED','reason_code':'EE01_AUTHORIZED_QUESTION_VERSION_SNAPSHOT_REQUIRED',
+                    'snapshot':None,'spec':None,'denominator':None,
+                    'admission':{'status':'HELD','real_reportable':False},
+                    'coverage_limitation':'Question-version evidence only; no objective-level aggregation is inferred.'}
                 frozen=latest.get(dynamic['question_id'])
                 if frozen:
                     dynamic={**dynamic,'state':'MEASURED_HELD',
@@ -1052,15 +1183,78 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                             else 'EE01_QUESTION_VERSION_SNAPSHOT_STALE'),
                         'snapshot':{'snapshot_id':frozen.get('snapshot_id'),
                                     'question_version':frozen.get('question_version')}}
+                    if str(frozen.get('question_version'))==str(dynamic['question_version']):
+                        try:
+                            chart_service=(build_ee01_service(_synthetic_preview(user)) if preview_enabled else service)
+                            measured=chart_service.dynamic_chart(actor,UUID(str(m2_id)),UUID(str(campaign_id)),
+                                UUID(str(frozen['snapshot_id'])))
+                            spec=measured['spec']
+                            snap=measured['snapshot']
+                            if preview_enabled and spec.get('source_provenance')=='SYNTHETIC_TEST':
+                                from sitewise.project1.explanation_technical import offline_report_fixture
+                                try:dynamic['offline_explanation']=offline_report_fixture(snap,spec)
+                                except WorkflowHeld as exc:
+                                    dynamic['offline_explanation']={'state':'UNAVAILABLE','reason_code':str(exc)}
+                            dynamic['objective_evidence']={
+                                'question_id':item['id'],'question_version':item['version'],
+                                'question_text':item['wording']['EN'],'purpose':dynamic.get('question_purpose'),
+                                'construct':measurement.get('construct'),'measurement_specification':measurement,
+                                'measurement_rules':item['validation'].get('measurement_rules',{}),
+                                'substantive_codes':item['validation'].get('substantive_codes',[]),
+                                'exclusive_codes':item['validation'].get('exclusive_codes',[]),
+                                'snapshot_id':str(snap['id']),'fingerprint':snap['fingerprint'],
+                                'state':'NOT_SHOWN' if spec.get('render_state')=='NOT_SHOWN' else 'MEASURED',
+                                'counts':{k:snap[k] for k in ('q','s','a','v')},'response_states':snap.get('counts_json') or {},
+                                'options':spec.get('options',[]),'origin':spec.get('source_provenance')}
+                            # Preview disclosure is distinct from production report admission.
+                            # Match the fixed-item inventory contract: MEASURED means drawable,
+                            # while spec.admission still holds synthetic production findings.
+                            drawable=spec.get('render_state') in ('RENDERABLE','SYNTHETIC_PREVIEW_ONLY')
+                            dynamic.update(spec=spec,admission=measured['admission'],
+                                state=('MEASURED' if drawable else 'NOT_SHOWN'
+                                    if spec.get('render_state')=='NOT_SHOWN' else 'MEASURED_HELD'),
+                                construct_id=spec.get('construct_id'),
+                                response_kind=spec.get('response_kind'),
+                                report_sections=spec.get('report_sections'),
+                                denominator={k:measured['snapshot'].get(k) for k in ('q','s','a','v')},
+                                reason_code=measured['reason_code'])
+                        except CqRefused as exc:dynamic['reason_code']=exc.code
+                dynamic['explanation']=_row_explanation(
+                    user,service,preview_service,m2_id=m2_id,campaign_id=campaign_id,
+                    entry=frozen,question_id=dynamic['question_id'],
+                    drawable_hash=(dynamic.get('spec') or {}).get('evidence_context_hash'))
                 questions.append(dynamic)
-            dynamic_binding={'status':'READ','confirmed_question_count':pool_input['confirmed_question_count'],
+            dynamic_binding={'status':'READ','released_question_count':len(released['questions']),
+                             'release_id':str(release['id']),'manifest_hash':release['manifest_hash'],
                              'reason_code':None,'fielding_authorized':False}
+            # Owner deferred objective synthesis: preserve question-driven
+            # measurement/explanation; objective IDs are presentation groups.
+            if release['source_class']=='SYNTHETIC_FIXTURE' and preview_enabled:
+                # Same owner-bound EE-01 principal and exact frozen campaign.
+                with (preview_service or service).connection(actor) as connection:
+                    totals=connection.execute(text("""SELECT count(*) AS sessions,
+                        count(distinct respondent_user_id) AS respondents,
+                        count(*) FILTER (WHERE state='SUBMITTED') AS submitted
+                        FROM cq_sessions WHERE campaign_id=:c AND release_id=:r"""),
+                        {'c':UUID(str(campaign_id)),'r':release['id']}).mappings().one()
+                    receipts=connection.execute(text('SELECT count(*) FROM cq_submission_receipts r JOIN cq_sessions s ON s.id=r.session_id WHERE s.campaign_id=:c AND s.release_id=:r'),
+                        {'c':UUID(str(campaign_id)),'r':release['id']}).scalar()
+                technical_summary={**dict(totals),'submission_receipts':receipts,
+                    'source':'PERSISTED_SYNTHETIC_RUNTIME','campaign_id':str(campaign_id),
+                    'release_id':str(release['id']),'production_admitted':False}
         except Exception as exc:
+            # Never present the fixed fallback as the release when its frozen
+            # inventory could not be verified.
+            questions=[]
             dynamic_binding={'status':'UNAVAILABLE','reason_code':getattr(exc,'code',None) or type(exc).__name__}
 
     return {
         'contract_version': QUESTION_CHARTS_VERSION,
         'dynamic_question_binding':dynamic_binding,
+        'research_limitations':research_limitations,
+        'technical_summary':technical_summary,
+        'objective_explanations':objective_explanations,
+        'objective_evidence_bundle':objective_bundle,
         'assessment_id': str(assessment_id),
         'campaign_id': str(campaign_id) if campaign_id else None,
         'binding': {'status': 'READ' if binding else 'UNAVAILABLE',

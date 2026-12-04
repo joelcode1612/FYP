@@ -1,0 +1,147 @@
+[
+  {
+    "campaign_id": "65303fff-67e9-4d91-8e87-af349e5d71f6",
+    "request": "1",
+    "objective_id": "O01",
+    "snippets": [
+      "e band are confirmed; no price, product or location is invented. Service-format conflict (walking) is left unresolved and not referenced in the item.\\\",\\\"denominator_specification\\\":\\\"Codes VI, SI, N, SU and VU are in the denominator (all stated interest levels). No exclusion",
+      "\"Second-floor location is acceptable to respondents; not tested here.\\\",\\\"Service format (walking) is contradictory and excluded from the item.\\\"],\\\"missing_business_facts\\\":[],\\\"used_confirmed_facts\\\":[\\\"bcb:restored_v3@cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390",
+      "ncept description; no menu, product or service format specified. Service-format conflict (walking) unresolved and not referenced. Student membership not verified at item level. Stated interest is not a demand or revenue estimate.\\\",\\\"unit\\\":\\\"\\\"}}\"}, \"finish_reason\": \"stop\"}]"
+    ]
+  },
+  {
+    "campaign_id": "65303fff-67e9-4d91-8e87-af349e5d71f6",
+    "request": "3",
+    "objective_id": "O02",
+    "snippets": [
+      "rtajam shop lot), the café format, students as target customers, a below-RM10 price band, walking service and a local-feedback strategy. No product, menu item, dish, drink or option set is source-bound, and no per-item price exists. Any option list would therefore invent prod",
+      "s. But no products are specified. Confirmed facts: café, students, price band below RM10, walking service, local feedback. There's a confirmed business concept: shop lot rent in Alma, Penang. No products are confirmed — the \\\"specified products\\\" are not given. The measuremen"
+    ]
+  },
+  {
+    "campaign_id": "65303fff-67e9-4d91-8e87-af349e5d71f6",
+    "request": "4",
+    "objective_id": "O02",
+    "snippets": [
+      "em as suggestions, not offerings. Confirmed facts: café, students, price band below RM10, walking service, Alma Bukit Mertajam Penang location, previous F&B experience, local customer feedback.\\n\\nProblem: objective is \\\"stated preference among the specified products\\\" but no",
+      "ng hypothetical options? That would be inventing products/features? Maybe service format? Walking service decision is confirmed. Could ask preference between \\\"walking (takeaway)\\\" vs \\\"dine-in\\\"? But SERVICE_FORMAT fact says \\\"Walking\\\" — ambiguous. That's a confirmed servic",
+      "ybe service format? Walking service decision is confirmed. Could ask preference between \\\"walking (takeaway)\\\" vs \\\"dine-in\\\"? But SERVICE_FORMAT fact says \\\"Walking\\\" — ambiguous. That's a confirmed service decision. But it's not a product. And the option \\\"dine-in\\\" would b"
+    ]
+  },
+  {
+    "campaign_id": "65303fff-67e9-4d91-8e87-af349e5d71f6",
+    "request": "5",
+    "objective_id": "O04",
+    "snippets": [
+      "erence among the allowed service modes. Confirmed facts record only one service decision, Walking; no second permitted mode is supplied. A fixed-option item needs at least two source-bound, mutually exclusive options, and inventing other modes would fabricate service formats.",
+      "\\\"Stated preference among the allowed service modes\\\". Confirmed facts: Service decision: Walking (bcb:A5). Only one service mode confirmed (\\\"Walking\\\"). Allowed service modes plural? We have only one confirmed allowed service mode: Walking. A fixed-choice question with only",
+      ". Confirmed facts: Service decision: Walking (bcb:A5). Only one service mode confirmed (\\\"Walking\\\"). Allowed service modes plural? We have only one confirmed allowed service mode: Walking. A fixed-choice question with only one option is invalid (needs 2-12). Could we include"
+    ]
+  },
+  {
+    "campaign_id": "65303fff-67e9-4d91-8e87-af349e5d71f6",
+    "request": "6",
+    "objective_id": "O04",
+    "snippets": [
+      "\\\",\\n  \\\"unresolved_assumptions\\\": [\\n    \\\"Whether confirmed fact A5 ('Service decision: Walking') denotes walk-in service and whether it constrains the allowed mode set is not stated in the supplied sources.\\\",\\n    \\\"Dine-in and takeaway are treated as hypothetical modes o",
+      "d_assumptions\\\": [\\n    \\\"Whether confirmed fact A5 ('Service decision: Walking') denotes walk-in service and whether it constrains the allowed mode set is not stated in the supplied sources.\\\",\\n    \\\"Dine-in and takeaway are treated as hypothetical modes only; the sources do",
+      "proximates real mode choice weakly at best. Ambiguity in the confirmed service decision ('Walking') means the mode list may be incomplete. Segment eligibility and location are not verified; non-student answers must be flagged or excluded at analysis using declared codes, whic"
+    ]
+  },
+  {
+    "campaign_id": "65303fff-67e9-4d91-8e87-af349e5d71f6",
+    "request": "7",
+    "objective_id": "O05",
+    "snippets": [
+      "anned café aimed at students in Alma, Bukit Mertajam, how important is the convenience of walking to the café when you choose a café to visit? Select one.\\\",\\\"justification\\\":\\\"O05 authorizes stated preference for experience features. A5 is the only convenience cue; F2/F3 and",
+      "e in the denominator; no response codes are excluded.\\\",\\\"unresolved_assumptions\\\":[\\\"A5 'Walking' is interpreted as convenience of reaching the café on foot, not a confirmed service format.\\\",\\\"The student segment is not further defined by age, institution or enrolment statu",
+      "\\\"response_format\\\":\\\"ORDERED_SCALE\\\",\\\"construct\\\":\\\"Stated importance of convenience of walking to a planned student-oriented café.\\\",\\\"population\\\":\\\"Students who are target customers of the planned café in Alma, Bukit Mertajam, Penang.\\\",\\\"reference_period\\\":\\\"\\\",\\\"option"
+    ]
+  },
+  {
+    "campaign_id": "65303fff-67e9-4d91-8e87-af349e5d71f6",
+    "request": "8",
+    "objective_id": "O05",
+    "snippets": [
+      "xperience features\\\", exploration, hypothetical, target students, café, price below RM10, walking service, local feedback. Need fixed option question about experience features in a student café. Must use only confirmed facts. Can use explicitly hypothetical features (not conf",
+      ". Use F1 previous F&B experience? Not needed. Use F2 café, F3 students, F4 below RM10, A5 walking, A6 local feedback. Could include \\\"10\\\" and \\\"RM10\\\" to support price band? The question may not mention price. But maybe options include \\\"affordable pricing\\\" but price is con",
+      " local staff\\\" could imply local. Fine. \\\"Takeaway convenience\\\" relates service decision walking? Maybe okay. But service format \\\"walking\\\" means walking? Actually \\\"Service decision: Walking\\\" maybe service format? Could be \\\"walking\\\" as in walk-in? We don't need.\\n\\nPote"
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "1",
+    "objective_id": "O01",
+    "snippets": [
+      "ts (café, location, student target, below-RM10 band). Contradictory service declarations (walking) are not resolved or referenced. No price, product or location invented beyond confirmed facts.\\\",\\\"denominator_specification\\\":\\\"Codes VI, SI, NAND, SI_NA and NI are in the deno",
+      "hetical interest; no behavioral or revenue inference. Contradictory service declarations (walking) are not addressed. Student segment membership is verified later, not by this item. Price band below RM10 is context, not a tested price.\\\",\\\"unit\\\":\\\"\\\"}}\"}, \"finish_reason\": \"s"
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "2",
+    "objective_id": "O01",
+    "snippets": [
+      "? Objective O01. Confirmed facts: café, students, price band below RM10, service decision walking, local feedback, Alma Bukit Mertajam second floor shop lot rent. Need question about hypothetical occasion when concept could be useful for students, closed alternatives and none",
+      "; \\\"During a commute or while waiting for transport\\\"; \\\"No occasion among these\\\". But \\\"walking\\\" service decision maybe \\\"walking\\\" relevant? Could include \\\"while walking through the area\\\" but \\\"walking\\\" is service decision? Actually \\\"Service decision: Walking\\\" maybe ",
+      "ng for transport\\\"; \\\"No occasion among these\\\". But \\\"walking\\\" service decision maybe \\\"walking\\\" relevant? Could include \\\"while walking through the area\\\" but \\\"walking\\\" is service decision? Actually \\\"Service decision: Walking\\\" maybe means customer service mode? It mig"
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "3",
+    "objective_id": "O02",
+    "snippets": [
+      "y format (café), audience (students), a per-customer price band below RM10, service mode (walking), location (Alma, Bukit Mertajam) and a feedback strategy. A fixed-option preference item needs a closed list of source-grounded stimuli; none exists, and devising product names,",
+      "g the specified products\\\" (O02). Confirmed facts: café, students, price band below RM10, walking service, Alma Bukit Mertajam location. But no specific products are confirmed. The measurement intent requires \\\"Preference among confirmed products\\\". There are no confirmed pro",
+      "ommercial facts are format (café), audience (students), price band (<RM10), service mode (walking), location, feedback strategy. None enumerates products or a product set. Also abstention_code: choose QG_OBJECTIVE_NOT_MEASURABLE since the required stimuli (product set) are un"
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "4",
+    "objective_id": "O02",
+    "snippets": [
+      "o product set — only concept-level attributes (café, students, below RM10, Alma shop lot, walking). Any fixed-option item would therefore have to invent the alternatives being compared, which is prohibited, and would no longer measure O02. The dependency is the product list i",
+      "oducts\\\" — but no products are specified. We have: café, students, price band below RM10, walking service, Alma Bukit Mertajam location, previous F&B experience, local customer feedback.\\n\\nThe measurement intent is hypothetical additional product preferences relevant to the ",
+      " RM10 is confirmed. Missing fact is PRODUCT primarily. Could also mention SERVICE_FORMAT? Walking is confirmed as service decision. Keep missing_business_facts = [\\\"PRODUCT\\\"].\\n\\nJustification must explain what's missing, ≤1000 chars.\\n\\nused_confirmed_facts: identifiers all"
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "5",
+    "objective_id": "O04",
+    "snippets": [
+      "s stated preference among allowed service modes, but only one service fact is confirmed: 'Walking'. No second allowed mode is confirmed, and the meaning of 'Walking' (walk-in/dine-in vs another channel) is unresolved. Drafting alternatives such as takeaway, delivery or dine-i",
+      "ce fact is confirmed: 'Walking'. No second allowed mode is confirmed, and the meaning of 'Walking' (walk-in/dine-in vs another channel) is unresolved. Drafting alternatives such as takeaway, delivery or dine-in would invent service formats. A single-option preference item is ",
+      " confirmed: 'Walking'. No second allowed mode is confirmed, and the meaning of 'Walking' (walk-in/dine-in vs another channel) is unresolved. Drafting alternatives such as takeaway, delivery or dine-in would invent service formats. A single-option preference item is degenerate "
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "6",
+    "objective_id": "O04",
+    "snippets": [
+      "ce item is answerable. Service modes are framed as hypothetical, not confirmed offerings. Walking is a confirmed service decision but is not asserted as a mode; options stay generic and source-grounded.\\\",\\\"denominator_specification\\\":\\\"Codes DINE_IN, TAKEAWAY, DELIVERY and N"
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "7",
+    "objective_id": "O05",
+    "snippets": [
+      "near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience features to you? Select one answer per feature is not possible here, so instead: which ONE of these convenience feature",
+      "ance item. Confirmed facts supply the café format, student target, below-RM10 price band, walk-in service and Alma location, so options are grounded in the confirmed concept rather than invented products. Forced single choice avoids free text and ranking while yielding a usabl",
+      "nts can judge importance of hypothetical convenience features without a defined menu.\\\",\\\"Walk-in service is treated as fixed context, not a selectable option.\\\",\\\"'Near campus' is interpreted relative to the confirmed Alma location without specifying a distance.\\\"],\\\"missing_"
+    ]
+  },
+  {
+    "campaign_id": "695be981-241e-4e90-89cc-2f73433b05d8",
+    "request": "8",
+    "objective_id": "O05",
+    "snippets": [
+      "r Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experience features, if offered, would most improve your café experience? Please choose the single option that best applies.\\\",\\\"justification\\",
+      ". Features are framed as explicitly hypothetical, not confirmed offerings. Price band and walk-in service are used only as scenario context, not as measured attributes. No reference period is needed for a stated preference.\\\",\\\"denominator_specification\\\":\\\"Codes FEAT_WIFI, FE"
+    ]
+  }
+]

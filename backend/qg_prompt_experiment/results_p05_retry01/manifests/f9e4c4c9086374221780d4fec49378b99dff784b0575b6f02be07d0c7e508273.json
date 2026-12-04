@@ -1,0 +1,23 @@
+{
+  "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+  "model": "deepseek-v4.1-flash-1017",
+  "fixture_hash": "ae1e93f0987fde491b067b371ebe7aeae38fa5ad892f4cb0da5e000e0cfbebf2",
+  "payload_hashes": {
+    "P05": "b01ff1089b2f68a14d15c0112ef3d597e9cfd718e63acae5d95fd8c6594e71b7"
+  },
+  "bytes": {
+    "P05": 7003
+  },
+  "calls": 1,
+  "max_output_tokens_total": 8000,
+  "timeout_seconds": 120,
+  "retries": 0,
+  "cost": "Unknown; verify provider pricing/quota before consenting",
+  "scope": "Standalone synthetic research only",
+  "benchmark_version": "2",
+  "profile": "original",
+  "continue_on_output_failure": false,
+  "variant_order": [
+    "P05"
+  ]
+}

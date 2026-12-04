@@ -229,9 +229,76 @@ key.properties
 # fyp_jaspr_web/tool and fyp_mobile_app/tool stay visible.
 /tool/
 
-# Proposed AR-CP07.4 exception: only this source regression test.
+# Proposed AR-CP07.4 exception: only these source regression tests.
 !/backend/tests/
 /backend/tests/*
+!/backend/tests/test_restored_additional_objectives.py
 !/backend/tests/project1/
 /backend/tests/project1/*
 !/backend/tests/project1/test_transition_execution.py
+!/backend/tests/project1/test_bcb_qg_consumption.py
+!/backend/tests/project1/test_ic01_pool_subset.py
+!/backend/tests/project1/test_egd_ready_set.py
+
+# ---------------------------------------------------------------------------
+# Residue rules, 2026-12-03.
+#
+# The handoff block above is committed and holding (HEAD 5cee5c07), so this
+# section only covers leftovers that keep reappearing after a concurrent
+# session's stash-pop or merge.
+# ---------------------------------------------------------------------------
+
+# Left behind by a failed stash-pop / merge / rebase. Never source, always
+# safe to discard: `objective_resolution.mine` and `question_coverage.mine`
+# appeared in backend/var/tmp/_precheck after the 2026-11-30 reset.
+*.mine
+*.orig
+*.rej
+
+# Runtime lock held by a running process, not a dependency lockfile.
+# Deliberately NOT `*.lock`: pubspec.lock is tracked at the repo root and
+# under fyp_mobile_app/third_party/dchs_motion_sensors, and must stay tracked.
+*.json.lock
+
+# Draft privacy-policy records written at runtime by
+# backend/src/sitewise/services/cq_production_authority.py:15,90 as
+# `var/privacy_drafts/{campaign_id}.json`. One UUID-named file per draft,
+# approval_state PENDING_INSTITUTIONAL_APPROVAL. Generated, never authored,
+# and no doc references them; the approved record lives in the database.
+/backend/var/privacy_drafts/
+
+# ---------------------------------------------------------------------------
+# Run output under backend/var, 2026-12-03 (owner decision: hide all six).
+#
+# These are generated readbacks, run state and scratch scripts. Ignoring a
+# folder does NOT untrack what is already committed inside it: every tracked
+# file stays tracked and still appears when modified. Only the *untracked*
+# run output disappears from `git status`.
+#
+# Tracked files that remain tracked inside these dirs:
+#   legacy_qg_individual 102, tmp 188, llm_campaign 61,
+#   phase3_phase4_integration_20261202 28, stage4_ar_20261202 1
+#
+# If a session needs to commit new evidence here, use `git add -f <path>`.
+# ---------------------------------------------------------------------------
+
+# Legacy QG per-run output: one UUID directory per run. 296 untracked.
+/backend/var/legacy_qg_individual/
+
+# Scratch probes and ad-hoc scripts. 94 untracked. The sanctioned pytest
+# entry point run_with_pg18_env.py is re-permitted explicitly so it can never
+# be hidden by accident. Note this uses `tmp/*` rather than `tmp/` precisely
+# so the negation below can take effect - git cannot re-include a file whose
+# parent directory is itself excluded.
+/backend/var/tmp/*
+!/backend/var/tmp/run_with_pg18_env.py
+
+# Adaptive-routing run evidence, one directory per run date. 60 + 4 untracked.
+/backend/var/stage5_ar_20261203/
+/backend/var/stage4_ar_20261202/
+
+# LLM campaign state, budget locks and provider evidence. 18 untracked.
+/backend/var/llm_campaign/
+
+# Stage 3/4 integration checkpoints. 11 untracked.
+/backend/var/phase3_phase4_integration_20261202/

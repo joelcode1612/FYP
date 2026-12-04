@@ -1,0 +1,20 @@
+{
+  "status": "FAILED",
+  "hard_errors": [
+    "OutputFailure: Incomplete/non-stop response: length"
+  ],
+  "warnings": [],
+  "input_tokens": 1479,
+  "output_tokens": 8000,
+  "total_tokens": 9479,
+  "reasoning_tokens": null,
+  "finish_reason": "length",
+  "returned_model": "deepseek-v4.1-flash-1017",
+  "visible_content_chars": 6191,
+  "reasoning_text_chars": 27367,
+  "duration_s": 40.75,
+  "provider_s": 40.75,
+  "local_validation_s": null,
+  "profile": "original",
+  "max_tokens": 8000
+}

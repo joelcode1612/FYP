@@ -623,7 +623,12 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
         context = _rows(
             cur,
             "select context_id, confirmation_id, assessment_revision, snapshot_digest, "
-            "packet_hash, lifecycle_status, owner_user_id "
+            "packet_hash, lifecycle_status, owner_user_id, "
+            "packet_json->>'context_version' as context_version, "
+            "jsonb_array_length(coalesce(packet_json->'measurement_readiness', "
+            "                            '[]'::jsonb)) as readiness_rows, "
+            "packet_json->'restored_v3'->>'rules_version' as rules_version, "
+            "packet_json->'restored_v3'->>'catalogue_version' as catalogue_version "
             "from public.m2_business_contexts "
             "where assessment_id = %s and confirmation_id = %s "
             "order by created_at desc limit 1",
@@ -810,6 +815,52 @@ def _attempts_from_proposals(records: dict, revision) -> list[dict]:
             "run_id": run_id, "attempt_no": attempt_no,
             "assessment_revision": revision})
     return list(seen.values())
+
+
+#: The BCB contract written by the Restored V3 deterministic builder. Its
+#: evaluation is computed from the confirmed answers by the restored engine and
+#: persisted in the packet itself; no BDJ dispatch exists on this pathway, so a
+#: BDJ attempt ledger can never be its evidence.
+RESTORED_CONTEXT_VERSION = "BCB-RESTORED-V3/1"
+
+
+def _deterministic_evaluation(records: dict, *, revision) -> dict:
+    """T3-04 on the deterministic (Restored V3) contract.
+
+    The predicate's question is unchanged -- "did an evaluation of this
+    confirmation run to completion?" -- but the current architecture answers it
+    with the restored engine's own output rather than a BDJ result row. The
+    evidence is the packet's ``measurement_readiness``: one row per objective,
+    produced by the deterministic evaluation over the confirmed answers, with
+    the ruleset and catalogue versions pinned beside it. A packet without those
+    rows is an incomplete evaluation and fails closed.
+
+    Bound to the current confirmation by the caller: the context row is read by
+    ``confirmation_id``, so a packet from an older confirmation is never seen
+    here. Nothing is marked satisfied merely because the stage was visited.
+    """
+    context = records.get("context") or {}
+    rows = context.get("readiness_rows")
+    rules = context.get("rules_version")
+    catalogue = context.get("catalogue_version")
+    evidence = {
+        "contract": "deterministic",
+        "context_version": context.get("context_version"),
+        "assessment_revision": revision,
+        "readiness_rows": rows,
+        "rules_version": rules,
+        "catalogue_version": catalogue,
+    }
+    if context.get("context_version") != RESTORED_CONTEXT_VERSION:
+        return _pred("T3-04", False, "DETERMINISTIC_CONTEXT_UNAVAILABLE",
+                     **evidence)
+    if not rows or int(rows) < 6:
+        return _pred("T3-04", False, "DETERMINISTIC_EVALUATION_INCOMPLETE",
+                     **evidence)
+    if not rules or not catalogue:
+        return _pred("T3-04", False, "DETERMINISTIC_EVALUATION_UNVERSIONED",
+                     **evidence)
+    return _pred("T3-04", True, "DETERMINISTIC_EVALUATION_VERIFIED", **evidence)
 
 
 def _objective_evaluation(records: dict, *, revision, actor: str) -> dict:
@@ -1136,7 +1187,15 @@ def decide(records: dict) -> dict:
     # ``bdj_results`` row for this revision); ``objective`` is decided from the
     # attempt ledger the objective route actually writes, because that arm never
     # stores a ``bdj_results`` row at all.
-    if records.get("contract") == "objective":
+    restored = ((records.get("context") or {}).get("context_version")
+                == RESTORED_CONTEXT_VERSION)
+    if restored:
+        # The deterministic contract evaluates the confirmation itself. It has
+        # no BDJ dispatch by design, so its own persisted evaluation is the
+        # evidence; requiring a BDJ attempt here would make stage 3 unreachable
+        # for every Restored V3 assessment.
+        preds["T3-04"] = _deterministic_evaluation(records, revision=revision)
+    elif records.get("contract") == "objective":
         preds["T3-04"] = _objective_evaluation(records, revision=revision, actor=actor)
     else:
         preds["T3-04"] = _findings_evaluation(

@@ -231,6 +231,64 @@ void main() {
       tester.pumpComponent(_view(_parse([admittedIntent('Q05'), admittedIntent('Q99')])));
       expect(find.text('Potential Customers — Stated Interest'), findsNothing);
     });
+
+    testComponents('dynamic admitted question renders without development preview',
+        (tester) {
+      const id = 'v7:11111111-1111-4111-8111-111111111111';
+      final row = admittedIntent(id);
+      row['title'] = 'Exact released dynamic customer question';
+      row['research_objective'] = 'O01 — Concept Interest';
+      row['explanation'] = {
+        'state':'BOUND', 'context_hash':'a' * 64, 'result_id':'live-result-1',
+        'registry_version':'dynamic-registry-1', 'validation_status':'valid',
+        'candidate': {
+          'headline':'Stored explanation headline',
+          'observation_interpretation':'Stored question-level observation.',
+          'research_interpretation':'Stored research interpretation.',
+          'planning_implication':'Stored planning implication.',
+          'limitations':'Stored evidence limitation.',
+          'summary':'Stored question summary.',
+        },
+      };
+      final charts = QuestionCharts.tryParse(
+          _envelope([row], previewEnabled:false), assessmentId:_assessmentId)!;
+      tester.pumpComponent(_view(charts));
+      expect(find.text('Exact released dynamic customer question'),findsOneComponent);
+      // The existing grouped report names the objective in its group heading
+      // and in the question's provenance metadata.
+      expect(find.text('O01 — Concept Interest'),findsNComponents(2));
+      expect(find.text('Share of V'),findsOneComponent);
+      expect(find.textContaining('Demo Mode — Sample Questionnaire Data'),findsNothing);
+      expect(find.textContaining('Q 55 · S 53 · A 50 · V 50.'),findsOneComponent);
+      expect(find.text('Stored research interpretation.'),findsOneComponent);
+      expect(find.text('Stored planning implication.'),findsOneComponent);
+      expect(find.text('Stored evidence limitation.'),findsOneComponent);
+      expect(find.text('Stored question summary.'),findsOneComponent);
+      expect(find.textContaining('context ${'a' * 64}'),findsOneComponent);
+      expect(find.textContaining('Result live-result-1'),findsOneComponent);
+    });
+
+    testComponents('wrong question identity withholds chart and bound narrative',
+        (tester) {
+      final row=admittedIntent('v7:11111111-1111-4111-8111-111111111111');
+      (row['spec'] as Map<String,dynamic>)['question_id']='another-question';
+      row['explanation']={'state':'BOUND','context_hash':'a' * 64,
+        'candidate':{'headline':'Must not disclose this narrative',
+                     'observation_interpretation':'Must not disclose this observation'}};
+      tester.pumpComponent(_view(_parse([row])));
+      expect(find.text('Share of V'),findsNothing);
+      expect(find.textContaining('Must not disclose'),findsNothing);
+      expect(find.textContaining('No result is disclosed.'),findsOneComponent);
+    });
+
+    testComponents('question-version mismatch does not disclose a distribution',
+        (tester) {
+      final row=admittedIntent('v7:11111111-1111-4111-8111-111111111111');
+      row['snapshot']={'question_version':'different-version'};
+      tester.pumpComponent(_view(_parse([row])));
+      expect(find.text('Share of V'),findsNothing);
+      expect(find.textContaining('No result is disclosed.'),findsOneComponent);
+    });
   });
 
   group('question-charts parsing', () {
@@ -414,7 +472,7 @@ void main() {
       expect(find.text('Questionnaire Results'), findsNothing);
       expect(find.textContaining('Explanation withheld.'), findsNothing);
       expect(
-        find.text('R03 · Concept intent distribution — held'),
+        find.text('Concept interest — results unavailable'),
         findsOneComponent,
       );
     });

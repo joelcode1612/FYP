@@ -1,0 +1,37 @@
+  0s jaspr_builder:codec_bundle on 117 inputs; $sdk|lib/$lib$
+  0s jaspr_builder:styles_bundle on 117 inputs; $sdk|lib/$lib$
+  0s jaspr_builder:clients_bundle on 117 inputs; $sdk|lib/$lib$
+  0s jaspr_builder:codec_module on 3823 inputs; collection|lib/algorithms.dart
+  0s jaspr_builder:codec_module on 3823 inputs: 1 skipped; collection|lib/collection.dart
+  0s jaspr_builder:styles_module on 4050 inputs; collection|lib/algorithms.dart
+  0s jaspr_builder:client_module on 4055 inputs; collection|lib/algorithms.dart
+  0s jaspr_builder:styles_module on 4050 inputs: 2320 skipped; build_runner|lib/src/bootstrap/aot_compiler.dart
+  0s jaspr_builder:codec_module on 3823 inputs: 3819 skipped, 4 no-op
+  1s jaspr_builder:codec_bundle on 117 inputs: 117 skipped
+  0s jaspr_builder:sync_mixins_module on 307 inputs; lib/app.dart
+  0s jaspr_builder:sync_mixins_module on 307 inputs: 303 skipped, 4 no-op
+  0s jaspr_builder:styles_module on 4050 inputs: 4046 skipped, 4 no-op
+  1s jaspr_builder:styles_bundle on 117 inputs: 117 skipped
+  0s jaspr_builder:styles_standalone on 2 inputs; lib/main.client.dart
+  11s jaspr_builder:styles_standalone on 2 inputs: 1 no-op; spent 6s analyzing, 2s reading, 2s resolving; lib/main.server.dart
+  11s jaspr_builder:styles_standalone on 2 inputs: 1 skipped, 1 no-op; spent 6s analyzing, 2s reading, 2s resolving
+  0s jaspr_builder:imports_module on 478 inputs; lib/app.dart
+  0s jaspr_builder:imports_module on 478 inputs: 474 skipped, 4 no-op
+  0s jaspr_builder:stub on 1 input; lib/$lib$
+  0s jaspr_builder:stub on 1 input: 1 skipped
+  1s jaspr_builder:client_module on 4055 inputs: 4002 skipped, 46 same, 7 no-op
+  0s jaspr_builder:clients_bundle on 117 inputs: 117 skipped
+  0s jaspr_builder:server_options on 1 input; lib/main.server.dart
+  0s jaspr_builder:server_options on 1 input: 1 skipped
+  0s jaspr_builder:import_output on 616 inputs; lib/app.imports.json
+  0s jaspr_builder:import_output on 616 inputs: 616 skipped
+  0s jaspr_builder:client_options on 1 input; lib/main.client.dart
+  0s jaspr_builder:client_options on 1 input: 1 same
+  0s jaspr_builder:client_entrypoint on 1 input; lib/main.client.dart
+  0s jaspr_builder:client_entrypoint on 1 input: 1 skipped
+  0s build_web_compilers:entrypoint_marker on 1 input; web/$web$
+  0s build_web_compilers:entrypoint_marker on 1 input: 1 skipped
+  0s build_web_compilers:entrypoint on 1 input; web/main.client.dart
+  0s build_web_compilers:dart2js_modules (lazy); lib/features/recommendations/data/recommendation_filter_store_browser.dart
+  41s build_web_compilers:entrypoint on 1 input: 1 output; spent 40s building
+  Built with build_runner/aot in 79s; wrote 54 outputs.

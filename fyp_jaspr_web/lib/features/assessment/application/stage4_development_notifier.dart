@@ -23,10 +23,15 @@
 /// empty result.
 library;
 
+import 'dart:math';
+import 'dart:async';
+
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/assessment_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/bdj_objective_proposal_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
@@ -227,6 +232,12 @@ final class Stage4DevelopmentState {
     this.questionErrors = const {},
     this.busyQuestionId,
     this.confirmed = false,
+    this.consentRequired,
+    this.consentGrantedFor,
+    this.consentBusy = false,
+    this.consentAcknowledged = false,
+    this.consentError,
+    this.requiredInputs,
   });
 
   static const initial = Stage4DevelopmentState();
@@ -290,8 +301,26 @@ final class Stage4DevelopmentState {
   /// read as every card being busy.
   final String? busyQuestionId;
 
-  /// True once at least one question has been confirmed in this session.
+  /// True once every ticked question is held by the confirmed-pool readback.
   final bool confirmed;
+
+  /// The exact, read-only execution disclosure for the pending generation.
+  ///
+  /// Non-null only while the owner still has to decide. Nothing is granted
+  /// from this state: the owner must read it and press the grant control.
+  final Map<String, dynamic>? consentRequired;
+
+  /// The manifest hash the owner explicitly granted, if any. A change in the
+  /// request produces a different hash and therefore a fresh decision.
+  final String? consentGrantedFor;
+
+  final bool consentBusy;
+
+  /// The owner's explicit acknowledgement on the disclosure panel.
+  final bool consentAcknowledged;
+
+  final String? consentError;
+  final Map<String, dynamic>? requiredInputs;
 
   bool get hasBatch => batch != null;
 
@@ -322,6 +351,26 @@ final class Stage4DevelopmentState {
     return null;
   }
 
+  /// The single, exact reason Confirm is currently unavailable.
+  ///
+  /// A disabled control with no reason reads as a broken button. There are
+  /// three distinct gates and each names a different next act; report the one
+  /// that actually applies rather than a generic hint.
+  String get confirmBlockReason {
+    if (confirming) return 'A confirmation pass is already running.';
+    if (selectedQuestionIds.isEmpty) {
+      return 'No question is ticked. Tick the questions you want in the '
+          'confirmed pool before confirming.';
+    }
+    final incomplete = firstQuestionWithoutIntention;
+    if (incomplete != null) {
+      return 'Question ${incomplete.candidateId} has no intended answer. Open '
+          'its response options and choose the expected response — the server '
+          'refuses a selection with no intention.';
+    }
+    return '';
+  }
+
   Stage4DevelopmentState copyWith({
     String? marketplaceAssessmentId,
     Stage4DevelopmentArgs? binding,
@@ -335,6 +384,7 @@ final class Stage4DevelopmentState {
     QgBatchResult? batch,
     String? generationMessage,
     bool clearGenerationMessage = false,
+    bool clearBatch = false,
     bool? generationFailed,
     List<Stage4Question>? questions,
     bool? questionsRead,
@@ -347,6 +397,15 @@ final class Stage4DevelopmentState {
     String? busyQuestionId,
     bool clearBusyQuestion = false,
     bool? confirmed,
+    Map<String, dynamic>? consentRequired,
+    bool clearConsentRequired = false,
+    String? consentGrantedFor,
+    bool clearConsentGrantedFor = false,
+    bool? consentBusy,
+    bool? consentAcknowledged,
+    String? consentError,
+    Map<String, dynamic>? requiredInputs,
+    bool clearConsentError = false,
   }) => Stage4DevelopmentState(
     marketplaceAssessmentId:
         marketplaceAssessmentId ?? this.marketplaceAssessmentId,
@@ -357,7 +416,7 @@ final class Stage4DevelopmentState {
     selectedObjectiveIds: selectedObjectiveIds ?? this.selectedObjectiveIds,
     quantity: quantity ?? this.quantity,
     generating: generating ?? this.generating,
-    batch: batch ?? this.batch,
+    batch: clearBatch ? null : (batch ?? this.batch),
     generationMessage: clearGenerationMessage
         ? null
         : (generationMessage ?? this.generationMessage),
@@ -375,16 +434,134 @@ final class Stage4DevelopmentState {
         ? null
         : (busyQuestionId ?? this.busyQuestionId),
     confirmed: confirmed ?? this.confirmed,
+    consentRequired: clearConsentRequired
+        ? null
+        : (consentRequired ?? this.consentRequired),
+    consentGrantedFor: clearConsentGrantedFor
+        ? null
+        : (consentGrantedFor ?? this.consentGrantedFor),
+    consentBusy: consentBusy ?? this.consentBusy,
+    consentAcknowledged: consentAcknowledged ?? this.consentAcknowledged,
+    requiredInputs: requiredInputs ?? this.requiredInputs,
+    consentError: clearConsentError
+        ? null
+        : (consentError ?? this.consentError),
   );
 }
 
 /// The one place Stage 4's state changes.
 class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
+  bool _progressReadBusy = false;
+  bool _dispatchInFlight = false;
+  String? _previousCampaign;
+  Stage4DevelopmentArgs? _consentBinding;
+  List<String> _consentObjectives = const [];
+  int _consentQuantity = 0;
+  String? _consentRequestId;
+  int _pollEpoch = 0;
+  Future<void> refreshQuestions() async {
+    final args = state.binding;
+    if (args == null || _progressReadBusy) return;
+    final epoch = _pollEpoch;
+    _progressReadBusy = true;
+    try {
+      final result = await _ports.stageFourFive.candidates(
+        assessmentId: args.assessmentId,
+      );
+      if (!ref.mounted || state.binding != args || epoch != _pollEpoch) return;
+      if (!result.ok) {
+        state = state.copyWith(
+          questions: [
+            for (final question in state.questions)
+              Stage4Question(
+                candidate: question.candidate,
+                objectiveId: question.objectiveId,
+                eligibleForSelection: false,
+                blockedReason:
+                    'Saved eligibility could not be verified. Refresh saved questions before changing the selection.',
+                intentionOverride: question.intendedAnswer,
+              ),
+          ],
+          questionsError:
+              'Saved questions may be out of date. ${result.failure?.message ?? 'Read failed.'}',
+        );
+        return;
+      }
+      final byId = {
+        for (final candidate in result.value!) candidate.candidateId: candidate,
+      };
+      final candidates = byId.values.toList();
+      final previouslyVisible = state.questions
+          .map((q) => q.candidateId)
+          .toSet();
+      state = state.copyWith(
+        questions: _project(candidates),
+        questionsRead: true,
+        clearQuestionsError: true,
+        objectives: Stage4ObjectiveSet(
+          objectives: [
+            for (final objective in state.objectives.objectives)
+              objective.copyWith(
+                existingQuestions: candidates
+                    .where((c) => c.objectiveId == objective.objectiveId)
+                    .length,
+              ),
+          ],
+          permanentCount: state.objectives.permanentCount,
+          approvedAdditionalCount: state.objectives.approvedAdditionalCount,
+          heldCount: state.objectives.heldCount,
+        ),
+        selectedQuestionIds: {
+          ...state.selectedQuestionIds,
+          ...candidates
+              .where(
+                (c) =>
+                    c.selectionActive &&
+                    !previouslyVisible.contains(c.candidateId),
+              )
+              .map((c) => c.candidateId),
+        },
+      );
+    } finally {
+      _progressReadBusy = false;
+    }
+  }
+
+  void _watchProgress(Stage4DevelopmentArgs args) {
+    final epoch = ++_pollEpoch;
+    unawaited(() async {
+      for (var i = 0; i < 40; i++) {
+        await Future<void>.delayed(const Duration(seconds: 3));
+        if (!ref.mounted || state.binding != args || epoch != _pollEpoch)
+          return;
+        await refreshQuestions();
+        if (!ref.mounted || state.binding != args || epoch != _pollEpoch)
+          return;
+        await _reconcileGeneration(args);
+        if (!state.generating) return;
+      }
+    }());
+  }
+
   final Map<String, List<String>> _v7Intentions = {};
   Stage4DevelopmentPorts get _ports => ref.read(stage4DevelopmentPortsProvider);
 
   @override
   Stage4DevelopmentState build() => Stage4DevelopmentState.initial;
+
+  /// Announces a *persisted* Stage 4 write to the workspace's change bus.
+  ///
+  /// The notifier's own state is not progress: the workspace stepper reads the
+  /// assessment record the backend derives from those persisted rows. Without
+  /// this signal a confirmation finishes in Riverpod and the shared indicator
+  /// stays on its old class until the page is reloaded. The bus carries no
+  /// completion claim — the workspace re-reads the server, so a refused write
+  /// never paints a blue step.
+  void _announcePersistedChange(String reason) {
+    final marketplaceId = state.marketplaceAssessmentId;
+    if (marketplaceId == null || marketplaceId.isEmpty) return;
+    AssessmentChangeBus.instance.notify(marketplaceId, reason: reason);
+  }
 
   /// Binds to one marketplace assessment and reads its objective set.
   ///
@@ -392,9 +569,25 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// re-issue every eligibility read on every rebuild. A *different* assessment
   /// resets everything, because carrying a selection across assessments would
   /// let a request name an objective the new assessment does not have.
-  Future<void> bind(String marketplaceAssessmentId) async {
+  Future<void> bind(String marketplaceAssessmentId, {bool refresh = false}) async {
     if (state.marketplaceAssessmentId == marketplaceAssessmentId &&
-        (state.loading || state.objectives.objectives.isNotEmpty)) {
+        (state.loading || state.binding != null || state.objectives.objectives.isNotEmpty)) {
+      if (refresh && state.binding != null) {
+        try {
+          final refreshed = await _ports.binding.resolve(marketplaceAssessmentId);
+          if (!ref.mounted || state.marketplaceAssessmentId != marketplaceAssessmentId) return;
+          if (refreshed != null) {
+            state = state.copyWith(binding: refreshed);
+            await load();
+          } else {
+            state = state.copyWith(error: 'The current confirmed context could not be refreshed. Refresh before generating.');
+          }
+        } catch (error) {
+          if (ref.mounted && state.marketplaceAssessmentId == marketplaceAssessmentId) {
+            state = state.copyWith(error: 'Research objectives could not be refreshed: $error');
+          }
+        }
+      }
       return;
     }
     state = Stage4DevelopmentState.initial.copyWith(
@@ -408,8 +601,46 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     } catch (error) {
       failure = 'The assessment binding could not be read: $error';
     }
-    if (!ref.mounted) return;
+    if (!ref.mounted ||
+        state.marketplaceAssessmentId != marketplaceAssessmentId)
+      return;
     if (args == null) {
+      // Missing declarations may invalidate the confirmation itself. Still show
+      // authoritative required-input guidance without opening generation.
+      if (_ports.stageFourFive is StageFourFiveApi) {
+        try {
+          final linked = await AppLocator.m2.linkForMarketplace(
+            marketplaceAssessmentId,
+          );
+          final id = linked?['m2_assessment_id'];
+          if (id is String && id.isNotEmpty) {
+            final inputs =
+                await (_ports.stageFourFive as Stage4RequiredInputsPort)
+                    .requiredInputs(id);
+            if (!ref.mounted ||
+                state.marketplaceAssessmentId != marketplaceAssessmentId)
+              return;
+            state = state.copyWith(
+              requiredInputs: inputs.ok
+                  ? inputs.value!
+                  : {
+                      'verified': false,
+                      'message': 'Required inputs could not be verified.',
+                    },
+            );
+          }
+        } catch (_) {
+          if (!ref.mounted ||
+              state.marketplaceAssessmentId != marketplaceAssessmentId)
+            return;
+          state = state.copyWith(
+            requiredInputs: {
+              'verified': false,
+              'message': 'Required inputs could not be verified.',
+            },
+          );
+        }
+      }
       state = state.copyWith(
         loading: false,
         error:
@@ -427,6 +658,25 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// Reads the objective set, the existing questions, and the per-objective
   /// eligibility reports.
   Future<void> load() async {
+    if (_objectiveLoadBusy) {
+      _objectiveLoadQueued = true;
+      return;
+    }
+    _objectiveLoadBusy = true;
+    try {
+      do {
+        _objectiveLoadQueued = false;
+        await _loadObjectives();
+      } while (_objectiveLoadQueued && ref.mounted);
+    } finally {
+      _objectiveLoadBusy = false;
+    }
+  }
+
+  bool _objectiveLoadBusy = false;
+  bool _objectiveLoadQueued = false;
+
+  Future<void> _loadObjectives() async {
     final args = state.binding;
     if (args == null) return;
     state = state.copyWith(
@@ -450,23 +700,44 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     // only thing that can make the objective set unreadable is the canonical
     // read failing, or -- for a transport that has no canonical read -- this
     // read failing, which is handled below.
-    final listed = await _ports.proposals.list(
-      assessmentId: args.assessmentId,
-      expectedRevision: args.expectedRevision,
-      contextId: args.contextId,
-    );
-    if (!ref.mounted) return;
-    final proposals = listed.ok
-        ? listed.value!.proposals
+    // The production transport has a canonical objective read, so the legacy
+    // BDJ endpoint is NOT called at all on the live Stage 4 path. It survives
+    // only for transports that have no canonical read (recorded fixtures and a
+    // genuine legacy readback), where its failure is still the page's failure.
+    final transport = _ports.stageFourFive;
+    final hasCanonical = transport is StageFourFiveApi;
+    ApiResult<BdjObjectiveProposalList>? legacy;
+    if (!hasCanonical) {
+      legacy = await _ports.proposals.list(
+        assessmentId: args.assessmentId,
+        expectedRevision: args.expectedRevision,
+        contextId: args.contextId,
+      );
+      if (!ref.mounted || state.binding != args) return;
+    }
+    final proposals = legacy?.ok == true
+        ? legacy!.value!.proposals
         : const <BdjObjectiveProposal>[];
-    final capacity = listed.ok
-        ? listed.value!.capacity
+    final capacity = legacy?.ok == true
+        ? legacy!.value!.capacity
         : BdjObjectiveCapacity.unknown;
 
     // The candidate read and the per-objective eligibility reads are
     // independent of each other, so they run together. A waterfall here is what
     // previously left this surface reading for the better part of a minute on a
     // six-objective assessment, which reads as a hang rather than as a load.
+    final inputPort = _ports.stageFourFive;
+    final requiredFuture = inputPort is Stage4RequiredInputsPort
+        ? (inputPort as Stage4RequiredInputsPort).requiredInputs(
+            args.assessmentId,
+          )
+        : Future<ApiResult<Map<String, dynamic>>>.value(
+            const ApiResult.error(
+              AssessmentFailure(
+                message: 'Required inputs could not be verified.',
+              ),
+            ),
+          );
     final candidatesFuture = _ports.stageFourFive.candidates(
       assessmentId: args.assessmentId,
     );
@@ -491,8 +762,20 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     ]);
 
     final candidatesResult = await candidatesFuture;
+    final requiredResult = await requiredFuture;
+    if (!ref.mounted || state.binding != args) return;
+    state = state.copyWith(
+      requiredInputs: requiredResult.ok
+          ? requiredResult.value!
+          : {
+              'verified': false,
+              'message':
+                  requiredResult.failure?.message ??
+                  'Required inputs could not be verified.',
+            },
+    );
     final eligibilityEntries = await eligibilityFuture;
-    if (!ref.mounted) return;
+    if (!ref.mounted || state.binding != args) return;
 
     final eligibilityByProposal = <String, QgEligibility>{
       for (final entry in eligibilityEntries)
@@ -501,7 +784,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
 
     final candidates = candidatesResult.ok
         ? candidatesResult.value!
-        : const <QgCandidate>[];
+        : state.questions.map((q) => q.candidate).toList();
     final counts = <String, int>{};
     for (final candidate in candidates) {
       if (candidate.objectiveId.isEmpty) continue;
@@ -516,28 +799,25 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       candidatesRead: candidatesResult.ok,
     );
 
-    final transport = _ports.stageFourFive;
-    if (transport is! StageFourFiveApi) {
+    if (!hasCanonical && legacy?.ok != true) {
       // No canonical read on this transport, so the legacy readback is the only
       // source the page has. Its failure is then the page's failure, and the
       // message is the one it produced rather than a generic substitute.
-      if (!listed.ok) {
-        state = state.copyWith(
-          loading: false,
-          error:
-              listed.failure?.message ??
-              'The research objectives could not be read for this assessment.',
-        );
-        return;
-      }
+      state = state.copyWith(
+        loading: false,
+        error:
+            legacy?.failure?.message ??
+            'The research objectives could not be read for this assessment.',
+      );
+      return;
     }
-    if (transport is StageFourFiveApi) {
+    if (hasCanonical) {
       final canonical = await transport.canonicalObjectives(
         assessmentId: args.assessmentId,
         confirmationId: args.confirmationId,
         contextId: args.contextId,
       );
-      if (!ref.mounted) return;
+      if (!ref.mounted || state.binding != args) return;
       if (!canonical.ok) {
         state = state.copyWith(
           loading: false,
@@ -556,11 +836,22 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
                 ? Stage4ObjectiveScope.permanent
                 : Stage4ObjectiveScope.additional,
             approved: row['approved'] == true,
-            generatable: row['eligible'] == true,
+            generatable: row['eligible'] == true && row['execution_ready'] != false,
             measurementReady: row['measurement_ready'] == true,
+            // Two purposes, two verdicts. `validation_ready` is authoritative
+            // when present; the older `measurement_ready` is the same value and
+            // is kept as the fallback so an un-updated server still reads
+            // correctly. Exploration is never inferred locally.
+            validationReady:
+                row['validation_ready'] == true ||
+                row['measurement_ready'] == true,
+            explorationReady: row['exploration_ready'] == true,
+            validationHoldReason: '${row['validation_hold_reason'] ?? ''}',
             existingQuestions: counts['${row['objective_id']}'] ?? 0,
             eligibilityRead: true,
-            holdReason: row['eligible'] == true
+            holdReason: row['execution_ready'] == false
+                ? '${row['execution_hold_reason'] ?? 'Execution authorization is unavailable.'}'
+                : row['eligible'] == true
                 ? ''
                 : '${row['hold_reason'] ?? 'Current objective authorization, revalidation or measurement readiness is required.'}',
           ),
@@ -593,6 +884,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       selectedObjectiveIds: preselected,
       questions: _project(candidates),
       selectedQuestionIds: {
+        ...state.selectedQuestionIds,
         for (final candidate in candidates)
           if (candidate.selectionActive) candidate.candidateId,
       },
@@ -601,13 +893,91 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           candidates
               .where((c) => c.selectionActive)
               .every((c) => c.selectionConfirmed),
-      questionsRead: candidatesResult.ok,
+      questionsRead: candidatesResult.ok || state.questionsRead,
       questionsError: candidatesResult.ok
           ? null
           : candidatesResult.failure?.message ??
                 'The generated questions could not be read.',
       clearQuestionsError: candidatesResult.ok,
     );
+    if (await _reconcileGeneration(args)) _watchProgress(args);
+  }
+
+  /// Reconcile persisted execution receipts; never dispatch or renew consent.
+  Future<bool> _reconcileGeneration(
+    Stage4DevelopmentArgs args, {
+    bool refresh = false,
+  }) async {
+    final transport = _ports.generation;
+    if (transport is! QgExecutionStatusPort) return false;
+    final result = await (transport as QgExecutionStatusPort).generationStatus(
+      assessmentId: args.assessmentId,
+      confirmationId: args.confirmationId,
+      contextId: args.contextId,
+    );
+    if (!ref.mounted || state.binding != args) return true;
+    if (!result.ok) {
+      state = state.copyWith(
+        generating: true,
+        generationMessage:
+            'Execution status unknown. ${result.failure?.code ?? ''} Refresh to reconcile before generating again.',
+      );
+      return true;
+    }
+    final data = result.value!;
+    if (_dispatchInFlight &&
+        (data['campaign_id'] == null ||
+            data['campaign_id'] == _previousCampaign))
+      return true;
+    final unresolved = data['unresolved'] == true;
+    final accounting = Map<String, dynamic>.from(
+      data['accounting'] as Map? ?? {},
+    );
+    final count =
+        (accounting['requested_count'] as num?)?.toInt() ??
+        (data['reserved_attempts'] as num?)?.toInt() ??
+        0;
+    if (count == 0) return false;
+    state = state.copyWith(
+      generating: unresolved,
+      batch: QgBatchResult(
+        contractVersion: 'generation-status/1',
+        accounting: accounting,
+        campaignId: data['campaign_id'] as String?,
+        results: const [],
+        requested: count,
+        completed: (data['attempts'] as List? ?? [])
+            .where((a) => a is Map && a['run_id'] != null)
+            .length,
+        refused: (data['attempts'] as List? ?? [])
+            .where(
+              (a) => a is Map && a['run_id'] != null && a['result'] != 'VALID',
+            )
+            .length,
+        persisted: (data['persisted_questions'] as num?)?.toInt() ?? 0,
+        combinedPrompt: false,
+        questionsRequested: count,
+        questionsReturned:
+            (accounting['persisted_count'] as num?)?.toInt() ??
+            (data['persisted_questions'] as num?)?.toInt() ??
+            0,
+        shortfall:
+            (count -
+                    ((accounting['persisted_count'] as num?)?.toInt() ??
+                        (data['persisted_questions'] as num?)?.toInt() ??
+                        0))
+                .clamp(0, count),
+        objectivesAttempted: 0,
+        dispatchesModel: false,
+      ),
+      generationFailed: data['status'] == 'COMPLETED_WITH_ERRORS',
+      clearConsentGrantedFor: true,
+      generationMessage: unresolved
+          ? 'Checking the existing execution. No repeat request will be sent.'
+          : '${data['persisted_questions']} new questions saved. Review them below.',
+    );
+    if (refresh) await refreshQuestions();
+    return unresolved;
   }
 
   /// Projects persisted candidates into the surface's question rows.
@@ -670,6 +1040,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   // -- objective selection ---------------------------------------------------
 
   void toggleObjective(String objectiveId) {
+    if (state.generating || state.consentBusy || state.consentRequired != null)
+      return;
     final objective = state.objectives.byId(objectiveId);
     if (objective == null || !objective.selectable) return;
     final next = {...state.selectedObjectiveIds};
@@ -685,6 +1057,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// "Eligible" is the server's verdict, not the page's: an objective that would
   /// be refused is not selectable and is therefore not ticked.
   void selectAllObjectives() {
+    if (state.generating || state.consentBusy || state.consentRequired != null)
+      return;
     state = state.copyWith(
       selectedObjectiveIds: {
         for (final objective in state.objectives.generatable)
@@ -695,6 +1069,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   }
 
   void clearObjectives() {
+    if (state.generating || state.consentBusy || state.consentRequired != null)
+      return;
     state = state.copyWith(
       selectedObjectiveIds: const {},
       clearGenerationMessage: true,
@@ -702,6 +1078,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   }
 
   void setQuantity(int quantity) {
+    if (state.generating || state.consentBusy || state.consentRequired != null)
+      return;
     // Clamped to the range the server accepts (1–20). A value outside it is a
     // request the server refuses, and the control cannot express it anyway.
     final next = quantity.clamp(1, 20);
@@ -724,7 +1102,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     // Keeping a finished batch in the guard meant one generation permanently
     // disabled the control until the page was reloaded, with no server-side
     // reason behind it.
-    if (args == null || state.generating) return;
+    if (args == null ||
+        state.generating ||
+        state.consentBusy ||
+        state.consentRequired != null)
+      return;
 
     final selected = [
       for (final objective in state.objectives.objectives)
@@ -799,7 +1181,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           : refreshed.failure?.message ??
                 'The generated questions could not be re-read after the batch.',
       clearQuestionsError: refreshed.ok,
-      selectedQuestionIds: const {},
       confirmLines: const [],
       confirmed: false,
     );
@@ -814,34 +1195,113 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           (o) => !o.generatable || o.objectiveId.startsWith('proposal:'),
         ))
       return;
+    final objectiveIds = selected.map((o) => o.objectiveId).toList();
+    final requestedQuantity = state.quantity;
+    if (await _reconcileGeneration(args, refresh: true)) return;
+
+    // A governed pass needs an exact, single-use consent bound to the manifest
+    // it is about to execute. The generation route does not create consent: it
+    // resolves one that the owner granted for precisely these bytes. Without
+    // this preflight the owner only saw a bare 409 and had no way to grant it
+    // from this page.
     state = state.copyWith(generating: true, clearGenerationMessage: true);
+    final preview = await _ports.generation.executionPreview(
+      assessmentId: args.assessmentId,
+      objectiveIds: objectiveIds,
+      quantity: requestedQuantity,
+    );
+    if (!ref.mounted || state.binding != args) return;
+    if (!preview.ok) {
+      state = state.copyWith(
+        generating: false,
+        generationFailed: true,
+        generationMessage:
+            preview.failure?.message ??
+            'The execution disclosure could not be read.',
+      );
+      return;
+    }
+    final manifest = preview.value!;
+    if (manifest['ready_for_consent'] != true) {
+      state = state.copyWith(
+        generating: false,
+        generationFailed: true,
+        generationMessage:
+            'No objective in this selection has a current authority and '
+            'measurement for generation. The disclosure reports the '
+            'holds.',
+        consentRequired: manifest,
+      );
+      return;
+    }
+    _consentBinding = args;
+    _consentObjectives = List.unmodifiable(objectiveIds);
+    _consentQuantity = requestedQuantity;
+    _consentRequestId = _newRequestId();
+    state = state.copyWith(
+      generating: false,
+      consentRequired: manifest,
+      consentAcknowledged: false,
+      clearConsentGrantedFor: true,
+      clearConsentError: true,
+      clearGenerationMessage: true,
+    );
+  }
+
+  Future<void> _dispatchCanonical(
+    Stage4DevelopmentArgs args,
+    List<String> objectiveIds,
+    int requestedQuantity,
+  ) async {
+    if (_dispatchInFlight || state.binding != args) return;
+    state = state.copyWith(generating: true, clearGenerationMessage: true);
+    _previousCampaign = state.batch?.campaignId;
+    _dispatchInFlight = true;
+    state = state.copyWith(clearBatch: true);
+    _watchProgress(args);
     final result = await _ports.generation.generateV7(
       assessmentId: args.assessmentId,
       confirmationId: args.confirmationId,
       contextId: args.contextId,
-      objectiveIds: selected.map((o) => o.objectiveId).toList(),
-      quantity: state.quantity,
+      objectiveIds: objectiveIds,
+      quantity: requestedQuantity,
     );
-    if (!ref.mounted) return;
+    _dispatchInFlight = false;
+    if (!ref.mounted || state.binding != args) return;
+    ++_pollEpoch;
+    await refreshQuestions();
     if (!result.ok) {
+      // A consumed or expired grant is not a generation defect: return to the
+      // disclosure so the owner can grant a fresh one for the new manifest.
+      final code = result.failure?.code ?? '';
+      final consentFailure =
+          code.startsWith('QG_V7_EXECUTION_CONSENT') ||
+          code == 'QG_AUTHORIZATION_CONSUMED' ||
+          code == 'QG_CONSENT_ALREADY_CONSUMED';
       state = state.copyWith(
         generating: false,
         generationFailed: true,
-        generationMessage: result.failure?.message ?? 'Generation refused.',
+        generationMessage:
+            '$code: ${result.failure?.message ?? 'Generation refused.'}',
+        clearConsentGrantedFor: consentFailure,
+        consentRequired: consentFailure ? state.consentRequired : null,
       );
+      await _reconcileGeneration(args, refresh: true);
       return;
     }
     final run = result.value!;
     final refreshed = await _ports.stageFourFive.candidates(
       assessmentId: args.assessmentId,
     );
-    if (!ref.mounted) return;
+    if (!ref.mounted || state.binding != args) return;
     state = state.copyWith(
       generating: false,
       batch: QgBatchResult(
         contractVersion: 'P1-QG-FIXED-OPTION-1.0',
+        accounting: run.accounting,
+        campaignId: run.campaignId,
         results: const [],
-        requested: state.quantity,
+        requested: run.requestedCount,
         completed: run.dispatches,
         refused: run.failedRequests,
         persisted: run.questions.length,
@@ -849,11 +1309,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         questionsRequested: run.requestedCount,
         questionsReturned: run.generatedCount,
         shortfall: run.shortfall,
-        objectivesAttempted: selected.length,
+        objectivesAttempted: objectiveIds.length,
         dispatchesModel: true,
       ),
       generationMessage:
-          'Sequential individual requests returned ${run.generatedCount} of ${run.requestedCount} requested new questions. Shortfall: ${run.shortfall}. Review is required before selection.',
+          '${run.generatedCount} new questions saved. Review them below.',
       generationFailed: false,
       questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
       questionsRead: refreshed.ok,
@@ -897,26 +1357,108 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         'more eligible objectives.$suffix';
   }
 
+  // -- generation consent ----------------------------------------------------
+
+  void cancelExecutionConsent() {
+    if (state.consentBusy || _dispatchInFlight) return;
+    _consentBinding = null;
+    _consentObjectives = const [];
+    _consentRequestId = null;
+    state = state.copyWith(
+      clearConsentRequired: true,
+      clearConsentError: true,
+      consentAcknowledged: false,
+      clearConsentGrantedFor: true,
+    );
+  }
+
+  void setConsentAcknowledged(bool value) {
+    state = state.copyWith(consentAcknowledged: value);
+  }
+
+  /// Records the owner's explicit consent to the exact displayed manifest.
+  ///
+  /// This is an act, not a side effect of generating: it runs only from the
+  /// grant control, after the owner has read the disclosure and ticked the
+  /// acknowledgement. The server re-derives the manifest and refuses a stale
+  /// hash, so a changed request can never inherit this decision.
+  Future<void> grantExecutionConsent() async {
+    final args = state.binding;
+    final manifest = state.consentRequired;
+    if (args == null || manifest == null || state.consentBusy) return;
+    if (!state.consentAcknowledged) {
+      state = state.copyWith(
+        consentError:
+            'Read the disclosure and tick the acknowledgement before granting.',
+      );
+      return;
+    }
+    final manifestSha = '${manifest['manifest_sha256'] ?? ''}';
+    if (manifestSha.isEmpty ||
+        _consentBinding != args ||
+        _consentObjectives.isEmpty)
+      return;
+    final objectiveIds = List<String>.of(_consentObjectives);
+    final quantity = _consentQuantity;
+    state = state.copyWith(consentBusy: true, clearConsentError: true);
+    final result = await _ports.generation.grantExecutionConsent(
+      assessmentId: args.assessmentId,
+      objectiveIds: objectiveIds,
+      quantity: quantity,
+      manifestSha256: manifestSha,
+      requestId: _consentRequestId!,
+    );
+    if (!ref.mounted || state.binding != args) return;
+    if (!result.ok ||
+        result.value?['granted'] != true ||
+        result.value?['manifest_sha256'] != manifestSha) {
+      state = state.copyWith(
+        consentBusy: false,
+        consentError:
+            result.failure?.message ??
+            'The execution consent could not be recorded.',
+      );
+      return;
+    }
+    state = state.copyWith(
+      consentBusy: false,
+      consentGrantedFor: manifestSha,
+      clearConsentRequired: true,
+      consentAcknowledged: false,
+      clearGenerationMessage: true,
+      generationFailed: false,
+    );
+    await _dispatchCanonical(args, objectiveIds, quantity);
+  }
+
   // -- question selection ----------------------------------------------------
 
   void toggleQuestion(String candidateId) {
     final question = _questionById(candidateId);
-    if (question == null || !question.eligibleForSelection) return;
+    if (state.confirming ||
+        question == null ||
+        (!question.eligibleForSelection &&
+            !state.selectedQuestionIds.contains(candidateId)))
+      return;
     final next = {...state.selectedQuestionIds};
     if (!next.remove(candidateId)) next.add(candidateId);
-    state = state.copyWith(selectedQuestionIds: next);
+    state = state.copyWith(selectedQuestionIds: next, confirmed: false);
   }
 
   void selectAllQuestions() {
+    if (state.confirming) return;
     state = state.copyWith(
+      confirmed: false,
       selectedQuestionIds: {
+        ...state.selectedQuestionIds,
         for (final question in state.selectableQuestions) question.candidateId,
       },
     );
   }
 
   void clearQuestions() {
-    state = state.copyWith(selectedQuestionIds: const {});
+    if (state.confirming) return;
+    state = state.copyWith(selectedQuestionIds: const {}, confirmed: false);
   }
 
   void editConfirmedSelection() {
@@ -945,6 +1487,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       _v7Intentions[candidateId] = codes;
       state = state.copyWith(
         questions: _project(state.questions.map((q) => q.candidate).toList()),
+        confirmed: false,
       );
       return;
     }
@@ -992,14 +1535,17 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
 
   Future<void> reviewV7Question(String candidateId, String decision) async {
     final args = state.binding;
-    if (args == null || state.busyQuestionId != null) return;
+    if (args == null || state.busyQuestionId != null || state.confirming)
+      return;
+    final reviewPort = _ports.stageFourFive;
+    if (reviewPort is! Stage4QuestionReviewPort) return;
     state = state.copyWith(busyQuestionId: candidateId);
-    final result = await const StageFourFiveApi().v7Review(
+    final result = await (reviewPort as Stage4QuestionReviewPort).v7Review(
       assessmentId: args.assessmentId,
       candidateId: candidateId,
       decision: decision,
     );
-    if (!ref.mounted) return;
+    if (!ref.mounted || state.binding != args) return;
     if (!result.ok) {
       state = state.copyWith(
         clearBusyQuestion: true,
@@ -1013,10 +1559,14 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     final refreshed = await _ports.stageFourFive.candidates(
       assessmentId: args.assessmentId,
     );
-    if (!ref.mounted) return;
+    if (!ref.mounted || state.binding != args) return;
     state = state.copyWith(
       clearBusyQuestion: true,
       questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
+      questionErrors: {
+        for (final entry in state.questionErrors.entries)
+          if (entry.key != candidateId) entry.key: entry.value,
+      },
       questionsError: refreshed.ok
           ? null
           : refreshed.failure?.message ??
@@ -1052,6 +1602,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       );
       return;
     }
+    // A rejection can remove the last coverage for an objective, so the shared
+    // indicator must be allowed to fall back from blue as well as rise to it.
+    _announcePersistedChange('stage4-question-rejected');
     final refreshed = await _ports.stageFourFive.candidates(
       assessmentId: args.assessmentId,
     );
@@ -1094,6 +1647,20 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (args == null || state.confirming) return;
     final selected = state.selectedQuestions;
     if (selected.isEmpty) return;
+    // Defence in depth: the button is disabled for this, but a state change
+    // between render and click must not send an empty intention to the server
+    // and present its refusal as if confirmation itself were broken.
+    if (!state.selectionReady) {
+      state = state.copyWith(
+        confirmLines: [state.confirmBlockReason],
+        questionErrors: {
+          for (final question in selected.where((q) => !q.hasIntendedAnswer))
+            question.candidateId:
+                'No intended answer is recorded for this question.',
+        },
+      );
+      return;
+    }
 
     state = state.copyWith(
       confirming: true,
@@ -1104,6 +1671,49 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
 
     final lines = <String>[];
     final errors = <String, String>{};
+    final requestedIds = {...state.selectedQuestionIds};
+    if (selected.every((q) => q.candidateId.startsWith('v7:'))) {
+      final port = _ports.stageFourFive;
+      if (port is! AtomicQuestionPoolPort) {
+        state = state.copyWith(
+          confirming: false,
+          confirmLines: [
+            'Atomic confirmation is unavailable; no pool changes were sent.',
+          ],
+        );
+        return;
+      }
+      final result = await (port as AtomicQuestionPoolPort).confirmQuestionPool(
+        assessmentId: args.assessmentId,
+        confirmationId: args.confirmationId,
+        expectedRevision: args.expectedRevision,
+        questions: [
+          for (final q in selected)
+            {
+              'question_id': q.candidateId,
+              'expected_option_codes': q.intendedAnswer,
+            },
+        ],
+      );
+      if (!ref.mounted || state.binding != args) return;
+      if (!result.ok) {
+        state = state.copyWith(
+          confirming: false,
+          selectedQuestionIds: requestedIds,
+          confirmLines: [
+            'Requested ${requestedIds.length} questions. The previous confirmed pool and all draft selections are preserved.',
+            result.failure?.message ?? 'Confirmation refused.',
+          ],
+        );
+        return;
+      }
+      lines.add(
+        'Requested: ${requestedIds.length}; compatible: ${result.value!['compatible_count']}; confirmed: ${result.value!['confirmed_count']}; unresolved: ${result.value!['unresolved_count']}.',
+      );
+      _announcePersistedChange('stage4-pool-confirmed');
+      await _settleConfirmation(args, selected, lines, errors);
+      return;
+    }
     try {
       // Changes become server decisions only after the owner's Confirm click.
       // Unchecking an existing item must not leave it silently in the pool.
@@ -1125,10 +1735,12 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         if (!result.ok)
           errors[question.candidateId] =
               result.failure?.message ?? 'Removal refused.';
-        else
+        else {
+          _announcePersistedChange('stage4-question-deselected');
           lines.add(
             '${question.candidateId}: removed from the current selection.',
           );
+        }
       }
       await _confirmEach(args, selected, lines, errors);
       await _settleConfirmation(args, selected, lines, errors);
@@ -1185,6 +1797,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
               selection.failure?.message ?? 'Selection refused.';
           continue;
         }
+        _announcePersistedChange('stage4-question-selected');
         final confirmation = await api.v7Selection(
           assessmentId: args.assessmentId,
           candidateId: question.candidateId,
@@ -1198,6 +1811,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           errors[question.candidateId] =
               confirmation.failure?.message ?? 'Confirmation refused.';
         } else {
+          _announcePersistedChange('stage4-question-confirmed');
           lines.add('${question.candidateId}: confirmation requested.');
         }
         continue;
@@ -1227,6 +1841,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         lines.add('${question.candidateId}: not confirmed — $message');
         continue;
       }
+      _announcePersistedChange('stage4-question-approved');
       // A review that ever reported authority would be a change in what the
       // record means, so it is reported instead of passed over.
       if (review.value!.fieldingAuthorized ||
@@ -1262,6 +1877,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         );
         continue;
       }
+      _announcePersistedChange('stage4-question-selected');
       lines.add(
         '${question.candidateId}: selection '
         '${selection.value!.selectionId} recorded for '
@@ -1287,7 +1903,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     final refreshed = await _ports.stageFourFive.candidates(
       assessmentId: args.assessmentId,
     );
-    if (!ref.mounted) return;
+    if (!ref.mounted || state.binding != args) return;
 
     // A failed refresh is said out loud. Silently keeping the old list would
     // show a selection state the server has already moved past.
@@ -1368,6 +1984,19 @@ final class _PoolVerification {
 
   final bool readFailed;
   final String? readError;
+}
+
+/// A RFC 4122 v4 request id for a one-use consent decision. No UUID package is
+/// needed for sixteen random bytes with the version and variant bits pinned.
+final Random _consentRandom = Random.secure();
+
+String _newRequestId() {
+  final bytes = List<int>.generate(16, (_) => _consentRandom.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }
 
 /// Page-scoped: destroyed once no screen is watching it.

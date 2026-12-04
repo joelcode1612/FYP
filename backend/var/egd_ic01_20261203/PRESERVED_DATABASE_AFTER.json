@@ -1,0 +1,450 @@
+{
+  "database": "project1_pg18_migrated_tests",
+  "port": 5544,
+  "releases": [
+    {
+      "id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+      "manifest_hash": "a3a46a52b285af3cd66c1b1b06457e93f6f04bb1bd4a78b90d20f1747866c53e",
+      "policy_hash": "772f8ab213dafea74c6c9a8612abebf00dc272c52d60bc60e9655c582a9f8e4b",
+      "source_class": "ADOPTED"
+    },
+    {
+      "id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+      "manifest_hash": "f42e19f0e034406a3b1509a7aa391907041258ddc6bebb40fa231d285243931c",
+      "policy_hash": "772f8ab213dafea74c6c9a8612abebf00dc272c52d60bc60e9655c582a9f8e4b",
+      "source_class": "SYNTHETIC_FIXTURE"
+    }
+  ],
+  "synthetic_session_states": [
+    {
+      "state": "SUBMITTED",
+      "n": 60
+    }
+  ],
+  "unchanged_from_before": true,
+  "measurement_snapshots": [
+    {
+      "id": "5feb5a43-b8f0-4ae6-9bcf-af18dad309b9",
+      "slot_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "fingerprint": "a5dc8420a9fc29c0bde5c7e4c2f114a6dc73608123748e4f98f4477b69f0056e",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 16
+    },
+    {
+      "id": "ca4a8a48-dda2-4b75-8aab-64a4ddd96581",
+      "slot_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "fingerprint": "cbc66d29ba7e943c16ee5ebebd2f373374f7745161faf4d497cf2185497d0bbf",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 16
+    },
+    {
+      "id": "66cee868-05b0-40bc-9e84-55e3c24e3393",
+      "slot_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "fingerprint": "cda9690e7cb8082070cd2fc2ac370eb03f2d8140836db6af9da1782f63eca2cc",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 33
+    },
+    {
+      "id": "5425cde5-f867-4564-bc1c-7750195e4abc",
+      "slot_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "fingerprint": "5c7d2df1c4ccf64eae7f00f89044baba7159a7df6d7c63e45dd9cb5d74433103",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 50
+    },
+    {
+      "id": "a4947615-08e5-4f12-bf98-34205d2d95b6",
+      "slot_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "fingerprint": "58b999d6d6835e95937310a2e907ba32522175f3328564c6777bca98af7599d3",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "2970d9a8-f63c-46d3-bd71-05089dbafed3",
+      "slot_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "fingerprint": "e5d43172929d4e90b55e0da8c66a0702f64eec78d90f917c085c410f2fcdfa63",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "bf362a1a-ea2e-4544-ab33-79d7986263ba",
+      "slot_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "fingerprint": "89d4d3cc8514096eb21333bf562f6920da1023e2839e57d869d9e13b92122759",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "c5cb8a52-120b-4922-b321-603a4c97b2ca",
+      "slot_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "fingerprint": "7a765f43fb712cfca8af9c8498f91ce5d1bd3dd3985ccc11e6e4c096ed81f498",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "21dbec65-23b5-45c9-a922-a8f7e91bfd81",
+      "slot_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "fingerprint": "090cbe00f0ec6870c3eb4a0befd11818372f35c7135fd2269981e21337a33eae",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "d88c8be7-04d9-4250-85bb-976639c65f0b",
+      "slot_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "fingerprint": "853ecb7eac9ae2eb9bfa1088f53e98d92490b10cb5cfb9e0f9c66c6bd944190f",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "96acd672-a3b5-42d1-98ba-405fab6b7f9c",
+      "slot_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "fingerprint": "3d2f8d009b7a8e5e834fd30f725f4694df23ba3b805471648f534d800280de60",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 38
+    },
+    {
+      "id": "7a1c0272-3f95-4470-a4f0-6e999675d2ed",
+      "slot_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "fingerprint": "294d066337829f0f1fa107185ae74bf44dbf5f740c2ae8f639da33a2db5d40c5",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 58
+    },
+    {
+      "id": "ac855334-fd89-4ceb-9307-40057428677d",
+      "slot_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "fingerprint": "44f1fbc09d93e042e3f76a8e2f50b2d874b7f1261ec895161832a7908d7bf693",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "182ac086-e2f8-49e6-b15c-d302a7784db7",
+      "slot_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "fingerprint": "2a9c46721f112f087989df20418c275449d412839bba759b4d37e3e331b41412",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "ad82c965-ba03-4961-8bb7-06c9e4e4b1b9",
+      "slot_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "fingerprint": "8c63106ef3359e03a919772e605181f636a44ca6081036e003661f89f5b18df1",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "211f9411-1000-410b-99ee-6ef54e0e353d",
+      "slot_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "fingerprint": "98ecf81e9fee2fc3b0548546af19c851efea3d2ccccc6baf8382e6257a1ee40f",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "126b5e28-6160-405c-b0d8-83ef4969578c",
+      "slot_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "fingerprint": "fbe8329d75ddfb0b066b8f602d32b09d9d090d4d5d81e437985895ec372d5ba6",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "ee5e524d-767d-495d-b536-b2a35febb30e",
+      "slot_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "fingerprint": "2988bb9f144bc5de7c15c0b88b3f2d088b9beeef7cfacec9b909796bf39e788f",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "ca861295-9176-4266-b6e6-ae3c21eedb7f",
+      "slot_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "fingerprint": "db799c59a00c4c5f8275683a0b7d7aafae58ed5469e45472c83c7d75d2e3724c",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "c3c4f529-668d-43e6-90e7-05e6ffb29aea",
+      "slot_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "fingerprint": "6a65e8e1d37db4136603670e9480e5883c8673d825ce38c049a5e9f6d4672367",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "281cfb06-48b1-47e7-aa5c-72c77c2869f8",
+      "slot_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "fingerprint": "4549a9efc27316f578183ebea69515f9ae1908bf6176cd2c77a7389c1955313b",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "4fe8754b-57a7-4f5c-a498-b99382d710ed",
+      "slot_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "fingerprint": "3d20f9cf207f231ce7c2cc6aa2f08f0f2190f72913872daeac600c3fd4f1f106",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "619daa6f-2b31-476d-8de3-215c6536fc6d",
+      "slot_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "fingerprint": "3e1f5911f59eb7577e8e7a2d50e991ef43668969e40233b7b282852041312ff5",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "8df76985-fa40-4fd7-b730-1e26cec7e89d",
+      "slot_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "fingerprint": "81f1161838a045c7c4b68ffb2fa6981b646221ea5401b748ee531121e6ca04e0",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "c4232e2f-6d56-4892-9cf2-906fd3fb3ef4",
+      "slot_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "fingerprint": "0bb3590b2308db6dd310e0505951c45f7fe14a3c27971033b29cd582c5f22bf2",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "ac19eb2f-1b6d-4671-8877-9661ff3dd1ce",
+      "slot_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "fingerprint": "496876115b6597d431b586bc6625f8878f318d67e3e8e8fb753da44a4b8e390b",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "1aaf2821-0bcc-48ef-9305-54fe384c99c7",
+      "slot_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "fingerprint": "55fc6c5ba326ad7528aa59840fc1fcf0d6dd14f0a3b90c0bb3f9638678694ec0",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "9a57cd59-cc9f-476b-a8a5-7bee8502271c",
+      "slot_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "fingerprint": "b03cc6d3a22a64dadc621ab7d83572775541f6baf06d6f0adf8336cdda662a3b",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "afb417e6-90f5-4829-a654-23b3ae902329",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "fingerprint": "45aaa38d66ca03b18d524bb83ab8ed49e2faffbf4f696691e422eda81fbd85ae",
+      "q": 0,
+      "s": 0,
+      "a": 0,
+      "v": 0
+    },
+    {
+      "id": "a35b9bea-be0d-4ca4-86e8-83fcc87abf51",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "fingerprint": "b38a18d5f3ccfa7b7bcaf3cc961488f3fcd1f5d60703482fb3e3c10b5bba9ece",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "908e68ef-da74-41e4-b6a1-f288eb4739c6",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "fingerprint": "224805b0477547c3ce41ee683017d34801b097c9620282e76f0bf7913f4fe399",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "d5183987-0b2b-4350-9550-58cb0d5b4e95",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "fingerprint": "45310cd218d7ccc84590e6502861f311f1aa77c6649fff02dab1bf65fffee1b0",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "7c736a7f-a166-4363-b7a5-de6442fe7adc",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "fingerprint": "fcd8aa70b77f322c659c85589b51ee3a92890ae1d29ef27ad04c75aa37aafeed",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "2aa692c8-c314-46f6-a3e3-c9089cb1afd9",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "fingerprint": "0068ae2b2c76a5d4027fceeb5ceede430a5070caeb435842585b9ea4424ab442",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "57e5f792-0e72-44ba-8840-8550c518a9ea",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "fingerprint": "a505e690df8d6e1b4cf09cb3122c182bb61cc482f93b0ad90205503466216504",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "c8be4cd7-b62b-4a38-9118-d6eae11d1490",
+      "slot_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "fingerprint": "4ccc93713238e846e6e8b6e4059ab4b516b84257024575aa5316c0731a60e2b3",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "8d4ac705-d8ec-4d6e-ae08-6216c8b0bd81",
+      "slot_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "fingerprint": "0cacf62fcff1e20cdab3581dfbb1092b9f2cf6bdd7031f327716b61d1c778b53",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "9fc5d0a1-ddcf-4096-8fcc-f5ec28ccc3bb",
+      "slot_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "fingerprint": "5bac3de240e61ceef19ddf22030c70fd394d823f010539f1f7e398cab6db3fe6",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "6903a09d-ac49-4f41-89a1-8951c9fb1ac7",
+      "slot_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "fingerprint": "7d63394837ba3e41e43d86ee33b834c62f6e8baf1a61452b34026ea887c3085a",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "96377d0c-07f0-47cb-90fb-107988612246",
+      "slot_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "fingerprint": "49d474626ef3a825f4b5bec8909de1a12e583358953628a02be726d4455ea8c3",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "e3ea2235-6bde-4a76-ae59-3ed89b039922",
+      "slot_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "fingerprint": "1602d1a4bac46314cb1afa9d1330b16a0df945b999ecf83c78fcc047166e203e",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 20
+    },
+    {
+      "id": "8fa6665f-7f29-4135-abb3-61c8a010d5f3",
+      "slot_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "fingerprint": "c92d4b5fc03c346f8ec1d34c4b4e92317c0b71145dc34a4ad9f55b49f08b8be4",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 40
+    },
+    {
+      "id": "2156eea0-8089-483a-858a-1ca65b745fd7",
+      "slot_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "fingerprint": "475116b558d012e51fb68fd504744e2fba839ed55069e105d8b5af5402ea0040",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60
+    },
+    {
+      "id": "e2bd2c51-d55c-46de-b743-98c47a911ebf",
+      "slot_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "fingerprint": "24c6e9322bc4c8b1f561c9a0cee81f61b05c9d194a85c943e0a189b867d416aa",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 16
+    },
+    {
+      "id": "1ed94195-630e-4251-bdc4-7063b051cd6f",
+      "slot_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "fingerprint": "a6ec9839e18b211322c42fff80aa503b76794022015d1eb8c37db4b67260971a",
+      "q": 20,
+      "s": 20,
+      "a": 20,
+      "v": 16
+    },
+    {
+      "id": "07d4a71e-152f-4d32-a8d4-192b937c00b1",
+      "slot_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "fingerprint": "74af7e1dfde0ca35f9479f0c41d868eee6ae76f4a10d080cbec51769023a0656",
+      "q": 40,
+      "s": 40,
+      "a": 40,
+      "v": 32
+    },
+    {
+      "id": "9e8c8579-e1c4-47c4-bcd5-1a21f0b55780",
+      "slot_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "fingerprint": "f24412faae03177410433cde7293529458fc9b69213a372a3284e8226554efb7",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 49
+    }
+  ]
+}

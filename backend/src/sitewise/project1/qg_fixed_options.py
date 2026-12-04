@@ -452,3 +452,25 @@ class CompactFixedOptionCandidate(FixedOptionCandidate):
     def model_dump(self,**kwargs):
         kwargs.setdefault('exclude_unset',True)
         return super().model_dump(**kwargs)
+
+
+def equivalent_question_measurement(left: dict, right: dict) -> bool:
+    """Conservative duplicate rule, independent of objective IDs and code aliases.
+
+    This detects identical wording or identical declared measurement semantics;
+    it is not a claim to understand arbitrary paraphrases. Distinct populations,
+    periods, interpretations or response meanings remain distinct measurements.
+    """
+    import unicodedata
+    def norm(value):return ' '.join(re.findall(r'\w+',unicodedata.normalize('NFKC',str(value or '')).casefold()))
+    if norm(left.get('stem')) and norm(left.get('stem'))==norm(right.get('stem')):return True
+    def signature(body):
+        rules=body.get('measurement_rules') or {}
+        required=[norm(rules.get(k)) for k in ('construct','population','interpretation')]
+        if not all(required):return None
+        labels=[norm(o.get('label')) for o in body.get('options',[])]
+        if not labels or any(not v for v in labels):return None
+        if body.get('response_format')!='ORDERED_SCALE':labels.sort()
+        return tuple(required+[norm(rules.get('reference_period')),norm(body.get('question_purpose')),
+            norm(body.get('response_format')),str(body.get('min_selections')),str(body.get('max_selections'))]+labels)
+    l=signature(left);return l is not None and l==signature(right)

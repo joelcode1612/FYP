@@ -130,8 +130,11 @@
   background: var(--asw-border-strong,#cbd5e1);
 }
 
+/* Completion is the governed blue handover, never the generic success green.
+   Pending steps keep the grey connector above; only a COMPLETE stage from the
+   persisted record earns this rule. */
 .sw-assessment-journey__step--complete::before {
-  background: var(--asw-success,#0f766e);
+  background: var(--asw-action,#1744bf);
 }
 
 .sw-assessment-journey__step--current::before {
@@ -190,8 +193,8 @@ a.sw-assessment-journey__control:hover
 
 .sw-assessment-journey__step--complete
 .sw-assessment-journey__circle {
-  background: var(--asw-success,#0f766e);
-  border-color: var(--asw-success,#0f766e);
+  background: var(--asw-action,#1744bf);
+  border-color: var(--asw-action,#1744bf);
   color: #fff;
 }
 

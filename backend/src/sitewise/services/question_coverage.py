@@ -79,8 +79,16 @@ UNCOVERED = 'UNCOVERED'
 OTHER_EVIDENCE = 'OTHER_EVIDENCE'
 OUT_OF_SCOPE = 'OUT_OF_SCOPE'
 UNRESOLVED = 'UNRESOLVED'
+#: An objective the confirmed declaration's own engine has placed under a
+#: recorded measurement hold (``measurement_readiness`` row with ``ready``
+#: false). It is neither covered nor an owner-actionable gap: no question and
+#: no catalogue item can be confirmed for it until the hold clears, so counting
+#: it as uncovered would block the stage on a gap no review can close. It stays
+#: visible in ``holds`` and is never silently dropped.
+HELD_BY_ENGINE = 'HELD_BY_ENGINE'
 
-COVERAGE_STATES = (COVERED, UNCOVERED, OTHER_EVIDENCE, OUT_OF_SCOPE, UNRESOLVED)
+COVERAGE_STATES = (COVERED, UNCOVERED, OTHER_EVIDENCE, OUT_OF_SCOPE, UNRESOLVED,
+                   HELD_BY_ENGINE)
 
 #: The only two things that stop stage 4 at this contract.
 BLOCK_NOT_MEASURED = 'OBJECTIVE_NOT_MEASURED'
@@ -150,6 +158,7 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
     provenance_exclusions: list[dict] = []
     unknown_provenance: list[dict] = []
     revalidation: list[dict] = []
+    holds: list[dict] = []
     revision = (resolution or {}).get('revision')
     packet_hash = (resolution or {}).get('context_packet_hash')
 
@@ -232,6 +241,9 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         'excluded_test_doubles': 0,
         'provenance_unknown': 0,
         'needs_revalidation': 0,
+        # Objectives the confirmed engine itself holds. Reported separately so
+        # a hold can never read as "nobody approved a question yet".
+        'held_by_engine': 0,
     }
     counts['excluded_test_doubles'] = len(provenance_exclusions)
     counts['provenance_unknown'] = len(unknown_provenance)
@@ -245,17 +257,40 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         pending = unvalidated.get(key) or [] if key is not None else []
         unselected_for_key = unselected.get(key) or [] if key is not None else []
 
+        hold = objective.get('engine_hold')
         if requirement == _QUESTIONNAIRE:
             items = (fixed_approved.get(key) or []) if key is not None else []
             ineligible = (fixed_ineligible.get(key) or []) if key is not None else []
             is_covered = bool(covered_by or items)
-            state = COVERED if is_covered else UNCOVERED
-            counts['applicable'] += 1
             if is_covered:
+                state = COVERED
+                counts['applicable'] += 1
                 counts['covered'] += 1
                 if items and not covered_by:
                     counts['covered_by_item'] += 1
+            elif hold:
+                # The engine's own verdict, not an owner omission. No approval,
+                # selection or confirmation can close this gap while the hold
+                # stands, so it is reported as a hold rather than as an
+                # uncovered blocker that would block the stage forever.
+                state = HELD_BY_ENGINE
+                counts['held_by_engine'] += 1
+                holds.append({
+                    'objective_id': key,
+                    'topic_code': objective.get('topic_code'),
+                    'kind': objective.get('kind'),
+                    'hold_status': (hold.get('status')
+                                    if isinstance(hold, Mapping) else str(hold)),
+                    'hold_reason': (hold.get('reason') or ''
+                                    if isinstance(hold, Mapping) else ''),
+                    'detail': (
+                        'the confirmed declaration places this objective under '
+                        'a measurement hold; no question can be generated or '
+                        'confirmed for it until the hold clears'),
+                })
             else:
+                state = UNCOVERED
+                counts['applicable'] += 1
                 counts['uncovered'] += 1
                 blockers.append({
                     'code': BLOCK_NOT_MEASURED,
@@ -311,6 +346,7 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
             'measurement_applicability': requirement,
             'applicable': requirement == _QUESTIONNAIRE,
             'measurement_ready': bool(objective.get('measurement_ready')),
+            'engine_hold': hold if hold else None,
             'status': state,
             'covered_by': covered_by,
             'covered_by_items': (fixed_approved.get(key) or [])
@@ -328,6 +364,7 @@ def derive(resolution: Mapping, candidates: Iterable[Mapping],
         'objectives': rows,
         'counts': counts,
         'blockers': blockers,
+        'holds': holds,
         # Named, not just counted: a reader can see which candidate was refused
         # and why, without reading the candidate table.
         'provenance_exclusions': provenance_exclusions,
@@ -345,6 +382,7 @@ __all__ = [
     'CONTRACT_VERSION',
     'COVERED',
     'COVERAGE_STATES',
+    'HELD_BY_ENGINE',
     'OTHER_EVIDENCE',
     'OUT_OF_SCOPE',
     'UNCOVERED',

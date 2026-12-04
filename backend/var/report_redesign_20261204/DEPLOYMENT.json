@@ -1,0 +1,22 @@
+{
+  "health": {
+    "status": 200,
+    "bytes": 15,
+    "sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288"
+  },
+  "api/v1/health": {
+    "status": 200,
+    "bytes": 231,
+    "sha256": "b1d802ffa790e2c823c9c6175f47ed5e405d067d61a788d978a2119b29285602"
+  },
+  "main.client.dart.js": {
+    "status": 200,
+    "bytes": 1886897,
+    "sha256": "b8bb4c6538bbe6960f27e19d90efa816a1e04e047b804ca94bd2e69faed75200"
+  },
+  "sitewise_assessment_report.css": {
+    "status": 200,
+    "bytes": 10617,
+    "sha256": "4b90cdf3223955fee0a738827dbec22ccd0481e1aa0fcdaddcd298737e7862cb"
+  }
+}

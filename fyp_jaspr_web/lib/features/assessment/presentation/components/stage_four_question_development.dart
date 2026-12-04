@@ -28,20 +28,33 @@
 /// treat a failed read as an empty result.
 library;
 
+import 'dart:convert';
+
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import 'package:sitewise_jaspr_web/features/assessment/application/stage4_development_notifier.dart';
 import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.dart';
+import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
+
+/// The build that produced the served bundle, shown on the page.
+///
+/// The script file name never changes (`main.client.dart.js`), so a browser tab
+/// that was opened before a rebuild keeps running the old code with nothing on
+/// the page to say so. This stamp is the answer to "which code am I looking
+/// at": if the rendered page does not carry it, the tab is stale and a reload
+/// is the fix — not another round of debugging the state.
+const String kStage4BuildStamp = 'stage4-20261204-workflow-simplified';
 
 class StageFourQuestionDevelopment extends StatefulComponent {
   const StageFourQuestionDevelopment({
     super.key,
     required this.marketplaceAssessmentId,
     this.onContinue,
+    this.onCompleteMissingInputs,
   });
 
   /// The workspace assessment this checkpoint belongs to.
@@ -56,6 +69,7 @@ class StageFourQuestionDevelopment extends StatefulComponent {
 
   /// Opens Stage 5. Null disables the control.
   final void Function()? onContinue;
+  final void Function()? onCompleteMissingInputs;
 
   @override
   State<StageFourQuestionDevelopment> createState() =>
@@ -63,17 +77,20 @@ class StageFourQuestionDevelopment extends StatefulComponent {
 }
 
 class _StageFourQuestionDevelopmentState
-    extends State<StageFourQuestionDevelopment> {
+    extends State<StageFourQuestionDevelopment>
+    with AssessmentChangeSync<StageFourQuestionDevelopment> {
+  final Map<String, bool> _poolExpanded = {};
   Stage4DevelopmentNotifier get _notifier =>
       context.read(stage4DevelopmentProvider.notifier);
 
   @override
   void initState() {
     super.initState();
+    attachChangeSyncTo(component.marketplaceAssessmentId);
     // Reading the objective set is a read, not a generation attempt: it never
     // invokes a model and reserves nothing. Started here so the page is usable
     // without a second click.
-    Future.microtask(() => _notifier.bind(component.marketplaceAssessmentId));
+    Future.microtask(() => _notifier.bind(component.marketplaceAssessmentId, refresh: true));
   }
 
   @override
@@ -84,8 +101,20 @@ class _StageFourQuestionDevelopmentState
     // every rebuild.
     if (oldComponent.marketplaceAssessmentId !=
         component.marketplaceAssessmentId) {
+      attachChangeSyncTo(component.marketplaceAssessmentId);
       Future.microtask(() => _notifier.bind(component.marketplaceAssessmentId));
     }
+  }
+
+  @override
+  Future<void> onAssessmentChanged() async {
+    await _notifier.bind(component.marketplaceAssessmentId, refresh: true);
+  }
+
+  @override
+  void dispose() {
+    detachChangeSync();
+    super.dispose();
   }
 
   @override
@@ -115,36 +144,36 @@ class _StageFourQuestionDevelopmentState
       h2([Component.text(stageHeading('ai_explanation'))]),
       p(classes: 'muted', [
         Component.text(
-          'Choose the research objectives and the number of new questions to '
-          'generate.',
+          'Review saved questions and their measurements, record your decisions, '
+          'then select questions and intended responses for the questionnaire pool.',
         ),
       ]),
       if (state.loading)
         p(
           attributes: const {'role': 'status'},
-          [
-            Component.text(
-              'Reading the confirmed context and saved questions...',
-            ),
-          ],
-        )
-      else if (state.error != null)
-        p(
-          classes: 'status-text error',
-          attributes: const {'role': 'alert'},
-          [Component.text(state.error!)],
+          [Component.text('Loading your business details and questions…')],
         )
       else ...[
-        _objectivesPanel(state),
-        _settingsPanel(state),
-        _questionsPanel(state),
+        if (state.error != null)
+          p(
+            classes: 'status-text error',
+            attributes: const {'role': 'alert'},
+            [Component.text(state.error!)],
+          )
+        else ...[
+          _objectivesPanel(state),
+          _settingsPanel(state),
+        ],
+        // Existing-question review is an independent read. A generation-side
+        // objective failure must not hide successful question/pool readback.
+        if (state.questionsRead || state.questionsError != null)
+          _questionsPanel(state),
       ],
       p(classes: 'note', [
         Component.text(
-          'Every question below is a candidate persisted by the governed '
-          'generator for an objective you approved. Confirming one records your '
-          'review and, where the server allows it, your selection — it does not '
-          'accept the question scientifically and does not authorise fielding.',
+          'Review the generated questions and select those you want to include. '
+          'Confirmation records your selection; it does not publish the '
+          'questionnaire or establish scientific validity.',
         ),
       ]),
     ]);
@@ -161,7 +190,7 @@ class _StageFourQuestionDevelopmentState
         span(
           classes: 'muted',
           attributes: const {'aria-live': 'polite'},
-          [Component.text('$selected selected')],
+          [Component.text('$selected / ${objectives.length} selected')],
         ),
       ]),
       p(classes: 'hint', [
@@ -221,7 +250,11 @@ class _StageFourQuestionDevelopmentState
     Stage4Objective objective,
   ) {
     final checked = state.selectedObjectiveIds.contains(objective.objectiveId);
-    final selectable = objective.selectable && !state.confirmed;
+    // Objective selection feeds *generation*, which the server authorises
+    // separately. A question confirmation is a different state and must not
+    // lock the objective ticks: unticking and regenerating is a normal act,
+    // and the server refuses a pass it will not allow.
+    final selectable = objective.selectable;
     return label(classes: 'obj${selectable ? '' : ' held'}', [
       input(
         checked: checked,
@@ -247,8 +280,29 @@ class _StageFourQuestionDevelopmentState
           small([
             Component.text(
               '${_questionCount(objective.existingQuestions)} already generated'
-              '${objective.measurementReady ? ' · measurement applies' : ''}',
+              ' · ${objective.readinessLabel}',
             ),
+          ]),
+        // An exploratory objective is usable, but its exact-price validation
+        // construct is still held. Say why in one disclosure rather than
+        // hiding the gap, duplicating the card, or implying that exploratory
+        // answers are price acceptance.
+        if (objective.selectable && objective.explorationOnly)
+          details([
+            summary([const Component.text('More details')]),
+            p(classes: 'desc', [
+              Component.text(
+                objective.validationHoldReason.isEmpty
+                    ? 'Exact-price validation needs a complete exact offer '
+                          '(product, quantity, price, service format and charge '
+                          'condition). Exploration remains available and does '
+                          'not measure stated price acceptability or '
+                          'willingness to pay.'
+                    : '${objective.validationHoldReason} Exploration remains '
+                          'available and does not measure stated price '
+                          'acceptability or willingness to pay.',
+              ),
+            ]),
           ]),
       ]),
       span(classes: 'suffix', [Component.text(objective.scope.suffix)]),
@@ -267,7 +321,8 @@ class _StageFourQuestionDevelopmentState
     // grant and the budget, and it refuses a generation it will not allow. A
     // pool confirmation is likewise a different state from a generation state,
     // so confirming questions must not silently disable quantity controls.
-    final locked = state.generating;
+    final locked =
+        state.generating || state.consentBusy || state.consentRequired != null;
     final ready = state.selectedObjectiveIds.isNotEmpty && !locked;
     return div(classes: 'subpanel', [
       h3([Component.text('Question generation settings')]),
@@ -333,8 +388,8 @@ class _StageFourQuestionDevelopmentState
       ]),
       p(classes: 'hint', [
         Component.text(
-          'Range 1–20. One authorized objective can produce several draft '
-          'questions. The server reports the actual count and any shortfall.',
+          'Request between 1 and 20 questions. The number generated may be '
+          'lower than requested.',
         ),
       ]),
       button(
@@ -351,11 +406,7 @@ class _StageFourQuestionDevelopmentState
         events: events(onClick: _notifier.generate),
         [
           Component.text(
-            state.generating
-                ? 'Generating…'
-                : state.hasBatch
-                ? 'Generate again'
-                : 'Generate Questions',
+            state.generating ? 'Generating…' : 'Generate questions',
           ),
         ],
       ),
@@ -363,8 +414,171 @@ class _StageFourQuestionDevelopmentState
         p(
           classes: 'status-text${state.generationFailed ? ' error' : ''}',
           attributes: const {'role': 'status'},
-          [Component.text(state.generationMessage!)],
+          [
+            Component.text(
+              state.generationMessage!.length > 180
+                  ? "${state.generationMessage!.substring(0, 180)}…"
+                  : state.generationMessage!,
+            ),
+          ],
         ),
+      if (state.consentRequired != null)
+        _consentPanel(state, state.consentRequired!),
+      if (state.consentError != null && state.consentRequired == null)
+        p(classes: 'status-text error', [Component.text(state.consentError!)]),
+    ]);
+  }
+
+  /// The owner-facing disclosure for the exact requests a pass would send.
+  ///
+  /// Nothing here grants anything by itself. The server's manifest is shown
+  /// verbatim, the acknowledgement is a separate act, and the grant button is
+  /// the only thing that writes a consent row.
+  Component _consentPanel(
+    Stage4DevelopmentState state,
+    Map<String, dynamic> preview,
+  ) {
+    final body = Map<String, dynamic>.from(preview['manifest'] as Map? ?? {});
+    final calls = (body['calls'] as List? ?? []).whereType<Map>().toList();
+    final objectives = (body['selected_objective_ids'] as List? ?? []).join(
+      ', ',
+    );
+    final first = calls.isEmpty ? <String, dynamic>{} : calls.first;
+    final canApprove =
+        preview['ready_for_consent'] == true &&
+        state.consentAcknowledged &&
+        !state.consentBusy;
+    return div(classes: 'consent-overlay', [
+      div(
+        classes: 'consent-dialog',
+        attributes: {
+          'role': 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 's4-consent-title',
+        },
+        [
+          h3(id: 's4-consent-title', [
+            Component.text('Question generation consent'),
+          ]),
+          p([
+            Component.text(
+              'Your selected business information will be sent to an external AI provider to draft questionnaire questions. Review the request before approving.',
+            ),
+          ]),
+          _railRow(
+            'Research objectives',
+            objectives.isEmpty ? 'No executable objectives' : objectives,
+          ),
+          _railRow(
+            'Requested questions',
+            '${body['requested_question_count'] ?? state.quantity}',
+          ),
+          _railRow(
+            'AI provider',
+            Uri.tryParse('${first['endpoint'] ?? ''}')?.host ?? 'Not available',
+          ),
+          _railRow(
+            'Purpose',
+            'Draft customer research questions for your review',
+          ),
+          p(classes: 'hint', [
+            Component.text(
+              'No automatic retries. No monetary spending cap is enforced. Questions are not approved or published automatically.',
+            ),
+          ]),
+          details(classes: 'technical-details', [
+            summary([Component.text('More details')]),
+            p([
+              Component.text(
+                'Model: ${first['model'] ?? "Not available"}. Calls: ${calls.length}.',
+              ),
+            ]),
+            p([
+              Component.text(
+                'Data shared: ${(body['data_shared'] as List? ?? []).join('; ')}',
+              ),
+            ]),
+            p([
+              Component.text(
+                'Execution limits: ${jsonEncode(body['execution_limits'] ?? {})}',
+              ),
+            ]),
+            p([
+              Component.text(
+                'Assessment: ${body['assessment_id'] ?? ""}. Manifest: ${preview['manifest_sha256'] ?? ""}',
+              ),
+            ]),
+            p([
+              Component.text(
+                'Consent is single-use, expires after one hour, and is bound to this exact request and business context.',
+              ),
+            ]),
+            pre([
+              Component.text(
+                const JsonEncoder.withIndent('  ').convert({
+                  'requests': body['requests'],
+                  'held': body['held'],
+                  'calls': body['calls'],
+                }),
+              ),
+            ]),
+          ]),
+          label(classes: 'consent-check', [
+            input(
+              checked: state.consentAcknowledged,
+              attributes: {
+                'type': 'checkbox',
+                'aria-label':
+                    'I approve external AI processing for this question request',
+                if (state.consentBusy) 'disabled': 'true',
+              },
+              events: events(
+                onChange: (_) => _notifier.setConsentAcknowledged(
+                  !state.consentAcknowledged,
+                ),
+              ),
+            ),
+            Component.text(
+              'I have reviewed this request and approve the described external AI processing.',
+            ),
+          ]),
+          if (state.consentError != null)
+            p(
+              classes: 'status-text error',
+              attributes: {'role': 'alert'},
+              [Component.text(state.consentError!)],
+            ),
+          if (preview['ready_for_consent'] != true)
+            p(classes: 'hint', [
+              Component.text(
+                'No authorized executable request is available. Review the holds in More details.',
+              ),
+            ]),
+          div(classes: 'consent-footer', [
+            button(
+              attributes: {
+                'type': 'button',
+                if (state.consentBusy) 'disabled': 'true',
+              },
+              events: events(onClick: _notifier.cancelExecutionConsent),
+              [Component.text('Cancel')],
+            ),
+            button(
+              classes: 'primary',
+              attributes: {
+                'type': 'button',
+                if (!canApprove) 'disabled': 'true',
+              },
+              events: events(onClick: _notifier.grantExecutionConsent),
+              [
+                Component.text(
+                  state.consentBusy ? 'Approving…' : 'Approve & Generate',
+                ),
+              ],
+            ),
+          ]),
+        ],
+      ),
     ]);
   }
 
@@ -379,10 +593,19 @@ class _StageFourQuestionDevelopmentState
               state.selectedQuestionIds.contains(question.candidateId),
         );
     final canConfirm =
-        selected > 0 && !state.confirming && state.selectionReady;
+        selected > 0 &&
+        !state.confirming &&
+        state.selectionReady &&
+        state.questionsError == null;
+    final confirmBlock = state.confirmBlockReason;
     return div(classes: 'subpanel', [
       div(classes: 'section-title', [
         h3([Component.text('Generated questions')]),
+        button(
+          attributes: const {'type': 'button'},
+          events: events(onClick: () => _notifier.refreshQuestions()),
+          [Component.text('Refresh saved questions')],
+        ),
         span(classes: 'muted', [
           Component.text('$total question${total == 1 ? '' : 's'}'),
         ]),
@@ -392,6 +615,32 @@ class _StageFourQuestionDevelopmentState
           'Review each proposed question and select those you want to use.',
         ),
       ]),
+      div(
+        classes: 'qcombined',
+        attributes: const {'aria-live': 'polite'},
+        [
+          strong([Component.text('Combined selection: $selected questions')]),
+          span([
+            Component.text(
+              'Requested selection: $selected · ready for development: ${state.selectedQuestions.where((q) => q.eligibleForSelection && q.hasIntendedAnswer).length} · confirmed within selection: ${state.selectedQuestions.where((q) => q.alreadySelected).length} · unresolved: ${state.selectedQuestions.where((q) => !q.eligibleForSelection || !q.hasIntendedAnswer).length}',
+            ),
+          ]),
+          p([
+            Component.text(
+              'Last persisted confirmation: ${state.questions.where((q) => q.candidate.selectionConfirmed).length} questions',
+            ),
+          ]),
+          for (final hash
+              in state.questions
+                  .map((q) => q.candidate.contextPacketHash)
+                  .toSet())
+            p([
+              Component.text(
+                'BCB ${hash == null ? 'not recorded' : _shortId(hash)}: ${state.questions.where((q) => q.candidate.contextPacketHash == hash && state.selectedQuestionIds.contains(q.candidateId)).length} selected',
+              ),
+            ]),
+        ],
+      ),
       div(classes: 'tools', [
         label([
           input(
@@ -433,22 +682,20 @@ class _StageFourQuestionDevelopmentState
       if (state.questionsError != null)
         p(classes: 'status-text error', [
           Component.text(
-            '${state.questionsError!} This is not a statement that no question '
-            'exists.',
+            'Your saved questions could not be loaded. ${state.questionsError!}',
           ),
-        ])
-      else if (state.loading)
+        ]),
+      if (state.loading && total == 0)
         div(classes: 'empty', [
-          strong([Component.text('Reading question records…')]),
-          Component.text('The persisted candidates are being read.'),
+          strong([Component.text('Loading questions…')]),
         ])
       else if (total == 0)
         div(classes: 'empty', [
           strong([Component.text('No questions generated yet')]),
           Component.text(
             state.hasBatch
-                ? 'The batch returned no question. Each objective\'s own result '
-                      'is reported above.'
+                ? 'No new questions were generated. Review the generation '
+                      'results above.'
                 : 'Choose research objectives and click Generate Questions.',
           ),
         ])
@@ -456,7 +703,10 @@ class _StageFourQuestionDevelopmentState
         ..._questionGroups(state),
       button(
         classes: 'primary full',
-        attributes: {'type': 'button', if (!canConfirm) 'disabled': 'true'},
+        attributes: {
+          'type': 'button',
+          if (!canConfirm) ...{'disabled': 'true', 'title': confirmBlock},
+        },
         events: events(onClick: _notifier.confirmSelected),
         [
           Component.text(
@@ -470,18 +720,11 @@ class _StageFourQuestionDevelopmentState
           ),
         ],
       ),
-      // The one precondition a reader cannot guess: the server refuses an
-      // approval with no intended answer, so the page names the question that is
-      // holding the control rather than leaving it disabled with no explanation.
-      if (selected > 0 && !state.selectionReady)
-        p(classes: 'status-text error', [
-          Component.text(
-            'Question ${state.firstQuestionWithoutIntention?.candidateId ?? ''} '
-            'has no intended answer recorded. Open its response options and '
-            'choose one — the server refuses an approval that carries no '
-            'intention.',
-          ),
-        ]),
+      // Every disabled state now names its own reason. Before this change a
+      // pool with nothing ticked — or one already confirming — was disabled
+      // with no sentence at all, which read as a broken Confirm button.
+      if (!canConfirm && confirmBlock.isNotEmpty)
+        p(classes: 'status-text error', [Component.text(confirmBlock)]),
       if (state.confirmLines.isNotEmpty)
         div(
           classes: 'confirm-lines',
@@ -500,17 +743,84 @@ class _StageFourQuestionDevelopmentState
   /// that keeps a question under the objective it was generated for: a flat list
   /// loses that association the moment two objectives are in one batch.
   List<Component> _questionGroups(Stage4DevelopmentState state) {
-    final groups = <String, List<Stage4Question>>{};
+    final pools = <String, List<Stage4Question>>{};
     for (final question in state.questions) {
-      groups.putIfAbsent(question.objectiveId, () => []).add(question);
+      // Source identity is the immutable recorded BCB, never a generation run
+      // or the revision at which the question happened to be generated.
+      final fingerprint = question.candidate.contextPacketHash;
+      final key = fingerprint?.isNotEmpty == true
+          ? fingerprint!
+          : 'unbound:${question.candidateId}';
+      pools.putIfAbsent(key, () => []).add(question);
     }
+    final ordered = pools.entries.toList()
+      ..sort((left, right) {
+        final ac =
+            left.value.first.candidate.applicability['current_context_hash'] ==
+            left.key;
+        final bc =
+            right.value.first.candidate.applicability['current_context_hash'] ==
+            right.key;
+        return ac == bc
+            ? left.key.compareTo(right.key)
+            : ac
+            ? -1
+            : 1;
+      });
     return [
-      for (final entry in groups.entries) ...[
-        div(classes: 'group-title', [
-          Component.text(_groupTitle(state, entry.key)),
+      for (final pool in ordered)
+        div(classes: 'qsource-pool', [
+          button(
+            classes: 'qsource-title',
+            attributes: {
+              'type': 'button',
+              'aria-expanded':
+                  '${_poolExpanded[pool.key] ?? (pool.value.first.candidate.applicability['current_context_hash'] == pool.key)}',
+            },
+            events: events(
+              onClick: () => setState(() {
+                _poolExpanded[pool.key] =
+                    !(_poolExpanded[pool.key] ??
+                        (pool
+                                .value
+                                .first
+                                .candidate
+                                .applicability['current_context_hash'] ==
+                            pool.key));
+              }),
+            ),
+            [
+              Component.text(
+                pool.key.startsWith('unbound:')
+                    ? 'Source pool not recorded'
+                    : 'BCB source pool ${_shortId(pool.key)}',
+              ),
+            ],
+          ),
+          p(classes: 'hint', [
+            Component.text(
+              'Original revisions ${pool.value.map((q) => q.candidate.assessmentRevision).toSet().join(', ')} · ${pool.value.length} questions · ${pool.value.where((q) => state.selectedQuestionIds.contains(q.candidateId)).length} selected · '
+              '${pool.value.first.candidate.applicability['current_context_hash'] == pool.key ? 'Current business context' : 'Original business context'}',
+            ),
+          ]),
+          if (_poolExpanded[pool.key] ??
+              (pool
+                      .value
+                      .first
+                      .candidate
+                      .applicability['current_context_hash'] ==
+                  pool.key))
+            for (final objective
+                in pool.value.map((q) => q.objectiveId).toSet()) ...[
+              div(classes: 'group-title', [
+                Component.text(_groupTitle(state, objective)),
+              ]),
+              for (final question in pool.value.where(
+                (q) => q.objectiveId == objective,
+              ))
+                _questionCard(state, question),
+            ],
         ]),
-        for (final question in entry.value) _questionCard(state, question),
-      ],
     ];
   }
 
@@ -530,140 +840,389 @@ class _StageFourQuestionDevelopmentState
     final checked = state.selectedQuestionIds.contains(question.candidateId);
     final busy = state.busyQuestionId == question.candidateId;
     final error = state.questionErrors[question.candidateId];
-    return article(classes: 'question${checked ? ' checked' : ''}', [
-      div(classes: 'qtop', [
-        div(classes: 'qbody', [
-          small([
-            Component.text(
-              '${question.candidateId} · ${_formatLabel(candidate.responseFormat)}'
-              ' · ${candidate.candidateState}',
-            ),
+    final number =
+        state.questions.indexWhere(
+          (q) => q.candidateId == question.candidateId,
+        ) +
+        1;
+    final multiple = {
+      'MULTIPLE_CHOICE',
+      'MULTI_SELECT',
+      'MULTI_CHOICE',
+    }.contains(candidate.responseFormat.toUpperCase());
+    final status = candidate.review.reviewed
+        ? question.approvedForReview
+              ? 'Approved'
+              : {'REJECTED', 'REJECT'}.contains(candidate.review.decision)
+              ? 'Rejected'
+              : 'Reviewed'
+        : 'Pending review';
+    return article(
+      classes: 'question${checked ? ' checked' : ''}',
+      attributes: {'aria-label': 'Question $number'},
+      [
+        div(classes: 'qtop', [
+          strong(classes: 'qnumber', [Component.text('Question $number')]),
+          span(classes: 'qformat', [
+            Component.text(_formatLabel(candidate.responseFormat)),
           ]),
+          span(
+            classes:
+                'qreview-status ${status == "Approved"
+                    ? "approved"
+                    : status == "Rejected"
+                    ? "rejected"
+                    : "pending"}',
+            attributes: {'role': 'status'},
+            [Component.text(status)],
+          ),
+        ]),
+        div(classes: 'qbody', [
           h4([Component.text(candidate.question)]),
-          // Provenance, stated in one line. A simulated candidate looks
-          // identical to a live one apart from this, and the difference is the
-          // whole evidential value of the card.
+          div(classes: 'qmeta', [
+            span([Component.text(_groupTitle(state, question.objectiveId))]),
+            span([
+              Component.text(
+                'Purpose: ${_purposeLabel(candidate.questionPurpose)}',
+              ),
+            ]),
+            span([Component.text('Pool: ${_poolLabel(candidate)}')]),
+          ]),
           p(classes: 'qprov', [Component.text(_executionLine(candidate))]),
         ]),
-        label(classes: 'use', [
-          input(
-            checked: checked,
+        if (candidate.compatibility['advisory_only'] == true)
+          p(classes: 'qapplicability', [
+            Component.text(
+              'Research review deferred; available for development selection.',
+            ),
+          ]),
+        if (!question.eligibleForSelection && status != 'Pending review')
+          p(classes: 'qblocked', [
+            Component.text(_selectionExplanation(question)),
+          ]),
+        p(
+          classes:
+              'qintention ${question.hasIntendedAnswer ? "complete" : "pending"}',
+          [
+            Component.text(
+              question.hasIntendedAnswer
+                  ? 'Expected answer completed'
+                  : 'Expected answer not selected',
+            ),
+          ],
+        ),
+        if (busy)
+          p(
+            classes: 'status-text',
+            attributes: {'role': 'status'},
+            [Component.text('Saving review…')],
+          ),
+        if (candidate.options.isNotEmpty)
+          details(
             attributes: {
-              'type': 'checkbox',
-              'aria-label': 'Use question ${question.candidateId}',
-              // Per-question eligibility only. A pool-level "confirmed" flag
-              // must not disable a question the server would still accept.
-              if (!question.eligibleForSelection) ...{
-                'disabled': 'true',
-                'title': question.blockedReason.isEmpty
-                    ? 'The server will not accept a selection for this question.'
-                    : question.blockedReason,
-              },
+              if (!candidate.review.reviewed ||
+                  checked && !question.hasIntendedAnswer)
+                'open': 'true',
             },
-            events: events(
-              onChange: (_) => _notifier.toggleQuestion(question.candidateId),
-            ),
-          ),
-          Component.text('Use question'),
-        ]),
-      ]),
-      if (!question.eligibleForSelection)
-        p(classes: 'qblocked', [
-          Component.text(
-            candidate.selectionBlockers.contains('NOT_APPROVED')
-                ? 'Review the question and measurement specification, then use Approve question below to enable selection.'
-                : question.blockedReason,
-          ),
-        ]),
-      if (candidate.measurementRules.isNotEmpty ||
-          candidate.measurementSpecification.isNotEmpty)
-        _measurementDetails(candidate),
-      if (candidate.options.isNotEmpty)
-        details(classes: 'qoptions', [
-          summary([
-            Component.text(
-              'View response options'
-              '${question.hasIntendedAnswer ? ' · intended answer recorded' : ''}',
-            ),
-          ]),
-          p(classes: 'hint', [
-            Component.text(
-              'Choosing an option records what you expect respondents to answer. '
-              'It is not a respondent answer and is never counted in a CQ or '
-              'EE-01 calculation. The server requires an intended answer before '
-              'questionnaire pool confirmation; question approval is separate.',
-            ),
-          ]),
-          div(classes: 'choices', [
-            for (final option in candidate.options)
-              button(
-                classes: question.intendedAnswer.contains(option.code)
-                    ? 'choice is-chosen'
-                    : 'choice',
-                attributes: {
-                  'type': 'button',
-                  'aria-pressed':
-                      '${question.intendedAnswer.contains(option.code)}',
-                  // Per-question, not page-level: a question the server already
-                  // holds as confirmed keeps its recorded intention, but the
-                  // owner can still set intentions on the questions that are
-                  // not confirmed yet.
-                  if (busy || candidate.selectionConfirmed) ...{
-                    'disabled': 'true',
-                    'title': candidate.selectionConfirmed
-                        ? 'This question is in the confirmed pool; its recorded '
-                              'intention cannot be changed here.'
-                        : 'A request for this question is in flight.',
-                  },
-                },
-                events: events(
-                  onClick: () => _notifier.recordIntention(
-                    question.candidateId,
-                    _nextIntention(question, option),
-                  ),
+            classes: 'qoptions',
+            [
+              summary([
+                Component.text(
+                  'Response options & expected answer'
+                  '${question.hasIntendedAnswer ? ' · completed' : ''}',
                 ),
+              ]),
+              p(classes: 'hint', [
+                Component.text(
+                  'Choose the answer you expect customers to give. This planning answer is not a customer response or research evidence.',
+                ),
+              ]),
+              div(
+                classes: 'choices',
+                attributes: {
+                  'role': multiple ? 'group' : 'radiogroup',
+                  'aria-label': 'Expected answer for question $number',
+                },
                 [
-                  span(classes: 'choice-code', [Component.text(option.code)]),
-                  span([Component.text(option.label)]),
+                  for (final option in candidate.options)
+                    button(
+                      classes: question.intendedAnswer.contains(option.code)
+                          ? 'choice is-chosen'
+                          : 'choice',
+                      attributes: {
+                        'type': 'button',
+                        'role': multiple ? 'checkbox' : 'radio',
+                        'aria-checked':
+                            '${question.intendedAnswer.contains(option.code)}',
+                        'aria-label': '${option.code} — ${option.label}',
+                        // Per-question, not page-level: a question the server already
+                        // holds as confirmed keeps its recorded intention, but the
+                        // owner can still set intentions on the questions that are
+                        // not confirmed yet.
+                        if (busy ||
+                            candidate.selectionConfirmed ||
+                            state.questionsError != null) ...{
+                          'disabled': 'true',
+                          'title': candidate.selectionConfirmed
+                              ? 'This question is in the confirmed pool; its recorded '
+                                    'intention cannot be changed here.'
+                              : 'A request for this question is in flight.',
+                        },
+                      },
+                      events: events(
+                        onClick: () => _notifier.recordIntention(
+                          question.candidateId,
+                          _nextIntention(question, option),
+                        ),
+                      ),
+                      [
+                        span(
+                          classes: multiple
+                              ? 'choice-mark square'
+                              : 'choice-mark radio',
+                          attributes: {'aria-hidden': 'true'},
+                          [
+                            Component.text(
+                              question.intendedAnswer.contains(option.code)
+                                  ? (multiple ? '✓' : '●')
+                                  : '',
+                            ),
+                          ],
+                        ),
+                        span(classes: 'choice-code', [
+                          Component.text(option.code),
+                        ]),
+                        span([Component.text(option.label)]),
+                      ],
+                    ),
                 ],
               ),
-          ]),
-        ]),
-      if (candidate.candidateId.startsWith('v7:') &&
-          candidate.executionMode == 'LIVE' &&
-          !candidate.review.reviewed)
-        div([
-          button(
-            attributes: {'type': 'button', if (busy) 'disabled': 'true'},
-            events: events(
-              onClick: () =>
-                  _notifier.reviewV7Question(question.candidateId, 'APPROVED'),
-            ),
-            [Component.text('Approve question')],
+            ],
           ),
+        details(classes: 'qdetails', [
+          summary([Component.text('More details')]),
+          p([Component.text('Question identity: ${candidate.candidateId}')]),
+          p([
+            Component.text('Applicability: ${_applicabilityLabel(candidate)}'),
+          ]),
+          p([
+            Component.text(
+              'Original revision: ${candidate.assessmentRevision ?? 'Not recorded'}',
+            ),
+          ]),
+          p([
+            Component.text(
+              'Original context hash: ${candidate.contextPacketHash ?? 'Not recorded'}',
+            ),
+          ]),
+          if (candidate.applicability['current_revision'] != null)
+            p([
+              Component.text(
+                'Current confirmed revision: ${candidate.applicability['current_revision']}',
+              ),
+            ]),
+          if (candidate.applicability['current_context_hash'] != null)
+            p([
+              Component.text(
+                'Current context hash: ${candidate.applicability['current_context_hash']}',
+              ),
+            ]),
+          if (candidate.applicability['reason'] != null)
+            p([
+              Component.text(
+                'Applicability reason: ${candidate.applicability['reason']}',
+              ),
+            ]),
+          if (candidate.compatibility.isNotEmpty)
+            p([
+              Component.text(
+                'Compatibility: ${candidate.compatibility['status']}. ${(candidate.compatibility['reasons'] as List? ?? []).join(' ')}',
+              ),
+            ]),
+          p([
+            Component.text(
+              'Generation origin: ${candidate.executionMode}; provider: ${candidate.modelProvider}; requested model: ${candidate.modelRequested}; dispatched: ${candidate.dispatched}',
+            ),
+          ]),
+          if (candidate.manualRevision.isNotEmpty)
+            p([
+              Component.text(
+                'Revision provenance: ${candidate.manualRevision}',
+              ),
+            ]),
+          if (candidate.measurementRules.isNotEmpty ||
+              candidate.measurementSpecification.isNotEmpty)
+            _measurementDetails(candidate),
+          if (candidate.runId != null)
+            p([Component.text('Generation run: ${candidate.runId}')]),
+          if (candidate.generationBatchId != null)
+            p([
+              Component.text(
+                'Generation batch: ${candidate.generationBatchId}',
+              ),
+            ]),
+          if (candidate.selectionBlockers.isNotEmpty)
+            p([
+              Component.text(
+                'Backend selection reasons: ${candidate.selectionBlockers.join(', ')}',
+              ),
+            ]),
+        ]),
+        if (candidate.candidateId.startsWith('v7:') &&
+            candidate.executionMode == 'LIVE' &&
+            !candidate.review.reviewed)
+          div(classes: 'qreview-actions', [
+            button(
+              classes: 'primary',
+              attributes: {
+                'type': 'button',
+                if (busy || state.confirming || state.questionsError != null)
+                  'disabled': 'true',
+              },
+              events: events(
+                onClick: () => _notifier.reviewV7Question(
+                  question.candidateId,
+                  'APPROVED',
+                ),
+              ),
+              [Component.text('Approve question')],
+            ),
+            button(
+              classes: 'review-reject',
+              attributes: {
+                'type': 'button',
+                if (busy || state.confirming || state.questionsError != null)
+                  'disabled': 'true',
+              },
+              events: events(
+                onClick: () => _notifier.reviewV7Question(
+                  question.candidateId,
+                  'REJECTED',
+                ),
+              ),
+              [Component.text('Reject question')],
+            ),
+          ]),
+        if (!candidate.candidateId.startsWith('v7:'))
           button(
-            attributes: {'type': 'button', if (busy) 'disabled': 'true'},
+            attributes: {
+              'type': 'button',
+              if (busy || state.confirming || state.questionsError != null)
+                'disabled': 'true',
+            },
             events: events(
-              onClick: () =>
-                  _notifier.reviewV7Question(question.candidateId, 'REJECTED'),
+              onClick: () => _notifier.rejectQuestion(question.candidateId),
             ),
             [Component.text('Reject question')],
           ),
-        ]),
-      if (!candidate.candidateId.startsWith('v7:'))
-        button(
-          attributes: {
-            'type': 'button',
-            if (busy || state.confirming) 'disabled': 'true',
-          },
-          events: events(
-            onClick: () => _notifier.rejectQuestion(question.candidateId),
+        if (error != null)
+          p(
+            classes: 'status-text error',
+            attributes: {'role': 'alert'},
+            [Component.text(error)],
           ),
-          [Component.text('Reject question')],
-        ),
-      if (error != null)
-        p(classes: 'status-text error', [Component.text(error)]),
-    ]);
+        div(classes: 'qfooter', [
+          label(classes: 'use', [
+            input(
+              checked: checked,
+              attributes: {
+                'type': 'checkbox',
+                'aria-label': 'Use question ${question.candidateId}',
+                // Keep the existing backend eligibility; revision comparisons
+                // and displayed metadata must never override that verdict.
+                if (state.confirming ||
+                    !question.eligibleForSelection && !checked) ...{
+                  'disabled': 'true',
+                  'title': _selectionExplanation(question),
+                },
+              },
+              events: events(
+                onChange: (_) => _notifier.toggleQuestion(question.candidateId),
+              ),
+            ),
+            Component.text('Use question'),
+          ]),
+          span(
+            classes: 'qselection',
+            attributes: const {'role': 'status', 'aria-live': 'polite'},
+            [
+              Component.text(
+                checked
+                    ? candidate.selectionConfirmed
+                          ? 'Selected · confirmed in pool'
+                          : 'Selected · confirmation pending'
+                    : candidate.selectionConfirmed
+                    ? 'Unselected locally · saved pool unchanged until confirmation'
+                    : 'Not selected',
+              ),
+            ],
+          ),
+        ]),
+      ],
+    );
+  }
+
+  String _purposeLabel(String? purpose) => switch (purpose) {
+    'VALIDATION' => 'Validation',
+    'EXPLORATION' => 'Exploration',
+    _ => 'Not recorded',
+  };
+
+  String _poolLabel(QgCandidate candidate) =>
+      switch (candidate.poolMembership) {
+        'CONFIRMED' => 'Confirmed questionnaire pool',
+        'SELECTED_PENDING_CONFIRMATION' =>
+          'Saved selection · confirmation pending',
+        'NOT_CONFIRMED' => 'Not in confirmed questionnaire pool',
+        _ => 'Membership not available',
+      };
+
+  String _applicabilityLabel(QgCandidate candidate) =>
+      candidate.compatibility['advisory_only'] == true
+      ? 'Research review deferred'
+      : switch (candidate.applicability['status']) {
+          'APPLICABLE' => 'Available for selection',
+          'APPLICABLE_DECLARATION_UNCHANGED' =>
+            'Business information unchanged',
+          'NEEDS_REVALIDATION' => 'Review required before reuse',
+          'STALE' => 'Previous business context requires verification',
+          _ => 'Not reported by the server',
+        };
+
+  String _selectionExplanation(Stage4Question question) {
+    final reasons = question.candidate.selectionBlockers;
+    if (reasons.isEmpty) {
+      return question.blockedReason.isEmpty
+          ? 'The server will not accept a selection for this question.'
+          : question.blockedReason;
+    }
+    return reasons
+        .map(
+          (reason) => switch (reason) {
+            'NOT_APPROVED' =>
+              'Review the question and measurement specification, then use Approve question below to enable selection.',
+            'NEEDS_REVALIDATION' || 'STALE' =>
+              '${_applicabilityLabel(question.candidate)}. ${question.candidate.applicability['reason'] ?? 'The server cannot establish that the previous business context remains applicable.'}',
+            'QUESTION_VERSION_SUPERSEDED' =>
+              'A corrected version replaces this question. Select the current version.',
+            'PROVENANCE_NOT_ELIGIBLE' || 'DETERMINISTIC_FIXTURE' =>
+              'This question has no eligible generation provenance for the current pool.',
+            'OBJECTIVE_NOT_QUESTIONNAIRE_ELIGIBLE' ||
+            'OBJECTIVE_NOT_ELIGIBLE' =>
+              'The research objective is not currently eligible for questionnaire selection.',
+            'OBJECTIVE_APPROVAL_NOT_CURRENT' =>
+              'The research objective needs current execution authorization.',
+            'OWNER_INTENTION_INVALID' =>
+              'Choose a valid intended response before confirming this question.',
+            'QUESTION_DIGEST_MISMATCH' ||
+            'VALIDATION_RECEIPT_MISSING' ||
+            'VALIDATION_NOT_PASS' ||
+            'NOT_VALIDATED' =>
+              'The saved question or its validation evidence requires verification.',
+            _ => 'Selection is unavailable. Backend reason: $reason.',
+          },
+        )
+        .join(' ');
   }
 
   /// The intention an option click produces, matched to the response format.
@@ -679,7 +1238,11 @@ class _StageFourQuestionDevelopmentState
           ? const []
           : [option.code];
     }
-    if (question.candidate.responseFormat.toUpperCase() == 'MULTIPLE_CHOICE') {
+    if ({
+      'MULTIPLE_CHOICE',
+      'MULTI_SELECT',
+      'MULTI_CHOICE',
+    }.contains(question.candidate.responseFormat.toUpperCase())) {
       final exclusiveCodes = question.candidate.options
           .where((o) => o.exclusive)
           .map((o) => o.code)
@@ -704,27 +1267,14 @@ class _StageFourQuestionDevelopmentState
   };
 
   String _executionLine(QgCandidate candidate) {
-    if (candidate.manualRevision.isNotEmpty) {
-      return 'Revised measurement interpretation of an original live question. '
-          'Original version ${candidate.manualRevision['parent_question_id']}; '
-          'this revision needs its own review and selection.';
-    }
-    final provider = candidate.modelProvider.isEmpty
-        ? 'an unnamed provider'
-        : candidate.modelProvider;
+    if (candidate.manualRevision.isNotEmpty)
+      return 'Owner-revised version of an AI-generated question';
     if (candidate.executionMode == 'DETERMINISTIC' ||
-        candidate.modelRequested == 'deterministic-fixture') {
-      return 'Deterministic fixture via $provider, stored run ${candidate.runId ?? 'not recorded'}. No live provider call produced this question.';
-    }
-    if (candidate.isSimulated) {
-      return 'Simulated via $provider — no provider call produced this '
-          'question, so it is a simulator artifact rather than live output.';
-    }
-    if (!candidate.dispatched) {
-      return 'Mode ${candidate.executionMode} via $provider, but no ledger run '
-          'exists for this candidate.';
-    }
-    return 'Live via $provider, ledger run ${candidate.runId ?? 'not recorded'}.';
+        candidate.modelRequested == 'deterministic-fixture')
+      return 'Deterministic test question';
+    if (candidate.isSimulated) return 'Simulated test question';
+    if (!candidate.dispatched) return 'Generation origin not verified';
+    return 'AI-generated · ${candidate.modelProvider.isEmpty ? "Provider not recorded" : candidate.modelProvider}';
   }
 
   Component _measurementDetails(QgCandidate candidate) {
@@ -791,76 +1341,241 @@ class _StageFourQuestionDevelopmentState
 
   // -- right rail ------------------------------------------------------------
 
+  List<Component> _requiredInputDisplay(Stage4DevelopmentState state) {
+    final data = state.requiredInputs;
+    if (data == null || data['verified'] != true)
+      return [
+        p(classes: 'hint', [
+          Component.text(
+            data?['message'] as String? ?? 'Checking required inputs…',
+          ),
+        ]),
+      ];
+    final rows = (data['missing_inputs'] as List? ?? [])
+        .whereType<Map>()
+        .toList();
+    if (rows.isEmpty)
+      return [
+        p(classes: 'required-inputs-complete', [
+          Component.text('✓ All required inputs completed'),
+        ]),
+      ];
+    return [
+      h3([Component.text('Missing required inputs (${rows.length})')]),
+      for (final row in rows)
+        div(classes: 'missing-input', [
+          strong([Component.text('${row['name']}')]),
+          small([Component.text('Stage 2 · ${row['stage']}')]),
+          p([Component.text('${row['explanation']}')]),
+        ]),
+      button(
+        attributes: {
+          'type': 'button',
+          if (component.onCompleteMissingInputs == null) 'disabled': 'true',
+        },
+        events: events(onClick: component.onCompleteMissingInputs),
+        [Component.text('Complete missing inputs')],
+      ),
+    ];
+  }
+
+  Component _checklistRow(String label, bool complete, {bool active = false}) {
+    final status = complete
+        ? 'Completed'
+        : active
+        ? 'In progress'
+        : 'Pending';
+    return div(
+      classes:
+          'checklist-row ${complete
+              ? "complete"
+              : active
+              ? "active"
+              : "pending"}',
+      attributes: {'role': 'listitem', 'aria-label': '$label: $status'},
+      [
+        span(
+          classes: 'completion-indicator',
+          attributes: {'aria-hidden': 'true'},
+          [
+            Component.text(
+              complete
+                  ? '✓'
+                  : active
+                  ? '…'
+                  : '○',
+            ),
+          ],
+        ),
+        span(classes: 'checklist-label', [Component.text(label)]),
+        small([Component.text(status)]),
+      ],
+    );
+  }
+
   Component _rail(Stage4DevelopmentState state) {
     final set = state.objectives;
     final batch = state.batch;
-    final selectedQuestions = state.selectedQuestionIds.length;
-    final returned = batch?.questionsReturned ?? 0;
-    final requested = batch?.questionsRequested ?? state.quantity;
-    final percent = batch == null || requested == 0
-        ? 0
-        : ((returned / requested) * 100).clamp(0, 100).round();
+    final account = batch?.accounting ?? {};
+    final planned = (account['planned_executable'] as num?)?.toInt();
+    final terminal = (account['terminal_executable'] as num?)?.toInt();
+    final percent = (account['execution_percent'] as num?)?.round() ?? 0;
+    final complete =
+        batch != null &&
+        state.consentRequired == null &&
+        !state.generating &&
+        (planned != null && terminal == planned ||
+            account.isEmpty && batch.completed >= batch.requested);
+    final selected = state.selectedQuestions;
+    final consent =
+        state.consentRequired == null &&
+        (state.consentGrantedFor != null ||
+            batch?.dispatchesModel == true ||
+            batch?.campaignId != null);
     return aside(classes: 'panel sticky', [
       h2([Component.text('Question development')]),
-      p(classes: 'muted', [Component.text('Research scope')]),
       _railRow('Permanent objectives', '${set.permanentCount}'),
-      _railRow(
-        'Approved additional objectives',
-        '${set.approvedAdditionalCount}',
-      ),
-      _railRow('Eligible in this batch', '${set.generatable.length}'),
-      _railRow('Held objectives', '${set.heldCount}'),
+      if (set.approvedAdditionalCount > 0)
+        _railRow(
+          'Approved additional objectives',
+          '${set.approvedAdditionalCount}',
+        ),
       _railRow(
         'Selected for generation',
-        '${state.selectedObjectiveIds.length}',
+        '${state.selectedObjectiveIds.length} / ${set.objectives.length}',
       ),
-      hr(),
-      h3([Component.text('Generation progress')]),
-      div(classes: 'progress-value', [Component.text('$percent%')]),
+      ..._requiredInputDisplay(state),
       div(
-        classes: 'meter',
-        attributes: {
-          'role': 'progressbar',
-          'aria-label': 'Requested questions actually returned',
-          'aria-valuemin': '0',
-          'aria-valuemax': '100',
-          'aria-valuenow': '$percent',
-        },
+        classes: 'workflow-checklist',
+        attributes: {'role': 'list'},
         [
-          span(attributes: {'style': 'width: $percent%'}, const []),
+          _checklistRow(
+            'Business context confirmed',
+            state.binding != null && !state.loading,
+            active: state.loading,
+          ),
+          _checklistRow(
+            'Research objectives selected',
+            state.selectedObjectiveIds.isNotEmpty,
+          ),
+          _checklistRow(
+            'AI consent approved',
+            consent,
+            active: state.consentBusy,
+          ),
+          _checklistRow(
+            'Question generation completed',
+            complete,
+            active: state.generating,
+          ),
+          _checklistRow(
+            'Questions reviewed and selected',
+            selected.isNotEmpty && selected.every((q) => q.approvedForReview),
+          ),
+          _checklistRow(
+            'Intended answers completed',
+            selected.isNotEmpty && state.selectionReady,
+          ),
+          _checklistRow(
+            'Question selection confirmed',
+            state.confirmed && selected.isNotEmpty,
+            active: state.confirming,
+          ),
         ],
       ),
-      p(
-        classes: 'muted',
-        attributes: const {'aria-live': 'polite'},
-        [Component.text(_railStatus(state))],
-      ),
-      _railRow('Requested new questions', '${state.quantity}'),
-      _railRow('Actual returned', '$returned'),
-      _railRow('Shortfall', batch == null ? '—' : '${batch.shortfall}'),
       hr(),
-      h3([Component.text('Question selection')]),
-      _railRow('Generated questions', '${state.questions.length}'),
-      _railRow('Selected for use', '$selectedQuestions'),
-      _railRow(
-        'Not selected',
-        '${(state.questions.length - selectedQuestions).clamp(0, 1 << 30)}',
-      ),
-      hr(),
-      h3([Component.text('Business context')]),
-      p(classes: 'hint', [
-        Component.text(
-          'Stage 3 research objectives · confirmation '
-          '${_shortId(state.binding?.confirmationId ?? '')}. Questions are drawn '
-          'from the confirmed declaration, not from catalogue evidence.',
+      if (state.generating) ...[
+        div(classes: 'progress-value', [Component.text('$percent%')]),
+        div(
+          classes: 'meter',
+          attributes: {
+            'role': 'progressbar',
+            'aria-label': 'Executable requests completed',
+            'aria-valuemin': '0',
+            'aria-valuemax': '100',
+            'aria-valuenow': '$percent',
+          },
+          [
+            span(attributes: {'style': 'width: $percent%'}, const []),
+          ],
         ),
+        _railRow(
+          'Completed executable requests',
+          planned == null ? 'Awaiting campaign status' : '$terminal / $planned',
+        ),
+        _railRow(
+          'Newly persisted questions',
+          '${batch?.questionsReturned ?? 0}',
+        ),
+      ] else ...[
+        _railRow('Generated questions', '${state.questions.length}'),
+        _railRow('Selected questions', '${state.selectedQuestionIds.length}'),
+        _railRow(
+          'Confirmed questions',
+          '${state.questions.where((q) => q.alreadySelected).length}',
+        ),
+      ],
+      details(classes: 'technical-details', [
+        summary([Component.text('More details')]),
+        if (state.generationMessage != null)
+          p(classes: 'hint', [Component.text(state.generationMessage!)]),
+
+        if (batch != null) ...[
+          _railRow('Campaign', batch.campaignId ?? 'Identity unavailable'),
+          _railRow(
+            'Campaign requested questions',
+            '${batch.questionsRequested}',
+          ),
+          _railRow(
+            'Execution completion',
+            planned == null ? 'Awaiting status' : '$percent%',
+          ),
+          _railRow(
+            'Generation yield',
+            batch.questionsRequested == 0
+                ? '0%'
+                : '${(100 * batch.questionsReturned / batch.questionsRequested).round()}%',
+          ),
+          _railRow('Questions not generated', '${batch.shortfall}'),
+          for (final entry in (account['outcome_counts'] as Map? ?? {}).entries)
+            _railRow(
+              '${entry.key}'.replaceAll('_', ' ').toLowerCase(),
+              '${entry.value}',
+            ),
+          p(classes: 'hint', [Component.text(_railStatus(state))]),
+        ],
+        ..._researchLimitations(state),
+        if (state.binding != null) ...[
+          _railRow('Assessment', state.binding!.assessmentId),
+          _railRow('Confirmed revision', '${state.binding!.expectedRevision}'),
+          _railRow('Confirmation', state.binding!.confirmationId),
+          _railRow('Business context', state.binding!.contextId),
+        ],
+        p(classes: 'hint', [
+          Component.text(
+            'Deferred research checks are advisory for development. This checklist grants no scientific acceptance, publication or customer collection authority. The blue stage circle and Stage 5 entry still follow server readiness.',
+          ),
+        ]),
+        p(classes: 'hint', [
+          Component.text('Stage 4 build $kStage4BuildStamp'),
+        ]),
       ]),
       button(
         classes: 'primary full',
         attributes: {
           'type': 'button',
-          if (!state.confirmed || component.onContinue == null)
+          // `confirmed` is the pool readback's verdict for the current ticked
+          // set, so this is the server's answer, not this page's claim. An
+          // empty selection cannot enable it: nothing has been confirmed.
+          if (!state.confirmed ||
+              state.selectedQuestionIds.isEmpty ||
+              component.onContinue == null) ...{
             'disabled': 'true',
+            'title': state.selectedQuestionIds.isEmpty
+                ? 'Tick the questions to use, then confirm them.'
+                : 'The confirmed-question-pool readback does not yet hold '
+                      'every ticked question. Re-confirm the ones named above.',
+          },
         },
         events: events(onClick: component.onContinue),
         [Component.text('Continue to Stage 5 →')],
@@ -871,11 +1586,15 @@ class _StageFourQuestionDevelopmentState
         [
           Component.text(
             state.confirmed
-                ? 'Confirmed questions are recorded against their objectives. '
-                      'Stage 5 composes the questionnaire from those records, not '
-                      'from this page.'
-                : 'Confirm at least one selected question to enable the '
-                      'continuation.',
+                ? 'The server holds every ticked question in its confirmed '
+                      'pool. Stage 5 composes the questionnaire from those '
+                      'records, not from this page.'
+                : state.selectedQuestionIds.isEmpty
+                ? 'Tick the questions to use and confirm them to enable the '
+                      'continuation.'
+                : 'Not every ticked question is in the confirmed pool yet. '
+                      'Re-confirm; the questions named above are the ones '
+                      'missing.',
           ),
         ],
       ),
@@ -891,6 +1610,57 @@ class _StageFourQuestionDevelopmentState
           '${state.batch!.questionsRequested} requested';
     }
     return 'Requested count met';
+  }
+
+  /// Objectives that are in scope but contribute nothing to the confirmed pool,
+  /// shown as research limitations rather than as navigation blockers.
+  ///
+  /// Two distinct kinds, each named in its own words: a held objective (the
+  /// engine's own verdict — no question can exist for it until the hold
+  /// clears) and an eligible objective that returned no question (a generation
+  /// shortfall). Neither blocks Stage 5 continuation or Adaptive Routing
+  /// preparation: those need a non-empty confirmed pool, not full coverage.
+  /// Stage 4's completion marker still reports the uncovered objective as
+  /// outstanding work — that is the measurement contract, not this display.
+  List<Component> _researchLimitations(Stage4DevelopmentState state) {
+    final set = state.objectives;
+    final held = [
+      for (final objective in set.objectives)
+        if (objective.approved &&
+            !objective.measurementReady &&
+            objective.holdReason.isNotEmpty)
+          objective,
+    ];
+    final unreturned = [
+      for (final objective in set.objectives)
+        if (objective.approved &&
+            objective.measurementReady &&
+            objective.existingQuestions == 0)
+          objective,
+    ];
+    if (held.isEmpty && unreturned.isEmpty) return const [];
+    return [
+      h3([Component.text('Research limitations')]),
+      p(
+        classes: 'hint',
+        attributes: const {'role': 'status'},
+        [
+          Component.text(
+            'Reported as limitations of this research scope. They do not '
+            'block Stage 5 continuation or Adaptive Routing preparation, '
+            'which need a confirmed pool, not full coverage.',
+          ),
+        ],
+      ),
+      for (final objective in held)
+        _railRow('Held — ${objective.objectiveId}', objective.holdReason),
+      for (final objective in unreturned)
+        _railRow(
+          'No question — ${objective.objectiveId}',
+          'generation returned none; a research limitation, not a '
+              'continuation block',
+        ),
+    ];
   }
 
   Component _railRow(String label, String value) => div(classes: 'rail-row', [

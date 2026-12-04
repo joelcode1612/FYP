@@ -31,7 +31,7 @@ class GenerateRequest(BaseModel):
     context_id: UUID
     #: Research objectives to generate for, e.g. ``["O03"]``. These are objective
     #: ids, not proposal ids: V7 evaluates the objective, not one proposal row.
-    objective_ids: list[str] = Field(min_length=1, max_length=7)
+    objective_ids: list[str] = Field(min_length=1, max_length=20)
     #: How many *new questions* are wanted. Not how many objectives to attempt.
     quantity: int = Field(strict=True, ge=1, le=20)
     model: str | None = None
@@ -55,7 +55,7 @@ class BulkDecisionRequest(BaseModel):
 
 class ExecutionPreviewRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    objective_ids: list[str] = Field(min_length=1, max_length=6)
+    objective_ids: list[str] = Field(min_length=1, max_length=20)
     quantity: int = Field(default=5, ge=1, le=20)
     model: str | None = None
     question_counts: dict[str, int] | None = None
@@ -117,6 +117,16 @@ def generate(assessment_id: UUID, payload: GenerateRequest, user: Owner,
         raise _refused(exc) from None
 
 
+@router.get('/assessments/{assessment_id}/qg-v7/generation-status')
+def generation_status(assessment_id:UUID,confirmation_id:UUID,context_id:UUID,
+                      user:Owner,engine:M2Engine,response:Response):
+    from sitewise.services.qg_generation_status import read
+    response.headers['Cache-Control']='no-store'
+    try:return read(engine,actor_id=user.user_id,assessment_id=assessment_id,
+                    confirmation_id=confirmation_id,context_id=context_id)
+    except WorkflowHeld as exc:raise _refused(exc) from None
+
+
 @router.get('/assessments/{assessment_id}/qg-v7/questions')
 def questions(assessment_id: UUID, user: Owner, engine: M2Engine,
               response: Response):
@@ -148,7 +158,7 @@ def objectives(assessment_id: UUID, confirmation_id: UUID, context_id: UUID,
     these so the generation request names the objective the server evaluates.
     """
     response.headers['Cache-Control'] = 'no-store'
-    from sitewise.project1.qg_v7_input import build_input
+    from sitewise.project1.qg_v7_input import PURPOSE_READINESS_VERSION, build_input
     try:
         source, provenance = build_input(
             engine, actor_id=user.user_id, assessment_id=assessment_id,
@@ -166,29 +176,76 @@ def objectives(assessment_id: UUID, confirmation_id: UUID, context_id: UUID,
             try:
                 qg_v7_generation._authority(conn,assessment_id=assessment_id,
                     confirmation_id=confirmation_id,revision=provenance['revision'],
-                    objective_id=objective.objective_id)
+                    objective_id=objective.objective_id,
+                    restored_decisions=provenance.get('restored_decisions'))
             except WorkflowHeld as exc:
                 holds[objective.objective_id] = str(exc)
-    return {
-        'assessment_id': str(assessment_id),
-        'confirmation_id': provenance['confirmation_id'],
-        'context_id': provenance['context_id'],
-        'revision': provenance['revision'],
-        'objectives': [{
+
+    def readiness(objective):
+        """Per-purpose verdicts plus the reason the missing one is missing.
+
+        VALIDATION and EXPLORATION are separate constructs. ``eligible`` is true
+        when *any* authorized purpose has its stimulus: holding the objective
+        because one purpose is unavailable would suppress a measurement the
+        declaration does support.
+        """
+        validation = bool(objective.measurement_ready)
+        exploration = bool(objective.exploration_ready)
+        detail = (provenance.get('objective_hold_details') or {}).get(objective.objective_id)
+        return {
+            'validation_ready': validation,
+            'exploration_ready': exploration,
+            'exploration_requirements': list(objective.exploration_requirements),
+            'ready_purposes': [name for name, ok in
+                               (('VALIDATION', validation), ('EXPLORATION', exploration)) if ok],
+            'readiness_policy': PURPOSE_READINESS_VERSION,
+            # The validation gap is reported even when exploration is usable, so
+            # Stage 4 can explain what an exact offer would add.
+            'validation_hold_reason': (None if validation
+                                       else (detail or 'MISSING_STIMULUS')),
+            'hold_reason': (holds.get(objective.objective_id)
+                            or (detail if not (validation or exploration) else None)
+                            or ('MISSING_STIMULUS'
+                                if not (validation or exploration) else None)),
+        }
+
+    rows = []
+    from sitewise.services.qg_v7_execution import objective_execution_blockers
+    with engine.connect() as conn:
+        qg_v7_generation._bind(conn,user.user_id)
+        execution_holds={o.objective_id:objective_execution_blockers(conn,o.objective_id)
+                         for o in source.objectives}
+    for o in source.objectives:
+        verdict = readiness(o)
+        rows.append({
             'objective_id': o.objective_id,
             'name': o.name,
             'construct': o.construct_name,
             'requirements': list(o.measurement_requirements),
             'authorized': o.objective_authorized,
-            'approved': o.objective_id not in holds,
+            'execution_ready':not execution_holds[o.objective_id],
+            'execution_blockers':execution_holds[o.objective_id],
+            'execution_hold_reason':('Additional-objective generation requires support in the existing consent and authorization database contract.'
+                if execution_holds[o.objective_id] else None),
+            'approved': (o.objective_authorized and o.objective_id not in holds
+                         and o.justification_decision in ('PERMANENT','APPROVED')),
             'revalidated': o.applicability_revalidated,
             'measurement_ready': o.measurement_ready,
+            **verdict,
             'exact_offer_required': o.exact_offer_required,
-            'eligible': o.eligible() and o.measurement_ready and o.objective_id not in holds,
-            'hold_reason': holds.get(o.objective_id) or ('MISSING_STIMULUS' if not o.measurement_ready else None),
+            'eligible': (o.eligible()
+                         and (o.measurement_ready or o.exploration_ready)
+                         and o.objective_id not in holds),
             'execution_consent_required': True,
             'decision_ref': o.decision_ref,
-        } for o in source.objectives],
+            'approval_provenance':o.authorization_provenance,
+        })
+    return {
+        'assessment_id': str(assessment_id),
+        'confirmation_id': provenance['confirmation_id'],
+        'context_id': provenance['context_id'],
+        'revision': provenance['revision'],
+        'objectives': rows,
         'data_conflicts': provenance['data_conflicts'],
     }
 
@@ -280,3 +337,24 @@ def selection_record(assessment_id: UUID, row_id: UUID, payload: PoolSelectionRe
             assessment_id=assessment_id, row_id=row_id, **payload.model_dump())
     except WorkflowHeld as exc:
         raise _refused(exc) from None
+
+
+class ConfirmedSelectionItem(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    question_id: str=Field(pattern=r'^v7:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+    expected_option_codes: list[str]=Field(min_length=1,max_length=50)
+
+class ConfirmedSelectionRequest(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    confirmation_id: UUID
+    expected_revision: int=Field(ge=0)
+    expected_bcb_fingerprint: str=Field(pattern=r'^[a-f0-9]{64}$')
+    expected_pool_fingerprint: str=Field(pattern=r'^[a-f0-9]{64}$')
+    questions: list[ConfirmedSelectionItem]=Field(min_length=1,max_length=200)
+
+@router.post('/assessments/{assessment_id}/qg-v7/confirmed-selection')
+def confirmed_selection(assessment_id:UUID,payload:ConfirmedSelectionRequest,user:Owner,engine:M2Engine,response:Response):
+    from sitewise.services.v7_question_selection import confirm_pool
+    response.headers['Cache-Control']='no-store'
+    try:return confirm_pool(engine,actor_id=user.user_id,assessment_id=assessment_id,**payload.model_dump())
+    except WorkflowHeld as exc:raise _refused(exc) from None

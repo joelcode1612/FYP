@@ -1,0 +1,28 @@
+{
+  "/health": {
+    "status": 200,
+    "bytes": 15,
+    "sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288"
+  },
+  "/api/v1/health": {
+    "status": 200,
+    "bytes": 231,
+    "sha256": "b1d802ffa790e2c823c9c6175f47ed5e405d067d61a788d978a2119b29285602"
+  },
+  "/main.client.dart.js": {
+    "status": 200,
+    "bytes": 1884850,
+    "sha256": "7a6e917f6aff06a628869a450ac1d995dcae6bb8af335022d8d7f8484fb29643"
+  },
+  "/sitewise_stage4_question_development.css": {
+    "status": 200,
+    "bytes": 10463,
+    "sha256": "21bf5c2c01a747db357179ace832e1fee2f31e39fe03aa3c402f4005c1404272"
+  },
+  "pool": {
+    "revision": 51,
+    "confirmed_questions": 7,
+    "selections_and_intended_answers_unchanged": true,
+    "applicability_records": 18
+  }
+}

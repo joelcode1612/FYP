@@ -201,7 +201,7 @@ def test_AR_T19_actual_historical_session_selector_preserved():
     rows = [{'slot_id': 'Q01', 'question_id': 'Q01', 'verdict': 'SHOWN', 'state': 'PENDING'}]
     unit = SimpleNamespace(latest=lambda sid: {}, exposure_map=lambda sid: {}, receipt=lambda sid: None)
     m = {'questions': [{'id': 'Q01', 'validation': {}, 'stimulus_dependencies': []}],
-         'authorized_question_ids': ['Q01'], 'stimulus_order': []}
+         'authorized_question_ids': ['Q01'], 'stimulus_order': [],'consent_version':'TEST-CONSENT/1'}
     s = dict(id='s', campaign_id='c', release_id='r', state='ACTIVE', consented=True,
              revision=1, locale='EN')
     svc = CustomerQuestionnaireService.__new__(CustomerQuestionnaireService)
@@ -210,7 +210,7 @@ def test_AR_T19_actual_historical_session_selector_preserved():
     with patch('sitewise.services.customer_questionnaire_service.route', return_value=(rows, {})), \
          patch('sitewise.project1.consent_notice.build_notice', return_value={}):
         v = svc._view(unit, s, {'manifest_hash': 'hash'}, m, {},
-                      SimpleNamespace(scope='PRODUCTION', production_fielding_authorized=True))
+                      SimpleNamespace(scope='PRODUCTION', production_fielding_authorized=True,measurement_context={}))
     assert v['next_slot_id'] == 'Q01'
     assert v['can_submit'] is False
 

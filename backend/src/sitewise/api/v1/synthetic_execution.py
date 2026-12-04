@@ -7,6 +7,28 @@ from sitewise.api.v1.customer_questionnaire import Consent,Exposure,Present,Answ
 
 router=APIRouter()
 
+from pydantic import BaseModel, ConfigDict
+from datetime import datetime
+
+class SyntheticMeasurementRequest(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    campaign_id:UUID
+    assessment_id:UUID
+    question_id:str
+    cutoff:datetime
+
+@router.post('/developer-imports/{run_id}/measurements')
+def synthetic_measurement(run_id:UUID,body:SyntheticMeasurementRequest,user:Actor,response:Response,
+                          inspector=Depends(get_inspector)):
+    from sitewise.services.ee01_service import Ee01Service
+    from sitewise.services.synthetic_preview_boundary import SyntheticPreviewAuthorization
+    if not settings.cq_synthetic_interactive_enabled:
+        raise HTTPException(404,detail={'code':'SYNTHETIC_EXECUTION_DISABLED'})
+    # Per-run capability and campaign provenance are verified by the existing boundary.
+    service=Ee01Service(inspector.engine,SyntheticPreviewAuthorization(run_id,developer_user_id=user.user_id))
+    return respond(response,lambda:service.build_diagnostic(user.user_id,body.assessment_id,body.campaign_id,
+        body.question_id,body.cutoff,'ACCEPTED_EFFECTIVE_DIAGNOSTIC'))
+
 
 def get_execution():
     if not settings.cq_synthetic_interactive_enabled:

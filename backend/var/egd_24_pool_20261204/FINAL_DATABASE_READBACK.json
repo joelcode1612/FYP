@@ -1,0 +1,73 @@
+{
+  "target": {
+    "database": "project1_pg18_migrated_tests",
+    "port": 5544
+  },
+  "release": {
+    "id": "63268b5a-08c4-5215-b741-fc0ae5cfc72c",
+    "manifest_hash": "ca35b751782eb042d8d4270c5e692874e0fc1467cae377c24c636475546024fd",
+    "policy_hash": "2b029ad186116ccf1f050e45d589c1104ff8dae3daf8d059505fdb292f1a5a26",
+    "source_class": "SYNTHETIC_FIXTURE",
+    "execution_mode": "EGD_CS_READY_SET/1"
+  },
+  "campaign": {
+    "id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "release_id": "63268b5a-08c4-5215-b741-fc0ae5cfc72c",
+    "created_at": "2026-12-04 06:42:12.118707+08:00"
+  },
+  "assignments": 24,
+  "session_states": [
+    {
+      "state": "SUBMITTED",
+      "count": 60,
+      "distinct_respondents": 60
+    }
+  ],
+  "cq_presentations": 1381,
+  "cq_render_events": 1381,
+  "cq_answer_revisions": 1381,
+  "cq_effective_answers": 1440,
+  "cq_submission_receipts": 60,
+  "cq_routing_decisions": 1441,
+  "unique_verified_presentations": 1380,
+  "effective_states": [
+    {
+      "state": "NOT_SHOWN",
+      "count": 60
+    },
+    {
+      "state": "SKIPPED",
+      "count": 20
+    },
+    {
+      "state": "ANSWERED_SUBSTANTIVE",
+      "count": 1241
+    },
+    {
+      "state": "ANSWERED_NON_SUBSTANTIVE",
+      "count": 119
+    }
+  ],
+  "cross_release_sessions": 0,
+  "duplicate_completed_respondents": 0,
+  "non_test_accounts": 0,
+  "historical_campaign_sessions": [
+    {
+      "id": "c7e47323-fcce-4f7c-b477-53f3a33c24e9",
+      "release_id": "8597e328-988e-5b23-84c7-7df5bd8279c0",
+      "sessions": 1
+    },
+    {
+      "id": "79f673c2-143c-454e-ad8d-06212b257ea4",
+      "release_id": "183f5ea8-5ca3-52e0-93c4-54ce4865987f",
+      "sessions": 1
+    },
+    {
+      "id": "a8cf9ac8-0c11-561a-810d-e58b363ee0e4",
+      "release_id": "d90251ff-b774-5da4-b4d3-0d13dc6af226",
+      "sessions": 60
+    }
+  ]
+}

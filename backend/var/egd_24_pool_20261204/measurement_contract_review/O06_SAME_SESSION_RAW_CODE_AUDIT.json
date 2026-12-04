@@ -1,0 +1,95 @@
+{
+  "state": "AUDIT_ONLY_NOT_ADOPTED_DERIVED_INDICATOR",
+  "campaign_id": "738b43a1-4545-432e-9e32-a93c75748f3f",
+  "release_id": "63268b5a-08c4-5215-b741-fc0ae5cfc72c",
+  "classifier": "v7:f0d440a7-5912-5da9-9d06-9c30b873639b",
+  "interest": "v7:758df7f1-4bf1-53f2-a6c0-8763d47b1162",
+  "linked_sessions": 60,
+  "joint_distribution": [
+    {
+      "classifier_code": "NOT_STUDENT",
+      "interest_code": "NN",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "NOT_STUDENT",
+      "interest_code": "VI",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "NOT_STUDENT",
+      "interest_code": "VU",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "PREFER_NOT_TO_SAY",
+      "interest_code": "NS",
+      "classifier_state": "ANSWERED_NON_SUBSTANTIVE",
+      "interest_state": "ANSWERED_NON_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "PREFER_NOT_TO_SAY",
+      "interest_code": "SI",
+      "classifier_state": "ANSWERED_NON_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "PREFER_NOT_TO_SAY",
+      "interest_code": "SU",
+      "classifier_state": "ANSWERED_NON_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "STUDENT_ALMA",
+      "interest_code": "NN",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "STUDENT_ALMA",
+      "interest_code": "VI",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "STUDENT_ALMA",
+      "interest_code": "VU",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "STUDENT_ELSEWHERE",
+      "interest_code": "NS",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_NON_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "STUDENT_ELSEWHERE",
+      "interest_code": "SI",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    },
+    {
+      "classifier_code": "STUDENT_ELSEWHERE",
+      "interest_code": "SU",
+      "classifier_state": "ANSWERED_SUBSTANTIVE",
+      "interest_state": "ANSWERED_SUBSTANTIVE",
+      "respondents": 5
+    }
+  ],
+  "limitation": "Synthetic joint code counts; no approved subgroup denominator or positive-interest threshold has been assumed."
+}

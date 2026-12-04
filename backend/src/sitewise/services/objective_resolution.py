@@ -40,6 +40,7 @@ from __future__ import annotations
 from typing import Any, Iterable
 
 from sitewise.project1 import objective_identity
+from sitewise.project1.qg_v7_input import exact_offer_hold_reason
 
 #: Version of this contract. A change to the state vocabulary or to the
 #: derivation rules is a new version, because a stored traceability record has to
@@ -204,12 +205,16 @@ def _additional_rows(proposals: Iterable[dict], decisions: dict,
                        and disposition is not None
                        and objective_id is not None)
         canon = objective_identity.canonical(objective_id) if objective_id else None
+        catalogue = objective_identity.additional_definitions()
+        additional_id = canon if canon in catalogue else None
+        qg_eligible = qg_eligible and additional_id is not None
+        definition = catalogue.get(additional_id) or {}
         rows.append({
-            'objective_id': canon,
+            'objective_id': additional_id,
             'legacy_objective_id': objective_id,
             'kind': 'ADDITIONAL',
-            'name': None,
-            'construct': None,
+            'name': definition.get('name') or proposal.get('research_objective') or proposal.get('problem'),
+            'construct': definition.get('definition') or proposal.get('research_objective') or proposal.get('problem'),
             'topic_code': None,
             'registry_version': None,
             'mandatory': False,
@@ -223,12 +228,13 @@ def _additional_rows(proposals: Iterable[dict], decisions: dict,
             # not tell them apart. The fixed binding is carried separately, so a
             # disposition on the additional objective can never overwrite the
             # fixed objective's own requirement.
-            'fixed_objective_id': canon,
+            'fixed_objective_id': canon if canon in objective_identity.CANONICAL_IDS else None,
             'applicable': requirement == QUESTIONNAIRE,
             'evidence_requirement': requirement,
-            'qg_identity': f'proposal:{pid}',
+            'qg_identity': additional_id,
+            'proposal_ref': f'proposal:{pid}',
             'report_section': None,
-            'mapping_blocker': None,
+            'mapping_blocker': None if additional_id else 'OBJECTIVE_CATALOGUE_MAPPING_REQUIRED',
             'admission_id': str(record.get('admission_id') or '') or None,
             'proposal_id': pid,
             'policy_disposition': disposition,
@@ -236,6 +242,7 @@ def _additional_rows(proposals: Iterable[dict], decisions: dict,
             'decision': 'APPROVED',
             'qg_eligible': qg_eligible,
             'reason_not_eligible': None if qg_eligible else (
+                'OBJECTIVE_CATALOGUE_MAPPING_REQUIRED' if additional_id is None else
                 'OTHER_EVIDENCE_REQUIRED' if requirement == OTHER_EVIDENCE
                 else 'ADMISSION_DISPOSITION_UNRESOLVED' if requirement == UNRESOLVED
                 else 'ADMISSION_BINDS_NO_FIXED_OBJECTIVE'
@@ -338,12 +345,47 @@ def resolve_from_records(records: dict) -> dict:
     ``candidates``, plus the provenance keys echoed into the result.
     """
     fixed = _fixed_rows(records.get('answers') or {})
+    restored=records.get('restored_v3_packet')
     additional = _additional_rows(records.get('proposals') or [],
                                  records.get('decisions') or {},
                                  records.get('admissions') or {})
+    if restored:
+        from sitewise.project1.qg_v7_input import _append_restored_additional
+        approved,_=_append_restored_additional([],packet=restored,
+            justifications=records.get('restored_justifications') or {})
+        for objective in approved:
+            additional.append({'objective_id':objective.objective_id,
+                'qg_identity':objective.objective_id,'kind':'ADDITIONAL',
+                'name':objective.name,'construct':objective.construct_name,
+                'mandatory':False,'disposition':'ADMITTED','decision':'APPROVED',
+                'in_scope':True,'scope':'ADDITIONAL',
+                'applicable':objective.eligible(),'evidence_requirement':QUESTIONNAIRE,
+                'qg_eligible':objective.eligible() and objective.measurement_ready,
+                'decision_ref':objective.decision_ref,
+                'measurement_readiness_basis':'CONFIRMED_BCB_ENGINE',
+                'generation_measurement_ready':objective.measurement_ready,
+                'report_section':None,'mapping_blocker':None})
     rows = fixed + additional
     _apply_measurement(rows, records.get('verified_objectives') or [],
                        records.get('candidates') or [])
+    if restored:
+        # Restored V3 registers permanent scope directly; it has no M2V2-09.
+        # Stimulus readiness is not scientific measurement approval.
+        from sitewise.project1.qg_v7_input import offer_from_packet,_readiness
+        offer,_,_=offer_from_packet(restored)
+        readiness=_readiness(restored,offer)
+        for row in fixed:
+            row.update(disposition='SELECTED',selection='SELECTED',selection_basis='PERMANENT_REGISTRY_SCOPE',
+                measurement_ready=bool(readiness.get(row['objective_id'])),
+                measurement_state='STIMULUS_READY' if readiness.get(row['objective_id']) else 'STIMULUS_PENDING',
+                measurement_readiness_basis='CONFIRMED_BCB_ENGINE',scientifically_approved=False)
+    # The confirmed declaration's own engine verdict (``measurement_readiness``
+    # rows in a restored-V3 BCB packet), collected at read time and attached
+    # per objective. Coverage consumes this to report a legitimate hold as a
+    # hold rather than as an owner-actionable uncovered gap.
+    engine_holds = records.get('engine_holds') or {}
+    for row in rows:
+        row['engine_hold'] = engine_holds.get(str(row['qg_identity']))
 
     eligible = [r for r in rows if r['evidence_requirement'] == QUESTIONNAIRE]
     return {
@@ -422,7 +464,7 @@ def collect(cur, *, assessment_id, actor_id: Any) -> dict:
     if revision is not None:
         proposals = rows(
             "select proposal_id, review_state, context_packet_hash, "
-            "       confirmation_revision, execution_mode "
+            "       confirmation_revision, execution_mode, research_objective, problem "
             "from public.m2_bdj_objective_proposals "
             "where assessment_id = %s and confirmation_revision = %s "
             "order by created_at", (assessment_id, revision))
@@ -452,6 +494,38 @@ def collect(cur, *, assessment_id, actor_id: Any) -> dict:
             "left join public.m2_research_objective_sources s on s.objective_id = u.id",
             (assessment_id, h['confirmation_id'], revision,
              h['snapshot_digest'], actor_id))
+
+    # The engine's own measurement verdict for this confirmation. Only a
+    # packet that carries ``measurement_readiness`` rows (BCB-RESTORED-V3/1)
+    # can express a hold; a v1 packet yields an empty mapping and coverage
+    # behaves exactly as before.
+    engine_holds: dict = {}
+    packet = {}
+    if revision is not None and h['confirmation_id'] is not None:
+        packet_rows = rows(
+            "select packet_json from public.m2_business_contexts "
+            "where confirmation_id = %s AND lifecycle_status='PERSISTED' order by created_at desc limit 1",
+            (h['confirmation_id'],))
+        packet = (packet_rows[0]['packet_json'] or {}) if packet_rows else {}
+        readiness = packet.get('measurement_readiness')
+        if isinstance(readiness, list):
+            for entry in readiness:
+                if not isinstance(entry, dict):
+                    continue
+                oid = entry.get('id')
+                if oid and entry.get('ready') is False:
+                    reason = entry.get('reason') or ''
+                    # O03's engine row has no reason text of its own: the
+                    # deterministic rule only sets `ready`. Name the exact
+                    # missing terms from the very packet the engine judged, so
+                    # the blocking reason is actionable without ever relaxing
+                    # the hold or inventing an offer value.
+                    if str(oid) == 'O03' and not reason:
+                        reason = exact_offer_hold_reason(packet)
+                    engine_holds[str(oid)] = {
+                        'status': entry.get('status') or '',
+                        'reason': reason,
+                    }
 
     candidates = []
     if revision is not None:
@@ -487,6 +561,22 @@ def collect(cur, *, assessment_id, actor_id: Any) -> dict:
             (assessment_id, revision))
         candidates = canonicalize_candidate_rows(candidates, revision=revision)
 
+    restored_justifications={}
+    if packet.get('restored_v3'):
+        from sitewise.project1.qg_v7_input import applicable_restored_decisions
+        historical=rows(
+            "select distinct on (objective_id) * from public.m2_restored_v3_justification_decisions "
+            "where assessment_id=%s order by objective_id,decided_at desc",(assessment_id,))
+        def association(old):
+            from sitewise.services.restored_objective_applicability import ao03_applicability
+            from sitewise.services.persisted_business_context_service import PersistedBusinessContextService
+            original=rows("select * from public.m2_business_contexts where assessment_id=%s "
+                "and confirmation_id=%s and packet_hash=%s and lifecycle_status='PERSISTED' "
+                "order by created_at desc limit 1",(assessment_id,old['confirmation_id'],old['context_packet_hash']))
+            if not original:return None
+            PersistedBusinessContextService._response(dict(original[0]))
+            return ao03_applicability(old,packet,original[0]['packet_json'])
+        restored_justifications=applicable_restored_decisions(historical,packet,revalidate=association)
     return {
         'assessment_id': str(assessment_id),
         'revision': revision,
@@ -500,6 +590,9 @@ def collect(cur, *, assessment_id, actor_id: Any) -> dict:
         'verified_objectives': [{'id': str(r['id']), 'priority': r['priority'],
                                  'verified': bool(r['verified'])} for r in verified],
         'candidates': candidates,
+        'engine_holds': engine_holds,
+        'restored_v3_packet': packet if packet.get('restored_v3') else None,
+        'restored_justifications':restored_justifications,
     }
 
 

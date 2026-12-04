@@ -1,0 +1,97 @@
+{
+  "status": {
+    "status": "GENERATING",
+    "unresolved": true,
+    "reserved_attempts": 8,
+    "processing_confirmed": false,
+    "status_basis": "RESERVATIONS_AND_PERSISTED_TERMINAL_RUNS",
+    "persisted_questions": 3,
+    "attempts": [
+      {
+        "authorization_id": "13ce47fd-858b-4eb7-b8d2-79ad71136086",
+        "objective_id": "O01",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:20.787597+08:00",
+        "run_id": null,
+        "result": null,
+        "reason": null,
+        "question_count": 0
+      },
+      {
+        "authorization_id": "15fe1304-6daa-4e27-8d89-147bb166a221",
+        "objective_id": "O02",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:21.747414+08:00",
+        "run_id": "5f44aa92-791f-54e1-9f72-b6570d56a1e4",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "1aba002a-8c89-4aee-a50b-68b86e6a7de5",
+        "objective_id": "O01",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:22.350923+08:00",
+        "run_id": null,
+        "result": null,
+        "reason": null,
+        "question_count": 0
+      },
+      {
+        "authorization_id": "1fd2a6c4-f2b3-4b18-b816-a622c1fbff3f",
+        "objective_id": "O02",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:20.413539+08:00",
+        "run_id": "9d88d2d2-e204-59d6-b590-ef6abd18bd2c",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "35967fb6-0e73-4036-981f-c862ba2ebd99",
+        "objective_id": "O06",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:23.267914+08:00",
+        "run_id": "5ad9301d-d3fa-5d72-b196-003bff5aa9d2",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "39968df2-654f-46b9-a273-02a34fae3f0d",
+        "objective_id": "O04",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:22.687423+08:00",
+        "run_id": null,
+        "result": null,
+        "reason": null,
+        "question_count": 0
+      },
+      {
+        "authorization_id": "aeb0e83e-e0f5-4a63-95b3-e220554f8968",
+        "objective_id": "O05",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:23.570386+08:00",
+        "run_id": "6f1aaa5b-775e-563b-8c43-385067522c0d",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "d68d45c8-c25c-4223-9255-56e558eb424f",
+        "objective_id": "O05",
+        "issued_at": "2026-12-03 22:02:19.867240+08:00",
+        "consumed_at": "2026-12-03 22:02:22.967566+08:00",
+        "run_id": "73d9739d-51e7-5777-b594-4a1764cb8d7e",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      }
+    ],
+    "automatic_retry_allowed": false
+  },
+  "consents": {
+    "granted": 8,
+    "consumed": 8
+  }
+}

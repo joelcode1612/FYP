@@ -1,0 +1,1758 @@
+[
+  {
+    "path": "access.scope.purpose",
+    "value": "EXPLANATION"
+  },
+  {
+    "path": "access.authority",
+    "value": "CONFIRMED_OWNER_DECLARATION_AND_AUTHORIZED_EVIDENCE"
+  },
+  {
+    "path": "concept.version",
+    "value": "m2-confirmation:617dbde4-dcde-46b4-b694-88efa6f0f5ed"
+  },
+  {
+    "path": "identity.owner_id",
+    "value": "32ef694a-69b0-4863-a77f-b9cf6c056b56"
+  },
+  {
+    "path": "identity.tenant_id",
+    "value": "m2-owner:32ef694a-69b0-4863-a77f-b9cf6c056b56"
+  },
+  {
+    "path": "identity.assessment_id",
+    "value": "15ad0136-6b51-4ce7-aeb8-762f7db41119"
+  },
+  {
+    "path": "packet_hash",
+    "value": "84cf0fe3f0eabcdb461cb9e01cfbf13a2767751aa8d96fadba94232844bfd652"
+  },
+  {
+    "path": "permissions.qg_execution",
+    "value": false
+  },
+  {
+    "path": "permissions.qj_execution",
+    "value": false
+  },
+  {
+    "path": "permissions.report_release",
+    "value": false
+  },
+  {
+    "path": "permissions.report_admission",
+    "value": false
+  },
+  {
+    "path": "restored_v3.fixed.F1",
+    "value": "Previous F&B experience"
+  },
+  {
+    "path": "restored_v3.fixed.F2",
+    "value": "Café"
+  },
+  {
+    "path": "restored_v3.fixed.F3",
+    "value": "Students"
+  },
+  {
+    "path": "restored_v3.fixed.F4",
+    "value": "Below RM10"
+  },
+  {
+    "path": "restored_v3.fixed.F5[0]",
+    "value": "Customer demand research"
+  },
+  {
+    "path": "restored_v3.fixed.F5[1]",
+    "value": "Financial planning"
+  },
+  {
+    "path": "restored_v3.budget",
+    "value": 2000
+  },
+  {
+    "path": "restored_v3.schema",
+    "value": "sitewise-restored-v3-projection/1"
+  },
+  {
+    "path": "restored_v3.details.exact",
+    "value": false
+  },
+  {
+    "path": "restored_v3.details.features[0]",
+    "value": "Advance ordering"
+  },
+  {
+    "path": "restored_v3.details.features[1]",
+    "value": "Quick collection"
+  },
+  {
+    "path": "restored_v3.details.occasion",
+    "value": "Social visit"
+  },
+  {
+    "path": "restored_v3.details.products[0]",
+    "value": "Other beverages"
+  },
+  {
+    "path": "restored_v3.details.products[1]",
+    "value": "Bread and pastries"
+  },
+  {
+    "path": "restored_v3.details.products[2]",
+    "value": "Breakfast and light meals"
+  },
+  {
+    "path": "restored_v3.details.products[3]",
+    "value": "Other food or drink"
+  },
+  {
+    "path": "restored_v3.details.services[0]",
+    "value": "Delivery"
+  },
+  {
+    "path": "restored_v3.details.services[1]",
+    "value": "Takeaway"
+  },
+  {
+    "path": "restored_v3.routing[0].id",
+    "value": "A1"
+  },
+  {
+    "path": "restored_v3.routing[0].reason",
+    "value": "Listed rent RM900; declared limit RM2,000."
+  },
+  {
+    "path": "restored_v3.routing[0].outcome",
+    "value": "NOT_TRIGGERED"
+  },
+  {
+    "path": "restored_v3.routing[0].eligible",
+    "value": false
+  },
+  {
+    "path": "restored_v3.routing[0].priority",
+    "value": 100
+  },
+  {
+    "path": "restored_v3.routing[1].id",
+    "value": "A2"
+  },
+  {
+    "path": "restored_v3.routing[1].reason",
+    "value": "Business concept undecided (F2)."
+  },
+  {
+    "path": "restored_v3.routing[1].outcome",
+    "value": "NOT_TRIGGERED"
+  },
+  {
+    "path": "restored_v3.routing[1].eligible",
+    "value": false
+  },
+  {
+    "path": "restored_v3.routing[1].priority",
+    "value": 95
+  },
+  {
+    "path": "restored_v3.routing[2].id",
+    "value": "A3"
+  },
+  {
+    "path": "restored_v3.routing[2].reason",
+    "value": "5 mapped outlets within 500m; P75 Unknown (n=1); competitor analysis not reported."
+  },
+  {
+    "path": "restored_v3.routing[2].outcome",
+    "value": "NOT_TRIGGERED"
+  },
+  {
+    "path": "restored_v3.routing[2].eligible",
+    "value": false
+  },
+  {
+    "path": "restored_v3.routing[2].priority",
+    "value": 85
+  },
+  {
+    "path": "restored_v3.routing[3].id",
+    "value": "A5"
+  },
+  {
+    "path": "restored_v3.routing[3].reason",
+    "value": "Transit walk 1,111.9 m; threshold 500m; site inspection not reported; delivery-only no."
+  },
+  {
+    "path": "restored_v3.routing[3].outcome",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "restored_v3.routing[3].eligible",
+    "value": true
+  },
+  {
+    "path": "restored_v3.routing[3].priority",
+    "value": 75
+  },
+  {
+    "path": "restored_v3.routing[4].id",
+    "value": "A4"
+  },
+  {
+    "path": "restored_v3.routing[4].reason",
+    "value": "Customer demand research reported."
+  },
+  {
+    "path": "restored_v3.routing[4].outcome",
+    "value": "NOT_TRIGGERED"
+  },
+  {
+    "path": "restored_v3.routing[4].eligible",
+    "value": false
+  },
+  {
+    "path": "restored_v3.routing[4].priority",
+    "value": 70
+  },
+  {
+    "path": "restored_v3.routing[5].id",
+    "value": "A6"
+  },
+  {
+    "path": "restored_v3.routing[5].reason",
+    "value": "Pricing research not reported."
+  },
+  {
+    "path": "restored_v3.routing[5].outcome",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "restored_v3.routing[5].eligible",
+    "value": true
+  },
+  {
+    "path": "restored_v3.routing[5].priority",
+    "value": 65
+  },
+  {
+    "path": "restored_v3.routing[6].id",
+    "value": "D1"
+  },
+  {
+    "path": "restored_v3.routing[6].reason",
+    "value": "No stated A3 strategy"
+  },
+  {
+    "path": "restored_v3.routing[6].outcome",
+    "value": "NOT_APPLICABLE"
+  },
+  {
+    "path": "restored_v3.adaptive.A5",
+    "value": "Walking"
+  },
+  {
+    "path": "restored_v3.adaptive.A6",
+    "value": "Local customer feedback"
+  },
+  {
+    "path": "restored_v3.property.id",
+    "value": "MD-04816"
+  },
+  {
+    "path": "restored_v3.property.city",
+    "value": ""
+  },
+  {
+    "path": "restored_v3.property.peer.n",
+    "value": 1
+  },
+  {
+    "path": "restored_v3.property.peer.t",
+    "value": null
+  },
+  {
+    "path": "restored_v3.property.peer.group",
+    "value": "State-wide fallback"
+  },
+  {
+    "path": "restored_v3.property.state",
+    "value": "Pulau Pinang"
+  },
+  {
+    "path": "restored_v3.property.title",
+    "value": "Pusat Perniagaan Alma｜Bukit Mertajam Corner Second Floor Shop lot Rent"
+  },
+  {
+    "path": "restored_v3.property.address",
+    "value": "Alma, Penang"
+  },
+  {
+    "path": "restored_v3.property.latitude",
+    "value": 5.3513423
+  },
+  {
+    "path": "restored_v3.property.postcode",
+    "value": ""
+  },
+  {
+    "path": "restored_v3.property.image_url",
+    "value": "https://cdn.rnudah.com/images/plain/49c88350022f70891a3c478b054620ad-3004822070734261086.jpg"
+  },
+  {
+    "path": "restored_v3.property.longitude",
+    "value": 100.4602481
+  },
+  {
+    "path": "restored_v3.property.rental_rm",
+    "value": 900
+  },
+  {
+    "path": "restored_v3.property.size_sqft",
+    "value": 2460
+  },
+  {
+    "path": "restored_v3.property.source_url",
+    "value": "https://www.mudah.my/pusat-perniagaan-alma-bukit-mertajam-corner-second-floor-shop-lot-rent-115947613.htm"
+  },
+  {
+    "path": "restored_v3.property.property_type",
+    "value": "Shop lot"
+  },
+  {
+    "path": "restored_v3.property.suitability_score",
+    "value": null
+  },
+  {
+    "path": "restored_v3.property.dataset_validation",
+    "value": "PU_RESEARCH_ONLY_NOT_VERIFIED"
+  },
+  {
+    "path": "restored_v3.property.fnb_competitors_500m",
+    "value": 5
+  },
+  {
+    "path": "restored_v3.property.nearest_transit_walk_m",
+    "value": 1111.901645188882
+  },
+  {
+    "path": "restored_v3.revision",
+    "value": 44
+  },
+  {
+    "path": "restored_v3.diagnostic",
+    "value": {}
+  },
+  {
+    "path": "restored_v3.limitations[0]",
+    "value": "Exported property evidence is not current verified inventory."
+  },
+  {
+    "path": "restored_v3.limitations[1]",
+    "value": "P75 and 500m are exploratory design thresholds, not validated risk cutoffs."
+  },
+  {
+    "path": "restored_v3.limitations[2]",
+    "value": "Reported research and intended customer behavior are not verified findings."
+  },
+  {
+    "path": "restored_v3.confirmed_at",
+    "value": "2026-12-02T16:18:02.653Z"
+  },
+  {
+    "path": "restored_v3.rules_version",
+    "value": "original-A1-A6-refined-1"
+  },
+  {
+    "path": "restored_v3.catalogue_version",
+    "value": "v0.2-CAND-demo"
+  },
+  {
+    "path": "confirmation.id",
+    "value": "617dbde4-dcde-46b4-b694-88efa6f0f5ed"
+  },
+  {
+    "path": "confirmation.digest",
+    "value": "cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802"
+  },
+  {
+    "path": "confirmation.revision",
+    "value": 44
+  },
+  {
+    "path": "schema_version",
+    "value": "sitewise-business-context/1"
+  },
+  {
+    "path": "context_version",
+    "value": "BCB-RESTORED-V3/1"
+  },
+  {
+    "path": "source_references.confirmation",
+    "value": "617dbde4-dcde-46b4-b694-88efa6f0f5ed"
+  },
+  {
+    "path": "source_references.evidence_digest",
+    "value": "174a518f10808284676c7ab3140a6db10891036701b800eb1766402e1a6c2abf"
+  },
+  {
+    "path": "source_references.snapshot_digest",
+    "value": "cc55ef42e3a5c3b5a484bf46fac2849184fed825b3ae54a5da5a390773456802"
+  },
+  {
+    "path": "source_references.answer_revisions[0].value",
+    "value": "Walking"
+  },
+  {
+    "path": "source_references.answer_revisions[0].item_key",
+    "value": "A5"
+  },
+  {
+    "path": "source_references.answer_revisions[0].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[0].item_version_id",
+    "value": "b1c33b1e-eb8d-5c2d-bef4-c905cfee99fc"
+  },
+  {
+    "path": "source_references.answer_revisions[0].answer_revision_id",
+    "value": "50a4e58f-0653-448c-ab7c-a0346d49f8a7"
+  },
+  {
+    "path": "source_references.answer_revisions[1].value",
+    "value": "Local customer feedback"
+  },
+  {
+    "path": "source_references.answer_revisions[1].item_key",
+    "value": "A6"
+  },
+  {
+    "path": "source_references.answer_revisions[1].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[1].item_version_id",
+    "value": "ddf6990a-4106-5e33-806b-45d602371142"
+  },
+  {
+    "path": "source_references.answer_revisions[1].answer_revision_id",
+    "value": "7871ed5a-869f-48cc-b424-19eee0bb5c13"
+  },
+  {
+    "path": "source_references.answer_revisions[2].value",
+    "value": "Previous F&B experience"
+  },
+  {
+    "path": "source_references.answer_revisions[2].item_key",
+    "value": "F1"
+  },
+  {
+    "path": "source_references.answer_revisions[2].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[2].item_version_id",
+    "value": "9e463d39-ab23-5a71-821a-7c2d89263280"
+  },
+  {
+    "path": "source_references.answer_revisions[2].answer_revision_id",
+    "value": "9642977a-f6af-4f4d-bee4-cd533b61dde4"
+  },
+  {
+    "path": "source_references.answer_revisions[3].value",
+    "value": "Café"
+  },
+  {
+    "path": "source_references.answer_revisions[3].item_key",
+    "value": "F2"
+  },
+  {
+    "path": "source_references.answer_revisions[3].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[3].item_version_id",
+    "value": "129aac29-33be-518e-9435-37430f681249"
+  },
+  {
+    "path": "source_references.answer_revisions[3].answer_revision_id",
+    "value": "640ca90f-5d80-443b-9d0e-c449e36b0dd7"
+  },
+  {
+    "path": "source_references.answer_revisions[4].value",
+    "value": "Students"
+  },
+  {
+    "path": "source_references.answer_revisions[4].item_key",
+    "value": "F3"
+  },
+  {
+    "path": "source_references.answer_revisions[4].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[4].item_version_id",
+    "value": "d7f2ab05-2a35-5e0f-a32e-2fcd1d136f00"
+  },
+  {
+    "path": "source_references.answer_revisions[4].answer_revision_id",
+    "value": "83b2b7d9-80d2-472a-8379-f1317aa03bf1"
+  },
+  {
+    "path": "source_references.answer_revisions[5].value",
+    "value": "Below RM10"
+  },
+  {
+    "path": "source_references.answer_revisions[5].item_key",
+    "value": "F4"
+  },
+  {
+    "path": "source_references.answer_revisions[5].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[5].item_version_id",
+    "value": "8240910a-b39f-532d-a16a-be9c210688d3"
+  },
+  {
+    "path": "source_references.answer_revisions[5].answer_revision_id",
+    "value": "9573c142-0f0b-4ecf-bff7-521a42f38d94"
+  },
+  {
+    "path": "source_references.answer_revisions[6].value[0]",
+    "value": "Customer demand research"
+  },
+  {
+    "path": "source_references.answer_revisions[6].value[1]",
+    "value": "Financial planning"
+  },
+  {
+    "path": "source_references.answer_revisions[6].item_key",
+    "value": "F5"
+  },
+  {
+    "path": "source_references.answer_revisions[6].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[6].item_version_id",
+    "value": "b5787aff-fe34-5223-816b-bf0afebb27c2"
+  },
+  {
+    "path": "source_references.answer_revisions[6].answer_revision_id",
+    "value": "cfcf3ee4-83d1-428a-b3df-901e71bd60ce"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.exact",
+    "value": "NO"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.features[0]",
+    "value": "Advance ordering"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.features[1]",
+    "value": "Quick collection"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.occasion",
+    "value": "Social visit"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.products[0]",
+    "value": "Other beverages"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.products[1]",
+    "value": "Bread and pastries"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.products[2]",
+    "value": "Breakfast and light meals"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.products[3]",
+    "value": "Other food or drink"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.services[0]",
+    "value": "Delivery"
+  },
+  {
+    "path": "source_references.answer_revisions[7].value.services[1]",
+    "value": "Takeaway"
+  },
+  {
+    "path": "source_references.answer_revisions[7].item_key",
+    "value": "V3_DETAILS"
+  },
+  {
+    "path": "source_references.answer_revisions[7].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[7].item_version_id",
+    "value": "81af6432-1748-5710-8463-75ce3dcddf15"
+  },
+  {
+    "path": "source_references.answer_revisions[7].answer_revision_id",
+    "value": "64900b2b-dbcf-4f17-bd32-2281efdbf167"
+  },
+  {
+    "path": "source_references.answer_revisions[8].value.budget",
+    "value": "2000"
+  },
+  {
+    "path": "source_references.answer_revisions[8].item_key",
+    "value": "V3_SETUP"
+  },
+  {
+    "path": "source_references.answer_revisions[8].answer_state",
+    "value": "ANSWERED"
+  },
+  {
+    "path": "source_references.answer_revisions[8].item_version_id",
+    "value": "ff3d336a-c8c8-5bab-88ee-c4d3e9f07761"
+  },
+  {
+    "path": "source_references.answer_revisions[8].answer_revision_id",
+    "value": "899bcdc2-078c-4c0b-b232-63d870a44f5b"
+  },
+  {
+    "path": "source_references.instrument_digest",
+    "value": "2fc19f3af04c454286b31b36c9b7fae7c86aa2c08ec1b8698e5840030d218c30"
+  },
+  {
+    "path": "coverage_evaluated",
+    "value": false
+  },
+  {
+    "path": "restored_v3_inputs.peers[0].id",
+    "value": "MD-04816"
+  },
+  {
+    "path": "restored_v3_inputs.peers[0].state",
+    "value": "Pulau Pinang"
+  },
+  {
+    "path": "restored_v3_inputs.peers[0].property_type",
+    "value": "Shop lot"
+  },
+  {
+    "path": "restored_v3_inputs.peers[0].fnb_competitors_500m",
+    "value": 5.0
+  },
+  {
+    "path": "restored_v3_inputs.budget",
+    "value": "2000"
+  },
+  {
+    "path": "restored_v3_inputs.answers.A5",
+    "value": "Walking"
+  },
+  {
+    "path": "restored_v3_inputs.answers.A6",
+    "value": "Local customer feedback"
+  },
+  {
+    "path": "restored_v3_inputs.answers.F1",
+    "value": "Previous F&B experience"
+  },
+  {
+    "path": "restored_v3_inputs.answers.F2",
+    "value": "Café"
+  },
+  {
+    "path": "restored_v3_inputs.answers.F3",
+    "value": "Students"
+  },
+  {
+    "path": "restored_v3_inputs.answers.F4",
+    "value": "Below RM10"
+  },
+  {
+    "path": "restored_v3_inputs.answers.F5[0]",
+    "value": "Customer demand research"
+  },
+  {
+    "path": "restored_v3_inputs.answers.F5[1]",
+    "value": "Financial planning"
+  },
+  {
+    "path": "restored_v3_inputs.details.exact",
+    "value": false
+  },
+  {
+    "path": "restored_v3_inputs.details.features[0]",
+    "value": "Advance ordering"
+  },
+  {
+    "path": "restored_v3_inputs.details.features[1]",
+    "value": "Quick collection"
+  },
+  {
+    "path": "restored_v3_inputs.details.occasion",
+    "value": "Social visit"
+  },
+  {
+    "path": "restored_v3_inputs.details.products[0]",
+    "value": "Other beverages"
+  },
+  {
+    "path": "restored_v3_inputs.details.products[1]",
+    "value": "Bread and pastries"
+  },
+  {
+    "path": "restored_v3_inputs.details.products[2]",
+    "value": "Breakfast and light meals"
+  },
+  {
+    "path": "restored_v3_inputs.details.products[3]",
+    "value": "Other food or drink"
+  },
+  {
+    "path": "restored_v3_inputs.details.services[0]",
+    "value": "Delivery"
+  },
+  {
+    "path": "restored_v3_inputs.details.services[1]",
+    "value": "Takeaway"
+  },
+  {
+    "path": "restored_v3_inputs.property.id",
+    "value": "MD-04816"
+  },
+  {
+    "path": "restored_v3_inputs.property.city",
+    "value": ""
+  },
+  {
+    "path": "restored_v3_inputs.property.state",
+    "value": "Pulau Pinang"
+  },
+  {
+    "path": "restored_v3_inputs.property.title",
+    "value": "Pusat Perniagaan Alma｜Bukit Mertajam Corner Second Floor Shop lot Rent"
+  },
+  {
+    "path": "restored_v3_inputs.property.address",
+    "value": "Alma, Penang"
+  },
+  {
+    "path": "restored_v3_inputs.property.latitude",
+    "value": 5.3513423
+  },
+  {
+    "path": "restored_v3_inputs.property.postcode",
+    "value": ""
+  },
+  {
+    "path": "restored_v3_inputs.property.image_url",
+    "value": "https://cdn.rnudah.com/images/plain/49c88350022f70891a3c478b054620ad-3004822070734261086.jpg"
+  },
+  {
+    "path": "restored_v3_inputs.property.longitude",
+    "value": 100.4602481
+  },
+  {
+    "path": "restored_v3_inputs.property.rental_rm",
+    "value": 900.0
+  },
+  {
+    "path": "restored_v3_inputs.property.size_sqft",
+    "value": 2460.0
+  },
+  {
+    "path": "restored_v3_inputs.property.source_url",
+    "value": "https://www.mudah.my/pusat-perniagaan-alma-bukit-mertajam-corner-second-floor-shop-lot-rent-115947613.htm"
+  },
+  {
+    "path": "restored_v3_inputs.property.property_type",
+    "value": "Shop lot"
+  },
+  {
+    "path": "restored_v3_inputs.property.suitability_score",
+    "value": null
+  },
+  {
+    "path": "restored_v3_inputs.property.dataset_validation",
+    "value": "PU_RESEARCH_ONLY_NOT_VERIFIED"
+  },
+  {
+    "path": "restored_v3_inputs.property.fnb_competitors_500m",
+    "value": 5.0
+  },
+  {
+    "path": "restored_v3_inputs.property.nearest_transit_walk_m",
+    "value": 1111.901645188882
+  },
+  {
+    "path": "restored_v3_inputs.revision",
+    "value": 44
+  },
+  {
+    "path": "restored_v3_inputs.confirmed_at",
+    "value": "2026-12-03T00:18:02.653928+08:00"
+  },
+  {
+    "path": "measurement_readiness[0].id",
+    "value": "O01"
+  },
+  {
+    "path": "measurement_readiness[0].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[0].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[0].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[0].reason",
+    "value": ""
+  },
+  {
+    "path": "measurement_readiness[0].status",
+    "value": "PERMANENT — stimulus ready"
+  },
+  {
+    "path": "measurement_readiness[0].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[1].id",
+    "value": "O02"
+  },
+  {
+    "path": "measurement_readiness[1].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[1].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[1].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[1].reason",
+    "value": ""
+  },
+  {
+    "path": "measurement_readiness[1].status",
+    "value": "PERMANENT — stimulus ready"
+  },
+  {
+    "path": "measurement_readiness[1].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[2].id",
+    "value": "O03"
+  },
+  {
+    "path": "measurement_readiness[2].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[2].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[2].ready",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[2].reason",
+    "value": ""
+  },
+  {
+    "path": "measurement_readiness[2].status",
+    "value": "PERMANENT — hold measurement"
+  },
+  {
+    "path": "measurement_readiness[2].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[3].id",
+    "value": "O04"
+  },
+  {
+    "path": "measurement_readiness[3].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[3].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[3].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[3].reason",
+    "value": ""
+  },
+  {
+    "path": "measurement_readiness[3].status",
+    "value": "PERMANENT — stimulus ready"
+  },
+  {
+    "path": "measurement_readiness[3].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[4].id",
+    "value": "O05"
+  },
+  {
+    "path": "measurement_readiness[4].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[4].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[4].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[4].reason",
+    "value": ""
+  },
+  {
+    "path": "measurement_readiness[4].status",
+    "value": "PERMANENT — stimulus ready"
+  },
+  {
+    "path": "measurement_readiness[4].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[5].id",
+    "value": "O06"
+  },
+  {
+    "path": "measurement_readiness[5].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[5].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[5].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[5].reason",
+    "value": ""
+  },
+  {
+    "path": "measurement_readiness[5].status",
+    "value": "PERMANENT — stimulus ready"
+  },
+  {
+    "path": "measurement_readiness[5].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[6].id",
+    "value": "AO01"
+  },
+  {
+    "path": "measurement_readiness[6].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[6].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[6].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[6].reason",
+    "value": "A3 evidence gap + specified occasion; respondent alternative screen required."
+  },
+  {
+    "path": "measurement_readiness[6].status",
+    "value": "NOT TRIGGERED by demo rules"
+  },
+  {
+    "path": "measurement_readiness[6].relevant",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[7].id",
+    "value": "AO02"
+  },
+  {
+    "path": "measurement_readiness[7].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[7].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[7].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[7].reason",
+    "value": "Declared journey occasion and physical service; actual journey screen required."
+  },
+  {
+    "path": "measurement_readiness[7].status",
+    "value": "NOT TRIGGERED by demo rules"
+  },
+  {
+    "path": "measurement_readiness[7].relevant",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[8].id",
+    "value": "AO03"
+  },
+  {
+    "path": "measurement_readiness[8].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[8].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[8].ready",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[8].reason",
+    "value": "Access screening + physical service; perceived barriers, not verified obstacles."
+  },
+  {
+    "path": "measurement_readiness[8].status",
+    "value": "COVERAGE REVIEW REQUIRED"
+  },
+  {
+    "path": "measurement_readiness[8].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[9].id",
+    "value": "AO04"
+  },
+  {
+    "path": "measurement_readiness[9].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[9].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[9].ready",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[9].reason",
+    "value": "Specific feasible ordering alternatives not collected."
+  },
+  {
+    "path": "measurement_readiness[9].status",
+    "value": "BACKLOG — offline review"
+  },
+  {
+    "path": "measurement_readiness[9].relevant",
+    "value": true
+  },
+  {
+    "path": "measurement_readiness[10].id",
+    "value": "AO05"
+  },
+  {
+    "path": "measurement_readiness[10].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[10].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[10].ready",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[10].reason",
+    "value": "Detailed terms or named alternatives intentionally not collected in current scope."
+  },
+  {
+    "path": "measurement_readiness[10].status",
+    "value": "BACKLOG — offline review"
+  },
+  {
+    "path": "measurement_readiness[10].relevant",
+    "value": null
+  },
+  {
+    "path": "measurement_readiness[11].id",
+    "value": "AO06"
+  },
+  {
+    "path": "measurement_readiness[11].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[11].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[11].ready",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[11].reason",
+    "value": "Detailed terms or named alternatives intentionally not collected in current scope."
+  },
+  {
+    "path": "measurement_readiness[11].status",
+    "value": "BACKLOG — offline review"
+  },
+  {
+    "path": "measurement_readiness[11].relevant",
+    "value": null
+  },
+  {
+    "path": "measurement_readiness[12].id",
+    "value": "AO07"
+  },
+  {
+    "path": "measurement_readiness[12].can",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[12].gap",
+    "value": "uncertain"
+  },
+  {
+    "path": "measurement_readiness[12].ready",
+    "value": false
+  },
+  {
+    "path": "measurement_readiness[12].reason",
+    "value": "Detailed terms or named alternatives intentionally not collected in current scope."
+  },
+  {
+    "path": "measurement_readiness[12].status",
+    "value": "BACKLOG — offline review"
+  },
+  {
+    "path": "measurement_readiness[12].relevant",
+    "value": null
+  },
+  {
+    "path": "objective_definitions[0].id",
+    "value": "O01"
+  },
+  {
+    "path": "objective_definitions[0].ref[0]",
+    "value": "R1"
+  },
+  {
+    "path": "objective_definitions[0].ref[1]",
+    "value": "R2"
+  },
+  {
+    "path": "objective_definitions[0].name",
+    "value": "Concept Interest"
+  },
+  {
+    "path": "objective_definitions[0].needs",
+    "value": "Defined concept and location"
+  },
+  {
+    "path": "objective_definitions[0].scope",
+    "value": "Permanent"
+  },
+  {
+    "path": "objective_definitions[0].overlap",
+    "value": "Q05"
+  },
+  {
+    "path": "objective_definitions[0].boundary",
+    "value": "Not actual visits or demand."
+  },
+  {
+    "path": "objective_definitions[0].definition",
+    "value": "Stated likelihood of visiting the proposed concept."
+  },
+  {
+    "path": "objective_definitions[1].id",
+    "value": "O02"
+  },
+  {
+    "path": "objective_definitions[1].ref[0]",
+    "value": "R2"
+  },
+  {
+    "path": "objective_definitions[1].ref[1]",
+    "value": "R3"
+  },
+  {
+    "path": "objective_definitions[1].name",
+    "value": "Product Preference"
+  },
+  {
+    "path": "objective_definitions[1].needs",
+    "value": "Planned product categories"
+  },
+  {
+    "path": "objective_definitions[1].scope",
+    "value": "Permanent"
+  },
+  {
+    "path": "objective_definitions[1].overlap",
+    "value": "Q06"
+  },
+  {
+    "path": "objective_definitions[1].boundary",
+    "value": "Not actual purchases."
+  },
+  {
+    "path": "objective_definitions[1].definition",
+    "value": "Interest in proposed menu categories; comparative preference requires an actual comparison."
+  },
+  {
+    "path": "objective_definitions[2].id",
+    "value": "O03"
+  },
+  {
+    "path": "objective_definitions[2].ref[0]",
+    "value": "R2"
+  },
+  {
+    "path": "objective_definitions[2].ref[1]",
+    "value": "R4"
+  },
+  {
+    "path": "objective_definitions[2].name",
+    "value": "Price Acceptability"
+  },
+  {
+    "path": "objective_definitions[2].needs",
+    "value": "Complete exact offer"
+  },
+  {
+    "path": "objective_definitions[2].scope",
+    "value": "Permanent"
+  },
+  {
+    "path": "objective_definitions[2].overlap",
+    "value": "Q07"
+  },
+  {
+    "path": "objective_definitions[2].boundary",
+    "value": "Not spending range, price fairness or willingness to pay."
+  },
+  {
+    "path": "objective_definitions[2].definition",
+    "value": "Stated acceptance of an exact named product, quantity, price and service/charge conditions."
+  },
+  {
+    "path": "objective_definitions[3].id",
+    "value": "O04"
+  },
+  {
+    "path": "objective_definitions[3].ref[0]",
+    "value": "R3"
+  },
+  {
+    "path": "objective_definitions[3].ref[1]",
+    "value": "R5"
+  },
+  {
+    "path": "objective_definitions[3].name",
+    "value": "Service Preference"
+  },
+  {
+    "path": "objective_definitions[3].needs",
+    "value": "Planned or feasible formats"
+  },
+  {
+    "path": "objective_definitions[3].scope",
+    "value": "Permanent"
+  },
+  {
+    "path": "objective_definitions[3].overlap",
+    "value": "Q11"
+  },
+  {
+    "path": "objective_definitions[3].boundary",
+    "value": "Not actual channel use."
+  },
+  {
+    "path": "objective_definitions[3].definition",
+    "value": "Preference among specified service fulfillment formats."
+  },
+  {
+    "path": "objective_definitions[4].id",
+    "value": "O05"
+  },
+  {
+    "path": "objective_definitions[4].ref[0]",
+    "value": "R2"
+  },
+  {
+    "path": "objective_definitions[4].ref[1]",
+    "value": "R3"
+  },
+  {
+    "path": "objective_definitions[4].name",
+    "value": "Experience Preference"
+  },
+  {
+    "path": "objective_definitions[4].needs",
+    "value": "Defined customer-facing features"
+  },
+  {
+    "path": "objective_definitions[4].scope",
+    "value": "Permanent"
+  },
+  {
+    "path": "objective_definitions[4].overlap",
+    "value": "Q10"
+  },
+  {
+    "path": "objective_definitions[4].boundary",
+    "value": "Not observed satisfaction."
+  },
+  {
+    "path": "objective_definitions[4].definition",
+    "value": "Importance of proposed customer-facing features."
+  },
+  {
+    "path": "objective_definitions[5].id",
+    "value": "O06"
+  },
+  {
+    "path": "objective_definitions[5].ref[0]",
+    "value": "R1"
+  },
+  {
+    "path": "objective_definitions[5].ref[1]",
+    "value": "R2"
+  },
+  {
+    "path": "objective_definitions[5].ref[2]",
+    "value": "R13"
+  },
+  {
+    "path": "objective_definitions[5].name",
+    "value": "Segment Interest"
+  },
+  {
+    "path": "objective_definitions[5].needs",
+    "value": "Defined concept, location and compatible segment classifier"
+  },
+  {
+    "path": "objective_definitions[5].scope",
+    "value": "Permanent"
+  },
+  {
+    "path": "objective_definitions[5].overlap",
+    "value": "Classifier + Q05 (classifier unverified)"
+  },
+  {
+    "path": "objective_definitions[5].boundary",
+    "value": "Classification alone is insufficient."
+  },
+  {
+    "path": "objective_definitions[5].definition",
+    "value": "Compare concept interest across meaningful respondent segments."
+  },
+  {
+    "path": "objective_definitions[6].id",
+    "value": "AO01"
+  },
+  {
+    "path": "objective_definitions[6].ref[0]",
+    "value": "R1"
+  },
+  {
+    "path": "objective_definitions[6].ref[1]",
+    "value": "R6"
+  },
+  {
+    "path": "objective_definitions[6].name",
+    "value": "Switching Intention"
+  },
+  {
+    "path": "objective_definitions[6].needs",
+    "value": "Defined concept, occasion, existing alternatives screened among respondents"
+  },
+  {
+    "path": "objective_definitions[6].scope",
+    "value": "Initial candidate"
+  },
+  {
+    "path": "objective_definitions[6].overlap",
+    "value": "Q04–Q09"
+  },
+  {
+    "path": "objective_definitions[6].boundary",
+    "value": "Not competitor strength or market share."
+  },
+  {
+    "path": "objective_definitions[6].definition",
+    "value": "Stated intention to choose the proposed outlet over existing alternatives on a defined occasion."
+  },
+  {
+    "path": "objective_definitions[7].id",
+    "value": "AO02"
+  },
+  {
+    "path": "objective_definitions[7].ref[0]",
+    "value": "R1"
+  },
+  {
+    "path": "objective_definitions[7].ref[1]",
+    "value": "R7"
+  },
+  {
+    "path": "objective_definitions[7].name",
+    "value": "Journey Purchase Intention"
+  },
+  {
+    "path": "objective_definitions[7].needs",
+    "value": "Defined location, offer and journey occasion; respondent journey screening"
+  },
+  {
+    "path": "objective_definitions[7].scope",
+    "value": "Initial candidate"
+  },
+  {
+    "path": "objective_definitions[7].overlap",
+    "value": "Q01–Q03, Q09, Q12"
+  },
+  {
+    "path": "objective_definitions[7].boundary",
+    "value": "Not observed stops or footfall."
+  },
+  {
+    "path": "objective_definitions[7].definition",
+    "value": "Stated intention to make a purchase stop during an existing journey."
+  },
+  {
+    "path": "objective_definitions[8].id",
+    "value": "AO03"
+  },
+  {
+    "path": "objective_definitions[8].ref[0]",
+    "value": "R8"
+  },
+  {
+    "path": "objective_definitions[8].ref[1]",
+    "value": "R2"
+  },
+  {
+    "path": "objective_definitions[8].name",
+    "value": "Accessibility Barriers"
+  },
+  {
+    "path": "objective_definitions[8].needs",
+    "value": "Defined location and physical visits; neutral barrier options"
+  },
+  {
+    "path": "objective_definitions[8].scope",
+    "value": "Initial candidate"
+  },
+  {
+    "path": "objective_definitions[8].overlap",
+    "value": "Q01–Q03, Q10, Q12"
+  },
+  {
+    "path": "objective_definitions[8].boundary",
+    "value": "Not verified physical obstacles or causal effects."
+  },
+  {
+    "path": "objective_definitions[8].definition",
+    "value": "Perceived location-related obstacles that might discourage visiting."
+  },
+  {
+    "path": "objective_definitions[9].id",
+    "value": "AO04"
+  },
+  {
+    "path": "objective_definitions[9].ref[0]",
+    "value": "R9"
+  },
+  {
+    "path": "objective_definitions[9].ref[1]",
+    "value": "R5"
+  },
+  {
+    "path": "objective_definitions[9].name",
+    "value": "Ordering Preference"
+  },
+  {
+    "path": "objective_definitions[9].needs",
+    "value": "Two or more feasible ordering methods"
+  },
+  {
+    "path": "objective_definitions[9].scope",
+    "value": "Backlog"
+  },
+  {
+    "path": "objective_definitions[9].overlap",
+    "value": "Q11"
+  },
+  {
+    "path": "objective_definitions[9].boundary",
+    "value": "Not actual orders."
+  },
+  {
+    "path": "objective_definitions[9].definition",
+    "value": "Preference between specified ordering arrangements."
+  },
+  {
+    "path": "objective_definitions[10].id",
+    "value": "AO05"
+  },
+  {
+    "path": "objective_definitions[10].ref[0]",
+    "value": "R10"
+  },
+  {
+    "path": "objective_definitions[10].name",
+    "value": "Prepayment Acceptance"
+  },
+  {
+    "path": "objective_definitions[10].needs",
+    "value": "Specific amount, timing, refund terms"
+  },
+  {
+    "path": "objective_definitions[10].scope",
+    "value": "Backlog"
+  },
+  {
+    "path": "objective_definitions[10].overlap",
+    "value": "Q07, Q11"
+  },
+  {
+    "path": "objective_definitions[10].boundary",
+    "value": "Indirect evidence only; not actual payment."
+  },
+  {
+    "path": "objective_definitions[10].definition",
+    "value": "Stated acceptance of specified advance-payment terms."
+  },
+  {
+    "path": "objective_definitions[11].id",
+    "value": "AO06"
+  },
+  {
+    "path": "objective_definitions[11].ref[0]",
+    "value": "R11"
+  },
+  {
+    "path": "objective_definitions[11].name",
+    "value": "Reservation Acceptance"
+  },
+  {
+    "path": "objective_definitions[11].needs",
+    "value": "Specific reservation and cancellation terms"
+  },
+  {
+    "path": "objective_definitions[11].scope",
+    "value": "Backlog"
+  },
+  {
+    "path": "objective_definitions[11].overlap",
+    "value": "Q10, Q11"
+  },
+  {
+    "path": "objective_definitions[11].boundary",
+    "value": "Not actual reservations."
+  },
+  {
+    "path": "objective_definitions[11].definition",
+    "value": "Stated acceptance of specified reservation conditions."
+  },
+  {
+    "path": "objective_definitions[12].id",
+    "value": "AO07"
+  },
+  {
+    "path": "objective_definitions[12].ref[0]",
+    "value": "R12"
+  },
+  {
+    "path": "objective_definitions[12].name",
+    "value": "Product Substitution"
+  },
+  {
+    "path": "objective_definitions[12].needs",
+    "value": "Named primary and alternative products"
+  },
+  {
+    "path": "objective_definitions[12].scope",
+    "value": "Backlog"
+  },
+  {
+    "path": "objective_definitions[12].overlap",
+    "value": "Q06"
+  },
+  {
+    "path": "objective_definitions[12].boundary",
+    "value": "Not actual substitution."
+  },
+  {
+    "path": "objective_definitions[12].definition",
+    "value": "Stated acceptance of a specified alternative if a preferred product is unavailable."
+  },
+  {
+    "path": "deterministic_findings[0].ev[0][0]",
+    "value": "Transit walking distance"
+  },
+  {
+    "path": "deterministic_findings[0].ev[0][1]",
+    "value": "1,111.9 m"
+  },
+  {
+    "path": "deterministic_findings[0].ev[1][0]",
+    "value": "Screening threshold"
+  },
+  {
+    "path": "deterministic_findings[0].ev[1][1]",
+    "value": "500 m (proposed)"
+  },
+  {
+    "path": "deterministic_findings[0].ev[2][0]",
+    "value": "F5 — site inspection"
+  },
+  {
+    "path": "deterministic_findings[0].ev[2][1]",
+    "value": "Not reported"
+  },
+  {
+    "path": "deterministic_findings[0].ev[3][0]",
+    "value": "A5 — travel method"
+  },
+  {
+    "path": "deterministic_findings[0].ev[3][1]",
+    "value": "Walking"
+  },
+  {
+    "path": "deterministic_findings[0].id",
+    "value": "BP05"
+  },
+  {
+    "path": "deterministic_findings[0].map",
+    "value": "AO03"
+  },
+  {
+    "path": "deterministic_findings[0].obj",
+    "value": "Identify perceived location-related barriers to visiting."
+  },
+  {
+    "path": "deterministic_findings[0].title",
+    "value": "Customer access needs checking"
+  },
+  {
+    "path": "deterministic_findings[0].method",
+    "value": "Customer survey + separate site inspection"
+  },
+  {
+    "path": "deterministic_findings[0].status",
+    "value": "Potential risk"
+  },
+  {
+    "path": "deterministic_findings[0].evidence_text",
+    "value": "Recorded walking distance to public transport: 1,111.9m. Site inspection was not reported. Expected customer travel mode: Walking."
+  },
+  {
+    "path": "deterministic_findings[0].coverage_explanation",
+    "value": "O04 measures preferred fulfilment and O05 the importance of proposed features. Neither definition alone establishes perceived barriers to reaching a particular location. Audit actual existing access questions before adding another objective."
+  },
+  {
+    "path": "deterministic_findings[1].ev[0][0]",
+    "value": "F4 — expected spending"
+  },
+  {
+    "path": "deterministic_findings[1].ev[0][1]",
+    "value": "Below RM10"
+  },
+  {
+    "path": "deterministic_findings[1].ev[1][0]",
+    "value": "F5 — pricing research"
+  },
+  {
+    "path": "deterministic_findings[1].ev[1][1]",
+    "value": "Not reported"
+  },
+  {
+    "path": "deterministic_findings[1].ev[2][0]",
+    "value": "A6 — basis"
+  },
+  {
+    "path": "deterministic_findings[1].ev[2][1]",
+    "value": "Local customer feedback"
+  },
+  {
+    "path": "deterministic_findings[1].ev[3][0]",
+    "value": "Exact offer"
+  },
+  {
+    "path": "deterministic_findings[1].ev[3][1]",
+    "value": "Not ready"
+  },
+  {
+    "path": "deterministic_findings[1].id",
+    "value": "BP06"
+  },
+  {
+    "path": "deterministic_findings[1].map",
+    "value": "O03"
+  },
+  {
+    "path": "deterministic_findings[1].obj",
+    "value": "Measure exact-offer acceptability when available; spending range is separate context."
+  },
+  {
+    "path": "deterministic_findings[1].title",
+    "value": "Price acceptance not validated"
+  },
+  {
+    "path": "deterministic_findings[1].method",
+    "value": "Customer survey"
+  },
+  {
+    "path": "deterministic_findings[1].status",
+    "value": "Information gap"
+  },
+  {
+    "path": "deterministic_findings[1].evidence_text",
+    "value": "Expected spending: Below RM10. Pricing research not reported. Reported basis: Local customer feedback."
+  },
+  {
+    "path": "deterministic_findings[1].coverage_explanation",
+    "value": "The permanent Price Acceptability objective remains retained. A general spending range is not acceptance of a specific priced offer. Hold the exact-price measurement until the offer is complete."
+  },
+  {
+    "path": "qg_execution_authorized",
+    "value": false
+  },
+  {
+    "path": "restored_v3_source_sha256",
+    "value": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81"
+  }
+]

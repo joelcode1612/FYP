@@ -82,6 +82,17 @@ def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
                           lower(regexp_replace(btrim(:stem),'\\s+',' ','g')) LIMIT 1"""),
                     {'a':binding.assessment_id,'u':str(actor_id),'stem':question.stem}).first()
                 if duplicate: raise WorkflowHeld('QG_DUPLICATE_EXISTING_QUESTION')
+                # The same assessment lock protects semantic duplicate checking
+                # across concurrently completed requests and objective aliases.
+                from sitewise.project1.qg_fixed_options import equivalent_question_measurement
+                prior=conn.execute(text('''SELECT q.question_json FROM public.m2_qg_v7_questions q
+                    JOIN public.m2_qg_v7_runs r ON r.run_id=q.run_id
+                    WHERE q.assessment_id=:a AND q.owner_user_id=:u
+                      AND r.execution_mode='LIVE' AND q.state<>'REJECTED' '''),
+                    {'a':binding.assessment_id,'u':str(actor_id)}).scalars()
+                body=question.model_dump(mode='json')
+                if any(equivalent_question_measurement(body,json.loads(p) if isinstance(p,str) else p) for p in prior):
+                    raise WorkflowHeld('QG_DUPLICATE_MEASUREMENT')
         inserted = conn.execute(text("""
             INSERT INTO public.m2_qg_v7_runs (
                 run_id, assessment_id, owner_user_id, confirmation_id,

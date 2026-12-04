@@ -68,6 +68,7 @@ def segment_interest_linkage(questions):
         return {'O06':{'state':'QUESTION_LINKAGE_PENDING','support_question_count':len(support),
             'interest_question_count':len(interest),'verified_segment_claim_authorized':False}}
     from sitewise.project1.contracts import digest
+    from sitewise.core.config import settings
     return {'O06':{'state':'QUESTION_VERSIONS_LINKED_EVIDENCE_PENDING',
         'identification_question':{'id':support[0]['candidate_id'],'version':digest(support[0]['v7_question'])},
         'interest_question':{'id':interest[0]['candidate_id'],'version':digest(interest[0]['v7_question'])},
@@ -112,6 +113,7 @@ class ConfirmedPoolDisclosure:
 def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
     """Prepare one bounded call; no consent or attempt is created here."""
     from sitewise.project1 import ai_processing_consent as consent,provider,budget
+    from sitewise.core.config import settings
     from sitewise.project1.contracts import digest
     result=prepare(engine,actor_id=actor_id,assessment_id=assessment_id,expected_revision=expected_revision)
     prompt=result['prompt'];terms=consent.rd_pool_disclosure(endpoint=provider.ENDPOINT,model=provider.MODEL)
@@ -122,14 +124,24 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
         'request_prompt_sha256':prompt['prompt_sha256'] if prompt else None,
         'packet_sha256':digest(prompt['context']) if prompt else None,
         'provider':terms['provider'],'endpoint':provider.ENDPOINT,'model':provider.MODEL,
-        'maximum_calls':1,'maximum_input_bytes':provider.MAX_INPUT_BYTES,
+        'maximum_calls':1,'maximum_input_bytes':settings.ar_max_input_bytes,
         'maximum_output_tokens':8000,'timeout_seconds':90,'automatic_retries':False,
         'entire_confirmed_pool':True,'question_count':result['confirmed_question_count'],
         'disclosure':terms,'disclosure_digest':consent.consent_digest(terms),
         'cost_estimate':None,'spending_limit_enforced':False}
     blocked=[b for b in result['blockers'] if b!='RD_FRESH_EXECUTION_CONSENT_REQUIRED']
+    import json
+    request_bytes=None
+    if prompt:
+        # Same serialization and structured response wrapper as TokenHarbor.
+        payload={'model':provider.MODEL,'messages':prompt['messages'],'temperature':0,
+            'max_tokens':8000,'stream':False,'response_format':{'type':'json_schema',
+            'json_schema':{'name':'RoutingDesignResponse','strict':True,'schema':prompt['response_schema']}}}
+        request_bytes=len(json.dumps(payload).encode())
+        if request_bytes>settings.ar_max_input_bytes:blocked.append('PROVIDER_INPUT_TOO_LARGE')
     if budget.status()['remaining']<=0: blocked.append('BUDGET_EXHAUSTED')
     return {'manifest':manifest,'manifest_sha256':digest(manifest),'blockers':blocked,
+        'serialized_request_bytes':request_bytes,
         'ready_for_consent':not blocked,'execution_consent_required':True}
 
 
@@ -181,6 +193,7 @@ def _grant_execution(engine, *, actor_id,assessment_id,expected_revision,manifes
         'assessment_id':str(assessment_id),'assessment_revision':expected_revision,
         'request_prompt_sha256':m['request_prompt_sha256'],'packet_sha256':m['packet_sha256'],
         'max_tokens':m['maximum_output_tokens'],'timeout_seconds':m['timeout_seconds'],
+        'maximum_input_bytes':m['maximum_input_bytes'],
         'manifest_sha256':manifest_sha256}
     # The budget reservation is durable and single-use even across dispatchers.
     cloud.save_authorization(auth,path)
@@ -208,7 +221,7 @@ def _execute(engine, *, actor_id,assessment_id,authorization_id):
         pool=confirmed_question_pool.build(session=session,actor_id=actor_id,assessment_id=assessment_id,
             revision=binding['revision'],confirmation_id=binding['confirmation_id'])
     context=build_confirmed_pool_context(pool);prompt=build_prompt(context)
-    dispatcher=cloud.RoutingDesignDispatcher(auth,owner_id=str(actor_id),authorization_path=path,
+    dispatcher=cloud.RoutingDesignDispatcher(authorization=auth,owner_id=str(actor_id),authorization_path=path,
         evidence_path=path.with_suffix('.evidence.jsonl'))
     record=dispatcher.dispatch(str(authorization_id),context=context,prompt_body=prompt)
     from sitewise.project1.routing_design_contract import validate_design_candidate

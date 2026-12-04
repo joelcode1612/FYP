@@ -146,7 +146,7 @@ void main() {
         marketplaceAssessmentId: fixture.iid,
       ));
       await tester.pump();
-      await tester.click(action('Confirm Business Declaration'));
+      await tester.click(action('Submit & Continue to Stage 3'));
       await tester.pump();
       expect(client.postedBodies.length, 2);
       expect(client.postedBodies.every((body) => body['marketplace_assessment_id'] == fixture.iid), isTrue);
@@ -158,16 +158,16 @@ void main() {
     (tester) async {
       tester.pumpComponent(panel);
       await tester.pump();
-      expect(find.text('Confirm Business Declaration'), findsOneComponent);
-      await tester.click(action('Confirm Business Declaration'));
+      expect(find.text('Submit & Continue to Stage 3'), findsOneComponent);
+      await tester.click(action('Submit & Continue to Stage 3'));
       await tester.pump();
       expect(
         find.textContaining('Business declaration confirmed at revision 1.'),
         findsOneComponent,
       );
       // Confirmed and current: the same control now offers navigation only.
-      expect(find.text('Continue to Research Objectives'), findsOneComponent);
-      expect(find.text('Confirm Business Declaration'), findsNothing);
+      expect(find.text('Continue to Stage 3'), findsOneComponent);
+      expect(find.text('Submit & Continue to Stage 3'), findsNothing);
       expect(client.calls.where((c) => c.startsWith('POST ')).toList(), [
         'POST /api/v1/m2/assessments/${fixture.mid}/review',
         'POST /api/v1/m2/assessments/${fixture.mid}/confirm',
@@ -191,9 +191,9 @@ void main() {
       await tester.pump();
       // A reload restores the confirmed state from the server, so the action is
       // Continue — never a second Confirm.
-      expect(find.text('Continue to Research Objectives'), findsOneComponent);
-      expect(find.text('Confirm Business Declaration'), findsNothing);
-      expect(find.text('Reconfirm Business Declaration'), findsNothing);
+      expect(find.text('Continue to Stage 3'), findsOneComponent);
+      expect(find.text('Submit & Continue to Stage 3'), findsNothing);
+      expect(find.text('Reconfirm & Continue to Stage 3'), findsNothing);
     },
   );
 
@@ -257,7 +257,7 @@ void main() {
         client.reviewFailure = failure;
         tester.pumpComponent(panel);
         await tester.pump();
-        await tester.click(action('Confirm Business Declaration'));
+        await tester.click(action('Submit & Continue to Stage 3'));
         await tester.pump();
         expect(find.textContaining(message), findsOneComponent);
         expect(find.textContaining('private diagnostics'), findsNothing);
@@ -286,7 +286,7 @@ void main() {
       client.reviewFailure = ArgumentError('unexpected transport shape');
       tester.pumpComponent(panel);
       await tester.pump();
-      await tester.click(action('Confirm Business Declaration'));
+      await tester.click(action('Submit & Continue to Stage 3'));
       await tester.pump();
       expect(
         find.textContaining('Reference: UNEXPECTED_RESPONSE_SHAPE'),
@@ -306,7 +306,7 @@ void main() {
       client.invalidDigest = true;
       tester.pumpComponent(panel);
       await tester.pump();
-      await tester.click(action('Confirm Business Declaration'));
+      await tester.click(action('Submit & Continue to Stage 3'));
       await tester.pump();
       expect(
         find.textContaining('The confirmation could not be verified'),
@@ -321,7 +321,7 @@ void main() {
         findsNothing,
       );
       // A 200 the client cannot verify must not become a Continue action.
-      expect(find.text('Continue to Research Objectives'), findsNothing);
+      expect(find.text('Continue to Stage 3'), findsNothing);
     },
   );
 
@@ -338,7 +338,7 @@ void main() {
       await tester.pump();
       // The confirmation commits, but every subsequent read answers "none".
       client.staleConfirmationReads = 999;
-      await tester.click(action('Confirm Business Declaration'));
+      await tester.click(action('Submit & Continue to Stage 3'));
       await tester.pump();
       expect(
         find.textContaining('Business declaration confirmed at revision'),
@@ -372,12 +372,12 @@ void main() {
         'private diagnostics',
         backendCode: 'M2_ALREADY_CONFIRMED_OR_CHANGED',
       );
-      await tester.click(action('Confirm Business Declaration'));
+      await tester.click(action('Submit & Continue to Stage 3'));
       await tester.pump();
       await tester.pump();
       expect(find.textContaining('private diagnostics'), findsNothing);
       expect(find.textContaining('Reload saved declarations'), findsNothing);
-      expect(find.text('Continue to Research Objectives'), findsOneComponent);
+      expect(find.text('Continue to Stage 3'), findsOneComponent);
     },
   );
 }

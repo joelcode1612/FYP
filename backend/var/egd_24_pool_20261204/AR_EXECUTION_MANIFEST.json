@@ -1,0 +1,48 @@
+{
+  "manifest": {
+    "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "assessment_revision": 51,
+    "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+    "context_digest": "9dd5f9158c2a80c29d253bf5d2a651c05d79c5e3f2939b3a0f1a30fc11b5103b",
+    "prompt_version": "AR-LT-PROMPT-4-POOL-2",
+    "request_prompt_sha256": "62ff4b68717c161f024165a7b5ac0fc6a526995547e4e1a7ecef96d7fcad899e",
+    "packet_sha256": "14067b07c027ac33a74a1a0003ab866cd2f054f0e9b1662598898bf5ee29173f",
+    "provider": "tokenharbor",
+    "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+    "model": "deepseek-v4.1-flash-1017",
+    "maximum_calls": 1,
+    "maximum_input_bytes": 4000000,
+    "maximum_output_tokens": 8000,
+    "timeout_seconds": 90,
+    "automatic_retries": false,
+    "entire_confirmed_pool": true,
+    "question_count": 24,
+    "disclosure": {
+      "contract_version": "ai-processing-consent-rd-pool/1",
+      "provider": "tokenharbor",
+      "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+      "model": "deepseek-v4.1-flash-1017",
+      "purpose": "Propose routing dependencies for the entire owner-confirmed questionnaire pool. Question wording may contain confirmed business facts and explicitly hypothetical alternatives. No customer answers are sent. Generated routing is a draft requiring separate review and adoption.",
+      "data_shared": [
+        "confirmed_question_versions",
+        "response_codes_and_labels",
+        "question_measurement_specifications",
+        "research_objective_associations",
+        "answer_fact_domains",
+        "questionnaire_and_bcb_provenance"
+      ],
+      "entire_context_packet": false,
+      "single_attempt": true,
+      "max_attempts": 1
+    },
+    "disclosure_digest": "da13818bed6b6ab23465cd9de16585dd717be485b57530258f90f1c3deb4fbe0",
+    "cost_estimate": null,
+    "spending_limit_enforced": false
+  },
+  "manifest_sha256": "2729ef65e8e4477d27cf06ea8d31d7405785a39215e74fafe0f79aa265bcdcaa",
+  "blockers": [],
+  "serialized_request_bytes": 203224,
+  "ready_for_consent": true,
+  "execution_consent_required": true
+}

@@ -1,0 +1,11 @@
+{
+  "question_count": 11,
+  "independent_dispositions": 11,
+  "recompiled_digest": "840fce3d72be82fb6f8d55e4eaaef2da7d74f742925b5b51403f493c1f23ae5d",
+  "stored_digest": "840fce3d72be82fb6f8d55e4eaaef2da7d74f742925b5b51403f493c1f23ae5d",
+  "identical_historical_design": true,
+  "current_revision": 51,
+  "current_confirmed_pool_count": 0,
+  "new_prompt_version": "AR-LT-PROMPT-4-POOL-2",
+  "allowed_option_facts": 61
+}

@@ -1,0 +1,118 @@
+{
+  "requested_count": 10,
+  "planned_executable": 3,
+  "terminal_executable": 3,
+  "persisted_count": 2,
+  "shortfall": 8,
+  "outcomes": [
+    {
+      "request_number": 1,
+      "outcome": "VALIDATION_REJECTED",
+      "objective_id": "O03",
+      "purpose": "EXPLORATION",
+      "reason": "QG_ABSTENTION_WITHOUT_MISSING_FACTS",
+      "authorization_id": "68c6662d-3ebd-473d-b468-3f5169b01ddd",
+      "question_ids": []
+    },
+    {
+      "request_number": 2,
+      "outcome": "HELD_BEFORE_DISPATCH",
+      "objective_id": "O03",
+      "purpose": "VALIDATION",
+      "reason": "MISSING_EXACT_OFFER_TERMS",
+      "authorization_id": null,
+      "question_ids": []
+    },
+    {
+      "request_number": 3,
+      "outcome": "HELD_BEFORE_DISPATCH",
+      "objective_id": "O03",
+      "purpose": null,
+      "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+      "authorization_id": null,
+      "question_ids": []
+    },
+    {
+      "request_number": 4,
+      "outcome": "HELD_BEFORE_DISPATCH",
+      "objective_id": "O03",
+      "purpose": null,
+      "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+      "authorization_id": null,
+      "question_ids": []
+    },
+    {
+      "request_number": 5,
+      "outcome": "HELD_BEFORE_DISPATCH",
+      "objective_id": "O03",
+      "purpose": null,
+      "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+      "authorization_id": null,
+      "question_ids": []
+    },
+    {
+      "request_number": 6,
+      "outcome": "SUCCESSFULLY_PERSISTED",
+      "objective_id": "O06",
+      "purpose": "VALIDATION",
+      "reason": null,
+      "authorization_id": "a636f913-0e02-4cbf-8be5-5e39fc643e7d",
+      "question_ids": [
+        "42374237-bf57-55f2-86bf-1927347928de"
+      ]
+    },
+    {
+      "request_number": 7,
+      "outcome": "SUCCESSFULLY_PERSISTED",
+      "objective_id": "O06",
+      "purpose": "EXPLORATION",
+      "reason": null,
+      "authorization_id": "d2662b93-eee8-46c1-989c-1e4cf8705720",
+      "question_ids": [
+        "ac2e0b21-9bf7-5ec4-bdd7-9d4df779ceed"
+      ]
+    },
+    {
+      "request_number": 8,
+      "outcome": "HELD_BEFORE_DISPATCH",
+      "objective_id": "O06",
+      "purpose": null,
+      "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+      "authorization_id": null,
+      "question_ids": []
+    },
+    {
+      "request_number": 9,
+      "outcome": "HELD_BEFORE_DISPATCH",
+      "objective_id": "O06",
+      "purpose": null,
+      "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+      "authorization_id": null,
+      "question_ids": []
+    },
+    {
+      "request_number": 10,
+      "outcome": "HELD_BEFORE_DISPATCH",
+      "objective_id": "O06",
+      "purpose": null,
+      "reason": "DISTINCT_MEASUREMENT_INTENT_NOT_DEFINED",
+      "authorization_id": null,
+      "question_ids": []
+    }
+  ],
+  "outcome_counts": {
+    "HELD_BEFORE_DISPATCH": 7,
+    "PENDING": 0,
+    "RUNNING": 0,
+    "SUCCESSFULLY_PERSISTED": 2,
+    "ALREADY_EXISTED": 0,
+    "PROVIDER_EXECUTION_FAILED": 0,
+    "VALIDATION_REJECTED": 1,
+    "DUPLICATE_REJECTED": 0,
+    "ABSTAINED": 0,
+    "PERSISTENCE_FAILED": 0,
+    "CANCELLED_OR_INTERRUPTED": 0
+  },
+  "execution_percent": 100,
+  "yield_percent": 20
+}

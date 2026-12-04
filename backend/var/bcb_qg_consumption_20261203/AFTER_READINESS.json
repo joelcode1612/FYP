@@ -1,0 +1,50 @@
+[
+  {
+    "objective_id": "O01",
+    "hold": null,
+    "ready": true,
+    "fact_count": 15,
+    "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+    "serialized_bytes": 24915
+  },
+  {
+    "objective_id": "O02",
+    "hold": null,
+    "ready": true,
+    "fact_count": 15,
+    "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+    "serialized_bytes": 24929
+  },
+  {
+    "objective_id": "O03",
+    "hold": "MISSING_EXACT_OFFER_TERMS",
+    "ready": false,
+    "fact_count": 15,
+    "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+    "serialized_bytes": 25736
+  },
+  {
+    "objective_id": "O04",
+    "hold": null,
+    "ready": true,
+    "fact_count": 15,
+    "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+    "serialized_bytes": 24943
+  },
+  {
+    "objective_id": "O05",
+    "hold": null,
+    "ready": true,
+    "fact_count": 15,
+    "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+    "serialized_bytes": 24855
+  },
+  {
+    "objective_id": "O06",
+    "hold": null,
+    "ready": true,
+    "fact_count": 15,
+    "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+    "serialized_bytes": 25088
+  }
+]

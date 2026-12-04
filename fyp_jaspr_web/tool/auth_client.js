@@ -207,12 +207,14 @@ async function apiRequest(path, method = 'GET', body) {
       credentials: 'same-origin',
       headers: { Authorization: 'Bearer ' + data.session.access_token, 'Content-Type': 'application/json' },
       body: body == null ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(/\/qg-v7\/generate$/.test(path) ? 120000 : 15000),
     });
   } catch (err) {
     // Same rule as requestDetailed: an aborted request reports what happened
     // in words a user can act on, never the browser's internal abort text.
-    throw new Error(friendlyFetchError(err, 'The data service could not complete this request.'));
+    const failure = new Error(friendlyFetchError(err, 'The data service could not complete this request.'));
+    failure.code = err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'CLIENT_TIMEOUT' : 'NETWORK_ERROR';
+    throw failure;
   }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {

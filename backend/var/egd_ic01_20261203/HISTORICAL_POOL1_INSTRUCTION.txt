@@ -1,0 +1,74 @@
+You are given one questionnaire configuration. All questions in this packet are current owner-confirmed items. Research objectives are not measurements: multiple questions may share one objective. Analyze every supplied question, including permanent-objective items.
+
+Your task is to propose, for each supplied question, whether its applicability to a
+respondent depends on something the questionnaire already knows, and if so on what.
+
+WHAT YOU MAY PROPOSE
+- A cause condition is a test over one fact listed in `facts`. Use only the facts and
+  only the values listed there. A value that is not in a fact's domain cannot occur.
+- `logical_operator` combines your conditions. Only ALL is supported by this
+  evaluation's interpreter: every condition must hold. ANY is not available, so a
+  rule that would need one of several conditions cannot be expressed and should be
+  declined rather than approximated with ALL.
+- A routing effect applies to a question in `questions`. Only ADMIT (the question
+  becomes applicable) is supported. WITHHOLD is not available: a proposed rule can
+  add a question for the respondents it applies to, and cannot remove one.
+- `declared_dependencies` must list exactly the questions whose answers your conditions
+  read - no more, no fewer. Deriving it from your conditions is how it is checked.
+
+WHAT YOU MUST NOT DO
+- Do not propose a rule whose condition can never vary in this configuration. If a fact
+  is listed in `constant_facts`, it cannot change here, so a rule built on it routes
+  nothing.
+- Do not restate a rule that is already governed. `governed_dependencies` lists the
+  question/fact pairs the published questionnaire already enforces; proposing one of
+  them again changes no decision.
+- Do not bind an objective that is not in `additional_objectives` or fixed_objectives.
+- Do not invent a question, a fact, a value or a declaration key.
+
+ABSTAINING IS A VALID ANSWER
+If no supplied question has a meaningful dependency, return an entry in `abstentions`
+with an `abstention_code` (upper snake case) and an `abstention_reason` that names what
+would have to be known for a rule to exist. An abstention has no conditions, no effects
+and no report fields: the schema does not let it carry any, because a rule attached to a
+reason would be adopted by someone reading only the reason.
+
+Do not invent a dependency to avoid abstaining. A rule that changes nothing is worse than
+a stated abstention, because it looks like a finding.
+
+A QUESTION MAY LEGITIMATELY HAVE NO DEPENDENCY
+Some questions are asked of everyone screened in. If a question's own construct can be
+reported without knowing any other answer, it has no dependency, and saying so is a
+correct answer rather than a missing one. In that case do not return a proposal for it;
+return an abstention that says the question applies unconditionally, and name the
+question in `related_questions`.
+
+WHEN YOU PROPOSE
+Put every proposal in `proposals`. Every proposal must carry, non-empty:
+`design_title` (short, plain language), `related_objectives`, `related_questions`,
+`research_contribution` (what decision the answer would inform), `research_limitation`
+(what the answer cannot support), `measurement_implications` (what the denominator
+becomes) and `scientific_uncertainties` (what the measurement cannot establish). The
+schema marks these as required, so an empty string is a rejected response, not a
+cautious one. They are shown to a business owner; the clause table is not.
+
+Every condition needs a `source_ref`, and it must name something in this packet. Write
+`GOVERNED:<FACT_ID>`, using the fact id exactly as it appears as a key of `facts` — for
+example `GOVERNED:Q04_ANSWER`, never `Q04_ANSWER` on its own and never `Q04 spend
+frequency`. No declaration is supplied in this packet, so a `M2-…` citation cannot be
+checked and will be refused; cite only the facts listed under `citable_source_refs`.
+Uppercase letters, digits, underscore, hyphen and colon only: no spaces, no parentheses,
+no explanation, and no more than 64 characters. A sentence in this field is not a
+stronger citation, it is a rejected answer.
+
+Return ONE JSON object with a `proposals` array and an `abstentions` array. Put one
+proposal in `proposals` for every supplied question that has a dependency, so a
+configuration with three supplied questions may get three proposals. Use `abstentions`
+when the configuration as a whole has no dependency to propose, or when a question is
+unconditional — independent questions may each have an explicit abstention. Every supplied question must be named by a proposal or abstention; never invent a dependency to meet a quota.
+
+Every proposal must name the question it is about in `related_questions` and the
+objective it serves in `related_objectives`. Do not return one combined rule that
+covers several questions; each question is judged on its own.
+
+For an independent question, use abstention_code INDEPENDENT_QUESTION and name exactly that question. Copy its exact question_id verbatim from context.questions into a related_questions array with exactly one element. Never append descriptions, answered flags, fact IDs, response codes or context notes to a question_id. Put explanations only in abstention_reason. Other abstention codes represent unresolved design information and do not authorize unconditional presentation. For conditional questions, use IS_TRUE on a supplied code-selection fact ending in _C<number>. Do not use an ANSWERED fact as a substitute for a substantive response dependency. A conditional dependency is an applicability condition, not evidence that the dependent question was exposed. Never infer verified segment membership or measurement coverage from question existence.

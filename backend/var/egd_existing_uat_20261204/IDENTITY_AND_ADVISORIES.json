@@ -1,0 +1,511 @@
+{
+  "link": [
+    {
+      "link_id": "0ee0cfa6-d8f2-4db5-a1dc-92f5c88e1606",
+      "m2_assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+      "marketplace_assessment_id": "bd70d7c6-cc80-4f95-98f5-f71b08d2f6f2",
+      "user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "created_at": "2026-12-01 18:06:47.661847+08:00",
+      "created_by": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "revoked_at": null,
+      "revoked_by": null,
+      "revoke_reason": null,
+      "owner_user_id": "32ef694a-69b0-4863-a77f-b9cf6c056b56",
+      "revision": 51,
+      "confirmed_revision": 51
+    }
+  ],
+  "resolution_before": {
+    "contract_version": "sitewise-objective-resolution/2",
+    "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+    "revision": 51,
+    "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+    "source_fingerprint": null,
+    "declaration_readable": false,
+    "declined": false,
+    "fixed": [
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "FIXED",
+        "name": "Concept Interest",
+        "construct": "Stated likelihood of visiting the proposed concept.",
+        "topic_code": "CONCEPT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O01",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R03",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O02",
+        "legacy_objective_id": "O2",
+        "kind": "FIXED",
+        "name": "Product Preference",
+        "construct": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+        "topic_code": "PRODUCT_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O02",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R04",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O03",
+        "legacy_objective_id": "O3",
+        "kind": "FIXED",
+        "name": "Price Acceptability",
+        "construct": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+        "topic_code": "PRICE_ACCEPTABILITY",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O03",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R05",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": {
+          "status": "PERMANENT \u2014 hold measurement",
+          "reason": "Exact offer incomplete: Product name, Quantity / portion, Total price (RM), Service format, Charge condition. Declare these in Stage 2."
+        }
+      },
+      {
+        "objective_id": "O04",
+        "legacy_objective_id": "O4",
+        "kind": "FIXED",
+        "name": "Service Preference",
+        "construct": "Preference among specified service fulfillment formats.",
+        "topic_code": "SERVICE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O04",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O05",
+        "legacy_objective_id": "O5",
+        "kind": "FIXED",
+        "name": "Experience Preference",
+        "construct": "Importance of proposed customer-facing features.",
+        "topic_code": "EXPERIENCE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O05",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R07",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O06",
+        "legacy_objective_id": "O6",
+        "kind": "FIXED",
+        "name": "Segment Interest",
+        "construct": "Compare concept interest across meaningful respondent segments.",
+        "topic_code": "SEGMENT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O06",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "NO_CONFIRMED_CANDIDATE_QUESTION_AND_REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      }
+    ],
+    "additional": [],
+    "objectives": [
+      {
+        "objective_id": "O01",
+        "legacy_objective_id": "O1",
+        "kind": "FIXED",
+        "name": "Concept Interest",
+        "construct": "Stated likelihood of visiting the proposed concept.",
+        "topic_code": "CONCEPT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O01",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R03",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O02",
+        "legacy_objective_id": "O2",
+        "kind": "FIXED",
+        "name": "Product Preference",
+        "construct": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+        "topic_code": "PRODUCT_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O02",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R04",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O03",
+        "legacy_objective_id": "O3",
+        "kind": "FIXED",
+        "name": "Price Acceptability",
+        "construct": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+        "topic_code": "PRICE_ACCEPTABILITY",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O03",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R05",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": {
+          "status": "PERMANENT \u2014 hold measurement",
+          "reason": "Exact offer incomplete: Product name, Quantity / portion, Total price (RM), Service format, Charge condition. Declare these in Stage 2."
+        }
+      },
+      {
+        "objective_id": "O04",
+        "legacy_objective_id": "O4",
+        "kind": "FIXED",
+        "name": "Service Preference",
+        "construct": "Preference among specified service fulfillment formats.",
+        "topic_code": "SERVICE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O04",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O05",
+        "legacy_objective_id": "O5",
+        "kind": "FIXED",
+        "name": "Experience Preference",
+        "construct": "Importance of proposed customer-facing features.",
+        "topic_code": "EXPERIENCE_PREFERENCE",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O05",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": "R07",
+        "mapping_blocker": null,
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      },
+      {
+        "objective_id": "O06",
+        "legacy_objective_id": "O6",
+        "kind": "FIXED",
+        "name": "Segment Interest",
+        "construct": "Compare concept interest across meaningful respondent segments.",
+        "topic_code": "SEGMENT_INTEREST",
+        "registry_version": "06c074e10dc6/P1-OBJECTIVE-REGISTRY-1.0",
+        "mandatory": true,
+        "disposition": "UNRESOLVED",
+        "in_scope": true,
+        "scope": "PERMANENT",
+        "selection": "UNRESOLVED",
+        "applicable": true,
+        "evidence_requirement": "QUESTIONNAIRE",
+        "qg_identity": "O06",
+        "identity_authority": "06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+        "report_section": null,
+        "mapping_blocker": "NO_CONFIRMED_CANDIDATE_QUESTION_AND_REPORT_MAPPING_NOT_ESTABLISHED",
+        "measurement_ready": false,
+        "measurement_state": "PENDING",
+        "engine_hold": null
+      }
+    ],
+    "counts": {
+      "fixed_total": 6,
+      "fixed_selected": 0,
+      "additional_admitted": 0,
+      "questionnaire_eligible": 6,
+      "other_evidence": 0,
+      "unresolved": 0,
+      "out_of_scope": 0,
+      "measurement_ready": 0
+    }
+  },
+  "advisories": [
+    {
+      "id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "wording": "Thinking hypothetically about a planned caf\u00e9 in Alma, Penang, with a price band per customer below RM10, which one of the following occasions, if any, would you most likely find such a caf\u00e9 useful for? Select one.",
+      "purpose": "EXPLORATION",
+      "objective": "O01",
+      "reasons": [
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    {
+      "id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "wording": "Thinking about a hypothetical caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam that targets students and keeps spending below RM10 per customer, which one service mode would you most prefer if you visited? Please choose one.",
+      "purpose": "EXPLORATION",
+      "objective": "O04",
+      "reasons": [
+        "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    {
+      "id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "wording": "Thinking hypothetically about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a typical spend below RM10 per customer and walk-in service: which one of the following experience features, if offered, would most improve your caf\u00e9 experience? Please choose the single option that best applies.",
+      "purpose": "EXPLORATION",
+      "objective": "O05",
+      "reasons": [
+        "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    {
+      "id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "wording": "Thinking about a student-oriented caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam, with a price band below RM10 per customer and walk-in service, how important is each of the following convenience features to you? Select one answer per feature is not possible here, so instead: which ONE of these convenience features would matter MOST to you?",
+      "purpose": "VALIDATION",
+      "objective": "O05",
+      "reasons": [
+        "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking"
+      ]
+    },
+    {
+      "id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "wording": "Assuming each of the following service modes were available at a student-oriented caf\u00e9 in the Alma area of Penang, which one would you most prefer? (This describes a hypothetical caf\u00e9; none of these modes is confirmed to be offered.)",
+      "purpose": "EXPLORATION",
+      "objective": "O04",
+      "reasons": [
+        "Original cited premise requires review against the current context: Expected customer travel mode (not service fulfilment): Walking",
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    {
+      "id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "wording": "Thinking about a caf\u00e9 near Pusat Perniagaan Alma, Bukit Mertajam (Alma, Penang) with a price band below RM10 per customer, which of the following occasions would be the most likely reason you would visit? Please select one.",
+      "purpose": "EXPLORATION",
+      "objective": "O01",
+      "reasons": [
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    },
+    {
+      "id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "wording": "Which best describes your relationship to the Pusat Perniagaan Alma / Bukit Mertajam area in Penang?",
+      "purpose": "EXPLORATION",
+      "objective": "O06",
+      "reasons": [
+        "Original cited premise requires review against the current context: Required measurement stimulus is not ready for this question purpose."
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "id": "O01",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "",
+      "status": "PERMANENT \u2014 stimulus ready",
+      "relevant": true
+    },
+    {
+      "id": "O02",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "",
+      "status": "PERMANENT \u2014 stimulus ready",
+      "relevant": true
+    },
+    {
+      "id": "O03",
+      "can": false,
+      "gap": "uncertain",
+      "ready": false,
+      "reason": "",
+      "status": "PERMANENT \u2014 hold measurement",
+      "relevant": true
+    },
+    {
+      "id": "O04",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "",
+      "status": "PERMANENT \u2014 stimulus ready",
+      "relevant": true
+    },
+    {
+      "id": "O05",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "",
+      "status": "PERMANENT \u2014 stimulus ready",
+      "relevant": true
+    },
+    {
+      "id": "O06",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "",
+      "status": "PERMANENT \u2014 stimulus ready",
+      "relevant": true
+    },
+    {
+      "id": "AO01",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "A3 evidence gap + specified occasion; respondent alternative screen required.",
+      "status": "NOT TRIGGERED by demo rules",
+      "relevant": false
+    },
+    {
+      "id": "AO02",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "Declared journey occasion and physical service; actual journey screen required.",
+      "status": "NOT TRIGGERED by demo rules",
+      "relevant": false
+    },
+    {
+      "id": "AO03",
+      "can": false,
+      "gap": "uncertain",
+      "ready": true,
+      "reason": "Access screening + physical service; perceived barriers, not verified obstacles.",
+      "status": "COVERAGE REVIEW REQUIRED",
+      "relevant": true
+    },
+    {
+      "id": "AO04",
+      "can": false,
+      "gap": "uncertain",
+      "ready": false,
+      "reason": "Specific feasible ordering alternatives not collected.",
+      "status": "BACKLOG \u2014 offline review",
+      "relevant": true
+    },
+    {
+      "id": "AO05",
+      "can": false,
+      "gap": "uncertain",
+      "ready": false,
+      "reason": "Detailed terms or named alternatives intentionally not collected in current scope.",
+      "status": "BACKLOG \u2014 offline review",
+      "relevant": null
+    },
+    {
+      "id": "AO06",
+      "can": false,
+      "gap": "uncertain",
+      "ready": false,
+      "reason": "Detailed terms or named alternatives intentionally not collected in current scope.",
+      "status": "BACKLOG \u2014 offline review",
+      "relevant": null
+    },
+    {
+      "id": "AO07",
+      "can": false,
+      "gap": "uncertain",
+      "ready": false,
+      "reason": "Detailed terms or named alternatives intentionally not collected in current scope.",
+      "status": "BACKLOG \u2014 offline review",
+      "relevant": null
+    }
+  ]
+}

@@ -103,7 +103,9 @@ class ExplanationReadService:
                 or result.snapshot_id != str(snapshot_id)):
             raise CqRefused('EXPLANATION_RESULT_BINDING_INVALID', 409)
 
-        registry = load_registry()
+        from sitewise.services.explanation_registry_binding import for_snapshot
+        registry=for_snapshot(self.ee01,actor=actor,assessment_id=assessment_id,
+            campaign_id=campaign_id,snapshot_id=snapshot_id,snapshot=snapshot)
         reason = staleness_reason(
             result, source_fingerprint=str(snapshot.get('fingerprint')),
             registry_version=registry.registry_version,
@@ -164,8 +166,10 @@ class ExplanationReadService:
             'model_requested': result.model_requested,
             'model_returned': result.model_returned,
             'prompt_version': result.prompt_version,
+            'interpretation_scope': ('SYNTHETIC_TECHNICAL_ONLY' if result.prompt_version in ('EE01-EXPLANATION-SYNTHETIC-TECHNICAL-1','EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2') else None),
             'created_at': result.created_at,
             'candidate': {
+                'origin': ('LLM' if result.execution_kind=='AI_ATTEMPTED' and result.outcome=='AI_VALIDATED' else 'DETERMINISTIC_TEMPLATE'),
                 'headline': result.headline,
                 'observation_interpretation': result.observation_interpretation,
                 'research_interpretation': result.research_interpretation,

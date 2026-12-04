@@ -23,6 +23,7 @@ class SyntheticInspectionService:
         capability=SyntheticPreviewAuthorization(run_id,developer_user_id=actor)
         with Ee01Service(self.engine).connection(actor) as c:
             c.execute(text('SET TRANSACTION READ ONLY'))
+            database=c.scalar(text('SELECT current_database()'))
             run=c.execute(text('SELECT r.* FROM cq_synthetic_import_runs r JOIN cq_synthetic_preview_grants g ON g.run_id=r.run_id '
                 'WHERE r.run_id=:run AND g.developer_user_id=:actor'),{'run':run_id,'actor':actor}).mappings().first()
             if not run:raise CqRefused('SYNTHETIC_RUN_NOT_FOUND',404)
@@ -67,7 +68,7 @@ class SyntheticInspectionService:
                 measurement=reader._read(c,k['id'],k['assessment_id'],k['campaign_id'])
                 context=reader._report_context(c,k['id'])
                 snapshots.append({'measurement':measurement,'explanation_context':context})
-        return plain({'contract_version':'synthetic-inspection/1','run_id':run_id,'database':'Dss',
+        return plain({'contract_version':'synthetic-inspection/1','run_id':run_id,'database':database,
             'origin':'SYNTHETIC_TEST','real_reportable':False,'participant_collection_enabled':False,
             'consent_semantics':run['consent_semantics'],'package_sha256':run['package_sha256'],
             'campaigns':[dict(v) for v in campaigns],'sessions':sessions,'snapshots':snapshots,

@@ -1,0 +1,49 @@
+{
+  "contract_version": "routing-pool-integration/1",
+  "assessment_id": "15ad0136-6b51-4ce7-aeb8-762f7db41119",
+  "revision": 51,
+  "confirmation_id": "10aff961-7144-4f97-9a18-f71155eb507c",
+  "context_packet_hash": "59f76f0d7faec2da74bd90badb173adc76d1247ef4a8754d7086d92806a45729",
+  "confirmed_question_count": 0,
+  "configuration_targets": {
+    "10": {
+      "ready": false,
+      "available": 0,
+      "pool_policy": "ENTIRE_POOL_NO_SILENT_TRUNCATION"
+    },
+    "15": {
+      "ready": false,
+      "available": 0,
+      "pool_policy": "ENTIRE_POOL_NO_SILENT_TRUNCATION"
+    },
+    "20": {
+      "ready": false,
+      "available": 0,
+      "pool_policy": "ENTIRE_POOL_NO_SILENT_TRUNCATION"
+    }
+  },
+  "context": null,
+  "prompt": null,
+  "prompt_registration": {
+    "key": "ROUTING_DESIGN_POOL",
+    "version": "AR-LT-PROMPT-4-POOL-2",
+    "registered": true
+  },
+  "dynamic_question_charts": [],
+  "measurement_linkages": {
+    "O06": {
+      "state": "QUESTION_LINKAGE_PENDING",
+      "support_question_count": 0,
+      "interest_question_count": 0,
+      "verified_segment_claim_authorized": false
+    }
+  },
+  "excluded_question_count": 11,
+  "blockers": [
+    "RD_CONFIRMED_POOL_EMPTY",
+    "RD_FRESH_EXECUTION_CONSENT_REQUIRED"
+  ],
+  "ready_for_cloud_dispatch": false,
+  "adoption_is_automatic": false,
+  "fielding_authorized": false
+}

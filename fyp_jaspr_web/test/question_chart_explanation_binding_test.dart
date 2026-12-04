@@ -179,6 +179,24 @@ QuestionChartRow _single(Map<String, dynamic> row) {
 }
 
 void main() {
+  for(final matching in [true,false]) {
+    testComponents('offline fixture ${matching ? 'matches' : 'rejects'} chart binding',(tester){
+      final row=_row(questionId:'Q01',spec:syntheticPreviewChartPayload());
+      row['offline_explanation']={
+        'validation_status':'valid','context_hash':matching ? _chartHash : _otherHash,
+        'origin':'AUTHORIZED_OFFLINE_FIXTURE','admitted':false,'snapshot_id':'fixture-snapshot',
+        'source_fingerprint':'fixture-source','candidate':{
+          'observation_interpretation':'Source-bound offline observation.',
+          'research_interpretation':'Offline research meaning.',
+          'planning_implication':'Offline technical recommendation.',
+          'limitations':'Synthetic only; production admission held.',
+        },
+      };
+      tester.pumpComponent(_view(_parse([row])));
+      expect(find.text('Source-bound offline observation.'),matching ? findsOneComponent : findsNothing);
+      expect(find.textContaining('LLM call.'),matching ? findsOneComponent : findsNothing);
+    });
+  }
   group('explanation state parsing', () {
     test('an unrecognised state is unknown, never guessed', () {
       final slot = QuestionChartExplanation.tryParse(
@@ -411,8 +429,8 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('withheld for every question'), findsOneComponent);
-      expect(find.textContaining('governance decision'), findsOneComponent);
+      expect(find.textContaining('Explanations are not currently available'), findsOneComponent);
+      expect(find.textContaining('This does not establish whether responses were collected'), findsOneComponent);
     });
   });
 }

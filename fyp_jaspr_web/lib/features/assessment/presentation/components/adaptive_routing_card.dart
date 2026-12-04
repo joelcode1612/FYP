@@ -29,10 +29,13 @@ class AdaptiveRoutingCard extends StatelessComponent {
   const AdaptiveRoutingCard({
     required this.summary,
     this.note,
+    this.independentCount = 0,
+    this.confirmedIndependentCount = 0,
     super.key,
   });
 
   final RoutingDesignSummary summary;
+  final int independentCount, confirmedIndependentCount;
 
   /// The server's refusal or transport message when the reads failed. Shown
   /// instead of figures: a card that renders zeros after a failed read tells the
@@ -47,9 +50,7 @@ class AdaptiveRoutingCard extends StatelessComponent {
       [
         div(classes: 'cqr-card__head', [
           h3([Component.text('Adaptive routing')]),
-          span(classes: 'cqr-card__state', [
-            Component.text(_stateLabel()),
-          ]),
+          span(classes: 'cqr-card__state', [Component.text(_stateLabel())]),
         ]),
         if (note != null)
           p(classes: 'cqr-adaptive__note', [Component.text(note!)])
@@ -58,11 +59,15 @@ class AdaptiveRoutingCard extends StatelessComponent {
             Component.text('Adaptive routing has not been read yet.'),
           ])
         else ...[
+          if (independentCount > 0)
+            p([
+              Component.text(
+                '$independentCount independent-question decisions; $confirmedIndependentCount adopted. Zero conditional dependencies is a valid design. The confirmed dynamic pool is used; Q01–Q13 is not substituted.',
+              ),
+            ]),
           _row(
             'In force',
-            summary.adoptedInForce == 0
-                ? 'None'
-                : '${summary.adoptedInForce}',
+            summary.adoptedInForce == 0 ? 'None' : '${summary.adoptedInForce}',
             DesignOrigin.adoptedRule,
           ),
           _row(
@@ -77,17 +82,17 @@ class AdaptiveRoutingCard extends StatelessComponent {
             '${summary.proposed}',
             DesignOrigin.llmCandidate,
           ),
-          _row('Under review', '${summary.underReview}', DesignOrigin.llmCandidate),
+          _row(
+            'Under review',
+            '${summary.underReview}',
+            DesignOrigin.llmCandidate,
+          ),
           _row(
             'Not applied',
             summary.notInForce == 0 ? 'None' : '${summary.notInForce}',
             DesignOrigin.llmCandidate,
           ),
-          _row(
-            'Fixed core',
-            'Q01–Q13 unchanged',
-            DesignOrigin.fixedCore,
-          ),
+          _row('Fixed core', 'Q01–Q13 unchanged', DesignOrigin.fixedCore),
         ],
         if (summary.staleRules > 0)
           // A stale rule is a defect to notice, not an ordinary non-application:

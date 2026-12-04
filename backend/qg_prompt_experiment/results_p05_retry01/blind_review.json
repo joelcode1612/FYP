@@ -1,0 +1,358 @@
+[
+  {
+    "review_id": "B-321844a1a96e",
+    "instrument": {
+      "questions": [
+        {
+          "id": "Q1",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "construct": "Stated likelihood of visiting the proposed café concept",
+          "stem": "How likely are you to visit this proposed café in the fictional commercial area in Penang?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "VERY_LIKELY",
+              "label": "Very likely",
+              "exclusive": false
+            },
+            {
+              "code": "LIKELY",
+              "label": "Likely",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither likely nor unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "UNLIKELY",
+              "label": "Unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "VERY_UNLIKELY",
+              "label": "Very unlikely",
+              "exclusive": false
+            },
+            {
+              "code": "UNCERTAIN",
+              "label": "I am uncertain",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_LIKELY",
+            "LIKELY",
+            "NEITHER",
+            "UNLIKELY",
+            "VERY_UNLIKELY"
+          ],
+          "non_substantive_codes": [
+            "UNCERTAIN",
+            "REFUSE"
+          ],
+          "interpretation": "Higher stated likelihood indicates greater concept interest; not a prediction of actual visits.",
+          "limitations": "Stated likelihood only; no observed behaviour.",
+          "source_refs": [
+            "F_CONCEPT"
+          ],
+          "decision_use": "Assess overall concept interest."
+        },
+        {
+          "id": "Q2",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "construct": "Interest in proposed menu categories",
+          "stem": "Which of these menu categories would you be interested in ordering at this café? Select all that apply.",
+          "response_format": "MULTI_SELECT",
+          "options": [
+            {
+              "code": "OTHER_BEV",
+              "label": "Other beverages",
+              "exclusive": false
+            },
+            {
+              "code": "BREAD_PASTRY",
+              "label": "Bread and pastries",
+              "exclusive": false
+            },
+            {
+              "code": "BREAKFAST_LIGHT",
+              "label": "Breakfast and light meals",
+              "exclusive": false
+            },
+            {
+              "code": "OTHER_FOOD_DRINK",
+              "label": "Other food or drink",
+              "exclusive": false
+            },
+            {
+              "code": "NONE",
+              "label": "None of these",
+              "exclusive": true
+            },
+            {
+              "code": "UNCERTAIN",
+              "label": "I am uncertain",
+              "exclusive": true
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": true
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 4,
+          "denominator_codes": [
+            "OTHER_BEV",
+            "BREAD_PASTRY",
+            "BREAKFAST_LIGHT",
+            "OTHER_FOOD_DRINK",
+            "NONE"
+          ],
+          "non_substantive_codes": [
+            "UNCERTAIN",
+            "REFUSE"
+          ],
+          "interpretation": "Selected categories indicate stated interest; NONE indicates no interest in any listed category.",
+          "limitations": "Interest only; not purchase intent or comparative preference.",
+          "source_refs": [
+            "F_PRODUCTS"
+          ],
+          "decision_use": "Inform menu category emphasis."
+        },
+        {
+          "id": "Q3",
+          "objective_id": "O04",
+          "purpose": "EXPLORATION",
+          "construct": "Preference among specified service fulfillment formats",
+          "stem": "Which service format would you most prefer for this café?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAKEAWAY",
+              "label": "Takeaway",
+              "exclusive": false
+            },
+            {
+              "code": "DELIVERY",
+              "label": "Delivery",
+              "exclusive": false
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference between these",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither of these",
+              "exclusive": false
+            },
+            {
+              "code": "UNCERTAIN",
+              "label": "I am uncertain",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "TAKEAWAY",
+            "DELIVERY",
+            "NO_PREFERENCE",
+            "NEITHER"
+          ],
+          "non_substantive_codes": [
+            "UNCERTAIN",
+            "REFUSE"
+          ],
+          "interpretation": "Selected format indicates stated preference; NO_PREFERENCE and NEITHER are distinct.",
+          "limitations": "Stated preference only; not actual channel use.",
+          "source_refs": [
+            "F_SERVICES"
+          ],
+          "decision_use": "Guide service format planning."
+        },
+        {
+          "id": "Q4",
+          "objective_id": "O05",
+          "purpose": "EXPLORATION",
+          "construct": "Importance of proposed customer-facing features",
+          "stem": "How important are advance ordering and quick collection to you at this café?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "exclusive": false
+            },
+            {
+              "code": "IMPORTANT",
+              "label": "Important",
+              "exclusive": false
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither important nor unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "UNIMPORTANT",
+              "label": "Unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "VERY_UNIMPORTANT",
+              "label": "Very unimportant",
+              "exclusive": false
+            },
+            {
+              "code": "UNCERTAIN",
+              "label": "I am uncertain",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "VERY_IMPORTANT",
+            "IMPORTANT",
+            "NEITHER",
+            "UNIMPORTANT",
+            "VERY_UNIMPORTANT"
+          ],
+          "non_substantive_codes": [
+            "UNCERTAIN",
+            "REFUSE"
+          ],
+          "interpretation": "Higher importance indicates greater value placed on the proposed features.",
+          "limitations": "Combined feature rating; does not separate the two features.",
+          "source_refs": [
+            "F_FEATURES"
+          ],
+          "decision_use": "Assess feature relevance."
+        },
+        {
+          "id": "Q5",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "construct": "Respondent segment classification (students)",
+          "stem": "Are you currently a student?",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "YES_STUDENT",
+              "label": "Yes",
+              "exclusive": false
+            },
+            {
+              "code": "NO_NOT_STUDENT",
+              "label": "No",
+              "exclusive": false
+            },
+            {
+              "code": "UNCERTAIN",
+              "label": "I am uncertain",
+              "exclusive": false
+            },
+            {
+              "code": "REFUSE",
+              "label": "Prefer not to answer",
+              "exclusive": false
+            }
+          ],
+          "min_selections": 1,
+          "max_selections": 1,
+          "denominator_codes": [
+            "YES_STUDENT",
+            "NO_NOT_STUDENT"
+          ],
+          "non_substantive_codes": [
+            "UNCERTAIN",
+            "REFUSE"
+          ],
+          "interpretation": "Classifies respondents by student status for later comparison with Q1.",
+          "limitations": "Classifier only; segment linkage to concept interest is unverified.",
+          "source_refs": [
+            "F_SEGMENT"
+          ],
+          "decision_use": "Enable segment comparison pending verification."
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O01",
+          "status": "COVERED",
+          "question_ids": [
+            "Q1"
+          ],
+          "reason": "Single stated likelihood question covers concept interest."
+        },
+        {
+          "id": "O02",
+          "status": "COVERED",
+          "question_ids": [
+            "Q2"
+          ],
+          "reason": "Menu category interest question covers product preference."
+        },
+        {
+          "id": "O03",
+          "status": "HELD",
+          "question_ids": [],
+          "reason": "No complete exact priced offer provided."
+        },
+        {
+          "id": "O04",
+          "status": "COVERED",
+          "question_ids": [
+            "Q3"
+          ],
+          "reason": "Service format preference question covers service preference."
+        },
+        {
+          "id": "O05",
+          "status": "COVERED",
+          "question_ids": [
+            "Q4"
+          ],
+          "reason": "Feature importance question covers experience preference."
+        },
+        {
+          "id": "O06",
+          "status": "GAP",
+          "question_ids": [
+            "Q5"
+          ],
+          "reason": "Classifier drafted but segment linkage to concept interest is unverified."
+        }
+      ],
+      "segment_linkage": {
+        "classifier_question_id": "Q5",
+        "concept_question_id": "Q1",
+        "status": "PROPOSED_UNVERIFIED"
+      }
+    }
+  }
+]

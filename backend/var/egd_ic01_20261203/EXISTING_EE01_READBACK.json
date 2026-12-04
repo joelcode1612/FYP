@@ -1,0 +1,108 @@
+{
+  "question_count": 11,
+  "latest": [
+    {
+      "id": "5425cde5-f867-4564-bc1c-7750195e4abc",
+      "slot_id": "v7:0f767905-a193-5735-8b98-a08188c4a0f3",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 50,
+      "fingerprint": "5c7d2df1c4ccf64eae7f00f89044baba7159a7df6d7c63e45dd9cb5d74433103"
+    },
+    {
+      "id": "c5cb8a52-120b-4922-b321-603a4c97b2ca",
+      "slot_id": "v7:4b8709ef-70d9-567d-b7a3-fa26cac6d3d7",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "7a765f43fb712cfca8af9c8498f91ce5d1bd3dd3985ccc11e6e4c096ed81f498"
+    },
+    {
+      "id": "7a1c0272-3f95-4470-a4f0-6e999675d2ed",
+      "slot_id": "v7:4ce6bf30-c414-562c-a23c-46ca329515f3",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 58,
+      "fingerprint": "294d066337829f0f1fa107185ae74bf44dbf5f740c2ae8f639da33a2db5d40c5"
+    },
+    {
+      "id": "211f9411-1000-410b-99ee-6ef54e0e353d",
+      "slot_id": "v7:7d89fe57-0047-550a-942e-24dfbab0592a",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "98ecf81e9fee2fc3b0548546af19c851efea3d2ccccc6baf8382e6257a1ee40f"
+    },
+    {
+      "id": "c3c4f529-668d-43e6-90e7-05e6ffb29aea",
+      "slot_id": "v7:8a5cee72-53b0-5bc9-a6a0-acdda6c0a195",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "6a65e8e1d37db4136603670e9480e5883c8673d825ce38c049a5e9f6d4672367"
+    },
+    {
+      "id": "8df76985-fa40-4fd7-b730-1e26cec7e89d",
+      "slot_id": "v7:a7cbab8c-9771-51d5-bc3e-95322293436f",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "81f1161838a045c7c4b68ffb2fa6981b646221ea5401b748ee531121e6ca04e0"
+    },
+    {
+      "id": "9a57cd59-cc9f-476b-a8a5-7bee8502271c",
+      "slot_id": "v7:b33a12a0-3727-5fd6-af75-77e669564d08",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "b03cc6d3a22a64dadc621ab7d83572775541f6baf06d6f0adf8336cdda662a3b"
+    },
+    {
+      "id": "57e5f792-0e72-44ba-8840-8550c518a9ea",
+      "slot_id": "v7:b528e4c7-7a1f-5ed7-b02a-d90d6b3cdd1a",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "a505e690df8d6e1b4cf09cb3122c182bb61cc482f93b0ad90205503466216504"
+    },
+    {
+      "id": "6903a09d-ac49-4f41-89a1-8951c9fb1ac7",
+      "slot_id": "v7:b9f0eedb-492f-5776-87c6-1a75c85482f5",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "7d63394837ba3e41e43d86ee33b834c62f6e8baf1a61452b34026ea887c3085a"
+    },
+    {
+      "id": "2156eea0-8089-483a-858a-1ca65b745fd7",
+      "slot_id": "v7:cc7c8927-98fd-59b3-bce2-0d03aca7e9ce",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 60,
+      "fingerprint": "475116b558d012e51fb68fd504744e2fba839ed55069e105d8b5af5402ea0040"
+    },
+    {
+      "id": "9e8c8579-e1c4-47c4-bcd5-1a21f0b55780",
+      "slot_id": "v7:fdd4b1b6-5889-57ae-a63a-1cd6f5a3f5b5",
+      "q": 60,
+      "s": 60,
+      "a": 60,
+      "v": 49,
+      "fingerprint": "f24412faae03177410433cde7293529458fc9b69213a372a3284e8226554efb7"
+    }
+  ],
+  "snapshot_integrity_failures": 0,
+  "category_integrity_failures": 0,
+  "synthetic_only": true,
+  "new_measurements_computed": false
+}

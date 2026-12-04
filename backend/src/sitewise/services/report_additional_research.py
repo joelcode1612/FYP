@@ -36,6 +36,75 @@ from sqlalchemy import text
 #: defines one. Not a zero, not a failure: an unestablished attribute.
 UNMEASURED = 'UNMEASURED'
 
+
+def load_restored_report_sources(session, *, actor_id, m2_assessment_id):
+    """Project existing V3 review/selection services once for the report loaders.
+
+    Design records stay unmeasured. This read grants no report admission and
+    never makes a Stage 4 candidate a released questionnaire item.
+    """
+    from uuid import UUID
+    from sitewise.services.restored_v3_review import RestoredV3Review
+    from sitewise.services import v7_question_selection
+    from sitewise.services.report_decision_register import _register, _counts
+    review = RestoredV3Review(session)._read(UUID(str(m2_assessment_id)), actor_id, lock=False)
+    session.rollback()
+    if review.get('code') == 'RESTORED_V3_INSTRUMENT_REQUIRED':
+        return None
+    if review.get('status') != 'READY':
+        raise ValueError(review.get('code') or 'CURRENT_RESTORED_REPORT_SOURCE_REQUIRED')
+    selection = v7_question_selection.read(session.get_bind(), actor_id=actor_id,
+                                          assessment_id=m2_assessment_id)
+    active = {'CURRENT', 'REVALIDATED'}
+    approved = {f['map'] for f in review['findings']
+                if f.get('decision') == 'APPROVED' and f.get('decision_applicability') in active}
+    objectives = [o for o in review['objectives']
+                  if o['scope'] == 'Permanent' or o['id'] in approved]
+    identity = {'m2_assessment_id': str(m2_assessment_id),
+                'confirmation_id': review['confirmation_id'],
+                'assessment_revision': review['assessment_revision'],
+                'source_fingerprint': review['context_packet_hash']}
+    candidates = [q for q in selection['candidates']
+                  if 'NEEDS_REVALIDATION' not in q['selection_blockers']]
+    register = _register('DECISION_REGISTER_PRESENT', 'DECISION_REGISTER_PRESENT',
+                         'Current Restored V3 research and question-design decisions; not respondent findings.',
+                         **identity,
+                         objectives=[{'id': o['id'], 'exact_text': o['name'] + ': ' + o['definition'],
+                                      'verified': o['scope'] == 'Permanent' or o['id'] in approved,
+                                      'owner_decision': 'PERMANENT' if o['scope'] == 'Permanent' else 'APPROVED',
+                                      'approval_status': o['status'], 'measurement_ready': o['ready']}
+                                     for o in objectives],
+                         questions=[{'candidate_id': q['candidate_id'], 'objective_id': q['objective_id'],
+                                     'candidate_state': q['candidate_state'],
+                                     'review_decision': q['review']['decision'] if q['review']['reviewed'] else None,
+                                     'assessment_revision': q['assessment_revision'],
+                                     'structural_status': q['structural_status'],
+                                     'semantic_status': q['semantic_status'],
+                                     'selection_confirmed': q['selection_confirmed'],
+                                     'applicability_blockers': q['selection_blockers']}
+                                    for q in candidates],
+                         superseded={'questions': len(selection['historical_candidates']) +
+                                     len(selection['candidates']) - len(candidates)})
+    register['counts'] = _counts(register)
+    additional = {'status': 'AVAILABLE', 'reason_code': None,
+                  'detail': 'Question-design records only; released-question measurements are resolved separately.',
+                  'objectives': [{'objective_id': o['id'], 'research_objective': o['definition'],
+                                  'review_state': 'APPROVED'} for o in objectives if o['id'] in approved],
+                  'items': [{'candidate_id': q['candidate_id'], 'objective_id': q['objective_id'],
+                             'stem': q['question'], 'response_format': q['response_format'],
+                             'options': q['options'], 'review_decision': q['review']['decision'],
+                             'measurement_state': UNMEASURED, 'fielding_authorized': False,
+                             'publication_authorized': False, 'structural_status': q['structural_status']}
+                            for q in candidates if q['objective_id'] in approved]}
+    findings = {'state': 'FINDINGS_WITHHELD' if review['findings'] else 'ZERO_FINDINGS_VALID',
+                'reason_code': 'RESTORED_V3_DETERMINISTIC_FINDINGS',
+                'finding_count': len(review['findings']),
+                'accepted_count': sum(f.get('decision') == 'APPROVED' and
+                                      f.get('decision_applicability') in active for f in review['findings']),
+                'readback_state': 'RESTORED_V3_CURRENT_CONTEXT',
+                'evaluator_version': review['rules_source_sha256'], **identity}
+    return {'additional': additional, 'findings': findings, 'decisions': register}
+
 _OBJECTIVES_SQL = text(
     # ``m2_bdj_objective_proposals`` carries no ``objective_id``: the objective
     # identity is minted by the admission row, so it is read from there and
@@ -120,6 +189,7 @@ def _item(candidate: Mapping, order: int) -> dict:
 
 def load_additional_research(
     session: Any, *, actor_id: Any, m2_assessment_id: str | None,
+    restored_sources: dict | None = None,
 ) -> dict:
     """Read the Section B inputs for one M2 assessment.
 
@@ -127,6 +197,8 @@ def load_additional_research(
     ``project1.actor_id``). The actor is bound transaction-locally here so the
     predicate cannot leak onto a pooled connection.
     """
+    if restored_sources is not None:
+        return restored_sources['additional']
     if not m2_assessment_id:
         return {
             'status': 'UNAVAILABLE',

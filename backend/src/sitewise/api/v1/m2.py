@@ -677,3 +677,10 @@ def workflow_overview(assessment_id: UUID, user: Owner, service: M2, response: R
     if row is None:
         raise HTTPException(status_code=404,detail='Workflow overview unavailable.')
     return dict(row)
+
+
+@router.get('/assessments/{assessment_id}/required-inputs')
+def required_inputs(assessment_id:UUID,user:Owner,service:M2,response:Response):
+    from sitewise.services.stage4_required_inputs import read
+    response.headers['Cache-Control']='no-store'
+    return read(service,assessment_id,user.user_id)

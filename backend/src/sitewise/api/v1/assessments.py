@@ -261,6 +261,22 @@ def question_charts(
         get_ee01_service(), user, assessment_id, resolve_m2=resolve_m2))
 
 
+@router.get("/{assessment_id}/objective-explanations/preview")
+def objective_explanations_preview(assessment_id: uuid.UUID, session: AppSession,
+    analytics: AnalyticsSession,user: EntrepreneurUser,response: Response) -> dict:
+    """Owner-bound exact consent preview. This endpoint never calls a provider."""
+    from sitewise.project1.objective_explanation import prepare_request
+    from sitewise.project1.contracts import WorkflowHeld
+    report=question_charts(assessment_id,session,analytics,user,response)
+    source=report.get('objective_evidence_bundle')
+    if not source:
+        raise HTTPException(409,detail={'code':'EXPLANATION_OBJECTIVE_EVIDENCE_UNAVAILABLE',
+            'message':'The current authorized objective evidence bundle is unavailable.'})
+    try:return prepare_request(source)
+    except WorkflowHeld as exc:
+        raise HTTPException(409,detail={'code':str(exc),'message':'The explanation request is not ready.'}) from exc
+
+
 @router.patch("/{assessment_id}")
 def update_assessment(
     assessment_id: uuid.UUID,
@@ -579,11 +595,16 @@ def assessment_report_composition(
     if m2_id:
         try:
             with Session(get_m2_engine()) as m2_session:
+                from sitewise.services.report_additional_research import load_restored_report_sources
+                restored_sources = load_restored_report_sources(
+                    m2_session, actor_id=user.user_id, m2_assessment_id=str(m2_id))
                 additional = load_additional_research(
                     m2_session, actor_id=user.user_id, m2_assessment_id=str(m2_id),
+                    restored_sources=restored_sources,
                 )
                 findings = load_findings_state(
                     m2_session, actor_id=user.user_id, m2_assessment_id=str(m2_id),
+                    restored_sources=restored_sources,
                     has_measurement=bool(
                         (report.get('measurement') or {}).get('slots')),
                 )
@@ -596,6 +617,7 @@ def assessment_report_composition(
                 decisions = load_decision_register(
                     m2_session, actor_id=user.user_id,
                     m2_assessment_id=str(m2_id),
+                    restored_sources=restored_sources,
                 )
         except Exception as exc:  # noqa: BLE001 - degrades to a named state
             additional = {

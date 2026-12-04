@@ -98,10 +98,9 @@ void main() {
     await tester.pump();
     await tester.pump();
     // Nothing is confirmed yet, so the single action offers confirmation.
-    expect(find.text('Confirm Business Declaration'), findsOneComponent);
-    expect(find.text('Reconfirm Business Declaration'), findsNothing);
-    expect(find.text('Continue to Research Objectives'), findsNothing);
-    expect(find.text('Submit & Continue to Stage 3'), findsNothing);
+    expect(find.text('Submit & Continue to Stage 3'), findsOneComponent);
+    expect(find.text('Reconfirm & Continue to Stage 3'), findsNothing);
+    expect(find.text('Continue to Stage 3'), findsNothing);
     expect(find.text('Review business declaration'), findsNothing);
     expect(find.text('Confirm business declaration'), findsNothing);
     expect(find.text('Draft concept preview'), findsNothing);
@@ -133,7 +132,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.click(find.ancestor(
-      of: find.text('Confirm Business Declaration'),
+      of: find.text('Submit & Continue to Stage 3'),
       matching: find.tag('button'),
     ));
     await tester.pump();
