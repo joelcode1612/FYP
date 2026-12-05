@@ -26,7 +26,9 @@ abstract final class ProviderWorkspaceService {
     );
     final data = response['data'];
     if (data is! Map<String, dynamic>) {
-      throw const ResponseFormatFailure('The server did not return an inspection.');
+      throw const ResponseFormatFailure(
+        'The server did not return an inspection.',
+      );
     }
     return data;
   }
@@ -37,19 +39,64 @@ abstract final class ProviderWorkspaceService {
   /// shared [ServiceLocator.listingsRevision] — those screens invalidate
   /// their providers on it instead of serving stale counts.
   static Future<void> inspectionCommand(
-    int propertyId, String action, Map<String, dynamic> body,
+    int propertyId,
+    String action,
+    Map<String, dynamic> body,
   ) async {
-    await ServiceLocator.apiClient.post('${_inspectionPath(propertyId)}/$action', body);
-    ServiceLocator.listingsRevision.value++;
+    await ServiceLocator.apiClient.post(
+      '${_inspectionPath(propertyId)}/$action',
+      body,
+    );
+    ServiceLocator.notifyPropertyMutation(propertyId);
   }
 
   /// Saves the on-site inspection checklist. Mutates the assignment's
   /// inspection record, so the revision is bumped like every other mutation.
   static Future<void> saveInspection(
-    int propertyId, Map<String, dynamic> checklist,
+    int propertyId,
+    Map<String, dynamic> checklist,
   ) async {
-    await ServiceLocator.apiClient.patch('${_inspectionPath(propertyId)}/inspection', checklist);
-    ServiceLocator.listingsRevision.value++;
+    await ServiceLocator.apiClient.patch(
+      '${_inspectionPath(propertyId)}/inspection',
+      checklist,
+    );
+    ServiceLocator.notifyPropertyMutation(propertyId);
+  }
+
+  /// Confirms the exact ownership document the backend presented. The server
+  /// remains authoritative: a replacement document requires a new review.
+  static Future<void> confirmOwnershipEvidence(
+    int propertyId,
+    String documentId,
+  ) async {
+    await ServiceLocator.apiClient.post(
+      '${_inspectionPath(propertyId)}/ownership/confirm',
+      {'document_id': documentId},
+    );
+    ServiceLocator.notifyPropertyMutation(propertyId);
+  }
+
+  /// Requests an Owner correction. This changes the assignment workflow and
+  /// the verification queue, both of which listen to the shared revision.
+  static Future<void> requestOwnershipCorrection(
+    int propertyId,
+    String reason,
+  ) async {
+    await ServiceLocator.apiClient.post(
+      '${_inspectionPath(propertyId)}/ownership/request-correction',
+      {'reason': reason},
+    );
+    ServiceLocator.notifyPropertyMutation(propertyId);
+  }
+
+  /// Owner-side inspection request. Previously this page only invalidated the
+  /// dashboard provider, leaving every `listingsRevision` consumer stale.
+  static Future<void> requestAgent(int propertyId, String agentUserId) async {
+    await ServiceLocator.apiClient.post(
+      '${_inspectionPath(propertyId)}/request-agent',
+      {'agent_user_id': agentUserId},
+    );
+    ServiceLocator.notifyPropertyMutation(propertyId);
   }
 
   /// The signed-in account's own identity payload (`GET /api/v1/auth/me`).
@@ -120,17 +167,15 @@ abstract final class ProviderWorkspaceService {
     String? registrationNo,
     String? submissionNote,
   }) async {
-    final response = await ServiceLocator.apiClient.post(
-      '/api/v1/provider/verification',
-      {
-        'business_name': businessName.trim(),
-        'contact_phone': contactPhone.trim(),
-        if (registrationNo != null && registrationNo.trim().isNotEmpty)
-          'registration_no': registrationNo.trim(),
-        if (submissionNote != null && submissionNote.trim().isNotEmpty)
-          'submission_note': submissionNote.trim(),
-      },
-    );
+    final response = await ServiceLocator.apiClient
+        .post('/api/v1/provider/verification', {
+          'business_name': businessName.trim(),
+          'contact_phone': contactPhone.trim(),
+          if (registrationNo != null && registrationNo.trim().isNotEmpty)
+            'registration_no': registrationNo.trim(),
+          if (submissionNote != null && submissionNote.trim().isNotEmpty)
+            'submission_note': submissionNote.trim(),
+        });
     final row = response['data'];
     if (row is! Map<String, dynamic>) {
       throw const ResponseFormatFailure(

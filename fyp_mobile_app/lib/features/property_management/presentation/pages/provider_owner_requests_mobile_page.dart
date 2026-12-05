@@ -21,8 +21,7 @@ class ProviderOwnerRequestsMobilePage extends ConsumerStatefulWidget {
       _OwnerRequestsState();
 }
 
-class _OwnerRequestsState
-    extends ConsumerState<ProviderOwnerRequestsMobilePage>
+class _OwnerRequestsState extends ConsumerState<ProviderOwnerRequestsMobilePage>
     with WidgetsBindingObserver {
   bool busy = false;
   String? error;
@@ -39,8 +38,10 @@ class _OwnerRequestsState
   // SITEWISE_PRIMARY_PHOTO_UI_V1
   final Map<int, PrimaryPropertyPhoto?> _primaryPhotos = {};
   final Set<int> _photoUnavailable = {};
-  PrimaryPropertyPhotoService get _photoService => PrimaryPropertyPhotoService(ServiceLocator.apiClient);
-  bool _hasPrimaryPhoto(int id) => _primaryPhotos[id] != null && !_photoUnavailable.contains(id);
+  PrimaryPropertyPhotoService get _photoService =>
+      PrimaryPropertyPhotoService(ServiceLocator.apiClient);
+  bool _hasPrimaryPhoto(int id) =>
+      _primaryPhotos[id] != null && !_photoUnavailable.contains(id);
 
   /// Read-only readiness checklist above the two-button action bar.
   ///
@@ -50,23 +51,42 @@ class _OwnerRequestsState
   /// exposes exactly two actions — Upload proof and Send request.
   Widget _requestReadiness(ProviderListing property) {
     final id = property.id;
-    final known = _primaryPhotos.containsKey(id) && !_photoUnavailable.contains(id);
+    final known =
+        _primaryPhotos.containsKey(id) && !_photoUnavailable.contains(id);
     final missing = missingDetails[id];
     final proof = proofStatuses[id];
     final photoLine = !known
         ? 'Property photo: Checking'
         : _hasPrimaryPhoto(id)
-            ? 'Property photo: Uploaded'
-            : 'Property photo: Not added yet — add one from the property details';
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Before requesting an Agent', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      Text(missing == null ? 'Property details: Checking' : missing.isEmpty ? 'Property details: Complete' : 'Property details: Agent can collect remaining information'),
-      const SizedBox(height: 8),
-      Text(photoLine),
-      const SizedBox(height: 8),
-      Text(proof == null ? 'Ownership proof: Not uploaded or not confirmed' : proof == 'active' ? 'Ownership proof: Uploaded' : 'Ownership proof: ${proof.replaceAll('_', ' ')}'),
-    ]);
+        ? 'Property photo: Uploaded'
+        : 'Property photo: Not added yet — add one from the property details';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'Before requesting an Agent',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          missing == null
+              ? 'Property details: Checking'
+              : missing.isEmpty
+              ? 'Property details: Complete'
+              : 'Property details: Agent can collect remaining information',
+        ),
+        const SizedBox(height: 8),
+        Text(photoLine),
+        const SizedBox(height: 8),
+        Text(
+          proof == null
+              ? 'Ownership proof: Not uploaded or not confirmed'
+              : proof == 'active'
+              ? 'Ownership proof: Uploaded'
+              : 'Ownership proof: ${proof.replaceAll('_', ' ')}',
+        ),
+      ],
+    );
   }
 
   @override
@@ -100,7 +120,12 @@ class _OwnerRequestsState
 
   Future<void> refresh() async {
     final revision = ++_refreshRevision;
-    if (mounted) setState(() { error = null; _primaryPhotos.clear(); _photoUnavailable.clear(); });
+    if (mounted)
+      setState(() {
+        error = null;
+        _primaryPhotos.clear();
+        _photoUnavailable.clear();
+      });
     try {
       final rows = await ref.read(providerDashboardProvider.future);
       for (final property in rows.listings) {
@@ -163,7 +188,13 @@ class _OwnerRequestsState
       }
       if (mounted && revision == _refreshRevision) setState(() {});
     } catch (e) {
-      if (mounted && revision == _refreshRevision) setState(() => error = readableFailure(e, fallback: 'Unable to refresh owner requests.'));
+      if (mounted && revision == _refreshRevision)
+        setState(
+          () => error = readableFailure(
+            e,
+            fallback: 'Unable to refresh owner requests.',
+          ),
+        );
     }
   }
 
@@ -195,14 +226,21 @@ class _OwnerRequestsState
 
   Future<void> requestAgent(ProviderListing property) async {
     if (!_hasPrimaryPhoto(property.id)) {
-      if (mounted) setState(() => requestError = 'Upload a property photo before requesting an Agent.');
+      if (mounted)
+        setState(
+          () => requestError =
+              'Upload a property photo before requesting an Agent.',
+        );
       return;
     }
     if (busy) return; // SITEWISE_AGENT_DETAILS_COMPLETION_V1
     // Uploaded, readable proof is required. Admin review status is NOT a
     // precondition: the Agent reviews the evidence as part of the inspection.
     if (proofStatuses[property.id] != 'active') {
-      setState(() => requestError = 'Upload readable ownership proof before requesting an Agent.');
+      setState(
+        () => requestError =
+            'Upload readable ownership proof before requesting an Agent.',
+      );
       return;
     }
     final selected = await showModalBottomSheet<String>(
@@ -229,7 +267,10 @@ class _OwnerRequestsState
       final primary = await _photoService.read('${property.id}');
       if (!mounted) return;
       if (primary == null) {
-        setState(() { _primaryPhotos[property.id] = null; requestError = 'Upload a property photo before requesting an Agent.'; });
+        setState(() {
+          _primaryPhotos[property.id] = null;
+          requestError = 'Upload a property photo before requesting an Agent.';
+        });
         return;
       }
       await ServiceLocator.apiClient.post(
@@ -277,7 +318,12 @@ class _OwnerRequestsState
       );
     } catch (e) {
       if (mounted) {
-        setState(() => uploadError = readableFailure(e, fallback: 'Unable to select a document. Please try again.'));
+        setState(
+          () => uploadError = readableFailure(
+            e,
+            fallback: 'Unable to select a document. Please try again.',
+          ),
+        );
       }
       return;
     }
@@ -322,7 +368,7 @@ class _OwnerRequestsState
         // The uploaded proof changes the agent-side readiness (an assigned
         // agent's dashboard reports "waiting for owner proof"); publish the
         // change through the shared revision so those screens reload.
-        ServiceLocator.listingsRevision.value++;
+        ServiceLocator.notifyPropertyMutation(property.id);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Ownership proof uploaded successfully'),
@@ -701,7 +747,9 @@ class _OwnerRequestsState
   Future<void> _sendUpdatedProof(ProviderListing property) async {
     if (busy) return;
     if (proofStatuses[property.id] != 'active') {
-      setState(() => requestError = 'Upload replacement ownership proof first.');
+      setState(
+        () => requestError = 'Upload replacement ownership proof first.',
+      );
       return;
     }
     setState(() {
@@ -714,7 +762,7 @@ class _OwnerRequestsState
         <String, dynamic>{},
       );
       ownershipCorrectionRequests.remove(property.id);
-      ServiceLocator.listingsRevision.value++;
+      ServiceLocator.notifyPropertyMutation(property.id);
       await refresh();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -726,10 +774,12 @@ class _OwnerRequestsState
     } catch (e) {
       await refresh();
       if (mounted) {
-        setState(() => requestError = readableFailure(
-          e,
-          fallback: 'The updated proof could not be sent.',
-        ));
+        setState(
+          () => requestError = readableFailure(
+            e,
+            fallback: 'The updated proof could not be sent.',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -745,7 +795,8 @@ class _OwnerRequestsState
       'submitted',
     }.contains(raw);
     final missing = missingDetails[property.id];
-    final ownershipStatus = ownershipReviewStatuses[property.id] ?? 'not_submitted';
+    final ownershipStatus =
+        ownershipReviewStatuses[property.id] ?? 'not_submitted';
     final proofUploaded = proofStatuses[property.id] == 'active';
     final photoReady = _hasPrimaryPhoto(property.id);
     final agentCorrection = ownershipCorrectionRequests[property.id];
@@ -754,7 +805,8 @@ class _OwnerRequestsState
     // (when asked) hands a replacement to the assigned Agent.
     // Drafts upload proof in the Add Property form; this screen only offers
     // upload when an Agent is already assigned or a correction is outstanding.
-    final ownershipNeedsAction = agentCorrection != null ||
+    final ownershipNeedsAction =
+        agentCorrection != null ||
         outstanding ||
         const {'rejected', 'information_requested'}.contains(ownershipStatus);
     final actions = <ProviderCardAction>[
@@ -765,8 +817,8 @@ class _OwnerRequestsState
           tooltip: !photoReady
               ? 'Add a property photo in the property details first.'
               : !proofUploaded
-                  ? 'Upload ownership proof in Add Property first.'
-                  : null,
+              ? 'Upload ownership proof in Add Property first.'
+              : null,
           onPressed: busy || missing == null || !photoReady || !proofUploaded
               ? null
               : () => _sendRequest(property),
@@ -786,7 +838,9 @@ class _OwnerRequestsState
         ),
       if (ownershipNeedsAction)
         ProviderCardAction(
-          label: agentCorrection != null ? 'Update Ownership Proof' : 'Upload proof',
+          label: agentCorrection != null
+              ? 'Update Ownership Proof'
+              : 'Upload proof',
           icon: Icons.upload_file_outlined,
           onPressed: busy ? null : () => uploadOwnershipProof(property),
           emphasis: outstanding && agentCorrection == null
@@ -861,7 +915,10 @@ class _OwnerRequestsState
           children: [
             ProviderMessage(
               title: 'Owned properties unavailable',
-              body: readableFailure(e, fallback: 'Unable to load owner requests.'),
+              body: readableFailure(
+                e,
+                fallback: 'Unable to load owner requests.',
+              ),
               onRetry: () => ref.invalidate(providerDashboardProvider),
             ),
           ],

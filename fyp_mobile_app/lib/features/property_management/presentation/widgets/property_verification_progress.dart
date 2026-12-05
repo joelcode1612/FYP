@@ -86,6 +86,7 @@ class PropertyVerificationProgressView extends StatelessWidget {
     this.completedOverride,
     this.totalOverride,
     this.blockers = const <String>[],
+    this.showOutstandingRequirementsCard = true,
     this.awaitingOwner = false,
     this.panoramaId,
     this.agentName,
@@ -114,6 +115,9 @@ class PropertyVerificationProgressView extends StatelessWidget {
   final int? completedOverride;
   final int? totalOverride;
   final List<String> blockers;
+
+  /// Controls only the duplicate standalone card, not the readiness verdict.
+  final bool showOutstandingRequirementsCard;
   final bool awaitingOwner;
   final String? panoramaId;
   final String? agentName;
@@ -256,7 +260,9 @@ class PropertyVerificationProgressView extends StatelessWidget {
           title: 'Verification Requirements',
           children: _verificationRequirements(),
         ),
-        if (!finished && blockers.isNotEmpty) ...<Widget>[
+        if (showOutstandingRequirementsCard &&
+            !finished &&
+            blockers.isNotEmpty) ...<Widget>[
           const SizedBox(height: _sectionGap),
           _card(
             child: Column(

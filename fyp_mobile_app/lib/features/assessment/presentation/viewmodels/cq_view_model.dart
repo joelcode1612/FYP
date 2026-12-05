@@ -32,8 +32,13 @@ class CqViewModel extends ChangeNotifier {
   CqViewModel(this.repository, this.sessionId);
   CqSession? session;
   bool busy = false, withdrawn = false;
+  String busyLabel = 'Working';
   String? error;
   final Set<String> selected = {};
+
+  /// True only for a local change since the last authoritative view. Editing
+  /// an already saved answer does not by itself make the draft unsaved.
+  bool hasUnsavedSelection = false;
   Future<void> Function()? _retry;
   bool _disposed = false;
   bool _mustReload = false;
@@ -53,6 +58,7 @@ class CqViewModel extends ChangeNotifier {
   void _set(CqSession s) {
     session = s;
     selected.clear();
+    hasUnsavedSelection = false;
     final p = s.presentation;
     if (p != null) {
       final row = s.routing.firstWhere((r) => r['slot_id'] == p['slot_id']);
@@ -70,9 +76,11 @@ class CqViewModel extends ChangeNotifier {
   Future<void> _run(
     Future<void> Function() operation, {
     String? answerSlotId,
+    String label = 'Working',
   }) async {
     if (busy || _disposed) return;
     busy = true;
+    busyLabel = label;
     error = null;
     _retry = operation;
     _notify();
@@ -119,7 +127,7 @@ class CqViewModel extends ChangeNotifier {
     _set(await repository.read(sessionId, previous: session));
     _mustReload = false;
     await _presentNext();
-  });
+  }, label: 'Loading your saved questionnaire');
   Future<void> retry() async {
     final action = _retry;
     if (_mustReload) {
@@ -234,6 +242,7 @@ class CqViewModel extends ChangeNotifier {
         ..clear()
         ..add(code);
     }
+    hasUnsavedSelection = true;
     _notify();
   }
 
@@ -261,7 +270,7 @@ class CqViewModel extends ChangeNotifier {
         ),
       );
       await _presentNext();
-    }, answerSlotId: body['slot_id'] as String);
+    }, answerSlotId: body['slot_id'] as String, label: 'Saving your answer');
   }
 
   Future<void> edit(String slot) => _run(() async {
@@ -289,19 +298,37 @@ class CqViewModel extends ChangeNotifier {
     if (slot != null) await edit(slot);
   }
 
-  Future<void> pause() {
+  /// Returns true only after the server's own view reports PAUSED. A failed
+  /// pause leaves the caller on the current screen with the operation error.
+  Future<bool> pause() async {
     final s = session!, id = requestId();
-    return _run(() async {
+    var verified = false;
+    await _run(() async {
       _set(await repository.pause(s, id));
-    });
+      verified = session?.data['status'] == 'PAUSED';
+    }, label: 'Pausing questionnaire');
+    if (!verified && error == null) {
+      error = 'The questionnaire could not be paused. Please try again.';
+      _notify();
+    }
+    return verified;
   }
 
-  Future<void> resume() {
+  /// Reuses the loaded session id and its existing resume transition. The
+  /// backend view, not client intent, decides whether it is ACTIVE again.
+  Future<bool> resume() async {
     final s = session!, id = requestId();
-    return _run(() async {
+    var verified = false;
+    await _run(() async {
       _set(await repository.resume(s, id));
       await _presentNext();
-    });
+      verified = session?.data['status'] == 'ACTIVE';
+    }, label: 'Resuming your saved questionnaire');
+    if (!verified && error == null) {
+      error = 'The questionnaire could not be resumed. Please try again.';
+      _notify();
+    }
+    return verified;
   }
 
   Future<void> acknowledgeRendered(String displayId) {
@@ -320,7 +347,7 @@ class CqViewModel extends ChangeNotifier {
     final s = session!, id = requestId();
     return _run(() async {
       _set(await repository.submit(s, id));
-    });
+    }, label: 'Submitting your questionnaire');
   }
 
   Future<void> withdraw() {
@@ -330,7 +357,7 @@ class CqViewModel extends ChangeNotifier {
       withdrawn = true;
       session = null;
       selected.clear();
-    });
+    }, label: 'Recording your withdrawal');
   }
 
   @override

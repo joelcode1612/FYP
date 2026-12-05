@@ -27,6 +27,8 @@
 /// property_verification_service.py`); every field is read defensively so an
 /// added backend column can never break a render.
 
+import 'location_intelligence.dart'
+    show LocationMeasurement, LocationMeasurementGroup;
 import 'recommendation_search.dart' show ListingManagement;
 
 // PostgreSQL NUMERIC/DECIMAL may arrive in JSON as either a number or a
@@ -50,6 +52,33 @@ Map _wireMap(Object? value) => value is Map ? value : const {};
 /// A wire list of strings, ignoring anything that is not a list.
 List<String> _wireStringList(Object? value) => [
   for (final item in value is List ? value : const []) item.toString(),
+];
+
+/// The admin measurement report is already grouped by the backend. Decode it
+/// verbatim so the UI never re-derives a category or invents a missing value.
+List<LocationMeasurementGroup> _wireMeasurementGroups(Object? value) => [
+  for (final item in value is List ? value : const [])
+    if (item is Map)
+      LocationMeasurementGroup(
+        key: item['key']?.toString() ?? '',
+        title: item['title']?.toString() ?? item['key']?.toString() ?? '',
+        status: item['status']?.toString() ?? 'not_calculated',
+        reason: item['reason']?.toString(),
+        rows: [
+          for (final row
+              in item['rows'] is List ? item['rows'] as List : const [])
+            if (row is Map)
+              LocationMeasurement(
+                key: row['name']?.toString() ?? '',
+                label: row['label']?.toString() ?? '',
+                unit: row['unit']?.toString() ?? '',
+                value: _wireDouble(row['value']),
+                state: row['state']?.toString() ?? 'unavailable',
+                source: row['source']?.toString(),
+                method: row['method']?.toString(),
+              ),
+        ],
+      ),
 ];
 
 /// Which review dimension an action, document or audit row belongs to.
@@ -1171,7 +1200,8 @@ class LocationFnbFamily {
         competitorBreakdown500m: _numMap(row['competitor_breakdown_500m']),
         nearestCompetitorM: _d(row['nearest_competitor_m']),
         nearestCompetitorName: row['nearest_competitor_name']?.toString(),
-        nearestCompetitorCategory: row['nearest_competitor_category']?.toString(),
+        nearestCompetitorCategory: row['nearest_competitor_category']
+            ?.toString(),
         nearestCompetitorSource: row['nearest_competitor_source']?.toString(),
         researchAnalysisStatus: row['research_analysis_status']?.toString(),
         demandGeneratorCount500m: _d(row['demand_generator_count_500m']),
@@ -1275,6 +1305,25 @@ class LocationResearchAssociation {
   final int calculatedFeatures;
   final Map<String, String> featureStates;
   final Map<String, Map<String, dynamic>> measurementCategories;
+
+  /// Backend-generated measurement report. Each row carries its own state and
+  /// reason; a genuine measured zero stays distinct from a missing value.
+  final List<LocationMeasurementGroup> measurementGroups;
+  final Map<String, dynamic> measurementCoverage;
+  final String measurementCalculationStatus;
+  final String measurementDefinitionVersion;
+  final String measurementModelName;
+
+  /// Independent readiness of the Expanded64 worker. Never inferred from the
+  /// general API health probe.
+  final Map<String, dynamic> workerStatus;
+
+  /// True when at least one geographical measurement exists. Separate from
+  /// [available], which describes a genuine persisted prediction.
+  final bool measurementsAvailable;
+  final bool predictionUnavailable;
+  final List<String> missingRequiredInputs;
+
   /// Server address verdict for the stored coordinates. ``validated`` and
   /// ``partially_validated`` both carry provider-derived coordinates;
   /// anything else means the location was never confirmed.
@@ -1316,6 +1365,15 @@ class LocationResearchAssociation {
     this.calculatedFeatures = 0,
     this.featureStates = const {},
     this.measurementCategories = const {},
+    this.measurementGroups = const [],
+    this.measurementCoverage = const {},
+    this.measurementCalculationStatus = 'not_calculated',
+    this.measurementDefinitionVersion = '',
+    this.measurementModelName = '',
+    this.workerStatus = const {},
+    this.measurementsAvailable = false,
+    this.predictionUnavailable = false,
+    this.missingRequiredInputs = const [],
     this.addressValidationStatus,
     this.addressGeocodable = false,
     this.addressMissingFields = const [],
@@ -1390,6 +1448,19 @@ class LocationResearchAssociation {
         if (entry.value is Map)
           entry.key.toString(): Map<String, dynamic>.from(entry.value as Map),
     },
+    measurementGroups: _wireMeasurementGroups(row['measurement_groups']),
+    measurementCoverage: Map<String, dynamic>.from(
+      _wireMap(row['measurement_coverage']),
+    ),
+    measurementCalculationStatus:
+        row['measurement_calculation_status']?.toString() ?? 'not_calculated',
+    measurementDefinitionVersion:
+        row['measurement_definition_version']?.toString() ?? '',
+    measurementModelName: row['measurement_model_name']?.toString() ?? '',
+    workerStatus: Map<String, dynamic>.from(_wireMap(row['worker'])),
+    measurementsAvailable: row['measurements_available'] == true,
+    predictionUnavailable: row['prediction_unavailable'] == true,
+    missingRequiredInputs: _wireStringList(row['missing_required_inputs']),
     addressValidationStatus: row['address_validation_status']?.toString(),
     addressGeocodable:
         _wireMap(row['address_resolution'])['geocodable'] == true,
@@ -1656,7 +1727,8 @@ class AgentAssignmentInfo {
 
   static const AgentAssignmentInfo none = AgentAssignmentInfo();
 
-  String get displayName => agentName ?? (agentId == null ? 'No agent assigned' : 'Agent $agentId');
+  String get displayName =>
+      agentName ?? (agentId == null ? 'No agent assigned' : 'Agent $agentId');
   String get stageLabel => agentStageLabel(workflowStatus);
 
   factory AgentAssignmentInfo.fromJson(Object? raw) {
@@ -1669,7 +1741,9 @@ class AgentAssignmentInfo {
           ? 'not_assigned'
           : '${raw['workflow_status']}',
       assignedAt: raw['assigned_at'] == null ? null : '${raw['assigned_at']}',
-      submittedAt: raw['submitted_at'] == null ? null : '${raw['submitted_at']}',
+      submittedAt: raw['submitted_at'] == null
+          ? null
+          : '${raw['submitted_at']}',
       inspection: {
         for (final entry
             in (raw['inspection'] as Map<String, dynamic>? ?? const {}).entries)
@@ -1804,87 +1878,85 @@ class VerificationDetail {
   /// True when there is any reviewable evidence at all.
   bool get hasVerification => verification != null;
 
-  factory VerificationDetail.fromJson(Map<String, dynamic> row) =>
-      VerificationDetail(
-        finalReview: (row['final_review'] as Map<String, dynamic>?) ?? const {},
-        property: VerificationProperty.fromJson(
-          (row['property'] as Map<String, dynamic>?) ?? const {},
-        ),
-        owner: row['owner'] is Map<String, dynamic>
-            ? VerificationOwner.fromJson(row['owner'] as Map<String, dynamic>)
-            : null,
-        // Absent, not fabricated: a property without a submission keeps a
-        // null verification record so the UI can say so explicitly.
-        verification: row['verification'] is Map<String, dynamic>
-            ? PropertyVerification.fromJson(
-                row['verification'] as Map<String, dynamic>,
-              )
-            : null,
-        workflow: VerificationWorkflow.fromJson(row['workflow']),
-        statuses: PropertyStatusAxes.fromJson(row['statuses']),
-        agentAssignment: AgentAssignmentInfo.fromJson(row['agent_assignment']),
-        agentOwnershipEvidence:
-            (row['agent_ownership_evidence'] as Map<String, dynamic>?) ??
-            const {},
-        panorama: PanoramaSummary.fromJson(row['panorama']),
-        documents: [
-          for (final doc
-              in (row['documents'] as List? ?? const [])
-                  .whereType<Map<String, dynamic>>())
-            VerificationDocument.fromJson(doc),
-        ],
-        history: [
-          for (final event
-              in (row['history'] as List? ?? const [])
-                  .whereType<Map<String, dynamic>>())
-            VerificationReviewEvent.fromJson(event),
-        ],
-        photos: [
-          for (final photo
-              in (row['photos'] as List? ?? const [])
-                  .whereType<Map<String, dynamic>>())
-            VerificationPhoto.fromJson(photo),
-        ],
-        amenities: row['amenities'] is Map<String, dynamic>
-            ? VerificationAmenities.fromJson(
-                row['amenities'] as Map<String, dynamic>,
-              )
-            : null,
-        geoFeatures: row['geo_features'] is Map<String, dynamic>
-            ? VerificationGeoFeatures.fromJson(
-                row['geo_features'] as Map<String, dynamic>,
-              )
-            : null,
-        demandGenerators: [
-          for (final generator
-              in (row['demand_generators'] as List? ?? const [])
-                  .whereType<Map<String, dynamic>>())
-            DemandGeneratorNearby.fromJson(generator),
-        ],
-        population: row['population'] is Map<String, dynamic>
-            ? VerificationPopulation.fromJson(
-                row['population'] as Map<String, dynamic>,
-              )
-            : null,
-        freshness: row['freshness'] is Map<String, dynamic>
-            ? FeatureFreshness.fromJson(
-                row['freshness'] as Map<String, dynamic>,
-              )
-            : null,
-        provenance: [
-          for (final source
-              in ((row['provenance'] as Map<String, dynamic>?)?['sources']
-                          as List? ??
-                      const [])
-                  .whereType<Map<String, dynamic>>())
-            SourceProvenance.fromJson(source),
-        ],
-        locationAnalysis: row['location_analysis'] is Map<String, dynamic>
-            ? LocationAnalysis.fromJson(
-                row['location_analysis'] as Map<String, dynamic>,
-              )
-            : LocationAnalysis.unavailable,
-      );
+  factory VerificationDetail.fromJson(
+    Map<String, dynamic> row,
+  ) => VerificationDetail(
+    finalReview: (row['final_review'] as Map<String, dynamic>?) ?? const {},
+    property: VerificationProperty.fromJson(
+      (row['property'] as Map<String, dynamic>?) ?? const {},
+    ),
+    owner: row['owner'] is Map<String, dynamic>
+        ? VerificationOwner.fromJson(row['owner'] as Map<String, dynamic>)
+        : null,
+    // Absent, not fabricated: a property without a submission keeps a
+    // null verification record so the UI can say so explicitly.
+    verification: row['verification'] is Map<String, dynamic>
+        ? PropertyVerification.fromJson(
+            row['verification'] as Map<String, dynamic>,
+          )
+        : null,
+    workflow: VerificationWorkflow.fromJson(row['workflow']),
+    statuses: PropertyStatusAxes.fromJson(row['statuses']),
+    agentAssignment: AgentAssignmentInfo.fromJson(row['agent_assignment']),
+    agentOwnershipEvidence:
+        (row['agent_ownership_evidence'] as Map<String, dynamic>?) ?? const {},
+    panorama: PanoramaSummary.fromJson(row['panorama']),
+    documents: [
+      for (final doc
+          in (row['documents'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>())
+        VerificationDocument.fromJson(doc),
+    ],
+    history: [
+      for (final event
+          in (row['history'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>())
+        VerificationReviewEvent.fromJson(event),
+    ],
+    photos: [
+      for (final photo
+          in (row['photos'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>())
+        VerificationPhoto.fromJson(photo),
+    ],
+    amenities: row['amenities'] is Map<String, dynamic>
+        ? VerificationAmenities.fromJson(
+            row['amenities'] as Map<String, dynamic>,
+          )
+        : null,
+    geoFeatures: row['geo_features'] is Map<String, dynamic>
+        ? VerificationGeoFeatures.fromJson(
+            row['geo_features'] as Map<String, dynamic>,
+          )
+        : null,
+    demandGenerators: [
+      for (final generator
+          in (row['demand_generators'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>())
+        DemandGeneratorNearby.fromJson(generator),
+    ],
+    population: row['population'] is Map<String, dynamic>
+        ? VerificationPopulation.fromJson(
+            row['population'] as Map<String, dynamic>,
+          )
+        : null,
+    freshness: row['freshness'] is Map<String, dynamic>
+        ? FeatureFreshness.fromJson(row['freshness'] as Map<String, dynamic>)
+        : null,
+    provenance: [
+      for (final source
+          in ((row['provenance'] as Map<String, dynamic>?)?['sources']
+                      as List? ??
+                  const [])
+              .whereType<Map<String, dynamic>>())
+        SourceProvenance.fromJson(source),
+    ],
+    locationAnalysis: row['location_analysis'] is Map<String, dynamic>
+        ? LocationAnalysis.fromJson(
+            row['location_analysis'] as Map<String, dynamic>,
+          )
+        : LocationAnalysis.unavailable,
+  );
 }
 
 /// Composable, server-side queue filters. Every field is optional; the

@@ -1,0 +1,992 @@
+[
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_check",
+    "definition": "CHECK ((((state)::text <> 'SKIPPED'::text) OR (value_json IS NULL) OR (value_json = 'null'::jsonb) OR (value_json = '[]'::jsonb)))"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_context_digest_not_null",
+    "definition": "NOT NULL context_digest"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_display_id_not_null",
+    "definition": "NOT NULL display_id"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_display_id_session_id_slot_id_fkey",
+    "definition": "FOREIGN KEY (display_id, session_id, slot_id) REFERENCES cq_presentations(id, session_id, slot_id)"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_id_session_id_slot_id_key",
+    "definition": "UNIQUE (id, session_id, slot_id)"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_request_hash_not_null",
+    "definition": "NOT NULL request_hash"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_request_id_not_null",
+    "definition": "NOT NULL request_id"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_session_id_request_id_key",
+    "definition": "UNIQUE (session_id, request_id)"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_session_id_revision_key",
+    "definition": "UNIQUE (session_id, revision)"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_slot_id_not_null",
+    "definition": "NOT NULL slot_id"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_state_check",
+    "definition": "CHECK (((state)::text = ANY ((ARRAY['SKIPPED'::character varying, 'REFUSED'::character varying, 'ANSWERED_SUBSTANTIVE'::character varying, 'ANSWERED_NON_SUBSTANTIVE'::character varying])::text[])))"
+  },
+  {
+    "relname": "cq_answer_revisions",
+    "conname": "cq_answer_revisions_state_not_null",
+    "definition": "NOT NULL state"
+  },
+  {
+    "relname": "cq_bank_versions",
+    "conname": "cq_bank_versions_content_hash_check",
+    "definition": "CHECK (((content_hash)::text ~ '^[0-9a-f]{64}$'::text))"
+  },
+  {
+    "relname": "cq_bank_versions",
+    "conname": "cq_bank_versions_content_hash_not_null",
+    "definition": "NOT NULL content_hash"
+  },
+  {
+    "relname": "cq_bank_versions",
+    "conname": "cq_bank_versions_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_bank_versions",
+    "conname": "cq_bank_versions_pkey",
+    "definition": "PRIMARY KEY (version)"
+  },
+  {
+    "relname": "cq_bank_versions",
+    "conname": "cq_bank_versions_questions_json_not_null",
+    "definition": "NOT NULL questions_json"
+  },
+  {
+    "relname": "cq_bank_versions",
+    "conname": "cq_bank_versions_version_not_null",
+    "definition": "NOT NULL version"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_assessment_id_fkey",
+    "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_assessment_id_key",
+    "definition": "UNIQUE (assessment_id)"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_assessment_id_not_null",
+    "definition": "NOT NULL assessment_id"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_id_release_id_key",
+    "definition": "UNIQUE (id, release_id)"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_owner_user_id_fkey",
+    "definition": "FOREIGN KEY (owner_user_id) REFERENCES users(user_id)"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_owner_user_id_not_null",
+    "definition": "NOT NULL owner_user_id"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_release_id_fkey",
+    "definition": "FOREIGN KEY (release_id) REFERENCES cq_manifest_releases(id)"
+  },
+  {
+    "relname": "cq_campaigns",
+    "conname": "cq_campaigns_release_id_not_null",
+    "definition": "NOT NULL release_id"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_consented_not_null",
+    "definition": "NOT NULL consented"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_request_hash_not_null",
+    "definition": "NOT NULL request_hash"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_request_id_not_null",
+    "definition": "NOT NULL request_id"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_session_id_request_id_key",
+    "definition": "UNIQUE (session_id, request_id)"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_session_id_revision_key",
+    "definition": "UNIQUE (session_id, revision)"
+  },
+  {
+    "relname": "cq_consent_events",
+    "conname": "cq_consent_events_version_not_null",
+    "definition": "NOT NULL version"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_answer_event_id_session_id_slot_id_fkey",
+    "definition": "FOREIGN KEY (answer_event_id, session_id, slot_id) REFERENCES cq_answer_revisions(id, session_id, slot_id)"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_check",
+    "definition": "CHECK ((((state)::text = ANY ((ARRAY['NOT_SHOWN'::character varying, 'PENDING'::character varying])::text[])) = (answer_event_id IS NULL)))"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_context_digest_not_null",
+    "definition": "NOT NULL context_digest"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_pkey",
+    "definition": "PRIMARY KEY (session_id, slot_id)"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_slot_id_not_null",
+    "definition": "NOT NULL slot_id"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_state_check",
+    "definition": "CHECK (((state)::text = ANY ((ARRAY['PENDING'::character varying, 'NOT_SHOWN'::character varying, 'SKIPPED'::character varying, 'REFUSED'::character varying, 'ANSWERED_SUBSTANTIVE'::character varying, 'ANSWERED_NON_SUBSTANTIVE'::character varying])::text[])))"
+  },
+  {
+    "relname": "cq_effective_answers",
+    "conname": "cq_effective_answers_state_not_null",
+    "definition": "NOT NULL state"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_action_check",
+    "definition": "CHECK (((action)::text = ANY ((ARRAY['PAUSE'::character varying, 'RESUME'::character varying])::text[])))"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_action_not_null",
+    "definition": "NOT NULL action"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_request_hash_not_null",
+    "definition": "NOT NULL request_hash"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_request_id_not_null",
+    "definition": "NOT NULL request_id"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_session_id_request_id_key",
+    "definition": "UNIQUE (session_id, request_id)"
+  },
+  {
+    "relname": "cq_lifecycle_events",
+    "conname": "cq_lifecycle_events_session_id_revision_key",
+    "definition": "UNIQUE (session_id, revision)"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_check",
+    "definition": "CHECK ((((manifest_hash)::text ~ '^[0-9a-f]{64}$'::text) AND ((policy_hash)::text ~ '^[0-9a-f]{64}$'::text)))"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_manifest_hash_key",
+    "definition": "UNIQUE (manifest_hash)"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_manifest_hash_not_null",
+    "definition": "NOT NULL manifest_hash"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_manifest_json_not_null",
+    "definition": "NOT NULL manifest_json"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_policy_hash_not_null",
+    "definition": "NOT NULL policy_hash"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_policy_json_not_null",
+    "definition": "NOT NULL policy_json"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_source_class_check",
+    "definition": "CHECK (((source_class)::text = ANY ((ARRAY['ADOPTED'::character varying, 'CANDIDATE'::character varying, 'SYNTHETIC_FIXTURE'::character varying])::text[])))"
+  },
+  {
+    "relname": "cq_manifest_releases",
+    "conname": "cq_manifest_releases_source_class_not_null",
+    "definition": "NOT NULL source_class"
+  },
+  {
+    "relname": "cq_participants",
+    "conname": "cq_participants_campaign_id_fkey",
+    "definition": "FOREIGN KEY (campaign_id) REFERENCES cq_campaigns(id)"
+  },
+  {
+    "relname": "cq_participants",
+    "conname": "cq_participants_campaign_id_not_null",
+    "definition": "NOT NULL campaign_id"
+  },
+  {
+    "relname": "cq_participants",
+    "conname": "cq_participants_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_participants",
+    "conname": "cq_participants_pkey",
+    "definition": "PRIMARY KEY (campaign_id, respondent_user_id)"
+  },
+  {
+    "relname": "cq_participants",
+    "conname": "cq_participants_respondent_user_id_fkey",
+    "definition": "FOREIGN KEY (respondent_user_id) REFERENCES users(user_id)"
+  },
+  {
+    "relname": "cq_participants",
+    "conname": "cq_participants_respondent_user_id_not_null",
+    "definition": "NOT NULL respondent_user_id"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_context_digest_not_null",
+    "definition": "NOT NULL context_digest"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_decision_id_not_null",
+    "definition": "NOT NULL decision_id"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_decision_id_session_id_revision_fkey",
+    "definition": "FOREIGN KEY (decision_id, session_id, revision) REFERENCES cq_routing_decisions(id, session_id, revision)"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_id_session_id_slot_id_key",
+    "definition": "UNIQUE (id, session_id, slot_id)"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_session_id_revision_slot_id_context_digest_key",
+    "definition": "UNIQUE (session_id, revision, slot_id, context_digest)"
+  },
+  {
+    "relname": "cq_presentations",
+    "conname": "cq_presentations_slot_id_not_null",
+    "definition": "NOT NULL slot_id"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_bank_version_fkey",
+    "definition": "FOREIGN KEY (bank_version) REFERENCES cq_bank_versions(version)"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_bank_version_not_null",
+    "definition": "NOT NULL bank_version"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_content_hash_not_null",
+    "definition": "NOT NULL content_hash"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_pkey",
+    "definition": "PRIMARY KEY (release_id, slot_id)"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_question_id_check",
+    "definition": "CHECK (((question_id)::text ~ '^Q(0[1-9]|1[0-3])$'::text))"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_question_id_not_null",
+    "definition": "NOT NULL question_id"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_question_version_not_null",
+    "definition": "NOT NULL question_version"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_release_id_fkey",
+    "definition": "FOREIGN KEY (release_id) REFERENCES cq_manifest_releases(id)"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_release_id_not_null",
+    "definition": "NOT NULL release_id"
+  },
+  {
+    "relname": "cq_question_assignments",
+    "conname": "cq_question_assignments_slot_id_not_null",
+    "definition": "NOT NULL slot_id"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_display_id_not_null",
+    "definition": "NOT NULL display_id"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_display_id_session_id_slot_id_fkey",
+    "definition": "FOREIGN KEY (display_id, session_id, slot_id) REFERENCES cq_presentations(id, session_id, slot_id)"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_reason_not_null",
+    "definition": "NOT NULL reason"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_request_hash_not_null",
+    "definition": "NOT NULL request_hash"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_request_id_not_null",
+    "definition": "NOT NULL request_id"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_session_id_request_id_key",
+    "definition": "UNIQUE (session_id, request_id)"
+  },
+  {
+    "relname": "cq_rejected_answer_events",
+    "conname": "cq_rejected_answer_events_slot_id_not_null",
+    "definition": "NOT NULL slot_id"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_display_id_key",
+    "definition": "UNIQUE (display_id)"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_display_id_not_null",
+    "definition": "NOT NULL display_id"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_display_id_session_id_slot_id_fkey",
+    "definition": "FOREIGN KEY (display_id, session_id, slot_id) REFERENCES cq_presentations(id, session_id, slot_id)"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_render_events",
+    "conname": "cq_render_events_slot_id_not_null",
+    "definition": "NOT NULL slot_id"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_decision_hash_not_null",
+    "definition": "NOT NULL decision_hash"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_decision_json_not_null",
+    "definition": "NOT NULL decision_json"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_id_session_id_revision_key",
+    "definition": "UNIQUE (id, session_id, revision)"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_routing_decisions",
+    "conname": "cq_routing_decisions_session_id_revision_key",
+    "definition": "UNIQUE (session_id, revision)"
+  },
+  {
+    "relname": "cq_schema_migrations",
+    "conname": "cq_schema_migrations_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_schema_migrations",
+    "conname": "cq_schema_migrations_migration_sha256_not_null",
+    "definition": "NOT NULL migration_sha256"
+  },
+  {
+    "relname": "cq_schema_migrations",
+    "conname": "cq_schema_migrations_pkey",
+    "definition": "PRIMARY KEY (version)"
+  },
+  {
+    "relname": "cq_schema_migrations",
+    "conname": "cq_schema_migrations_receipt_not_null",
+    "definition": "NOT NULL receipt"
+  },
+  {
+    "relname": "cq_schema_migrations",
+    "conname": "cq_schema_migrations_version_not_null",
+    "definition": "NOT NULL version"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_eligibility_check",
+    "definition": "CHECK (((eligibility)::text = ANY ((ARRAY['UNRESOLVED'::character varying, 'ELIGIBLE'::character varying, 'INELIGIBLE'::character varying])::text[])))"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_eligibility_not_null",
+    "definition": "NOT NULL eligibility"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_pkey",
+    "definition": "PRIMARY KEY (session_id)"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_qualification_version_not_null",
+    "definition": "NOT NULL qualification_version"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_research_mode_check",
+    "definition": "CHECK (((research_mode)::text = ANY ((ARRAY['COGNITIVE_PRETEST'::character varying, 'CUSTOMER_DEMAND_SURVEY'::character varying, 'DEVELOPER_PREVIEW'::character varying])::text[])))"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_research_mode_not_null",
+    "definition": "NOT NULL research_mode"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_source_hash_check",
+    "definition": "CHECK (((source_hash)::text ~ '^[0-9a-f]{64}$'::text))"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_source_hash_not_null",
+    "definition": "NOT NULL source_hash"
+  },
+  {
+    "relname": "cq_session_controls",
+    "conname": "cq_session_controls_source_json_not_null",
+    "definition": "NOT NULL source_json"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_campaign_id_not_null",
+    "definition": "NOT NULL campaign_id"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_campaign_id_release_id_fkey",
+    "definition": "FOREIGN KEY (campaign_id, release_id) REFERENCES cq_campaigns(id, release_id)"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_campaign_id_respondent_user_id_fkey",
+    "definition": "FOREIGN KEY (campaign_id, respondent_user_id) REFERENCES cq_participants(campaign_id, respondent_user_id)"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_campaign_id_respondent_user_id_key",
+    "definition": "UNIQUE (campaign_id, respondent_user_id)"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_check",
+    "definition": "CHECK (((NOT consented) OR (consent_version IS NOT NULL)))"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_check1",
+    "definition": "CHECK ((((state)::text <> 'WITHDRAWN'::text) OR (NOT consented)))"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_consented_not_null",
+    "definition": "NOT NULL consented"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_locale_not_null",
+    "definition": "NOT NULL locale"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_release_id_not_null",
+    "definition": "NOT NULL release_id"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_respondent_user_id_not_null",
+    "definition": "NOT NULL respondent_user_id"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_revision_check",
+    "definition": "CHECK ((revision >= 0))"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_state_check",
+    "definition": "CHECK (((state)::text = ANY ((ARRAY['ACTIVE'::character varying, 'SUBMITTED'::character varying, 'WITHDRAWN'::character varying])::text[])))"
+  },
+  {
+    "relname": "cq_sessions",
+    "conname": "cq_sessions_state_not_null",
+    "definition": "NOT NULL state"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_kind_not_null",
+    "definition": "NOT NULL kind"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_session_id_kind_key",
+    "definition": "UNIQUE (session_id, kind)"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  },
+  {
+    "relname": "cq_stimulus_deliveries",
+    "conname": "cq_stimulus_deliveries_stimulus_hash_not_null",
+    "definition": "NOT NULL stimulus_hash"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_check",
+    "definition": "CHECK (((((payload_json ->> 'session_id'::text) = (session_id)::text) AND ((payload_json ->> 'receipt_id'::text) = (id)::text) AND ((payload_json ->> 'receipt_hash'::text) = (receipt_hash)::text)) IS TRUE))"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_created_at_not_null",
+    "definition": "NOT NULL created_at"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_id_not_null",
+    "definition": "NOT NULL id"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_payload_json_not_null",
+    "definition": "NOT NULL payload_json"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_pkey",
+    "definition": "PRIMARY KEY (id)"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_receipt_hash_not_null",
+    "definition": "NOT NULL receipt_hash"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_request_hash_not_null",
+    "definition": "NOT NULL request_hash"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_request_id_not_null",
+    "definition": "NOT NULL request_id"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_revision_not_null",
+    "definition": "NOT NULL revision"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_session_id_fkey",
+    "definition": "FOREIGN KEY (session_id) REFERENCES cq_sessions(id)"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_session_id_key",
+    "definition": "UNIQUE (session_id)"
+  },
+  {
+    "relname": "cq_submission_receipts",
+    "conname": "cq_submission_receipts_session_id_not_null",
+    "definition": "NOT NULL session_id"
+  }
+]

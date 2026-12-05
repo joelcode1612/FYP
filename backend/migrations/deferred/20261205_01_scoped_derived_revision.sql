@@ -2,7 +2,7 @@
 -- No historical content, receipts, RLS policies or dispatch accounting changes.
 BEGIN;
 ALTER TABLE public.m2_qg_live_question_revisions DROP CONSTRAINT m2_qg_live_question_revisions_correction_kind_check;
-ALTER TABLE public.m2_qg_live_question_revisions ADD CONSTRAINT m2_qg_live_question_revisions_correction_kind_check CHECK(correction_kind IN ('MEASUREMENT_INTERPRETATION','DERIVED_DENOMINATOR','CAPTURED_REVALIDATION'));
+ALTER TABLE public.m2_qg_live_question_revisions ADD CONSTRAINT m2_qg_live_question_revisions_correction_kind_check CHECK(correction_kind IN ('MEASUREMENT_INTERPRETATION','DERIVED_DENOMINATOR','CAPTURED_REVALIDATION','DERIVED_ORDERING'));
 ALTER TABLE public.m2_qg_live_question_revisions ALTER COLUMN parent_question_id DROP NOT NULL;
 CREATE OR REPLACE FUNCTION public.m2_qg_live_revision_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE p public.m2_qg_v7_questions; c public.m2_qg_v7_questions; r public.m2_qg_v7_runs;
@@ -52,18 +52,23 @@ BEGIN
  OR c.assessment_revision<>p.assessment_revision OR c.objective_id<>p.objective_id
  OR c.run_id<>p.run_id OR c.state<>'UNDER_REVIEW'
  OR p.question_sha256<>NEW.parent_sha256 OR c.question_sha256<>NEW.child_sha256
- OR (CASE WHEN NEW.correction_kind='DERIVED_DENOMINATOR' THEN p.question_json #- '{measurement_rules,denominator_codes}' #- '{measurement_rules,non_substantive_codes}' ELSE p.question_json END -'temp_key' #- '{measurement_rules,interpretation}'
+ OR (CASE WHEN NEW.correction_kind='DERIVED_DENOMINATOR' THEN p.question_json #- '{measurement_rules,denominator_codes}' #- '{measurement_rules,non_substantive_codes}' WHEN NEW.correction_kind='DERIVED_ORDERING' THEN p.question_json-'options' ELSE p.question_json END -'temp_key' #- '{measurement_rules,interpretation}'
       #- '{legacy_candidate,fixed_measurement,interpretation}'
       #- '{legacy_candidate,construct_interpretation}')
     IS DISTINCT FROM
-    (CASE WHEN NEW.correction_kind='DERIVED_DENOMINATOR' THEN c.question_json #- '{measurement_rules,denominator_codes}' #- '{measurement_rules,non_substantive_codes}' ELSE c.question_json END -'temp_key' #- '{measurement_rules,interpretation}'
+    (CASE WHEN NEW.correction_kind='DERIVED_DENOMINATOR' THEN c.question_json #- '{measurement_rules,denominator_codes}' #- '{measurement_rules,non_substantive_codes}' WHEN NEW.correction_kind='DERIVED_ORDERING' THEN c.question_json-'options' ELSE c.question_json END -'temp_key' #- '{measurement_rules,interpretation}'
       #- '{legacy_candidate,fixed_measurement,interpretation}'
       #- '{legacy_candidate,construct_interpretation}')
  OR NEW.validation_json->>'result' IS DISTINCT FROM 'VALID'
  OR NOT EXISTS(SELECT 1 FROM public.m2_assessments a WHERE a.id=p.assessment_id
    AND a.owner_user_id=public.project1_actor() AND a.revision=p.assessment_revision AND a.confirmed_revision=a.revision)
- OR NOT EXISTS(SELECT 1 FROM public.m2_qg_v7_runs r WHERE r.run_id=p.run_id AND r.execution_mode='LIVE')
+ OR NOT EXISTS(SELECT 1 FROM public.m2_qg_v7_runs original_run WHERE original_run.run_id=p.run_id AND original_run.execution_mode='LIVE')
  THEN RAISE EXCEPTION 'QG_LIVE_REVISION_BINDING_INVALID'; END IF;
+ IF NEW.correction_kind='DERIVED_ORDERING' AND (
+    NEW.validation_json->>'scope' IS DISTINCT FROM 'DERIVED_ORDERING'
+    OR (SELECT jsonb_agg(value ORDER BY value->>'code') FROM jsonb_array_elements(p.question_json->'options'))
+       IS DISTINCT FROM (SELECT jsonb_agg(value ORDER BY value->>'code') FROM jsonb_array_elements(c.question_json->'options'))
+ ) THEN RAISE EXCEPTION 'QG_REVISION_OPTION_PERMUTATION_REQUIRED'; END IF;
  IF NEW.correction_kind='DERIVED_DENOMINATOR' AND (
    NEW.validation_json->>'scope' IS DISTINCT FROM 'DERIVED_DENOMINATOR'
    OR jsonb_array_length(c.question_json#>'{measurement_rules,denominator_codes}')=0

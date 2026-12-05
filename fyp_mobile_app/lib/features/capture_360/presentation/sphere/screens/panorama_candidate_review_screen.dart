@@ -4,10 +4,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:panorama_viewer/panorama_viewer.dart';
+import 'package:shared_logic/shared_logic.dart' show AppFailure;
 
 import 'package:fyp/features/capture_360/data/sphere/panorama_file_check.dart';
 import 'package:fyp/features/panorama_viewer/presentation/pages/panorama_fullscreen_page.dart';
 import 'package:fyp/features/capture_360/presentation/widgets/capture_theme.dart';
+
+/// Authoritative result of reconciling an uncertain acceptance with the server.
+enum PanoramaAcceptanceResolution { accepted, pending, unresolved }
 
 /// Review an unconfirmed panorama candidate before it replaces the active tour.
 ///
@@ -24,6 +28,7 @@ class PanoramaCandidateReviewScreen extends StatefulWidget {
     this.qualityStatus,
     required this.onConfirm,
     required this.onCancel,
+    this.onReconcile,
   });
 
   final String? candidatePath;
@@ -34,6 +39,11 @@ class PanoramaCandidateReviewScreen extends StatefulWidget {
   final Future<void> Function(String? localPath)? onConfirm;
   final Future<void> Function()? onCancel;
 
+  /// Retrieves the authoritative lifecycle after an uncertain write. The
+  /// callback returns whether this candidate is already active, still waiting
+  /// for confirmation, or could not be established.
+  final Future<PanoramaAcceptanceResolution> Function()? onReconcile;
+
   @override
   State<PanoramaCandidateReviewScreen> createState() =>
       _PanoramaCandidateReviewScreenState();
@@ -42,7 +52,10 @@ class PanoramaCandidateReviewScreen extends StatefulWidget {
 class _PanoramaCandidateReviewScreenState
     extends State<PanoramaCandidateReviewScreen> {
   bool _working = false;
+  bool _reconciling = false;
   String? _error;
+
+  bool get _busy => _working || _reconciling;
 
   bool _loading = true;
   Uint8List? _candidateBytes;
@@ -96,9 +109,70 @@ class _PanoramaCandidateReviewScreenState
     });
   }
 
+  Future<PanoramaAcceptanceResolution> _checkServerState() async {
+    final reconcile = widget.onReconcile;
+    if (reconcile == null) return PanoramaAcceptanceResolution.unresolved;
+    try {
+      return await reconcile();
+    } on Object {
+      return PanoramaAcceptanceResolution.unresolved;
+    }
+  }
+
+  Future<void> _resolveAfterAcceptance() async {
+    setState(() {
+      _reconciling = true;
+      _error = 'Acceptance could not yet be confirmed. Checking status…';
+    });
+    final resolution = await _checkServerState();
+    if (!mounted) return;
+    setState(() => _reconciling = false);
+    switch (resolution) {
+      case PanoramaAcceptanceResolution.accepted:
+        Navigator.of(context).pop(true);
+      case PanoramaAcceptanceResolution.pending:
+        setState(
+          () => _error = 'Acceptance is still awaiting confirmation. You can retry.',
+        );
+      case PanoramaAcceptanceResolution.unresolved:
+        setState(
+          () => _error = 'Acceptance could not yet be confirmed. Check status to continue.',
+        );
+    }
+  }
+
+  Future<void> _resolveAfterCancel() async {
+    setState(() {
+      _reconciling = true;
+      _error = 'Cancellation could not yet be confirmed. Checking status…';
+    });
+    final resolution = await _checkServerState();
+    if (!mounted) return;
+    setState(() => _reconciling = false);
+    switch (resolution) {
+      case PanoramaAcceptanceResolution.accepted:
+        // The candidate became active; the previous panorama was replaced by
+        // the server. Returning true keeps the refreshed verification state.
+        Navigator.of(context).pop(true);
+      case PanoramaAcceptanceResolution.pending:
+        setState(
+          () => _error = 'Cancellation is still pending. Check status or retry.',
+        );
+      case PanoramaAcceptanceResolution.unresolved:
+        setState(
+          () => _error = 'Cancellation could not yet be confirmed. Check status to continue.',
+        );
+    }
+  }
+
+  Future<void> _checkStatus() async {
+    if (_busy) return;
+    await _resolveAfterAcceptance();
+  }
+
   Future<void> _confirm() async {
     final confirm = widget.onConfirm;
-    if (_working || confirm == null || _candidateBytes == null) return;
+    if (_busy || confirm == null || _candidateBytes == null) return;
     setState(() {
       _working = true;
       _error = null;
@@ -108,16 +182,19 @@ class _PanoramaCandidateReviewScreenState
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (!mounted) return;
-      setState(() {
-        _working = false;
-        _error = 'The panorama could not be accepted: $error';
-      });
+      setState(() => _working = false);
+      final uncertain = error is AppFailure && error.outcomeUnknown;
+      if (uncertain) {
+        await _resolveAfterAcceptance();
+        return;
+      }
+      setState(() => _error = 'The panorama could not be accepted: $error');
     }
   }
 
   Future<void> _cancel() async {
     final cancel = widget.onCancel;
-    if (_working || cancel == null) return;
+    if (_busy || cancel == null) return;
     setState(() {
       _working = true;
       _error = null;
@@ -125,12 +202,12 @@ class _PanoramaCandidateReviewScreenState
     try {
       await cancel();
       if (mounted) Navigator.of(context).pop(false);
-    } on Object catch (error) {
+    } on Object {
       if (!mounted) return;
-      setState(() {
-        _working = false;
-        _error = 'The capture could not be cancelled: $error';
-      });
+      setState(() => _working = false);
+      // A definite "already active" conflict is reconciled too: the correct
+      // next screen is the inspection view with the newly active panorama.
+      await _resolveAfterCancel();
     }
   }
 
@@ -258,20 +335,36 @@ class _PanoramaCandidateReviewScreenState
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: _working || bytes == null
+                          onPressed: _busy || bytes == null
                               ? null
                               : _openCandidateFullscreen,
                           icon: const Icon(Icons.fullscreen_rounded),
                           label: const Text('Full screen'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: CaptureColors.cameraInk,
+                            disabledForegroundColor: CaptureColors.mutedOnDark
+                                .withValues(alpha: 0.38),
+                            side: const BorderSide(
+                              color: CaptureColors.mutedOnDark,
+                            ),
+                          ),
                         ),
                       ),
                       if (widget.activePanoramaId != null) ...[
                         const SizedBox(width: 8),
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: _working ? null : _openActiveFullscreen,
+                            onPressed: _busy ? null : _openActiveFullscreen,
                             icon: const Icon(Icons.compare_rounded),
                             label: const Text('View existing'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: CaptureColors.cameraInk,
+                              disabledForegroundColor: CaptureColors.mutedOnDark
+                                  .withValues(alpha: 0.38),
+                              side: const BorderSide(
+                                color: CaptureColors.mutedOnDark,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -287,23 +380,36 @@ class _PanoramaCandidateReviewScreenState
                         fontSize: 12,
                       ),
                     ),
+                    if (widget.onReconcile != null && !_reconciling)
+                      TextButton.icon(
+                        onPressed: _busy ? null : _checkStatus,
+                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        label: const Text('Check status'),
+                      ),
                   ],
                   const SizedBox(height: 12),
                   if (widget.onConfirm != null)
                     FilledButton.icon(
-                      onPressed: _working || bytes == null ? null : _confirm,
-                      icon: _working
+                      onPressed: _busy || bytes == null ? null : _confirm,
+                      icon: _busy
                           ? const SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.check_rounded),
-                      label: const Text('Use this panorama'),
+                      label: Text(
+                        _reconciling ? 'Checking status…' : 'Use this panorama',
+                      ),
                     ),
                   if (widget.onCancel != null)
                     TextButton(
-                      onPressed: _working ? null : _cancel,
+                      onPressed: _busy ? null : _cancel,
+                      style: TextButton.styleFrom(
+                        foregroundColor: CaptureColors.cameraInk,
+                        disabledForegroundColor: CaptureColors.mutedOnDark
+                            .withValues(alpha: 0.38),
+                      ),
                       child: Text(
                         widget.activePanoramaId == null
                             ? 'Cancel capture'

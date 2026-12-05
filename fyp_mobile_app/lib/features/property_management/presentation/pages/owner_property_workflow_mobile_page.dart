@@ -9,8 +9,8 @@ import 'package:shared_logic/shared_logic.dart';
 import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
-import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
 import 'package:fyp/features/property_management/application/provider_listings_service.dart';
+import 'package:fyp/features/property_management/data/provider_workspace_service.dart';
 import 'package:fyp/features/listing/presentation/pages/entrepreneur_property_detail_mobile_page.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart';
 import 'package:fyp/features/property_management/presentation/widgets/inspection_request_ui.dart';
@@ -110,8 +110,9 @@ class _OwnerPropertyWorkflowMobilePageState
     // leaves the section in its honest "not available" state.
     VerificationStatusView? evidence;
     try {
-      evidence = await ServiceLocator.propertyVerification
-          .statusForProperty('${widget.listingId}');
+      evidence = await ServiceLocator.propertyVerification.statusForProperty(
+        '${widget.listingId}',
+      );
     } on Object {
       evidence = null;
     }
@@ -119,8 +120,8 @@ class _OwnerPropertyWorkflowMobilePageState
       listing: listing,
       proofStatus: response['ownership_proof_status']?.toString(),
       ownershipReview: response['ownership_review_status']?.toString(),
-      ownershipCorrection:
-          response['ownership_correction_requested']?.toString(),
+      ownershipCorrection: response['ownership_correction_requested']
+          ?.toString(),
       evidence: evidence,
     );
   }
@@ -140,7 +141,9 @@ class _OwnerPropertyWorkflowMobilePageState
       if (id.isEmpty || name.isEmpty || !seen.add(id)) continue;
       agents.add({'id': id, 'name': name});
     }
-    agents.sort((a, b) => a['name']!.toLowerCase().compareTo(b['name']!.toLowerCase()));
+    agents.sort(
+      (a, b) => a['name']!.toLowerCase().compareTo(b['name']!.toLowerCase()),
+    );
     if (!mounted) return;
     setState(() => _agents = agents);
   }
@@ -165,12 +168,11 @@ class _OwnerPropertyWorkflowMobilePageState
       _error = null;
     });
     try {
-      await ServiceLocator.apiClient.post(
-        '/api/v1/provider-flow/properties/${widget.listingId}/request-agent',
-        {'agent_user_id': agent},
-      );
+      await ProviderWorkspaceService.requestAgent(widget.listingId, agent);
       if (!mounted) return;
-      ref.invalidate(providerDashboardProvider);
+      // One notification from the service reaches both Riverpod consumers
+      // (through their listingsRevision listeners) and legacy revision
+      // consumers. A direct ref.invalidate here duplicated the dashboard read.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Agent request sent. The Agent must accept it first.'),
@@ -179,10 +181,12 @@ class _OwnerPropertyWorkflowMobilePageState
       Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = readableFailure(
-        error,
-        fallback: 'The inspection request could not be sent.',
-      ));
+      setState(
+        () => _error = readableFailure(
+          error,
+          fallback: 'The inspection request could not be sent.',
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -225,8 +229,7 @@ class _OwnerPropertyWorkflowMobilePageState
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.hasData) _lastData = snapshot.data;
-            final refreshing =
-                snapshot.connectionState != ConnectionState.done;
+            final refreshing = snapshot.connectionState != ConnectionState.done;
             if (refreshing && _lastData == null) {
               return widget.screen == OwnerWorkflowScreen.status
                   ? const PropertyVerificationProgressSkeleton()
@@ -264,7 +267,9 @@ class _OwnerPropertyWorkflowMobilePageState
                     right: 16,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFF4F3),
                         border: Border.all(color: const Color(0xFFE9B4AE)),
@@ -277,8 +282,9 @@ class _OwnerPropertyWorkflowMobilePageState
                               'The latest refresh failed. Showing the last '
                               'read values.',
                               style: TextStyle(
-                                  fontSize: 13,
-                                  color: Color(0xFFB42318)),
+                                fontSize: 13,
+                                color: Color(0xFFB42318),
+                              ),
                             ),
                           ),
                           TextButton(
@@ -357,8 +363,8 @@ class _OwnerPropertyWorkflowMobilePageState
       ('Agent selected', _selectedAgent != null),
     ];
     final ready = items.every((item) => item.$2);
-    final previousDecline = listing.declineReason ??
-        (_assignment?['decline_reason']?.toString());
+    final previousDecline =
+        listing.declineReason ?? (_assignment?['decline_reason']?.toString());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -377,7 +383,9 @@ class _OwnerPropertyWorkflowMobilePageState
                             ? Icons.check_circle_outline_rounded
                             : Icons.radio_button_unchecked_rounded,
                         size: 16,
-                        color: item.$2 ? SitewiseColors.success : SitewiseM3.muted,
+                        color: item.$2
+                            ? SitewiseColors.success
+                            : SitewiseM3.muted,
                       ),
                       const SizedBox(width: 8),
                       Expanded(child: Text(item.$1)),
@@ -466,11 +474,13 @@ class _OwnerPropertyWorkflowMobilePageState
   /// public URL and no second storage integration.
   Future<void> _previewOwnershipDocument(VerificationDocument document) async {
     try {
-      final bytes = await ServiceLocator.propertyVerification
-          .downloadDocument(document.documentId);
+      final bytes = await ServiceLocator.propertyVerification.downloadDocument(
+        document.documentId,
+      );
       if (!mounted) return;
       final name = document.originalFilename.toLowerCase();
-      final image = name.endsWith('.png') ||
+      final image =
+          name.endsWith('.png') ||
           name.endsWith('.jpg') ||
           name.endsWith('.jpeg') ||
           name.endsWith('.webp');
@@ -483,12 +493,10 @@ class _OwnerPropertyWorkflowMobilePageState
             child: bytes.isEmpty
                 ? const Text('The stored file is empty.')
                 : image
-                    ? SingleChildScrollView(
-                        child: Image.memory(Uint8List.fromList(bytes)),
-                      )
-                    : Text(
-                        'Private document downloaded (${bytes.length} bytes).',
-                      ),
+                ? SingleChildScrollView(
+                    child: Image.memory(Uint8List.fromList(bytes)),
+                  )
+                : Text('Private document downloaded (${bytes.length} bytes).'),
           ),
           actions: <Widget>[
             TextButton(
@@ -520,7 +528,8 @@ class _OwnerPropertyWorkflowMobilePageState
     // label is fabricated to mirror the reference image.
     final countsKnown = listing.inspectionChecksTotal != null;
     final ownership = <VerificationDocument>[
-      for (final doc in data.evidence?.documents ?? const <VerificationDocument>[])
+      for (final doc
+          in data.evidence?.documents ?? const <VerificationDocument>[])
         if (doc.isActive &&
             doc.verificationType == VerificationDimension.ownership)
           doc,
@@ -558,15 +567,18 @@ class _OwnerPropertyWorkflowMobilePageState
         documentType: document?.documentType ?? '',
         mimeType: document?.mimeType ?? '',
         submittedBy: data.evidence?.verification?.submittedBy ?? '',
-        submittedAt: document?.uploadedAt ??
+        submittedAt:
+            document?.uploadedAt ??
             data.evidence?.verification?.submittedAt ??
             '',
-        reason: data.evidence?.verification?.latestNote ??
+        reason:
+            data.evidence?.verification?.latestNote ??
             data.ownershipCorrection ??
             '',
       ),
-      onViewOwnershipDocument:
-          document == null ? null : () => _previewOwnershipDocument(document),
+      onViewOwnershipDocument: document == null
+          ? null
+          : () => _previewOwnershipDocument(document),
       // Same panorama component the Agent uses. Read-only with no capture
       // callback: viewable when available, never recaptured from progress.
       panoramaSection: ProviderPanoramaTourSection(
@@ -584,11 +596,12 @@ class _OwnerPropertyWorkflowMobilePageState
   }
 
   Widget _feedbackBody(ProviderListing listing, _WorkflowData data) {
-    final note = listing.correctionNote ??
+    final note =
+        listing.correctionNote ??
         listing.ownershipCorrectionRequested ??
         data.ownershipCorrection;
-    final ownerResponsible = listing.correctionAction ==
-            'ownership_correction_requested_by_agent' ||
+    final ownerResponsible =
+        listing.correctionAction == 'ownership_correction_requested_by_agent' ||
         (data.ownershipCorrection != null && listing.correctionNote == null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -617,9 +630,8 @@ class _OwnerPropertyWorkflowMobilePageState
         if (ownerResponsible) ...<Widget>[
           const SizedBox(height: 12),
           FilledButton.icon(
-            onPressed: () => Navigator.of(context).pushNamed(
-              '/provider/owner-requests',
-            ),
+            onPressed: () =>
+                Navigator.of(context).pushNamed('/provider/owner-requests'),
             icon: const Icon(Icons.description_outlined),
             label: const Text('Open ownership correction'),
             style: FilledButton.styleFrom(
@@ -651,10 +663,9 @@ class _OwnerPropertyWorkflowMobilePageState
         if (listing.canEdit) ...<Widget>[
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).pushNamed(
-              '/provider/add-property',
-              arguments: '${listing.id}',
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).pushNamed('/provider/add-property', arguments: '${listing.id}'),
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Edit and resubmit'),
           ),
@@ -719,8 +730,11 @@ class OwnerPublicPreviewGate extends ConsumerWidget {
     return FutureBuilder<ProviderWorkspace>(
       future: ProviderListingsService.load(AppRole.owner),
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done || !snapshot.hasData) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        if (snapshot.connectionState != ConnectionState.done ||
+            !snapshot.hasData) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
         final listing = snapshot.data!.listings
             .where((row) => row.id == listingId)

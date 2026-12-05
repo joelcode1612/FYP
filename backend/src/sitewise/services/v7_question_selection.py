@@ -171,6 +171,23 @@ def project(row, event, source, provenance, conn=None, requirement=None):
         'eligible_for_selection':not selectable, 'selection_blockers':selectable,
         'fielding_authorized':False, 'scientifically_accepted':False}
 
+def _confirmed_pool_ids(conn, *, actor_id, assessment_id, revision, confirmation_id):
+    """Current authoritative confirmed-pool IDs inside the caller's transaction.
+
+    The quantity guard must see the same transaction that will append the new
+    selection event; a second connection could observe a stale revision and
+    admit a sixteenth question.
+    """
+    from sqlalchemy.orm import Session
+    from sitewise.services import confirmed_question_pool as pool_service
+    with Session(bind=conn) as session:
+        pool = pool_service.build(
+            session=session, actor_id=actor_id, assessment_id=assessment_id,
+            revision=revision, confirmation_id=confirmation_id)
+    ids = [str(q.get('candidate_id') or '') for q in pool['questions']]
+    return [i for i in ids if i], pool_service
+
+
 def read(engine, *, actor_id, assessment_id):
     source,p=current(engine,actor_id=actor_id,assessment_id=assessment_id)
     with engine.connect() as conn:
@@ -214,6 +231,18 @@ def record(engine, *, actor_id, assessment_id, row_id, expected_revision,
             or not body.min_selections<=len(codes)<=body.max_selections
             or (len(codes)>1 and any(o.exclusive and o.code in codes for o in body.options))):
             raise WorkflowHeld('V7_OWNER_INTENTION_REQUIRED')
+        if action=='CONFIRM':
+            current_ids,pool_service=_confirmed_pool_ids(
+                conn, actor_id=actor_id, assessment_id=assessment_id,
+                revision=expected_revision, confirmation_id=confirmation_id)
+            fixed_ids=[i for i in current_ids if not i.startswith('v7:')]
+            v7_ids={i for i in current_ids if i.startswith('v7:')}
+            v7_ids.add('v7:'+str(row_id))
+            projected_ids=fixed_ids+sorted(v7_ids)
+            pool_service.enforce_maximum_count(
+                count=len(projected_ids), fixed_count=len(fixed_ids),
+                generated_count=len(v7_ids), question_ids=projected_ids,
+                stage='STAGE4_SINGLE_CONFIRMATION')
         previous=events(conn,assessment_id).get(str(row_id))
         if action=='CONFIRM':
             import re
@@ -268,6 +297,17 @@ def confirm_pool(engine,*,actor_id,assessment_id,confirmation_id,expected_revisi
         if not adopted(conn):raise WorkflowHeld('V7_SELECTION_SCHEMA_NOT_ADOPTED')
         es=events(conn,assessment_id)
         if pool_fingerprint(es,p)!=expected_pool_fingerprint:raise WorkflowHeld('V7_CONFIRMED_POOL_CHANGED')
+        current_ids,pool_service=_confirmed_pool_ids(
+            conn, actor_id=actor_id, assessment_id=assessment_id,
+            revision=expected_revision, confirmation_id=confirmation_id)
+        fixed_ids=[i for i in current_ids if not i.startswith('v7:')]
+        proposed_ids=['v7:'+str(item['question_id']).removeprefix('v7:')
+                      for item in questions]
+        pool_service.enforce_maximum_count(
+            count=len(fixed_ids)+len(proposed_ids), fixed_count=len(fixed_ids),
+            generated_count=len(proposed_ids),
+            question_ids=fixed_ids+proposed_ids,
+            stage='STAGE4_ATOMIC_CONFIRMATION')
         records={str(r['question_row_id']):r for r in rows(conn,actor_id=actor_id,assessment_id=assessment_id)}
         req=requirements(conn,actor_id=actor_id,assessment_id=assessment_id)
         proposed={};blockers=[];signatures={}

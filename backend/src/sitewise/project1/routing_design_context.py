@@ -294,9 +294,11 @@ def build_confirmed_pool_context(pool: dict) -> DesignContext:
     """All and only current owner-confirmed questions; no fixture bank or slicing."""
     from sitewise.project1.contracts import digest
     from sitewise.project1.objective_identity import catalogue_identity,ADDITIONAL_IDS,additional_definitions,ObjectiveIdentityError
+    from sitewise.services.confirmed_question_pool import enforce_maximum
     if pool.get('contract')!='sitewise-confirmed-question-pool/1':
         raise WorkflowHeld('RD_CONFIRMED_POOL_REQUIRED')
     if not pool.get('questions'): raise WorkflowHeld('RD_CONFIRMED_POOL_EMPTY')
+    enforce_maximum(pool['questions'], stage='ADAPTIVE_ROUTING_CONTEXT_BUILD')
     questions=[];facts={};seen=set()
     for item in pool['questions']:
         qid=str(item.get('candidate_id') or '')

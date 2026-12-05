@@ -1,0 +1,32 @@
+[
+  {
+    "test_id": "test_CQ23_pause_resume_same_session_idempotency_and_storage",
+    "method": "POST",
+    "path": "/api/v1/cq/assessments/14d0d6f9-bcf0-4639-972e-cdaa13777c3a/campaign",
+    "route_registered": true,
+    "feature_flag": "cq_runtime_enabled",
+    "authentication": "verified signed private JWT + active DB profile",
+    "authorization": "private-cluster-only test authority; respondent ownership/consent; no production fielding",
+    "expected_http": 200,
+    "actual_http": 503,
+    "input": {
+      "json": {
+        "release_id": "60349a63-e3a1-4a19-a323-12462a4c0dd8"
+      }
+    },
+    "response_contract": null,
+    "database_tables": [],
+    "independent_readback": {
+      "kind": "NO_CQ_WRITE",
+      "result": "NOT_APPLICABLE"
+    },
+    "output": {
+      "detail": {
+        "code": "CQ_STORAGE_UNAVAILABLE",
+        "message": "The questionnaire operation was refused.",
+        "category": "DOCUMENT"
+      }
+    },
+    "result": "FAIL"
+  }
+]

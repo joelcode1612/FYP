@@ -1,0 +1,170 @@
+[
+  {
+    "case_key": "kota14-01",
+    "profile": "SCREEN_OUT",
+    "session_id": "46d93b50-4de0-562f-95e7-ecd7badcb826",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case_key": "kota14-02",
+    "profile": "NONRESPONSE",
+    "session_id": "47cd7a70-5be2-5994-9045-29f89637faa0",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case": "kota14-03",
+    "already_submitted": true
+  },
+  {
+    "case": "kota14-04",
+    "already_submitted": true
+  },
+  {
+    "case_key": "kota14-05",
+    "profile": "VARIED_SUBSTANTIVE",
+    "session_id": "0f614f6a-e6c0-5074-9975-9c2c43b693b3",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case_key": "kota14-06",
+    "profile": "VARIED_SUBSTANTIVE",
+    "session_id": "5338bef0-cee9-5781-96f0-c61f31cd83e1",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case_key": "kota14-07",
+    "profile": "VARIED_SUBSTANTIVE",
+    "session_id": "90564fee-4bc4-56ec-b5b6-c72abee882c7",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case_key": "kota14-08",
+    "profile": "VARIED_SUBSTANTIVE",
+    "session_id": "c148c780-46fd-58ee-bb36-afa0883b682e",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case_key": "kota14-09",
+    "profile": "VARIED_SUBSTANTIVE",
+    "session_id": "1cfdfd3d-ffaf-54ea-a38f-89e7ed97ee52",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case_key": "kota14-10",
+    "profile": "VARIED_SUBSTANTIVE",
+    "session_id": "9ba9d96b-3e07-57e9-bfd4-1a4bcd03f994",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  },
+  {
+    "case_key": "kota14-11",
+    "profile": "VARIED_SUBSTANTIVE",
+    "session_id": "6262808c-6c75-5c8e-87d6-9f20774e7354",
+    "question_sequence": [
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211"
+    ],
+    "response_persistence_verified": true,
+    "session_restoration_verified": true
+  }
+]

@@ -1287,6 +1287,24 @@ class _ArCaptureMobilePageState extends State<ArCaptureMobilePage>
                   );
                 }
               },
+        onReconcile: () async {
+          final propertyId = int.tryParse(widget.request.propertyId);
+          if (propertyId == null) {
+            return PanoramaAcceptanceResolution.unresolved;
+          }
+          final lifecycle = await ServiceLocator.panoramaViews
+              .stateForProperty(propertyId);
+          if (lifecycle == null) {
+            return PanoramaAcceptanceResolution.unresolved;
+          }
+          if (lifecycle.active?.panoramaId == candidate.panoramaId) {
+            return PanoramaAcceptanceResolution.accepted;
+          }
+          if (lifecycle.awaitingConfirmation) {
+            return PanoramaAcceptanceResolution.pending;
+          }
+          return PanoramaAcceptanceResolution.unresolved;
+        },
       ),
     );
     await Navigator.of(context).push(reviewRoute);

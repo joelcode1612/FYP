@@ -353,15 +353,138 @@ class CqSession {
   };
 }
 
+/// Respondent-facing outcome. These are presentation classifications of an
+/// authoritative server view; none of them grants a lifecycle transition.
+enum CqCompletionOutcome {
+  pending,
+  completed,
+  evidenceInsufficient,
+  screenedOut,
+  withdrawn,
+}
+
+CqCompletionOutcome cqCompletionOutcome(CqSession session) {
+  final d = session.data;
+  final status = d['status'];
+  final lifecycle = d['lifecycle_status'];
+  final adaptive = d['adaptive_execution'];
+  final adaptiveStatus = adaptive is Map ? adaptive['status'] : null;
+  if (status == 'WITHDRAWN' || lifecycle == 'WITHDRAWN') {
+    return CqCompletionOutcome.withdrawn;
+  }
+  if (lifecycle == 'SCREENED_OUT' ||
+      lifecycle == 'SCREEN_OUT' ||
+      adaptiveStatus == 'SCREEN_OUT') {
+    return CqCompletionOutcome.screenedOut;
+  }
+  if (status == 'SUBMITTED') {
+    // A receipt makes the submission real; the outcome label decides what it
+    // is honest to call it. Incomplete research evidence is not full completion.
+    if (lifecycle == 'EVIDENCE_INSUFFICIENT' ||
+        adaptiveStatus == 'EVIDENCE_INSUFFICIENT') {
+      return CqCompletionOutcome.evidenceInsufficient;
+    }
+    return CqCompletionOutcome.completed;
+  }
+  return CqCompletionOutcome.pending;
+}
+
+/// Counts persisted effective answers, not attempts, skips without an event,
+/// or the number of questions in the instrument.
+int cqSavedAnswerCount(CqSession session) {
+  final receipt = session.data['receipt'];
+  final rows = receipt is Map && receipt['effective_answers'] is List
+      ? (receipt['effective_answers'] as List).cast<Object?>()
+      : session.routing;
+  return rows
+      .where(
+        (row) =>
+            row is Map &&
+            row['verdict'] == 'SHOWN' &&
+            row['event_id'] != null,
+      )
+      .length;
+}
+
+enum CqInvitationState {
+  notStarted,
+  inProgress,
+  paused,
+  submitted,
+  screenedOut,
+  withdrawn,
+  unavailable,
+}
+
+/// The minimum additive session summary carried by an authenticated invitation.
+/// A non-null session id alone is never enough to claim a saved or terminal
+/// state; when the server does not supply this summary the card is UNAVAILABLE.
+class CqSessionSummary {
+  final CqInvitationState state;
+  final int savedAnswerCount;
+  final String? lifecycleStatus;
+  final String serverStatus;
+
+  const CqSessionSummary({
+    required this.state,
+    required this.savedAnswerCount,
+    required this.lifecycleStatus,
+    required this.serverStatus,
+  });
+
+  static const notStarted = CqSessionSummary(
+    state: CqInvitationState.notStarted,
+    savedAnswerCount: 0,
+    lifecycleStatus: null,
+    serverStatus: 'NOT_STARTED',
+  );
+
+  factory CqSessionSummary.unavailable([String? code]) => CqSessionSummary(
+    state: CqInvitationState.unavailable,
+    savedAnswerCount: 0,
+    lifecycleStatus: code,
+    serverStatus: 'UNAVAILABLE',
+  );
+
+  factory CqSessionSummary.fromJson(Map<String, dynamic> d) {
+    final status = d['status'] as String?;
+    final count = d['saved_answer_count'];
+    if (status == null || status.isEmpty || count is! int || count < 0) {
+      throw const FormatException('Invalid CQ invitation session summary.');
+    }
+    final lifecycle = d['lifecycle_status'] as String?;
+    CqInvitationState state;
+    if (lifecycle == 'SCREENED_OUT' || lifecycle == 'SCREEN_OUT') {
+      state = CqInvitationState.screenedOut;
+    } else {
+      state = switch (status) {
+        'PAUSED' => CqInvitationState.paused,
+        'SUBMITTED' => CqInvitationState.submitted,
+        'WITHDRAWN' => CqInvitationState.withdrawn,
+        'ACTIVE' => CqInvitationState.inProgress,
+        _ => CqInvitationState.unavailable,
+      };
+    }
+    return CqSessionSummary(
+      state: state,
+      savedAnswerCount: count,
+      lifecycleStatus: lifecycle,
+      serverStatus: status,
+    );
+  }
+}
+
 class CqInvitation {
   final String campaignId, releaseId, manifestHash, title;
   final String? sessionId;
+  final CqSessionSummary sessionSummary;
   const CqInvitation(
     this.campaignId,
     this.releaseId,
     this.manifestHash,
     this.title,
     this.sessionId,
+    this.sessionSummary,
   );
   factory CqInvitation.fromJson(
     Map<String, dynamic> d, {
@@ -375,12 +498,21 @@ class CqInvitation {
             !CqSession._uuid.hasMatch(d['session_id'] as String))) {
       throw const FormatException('Invalid CQ invitation.');
     }
+    final sessionId = d['session_id'] as String?;
+    final summary = sessionId == null
+        ? CqSessionSummary.notStarted
+        : d['session_summary'] is Map
+        ? CqSessionSummary.fromJson(
+            (d['session_summary'] as Map).cast<String, dynamic>(),
+          )
+        : CqSessionSummary.unavailable();
     return CqInvitation(
       d['campaign_id'] as String,
       d['release_id'] as String,
       d['manifest_hash'] as String,
       d['title'] as String,
-      d['session_id'] as String?,
+      sessionId,
+      summary,
     );
   }
 }

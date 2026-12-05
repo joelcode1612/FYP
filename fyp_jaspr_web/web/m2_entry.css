@@ -1,0 +1,288 @@
+/* SiteWise — Stage 2 M2 pre-questionnaire entry UI.
+   Scoped strictly to .m2-entry. The linked questionnaire and every other
+   assessment stage keep their existing presentation. Loaded after the compact
+   responsive sheet so the site's existing !important overrides cannot leak
+   into this card. */
+
+.m2-entry,
+.m2-entry * {
+  box-sizing: border-box;
+}
+
+.m2-entry {
+  --m2e-action: var(--asw-action, #1744bf);
+  --m2e-action-deep: var(--asw-action-deep, #173b9d);
+  --m2e-action-soft: var(--asw-action-soft, #edf3ff);
+  --m2e-ink: var(--asw-ink, #182235);
+  --m2e-muted: var(--asw-muted, #475569);
+  --m2e-border: var(--asw-border, #e1e8f1);
+  --m2e-soft: var(--asw-soft, #f7f9fd);
+  color: var(--m2e-ink);
+}
+
+.m2-entry__step {
+  display: flex !important;
+  align-items: flex-start !important;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.m2-entry__step-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.m2-entry__kicker {
+  margin: 0 0 2px;
+  color: var(--m2e-action);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.m2-entry__step-title {
+  margin: 0;
+  color: var(--m2e-ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.m2-entry__step-desc {
+  margin: 2px 0 0;
+  color: var(--m2e-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.m2-entry__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--m2e-border);
+  border-radius: 999px;
+  background: var(--m2e-soft);
+  color: var(--m2e-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.m2-entry__card {
+  max-width: 760px;
+  padding: 24px;
+  border: 1px solid var(--m2e-border);
+  border-radius: 16px;
+  background: var(--asw-surface, #fff);
+}
+
+.m2-entry__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--m2e-action-soft);
+  color: var(--m2e-action);
+}
+
+.m2-entry__title {
+  margin: 0;
+  color: var(--m2e-ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.m2-entry__intro {
+  margin: 8px 0 0;
+  color: var(--m2e-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.m2-entry__topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.m2-entry__topic {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--m2e-border);
+  border-radius: 10px;
+}
+
+.m2-entry__topic-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--m2e-soft);
+  color: var(--m2e-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.m2-entry__topic-copy {
+  min-width: 0;
+}
+
+.m2-entry__topic-title {
+  margin: 0;
+  color: var(--m2e-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.m2-entry__topic-detail {
+  margin: 2px 0 0;
+  color: var(--m2e-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.m2-entry__property {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--m2e-border);
+  border-radius: 10px;
+  background: var(--m2e-soft);
+}
+
+.m2-entry__property-label {
+  margin: 0 0 3px;
+  color: var(--m2e-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.m2-entry__property-title {
+  margin: 0;
+  color: var(--m2e-ink);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.m2-entry__property-meta {
+  margin: 2px 0 0;
+  color: var(--m2e-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.m2-entry__note {
+  margin: 0;
+  color: var(--m2e-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.m2-entry__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.m2-entry__actions .btn--primary {
+  background: var(--m2e-action) !important;
+  border-color: var(--m2e-action) !important;
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+.m2-entry__actions .btn--primary:hover,
+.m2-entry__actions .btn--primary:focus-visible {
+  background: var(--m2e-action-deep) !important;
+  border-color: var(--m2e-action-deep) !important;
+}
+
+.m2-entry__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  padding: 24px;
+  text-align: center;
+}
+
+.m2-entry__spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--m2e-border);
+  border-top-color: var(--m2e-action);
+  border-radius: 50%;
+  animation: m2e-spin 0.9s linear infinite;
+}
+
+@keyframes m2e-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.m2-entry__state-title {
+  margin: 0;
+  color: var(--m2e-ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.m2-entry__state-detail {
+  margin: 0;
+  color: var(--m2e-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.m2-entry__state .btn--secondary {
+  border-color: var(--m2e-border) !important;
+  color: var(--m2e-ink) !important;
+}
+
+.m2-entry :is(button, a):focus-visible {
+  outline: 3px solid var(--m2e-action);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .m2-entry__topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .m2-entry__card {
+    padding: 16px;
+  }
+
+  .m2-entry__actions {
+    justify-content: stretch;
+  }
+
+  .m2-entry__actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m2-entry__spinner {
+    animation: none;
+  }
+}

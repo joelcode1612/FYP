@@ -37,6 +37,16 @@ import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.da
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
 
+/// The owner's confirmed ceiling for the final questionnaire.
+///
+/// This is a *pool* maximum, not a respondent-time budget. Adaptive journeys
+/// still present only the questions their routing rules make ready.
+const int kStage4ConfirmedQuestionnaireMaximum = 15;
+
+/// The generation request range the backend accepts today.
+const int kStage4GenerationRequestMinimum = 1;
+const int kStage4GenerationRequestMaximum = 20;
+
 /// The identities one Stage 4 surface is bound to.
 ///
 /// Every field comes from the assessment record the page already holds; none is
@@ -377,6 +387,14 @@ final class Stage4DevelopmentState {
   /// that actually applies rather than a generic hint.
   String get confirmBlockReason {
     if (confirming) return 'A confirmation pass is already running.';
+    final overMaximum =
+        selectedQuestionIds.length - kStage4ConfirmedQuestionnaireMaximum;
+    if (overMaximum > 0) {
+      return '${selectedQuestionIds.length} questions are selected, but the '
+          'confirmed questionnaire maximum is '
+          '$kStage4ConfirmedQuestionnaireMaximum. Deselect $overMaximum before '
+          'confirming; required measurements will not be dropped automatically.';
+    }
     if (selectedQuestionIds.isEmpty) {
       return 'No question is ticked. Tick the questions you want in the '
           'confirmed pool before confirming.';
@@ -483,33 +501,61 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   int _consentQuantity = 0;
   String? _consentRequestId;
   int _pollEpoch = 0;
-  Future<void> refreshQuestions() async {
+
+  /// Revisions this notifier has already refreshed after its own write.
+  ///
+  /// The component's change-sync listener would otherwise re-read the same
+  /// candidate list the write handler just re-read. The revision is consumed
+  /// once; every later write still schedules its own refresh.
+  final Map<String, int> _handledChangeRevisions = {};
+
+  bool consumeHandledAssessmentChange(String assessmentId) {
+    final handled = _handledChangeRevisions[assessmentId] ?? 0;
+    if (handled <= 0) return false;
+    _handledChangeRevisions.remove(assessmentId);
+    return handled >=
+        AssessmentChangeBus.instance.revisionOf(assessmentId);
+  }
+
+  /// Re-reads only the question list and the counts derived from it.
+  ///
+  /// Returns the authoritative candidates so a caller can report the outcome of
+  /// an operation without issuing a second candidate request. Concurrent calls
+  /// collapse onto the one in flight; a failed read keeps the existing cards
+  /// and their locally entered intentions visible and offers Retry in the UI.
+  Future<List<QgCandidate>?> refreshQuestions() async {
     final args = state.binding;
-    if (args == null || _progressReadBusy) return;
+    if (args == null || _progressReadBusy) return null;
     final epoch = _pollEpoch;
     _progressReadBusy = true;
+    if (!state.loading) {
+      state = state.copyWith(refreshing: true);
+    }
     try {
       final result = await _ports.stageFourFive.candidates(
         assessmentId: args.assessmentId,
       );
-      if (!ref.mounted || state.binding != args || epoch != _pollEpoch) return;
+      if (!ref.mounted || state.binding != args || epoch != _pollEpoch) {
+        return null;
+      }
       if (!result.ok) {
+        final preserved = _project(state.questions.map((q) => q.candidate).toList());
         state = state.copyWith(
           questions: [
-            for (final question in state.questions)
+            for (final question in preserved)
               Stage4Question(
                 candidate: question.candidate,
                 objectiveId: question.objectiveId,
                 eligibleForSelection: false,
                 blockedReason:
-                    'Saved eligibility could not be verified. Refresh saved questions before changing the selection.',
+                    'Saved eligibility could not be verified. Retry the refresh before changing the selection.',
                 intentionOverride: question.intendedAnswer,
               ),
           ],
           questionsError:
               'Saved questions may be out of date. ${result.failure?.message ?? 'Read failed.'}',
         );
-        return;
+        return null;
       }
       final byId = {
         for (final candidate in result.value!) candidate.candidateId: candidate,
@@ -518,6 +564,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       final previouslyVisible = state.questions
           .map((q) => q.candidateId)
           .toSet();
+      final availableIds = byId.keys.toSet();
       state = state.copyWith(
         questions: _project(candidates),
         questionsRead: true,
@@ -535,19 +582,22 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
           approvedAdditionalCount: state.objectives.approvedAdditionalCount,
           heldCount: state.objectives.heldCount,
         ),
+        // Drop ids the authoritative list no longer contains; keep a local
+        // deselection for a candidate that is still present, and hydrate only
+        // newly visible selections from the server.
         selectedQuestionIds: {
-          ...state.selectedQuestionIds,
-          ...candidates
-              .where(
-                (c) =>
-                    c.selectionActive &&
-                    !previouslyVisible.contains(c.candidateId),
-              )
-              .map((c) => c.candidateId),
+          for (final id in state.selectedQuestionIds)
+            if (availableIds.contains(id)) id,
+          for (final candidate in candidates)
+            if (candidate.selectionActive &&
+                !previouslyVisible.contains(candidate.candidateId))
+              candidate.candidateId,
         },
       );
+      return candidates;
     } finally {
       _progressReadBusy = false;
+      if (ref.mounted) state = state.copyWith(refreshing: false);
     }
   }
 
@@ -567,7 +617,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     }());
   }
 
-  final Map<String, List<String>> _v7Intentions = {};
+  final Map<String, List<String>> _intentionOverrides = {};
   Stage4DevelopmentPorts get _ports => ref.read(stage4DevelopmentPortsProvider);
 
   @override
@@ -584,7 +634,14 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   void _announcePersistedChange(String reason) {
     final marketplaceId = state.marketplaceAssessmentId;
     if (marketplaceId == null || marketplaceId.isEmpty) return;
-    AssessmentChangeBus.instance.notify(marketplaceId, reason: reason);
+    final revision = AssessmentChangeBus.instance.notify(
+      marketplaceId,
+      reason: reason,
+    );
+    // This notifier re-reads the candidate list as part of the write. Mark the
+    // revision so the mounted Stage 4 listener does not issue the same read a
+    // second time; other listeners (the workspace stepper) still see it.
+    _handledChangeRevisions[marketplaceId] = revision;
   }
 
   /// Binds to one marketplace assessment and reads its objective set.
@@ -1042,23 +1099,53 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// Ordered by objective, then newest first within an objective: the reference
   /// groups the cards by objective, and a retry that produced a second candidate
   /// for one objective belongs directly under the first.
-  List<Stage4Question> _project(List<QgCandidate> candidates) {
+  List<Stage4Question> _project(List<QgCandidate> candidates) =>
+      _projectWithPreservedIntentions(candidates);
+
+  /// Re-projects candidates without losing a locally recorded expected answer.
+  ///
+  /// A refresh replaces the candidate envelope; the owner's typed intention is
+  /// page state until the server accepts it. Keeping it here means a read after
+  /// a review, a recovery round or a confirmation never clears a valid answer.
+  List<Stage4Question> _projectWithPreservedIntentions(
+    List<QgCandidate> candidates,
+  ) {
+    final previous = <String, List<String>>{
+      for (final question in state.questions)
+        if (question.intendedAnswer.isNotEmpty)
+          question.candidateId: question.intendedAnswer,
+    };
     final ordered = [...candidates]
       ..sort((a, b) {
         final byObjective = a.objectiveId.compareTo(b.objectiveId);
         if (byObjective != 0) return byObjective;
         return (b.createdAt ?? '').compareTo(a.createdAt ?? '');
       });
-    return [for (final candidate in ordered) _question(candidate)];
+    return [
+      for (final candidate in ordered)
+        _question(
+          candidate,
+          preservedIntention:
+              _intentionOverrides[candidate.candidateId] ??
+              (candidate.review.expectedOptionCodes.isEmpty
+                  ? previous[candidate.candidateId]
+                  : null),
+        ),
+    ];
   }
 
-  Stage4Question _question(QgCandidate candidate) {
+  Stage4Question _question(
+    QgCandidate candidate, {
+    List<String>? preservedIntention,
+  }) {
+    final intention =
+        _intentionOverrides[candidate.candidateId] ?? preservedIntention;
     if (candidate.candidateId.startsWith('v7:')) {
       return Stage4Question(
         candidate: candidate,
         objectiveId: candidate.objectiveId,
         eligibleForSelection: candidate.eligibleForSelection == true,
-        intentionOverride: _v7Intentions[candidate.candidateId],
+        intentionOverride: intention,
         blockedReason: candidate.selectionBlockers.join(', '),
       );
     }
@@ -1091,6 +1178,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       objectiveId: candidate.objectiveId,
       eligibleForSelection: reason.isEmpty,
       blockedReason: reason,
+      intentionOverride: intention,
     );
   }
 
@@ -1137,9 +1225,12 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   void setQuantity(int quantity) {
     if (state.generating || state.consentBusy || state.consentRequired != null)
       return;
-    // Clamped to the range the server accepts (1–20). A value outside it is a
-    // request the server refuses, and the control cannot express it anyway.
-    final next = quantity.clamp(1, 20);
+    // Clamped to the range the backend accepts today (1–20). This is the
+    // generated-candidate request, not the 15-question final pool ceiling.
+    final next = quantity.clamp(
+      kStage4GenerationRequestMinimum,
+      kStage4GenerationRequestMaximum,
+    );
     state = state.copyWith(quantity: next, clearGenerationMessage: true);
   }
 
@@ -1217,27 +1308,15 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
 
     final batch = result.value!;
     // Re-read rather than reconstruct: the batch reports what it attempted, and
-    // only the candidate list says what is actually persisted. Building the
-    // cards from the batch response is how a refused objective would render as
-    // an empty question rather than as a refusal.
-    final refreshed = await _ports.stageFourFive.candidates(
-      assessmentId: args.assessmentId,
-    );
+    // only the candidate list says what is actually persisted. The shared
+    // refresh deduplicates this against the progress poller's read.
+    await refreshQuestions();
     if (!ref.mounted) return;
-
-    final candidates = refreshed.ok ? refreshed.value! : const <QgCandidate>[];
     state = state.copyWith(
       generating: false,
       batch: batch,
       generationFailed: batch.shortfall > 0 && batch.questionsReturned == 0,
       generationMessage: _batchSentence(batch),
-      questions: refreshed.ok ? _project(candidates) : state.questions,
-      questionsRead: refreshed.ok,
-      questionsError: refreshed.ok
-          ? null
-          : refreshed.failure?.message ??
-                'The generated questions could not be re-read after the batch.',
-      clearQuestionsError: refreshed.ok,
       confirmLines: const [],
       confirmed: false,
     );
@@ -1347,9 +1426,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       return;
     }
     final run = result.value!;
-    final refreshed = await _ports.stageFourFive.candidates(
-      assessmentId: args.assessmentId,
-    );
+    // The post-dispatch read at the top of this method may already have picked
+    // these rows up. The guarded refresh collapses the two into one request.
+    await refreshQuestions();
     if (!ref.mounted || state.binding != args) return;
     state = state.copyWith(
       generating: false,
@@ -1374,10 +1453,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       generationMessage:
           '${run.generatedCount} new questions saved. Review them below.',
       generationFailed: false,
-      questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
-      questionsRead: refreshed.ok,
-      questionsError: refreshed.ok ? null : refreshed.failure?.message,
-      clearQuestionsError: refreshed.ok,
     );
   }
 
@@ -1543,13 +1618,17 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     final args = state.binding;
     if (args == null || state.busyQuestionId != null) return;
     if (candidateId.startsWith('v7:')) {
-      _v7Intentions[candidateId] = codes;
+      _intentionOverrides[candidateId] = codes;
       state = state.copyWith(
         questions: _project(state.questions.map((q) => q.candidate).toList()),
         confirmed: false,
       );
       return;
     }
+    // Remember the typed intention before the write so a subsequent refresh -
+    // whether from this call, the progress poller or the change bus - cannot
+    // clear it while the server round-trip is in flight.
+    _intentionOverrides[candidateId] = codes;
     state = state.copyWith(busyQuestionId: candidateId);
     final result = await _ports.stageFourFive.setExpectedAnswer(
       assessmentId: args.assessmentId,
@@ -1570,21 +1649,12 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       );
       return;
     }
-    final refreshed = await _ports.stageFourFive.candidates(
-      assessmentId: args.assessmentId,
-    );
+    // One authoritative read, through the shared guarded refresh. The local
+    // intention survives it through _intentionOverrides.
+    await refreshQuestions();
     if (!ref.mounted) return;
     state = state.copyWith(
       clearBusyQuestion: true,
-      questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
-      // A refresh that fails is stated, never swallowed: the card would
-      // otherwise show a review state the server has already moved past.
-      questionsError: refreshed.ok
-          ? null
-          : refreshed.failure?.message ??
-                'The question list could not be refreshed. Reload the page '
-                    'before acting on it.',
-      clearQuestionsError: refreshed.ok,
       questionErrors: {
         for (final entry in state.questionErrors.entries)
           if (entry.key != candidateId) entry.key: entry.value,
@@ -1615,23 +1685,14 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       );
       return;
     }
-    final refreshed = await _ports.stageFourFive.candidates(
-      assessmentId: args.assessmentId,
-    );
+    await refreshQuestions();
     if (!ref.mounted || state.binding != args) return;
     state = state.copyWith(
       clearBusyQuestion: true,
-      questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
       questionErrors: {
         for (final entry in state.questionErrors.entries)
           if (entry.key != candidateId) entry.key: entry.value,
       },
-      questionsError: refreshed.ok
-          ? null
-          : refreshed.failure?.message ??
-                'The question list could not be refreshed. Reload the page '
-                    'before acting on it.',
-      clearQuestionsError: refreshed.ok,
     );
   }
 
@@ -1664,19 +1725,10 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     // A rejection can remove the last coverage for an objective, so the shared
     // indicator must be allowed to fall back from blue as well as rise to it.
     _announcePersistedChange('stage4-question-rejected');
-    final refreshed = await _ports.stageFourFive.candidates(
-      assessmentId: args.assessmentId,
-    );
+    await refreshQuestions();
     if (!ref.mounted) return;
     state = state.copyWith(
       clearBusyQuestion: true,
-      questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
-      questionsError: refreshed.ok
-          ? null
-          : refreshed.failure?.message ??
-                'The question list could not be refreshed. Reload the page '
-                    'before acting on it.',
-      clearQuestionsError: refreshed.ok,
       selectedQuestionIds: {...state.selectedQuestionIds}..remove(candidateId),
     );
   }
@@ -1959,18 +2011,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     Map<String, String> errors,
   ) async {
     if (!ref.mounted) return;
-    final refreshed = await _ports.stageFourFive.candidates(
-      assessmentId: args.assessmentId,
-    );
+    await refreshQuestions();
     if (!ref.mounted || state.binding != args) return;
 
     // A failed refresh is said out loud. Silently keeping the old list would
-    // show a selection state the server has already moved past.
-    final refreshError = refreshed.ok
-        ? null
-        : refreshed.failure?.message ??
-              'The question list could not be refreshed after confirmation. '
-                  'Reload the page before acting on it.';
+    // show a selection state the server has already moved past. The shared
+    // refresh already placed the recoverable message on state.
+    final refreshError = state.questionsError;
 
     final verification = await _verifyConfirmedPool(args, selected);
     if (!ref.mounted) return;
@@ -1993,7 +2040,6 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       confirming: false,
       confirmLines: lines,
       questionErrors: errors,
-      questions: refreshed.ok ? _project(refreshed.value!) : state.questions,
       questionsError: refreshError,
       clearQuestionsError: refreshError == null,
       confirmed: verification.allConfirmed && errors.isEmpty,

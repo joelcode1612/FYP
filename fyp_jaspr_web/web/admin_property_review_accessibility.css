@@ -200,6 +200,11 @@
   outline: 2px solid var(--admin-focus);
   outline-offset: 2px;
 }
+.app-shell--admin .li-state {
+  min-height: 96px;
+  justify-content: center;
+  color: var(--muted);
+}
 .app-shell--admin .li-stat-grid.li-overview-stats {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

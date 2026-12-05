@@ -1,4 +1,5 @@
 // SITEWISE_OWNER_PROPERTIES_COMPACT_V2
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -70,6 +71,16 @@ class _ProviderPropertyDetailMobilePageState
     extends ConsumerState<ProviderPropertyDetailMobilePage> {
   Future<_DetailData>? _future;
   Future<LocationAnalysis>? _locationFuture;
+
+  /// True while a background revalidation is in flight. The last good
+  /// [_future] stays mounted so the current tab and scroll offset survive.
+  bool _refreshing = false;
+  int _loadRevision = 0;
+
+  /// Revalidates this property when the app resumes. A change made on another
+  /// device does not bump the local revision, so a local mutation signal alone
+  /// cannot satisfy cross-device synchronisation.
+  AppLifecycleListener? _lifecycle;
   bool _busy = false;
   int _selectedTab = 0;
   int _radiusMetres = 500;
@@ -77,27 +88,65 @@ class _ProviderPropertyDetailMobilePageState
   @override
   void initState() {
     super.initState();
-    _load();
+    ServiceLocator.listingsRevision.addListener(_onWorkspaceMutation);
+    _lifecycle = AppLifecycleListener(onResume: _load);
+    _load(resetTab: true);
   }
 
-  /// Bump the shared workspace revision so Home / Assigned Properties / task
-  /// cards re-read the accepted assignment instead of keeping stale evidence.
-  void _bumpRevision() => ServiceLocator.listingsRevision.value++;
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    ServiceLocator.listingsRevision.removeListener(_onWorkspaceMutation);
+    super.dispose();
+  }
 
-  Future<void> _load() async {
+  /// Only a confirmed backend mutation reaches the shared revision. A plain
+  /// tab switch or navigation return does not, so neither does this reload.
+  /// The property id guard stops an unrelated listing from resetting this
+  /// screen's tab or scroll position.
+  void _onWorkspaceMutation() {
+    final mutated = ServiceLocator.lastMutatedPropertyId;
+    if (mutated != null && mutated != widget.listingId) return;
+    unawaited(_load());
+  }
+
+  Future<void> _load({bool resetTab = false}) async {
+    final revision = ++_loadRevision;
     final role = ref.read(authNotifierProvider).user?.role ?? AppRole.owner;
     final request = _loadDetail(role);
     // Public analysis is never requested speculatively. It starts only when
     // the loaded row is approved AND published and the Extra tab is selected.
-    _locationFuture = null;
+    // On a background refresh the existing tab is preserved, so keep its
+    // already-resolved analysis instead of clearing it.
+    if (resetTab) _locationFuture = null;
     if (!mounted) return;
-    // A block body is required: an arrow-bodied assignment returns the Future
-    // itself, and Flutter's setState rejects that with a red error screen.
-    setState(() {
-      _future = request;
-      _selectedTab = 0;
-    });
-    await settleRefresh(request);
+    final initial = _future == null;
+    if (initial) {
+      setState(() {
+        _future = request;
+        if (resetTab) _selectedTab = 0;
+      });
+    } else {
+      setState(() => _refreshing = true);
+    }
+    try {
+      final data = await request;
+      // An older response may settle after a newer one; never let it publish.
+      if (!mounted || revision != _loadRevision) return;
+      // Swap in a completed future only on success. The FutureBuilder keeps
+      // the previous data until then, so no tab, scroll or unsaved input is
+      // reset by a background read.
+      setState(() {
+        _future = Future<_DetailData>.value(data);
+        _refreshing = false;
+        if (resetTab) _selectedTab = 0;
+      });
+    } on Object {
+      if (!mounted || revision != _loadRevision) return;
+      // A failed refresh must not replace valid content with an error card
+      // claiming the listing disappeared. Keep the last good snapshot.
+      setState(() => _refreshing = false);
+    }
   }
 
   /// Re-checks public eligibility on every build (open, refresh, returning
@@ -342,7 +391,6 @@ class _ProviderPropertyDetailMobilePageState
                 : null,
             onRetry: _load,
             onSaved: _load,
-            onEdited: _bumpRevision,
           );
         },
       );
@@ -354,396 +402,422 @@ class _ProviderPropertyDetailMobilePageState
             ? 'Property Verification'
             : 'Property Details',
       ),
-      body: RefreshIndicator(
-        color: SitewiseColors.action,
-        onRefresh: _load,
-        child: FutureBuilder<_DetailData>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return providerLoadingView();
-            }
-            if (snapshot.hasError) {
-              final error = snapshot.error!;
-              return providerContent(
-                children: [
-                  if (isMfaRequired(error))
-                    ProviderMfaGate(onReload: _load)
-                  else
-                    ProviderMessage(
-                      title: 'This listing could not be opened',
-                      body: readableFailure(
-                        error,
-                        fallback: 'Unable to open this listing.',
-                      ),
-                      onRetry: _load,
+      body: Stack(
+        children: [
+          RefreshIndicator(
+            color: SitewiseColors.action,
+            onRefresh: _load,
+            child: FutureBuilder<_DetailData>(
+              future: _future,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  // Only the initial read owns this state: a background refresh
+                  // keeps the completed [_future] mounted until success.
+                  return providerLoadingView();
+                }
+                if (snapshot.hasError) {
+                  final error = snapshot.error!;
+                  return providerContent(
+                    children: [
+                      if (isMfaRequired(error))
+                        ProviderMfaGate(onReload: _load)
+                      else
+                        ProviderMessage(
+                          title: 'This listing could not be opened',
+                          body: readableFailure(
+                            error,
+                            fallback: 'Unable to open this listing.',
+                          ),
+                          onRetry: _load,
+                        ),
+                    ],
+                  );
+                }
+                final data = snapshot.data!;
+                final listing = data.listing;
+                final location = data.owner;
+                final workflow = OwnerWorkflow.of(listing);
+                _syncEligibility(listing);
+                return providerContent(
+                  children: [
+                    _propertyHero(
+                      listing,
+                      workflow: data.agent == null ? workflow : null,
                     ),
-                ],
-              );
-            }
-            final data = snapshot.data!;
-            final listing = data.listing;
-            final location = data.owner;
-            final workflow = OwnerWorkflow.of(listing);
-            _syncEligibility(listing);
-            return providerContent(
-              children: [
-                _propertyHero(
-                  listing,
-                  workflow: data.agent == null ? workflow : null,
-                ),
-                _photoGallery(data),
-                if (data.agent != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: _section('Property management', [
-                      _factRow('Property status', _listingStatus(listing)),
-                      _factRow('Photographs', listing.photoEvidenceLabel),
-                      _factRow(
-                        'Rental availability',
-                        data.agent!.facts?.availability ?? 'Not provided',
+                    _photoGallery(data),
+                    if (data.agent != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: _section('Property management', [
+                          _factRow('Property status', _listingStatus(listing)),
+                          _factRow('Photographs', listing.photoEvidenceLabel),
+                          _factRow(
+                            'Rental availability',
+                            data.agent!.facts?.availability ?? 'Not provided',
+                          ),
+                          _factRow(
+                            'Inspection',
+                            listing.inspectionProgressDisplay,
+                          ),
+                          _factRow('Panorama', listing.panoramaEvidenceLabel),
+                          if (listing.lockedForEditing)
+                            const Row(
+                              children: [
+                                Icon(Icons.lock_outline, size: 18),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'This property is read-only while protected by its current review or approval status.',
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ]),
                       ),
-                      _factRow('Inspection', listing.inspectionProgressDisplay),
-                      _factRow('Panorama', listing.panoramaEvidenceLabel),
-                      if (listing.lockedForEditing)
-                        const Row(
-                          children: [
-                            Icon(Icons.lock_outline, size: 18),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'This property is read-only while protected by its current review or approval status.',
+                    const SizedBox(height: 12),
+                    // Before approval AND publication the Extra tab does not
+                    // exist at all — not even disabled — and public analysis is
+                    // never requested.
+                    if (workflow.showExtra) ...[
+                      SegmentedButton<int>(
+                        segments: const [
+                          ButtonSegment(value: 0, label: Text('Basic')),
+                          ButtonSegment(value: 1, label: Text('Extra')),
+                        ],
+                        selected: {_selectedTab},
+                        onSelectionChanged: (value) => setState(() {
+                          _selectedTab = value.first;
+                          _syncEligibility(listing);
+                        }),
+                        style: const ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (!workflow.showExtra || _selectedTab == 0) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _metricTile(
+                              'MONTHLY RENT',
+                              listing.rentDisplay,
+                              Icons.payments_outlined,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _metricTile(
+                              'BUILT-UP AREA',
+                              listing.sizeDisplay,
+                              Icons.square_foot_outlined,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _section('Property information', [
+                        _factRow(
+                          'Property type',
+                          listing.propertyType ?? 'Not provided',
+                        ),
+                        if (listing.psfDisplay.isNotEmpty)
+                          _factRow('Rental rate', listing.psfDisplay),
+                        _factRow(
+                          'Address verification',
+                          switch (data.owner?.addressValidationStatus) {
+                            'validated' => 'Validated',
+                            'partially_validated' => 'Partially validated',
+                            'unconfirmed' => 'Unconfirmed',
+                            _ => 'Not reported',
+                          },
+                        ),
+                        _factRow(
+                          'Publication',
+                          listing.isPublished ? 'Published' : 'Not published',
+                        ),
+                        _factRow('Management', data.management.display),
+                        if (data.agent?.owner != null)
+                          _factRow(
+                            'Property owner',
+                            data.agent!.owner!.displayName.isEmpty
+                                ? 'Not recorded'
+                                : data.agent!.owner!.displayName,
+                          ),
+                        _factRow('Built-up area', listing.sizeDisplay),
+                        _factRow(
+                          'Floor level',
+                          data.owner?.floorDescription ??
+                              data.agent?.facts?.floorDescription ??
+                              'Not provided',
+                        ),
+                        _factRow(
+                          'Unit position',
+                          data.owner?.unitPosition ??
+                              data.agent?.facts?.unitPosition ??
+                              'Not provided',
+                        ),
+                        _factRow(
+                          'Shop frontage',
+                          _feet(
+                            data.owner?.frontageFt ??
+                                data.agent?.facts?.frontageFt,
+                          ),
+                        ),
+                        _factRow(
+                          'Furnishing',
+                          data.owner?.furnishing ??
+                              data.agent?.facts?.furnishing ??
+                              'Not provided',
+                        ),
+                        _factRow(
+                          'Owner-declared parking',
+                          _ownerParking(
+                            data.owner?.hasParking ??
+                                data.agent?.facts?.hasParking,
+                          ),
+                        ),
+                        _factRow(
+                          'Availability',
+                          data.owner?.availability ??
+                              data.agent?.facts?.availability ??
+                              'Not provided',
+                        ),
+                        _factRow(
+                          'Minimum rental period',
+                          _lease(
+                            data.owner?.leaseDurationMonths ??
+                                data.agent?.facts?.leaseDurationMonths,
+                            data.owner?.leaseDurationNegotiable ??
+                                data.agent?.facts?.leaseDurationNegotiable,
+                          ),
+                        ),
+                        _factRow(
+                          'Available from',
+                          data.owner?.availableFrom ??
+                              data.agent?.facts?.availableFrom ??
+                              'Not provided',
+                        ),
+                        _factRow(
+                          'Rental deposit',
+                          _money(
+                            data.owner?.rentalDepositMyr ??
+                                data.agent?.facts?.rentalDepositMyr,
+                          ),
+                        ),
+                        _factRow(
+                          'Land tenure',
+                          data.owner?.tenure ??
+                              data.agent?.facts?.tenure ??
+                              'Not provided',
+                        ),
+                        _factRow(
+                          'Property title type',
+                          data.owner?.titleType ??
+                              data.agent?.facts?.titleType ??
+                              'Not provided',
+                        ),
+                        _factRow(
+                          'Landlord F&B permission (owner-declared)',
+                          data.owner?.landlordFnbPermission ??
+                              data.agent?.facts?.landlordFnbPermission ??
+                              'Not provided',
+                        ),
+                        if (data.agent?.photos.isNotEmpty ?? false)
+                          _factRow(
+                            'Photographs',
+                            '${data.agent!.photos.length} available',
+                          ),
+                      ]),
+                      if ((data.owner?.description ?? '')
+                          .trim()
+                          .isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        _section('Description', [
+                          Text(
+                            data.owner!.description!,
+                            style: const TextStyle(
+                              fontFamily: kFontFamily,
+                              fontSize: 14,
+                              height: 1.55,
+                              color: SitewiseM3.ink,
+                            ),
+                          ),
+                        ]),
+                      ],
+                      if (location?.latitude != null &&
+                          location?.longitude != null) ...[
+                        const SizedBox(height: 12),
+                        _propertyMap(
+                          location!.latitude!,
+                          location.longitude!,
+                          showRadius: workflow.showExtra,
+                        ),
+                      ],
+                      ..._ownerWorkflowSections(data, workflow),
+                    ] else ...[
+                      SegmentedButton<int>(
+                        segments: const [
+                          ButtonSegment(value: 500, label: Text('500 m')),
+                          ButtonSegment(value: 1000, label: Text('1 km')),
+                        ],
+                        selected: {_radiusMetres},
+                        onSelectionChanged: (value) =>
+                            setState(() => _radiusMetres = value.first),
+                        style: const ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (_locationFuture == null)
+                        const ProviderCard(
+                          title: 'Location intelligence',
+                          child: Text(
+                            'Public location analysis is loading for this published property.',
+                          ),
+                        )
+                      else
+                        FutureBuilder<LocationAnalysis>(
+                          future: _locationFuture,
+                          builder: (context, result) => result.hasError
+                              ? const ProviderCard(
+                                  title: 'Location intelligence',
+                                  child: Text(
+                                    'Location analysis is unavailable right now.',
+                                  ),
+                                )
+                              : result.connectionState != ConnectionState.done
+                              ? const ProviderCard(
+                                  title: 'Location intelligence',
+                                  child: LinearProgressIndicator(),
+                                )
+                              : result.data == null
+                              ? const ProviderCard(
+                                  title: 'Location intelligence',
+                                  child: Text('No analysis was returned.'),
+                                )
+                              : _locationDashboard(result.data!),
+                        ),
+                      const SizedBox(height: 12),
+                      if (data.agent != null)
+                        ProviderPanoramaTourSection(
+                          key: ValueKey(listing.id),
+                          propertyId: listing.id,
+                          onStartCapture: null,
+                          readOnly: true,
+                        ),
+                    ],
+                    const SizedBox(height: 20),
+                    if (data.agent != null)
+                      ProviderCardActions(
+                        actions: [
+                          ProviderCardAction(
+                            label: listing.lockedForEditing
+                                ? 'View inspection'
+                                : 'Inspect property',
+                            icon: Icons.fact_check_outlined,
+                            onPressed: () async {
+                              // ONE verification screen per property. Replacing the
+                              // detail route avoids stacking a second inspection
+                              // page (and a second Scaffold) on top of this one;
+                              // back returns to the list the Agent came from.
+                              await Navigator.of(context).pushReplacementNamed(
+                                '/provider/inspection',
+                                arguments: '${listing.id}',
+                              );
+                            },
+                            emphasis: ProviderCardActionEmphasis.primary,
+                          ),
+                          if (listing.canEdit)
+                            ProviderCardAction(
+                              label: 'Propose a change',
+                              icon: Icons.edit_note_rounded,
+                              onPressed: _busy ? null : _requestChange,
+                            ),
+                        ],
+                      )
+                    else
+                      ProviderCardActions(
+                        actions: <ProviderCardAction>[
+                          if (workflow.canEdit)
+                            ProviderCardAction(
+                              label: 'Edit listing',
+                              icon: Icons.edit_outlined,
+                              onPressed: _busy
+                                  ? null
+                                  : () => Navigator.of(context)
+                                        .pushNamed(
+                                          '/provider/add-property',
+                                          arguments: '${widget.listingId}',
+                                        )
+                                        .then((_) {
+                                          if (mounted) _load();
+                                        }),
+                              emphasis: ProviderCardActionEmphasis.primary,
+                            ),
+                          if (workflow.action != OwnerAction.none &&
+                              workflow.action != OwnerAction.edit &&
+                              workflow.action != OwnerAction.viewListing)
+                            ProviderCardAction(
+                              label: workflow.action.label,
+                              icon: workflow.action.icon,
+                              onPressed: () => _openWorkflow(listing, workflow),
+                              emphasis: workflow.canEdit
+                                  ? ProviderCardActionEmphasis.secondary
+                                  : ProviderCardActionEmphasis.primary,
+                            ),
+                          if (workflow.action == OwnerAction.viewListing)
+                            ProviderCardAction(
+                              label: 'View Listing',
+                              icon: Icons.public_outlined,
+                              onPressed: () => Navigator.of(context).pushNamed(
+                                '/provider/public-preview',
+                                arguments: '${listing.id}',
                               ),
                             ),
-                          ],
-                        ),
-                    ]),
-                  ),
-                const SizedBox(height: 12),
-                // Before approval AND publication the Extra tab does not
-                // exist at all — not even disabled — and public analysis is
-                // never requested.
-                if (workflow.showExtra) ...[
-                  SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 0, label: Text('Basic')),
-                      ButtonSegment(value: 1, label: Text('Extra')),
-                    ],
-                    selected: {_selectedTab},
-                    onSelectionChanged: (value) => setState(() {
-                      _selectedTab = value.first;
-                      _syncEligibility(listing);
-                    }),
-                    style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (!workflow.showExtra || _selectedTab == 0) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _metricTile(
-                          'MONTHLY RENT',
-                          listing.rentDisplay,
-                          Icons.payments_outlined,
-                        ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _metricTile(
-                          'BUILT-UP AREA',
-                          listing.sizeDisplay,
-                          Icons.square_foot_outlined,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _section('Property information', [
-                    _factRow(
-                      'Property type',
-                      listing.propertyType ?? 'Not provided',
-                    ),
-                    if (listing.psfDisplay.isNotEmpty)
-                      _factRow('Rental rate', listing.psfDisplay),
-                    _factRow(
-                      'Address verification',
-                      switch (data.owner?.addressValidationStatus) {
-                        'validated' => 'Validated',
-                        'partially_validated' => 'Partially validated',
-                        'unconfirmed' => 'Unconfirmed',
-                        _ => 'Not reported',
-                      },
-                    ),
-                    _factRow(
-                      'Publication',
-                      listing.isPublished ? 'Published' : 'Not published',
-                    ),
-                    _factRow('Management', data.management.display),
-                    if (data.agent?.owner != null)
-                      _factRow(
-                        'Property owner',
-                        data.agent!.owner!.displayName.isEmpty
-                            ? 'Not recorded'
-                            : data.agent!.owner!.displayName,
-                      ),
-                    _factRow('Built-up area', listing.sizeDisplay),
-                    _factRow(
-                      'Floor level',
-                      data.owner?.floorDescription ??
-                          data.agent?.facts?.floorDescription ??
-                          'Not provided',
-                    ),
-                    _factRow(
-                      'Unit position',
-                      data.owner?.unitPosition ??
-                          data.agent?.facts?.unitPosition ??
-                          'Not provided',
-                    ),
-                    _factRow(
-                      'Shop frontage',
-                      _feet(
-                        data.owner?.frontageFt ?? data.agent?.facts?.frontageFt,
-                      ),
-                    ),
-                    _factRow(
-                      'Furnishing',
-                      data.owner?.furnishing ??
-                          data.agent?.facts?.furnishing ??
-                          'Not provided',
-                    ),
-                    _factRow(
-                      'Owner-declared parking',
-                      _ownerParking(
-                        data.owner?.hasParking ?? data.agent?.facts?.hasParking,
-                      ),
-                    ),
-                    _factRow(
-                      'Availability',
-                      data.owner?.availability ??
-                          data.agent?.facts?.availability ??
-                          'Not provided',
-                    ),
-                    _factRow(
-                      'Minimum rental period',
-                      _lease(
-                        data.owner?.leaseDurationMonths ??
-                            data.agent?.facts?.leaseDurationMonths,
-                        data.owner?.leaseDurationNegotiable ??
-                            data.agent?.facts?.leaseDurationNegotiable,
-                      ),
-                    ),
-                    _factRow(
-                      'Available from',
-                      data.owner?.availableFrom ??
-                          data.agent?.facts?.availableFrom ??
-                          'Not provided',
-                    ),
-                    _factRow(
-                      'Rental deposit',
-                      _money(
-                        data.owner?.rentalDepositMyr ??
-                            data.agent?.facts?.rentalDepositMyr,
-                      ),
-                    ),
-                    _factRow(
-                      'Land tenure',
-                      data.owner?.tenure ??
-                          data.agent?.facts?.tenure ??
-                          'Not provided',
-                    ),
-                    _factRow(
-                      'Property title type',
-                      data.owner?.titleType ??
-                          data.agent?.facts?.titleType ??
-                          'Not provided',
-                    ),
-                    _factRow(
-                      'Landlord F&B permission (owner-declared)',
-                      data.owner?.landlordFnbPermission ??
-                          data.agent?.facts?.landlordFnbPermission ??
-                          'Not provided',
-                    ),
-                    if (data.agent?.photos.isNotEmpty ?? false)
-                      _factRow(
-                        'Photographs',
-                        '${data.agent!.photos.length} available',
-                      ),
-                  ]),
-                  if ((data.owner?.description ?? '').trim().isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    _section('Description', [
-                      Text(
-                        data.owner!.description!,
-                        style: const TextStyle(
-                          fontFamily: kFontFamily,
-                          fontSize: 14,
-                          height: 1.55,
-                          color: SitewiseM3.ink,
-                        ),
-                      ),
-                    ]),
-                  ],
-                  if (location?.latitude != null &&
-                      location?.longitude != null) ...[
-                    const SizedBox(height: 12),
-                    _propertyMap(
-                      location!.latitude!,
-                      location.longitude!,
-                      showRadius: workflow.showExtra,
-                    ),
-                  ],
-                  ..._ownerWorkflowSections(data, workflow),
-                ] else ...[
-                  SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 500, label: Text('500 m')),
-                      ButtonSegment(value: 1000, label: Text('1 km')),
-                    ],
-                    selected: {_radiusMetres},
-                    onSelectionChanged: (value) =>
-                        setState(() => _radiusMetres = value.first),
-                    style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_locationFuture == null)
-                    const ProviderCard(
-                      title: 'Location intelligence',
-                      child: Text(
-                        'Public location analysis is loading for this published property.',
-                      ),
-                    )
-                  else
-                    FutureBuilder<LocationAnalysis>(
-                      future: _locationFuture,
-                      builder: (context, result) => result.hasError
-                          ? const ProviderCard(
-                              title: 'Location intelligence',
-                              child: Text(
-                                'Location analysis is unavailable right now.',
-                              ),
-                            )
-                          : result.connectionState != ConnectionState.done
-                          ? const ProviderCard(
-                              title: 'Location intelligence',
-                              child: LinearProgressIndicator(),
-                            )
-                          : result.data == null
-                          ? const ProviderCard(
-                              title: 'Location intelligence',
-                              child: Text('No analysis was returned.'),
-                            )
-                          : _locationDashboard(result.data!),
-                    ),
-                  const SizedBox(height: 12),
-                  if (data.agent != null)
-                    ProviderPanoramaTourSection(
-                      key: ValueKey(listing.id),
-                      propertyId: listing.id,
-                      onStartCapture: null,
-                      readOnly: true,
-                    ),
-                ],
-                const SizedBox(height: 20),
-                if (data.agent != null)
-                  ProviderCardActions(
-                    actions: [
-                      ProviderCardAction(
-                        label: listing.lockedForEditing
-                            ? 'View inspection'
-                            : 'Inspect property',
-                        icon: Icons.fact_check_outlined,
-                        onPressed: () async {
-                          // ONE verification screen per property. Replacing the
-                          // detail route avoids stacking a second inspection
-                          // page (and a second Scaffold) on top of this one;
-                          // back returns to the list the Agent came from.
-                          await Navigator.of(context).pushReplacementNamed(
-                            '/provider/inspection',
-                            arguments: '${listing.id}',
-                          );
-                        },
-                        emphasis: ProviderCardActionEmphasis.primary,
-                      ),
-                      if (listing.canEdit)
-                        ProviderCardAction(
-                          label: 'Propose a change',
-                          icon: Icons.edit_note_rounded,
-                          onPressed: _busy ? null : _requestChange,
-                        ),
-                    ],
-                  )
-                else
-                  ProviderCardActions(
-                    actions: <ProviderCardAction>[
-                      if (workflow.canEdit)
-                        ProviderCardAction(
-                          label: 'Edit listing',
-                          icon: Icons.edit_outlined,
-                          onPressed: _busy
-                              ? null
-                              : () => Navigator.of(context)
-                                    .pushNamed(
-                                      '/provider/add-property',
-                                      arguments: '${widget.listingId}',
-                                    )
-                                    .then((_) {
-                                      if (mounted) _load();
-                                    }),
-                          emphasis: ProviderCardActionEmphasis.primary,
-                        ),
-                      if (workflow.action != OwnerAction.none &&
-                          workflow.action != OwnerAction.edit &&
-                          workflow.action != OwnerAction.viewListing)
-                        ProviderCardAction(
-                          label: workflow.action.label,
-                          icon: workflow.action.icon,
-                          onPressed: () => _openWorkflow(listing, workflow),
-                          emphasis: workflow.canEdit
-                              ? ProviderCardActionEmphasis.secondary
-                              : ProviderCardActionEmphasis.primary,
-                        ),
-                      if (workflow.action == OwnerAction.viewListing)
-                        ProviderCardAction(
-                          label: 'View Listing',
-                          icon: Icons.public_outlined,
-                          onPressed: () => Navigator.of(context).pushNamed(
-                            '/provider/public-preview',
-                            arguments: '${listing.id}',
-                          ),
-                        ),
-                    ],
-                  ),
-                if (workflow.lockReason != null) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: <Widget>[
-                      const Icon(
-                        Icons.lock_outline,
-                        size: 14,
-                        color: SitewiseM3.muted,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          workflow.lockReason!,
-                          style: const TextStyle(
-                            fontSize: 12,
+                    if (workflow.lockReason != null) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 14,
                             color: SitewiseM3.muted,
                           ),
-                        ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              workflow.lockReason!,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: SitewiseM3.muted,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
-              ],
-            );
-          },
-        ),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (_refreshing)
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SizedBox(
+                height: 2,
+                child: LinearProgressIndicator(
+                  color: SitewiseColors.action,
+                  backgroundColor: Colors.transparent,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

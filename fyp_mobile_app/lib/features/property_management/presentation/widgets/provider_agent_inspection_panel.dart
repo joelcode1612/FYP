@@ -324,11 +324,13 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       error = null;
     });
     try {
-      await ServiceLocator.apiClient.post(
-        '/api/v1/provider-flow/properties/${widget.propertyId}/ownership/confirm',
-        {'document_id': documentId},
+      await ProviderWorkspaceService.confirmOwnershipEvidence(
+        widget.propertyId,
+        documentId,
       );
-      await refresh();
+      // The service owns the shared notification. This screen only re-reads
+      // its own inspection payload; no second revision bump or parent reload.
+      await refresh(loadChecklist: false);
     } catch (e) {
       if (mounted) {
         setState(
@@ -381,11 +383,12 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       error = null;
     });
     try {
-      await ServiceLocator.apiClient.post(
-        '/api/v1/provider-flow/properties/${widget.propertyId}/ownership/request-correction',
-        {'reason': reason},
+      await ProviderWorkspaceService.requestOwnershipCorrection(
+        widget.propertyId,
+        reason,
       );
-      await refresh();
+      // One notification from the service; this is a local re-read only.
+      await refresh(loadChecklist: false);
     } catch (e) {
       if (mounted) {
         setState(
@@ -412,15 +415,12 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         action,
         body ?? {},
       );
-      // Accept/decline change the authoritative assignment and therefore the
-      // parent listing's workflow classification. Re-read the inspection
-      // (status, readiness, can_capture, checklist) AND tell the parent to
-      // reload its listing so readOnly/lockedForEditing cannot stay stale.
+      // The service has already notified the shared revision, so the parent
+      // detail page and dashboard revalidate through that single path. This
+      // screen only re-reads its own inspection payload. Calling onEdited or
+      // onSaved here bumped the revision a second time and fetched the parent
+      // listing twice for the same command.
       await refresh(loadChecklist: true);
-      if (action == 'accept' || action == 'decline') {
-        widget.onEdited?.call();
-        await widget.onSaved?.call();
-      }
     } catch (e) {
       if (mounted) {
         setState(
@@ -537,8 +537,9 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           context,
         ).showSnackBar(const SnackBar(content: Text('Inspection saved.')));
       }
-      await widget.onSaved?.call();
-      // Re-fetch requirements now that the checklist was persisted.
+      // saveInspection already notified the shared revision; the parent page
+      // revalidates from that signal. Re-fetch only this panel's requirements
+      // so progress/readiness cannot stay stale.
       await refresh(loadChecklist: false);
       return true;
     } catch (e) {
@@ -559,32 +560,13 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   /// Approved design: accepting is always an explicit, confirmed action.
   /// The confirmation only gates the call; the backend remains authoritative.
   Future<void> accept() async {
-    final decision = await InspectionConfirmSheet.show(
-      context,
-      title: 'Accept this request?',
-      message:
-          'You will be responsible for reviewing the evidence and completing '
-          'the property inspection. Owner editing becomes restricted according '
-          'to the existing workflow.',
-      confirmLabel: 'Accept request',
-    );
+    final decision = await AgentAssignmentDialogs.accept(context);
     if (decision == null || !decision.confirmed || !mounted) return;
     await command('accept');
   }
 
   Future<void> decline() async {
-    final decision = await InspectionConfirmSheet.show(
-      context,
-      title: 'Decline inspection request?',
-      message:
-          'The Owner will see the declined status. A short reason is required '
-          'by the existing workflow.',
-      confirmLabel: 'Decline request',
-      tone: InspectionTone.danger,
-      noteLabel: 'Response note',
-      noteHint: 'Enter a short reason',
-      noteRequired: true,
-    );
+    final decision = await AgentAssignmentDialogs.decline(context);
     if (decision == null || !decision.confirmed || !mounted) return;
     final note = decision.note?.trim() ?? '';
     if (note.length < 2) return;
@@ -606,7 +588,8 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           ? const TextInputType.numberWithOptions(decimal: true)
           : null,
       onChanged: (_) {
-        widget.onEdited?.call();
+        // Unsaved input is local dirty state. The shared revision is raised
+        // only after the backend confirms the checklist save.
         setState(() => saved = false);
       },
       decoration: InputDecoration(labelText: label),
@@ -634,7 +617,8 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       );
       return;
     }
-    widget.onEdited?.call();
+    // The discrepancy is immediately persisted by save() below, which raises
+    // the shared revision once. Do not mark the form dirty through onEdited.
     setState(() {
       checks[key] = false;
       notes.text = revised;
@@ -653,7 +637,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       // attempt and starts fresh, Resume continues an unfinished attempt, and
       // Review reopens a pending candidate — the capture screen never guesses
       // between them. A completed tour stays available during replacement.
-      await Navigator.of(context).pushNamed(
+      final confirmed = await Navigator.of(context).pushNamed(
         '/owner/capture',
         arguments: ArCaptureRequest(
           propertyId: '${widget.propertyId}',
@@ -662,14 +646,15 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           allowCandidateChanges: allowCandidateChanges,
         ),
       );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _captureOpen = false;
-          tourRevision++;
-        });
+      // `true` is returned only when the stitched panorama was persisted and
+      // confirmed. Opening, cancelling or failing the screen returns null.
+      if (confirmed == true && mounted) {
+        ServiceLocator.notifyPropertyMutation(widget.propertyId);
+        setState(() => tourRevision++);
         await refresh(loadChecklist: false);
       }
+    } finally {
+      if (mounted) setState(() => _captureOpen = false);
     }
   }
 
@@ -1021,6 +1006,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           checks: checks,
           checkLabels: labels,
           blockers: submissionBlockers,
+          showOutstandingRequirementsCard: false,
           awaitingOwner: ownershipCorrectionReason != null,
           panoramaId: panoramaId,
           ownershipProofStatus: listing.ownershipProofStatus,
@@ -2111,7 +2097,8 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                       onChanged: busy || !editable
                           ? null
                           : (value) {
-                              widget.onEdited?.call();
+                              // Local dirty state only; no shared invalidation
+                              // until save() receives a successful response.
                               setState(() {
                                 checks[entry.key] = value ?? false;
                                 saved = false;

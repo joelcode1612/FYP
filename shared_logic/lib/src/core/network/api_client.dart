@@ -8,7 +8,7 @@
 /// `ApiUserRepository` consumes this port; the demo-data repositories do not.
 /// A non-2xx response throws, so callers surface their normal error state.
 abstract class ApiClient {
-  Future<Map<String,dynamic>> put(String path,Map<String,dynamic> body) =>
+  Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body) =>
       throw UnsupportedError('This transport does not support PUT.');
   Future<Map<String, dynamic>> get(String path, {Map<String, String>? query});
 
@@ -28,6 +28,34 @@ abstract class ApiClient {
     required List<int> bytes,
     required String contentType,
   });
+
+  /// Multipart upload with an explicit HTTP method.
+  ///
+  /// Property-photo replacement uses `PUT`; existing callers keep using
+  /// [uploadMultipart] (`POST`). Transports that only implement POST inherit
+  /// this default and reject any other method, so test fakes do not need a new
+  /// member.
+  Future<Map<String, dynamic>> uploadMultipartWithMethod(
+    String path, {
+    required String method,
+    required Map<String, String> fields,
+    required String fileField,
+    required String filename,
+    required List<int> bytes,
+    required String contentType,
+  }) {
+    if (method == 'POST') {
+      return uploadMultipart(
+        path,
+        fields: fields,
+        fileField: fileField,
+        filename: filename,
+        bytes: bytes,
+        contentType: contentType,
+      );
+    }
+    throw UnsupportedError('This transport does not support $method uploads.');
+  }
 
   /// Multipart upload from a file path, streamed by the transport.
   ///

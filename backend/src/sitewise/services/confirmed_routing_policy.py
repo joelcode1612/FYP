@@ -150,8 +150,13 @@ def execution_contract_readiness(session,engine,*,actor_id,assessment_id,expecte
         checked=assemble(session,engine,actor_id=actor_id,assessment_id=assessment_id,expected_revision=expected_revision)
         routing_blockers=[b['reason'] for b in checked.get('blockers',[])]
     draft=_execution_policy_draft(session,context,actor_id,assessment_id) if context else None
+    from sitewise.services.confirmed_question_pool import (
+        CONFIRMED_POOL_QUANTITY_POLICY, MAX_CONFIRMED_QUESTIONS,
+    )
     return {'contract_version':'egd-execution-readiness/1','assessment_id':str(assessment_id),
         'revision':expected_revision,'confirmed_question_count':len(questions),
+        'maximum_confirmed_questions':MAX_CONFIRMED_QUESTIONS,
+        'quantity_policy':CONFIRMED_POOL_QUANTITY_POLICY,
         'context_digest':context.digest() if context else None,'pool_confirmation_id':pool['confirmation_id'],
         'supported_modes':['LEGACY_TRAVERSAL/1','EGD_CS_READY_SET/1'],
         'future_compilation_mode':'EGD_CS_READY_SET/1' if adopted else 'LEGACY_TRAVERSAL/1',

@@ -86,6 +86,29 @@ class WebApiClient implements ApiClient {
   );
 
   @override
+  Future<Map<String, dynamic>> uploadMultipartWithMethod(
+    String path, {
+    required String method,
+    required Map<String, String> fields,
+    required String fileField,
+    required String filename,
+    required List<int> bytes,
+    required String contentType,
+  }) {
+    if (method == 'POST') {
+      return uploadMultipart(
+        path,
+        fields: fields,
+        fileField: fileField,
+        filename: filename,
+        bytes: bytes,
+        contentType: contentType,
+      );
+    }
+    throw UnsupportedError('The web client does not support $method uploads.');
+  }
+
+  @override
   Future<Map<String, dynamic>> uploadFileMultipart(
     String path, {
     required Map<String, String> fields,

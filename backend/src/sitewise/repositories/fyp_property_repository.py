@@ -1663,6 +1663,67 @@ class FypPropertyRepository:
         ).mappings().first()
         return dict(row) if row is not None else None
 
+    def listing_photo(
+        self, property_id: int, photo_id: int, *, for_update: bool = False
+    ) -> dict | None:
+        """One photo row, optionally locked for a replacement transaction."""
+        suffix = " FOR UPDATE" if for_update else ""
+        row = self.session.execute(
+            text(
+                f"{self._PHOTO_SELECT} WHERE property_id = :pid AND id = :phid"
+                f"{suffix}"
+            ),
+            {"pid": property_id, "phid": photo_id},
+        ).mappings().first()
+        return dict(row) if row is not None else None
+
+    def replace_listing_photo(
+        self,
+        property_id: int,
+        photo_id: int,
+        url: str,
+        caption: str | None = None,
+        *,
+        commit: bool = True,
+    ) -> dict | None:
+        """Replace the object URL of one existing row in place.
+
+        The row id, ``is_primary`` flag and ``created_at`` are preserved, so the
+        gallery count and the cover designation do not change. ``caption`` is
+        only written when the caller supplied one; ``None`` keeps the existing
+        caption. Provenance columns (``local_source_photo_id`` where present)
+        are deliberately untouched.
+        """
+        row = self.session.execute(
+            text(
+                "UPDATE fyp.property_photos "
+                "SET url = :url, caption = COALESCE(:caption, caption) "
+                "WHERE property_id = :pid AND id = :phid "
+                "RETURNING id, property_id, url, caption, is_primary, created_at"
+            ),
+            {
+                "pid": property_id,
+                "phid": photo_id,
+                "url": url,
+                "caption": caption,
+            },
+        ).mappings().first()
+        if row is None:
+            self.session.rollback()
+            return None
+        if commit:
+            self.session.commit()
+        return dict(row)
+
+    def photo_url_reference_count(self, url: str) -> int:
+        """How many rows still reference an object URL (cleanup guard)."""
+        return int(
+            self.session.execute(
+                text("SELECT count(*) FROM fyp.property_photos WHERE url = :url"),
+                {"url": url},
+            ).scalar_one()
+        )
+
     def add_listing_photo(
         self, property_id: int, url: str, caption: str, is_primary: bool, *, commit: bool = True
     ) -> dict:

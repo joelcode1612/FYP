@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_logic/shared_logic.dart';
 
 /// Presentation-only CQ design tokens. No questionnaire rules or decisions
 /// are defined here: wording, options, routing and authorization come from API.
@@ -257,5 +258,136 @@ class CqMetaText extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: const TextStyle(color: CqUiColors.secondary, fontSize: 12),
+  );
+}
+
+/// Dedicated respondent completion presentation. It is only rendered after a
+/// server view with a receipt has arrived; every caption is derived from the
+/// authoritative outcome, never from a local optimistic submission state.
+class CqCompletionView extends StatelessWidget {
+  const CqCompletionView({
+    super.key,
+    required this.title,
+    required this.outcome,
+    required this.savedAnswerCount,
+    required this.submissionStatus,
+    required this.onBackToSurveys,
+  });
+
+  final String title;
+  final CqCompletionOutcome outcome;
+  final int savedAnswerCount;
+  final String submissionStatus;
+  final VoidCallback onBackToSurveys;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = switch (outcome) {
+      CqCompletionOutcome.completed => Icons.check_circle_rounded,
+      CqCompletionOutcome.evidenceInsufficient => Icons.report_outlined,
+      CqCompletionOutcome.screenedOut => Icons.block_rounded,
+      CqCompletionOutcome.withdrawn => Icons.exit_to_app_outlined,
+      CqCompletionOutcome.pending => Icons.hourglass_top_rounded,
+    };
+    final color = switch (outcome) {
+      CqCompletionOutcome.completed => CqUiColors.success,
+      CqCompletionOutcome.evidenceInsufficient => CqUiColors.warning,
+      CqCompletionOutcome.screenedOut => CqUiColors.secondary,
+      CqCompletionOutcome.withdrawn => CqUiColors.secondary,
+      CqCompletionOutcome.pending => CqUiColors.blue,
+    };
+    final heading = switch (outcome) {
+      CqCompletionOutcome.completed => 'Thank you',
+      CqCompletionOutcome.evidenceInsufficient => 'Submission received',
+      CqCompletionOutcome.screenedOut => 'Participation ended',
+      CqCompletionOutcome.withdrawn => 'Participation withdrawn',
+      CqCompletionOutcome.pending => 'Questionnaire in progress',
+    };
+    final confirmation = switch (outcome) {
+      CqCompletionOutcome.completed =>
+        'Your questionnaire has been submitted. Thank you for taking part.',
+      CqCompletionOutcome.evidenceInsufficient =>
+        'Your answers were submitted, but the required research evidence '
+            'was not complete. This is not a fully evidenced completion.',
+      CqCompletionOutcome.screenedOut =>
+        'This questionnaire has ended because participation is not '
+            'applicable. No completion claim is made.',
+      CqCompletionOutcome.withdrawn =>
+        'Participation was withdrawn. Saved audit records are retained.',
+      CqCompletionOutcome.pending => 'This questionnaire has not been submitted yet.',
+    };
+    return CqPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 4),
+          Icon(icon, size: 64, color: color, key: const Key('cq-completion-icon')),
+          const SizedBox(height: 18),
+          Text(
+            heading,
+            key: const Key('cq-completion-heading'),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: CqUiColors.ink,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            confirmation,
+            key: const Key('cq-completion-confirmation'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: CqUiColors.ink,
+              fontSize: 15,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 24),
+          _detail('Questionnaire', title),
+          _detail(
+            'Saved answers',
+            '$savedAnswerCount',
+            valueKey: const Key('cq-saved-answer-count'),
+          ),
+          _detail(
+            'Submission status',
+            submissionStatus,
+            valueKey: const Key('cq-completion-status'),
+          ),
+          const SizedBox(height: 24),
+          CqFullWidthAction(
+            text: 'Back to Surveys',
+            icon: Icons.arrow_back_rounded,
+            actionKey: const Key('cq-back-to-surveys'),
+            onPressed: onBackToSurveys,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detail(String label, String value, {Key? valueKey}) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 124,
+          child: CqMetaText(text: label),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            key: valueKey,
+            style: const TextStyle(
+              color: CqUiColors.ink,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }

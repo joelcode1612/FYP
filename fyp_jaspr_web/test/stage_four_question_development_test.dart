@@ -159,9 +159,10 @@ final class _FakeStageFourFive
     String assessmentId,
   ) async => ApiResult.success(inputData);
   bool failCandidateRead = false;
+  int candidateReads = 0;
   _FakeStageFourFive({this.reports = const {}, this.candidateRows = const []});
 
-  final List<QgCandidate> candidateRows;
+  List<QgCandidate> candidateRows;
 
   final Map<String, QgEligibility> reports;
   final List<String> readObjectiveIds = [];
@@ -187,7 +188,9 @@ final class _FakeStageFourFive
   @override
   Future<ApiResult<List<QgCandidate>>> candidates({
     required String assessmentId,
-  }) async => failCandidateRead
+  }) async {
+    candidateReads++;
+    return failCandidateRead
       ? const ApiResult.error(
           AssessmentFailure(
             code: 'TEMPORARY_READ_FAILURE',
@@ -195,6 +198,7 @@ final class _FakeStageFourFive
           ),
         )
       : ApiResult<List<QgCandidate>>.success(candidateRows);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -481,6 +485,7 @@ final class _ReviewCardsPort
   final bool failReview, failReadback;
   bool reviewed = false;
   String decision = 'UNDER_REVIEW';
+  int candidateReads = 0;
   QgCandidate row() => QgCandidate.fromJson({
     'candidate_id': 'v7:review-card',
     'assessment_id': 'm2-1',
@@ -508,11 +513,14 @@ final class _ReviewCardsPort
   @override
   Future<ApiResult<List<QgCandidate>>> candidates({
     required String assessmentId,
-  }) async => reviewed && failReadback
-      ? const ApiResult.error(
-          AssessmentFailure(message: 'Readback unavailable'),
-        )
-      : ApiResult.success([row()]);
+  }) async {
+    candidateReads++;
+    return reviewed && failReadback
+        ? const ApiResult.error(
+            AssessmentFailure(message: 'Readback unavailable'),
+          )
+        : ApiResult.success([row()]);
+  }
   @override
   Future<ApiResult<Map<String, dynamic>>> v7Review({
     required String assessmentId,
@@ -1405,10 +1413,13 @@ void main() {
     expect(find.text('Questions not generated'), findsNothing);
     expect(find.text('Pending'), findsComponents);
 
-    // The requested count starts at the reference's 5, and the presets expose
-    // the reference's own ladder.
-    expect(find.text('questions in this batch'), findsOneComponent);
-    expect(find.text('20'), findsOneComponent);
+    // The compact control states both quantities: new candidates to request
+    // and the separate 15-question final pool ceiling.
+    expect(find.text('Number of new questions'), findsOneComponent);
+    expect(
+      find.text('Maximum final questionnaire size: 15 questions.'),
+      findsOneComponent,
+    );
 
     // The Generate control is present and enabled for a two-objective
     // selection; the request it sends is verified in the next test.
@@ -1508,11 +1519,8 @@ void main() {
       // Two eligible objectives are ticked; the unapproved one is not.
       expect(find.textContaining('2 / 3 selected'), findsOneComponent);
 
-      // The reference's 5 becomes 10 through its own preset control.
-      await tester.click(
-        find.ancestor(of: find.text('10'), matching: find.tag('button')),
-      );
-      await tester.pump();
+      // The compact control starts at 10; no preset ladder is required.
+      expect(find.text('Number of new questions'), findsOneComponent);
 
       await tester.click(
         find.ancestor(
@@ -1587,4 +1595,165 @@ void main() {
       expect(notifier.state.objectives.objectives, isEmpty);
     },
   );
+
+  // CP-01..CP-05: the refreshed Stage 4 surface keeps one compact generation
+  // input, states the final pool ceiling separately, and reduces the question
+  // summary to the three counts the owner actually confirms against.
+  Map<String, dynamic> cpCandidate(
+    String id, {
+    bool selected = false,
+    bool withIntention = true,
+  }) => {
+    'candidate_id': 'v7:$id',
+    'assessment_id': 'm2-1',
+    'objective_id': 'O01',
+    'context_packet_hash': 'cp-bcb',
+    'applicability': {'current_context_hash': 'cp-bcb'},
+    'question': 'Question $id?',
+    'response_format': 'SINGLE_CHOICE',
+    'candidate_state': 'VALIDATED',
+    'execution_mode': 'LIVE',
+    'model_provider': 'recorded',
+    'dispatched': true,
+    'eligible_for_selection': true,
+    'selected': selected,
+    'selection_confirmed': false,
+    'review': {
+      'decision': 'APPROVE_FOR_REVIEW',
+      'reviewed': true,
+      'expected_option_codes': withIntention ? ['YES'] : [],
+    },
+    'options': [
+      {'code': 'YES', 'label': 'Yes', 'order': 0},
+      {'code': 'NO', 'label': 'No', 'order': 1},
+    ],
+  };
+
+  testComponents(
+    'quantity controls and generated-question summary use the owner-facing copy',
+    (tester) async {
+      final api = _FakeStageFourFive(
+        candidateRows: [
+          QgCandidate.fromJson(cpCandidate('00000000-0000-4000-8000-000000000001', selected: true)),
+        ],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          stage4DevelopmentPortsProvider.overrideWithValue(
+            Stage4DevelopmentPorts(
+              binding: _FakeBinding(),
+              proposals: _FakeProposals(const []),
+              stageFourFive: api,
+              generation: _FakeGeneration(QgBatchResult.fromJson(const {})),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      tester.pumpComponent(
+        UncontrolledProviderScope(
+          container: container,
+          child: const StageFourQuestionDevelopment(
+            marketplaceAssessmentId: 'cp-ui-quantity',
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Refresh saved questions'), findsNothing);
+      expect(find.text('Question generation'), findsOneComponent);
+      expect(find.text('Number of new questions'), findsOneComponent);
+      expect(
+        find.text('Maximum final questionnaire size: 15 questions.'),
+        findsOneComponent,
+      );
+      expect(find.text('Saved question count: 1'), findsOneComponent);
+      expect(find.text('Selected questions: 1 / 15'), findsOneComponent);
+      expect(
+        find.text('Expected responses completed: 1 / 1'),
+        findsOneComponent,
+      );
+      expect(find.text('Confirm questions'), findsOneComponent);
+      expect(find.text('BCB cp-bcb'), findsNothing);
+    },
+  );
+
+  test('selection above fifteen is blocked with an exact conflict', () async {
+    final rows = [
+      for (var i = 1; i <= 16; i++)
+        QgCandidate.fromJson(
+          cpCandidate('00000000-0000-4000-8000-${i.toString().padLeft(12, '0')}'),
+        ),
+    ];
+    final api = _FakeStageFourFive(candidateRows: rows);
+    final container = ProviderContainer(
+      overrides: [
+        stage4DevelopmentPortsProvider.overrideWithValue(
+          Stage4DevelopmentPorts(
+            binding: _FakeBinding(),
+            proposals: _FakeProposals(const []),
+            stageFourFive: api,
+            generation: _FakeGeneration(QgBatchResult.fromJson(const {})),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(stage4DevelopmentProvider, (_, _) {});
+    final notifier = container.read(stage4DevelopmentProvider.notifier);
+    await notifier.bind('cp15-conflict');
+    notifier.selectAllQuestions();
+
+    expect(notifier.state.selectedQuestionIds.length, 16);
+    expect(notifier.state.confirmBlockReason, contains('16 questions'));
+    expect(notifier.state.confirmBlockReason, contains('maximum is 15'));
+    expect(
+      notifier.state.confirmBlockReason,
+      contains('required measurements will not be dropped'),
+    );
+  });
+
+  test('targeted refresh deduplicates reads and removes stale selection ids',
+      () async {
+    final id = 'v7:00000000-0000-4000-8000-000000000009';
+    final api = _FakeStageFourFive(
+      candidateRows: [QgCandidate.fromJson(cpCandidate('00000000-0000-4000-8000-000000000009'))],
+    );
+    final container = ProviderContainer(
+      overrides: [
+        stage4DevelopmentPortsProvider.overrideWithValue(
+          Stage4DevelopmentPorts(
+            binding: _FakeBinding(),
+            proposals: _FakeProposals(const []),
+            stageFourFive: api,
+            generation: _FakeGeneration(QgBatchResult.fromJson(const {})),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(stage4DevelopmentProvider, (_, _) {});
+    final notifier = container.read(stage4DevelopmentProvider.notifier);
+    await notifier.bind('cp-refresh');
+    notifier.toggleQuestion(id);
+    expect(notifier.state.selectedQuestionIds, contains(id));
+
+    final reads = api.candidateReads;
+    await Future.wait([
+      notifier.refreshQuestions(),
+      notifier.refreshQuestions(),
+    ]);
+    expect(
+      api.candidateReads,
+      reads + 1,
+      reason: 'concurrent targeted refreshes share one authoritative read',
+    );
+
+    api.candidateRows = const [];
+    await notifier.refreshQuestions();
+    expect(notifier.state.selectedQuestionIds, isNot(contains(id)));
+    expect(notifier.state.refreshing, isFalse);
+  });
 }

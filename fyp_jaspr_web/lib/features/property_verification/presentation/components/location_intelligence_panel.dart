@@ -3,20 +3,29 @@ import 'package:jaspr/jaspr.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
+/// Mutually exclusive presentation states for the Location Intelligence tab.
+enum ViewState { loading, failed, notCalculated, unavailable, success }
+
 /// The Admin location evidence view. Scores and measurements come from the
 /// review API. Only their presentation and grouping are handled here.
 class LocationIntelligencePanel extends StatefulComponent {
   final VerificationDetail detail;
   final LocationResearchAssociation location;
   final Component map;
-  final bool inProgress;
+
+  /// The first read of this property's Location Intelligence payload. Only a
+  /// skeleton is shown while it is in flight; no stale status or action is
+  /// rendered alongside it.
+  final bool loading;
+  final String? errorMessage;
 
   const LocationIntelligencePanel({
     super.key,
     required this.detail,
     required this.location,
     required this.map,
-    required this.inProgress,
+    this.loading = false,
+    this.errorMessage,
   });
 
   @override
@@ -79,60 +88,105 @@ class _LocationIntelligenceState extends State<LocationIntelligencePanel> {
             ],
           ),
         ]),
-        div(classes: 'li-dashboard-grid', [
-          _suitability(),
-          _overview(),
-          _populationChart(),
-          _factors(),
-          _income(),
-          _competition(),
-          _facilities(),
-          _accessibility(),
-        ]),
-        _section('Environmental information', [
-          p([
-            const Component.text(
-              'Verified environmental and disaster information is unavailable. The level of risk is unknown.',
-            ),
+        switch (_viewState) {
+          ViewState.loading => _stateCard(
+            'Loading location intelligence…',
+            role: 'status',
+          ),
+          ViewState.failed => _stateCard(
+            component.errorMessage ??
+                'Location intelligence could not be loaded.',
+            role: 'alert',
+          ),
+          ViewState.notCalculated => _stateCard(
+            'Location measurements have not been calculated for this property yet.',
+          ),
+          ViewState.unavailable => _stateCard(_unavailableText),
+          ViewState.success => Component.fragment([
+            div(classes: 'li-dashboard-grid', [
+              _suitability(),
+              _overview(),
+              _populationChart(),
+              _factors(),
+              _income(),
+              _competition(),
+              _facilities(),
+              _accessibility(),
+            ]),
+            _section('Environmental information', [
+              p([
+                const Component.text(
+                  'Verified environmental and disaster information is unavailable. The level of risk is unknown.',
+                ),
+              ]),
+            ]),
+            _section('Property location', [component.map]),
+            _measurements(),
           ]),
-        ]),
-        _section('Property location', [component.map]),
-        _measurements(),
+        },
       ],
     );
   }
 
+  ViewState get _viewState {
+    if (component.loading) return ViewState.loading;
+    if (component.errorMessage != null) return ViewState.failed;
+    final status = location.measurementCalculationStatus;
+    if (status == 'pending' || status == 'running') return ViewState.loading;
+    if (!location.measurementsAvailable && location.featureValues.isEmpty) {
+      return ViewState.notCalculated;
+    }
+    if (!location.hasCoordinates ||
+        location.predictionPending ||
+        location.predictionUnavailable ||
+        status == 'unavailable' ||
+        status == 'failed' ||
+        status == 'stale') {
+      return ViewState.unavailable;
+    }
+    return ViewState.success;
+  }
+
+  String get _unavailableText {
+    final reason = location.unavailableReason?.trim();
+    if (reason != null && reason.isNotEmpty) return reason;
+    if (!location.hasCoordinates) {
+      return 'This property has no confirmed coordinates.';
+    }
+    if (location.predictionPending) {
+      return 'The model result is being calculated for these measurements.';
+    }
+    return 'Location intelligence is unavailable for this property.';
+  }
+
+  Component _stateCard(String message, {String? role}) => section(
+    classes: 'li-section li-state',
+    attributes: {'role': ?role},
+    [
+      p([Component.text(message)]),
+    ],
+  );
+
   Component _suitability() {
-    final score = location.score;
-    final hasScore = location.available && score != null && score.isFinite;
+    final score = location.score!;
     return _section('Location suitability', [
-      if (hasScore)
-        div(classes: 'li-score-layout', [
-          div(
-            classes: 'li-score',
-            attributes: {
-              'style': '--li-score-fill: ${score.clamp(0, 1) * 100}%',
-            },
-            [
-              div([
-                strong([Component.text((score * 100).toStringAsFixed(1))]),
-                span([const Component.text('out of 100')]),
-              ]),
-            ],
+      div(classes: 'li-score-layout', [
+        div(
+          classes: 'li-score',
+          attributes: {'style': '--li-score-fill: ${score.clamp(0, 1) * 100}%'},
+          [
+            div([
+              strong([Component.text((score * 100).toStringAsFixed(1))]),
+              span([const Component.text('out of 100')]),
+            ]),
+          ],
+        ),
+        p([
+          const Component.text(
+            'A higher score means this location shares more characteristics with the locations used as examples in the study.',
           ),
-          p([
-            const Component.text(
-              'A higher score means this location shares more characteristics with the locations used as examples in the study.',
-            ),
-          ]),
         ]),
-      if (component.inProgress)
-        p(
-          attributes: const {'role': 'status'},
-          [const Component.text('Analysis in progress')],
-        )
-      else if (!hasScore)
-        p([const Component.text('Location analysis is not available yet.')]),
+      ]),
     ]);
   }
 

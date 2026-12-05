@@ -1695,8 +1695,9 @@ def list_login_history(
     ADDITIVE: `GET /audit` (dashboard) and `GET /audit/security` keep their
     exact contracts. Authorization is identical: an authenticated
     administrator with completed MFA. Every filter and pagination happens
-    server-side on `auth.audit_log_entries`; an unreadable source returns an
-    explicit unavailable state, never empty or fabricated rows.
+    in the backend from GoTrue's admin audit feed over `auth.audit_log_entries`;
+    an unreadable source returns an explicit unavailable state, never empty or
+    fabricated rows.
     """
     return security_audit.list_login_history(
         _admin_service(),

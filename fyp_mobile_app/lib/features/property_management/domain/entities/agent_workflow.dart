@@ -142,6 +142,51 @@ enum AgentLifecycle {
       this == awaitingOwnerProof || this == awaitingOwnerCorrection;
 }
 
+/// The one route that renders property verification for an Agent.
+///
+/// The shell constructs `ProviderPropertyDetailMobilePage(inspectionFirst:
+/// true)`, which mounts `ProviderAgentInspectionPanel`. This is distinct from
+/// both the general property-detail route and account-level verification.
+const agentVerificationRoute = '/provider/inspection';
+
+/// The actions an outstanding verification card may offer.
+///
+/// This is deliberately separate from [AgentAction]: the latter classifies the
+/// lifecycle for the dashboard and the detail footer, while a card must show
+/// the two authorized request responses or a single entry into verification.
+enum AgentVerificationCardAction {
+  reject,
+  accept,
+  continueVerification;
+
+  String get label => switch (this) {
+    reject => 'Reject',
+    accept => 'Accept',
+    continueVerification => 'Continue',
+  };
+}
+
+/// The card actions for [workflow], derived from the authoritative lifecycle.
+///
+/// A request offers BOTH responses. Every other outstanding state offers one
+/// Continue action so the Agent can reach the read-only or editable verification
+/// screen the backend has authorized. Closed and unclassifiable records offer
+/// nothing: they remain reachable through Listings.
+List<AgentVerificationCardAction> agentVerificationCardActions(
+  AgentWorkflow workflow,
+) {
+  if (workflow.lifecycle == AgentLifecycle.request) {
+    return const [
+      AgentVerificationCardAction.reject,
+      AgentVerificationCardAction.accept,
+    ];
+  }
+  if (workflow.lifecycle.isOutstanding) {
+    return const [AgentVerificationCardAction.continueVerification];
+  }
+  return const [];
+}
+
 /// The Agent's contextual action. Every value resolves to an existing
 /// Agent-authorized destination — see [AgentWorkflow.route].
 enum AgentAction {
@@ -251,19 +296,25 @@ class AgentWorkflow {
   bool get showExtra => lifecycle == AgentLifecycle.published;
 
   /// The one existing route this action opens.
-  String get route => switch (action) {
-    AgentAction.reviewRequest ||
-    AgentAction.arrangeAccess ||
-    AgentAction.startInspection ||
-    AgentAction.continueInspection ||
-    AgentAction.reviewCorrection ||
-    AgentAction.viewProcessingStatus ||
-    AgentAction.reviewInspection ||
-    AgentAction.viewProgress ||
-    AgentAction.viewFeedback ||
-    AgentAction.viewRequest => '/provider/inspection',
-    _ => '/provider/property-detail',
-  };
+  ///
+  /// Every outstanding lifecycle reaches property verification, including the
+  /// states whose contextual action is only a status view or none. Closed and
+  /// completed records keep the general property-detail destination.
+  String get route => lifecycle.isOutstanding
+      ? agentVerificationRoute
+      : switch (action) {
+          AgentAction.reviewRequest ||
+          AgentAction.arrangeAccess ||
+          AgentAction.startInspection ||
+          AgentAction.continueInspection ||
+          AgentAction.reviewCorrection ||
+          AgentAction.viewProcessingStatus ||
+          AgentAction.reviewInspection ||
+          AgentAction.viewProgress ||
+          AgentAction.viewFeedback ||
+          AgentAction.viewRequest => agentVerificationRoute,
+          _ => '/provider/property-detail',
+        };
 
   /// Classifies one assigned listing from its authoritative fields only.
   factory AgentWorkflow.of(ProviderListing listing) {

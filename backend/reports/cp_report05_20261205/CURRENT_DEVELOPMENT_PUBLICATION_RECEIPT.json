@@ -1,0 +1,3619 @@
+{
+  "contract_version": "cq-publication/1",
+  "state": "PUBLISHED",
+  "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+  "actor_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+  "assessment_revision": 14,
+  "binding": {
+    "assessment_revision": 14,
+    "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+    "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+    "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e"
+  },
+  "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+  "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+  "question_count": 11,
+  "authorized_count": 11,
+  "excluded_count": 0,
+  "authorized_question_ids": [
+    "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+    "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+    "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+    "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+    "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+    "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+    "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+    "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+    "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+    "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+    "v7:b2a78522-53fc-5505-8e62-7e22dae945b0"
+  ],
+  "exclusions": [],
+  "manifest": {
+    "contract_version": "cq-dynamic-manifest/1",
+    "builder_version": "cq-dynamic-manifest/1",
+    "lane": "ENTREPRENEUR_SPECIFIC",
+    "version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+    "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+    "spec_version": "cq-dynamic-manifest/1",
+    "title": "SYNTHETIC TECHNICAL TEST \u2014 EGD-CS questionnaire",
+    "locales": [
+      "EN"
+    ],
+    "questions": [
+      {
+        "id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "nominal_single",
+        "codes": [
+          "OTHER_BEVERAGES",
+          "CAKES_AND_DESSERTS",
+          "BREAD_AND_PASTRIES",
+          "SNACKS",
+          "NO_PREFERENCE",
+          "NONE_OF_THESE",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "VALIDATION",
+          "measurement_purpose": "Most-preferred broad product category (single choice) for a social visit at the proposed caf\u00e9.",
+          "measurement_rules": {
+            "construct": "Most-preferred broad product category (single choice) for a social visit at the proposed caf\u00e9.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+            "interpretation": "Single-choice comparative preference among four confirmed broad categories for a social visit, not multi-select category interest (Q06) and not purchase, demand or frequency. NO_PREFERENCE means no category preferred over the others; NONE_OF_THESE means none of the four is preferred; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Broad labels are not exact menu items; no price, size, fulfilment or channel is implied.",
+            "reference_period": "Not applicable; current stated preference, no recall window.",
+            "denominator_codes": [
+              "OTHER_BEVERAGES",
+              "CAKES_AND_DESSERTS",
+              "BREAD_AND_PASTRIES",
+              "SNACKS",
+              "NO_PREFERENCE",
+              "NONE_OF_THESE"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+          "potential_improvement_only": false,
+          "item_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+          "section": "B_ADDITIONAL",
+          "display_order": 0,
+          "source": "QG_CANDIDATE",
+          "stem": "At the proposed caf\u00e9, which one of these product categories would you most prefer for a social visit? Select one.",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "OTHER_BEVERAGES",
+              "label": "Other beverages",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CAKES_AND_DESSERTS",
+              "label": "Cakes and desserts",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "BREAD_AND_PASTRIES",
+              "label": "Bread and pastries",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SNACKS",
+              "label": "Snacks",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these categories",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NONE_OF_THESE",
+              "label": "None of these categories",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 6,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 7,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+          "type": "nominal_single",
+          "codes": [
+            "OTHER_BEVERAGES",
+            "CAKES_AND_DESSERTS",
+            "BREAD_AND_PASTRIES",
+            "SNACKS",
+            "NO_PREFERENCE",
+            "NONE_OF_THESE",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "OTHER_BEVERAGES",
+            "CAKES_AND_DESSERTS",
+            "BREAD_AND_PASTRIES",
+            "SNACKS",
+            "NO_PREFERENCE",
+            "NONE_OF_THESE"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "OTHER_BEVERAGES": "ANSWERED_SUBSTANTIVE",
+            "CAKES_AND_DESSERTS": "ANSWERED_SUBSTANTIVE",
+            "BREAD_AND_PASTRIES": "ANSWERED_SUBSTANTIVE",
+            "SNACKS": "ANSWERED_SUBSTANTIVE",
+            "NO_PREFERENCE": "ANSWERED_SUBSTANTIVE",
+            "NONE_OF_THESE": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "OTHER_BEVERAGES",
+            "CAKES_AND_DESSERTS",
+            "BREAD_AND_PASTRIES",
+            "SNACKS",
+            "NO_PREFERENCE",
+            "NONE_OF_THESE",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "O02",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "OTHER_BEVERAGES",
+                "label": "Other beverages",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CAKES_AND_DESSERTS",
+                "label": "Cakes and desserts",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "BREAD_AND_PASTRIES",
+                "label": "Bread and pastries",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SNACKS",
+                "label": "Snacks",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NO_PREFERENCE",
+                "label": "No preference among these categories",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE_OF_THESE",
+                "label": "None of these categories",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 7,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Most-preferred broad product category (single choice) for a social visit at the proposed caf\u00e9.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+            "limitations": "Broad category labels, not named products; cannot support product-level or within-category choice. Hypothetical stated preference only; no reference period, purchase, willingness-to-pay, demand or frequency inference. Occasion fixed as social visit; not varied. Segment membership and catchment unverified here.",
+            "interpretation": "Single-choice comparative preference among four confirmed broad categories for a social visit, not multi-select category interest (Q06) and not purchase, demand or frequency. NO_PREFERENCE means no category preferred over the others; NONE_OF_THESE means none of the four is preferred; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Broad labels are not exact menu items; no price, size, fulfilment or channel is implied.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "Not applicable; current stated preference, no recall window."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "At the proposed caf\u00e9, which one of these product categories would you most prefer for a social visit? Select one."
+        },
+        "labels": {
+          "EN": {
+            "OTHER_BEVERAGES": "Other beverages",
+            "CAKES_AND_DESSERTS": "Cakes and desserts",
+            "BREAD_AND_PASTRIES": "Bread and pastries",
+            "SNACKS": "Snacks",
+            "NO_PREFERENCE": "No preference among these categories",
+            "NONE_OF_THESE": "None of these categories",
+            "CANNOT_JUDGE": "Cannot judge",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+        "objective_id": "O02",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "OTHER_BEVERAGES",
+              "label": "Other beverages",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CAKES_AND_DESSERTS",
+              "label": "Cakes and desserts",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "BREAD_AND_PASTRIES",
+              "label": "Bread and pastries",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SNACKS",
+              "label": "Snacks",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_PREFERENCE",
+              "label": "No preference among these categories",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE_OF_THESE",
+              "label": "None of these categories",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 7,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Most-preferred broad product category (single choice) for a social visit at the proposed caf\u00e9.",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+          "limitations": "Broad category labels, not named products; cannot support product-level or within-category choice. Hypothetical stated preference only; no reference period, purchase, willingness-to-pay, demand or frequency inference. Occasion fixed as social visit; not varied. Segment membership and catchment unverified here.",
+          "interpretation": "Single-choice comparative preference among four confirmed broad categories for a social visit, not multi-select category interest (Q06) and not purchase, demand or frequency. NO_PREFERENCE means no category preferred over the others; NONE_OF_THESE means none of the four is preferred; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Broad labels are not exact menu items; no price, size, fulfilment or channel is implied.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable; current stated preference, no recall window."
+        },
+        "question_purpose": "VALIDATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "ordinal_single",
+        "codes": [
+          "NOT_AT_ALL_INTERESTED",
+          "SLIGHTLY_INTERESTED",
+          "MODERATELY_INTERESTED",
+          "VERY_INTERESTED",
+          "EXTREMELY_INTERESTED",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "VALIDATION",
+          "measurement_purpose": "Stated interest in the confirmed caf\u00e9 concept (planned caf\u00e9, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+          "measurement_rules": {
+            "construct": "Stated interest in the confirmed caf\u00e9 concept (planned caf\u00e9, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+            "population": "Office workers, the confirmed target customer group for the planned caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+            "interpretation": "Single-select ordered scale: interest in the described caf\u00e9 concept rises from NOT_AT_ALL_INTERESTED (0) through SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, VERY_INTERESTED to EXTREMELY_INTERESTED (4). Report the distribution over the five substantive codes against the stated denominator; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are reported separately. Treat the scale as ordinal only; do not assume equal intervals, do not compute a mean from codes as if metric, and do not read results as expected visits, purchases, demand or revenue. The stimulus describes the concept in confirmed terms only (takeaway and delivery; four broad categories); interest recorded is in that described concept, not in unstated menu items, prices or service modes.",
+            "reference_period": "No fixed window; current stated interest at time of response.",
+            "denominator_codes": [
+              "NOT_AT_ALL_INTERESTED",
+              "SLIGHTLY_INTERESTED",
+              "MODERATELY_INTERESTED",
+              "VERY_INTERESTED",
+              "EXTREMELY_INTERESTED"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+          "potential_improvement_only": false,
+          "item_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+          "section": "B_ADDITIONAL",
+          "display_order": 1,
+          "source": "QG_CANDIDATE",
+          "stem": "Thinking about the planned caf\u00e9 in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this caf\u00e9 concept? Select one.",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "NOT_AT_ALL_INTERESTED",
+              "label": "Not at all interested",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SLIGHTLY_INTERESTED",
+              "label": "Slightly interested",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "MODERATELY_INTERESTED",
+              "label": "Moderately interested",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "VERY_INTERESTED",
+              "label": "Very interested",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "EXTREMELY_INTERESTED",
+              "label": "Extremely interested",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 6,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+          "type": "ordinal_single",
+          "codes": [
+            "NOT_AT_ALL_INTERESTED",
+            "SLIGHTLY_INTERESTED",
+            "MODERATELY_INTERESTED",
+            "VERY_INTERESTED",
+            "EXTREMELY_INTERESTED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "NOT_AT_ALL_INTERESTED",
+            "SLIGHTLY_INTERESTED",
+            "MODERATELY_INTERESTED",
+            "VERY_INTERESTED",
+            "EXTREMELY_INTERESTED"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "NOT_AT_ALL_INTERESTED": "ANSWERED_SUBSTANTIVE",
+            "SLIGHTLY_INTERESTED": "ANSWERED_SUBSTANTIVE",
+            "MODERATELY_INTERESTED": "ANSWERED_SUBSTANTIVE",
+            "VERY_INTERESTED": "ANSWERED_SUBSTANTIVE",
+            "EXTREMELY_INTERESTED": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "NOT_AT_ALL_INTERESTED",
+            "SLIGHTLY_INTERESTED",
+            "MODERATELY_INTERESTED",
+            "VERY_INTERESTED",
+            "EXTREMELY_INTERESTED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "O01",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "NOT_AT_ALL_INTERESTED",
+                "label": "Not at all interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SLIGHTLY_INTERESTED",
+                "label": "Slightly interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "MODERATELY_INTERESTED",
+                "label": "Moderately interested",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VERY_INTERESTED",
+                "label": "Very interested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "EXTREMELY_INTERESTED",
+                "label": "Extremely interested",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated interest in the confirmed caf\u00e9 concept (planned caf\u00e9, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+            "population": "Office workers, the confirmed target customer group for the planned caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+            "limitations": "Not a measure of actual visits, purchases, willingness to pay or demand; no price or exact product is shown. Only takeaway and delivery are described; dine-in, walk-in service and other formats are unconfirmed and deliberately excluded, so results cannot be generalised to them. Category wording is broad and not approved menu items. The stem is a concept description, not a fielded offer. Segment membership, travel mode and catchment are unverified at proposal stage. Ordinal spacing assumed without evidence of interval equality. Findings are suggestive and should not be used to approve site, range or pricing decisions.",
+            "interpretation": "Single-select ordered scale: interest in the described caf\u00e9 concept rises from NOT_AT_ALL_INTERESTED (0) through SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, VERY_INTERESTED to EXTREMELY_INTERESTED (4). Report the distribution over the five substantive codes against the stated denominator; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are reported separately. Treat the scale as ordinal only; do not assume equal intervals, do not compute a mean from codes as if metric, and do not read results as expected visits, purchases, demand or revenue. The stimulus describes the concept in confirmed terms only (takeaway and delivery; four broad categories); interest recorded is in that described concept, not in unstated menu items, prices or service modes.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "No fixed window; current stated interest at time of response."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "Thinking about the planned caf\u00e9 in Kota Damansara offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, how interested would you be in this caf\u00e9 concept? Select one."
+        },
+        "labels": {
+          "EN": {
+            "NOT_AT_ALL_INTERESTED": "Not at all interested",
+            "SLIGHTLY_INTERESTED": "Slightly interested",
+            "MODERATELY_INTERESTED": "Moderately interested",
+            "VERY_INTERESTED": "Very interested",
+            "EXTREMELY_INTERESTED": "Extremely interested",
+            "CANNOT_JUDGE": "Cannot judge",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+        "objective_id": "O01",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "NOT_AT_ALL_INTERESTED",
+              "label": "Not at all interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SLIGHTLY_INTERESTED",
+              "label": "Slightly interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MODERATELY_INTERESTED",
+              "label": "Moderately interested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VERY_INTERESTED",
+              "label": "Very interested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "EXTREMELY_INTERESTED",
+              "label": "Extremely interested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated interest in the confirmed caf\u00e9 concept (planned caf\u00e9, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+          "population": "Office workers, the confirmed target customer group for the planned caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+          "limitations": "Not a measure of actual visits, purchases, willingness to pay or demand; no price or exact product is shown. Only takeaway and delivery are described; dine-in, walk-in service and other formats are unconfirmed and deliberately excluded, so results cannot be generalised to them. Category wording is broad and not approved menu items. The stem is a concept description, not a fielded offer. Segment membership, travel mode and catchment are unverified at proposal stage. Ordinal spacing assumed without evidence of interval equality. Findings are suggestive and should not be used to approve site, range or pricing decisions.",
+          "interpretation": "Single-select ordered scale: interest in the described caf\u00e9 concept rises from NOT_AT_ALL_INTERESTED (0) through SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, VERY_INTERESTED to EXTREMELY_INTERESTED (4). Report the distribution over the five substantive codes against the stated denominator; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are reported separately. Treat the scale as ordinal only; do not assume equal intervals, do not compute a mean from codes as if metric, and do not read results as expected visits, purchases, demand or revenue. The stimulus describes the concept in confirmed terms only (takeaway and delivery; four broad categories); interest recorded is in that described concept, not in unstated menu items, prices or service modes.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "No fixed window; current stated interest at time of response."
+        },
+        "question_purpose": "VALIDATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "nominal_single",
+        "codes": [
+          "TAKEAWAY",
+          "DELIVERY",
+          "EITHER_EQUALLY",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "VALIDATION",
+          "measurement_purpose": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed caf\u00e9.",
+          "measurement_rules": {
+            "construct": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed caf\u00e9.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are verified at sampling.",
+            "interpretation": "TAKEAWAY and DELIVERY indicate a directional preference among the two confirmed fulfilment formats for the stated occasion; EITHER_EQUALLY is a substantive neutral (equal preference), not nonresponse. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator. Results describe stated preference only, not actual channel use, willingness to pay, or demand. Because the confirmed occasion is a social visit, occasion-linked preference may differ from general service-format preference, so results are not interchangeable with a context-free format question.",
+            "reference_period": "None required; current stated preference at time of response, not retrospective recall.",
+            "denominator_codes": [
+              "TAKEAWAY",
+              "DELIVERY",
+              "EITHER_EQUALLY"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+          "potential_improvement_only": false,
+          "item_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+          "section": "B_ADDITIONAL",
+          "display_order": 2,
+          "source": "QG_CANDIDATE",
+          "stem": "For a social visit to the proposed caf\u00e9, which of these service modes would you mainly choose? Select one.",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "TAKEAWAY",
+              "label": "Takeaway",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "DELIVERY",
+              "label": "Delivery",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "EITHER_EQUALLY",
+              "label": "No preference between takeaway and delivery",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+          "type": "nominal_single",
+          "codes": [
+            "TAKEAWAY",
+            "DELIVERY",
+            "EITHER_EQUALLY",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "TAKEAWAY",
+            "DELIVERY",
+            "EITHER_EQUALLY"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "TAKEAWAY": "ANSWERED_SUBSTANTIVE",
+            "DELIVERY": "ANSWERED_SUBSTANTIVE",
+            "EITHER_EQUALLY": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "TAKEAWAY",
+            "DELIVERY",
+            "EITHER_EQUALLY",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "O04",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "TAKEAWAY",
+                "label": "Takeaway",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "DELIVERY",
+                "label": "Delivery",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "EITHER_EQUALLY",
+                "label": "No preference between takeaway and delivery",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed caf\u00e9.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are verified at sampling.",
+            "limitations": "Only two confirmed fulfilment formats are measured; dine-in or other modes are not offered because they are unconfirmed, so the item cannot be read as a complete format ranking. The caf\u00e9 is a concept, so responses are hypothetical and assert no offering. Self-reported single-choice preference does not measure purchase, frequency, spend or channel feasibility, and the RM30\u201349.99 band is a spending band, not a priced offer. The occasion qualification narrows the construct and may reduce comparability with earlier service-format measurement; segment membership and catchment remain sampling-stage verifications, not verified here.",
+            "interpretation": "TAKEAWAY and DELIVERY indicate a directional preference among the two confirmed fulfilment formats for the stated occasion; EITHER_EQUALLY is a substantive neutral (equal preference), not nonresponse. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator. Results describe stated preference only, not actual channel use, willingness to pay, or demand. Because the confirmed occasion is a social visit, occasion-linked preference may differ from general service-format preference, so results are not interchangeable with a context-free format question.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "None required; current stated preference at time of response, not retrospective recall."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "For a social visit to the proposed caf\u00e9, which of these service modes would you mainly choose? Select one."
+        },
+        "labels": {
+          "EN": {
+            "TAKEAWAY": "Takeaway",
+            "DELIVERY": "Delivery",
+            "EITHER_EQUALLY": "No preference between takeaway and delivery",
+            "CANNOT_JUDGE": "Cannot judge",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+        "objective_id": "O04",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "TAKEAWAY",
+              "label": "Takeaway",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DELIVERY",
+              "label": "Delivery",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "EITHER_EQUALLY",
+              "label": "No preference between takeaway and delivery",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed caf\u00e9.",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are verified at sampling.",
+          "limitations": "Only two confirmed fulfilment formats are measured; dine-in or other modes are not offered because they are unconfirmed, so the item cannot be read as a complete format ranking. The caf\u00e9 is a concept, so responses are hypothetical and assert no offering. Self-reported single-choice preference does not measure purchase, frequency, spend or channel feasibility, and the RM30\u201349.99 band is a spending band, not a priced offer. The occasion qualification narrows the construct and may reduce comparability with earlier service-format measurement; segment membership and catchment remain sampling-stage verifications, not verified here.",
+          "interpretation": "TAKEAWAY and DELIVERY indicate a directional preference among the two confirmed fulfilment formats for the stated occasion; EITHER_EQUALLY is a substantive neutral (equal preference), not nonresponse. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator. Results describe stated preference only, not actual channel use, willingness to pay, or demand. Because the confirmed occasion is a social visit, occasion-linked preference may differ from general service-format preference, so results are not interchangeable with a context-free format question.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "None required; current stated preference at time of response, not retrospective recall."
+        },
+        "question_purpose": "VALIDATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "ordinal_single",
+        "codes": [
+          "VERY_UNINTERESTED",
+          "SOMEWHAT_UNINTERESTED",
+          "NEITHER",
+          "SOMEWHAT_INTERESTED",
+          "VERY_INTERESTED",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "VALIDATION",
+          "measurement_purpose": "Self-reported interest in the described proposed caf\u00e9 concept among the intended office-worker segment.",
+          "measurement_rules": {
+            "construct": "Self-reported interest in the described proposed caf\u00e9 concept among the intended office-worker segment.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+            "interpretation": "Higher codes indicate greater stated interest in the described concept; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Interest is stated, not behavioural demand, and membership is not verified by this item.",
+            "reference_period": "",
+            "denominator_codes": [
+              "VERY_UNINTERESTED",
+              "SOMEWHAT_UNINTERESTED",
+              "NEITHER",
+              "SOMEWHAT_INTERESTED",
+              "VERY_INTERESTED"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+          "potential_improvement_only": false,
+          "item_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+          "section": "B_ADDITIONAL",
+          "display_order": 3,
+          "source": "QG_CANDIDATE",
+          "stem": "How interested would you be in a proposed caf\u00e9 offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Kota Damansara?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VERY_UNINTERESTED",
+              "label": "Not at all interested",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SOMEWHAT_UNINTERESTED",
+              "label": "Slightly interested",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NEITHER",
+              "label": "Moderately interested",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SOMEWHAT_INTERESTED",
+              "label": "Very interested",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "VERY_INTERESTED",
+              "label": "Extremely interested",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 6,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+          "type": "ordinal_single",
+          "codes": [
+            "VERY_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NEITHER",
+            "SOMEWHAT_INTERESTED",
+            "VERY_INTERESTED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "VERY_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NEITHER",
+            "SOMEWHAT_INTERESTED",
+            "VERY_INTERESTED"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "VERY_UNINTERESTED": "ANSWERED_SUBSTANTIVE",
+            "SOMEWHAT_UNINTERESTED": "ANSWERED_SUBSTANTIVE",
+            "NEITHER": "ANSWERED_SUBSTANTIVE",
+            "SOMEWHAT_INTERESTED": "ANSWERED_SUBSTANTIVE",
+            "VERY_INTERESTED": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "VERY_UNINTERESTED",
+            "SOMEWHAT_UNINTERESTED",
+            "NEITHER",
+            "SOMEWHAT_INTERESTED",
+            "VERY_INTERESTED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "O06",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VERY_UNINTERESTED",
+                "label": "Not at all interested",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_UNINTERESTED",
+                "label": "Slightly interested",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER",
+                "label": "Moderately interested",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_INTERESTED",
+                "label": "Very interested",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VERY_INTERESTED",
+                "label": "Extremely interested",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Self-reported interest in the described proposed caf\u00e9 concept among the intended office-worker segment.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+            "limitations": "Stated interest only; no price, product, package size or exact offer is described, so results do not test price acceptability. Segment membership and catchment are verified later at sampling. Labels are ordinal degrees, not a validated psychometric scale.",
+            "interpretation": "Higher codes indicate greater stated interest in the described concept; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Interest is stated, not behavioural demand, and membership is not verified by this item.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "How interested would you be in a proposed caf\u00e9 offering takeaway and delivery of other beverages, cakes and desserts, bread and pastries, and snacks, with advance ordering and quick collection, in Kota Damansara?"
+        },
+        "labels": {
+          "EN": {
+            "VERY_UNINTERESTED": "Not at all interested",
+            "SOMEWHAT_UNINTERESTED": "Slightly interested",
+            "NEITHER": "Moderately interested",
+            "SOMEWHAT_INTERESTED": "Very interested",
+            "VERY_INTERESTED": "Extremely interested",
+            "CANNOT_JUDGE": "Cannot judge",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+        "objective_id": "O06",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VERY_UNINTERESTED",
+              "label": "Not at all interested",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOMEWHAT_UNINTERESTED",
+              "label": "Slightly interested",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER",
+              "label": "Moderately interested",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOMEWHAT_INTERESTED",
+              "label": "Very interested",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VERY_INTERESTED",
+              "label": "Extremely interested",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Self-reported interest in the described proposed caf\u00e9 concept among the intended office-worker segment.",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+          "limitations": "Stated interest only; no price, product, package size or exact offer is described, so results do not test price acceptability. Segment membership and catchment are verified later at sampling. Labels are ordinal degrees, not a validated psychometric scale.",
+          "interpretation": "Higher codes indicate greater stated interest in the described concept; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Interest is stated, not behavioural demand, and membership is not verified by this item.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "question_purpose": "VALIDATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "nominal_single",
+        "codes": [
+          "OFFICE_WORKER",
+          "NOT_OFFICE_WORKER",
+          "PREFER_NOT_TO_SAY"
+        ],
+        "validation": {
+          "question_purpose": "EXPLORATION",
+          "measurement_purpose": "Self-reported membership in the declared customer segment (office workers) for the proposed caf\u00e9 in Kota Damansara; a segment classifier, not a measure of interest.",
+          "measurement_rules": {
+            "construct": "Self-reported membership in the declared customer segment (office workers) for the proposed caf\u00e9 in Kota Damansara; a segment classifier, not a measure of interest.",
+            "population": "Adults in the Kota Damansara study area; segment membership is self-reported and verified, if at all, only at sampling.",
+            "interpretation": "OFFICE_WORKER and NOT_OFFICE_WORKER are substantive and mutually exclusive; PREFER_NOT_TO_SAY is nonresponse reported separately. Nothing here measures interest; responses serve only as a self-reported grouping variable to be linked, within the same session, to an independently answered interest item. No code implies verified employment or catchment membership.",
+            "reference_period": "Current situation at time of survey; no retrospective window.",
+            "denominator_codes": [
+              "OFFICE_WORKER",
+              "NOT_OFFICE_WORKER"
+            ],
+            "non_substantive_codes": [
+              "PREFER_NOT_TO_SAY"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+          "potential_improvement_only": true,
+          "item_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+          "section": "B_ADDITIONAL",
+          "display_order": 4,
+          "source": "QG_CANDIDATE",
+          "stem": "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed caf\u00e9.",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "OFFICE_WORKER",
+              "label": "I currently work in an office-based job, as an employee or business owner",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NOT_OFFICE_WORKER",
+              "label": "I do not currently work in an office-based job",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_SAY",
+              "label": "Prefer not to answer",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+          "type": "nominal_single",
+          "codes": [
+            "OFFICE_WORKER",
+            "NOT_OFFICE_WORKER",
+            "PREFER_NOT_TO_SAY"
+          ],
+          "substantive_codes": [
+            "OFFICE_WORKER",
+            "NOT_OFFICE_WORKER"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "OFFICE_WORKER": "ANSWERED_SUBSTANTIVE",
+            "NOT_OFFICE_WORKER": "ANSWERED_SUBSTANTIVE",
+            "PREFER_NOT_TO_SAY": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "OFFICE_WORKER",
+            "NOT_OFFICE_WORKER",
+            "PREFER_NOT_TO_SAY"
+          ],
+          "objective_id": "O06",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "OFFICE_WORKER",
+                "label": "I currently work in an office-based job, as an employee or business owner",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_OFFICE_WORKER",
+                "label": "I do not currently work in an office-based job",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_SAY",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Self-reported membership in the declared customer segment (office workers) for the proposed caf\u00e9 in Kota Damansara; a segment classifier, not a measure of interest.",
+            "population": "Adults in the Kota Damansara study area; segment membership is self-reported and verified, if at all, only at sampling.",
+            "limitations": "Single-item self-report; office-based work is not externally verified and office worker is not further sub-typed. Classifier only: it cannot support a segment-interest finding without the paired independent interest item and same-session linkage. Excluded refusals reduce usable base. No cannot-judge option is offered, so borderline workers must choose or refuse.",
+            "interpretation": "OFFICE_WORKER and NOT_OFFICE_WORKER are substantive and mutually exclusive; PREFER_NOT_TO_SAY is nonresponse reported separately. Nothing here measures interest; responses serve only as a self-reported grouping variable to be linked, within the same session, to an independently answered interest item. No code implies verified employment or catchment membership.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "Current situation at time of survey; no retrospective window."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "Which option best describes your current work situation? Select one. This question is about you only, not about the proposed caf\u00e9."
+        },
+        "labels": {
+          "EN": {
+            "OFFICE_WORKER": "I currently work in an office-based job, as an employee or business owner",
+            "NOT_OFFICE_WORKER": "I do not currently work in an office-based job",
+            "PREFER_NOT_TO_SAY": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+        "objective_id": "O06",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "OFFICE_WORKER",
+              "label": "I currently work in an office-based job, as an employee or business owner",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOT_OFFICE_WORKER",
+              "label": "I do not currently work in an office-based job",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_SAY",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Self-reported membership in the declared customer segment (office workers) for the proposed caf\u00e9 in Kota Damansara; a segment classifier, not a measure of interest.",
+          "population": "Adults in the Kota Damansara study area; segment membership is self-reported and verified, if at all, only at sampling.",
+          "limitations": "Single-item self-report; office-based work is not externally verified and office worker is not further sub-typed. Classifier only: it cannot support a segment-interest finding without the paired independent interest item and same-session linkage. Excluded refusals reduce usable base. No cannot-judge option is offered, so borderline workers must choose or refuse.",
+          "interpretation": "OFFICE_WORKER and NOT_OFFICE_WORKER are substantive and mutually exclusive; PREFER_NOT_TO_SAY is nonresponse reported separately. Nothing here measures interest; responses serve only as a self-reported grouping variable to be linked, within the same session, to an independently answered interest item. No code implies verified employment or catchment membership.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Current situation at time of survey; no retrospective window."
+        },
+        "question_purpose": "EXPLORATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "ordinal_single",
+        "codes": [
+          "VERY_DIFFICULT",
+          "SOMEWHAT_DIFFICULT",
+          "NEITHER_EASY_NOR_DIFFICULT",
+          "SOMEWHAT_EASY",
+          "VERY_EASY",
+          "CANNOT_JUDGE"
+        ],
+        "validation": {
+          "question_purpose": "VALIDATION",
+          "measurement_purpose": "Perceived ease or difficulty of reaching the confirmed caf\u00e9 location for a social visit (perception, not verified physical accessibility).",
+          "measurement_rules": {
+            "construct": "Perceived ease or difficulty of reaching the confirmed caf\u00e9 location for a social visit (perception, not verified physical accessibility).",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+            "interpretation": "Ordinal direction: VERY_DIFFICULT reflects the lowest perceived ease and VERY_EASY the highest; NEITHER is neutral. CANNOT_JUDGE is excluded from substantive percentages and reported separately. This measures perception only, not verified physical accessibility or reasons for difficulty.",
+            "reference_period": "Not applicable; current perception, no recall window.",
+            "denominator_codes": [
+              "VERY_DIFFICULT",
+              "SOMEWHAT_DIFFICULT",
+              "NEITHER_EASY_NOR_DIFFICULT",
+              "SOMEWHAT_EASY",
+              "VERY_EASY"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+          "potential_improvement_only": false,
+          "item_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+          "section": "B_ADDITIONAL",
+          "display_order": 5,
+          "source": "QG_CANDIDATE",
+          "stem": "How easy or difficult would it be for you to reach the proposed caf\u00e9 at Kota Damansara The Strand for a social visit? Select one.",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "VERY_DIFFICULT",
+              "label": "Very difficult",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SOMEWHAT_DIFFICULT",
+              "label": "Somewhat difficult",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NEITHER_EASY_NOR_DIFFICULT",
+              "label": "Neither easy nor difficult",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SOMEWHAT_EASY",
+              "label": "Somewhat easy",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "VERY_EASY",
+              "label": "Very easy",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+          "type": "ordinal_single",
+          "codes": [
+            "VERY_DIFFICULT",
+            "SOMEWHAT_DIFFICULT",
+            "NEITHER_EASY_NOR_DIFFICULT",
+            "SOMEWHAT_EASY",
+            "VERY_EASY",
+            "CANNOT_JUDGE"
+          ],
+          "substantive_codes": [
+            "VERY_DIFFICULT",
+            "SOMEWHAT_DIFFICULT",
+            "NEITHER_EASY_NOR_DIFFICULT",
+            "SOMEWHAT_EASY",
+            "VERY_EASY"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "VERY_DIFFICULT": "ANSWERED_SUBSTANTIVE",
+            "SOMEWHAT_DIFFICULT": "ANSWERED_SUBSTANTIVE",
+            "NEITHER_EASY_NOR_DIFFICULT": "ANSWERED_SUBSTANTIVE",
+            "SOMEWHAT_EASY": "ANSWERED_SUBSTANTIVE",
+            "VERY_EASY": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "VERY_DIFFICULT",
+            "SOMEWHAT_DIFFICULT",
+            "NEITHER_EASY_NOR_DIFFICULT",
+            "SOMEWHAT_EASY",
+            "VERY_EASY",
+            "CANNOT_JUDGE"
+          ],
+          "objective_id": "AO03",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "VERY_DIFFICULT",
+                "label": "Very difficult",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_DIFFICULT",
+                "label": "Somewhat difficult",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER_EASY_NOR_DIFFICULT",
+                "label": "Neither easy nor difficult",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SOMEWHAT_EASY",
+                "label": "Somewhat easy",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VERY_EASY",
+                "label": "Very easy",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Perceived ease or difficulty of reaching the confirmed caf\u00e9 location for a social visit (perception, not verified physical accessibility).",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+            "limitations": "Single confirmed location and planned caf\u00e9; no verified site-access audit; office-worker membership and catchment are verified at sampling; no travel mode, time window, barrier cause, or verified accessibility is measured. Cannot-judge is non-substantive and reported separately.",
+            "interpretation": "Ordinal direction: VERY_DIFFICULT reflects the lowest perceived ease and VERY_EASY the highest; NEITHER is neutral. CANNOT_JUDGE is excluded from substantive percentages and reported separately. This measures perception only, not verified physical accessibility or reasons for difficulty.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "Not applicable; current perception, no recall window."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "How easy or difficult would it be for you to reach the proposed caf\u00e9 at Kota Damansara The Strand for a social visit? Select one."
+        },
+        "labels": {
+          "EN": {
+            "VERY_DIFFICULT": "Very difficult",
+            "SOMEWHAT_DIFFICULT": "Somewhat difficult",
+            "NEITHER_EASY_NOR_DIFFICULT": "Neither easy nor difficult",
+            "SOMEWHAT_EASY": "Somewhat easy",
+            "VERY_EASY": "Very easy",
+            "CANNOT_JUDGE": "Cannot judge"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+        "objective_id": "AO03",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "VERY_DIFFICULT",
+              "label": "Very difficult",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOMEWHAT_DIFFICULT",
+              "label": "Somewhat difficult",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER_EASY_NOR_DIFFICULT",
+              "label": "Neither easy nor difficult",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SOMEWHAT_EASY",
+              "label": "Somewhat easy",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VERY_EASY",
+              "label": "Very easy",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Perceived ease or difficulty of reaching the confirmed caf\u00e9 location for a social visit (perception, not verified physical accessibility).",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+          "limitations": "Single confirmed location and planned caf\u00e9; no verified site-access audit; office-worker membership and catchment are verified at sampling; no travel mode, time window, barrier cause, or verified accessibility is measured. Cannot-judge is non-substantive and reported separately.",
+          "interpretation": "Ordinal direction: VERY_DIFFICULT reflects the lowest perceived ease and VERY_EASY the highest; NEITHER is neutral. CANNOT_JUDGE is excluded from substantive percentages and reported separately. This measures perception only, not verified physical accessibility or reasons for difficulty.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "Not applicable; current perception, no recall window."
+        },
+        "question_purpose": "VALIDATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "nominal_single",
+        "codes": [
+          "CONCEPT",
+          "USUAL_ALTERNATIVE",
+          "NO_USUAL_ALTERNATIVE",
+          "NEITHER",
+          "UNSURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "VALIDATION",
+          "measurement_purpose": "Stated choice between the proposed caf\u00e9 concept and the respondent's own usual alternative for a social visit.",
+          "measurement_rules": {
+            "construct": "Stated choice between the proposed caf\u00e9 concept and the respondent's own usual alternative for a social visit.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+            "interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+            "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded.",
+            "denominator_codes": [
+              "CONCEPT",
+              "USUAL_ALTERNATIVE",
+              "NO_USUAL_ALTERNATIVE",
+              "NEITHER"
+            ],
+            "non_substantive_codes": [
+              "UNSURE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+          "potential_improvement_only": false,
+          "item_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+          "section": "B_ADDITIONAL",
+          "display_order": 6,
+          "source": "QG_CANDIDATE",
+          "stem": "For a social visit, would you choose the proposed caf\u00e9 described here or your usual alternative for that occasion? Select one.",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "CONCEPT",
+              "label": "The proposed caf\u00e9 described",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "USUAL_ALTERNATIVE",
+              "label": "My usual alternative for a social visit",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NO_USUAL_ALTERNATIVE",
+              "label": "I have no usual alternative for a social visit",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither, or equally both",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "UNSURE",
+              "label": "Cannot judge",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+          "type": "nominal_single",
+          "codes": [
+            "CONCEPT",
+            "USUAL_ALTERNATIVE",
+            "NO_USUAL_ALTERNATIVE",
+            "NEITHER",
+            "UNSURE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "CONCEPT",
+            "USUAL_ALTERNATIVE",
+            "NO_USUAL_ALTERNATIVE",
+            "NEITHER"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "CONCEPT": "ANSWERED_SUBSTANTIVE",
+            "USUAL_ALTERNATIVE": "ANSWERED_SUBSTANTIVE",
+            "NO_USUAL_ALTERNATIVE": "ANSWERED_SUBSTANTIVE",
+            "NEITHER": "ANSWERED_SUBSTANTIVE",
+            "UNSURE": "ANSWERED_NON_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "CONCEPT",
+            "USUAL_ALTERNATIVE",
+            "NO_USUAL_ALTERNATIVE",
+            "NEITHER",
+            "UNSURE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "AO01",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "CONCEPT",
+                "label": "The proposed caf\u00e9 described",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "USUAL_ALTERNATIVE",
+                "label": "My usual alternative for a social visit",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NO_USUAL_ALTERNATIVE",
+                "label": "I have no usual alternative for a social visit",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NEITHER",
+                "label": "Neither, or equally both",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "UNSURE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated choice between the proposed caf\u00e9 concept and the respondent's own usual alternative for a social visit.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+            "limitations": "Single stated-preference item with a mutually exclusive fixed choice; the usual alternative is respondent-supplied, not predefined by us. Stimulus is limited to confirmed elements (caf\u00e9 concept, category set, takeaway and delivery, advance ordering and quick collection, location); no named product, size, exact price or promoted offer is shown. The RM30\u201349.99 band is a spending band and is not displayed as an offer. Travel mode is unset and not measured here. Office-worker status and catchment are verified at sampling. Not a market-share, incidence, demand or revenue estimate; ordering of options is presentational, not a scale.",
+            "interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "For a social visit, would you choose the proposed caf\u00e9 described here or your usual alternative for that occasion? Select one."
+        },
+        "labels": {
+          "EN": {
+            "CONCEPT": "The proposed caf\u00e9 described",
+            "USUAL_ALTERNATIVE": "My usual alternative for a social visit",
+            "NO_USUAL_ALTERNATIVE": "I have no usual alternative for a social visit",
+            "NEITHER": "Neither, or equally both",
+            "UNSURE": "Cannot judge",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+        "objective_id": "AO01",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "CONCEPT",
+              "label": "The proposed caf\u00e9 described",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "USUAL_ALTERNATIVE",
+              "label": "My usual alternative for a social visit",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_USUAL_ALTERNATIVE",
+              "label": "I have no usual alternative for a social visit",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NEITHER",
+              "label": "Neither, or equally both",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "UNSURE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated choice between the proposed caf\u00e9 concept and the respondent's own usual alternative for a social visit.",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+          "limitations": "Single stated-preference item with a mutually exclusive fixed choice; the usual alternative is respondent-supplied, not predefined by us. Stimulus is limited to confirmed elements (caf\u00e9 concept, category set, takeaway and delivery, advance ordering and quick collection, location); no named product, size, exact price or promoted offer is shown. The RM30\u201349.99 band is a spending band and is not displayed as an offer. Travel mode is unset and not measured here. Office-worker status and catchment are verified at sampling. Not a market-share, incidence, demand or revenue estimate; ordering of options is presentational, not a scale.",
+          "interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded."
+        },
+        "question_purpose": "VALIDATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "multi_select",
+        "codes": [
+          "ITEM_PRICE",
+          "SIZE_PORTION",
+          "MANDATORY_CHARGES",
+          "TAXES_FEES",
+          "DELIVERY_FEE",
+          "MIN_ORDER",
+          "PROMO_CONDITIONS",
+          "ALL_LISTED",
+          "NONE_NEEDED",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "EXPLORATION",
+          "measurement_purpose": "Price and mandatory-charge information needs before judging value of the proposed caf\u00e9 offer (exploratory information preference, not acceptability or willingness to pay).",
+          "measurement_rules": {
+            "construct": "Price and mandatory-charge information needs before judging value of the proposed caf\u00e9 offer (exploratory information preference, not acceptability or willingness to pay).",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; segment membership and catchment verified at sampling.",
+            "interpretation": "Each selected code indicates a price or charge information type the respondent reports needing before judging value. ALL_LISTED, NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are mutually exclusive with other selections. No selection implies acceptability, willingness to pay or an optimal price.",
+            "reference_period": "",
+            "denominator_codes": [
+              "ITEM_PRICE",
+              "SIZE_PORTION",
+              "MANDATORY_CHARGES",
+              "TAXES_FEES",
+              "DELIVERY_FEE",
+              "MIN_ORDER",
+              "PROMO_CONDITIONS",
+              "ALL_LISTED",
+              "NONE_NEEDED"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+          "potential_improvement_only": true,
+          "item_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+          "section": "B_ADDITIONAL",
+          "display_order": 7,
+          "source": "QG_CANDIDATE",
+          "stem": "Before you judge whether the proposed caf\u00e9 offers good value, which price or mandatory-charge information would you need to see? Select all that apply.",
+          "response_format": "MULTIPLE_CHOICE",
+          "options": [
+            {
+              "code": "ITEM_PRICE",
+              "label": "The price of each item",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SIZE_PORTION",
+              "label": "The size or portion each price refers to",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "MANDATORY_CHARGES",
+              "label": "Any mandatory charges added to the bill",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "TAXES_FEES",
+              "label": "Whether taxes or service fees are included",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "DELIVERY_FEE",
+              "label": "The delivery fee, where delivery applies",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "MIN_ORDER",
+              "label": "Any minimum order amount",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PROMO_CONDITIONS",
+              "label": "Conditions attached to any promotion",
+              "order": 6,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "ALL_LISTED",
+              "label": "All of the above",
+              "order": 7,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NONE_NEEDED",
+              "label": "None of these; I would not need extra price information",
+              "order": 8,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 9,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 10,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+          "type": "multi_select",
+          "codes": [
+            "ITEM_PRICE",
+            "SIZE_PORTION",
+            "MANDATORY_CHARGES",
+            "TAXES_FEES",
+            "DELIVERY_FEE",
+            "MIN_ORDER",
+            "PROMO_CONDITIONS",
+            "ALL_LISTED",
+            "NONE_NEEDED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "ITEM_PRICE",
+            "SIZE_PORTION",
+            "MANDATORY_CHARGES",
+            "TAXES_FEES",
+            "DELIVERY_FEE",
+            "MIN_ORDER",
+            "PROMO_CONDITIONS",
+            "ALL_LISTED",
+            "NONE_NEEDED"
+          ],
+          "exclusive_codes": [
+            "ALL_LISTED",
+            "NONE_NEEDED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "option_to_state_map": {
+            "ITEM_PRICE": "ANSWERED_SUBSTANTIVE",
+            "SIZE_PORTION": "ANSWERED_SUBSTANTIVE",
+            "MANDATORY_CHARGES": "ANSWERED_SUBSTANTIVE",
+            "TAXES_FEES": "ANSWERED_SUBSTANTIVE",
+            "DELIVERY_FEE": "ANSWERED_SUBSTANTIVE",
+            "MIN_ORDER": "ANSWERED_SUBSTANTIVE",
+            "PROMO_CONDITIONS": "ANSWERED_SUBSTANTIVE",
+            "ALL_LISTED": "ANSWERED_SUBSTANTIVE",
+            "NONE_NEEDED": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 11,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "ITEM_PRICE",
+            "SIZE_PORTION",
+            "MANDATORY_CHARGES",
+            "TAXES_FEES",
+            "DELIVERY_FEE",
+            "MIN_ORDER",
+            "PROMO_CONDITIONS",
+            "ALL_LISTED",
+            "NONE_NEEDED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "O03",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "ITEM_PRICE",
+                "label": "The price of each item",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SIZE_PORTION",
+                "label": "The size or portion each price refers to",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "MANDATORY_CHARGES",
+                "label": "Any mandatory charges added to the bill",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TAXES_FEES",
+                "label": "Whether taxes or service fees are included",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "DELIVERY_FEE",
+                "label": "The delivery fee, where delivery applies",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "MIN_ORDER",
+                "label": "Any minimum order amount",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PROMO_CONDITIONS",
+                "label": "Conditions attached to any promotion",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "ALL_LISTED",
+                "label": "All of the above",
+                "lower": null,
+                "order": 7,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE_NEEDED",
+                "label": "None of these; I would not need extra price information",
+                "lower": null,
+                "order": 8,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 9,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 10,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Price and mandatory-charge information needs before judging value of the proposed caf\u00e9 offer (exploratory information preference, not acceptability or willingness to pay).",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; segment membership and catchment verified at sampling.",
+            "limitations": "Exploratory information-preference item only; does not measure exact-offer acceptability, price fairness, willingness to pay or demand. No price amounts, products or charges are asserted. Delivery fee option is conditional on the confirmed delivery format. Self-reported information needs may not predict actual choice behaviour.",
+            "interpretation": "Each selected code indicates a price or charge information type the respondent reports needing before judging value. ALL_LISTED, NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are mutually exclusive with other selections. No selection implies acceptability, willingness to pay or an optimal price.",
+            "max_selections": 11,
+            "min_selections": 1,
+            "exclusive_codes": [
+              "ALL_LISTED",
+              "NONE_NEEDED",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "response_format": "MULTIPLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "Before you judge whether the proposed caf\u00e9 offers good value, which price or mandatory-charge information would you need to see? Select all that apply."
+        },
+        "labels": {
+          "EN": {
+            "ITEM_PRICE": "The price of each item",
+            "SIZE_PORTION": "The size or portion each price refers to",
+            "MANDATORY_CHARGES": "Any mandatory charges added to the bill",
+            "TAXES_FEES": "Whether taxes or service fees are included",
+            "DELIVERY_FEE": "The delivery fee, where delivery applies",
+            "MIN_ORDER": "Any minimum order amount",
+            "PROMO_CONDITIONS": "Conditions attached to any promotion",
+            "ALL_LISTED": "All of the above",
+            "NONE_NEEDED": "None of these; I would not need extra price information",
+            "CANNOT_JUDGE": "Cannot judge",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+        "objective_id": "O03",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "ITEM_PRICE",
+              "label": "The price of each item",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SIZE_PORTION",
+              "label": "The size or portion each price refers to",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MANDATORY_CHARGES",
+              "label": "Any mandatory charges added to the bill",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TAXES_FEES",
+              "label": "Whether taxes or service fees are included",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "DELIVERY_FEE",
+              "label": "The delivery fee, where delivery applies",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MIN_ORDER",
+              "label": "Any minimum order amount",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PROMO_CONDITIONS",
+              "label": "Conditions attached to any promotion",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "ALL_LISTED",
+              "label": "All of the above",
+              "lower": null,
+              "order": 7,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE_NEEDED",
+              "label": "None of these; I would not need extra price information",
+              "lower": null,
+              "order": 8,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 9,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 10,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Price and mandatory-charge information needs before judging value of the proposed caf\u00e9 offer (exploratory information preference, not acceptability or willingness to pay).",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; segment membership and catchment verified at sampling.",
+          "limitations": "Exploratory information-preference item only; does not measure exact-offer acceptability, price fairness, willingness to pay or demand. No price amounts, products or charges are asserted. Delivery fee option is conditional on the confirmed delivery format. Self-reported information needs may not predict actual choice behaviour.",
+          "interpretation": "Each selected code indicates a price or charge information type the respondent reports needing before judging value. ALL_LISTED, NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are mutually exclusive with other selections. No selection implies acceptability, willingness to pay or an optimal price.",
+          "max_selections": 11,
+          "min_selections": 1,
+          "exclusive_codes": [
+            "ALL_LISTED",
+            "NONE_NEEDED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "response_format": "MULTIPLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "question_purpose": "EXPLORATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "nominal_single",
+        "codes": [
+          "EXISTING_CAFE",
+          "OTHER_EXISTING_FNB_OUTLET",
+          "NO_USUAL_ALTERNATIVE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "EXPLORATION",
+          "measurement_purpose": "Usual alternative source for a social visit (classification only; not switching intention).",
+          "measurement_rules": {
+            "construct": "Usual alternative source for a social visit (classification only; not switching intention).",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+            "interpretation": "Classifies the respondent's usual alternative for the confirmed social-visit occasion as an existing caf\u00e9, another existing food/drink outlet, or no usual alternative; prefer-not-to-answer is nonresponse. It is a supporting screen and does not measure intention to switch, visit interest, or preference for the proposed caf\u00e9.",
+            "reference_period": "No fixed recall period; asks current usual practice.",
+            "denominator_codes": [
+              "EXISTING_CAFE",
+              "OTHER_EXISTING_FNB_OUTLET",
+              "NO_USUAL_ALTERNATIVE"
+            ],
+            "non_substantive_codes": [
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+          "potential_improvement_only": true,
+          "item_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+          "section": "B_ADDITIONAL",
+          "display_order": 8,
+          "source": "QG_CANDIDATE",
+          "stem": "For a social visit, which of the following would you normally use as your main alternative, if any? Select one.",
+          "response_format": "SINGLE_CHOICE",
+          "options": [
+            {
+              "code": "EXISTING_CAFE",
+              "label": "An existing caf\u00e9",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "OTHER_EXISTING_FNB_OUTLET",
+              "label": "Another existing food or drink outlet",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NO_USUAL_ALTERNATIVE",
+              "label": "I do not have a usual alternative for this occasion",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+          "type": "nominal_single",
+          "codes": [
+            "EXISTING_CAFE",
+            "OTHER_EXISTING_FNB_OUTLET",
+            "NO_USUAL_ALTERNATIVE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "EXISTING_CAFE",
+            "OTHER_EXISTING_FNB_OUTLET",
+            "NO_USUAL_ALTERNATIVE"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "EXISTING_CAFE": "ANSWERED_SUBSTANTIVE",
+            "OTHER_EXISTING_FNB_OUTLET": "ANSWERED_SUBSTANTIVE",
+            "NO_USUAL_ALTERNATIVE": "ANSWERED_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "EXISTING_CAFE",
+            "OTHER_EXISTING_FNB_OUTLET",
+            "NO_USUAL_ALTERNATIVE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "AO01",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "EXISTING_CAFE",
+                "label": "An existing caf\u00e9",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "OTHER_EXISTING_FNB_OUTLET",
+                "label": "Another existing food or drink outlet",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NO_USUAL_ALTERNATIVE",
+                "label": "I do not have a usual alternative for this occasion",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Usual alternative source for a social visit (classification only; not switching intention).",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+            "limitations": "Broad alternative categories are used because no named competitors or additional outlet types are confirmed. The item does not measure switching intention, competitor strength, or market share. Office-worker membership is not verified here and is confirmed only at sampling. 'Another existing food or drink outlet' is a generic classification, not a confirmed offering. No fixed recall window is required for usual-practice classification.",
+            "interpretation": "Classifies the respondent's usual alternative for the confirmed social-visit occasion as an existing caf\u00e9, another existing food/drink outlet, or no usual alternative; prefer-not-to-answer is nonresponse. It is a supporting screen and does not measure intention to switch, visit interest, or preference for the proposed caf\u00e9.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "SINGLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "No fixed recall period; asks current usual practice."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "For a social visit, which of the following would you normally use as your main alternative, if any? Select one."
+        },
+        "labels": {
+          "EN": {
+            "EXISTING_CAFE": "An existing caf\u00e9",
+            "OTHER_EXISTING_FNB_OUTLET": "Another existing food or drink outlet",
+            "NO_USUAL_ALTERNATIVE": "I do not have a usual alternative for this occasion",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+        "objective_id": "AO01",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "EXISTING_CAFE",
+              "label": "An existing caf\u00e9",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "OTHER_EXISTING_FNB_OUTLET",
+              "label": "Another existing food or drink outlet",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NO_USUAL_ALTERNATIVE",
+              "label": "I do not have a usual alternative for this occasion",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Usual alternative source for a social visit (classification only; not switching intention).",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+          "limitations": "Broad alternative categories are used because no named competitors or additional outlet types are confirmed. The item does not measure switching intention, competitor strength, or market share. Office-worker membership is not verified here and is confirmed only at sampling. 'Another existing food or drink outlet' is a generic classification, not a confirmed offering. No fixed recall window is required for usual-practice classification.",
+          "interpretation": "Classifies the respondent's usual alternative for the confirmed social-visit occasion as an existing caf\u00e9, another existing food/drink outlet, or no usual alternative; prefer-not-to-answer is nonresponse. It is a supporting screen and does not measure intention to switch, visit interest, or preference for the proposed caf\u00e9.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "SINGLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "No fixed recall period; asks current usual practice."
+        },
+        "question_purpose": "EXPLORATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "ordinal_single",
+        "codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "validation": {
+          "question_purpose": "VALIDATION",
+          "measurement_purpose": "Stated importance of the confirmed convenience emphasis\u2014advance ordering combined with quick collection\u2014for a hypothetical social visit to the proposed caf\u00e9.",
+          "measurement_rules": {
+            "construct": "Stated importance of the confirmed convenience emphasis\u2014advance ordering combined with quick collection\u2014for a hypothetical social visit to the proposed caf\u00e9.",
+            "population": "Office workers, the confirmed target customer segment; individual membership and operational catchment are verified at sampling, not by this item.",
+            "interpretation": "Higher selections indicate greater stated importance of the combined convenience capability for a hypothetical social visit. This is not a demand forecast, satisfaction measure, or approval of the concept.",
+            "reference_period": "No reference period; hypothetical social visit.",
+            "denominator_codes": [
+              "EXTREMELY_IMPORTANT",
+              "VERY_IMPORTANT",
+              "MODERATELY_IMPORTANT",
+              "SLIGHTLY_IMPORTANT",
+              "NOT_AT_ALL_IMPORTANT"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "CONFIRMED_BUSINESS_PLAN",
+          "potential_improvement_only": false,
+          "item_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+          "section": "B_ADDITIONAL",
+          "display_order": 9,
+          "source": "QG_CANDIDATE",
+          "stem": "If you visited the proposed caf\u00e9 for a social visit, how important would it be that you can order in advance and collect quickly?",
+          "response_format": "ORDERED_SCALE",
+          "options": [
+            {
+              "code": "NOT_AT_ALL_IMPORTANT",
+              "label": "Not at all important",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SLIGHTLY_IMPORTANT",
+              "label": "Slightly important",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "MODERATELY_IMPORTANT",
+              "label": "Moderately important",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "EXTREMELY_IMPORTANT",
+              "label": "Extremely important",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 6,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+          "type": "ordinal_single",
+          "codes": [
+            "NOT_AT_ALL_IMPORTANT",
+            "SLIGHTLY_IMPORTANT",
+            "MODERATELY_IMPORTANT",
+            "VERY_IMPORTANT",
+            "EXTREMELY_IMPORTANT",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "substantive_codes": [
+            "NOT_AT_ALL_IMPORTANT",
+            "SLIGHTLY_IMPORTANT",
+            "MODERATELY_IMPORTANT",
+            "VERY_IMPORTANT",
+            "EXTREMELY_IMPORTANT"
+          ],
+          "exclusive_codes": [],
+          "option_to_state_map": {
+            "NOT_AT_ALL_IMPORTANT": "ANSWERED_SUBSTANTIVE",
+            "SLIGHTLY_IMPORTANT": "ANSWERED_SUBSTANTIVE",
+            "MODERATELY_IMPORTANT": "ANSWERED_SUBSTANTIVE",
+            "VERY_IMPORTANT": "ANSWERED_SUBSTANTIVE",
+            "EXTREMELY_IMPORTANT": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE",
+            "PREFER_NOT_TO_ANSWER": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 1,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "NOT_AT_ALL_IMPORTANT",
+            "SLIGHTLY_IMPORTANT",
+            "MODERATELY_IMPORTANT",
+            "VERY_IMPORTANT",
+            "EXTREMELY_IMPORTANT",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "objective_id": "O05",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "EXTREMELY_IMPORTANT",
+                "label": "Extremely important",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "VERY_IMPORTANT",
+                "label": "Very important",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "MODERATELY_IMPORTANT",
+                "label": "Moderately important",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SLIGHTLY_IMPORTANT",
+                "label": "Slightly important",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NOT_AT_ALL_IMPORTANT",
+                "label": "Not at all important",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Stated importance of the confirmed convenience emphasis\u2014advance ordering combined with quick collection\u2014for a hypothetical social visit to the proposed caf\u00e9.",
+            "population": "Office workers, the confirmed target customer segment; individual membership and operational catchment are verified at sampling, not by this item.",
+            "limitations": "Combines two confirmed features into one capability, so individual importance of advance ordering versus quick collection cannot be separated. Hypothetical; no price, product/menu, travel, actual visit, or segment verification. Overlaps prior broad feature-importance item but is narrower and convenience-specific.",
+            "interpretation": "Higher selections indicate greater stated importance of the combined convenience capability for a hypothetical social visit. This is not a demand forecast, satisfaction measure, or approval of the concept.",
+            "max_selections": 1,
+            "min_selections": 1,
+            "exclusive_codes": [],
+            "response_format": "ORDERED_SCALE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": "No reference period; hypothetical social visit."
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "If you visited the proposed caf\u00e9 for a social visit, how important would it be that you can order in advance and collect quickly?"
+        },
+        "labels": {
+          "EN": {
+            "NOT_AT_ALL_IMPORTANT": "Not at all important",
+            "SLIGHTLY_IMPORTANT": "Slightly important",
+            "MODERATELY_IMPORTANT": "Moderately important",
+            "VERY_IMPORTANT": "Very important",
+            "EXTREMELY_IMPORTANT": "Extremely important",
+            "CANNOT_JUDGE": "Cannot judge",
+            "PREFER_NOT_TO_ANSWER": "Prefer not to answer"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+        "objective_id": "O05",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "EXTREMELY_IMPORTANT",
+              "label": "Extremely important",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "VERY_IMPORTANT",
+              "label": "Very important",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "MODERATELY_IMPORTANT",
+              "label": "Moderately important",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SLIGHTLY_IMPORTANT",
+              "label": "Slightly important",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NOT_AT_ALL_IMPORTANT",
+              "label": "Not at all important",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Stated importance of the confirmed convenience emphasis\u2014advance ordering combined with quick collection\u2014for a hypothetical social visit to the proposed caf\u00e9.",
+          "population": "Office workers, the confirmed target customer segment; individual membership and operational catchment are verified at sampling, not by this item.",
+          "limitations": "Combines two confirmed features into one capability, so individual importance of advance ordering versus quick collection cannot be separated. Hypothetical; no price, product/menu, travel, actual visit, or segment verification. Overlaps prior broad feature-importance item but is narrower and convenience-specific.",
+          "interpretation": "Higher selections indicate greater stated importance of the combined convenience capability for a hypothetical social visit. This is not a demand forecast, satisfaction measure, or approval of the concept.",
+          "max_selections": 1,
+          "min_selections": 1,
+          "exclusive_codes": [],
+          "response_format": "ORDERED_SCALE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "No reference period; hypothetical social visit."
+        },
+        "question_purpose": "VALIDATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      },
+      {
+        "id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+        "section": "B_ADDITIONAL",
+        "source": "QG_CANDIDATE",
+        "type": "multi_select",
+        "codes": [
+          "PARKING",
+          "TRAFFIC",
+          "TRANSIT",
+          "WALK_DIST",
+          "SAFETY",
+          "NONE",
+          "CANNOT_JUDGE"
+        ],
+        "validation": {
+          "question_purpose": "EXPLORATION",
+          "measurement_purpose": "Perceived location-related obstacles that might discourage visiting the proposed caf\u00e9 at the confirmed site.",
+          "measurement_rules": {
+            "construct": "Perceived location-related obstacles that might discourage visiting the proposed caf\u00e9 at the confirmed site.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment verified at sampling.",
+            "interpretation": "Each selection is a perceived obstacle, not a verified condition or causal effect. NONE is substantive no-barrier evidence. CANNOT_JUDGE is inability to assess, excluded from substantive denominators and reported separately. This reviewed derived partition resolves the contradictory source denominator metadata; original provider wording and options remain retained.",
+            "reference_period": "",
+            "denominator_codes": [
+              "PARKING",
+              "TRAFFIC",
+              "TRANSIT",
+              "WALK_DIST",
+              "SAFETY",
+              "NONE"
+            ],
+            "non_substantive_codes": [
+              "CANNOT_JUDGE"
+            ]
+          },
+          "business_anchor": null,
+          "reporting_basis": "HYPOTHETICAL_CUSTOMER_PREFERENCE",
+          "potential_improvement_only": true,
+          "item_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+          "section": "B_ADDITIONAL",
+          "display_order": 10,
+          "source": "QG_CANDIDATE",
+          "stem": "Thinking about travelling to the proposed caf\u00e9 at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply.",
+          "response_format": "MULTIPLE_CHOICE",
+          "options": [
+            {
+              "code": "PARKING",
+              "label": "Difficulty finding parking near the location",
+              "order": 0,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "TRAFFIC",
+              "label": "Traffic congestion getting to the location",
+              "order": 1,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "TRANSIT",
+              "label": "Poor or inconvenient public transport access",
+              "order": 2,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "WALK_DIST",
+              "label": "The walking distance from where I would arrive",
+              "order": 3,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "SAFETY",
+              "label": "Concerns about safety or comfort of the route",
+              "order": 4,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "NONE",
+              "label": "None of these would discourage me",
+              "order": 5,
+              "order_source": "PERSISTED_V7"
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 6,
+              "order_source": "PERSISTED_V7"
+            }
+          ],
+          "id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+          "type": "multi_select",
+          "codes": [
+            "PARKING",
+            "TRAFFIC",
+            "TRANSIT",
+            "WALK_DIST",
+            "SAFETY",
+            "NONE",
+            "CANNOT_JUDGE"
+          ],
+          "substantive_codes": [
+            "PARKING",
+            "TRAFFIC",
+            "TRANSIT",
+            "WALK_DIST",
+            "SAFETY",
+            "NONE"
+          ],
+          "exclusive_codes": [
+            "NONE",
+            "CANNOT_JUDGE"
+          ],
+          "option_to_state_map": {
+            "PARKING": "ANSWERED_SUBSTANTIVE",
+            "TRAFFIC": "ANSWERED_SUBSTANTIVE",
+            "TRANSIT": "ANSWERED_SUBSTANTIVE",
+            "WALK_DIST": "ANSWERED_SUBSTANTIVE",
+            "SAFETY": "ANSWERED_SUBSTANTIVE",
+            "NONE": "ANSWERED_SUBSTANTIVE",
+            "CANNOT_JUDGE": "ANSWERED_NON_SUBSTANTIVE"
+          },
+          "max_selections": 7,
+          "min_selections": 1,
+          "counts_toward_max_selections": [
+            "PARKING",
+            "TRAFFIC",
+            "TRANSIT",
+            "WALK_DIST",
+            "SAFETY",
+            "NONE",
+            "CANNOT_JUDGE"
+          ],
+          "objective_id": "AO03",
+          "objective_admission_id": null,
+          "measurement_id": null,
+          "measurement_version": null,
+          "question_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+          "measurement_specification": {
+            "unit": "",
+            "options": [
+              {
+                "code": "PARKING",
+                "label": "Difficulty finding parking near the location",
+                "lower": null,
+                "order": 0,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TRAFFIC",
+                "label": "Traffic congestion getting to the location",
+                "lower": null,
+                "order": 1,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "TRANSIT",
+                "label": "Poor or inconvenient public transport access",
+                "lower": null,
+                "order": 2,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "WALK_DIST",
+                "label": "The walking distance from where I would arrive",
+                "lower": null,
+                "order": 3,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "SAFETY",
+                "label": "Concerns about safety or comfort of the route",
+                "lower": null,
+                "order": 4,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "NONE",
+                "label": "None of these would discourage me",
+                "lower": null,
+                "order": 5,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "lower": null,
+                "order": 6,
+                "upper": null,
+                "lower_inclusive": true,
+                "upper_inclusive": true
+              }
+            ],
+            "construct": "Perceived location-related obstacles that might discourage visiting the proposed caf\u00e9 at the confirmed site.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment verified at sampling.",
+            "limitations": "Exploratory and hypothetical; does not verify actual obstacles, distances or causal impact on visiting. Barrier list is not exhaustive of all possible access concerns. Segment membership and catchment not verified here.",
+            "interpretation": "Each selection is a perceived obstacle, not a verified condition or causal effect. NONE is substantive no-barrier evidence. CANNOT_JUDGE is inability to assess, excluded from substantive denominators and reported separately. This reviewed derived partition resolves the contradictory source denominator metadata; original provider wording and options remain retained.",
+            "max_selections": 7,
+            "min_selections": 1,
+            "exclusive_codes": [
+              "NONE",
+              "CANNOT_JUDGE"
+            ],
+            "response_format": "MULTIPLE_CHOICE",
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "reference_period": ""
+          },
+          "question_obligation": "OPTIONAL",
+          "review_decision": "APPROVE_FOR_REVIEW",
+          "review_recorded_at": null,
+          "candidate_state": "VALIDATED",
+          "structural_status": "STRUCTURALLY_VALID",
+          "semantic_status": "UNDER_REVIEW",
+          "provenance_status": "SOURCE_BOUND",
+          "semantic_basis": "OWNER_REVIEW",
+          "execution_mode": "LIVE",
+          "dispatched": true,
+          "unresolved_slots": [],
+          "approval_state": "NOT_APPROVED",
+          "fielding_authorized": false,
+          "publication_authorized": false,
+          "scientifically_accepted": false,
+          "review_controls": "PER_ITEM"
+        },
+        "required_for_presentation": true,
+        "required_for_answer": false,
+        "wording": {
+          "EN": "Thinking about travelling to the proposed caf\u00e9 at Kota Damansara The Strand, which of the following, if any, might discourage you from visiting? Select all that apply."
+        },
+        "labels": {
+          "EN": {
+            "PARKING": "Difficulty finding parking near the location",
+            "TRAFFIC": "Traffic congestion getting to the location",
+            "TRANSIT": "Poor or inconvenient public transport access",
+            "WALK_DIST": "The walking distance from where I would arrive",
+            "SAFETY": "Concerns about safety or comfort of the route",
+            "NONE": "None of these would discourage me",
+            "CANNOT_JUDGE": "Cannot judge"
+          }
+        },
+        "dependencies": [],
+        "stimulus_dependencies": [],
+        "feature_ids": [],
+        "version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+        "gate_token": "ADOPTED_TRANSITION_DESIGN",
+        "candidate_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+        "objective_id": "AO03",
+        "objective_admission_id": null,
+        "measurement_id": null,
+        "measurement_version": null,
+        "measurement_specification": {
+          "unit": "",
+          "options": [
+            {
+              "code": "PARKING",
+              "label": "Difficulty finding parking near the location",
+              "lower": null,
+              "order": 0,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TRAFFIC",
+              "label": "Traffic congestion getting to the location",
+              "lower": null,
+              "order": 1,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "TRANSIT",
+              "label": "Poor or inconvenient public transport access",
+              "lower": null,
+              "order": 2,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "WALK_DIST",
+              "label": "The walking distance from where I would arrive",
+              "lower": null,
+              "order": 3,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "SAFETY",
+              "label": "Concerns about safety or comfort of the route",
+              "lower": null,
+              "order": 4,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "NONE",
+              "label": "None of these would discourage me",
+              "lower": null,
+              "order": 5,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "lower": null,
+              "order": 6,
+              "upper": null,
+              "lower_inclusive": true,
+              "upper_inclusive": true
+            }
+          ],
+          "construct": "Perceived location-related obstacles that might discourage visiting the proposed caf\u00e9 at the confirmed site.",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment verified at sampling.",
+          "limitations": "Exploratory and hypothetical; does not verify actual obstacles, distances or causal impact on visiting. Barrier list is not exhaustive of all possible access concerns. Segment membership and catchment not verified here.",
+          "interpretation": "Each selection is a perceived obstacle, not a verified condition or causal effect. NONE is substantive no-barrier evidence. CANNOT_JUDGE is inability to assess, excluded from substantive denominators and reported separately. This reviewed derived partition resolves the contradictory source denominator metadata; original provider wording and options remain retained.",
+          "max_selections": 7,
+          "min_selections": 1,
+          "exclusive_codes": [
+            "NONE",
+            "CANNOT_JUDGE"
+          ],
+          "response_format": "MULTIPLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "question_purpose": "EXPLORATION",
+        "semantic_basis": "OWNER_REVIEW",
+        "review_decision": "APPROVE_FOR_REVIEW"
+      }
+    ],
+    "authorized_question_ids": [
+      "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "v7:b2a78522-53fc-5505-8e62-7e22dae945b0"
+    ],
+    "source_hash": "d2200371a79570833f5bed95cccf561368d1697674d6750652dd672a07ee32b6",
+    "policy_hash": "dfad05d159ceeb17961a4a5e5fa9b9b6f6fed7926f58feb751b88ef1fe33eb9c",
+    "policy_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+    "assignment": {
+      "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "revision": 14,
+      "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e"
+    },
+    "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+    "consent_text": {
+      "EN": "Simulated nonhuman test consent only. Not human respondent consent or customer demand evidence."
+    },
+    "consent_notice_hash": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+    "stimuli": {},
+    "stimulus_order": [],
+    "optional_context": false,
+    "mode": "C0",
+    "q02_policy": "UNDECIDED",
+    "synthetic_test": {
+      "run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "origin": "SYNTHETIC_TEST",
+      "real_reportable": false,
+      "execution_policy_adoption_id": "c14adcaa-f737-45ee-b05d-9e89a94183f2"
+    }
+  },
+  "publication_eligible": true,
+  "publication_blockers": [],
+  "source_class": "SYNTHETIC_FIXTURE",
+  "fielding_authorized": false,
+  "report_admission_granted": false,
+  "fielding_blockers": [
+    {
+      "code": "CQ_CONSENT_NOTICE_NOT_APPROVED",
+      "message": "CQ_CONSENT_NOTICE_NOT_APPROVED",
+      "blockers": []
+    }
+  ],
+  "campaign": {
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "release_matches": true
+  }
+}

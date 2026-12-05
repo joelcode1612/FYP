@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:fyp/core/config/cq_development_access.dart';
+import 'package:fyp/core/routing/app_routes.dart';
 import 'package:fyp/features/assessment/presentation/viewmodels/cq_view_model.dart';
 import 'package:fyp/features/assessment/presentation/widgets/cq_ui_primitives.dart';
 import 'package:fyp/features/assessment/presentation/widgets/question_option_tile.dart';
@@ -12,7 +13,17 @@ import 'package:fyp/features/assessment/presentation/widgets/question_option_til
 class CqSessionPage extends ConsumerStatefulWidget {
   final String sessionId;
   final CqViewModel? viewModel;
-  const CqSessionPage({super.key, required this.sessionId, this.viewModel});
+
+  /// Set by the paused invitation card. The page loads the same session first
+  /// and only then executes the existing resume transition if the server still
+  /// reports PAUSED; it never opens a second session.
+  final bool resumeOnLoad;
+  const CqSessionPage({
+    super.key,
+    required this.sessionId,
+    this.viewModel,
+    this.resumeOnLoad = false,
+  });
 
   @override
   ConsumerState<CqSessionPage> createState() => _CqSessionPageState();
@@ -22,17 +33,26 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
   final _scroll = ScrollController(keepScrollOffset: false);
   String? _viewToken;
   String? _renderedDisplay;
+  bool _autoResumeAttempted = false;
 
   @override
   void initState() {
     super.initState();
     widget.viewModel?.addListener(_changed);
-    Future.microtask(() {
-      if (mounted) {
-        (widget.viewModel ??
-                ref.read<CqViewModel>(cqViewModelProvider(widget.sessionId)))
-            .load();
+    Future.microtask(() async {
+      if (!mounted) return;
+      final model =
+          widget.viewModel ??
+          ref.read<CqViewModel>(cqViewModelProvider(widget.sessionId));
+      await model.load();
+      if (!mounted ||
+          !widget.resumeOnLoad ||
+          _autoResumeAttempted ||
+          model.session?.data['status'] != 'PAUSED') {
+        return;
       }
+      _autoResumeAttempted = true;
+      await model.resume();
     });
   }
 
@@ -80,7 +100,17 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
       ),
     ];
 
-    if (vm.busy) children.add(const LinearProgressIndicator());
+    if (vm.busy) {
+      children.addAll([
+        const LinearProgressIndicator(),
+        const SizedBox(height: 6),
+        Text(
+          vm.busyLabel,
+          key: const Key('cq-operation-progress'),
+          style: const TextStyle(color: CqUiColors.secondary),
+        ),
+      ]);
+    }
     if (error != null) {
       children.add(
         CqNotice(
@@ -121,6 +151,9 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
 
     if (s != null) {
       final locale = s.data['locale'] as String;
+      final outcome = cqCompletionOutcome(s);
+      final submittedWithReceipt =
+          s.data['status'] == 'SUBMITTED' && s.data['receipt'] is Map;
       if (syntheticFlow && s.data['adaptive_execution'] is Map &&
           (s.data['adaptive_execution'] as Map)['status'] ==
               'EVIDENCE_INSUFFICIENT' &&
@@ -166,46 +199,39 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
             ),
           ),
         );
-      } else if (s.data['status'] == 'SUBMITTED') {
-        final receipt = s.data['receipt'] as Map<String, dynamic>;
+      } else if (submittedWithReceipt &&
+          outcome != CqCompletionOutcome.screenedOut &&
+          outcome != CqCompletionOutcome.withdrawn) {
         children.add(
-          CqPanel(
-            title: 'Submission received',
-            icon: Icons.check_circle_outline,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (s.data['lifecycle_status'] == 'COMPLETED')
-                  Text(
-                    syntheticFlow && (s.data['adaptive_execution'] as Map?)?['status']=='EVIDENCE_INSUFFICIENT'
-                        ? 'Questionnaire collection is submitted. Required research evidence remains incomplete.'
-                        : 'You have completed this questionnaire.',
-                    key: Key('cq-completed'),
-                  ),
-                const Text(
-                  'Submission received',
-                  key: Key('cq-submitted'),
-                  style: TextStyle(
-                    color: CqUiColors.success,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text('Your answers have been submitted.'),
-                const SizedBox(height: 14),
-                const CqMetaText(text: 'Reference'),
-                SelectableText('${receipt['receipt_id']}'),
-                // The verification hash is an integrity value for staff and
-                // diagnostics, not something a respondent can use. It stays in
-                // the payload and is only shown when development access is on.
-                if (CqDevelopmentAccess.enabled) ...[
-                  const SizedBox(height: 12),
-                  const CqMetaText(text: 'Verification hash (development)'),
-                  SelectableText('${receipt['receipt_hash']}'),
-                ],
-              ],
+          CqCompletionView(
+            title: s.manifest['title'] as String,
+            outcome: outcome,
+            savedAnswerCount: cqSavedAnswerCount(s),
+            submissionStatus: _statusLabel(s),
+            onBackToSurveys: _backToSurveys,
+          ),
+        );
+        // Development identifiers stay out of the ordinary respondent view.
+        if (CqDevelopmentAccess.enabled) {
+          final receipt = s.data['receipt'] as Map;
+          children.add(
+            CqPanel(
+              title: 'Developer submission receipt',
+              child: SelectableText(
+                '${receipt['receipt_id']}\n${receipt['receipt_hash']}',
+              ),
             ),
+          );
+        }
+      } else if (outcome == CqCompletionOutcome.screenedOut &&
+          s.data['status'] == 'SUBMITTED') {
+        children.add(
+          CqNotice(
+            message: s.data['lifecycle_status'] == 'SCREENED_OUT'
+                ? 'Participation ended because this questionnaire does not apply. No completion claim is made.'
+                : 'Eligibility could not be resolved. No completion claim is made.',
+            tone: CqNoticeTone.info,
+            messageKey: const Key('cq-screened-out'),
           ),
         );
       } else if (s.data['status'] == 'PAUSED') {
@@ -521,14 +547,22 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
           Center(
             child: TextButton.icon(
               key: const Key('cq-pause'),
-              onPressed: vm.busy || error != null ? null : vm.pause,
+              onPressed: vm.busy || error != null
+                  ? null
+                  : () => _confirmPause(context, vm, s),
               icon: const Icon(Icons.pause_circle_outline),
               label: const Text('Pause questionnaire'),
             ),
           ),
         );
       }
-      if (s.data['status'] != 'WITHDRAWN') {
+      // Withdrawal is a live consent right, not a terminal-state action: keep
+      // it while answering or paused, but hide it once a receipt, screen-out or
+      // withdrawal has already closed the case.
+      if (s.data['status'] != 'WITHDRAWN' &&
+          s.data['status'] != 'SUBMITTED' &&
+          outcome != CqCompletionOutcome.screenedOut &&
+          s.data['lifecycle_status'] != 'UNRESOLVED') {
         children.add(
           Center(
             child: TextButton.icon(
@@ -592,6 +626,107 @@ class _CqSessionPageState extends ConsumerState<CqSessionPage> {
         ? []
         : [value];
     return '${row['state']}: ${codes.map((c) => labels[c] ?? c).join(', ')}';
+  }
+
+  String _statusLabel(CqSession s) {
+    final lifecycle = s.data['lifecycle_status'];
+    if (lifecycle is String && lifecycle.isNotEmpty) {
+      return switch (lifecycle) {
+        'COMPLETED' => 'Completed',
+        'EVIDENCE_INSUFFICIENT' => 'Submitted — evidence incomplete',
+        'SCREENED_OUT' => 'Participation ended',
+        'WITHDRAWN' => 'Withdrawn',
+        'UNRESOLVED' => 'Unresolved',
+        _ => lifecycle,
+      };
+    }
+    final adaptive = s.data['adaptive_execution'];
+    if (adaptive is Map && adaptive['status'] is String) {
+      return '${adaptive['status']}';
+    }
+    return '${s.data['status']}';
+  }
+
+  void _backToSurveys() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      navigator.pushNamedAndRemoveUntil(
+        AppRoutes.assessmentHome,
+        (route) => false,
+      );
+    }
+  }
+
+  Future<void> _confirmPause(
+    BuildContext context,
+    CqViewModel vm,
+    CqSession session,
+  ) async {
+    final unsaved = vm.hasUnsavedSelection && session.presentation != null;
+    var working = false;
+    var stage = unsaved
+        ? 'Your current answer has not been saved yet. Save & Exit will save it '
+              'before pausing. Saved answers are retained.'
+        : 'Saved answers are retained. You can return to the questionnaire '
+              'list and resume this same session later.';
+
+    final proceed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Pause this questionnaire?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(stage),
+              if (working) ...[
+                const SizedBox(height: 14),
+                const LinearProgressIndicator(),
+                const SizedBox(height: 6),
+                Text(stage, key: const Key('cq-pause-progress')),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              key: const Key('cq-pause-continue'),
+              onPressed: working
+                  ? null
+                  : () => Navigator.pop(dialogContext, false),
+              child: const Text('Continue answering'),
+            ),
+            TextButton(
+              key: const Key('cq-pause-save-exit'),
+              onPressed: working
+                  ? null
+                  : () async {
+                      setDialogState(() {
+                        working = true;
+                        stage = 'Saving your current answer…';
+                      });
+                      Navigator.pop(dialogContext, true);
+                    },
+              child: const Text('Save & Exit'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (proceed != true || !context.mounted) return;
+
+    // An unsaved answer is handled before the pause transition. A failed save
+    // or pause leaves this screen in place with the server-derived error.
+    if (vm.hasUnsavedSelection && vm.session?.presentation != null) {
+      await vm.answer(skip: vm.selected.isEmpty);
+      if (!context.mounted || vm.error != null) return;
+    }
+    final paused = await vm.pause();
+    if (!context.mounted || !paused) return;
+    _backToSurveys();
   }
 }
 

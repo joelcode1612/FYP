@@ -1,0 +1,156 @@
+{
+  "source": "SAVED_VERIFIED_REPORT_READBACK; not fresh browser or database verification",
+  "release_binding": {
+    "status": "READ",
+    "released_question_count": 11,
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+    "reason_code": null,
+    "fielding_authorized": false
+  },
+  "questions": [
+    {
+      "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+      "objective": "O02",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+      "objective": "O01",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "BOUND"
+    },
+    {
+      "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+      "objective": "O04",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+      "objective": "O06",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+      "objective": "O06",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 11,
+        "a": 11,
+        "v": 10
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+      "objective": "AO03",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+      "objective": "AO01",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+      "objective": "O03",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "BOUND"
+    },
+    {
+      "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+      "objective": "AO01",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+      "objective": "O05",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "NO_RESULT"
+    },
+    {
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+      "objective": "AO03",
+      "state": "MEASURED",
+      "denominator": {
+        "q": 11,
+        "s": 9,
+        "a": 9,
+        "v": 9
+      },
+      "explanation_state": "BOUND"
+    }
+  ]
+}

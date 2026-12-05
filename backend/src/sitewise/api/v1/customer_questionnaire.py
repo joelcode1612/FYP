@@ -631,22 +631,12 @@ def get_ee01_preview_service(user: Actor):
     any synthetic record. This one names the caller so the per-run grant can be
     checked, and it is only reachable from the preview route below.
     """
-    from sqlalchemy.engine import make_url
-    from sitewise.services.ee01_service import Ee01Service
     from sitewise.services.synthetic_preview_boundary import SyntheticPreviewAuthorization
-    raw = settings.ee01_database_url.get_secret_value()
-    if not raw:
-        raise HTTPException(503, detail={'code': 'EE01_DATABASE_TARGET_UNVERIFIED'})
-    url = make_url(raw)
-    if (url.drivername != 'postgresql+psycopg2'
-            or url.database != settings.ee01_expected_database
-            or url.username != 'p1_ee01_runtime'):
-        raise HTTPException(503, detail={'code': 'EE01_DATABASE_TARGET_UNVERIFIED'})
-    return Ee01Service(
-        _ee01_engine(raw),
-        synthetic_preview=SyntheticPreviewAuthorization.for_record(
-            developer_user_id=user.user_id),
-    )
+    # Reuse the same verified target/member-role contract as the normal reader.
+    # The per-caller capability still requires an existing per-run preview grant.
+    return build_ee01_service(SyntheticPreviewAuthorization.for_record(
+        developer_user_id=user.user_id))
+
 
 
 PreviewEe01 = Annotated[object, Depends(get_ee01_preview_service)]

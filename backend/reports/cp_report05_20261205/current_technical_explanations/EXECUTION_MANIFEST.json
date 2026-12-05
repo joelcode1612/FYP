@@ -1,0 +1,39 @@
+{
+  "manifest": {
+    "scope": "AUTHORIZED_SYNTHETIC_TECHNICAL_INTERPRETATION/1",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "revision": 14,
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+    "maximum_calls": 3,
+    "maximum_output_tokens_per_call": 8000,
+    "automatic_retries": false,
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "real_reportable": false,
+    "requests": [
+      {
+        "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+        "snapshot_id": "b9e0fb8e-05c0-4b22-8bb9-9b6cbb5e72af",
+        "context_hash": "ab23e0239c49180ab9bd0ac30b0b4a24dcc1bd0aa8ccb9de164201627ee32f2f",
+        "snapshot_fingerprint": "3e854dd975e314cc80dbafd7f895360334aa9ce4fdf09b4eb2471d99c9a6b34f",
+        "payload_sha256": "cb7efddbeb675d1ce3bf96bdd4530d640f63a6b830d4e3bd5fdfc3d689de24b1"
+      },
+      {
+        "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+        "snapshot_id": "030d443b-c809-4971-ad68-efa9d50af605",
+        "context_hash": "534bcc99233ac470d65a8a451e7acf4ed1080b555b6b4f46ebe48b24e92656e0",
+        "snapshot_fingerprint": "56a28817d127fcb0a3db6bfa73320f47746770d9670cfb8f2a10969c0cfd95a1",
+        "payload_sha256": "9069cd0d743cc6ca197ba7e45d6afce6c252cc218c59e8e2ce1fd245c5c7c818"
+      },
+      {
+        "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+        "snapshot_id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+        "context_hash": "1774d746697a515cc770ca318891486c0c10d4e49bac32be6afe35392d973a17",
+        "snapshot_fingerprint": "290b9d67c54e15c57dd94248cbe59d0025861c9149a06bbe460506b6dce45a95",
+        "payload_sha256": "238a8c2ba34b1705890300ea7e329949bdeab480b6352eaba2c041b58b3bf823"
+      }
+    ]
+  },
+  "sha256": "61a7c41ed28e56135bb9b11d418134e559c7d4d2ca598e933699a451b4e4c853"
+}

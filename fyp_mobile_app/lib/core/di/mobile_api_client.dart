@@ -106,9 +106,7 @@ class MobileApiClient implements ApiClient {
         outcomeUnknown: method != 'GET',
       );
     } on TimeoutException {
-      throw RequestTimeoutFailure(
-        outcomeUnknown: method != 'GET',
-      );
+      throw RequestTimeoutFailure(outcomeUnknown: method != 'GET');
     }
     if (status < 200 || status >= 300) {
       throw _failureForStatus(status, text);
@@ -184,12 +182,31 @@ class MobileApiClient implements ApiClient {
     required String filename,
     required List<int> bytes,
     required String contentType,
+  }) => uploadMultipartWithMethod(
+    path,
+    method: 'POST',
+    fields: fields,
+    fileField: fileField,
+    filename: filename,
+    bytes: bytes,
+    contentType: contentType,
+  );
+
+  @override
+  Future<Map<String, dynamic>> uploadMultipartWithMethod(
+    String path, {
+    required String method,
+    required Map<String, String> fields,
+    required String fileField,
+    required String filename,
+    required List<int> bytes,
+    required String contentType,
   }) async {
     final token = _bearer();
     if (token == null) {
       throw const NetworkFailure('No authenticated session is available.');
     }
-    final request = http.MultipartRequest('POST', _uri(path))
+    final request = http.MultipartRequest(method, _uri(path))
       ..fields.addAll(fields)
       ..files.add(
         http.MultipartFile.fromBytes(
@@ -237,9 +254,7 @@ class MobileApiClient implements ApiClient {
         ),
       )
       ..headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
-    final streamed = await request.send().timeout(
-      const Duration(minutes: 3),
-    );
+    final streamed = await request.send().timeout(const Duration(minutes: 3));
     final response = await http.Response.fromStream(streamed);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _failureForStatus(response.statusCode, response.body);

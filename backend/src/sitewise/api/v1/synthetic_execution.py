@@ -34,7 +34,25 @@ def get_execution():
     if not settings.cq_synthetic_interactive_enabled:
         raise HTTPException(404,detail={'code':'SYNTHETIC_EXECUTION_DISABLED'})
     from sitewise.services.synthetic_execution_service import SyntheticExecutionService
-    return SyntheticExecutionService(get_inspector().engine)
+    # EE-01 inspection deliberately uses a read-only DSN. Interactive writes
+    # require an explicitly configured restricted connector to the same target;
+    # role membership, owner/run grants and RLS are still checked per operation.
+    from sqlalchemy.engine import make_url
+    from sqlalchemy.exc import ArgumentError
+    from sitewise.api.v1.customer_questionnaire import _ee01_engine
+    raw=settings.cq_synthetic_execution_database_url.get_secret_value()
+    reader=settings.ee01_database_url.get_secret_value()
+    try:
+        url=make_url(raw) if raw else None
+        source=make_url(reader) if reader else None
+    except (ArgumentError,ValueError):
+        raise HTTPException(503,detail={'code':'SYNTHETIC_EXECUTION_TARGET_UNVERIFIED'}) from None
+    if (not url or not source or url.drivername!='postgresql+psycopg2'
+        or url.host not in ('localhost','127.0.0.1','::1')
+        or (url.host,url.port,url.database)!=(source.host,source.port,source.database)
+        or url.database!=settings.ee01_expected_database or not url.username):
+        raise HTTPException(503,detail={'code':'SYNTHETIC_EXECUTION_TARGET_UNVERIFIED'})
+    return SyntheticExecutionService(_ee01_engine(raw))
 
 
 def call(response,service,user,run_id,session_id,operation,body=None,**extra):

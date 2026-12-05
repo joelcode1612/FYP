@@ -11,12 +11,30 @@ CONTRACT='cq-dynamic-manifest/1'
 SOURCE_HASH=digest({'contract':CONTRACT,'routing':'TransitionDesign','answers':'CUST03'})
 
 
+def _enforce_release_quantity(*, questions=None, question_ids=None, stage):
+    """CP15 ceiling at the release boundary; a refusal never truncates."""
+    from sitewise.project1.contracts import WorkflowHeld
+    from sitewise.services.confirmed_question_pool import (
+        POOL_QUANTITY_REFUSAL, enforce_maximum, enforce_maximum_count,
+    )
+    try:
+        if questions is not None:
+            return enforce_maximum(questions, stage=stage)
+        return enforce_maximum_count(
+            count=len(question_ids or ()), fixed_count=None,
+            generated_count=None, question_ids=question_ids or (), stage=stage)
+    except WorkflowHeld as exc:
+        raise CqRefused(POOL_QUANTITY_REFUSAL, 409) from None
+
+
 def is_dynamic(manifest):return manifest.get('contract_version')==CONTRACT
 
 
 def build(pool,bundle,*,binding,notice):
     from sitewise.services.questionnaire_composition import build_additional_item
     from sitewise.services.cq_release_builder import _additional_item
+    _enforce_release_quantity(questions=pool.get('questions') or [],
+                              stage='DYNAMIC_CQ_RELEASE_BUILD')
     questions=[]
     for index,candidate in enumerate(pool['questions']):
         if (not candidate.get('v7_question') or candidate.get('execution_mode')!='LIVE'
@@ -48,6 +66,8 @@ def verify(manifest,policy):
     from sitewise.project1.routing_design_engine import TransitionRefused
     try:
         questions=manifest['questions'];ids=[q['id'] for q in questions]
+        _enforce_release_quantity(question_ids=ids,
+                                  stage='DYNAMIC_CQ_RELEASE_VERIFY')
         bundle=policy['confirmed_pool_transitions'];design=transition_design_from_dict(bundle['design'])
         if (not is_dynamic(manifest) or manifest['source_hash']!=SOURCE_HASH
             or manifest['policy_hash']!=digest(policy) or not ids or len(set(ids))!=len(ids)

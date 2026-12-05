@@ -299,6 +299,125 @@
   gap: 8px;
 }
 
+/* --- Optional monthly rental budget ---------------------------------------
+   A specialised V3_SETUP presentation. Every rule is scoped to this card so
+   the other supporting composites and every monetary input stay untouched. */
+
+.guided-m2 .guided-m2__rental-budget { border-color: var(--asw-action-border, #bfdbfe); }
+
+.guided-m2 .guided-m2__rental-budget__head { flex-wrap: wrap; gap: 8px 10px; }
+
+.guided-m2 .guided-m2__rental-budget__icon {
+  color: var(--guided-action);
+  font-size: 20px;
+}
+
+.guided-m2 .guided-m2__rental-budget__title { font-size: 14.5px; font-weight: 650; }
+
+.guided-m2 .guided-m2__rental-budget__optional {
+  padding: 2px 8px;
+  border: 1px solid var(--asw-action-border, #bfdbfe);
+  border-radius: 999px;
+  background: var(--guided-soft);
+  color: var(--guided-action);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.guided-m2 .guided-m2__rental-budget__state { white-space: nowrap; }
+
+.guided-m2 .guided-m2__rental-budget__body { display: grid; gap: 10px; }
+
+.guided-m2 .guided-m2__rental-budget__question {
+  margin: 0;
+  color: var(--guided-ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.guided-m2 .guided-m2__rental-budget__field { display: grid; gap: 7px; }
+
+.guided-m2 .guided-m2__rental-budget__field > label {
+  margin: 0;
+  color: var(--guided-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.guided-m2 .guided-m2__rental-budget__amount {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--asw-border-strong, #cbd5e1);
+  border-radius: 9px;
+  background: var(--asw-surface, #fff);
+  overflow: hidden;
+}
+
+.guided-m2 .guided-m2__rental-budget__amount:focus-within {
+  border-color: var(--guided-action);
+  outline: 3px solid var(--guided-soft);
+  outline-offset: 0;
+}
+
+.guided-m2 .guided-m2__rental-budget__prefix,
+.guided-m2 .guided-m2__rental-budget__suffix {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0 12px;
+  background: var(--asw-soft, #f7f9fd);
+  color: var(--guided-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.guided-m2 .guided-m2__rental-budget__amount input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  height: 42px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--guided-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.guided-m2 .guided-m2__rental-budget__amount input:focus { outline: none; }
+
+.guided-m2 .guided-m2__rental-budget__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guided-m2 .guided-m2__rental-budget__chip,
+.guided-m2 .guided-m2__rental-budget__clear {
+  min-height: 34px;
+  height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+.guided-m2 .guided-m2__rental-budget__clear {
+  border-radius: 9px;
+  justify-self: start;
+}
+
+.guided-m2 .guided-m2__rental-budget__status { font-size: 12.5px; }
+
+.guided-m2 .guided-m2__rental-budget__guidance {
+  margin: 0;
+  font-size: 12.5px;
+}
+
 /* --- Autosave / pause bar ------------------------------------------------- */
 
 .guided-m2__savebar {
@@ -474,6 +593,9 @@
   .guided-m2__footer > * { flex: 1 1 auto; }
   .guided-m2__status { text-align: center; width: 100%; order: 3; }
   .guided-m2__support-note { display: none; }
+  .guided-m2 .guided-m2__rental-budget__state { margin-left: 0; }
+  .guided-m2 .guided-m2__rental-budget__prefix,
+  .guided-m2 .guided-m2__rental-budget__suffix { padding: 0 10px; }
   .guided-m2__savebar-actions { width: 100%; margin-left: 0; }
   .guided-m2__savebar-actions > * { flex: 1 1 auto; }
   .guided-m2__section-body .asw-composite__choices {

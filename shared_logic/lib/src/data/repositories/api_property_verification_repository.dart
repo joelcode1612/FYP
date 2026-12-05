@@ -105,6 +105,15 @@ class ApiPropertyVerificationRepository
     ),
   );
 
+  /// Dedicated readiness probe for the measurement worker. It is intentionally
+  /// separate from application health so a dead worker is reported precisely.
+  Future<Map<String, dynamic>> locationIntelligenceWorker() async =>
+      Map<String, dynamic>.from(
+        await _client.get(
+          '/api/v1/staff/properties/location-intelligence/worker',
+        ),
+      );
+
   /// Queues one category (or every category) for recalculation.
   ///
   /// Returns the backend's own explanation when the request could not do any

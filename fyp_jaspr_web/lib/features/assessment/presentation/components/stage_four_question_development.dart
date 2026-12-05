@@ -49,7 +49,7 @@ import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 /// the page to say so. This stamp is the answer to "which code am I looking
 /// at": if the rendered page does not carry it, the tab is stale and a reload
 /// is the fix — not another round of debugging the state.
-const String kStage4BuildStamp = 'stage4-20261204-workflow-simplified';
+const String kStage4BuildStamp = 'stage4-20261205-quantity-control';
 
 class StageFourQuestionDevelopment extends StatefulComponent {
   const StageFourQuestionDevelopment({
@@ -125,6 +125,14 @@ class _StageFourQuestionDevelopmentState
   /// keeps the full refresh.
   @override
   Future<void> onAssessmentChangedFor(String reason) async {
+    // A write this notifier made has already re-read the candidates. Consume
+    // that revision so the same operation does not issue a second request; the
+    // workspace stepper and other listeners still receive the change.
+    if (_notifier.consumeHandledAssessmentChange(
+      component.marketplaceAssessmentId,
+    )) {
+      return;
+    }
     final scopes = scopesFor(reason);
     final narrow = scopes.contains(ChangeScope.questions) &&
         !scopes.contains(ChangeScope.record);
@@ -189,11 +197,14 @@ class _StageFourQuestionDevelopmentState
       else ...[
         // A targeted re-read keeps the verified content in place and says so
         // here. It must not be confused with the initial skeleton above.
-        if (state.refreshing)
+        // A generation or confirmation pass owns the progress message. A
+        // refresh underneath it is an internal reconciliation, not a second
+        // operation the owner needs to read.
+        if (state.refreshing && !state.generating && !state.confirming)
           p(
             classes: 'small asw-muted',
             attributes: const {'role': 'status', 'aria-live': 'polite'},
-            [Component.text('Refreshing your objectives and saved questions…')],
+            [Component.text('Refreshing saved questions…')],
           ),
         if (state.error != null)
           p(
@@ -380,17 +391,19 @@ class _StageFourQuestionDevelopmentState
         state.generating || state.consentBusy || state.consentRequired != null;
     final ready = state.selectedObjectiveIds.isNotEmpty && !locked;
     return div(classes: 'subpanel', [
-      h3([Component.text('Question generation settings')]),
+      h3([Component.text('Question generation')]),
       label(
         attributes: const {'for': 's4d-quantity'},
-        [Component.text('Number of new questions to generate')],
+        [Component.text('Number of new questions')],
       ),
       div(classes: 'count-row', [
         button(
           attributes: {
             'type': 'button',
             'aria-label': 'Decrease quantity',
-            if (locked || state.quantity <= 1) 'disabled': 'true',
+            if (locked ||
+                state.quantity <= kStage4GenerationRequestMinimum)
+              'disabled': 'true',
           },
           events: events(
             onClick: () => _notifier.setQuantity(state.quantity - 1),
@@ -402,11 +415,11 @@ class _StageFourQuestionDevelopmentState
           attributes: {
             'id': 's4d-quantity',
             'type': 'number',
-            'min': '1',
-            'max': '20',
+            'min': '$kStage4GenerationRequestMinimum',
+            'max': '$kStage4GenerationRequestMaximum',
             'step': '1',
             'value': '${state.quantity}',
-            'aria-label': 'Number of new questions to generate',
+            'aria-label': 'Number of new questions',
             if (locked) 'disabled': 'true',
           },
           events: events<String>(
@@ -420,31 +433,30 @@ class _StageFourQuestionDevelopmentState
           attributes: {
             'type': 'button',
             'aria-label': 'Increase quantity',
-            if (locked || state.quantity >= 20) 'disabled': 'true',
+            if (locked ||
+                state.quantity >= kStage4GenerationRequestMaximum)
+              'disabled': 'true',
           },
           events: events(
             onClick: () => _notifier.setQuantity(state.quantity + 1),
           ),
           [Component.text('+')],
         ),
-        span(classes: 'muted', [Component.text('questions in this batch')]),
-      ]),
-      div(classes: 'presets', [
-        for (final preset in const [5, 10, 15, 20])
-          button(
-            attributes: {
-              'type': 'button',
-              'aria-pressed': '${state.quantity == preset}',
-              if (locked) 'disabled': 'true',
-            },
-            events: events(onClick: () => _notifier.setQuantity(preset)),
-            [Component.text('$preset')],
-          ),
+        span(classes: 'muted', [
+          Component.text('New candidates requested in this generation'),
+        ]),
       ]),
       p(classes: 'hint', [
         Component.text(
-          'Request between 1 and 20 questions. The number generated may be '
-          'lower than requested.',
+          'Requests are limited to $kStage4GenerationRequestMinimum–'
+          '$kStage4GenerationRequestMaximum questions. The number generated '
+          'may be lower than requested.',
+        ),
+      ]),
+      p(classes: 'hint s4d-pool-maximum', [
+        Component.text(
+          'Maximum final questionnaire size: '
+          '$kStage4ConfirmedQuestionnaireMaximum questions.',
         ),
       ]),
       button(
@@ -827,8 +839,14 @@ class _StageFourQuestionDevelopmentState
           (question) =>
               state.selectedQuestionIds.contains(question.candidateId),
         );
+    final expectedCompleted = state.selectedQuestions
+        .where((question) => question.hasIntendedAnswer)
+        .length;
+    final withinMaximum =
+        selected <= kStage4ConfirmedQuestionnaireMaximum;
     final canConfirm =
         selected > 0 &&
+        withinMaximum &&
         !state.confirming &&
         state.selectionReady &&
         state.questionsError == null;
@@ -836,46 +854,40 @@ class _StageFourQuestionDevelopmentState
     return div(classes: 'subpanel', [
       div(classes: 'section-title', [
         h3([Component.text('Generated questions')]),
-        button(
-          attributes: const {'type': 'button'},
-          events: events(onClick: () => _notifier.refreshQuestions()),
-          [Component.text('Refresh saved questions')],
-        ),
-        span(classes: 'muted', [
-          Component.text('$total question${total == 1 ? '' : 's'}'),
-        ]),
-      ]),
-      p(classes: 'hint', [
-        Component.text(
-          'Review each proposed question and select those you want to use.',
-        ),
       ]),
       div(
-        classes: 'qcombined',
+        classes: 'qsummary',
         attributes: const {'aria-live': 'polite'},
         [
-          strong([Component.text('Combined selection: $selected questions')]),
-          span([
+          p([Component.text('Saved question count: $total')]),
+          p([
             Component.text(
-              'Requested selection: $selected · ready for development: ${state.selectedQuestions.where((q) => q.eligibleForSelection && q.hasIntendedAnswer).length} · confirmed within selection: ${state.selectedQuestions.where((q) => q.alreadySelected).length} · unresolved: ${state.selectedQuestions.where((q) => !q.eligibleForSelection || !q.hasIntendedAnswer).length}',
+              'Selected questions: $selected / '
+              '$kStage4ConfirmedQuestionnaireMaximum',
             ),
           ]),
           p([
             Component.text(
-              'Last persisted confirmation: ${state.questions.where((q) => q.candidate.selectionConfirmed).length} questions',
+              'Expected responses completed: $expectedCompleted / $selected',
             ),
           ]),
-          for (final hash
-              in state.questions
-                  .map((q) => q.candidate.contextPacketHash)
-                  .toSet())
-            p([
-              Component.text(
-                'BCB ${hash == null ? 'not recorded' : _shortId(hash)}: ${state.questions.where((q) => q.candidate.contextPacketHash == hash && state.selectedQuestionIds.contains(q.candidateId)).length} selected',
-              ),
-            ]),
         ],
       ),
+      if (state.questionsError != null)
+        div(
+          classes: 'status-text error',
+          attributes: const {'role': 'alert'},
+          [
+            Component.text(
+              'Saved questions could not be refreshed. ${state.questionsError!}',
+            ),
+            button(
+              attributes: const {'type': 'button'},
+              events: events(onClick: () => _notifier.refreshQuestions()),
+              [Component.text('Retry')],
+            ),
+          ],
+        ),
       div(classes: 'tools', [
         label([
           input(
@@ -906,7 +918,6 @@ class _StageFourQuestionDevelopmentState
           events: events(onClick: _notifier.clearQuestions),
           [Component.text('Clear selection')],
         ),
-        span(classes: 'muted', [Component.text('$selected selected')]),
         if (state.confirmed)
           button(
             attributes: {'type': 'button'},
@@ -914,12 +925,6 @@ class _StageFourQuestionDevelopmentState
             [Component.text('Edit confirmed selection')],
           ),
       ]),
-      if (state.questionsError != null)
-        p(classes: 'status-text error', [
-          Component.text(
-            'Your saved questions could not be loaded. ${state.questionsError!}',
-          ),
-        ]),
       if (state.loading && total == 0)
         div(classes: 'empty', [
           strong([Component.text('Loading questions…')]),
@@ -931,7 +936,7 @@ class _StageFourQuestionDevelopmentState
             state.hasBatch
                 ? 'No new questions were generated. Review the generation '
                       'results above.'
-                : 'Choose research objectives and click Generate Questions.',
+                : 'Choose research objectives and click Generate questions.',
           ),
         ])
       else
@@ -943,22 +948,13 @@ class _StageFourQuestionDevelopmentState
           if (!canConfirm) ...{'disabled': 'true', 'title': confirmBlock},
         },
         events: events(onClick: _notifier.confirmSelected),
-        [
-          Component.text(
-            state.confirming
-                ? 'Confirming…'
-                : state.confirmed
-                ? 'Selection confirmed'
-                : selected == 0
-                ? 'Confirm selected questions'
-                : 'Confirm $selected selected question${selected == 1 ? '' : 's'}',
-          ),
-        ],
+        [Component.text('Confirm questions')],
       ),
-      // Every disabled state now names its own reason. Before this change a
-      // pool with nothing ticked — or one already confirming — was disabled
-      // with no sentence at all, which read as a broken Confirm button.
-      if (!canConfirm && confirmBlock.isNotEmpty)
+      // Only a real blocker is named. An empty draft selection is a normal
+      // starting state, and the disabled button already explains it on hover.
+      if (!canConfirm &&
+          confirmBlock.isNotEmpty &&
+          (selected > 0 || state.confirming))
         p(classes: 'status-text error', [Component.text(confirmBlock)]),
       if (state.confirmLines.isNotEmpty)
         div(
@@ -1140,7 +1136,9 @@ class _StageFourQuestionDevelopmentState
               'qintention ${question.hasIntendedAnswer ? "complete" : "pending"}',
           [
             Component.text(
-              question.hasIntendedAnswer
+              multiple
+                  ? '${question.intendedAnswer.length} selected'
+                  : question.hasIntendedAnswer
                   ? 'Expected answer completed'
                   : 'Expected answer not selected',
             ),
@@ -1161,15 +1159,10 @@ class _StageFourQuestionDevelopmentState
             },
             classes: 'qoptions',
             [
-              summary([
-                Component.text(
-                  'Response options & expected answer'
-                  '${question.hasIntendedAnswer ? ' · completed' : ''}',
-                ),
-              ]),
+              summary([Component.text('Expected Customer Answers')]),
               p(classes: 'hint', [
                 Component.text(
-                  'Choose the answer you expect customers to give. This planning answer is not a customer response or research evidence.',
+                  'Select the answers you expect customers to choose.',
                 ),
               ]),
               div(
@@ -1189,7 +1182,7 @@ class _StageFourQuestionDevelopmentState
                         'role': multiple ? 'checkbox' : 'radio',
                         'aria-checked':
                             '${question.intendedAnswer.contains(option.code)}',
-                        'aria-label': '${option.code} — ${option.label}',
+                        'aria-label': option.label,
                         // Per-question, not page-level: a question the server already
                         // holds as confirmed keeps its recorded intention, but the
                         // owner can still set intentions on the questions that are
@@ -1224,14 +1217,18 @@ class _StageFourQuestionDevelopmentState
                             ),
                           ],
                         ),
-                        span(classes: 'choice-code', [
-                          Component.text(option.code),
+                        span(classes: 'choice-label', [
+                          Component.text(option.label),
                         ]),
-                        span([Component.text(option.label)]),
                       ],
                     ),
                 ],
               ),
+              p(classes: 'hint qoptions-note', [
+                Component.text(
+                  'These answers represent your expectations, not actual customer responses or research evidence.',
+                ),
+              ]),
             ],
           ),
         details(classes: 'qdetails', [

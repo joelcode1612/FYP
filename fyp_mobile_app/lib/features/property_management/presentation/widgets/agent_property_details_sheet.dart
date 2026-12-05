@@ -52,10 +52,7 @@ class _AgentPropertyDetailsSheetState extends State<AgentPropertyDetailsSheet> {
     'rental_price': 'Monthly rental (RM)',
     'size_sqft': 'Built-up area (sq ft)',
   };
-  static const _typeChoices = <String>[
-    'Shoplot',
-    'Retail Space',
-  ];
+  static const _typeChoices = <String>['Shoplot', 'Retail Space'];
 
   final Map<String, TextEditingController> _values = {
     for (final key in _labels.keys) key: TextEditingController(),
@@ -182,7 +179,7 @@ class _AgentPropertyDetailsSheetState extends State<AgentPropertyDetailsSheet> {
       });
       // Saved details change the completeness the dashboard / task counts
       // report; publish through the shared revision so those screens reload.
-      ServiceLocator.listingsRevision.value++;
+      ServiceLocator.notifyPropertyMutation(widget.propertyId);
       if (_missing.isEmpty) {
         Navigator.of(context).pop(true);
       } else {
@@ -360,7 +357,9 @@ class _AgentPropertyDetailsSheetState extends State<AgentPropertyDetailsSheet> {
                             onPressed: _readiness,
                             style: TextButton.styleFrom(
                               minimumSize: const Size.fromHeight(48),
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
                                   SitewiseM3.radiusPill,

@@ -1,0 +1,14 @@
+{
+  "exit_code": 1,
+  "cluster": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\project1_cq_runtime_hsz_rqx3",
+  "database": "project1_cq_runtime_test",
+  "port": 55443,
+  "source_schema_sha256": "86d4e6b6ce0c4852944d999ce345c855e9381270ade9cdb23ef8a732b18b8439",
+  "migration_sha256": "ad8c2ab9c78fdb20b1bf2c254d058c9ded3d38b0db3a2f4466ec490fb390c9ba",
+  "migration_without_receipt_rejected": true,
+  "live_database_writes": false,
+  "schema_origin": "frozen schema fixture",
+  "data": "explicit synthetic instrument and authority fixtures; actual PostgreSQL persistence",
+  "lifespan": "off",
+  "production_acceptance": false
+}

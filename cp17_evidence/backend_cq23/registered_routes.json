@@ -1,0 +1,293 @@
+[
+  {
+    "path": "/api/v1/cq/publication/{assessment_id}",
+    "methods": [
+      "get",
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/measurements/{snapshot_id}",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/measurements/{snapshot_id}/report-readback",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/measurements",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/measurements/{snapshot_id}/chart",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/privacy-draft",
+    "methods": [
+      "get",
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/authority",
+    "methods": [
+      "get",
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/availability",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/invitations",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/manifests/{release_id}",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaign",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/campaigns/{campaign_id}/participants",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/consent",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/stimuli",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/presentations",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/answers",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/submit",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/pause",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/resume",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/rendered",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/history",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/sessions/{session_id}/withdraw",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/collection",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/collection/report-eligibility",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/collection/target",
+    "methods": [
+      "put"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/collection/end",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/chart-previews",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/measurements",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/cases",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/history",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/consent",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/stimuli",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/presentations",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/answers",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/submit",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/pause",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/resume",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/rendered",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/developer-imports/{run_id}/sessions/{session_id}/withdraw",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/explanations/availability",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/explanations/binding",
+    "methods": [
+      "get"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/measurements/{snapshot_id}/explanations",
+    "methods": [
+      "post"
+    ]
+  },
+  {
+    "path": "/api/v1/cq/assessments/{assessment_id}/campaigns/{campaign_id}/measurements/{snapshot_id}/explanations/{question_id}",
+    "methods": [
+      "get"
+    ]
+  }
+]

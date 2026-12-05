@@ -1,0 +1,1993 @@
+[
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "9604943a-e523-47de-a6af-305fae5cb967",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+    "question_version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "ed359dc2490e2208822c577253f69aa66a4b4e9db4fe0341a27923f03e03ab5d",
+    "rules_hash": "ec5a0bfb1bcfd3539273c278ba5bc22f3fdd799aaf95f2e5c63c5a0227938b92",
+    "source_hash": "71138b4eb5e79f10f363cc5278d824a5a0defbf41add78fe52a73199342e5a56",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "8c6fa8b4d923d8fb6ead5600235d6058b48a6f2cccba216860aec14517489ec5",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "OTHER_BEVERAGES",
+            "label": "Other beverages",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CAKES_AND_DESSERTS",
+            "label": "Cakes and desserts",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "BREAD_AND_PASTRIES",
+            "label": "Bread and pastries",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SNACKS",
+            "label": "Snacks",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NO_PREFERENCE",
+            "label": "No preference among these categories",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NONE_OF_THESE",
+            "label": "None of these categories",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 6,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 7,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Most-preferred broad product category (single choice) for a social visit at the proposed caf\u00e9.",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+        "limitations": "Broad category labels, not named products; cannot support product-level or within-category choice. Hypothetical stated preference only; no reference period, purchase, willingness-to-pay, demand or frequency inference. Occasion fixed as social visit; not varied. Segment membership and catchment unverified here.",
+        "interpretation": "Single-choice comparative preference among four confirmed broad categories for a social visit, not multi-select category interest (Q06) and not purchase, demand or frequency. NO_PREFERENCE means no category preferred over the others; NONE_OF_THESE means none of the four is preferred; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Broad labels are not exact menu items; no price, size, fulfilment or channel is implied.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "SINGLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "Not applicable; current stated preference, no recall window."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0,
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:58:59.602150+08:00",
+    "cells": [
+      {
+        "code": "BREAD_AND_PASTRIES",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "CAKES_AND_DESSERTS",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NO_PREFERENCE",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NONE_OF_THESE",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "OTHER_BEVERAGES",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SNACKS",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "b9e0fb8e-05c0-4b22-8bb9-9b6cbb5e72af",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+    "question_version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "3e854dd975e314cc80dbafd7f895360334aa9ce4fdf09b4eb2471d99c9a6b34f",
+    "rules_hash": "9ef6029799473d9774e49588203f7719c6249d8198b33df8083ec909db6ce567",
+    "source_hash": "7e76eb1a6fdcdc2b7951ffb14d7517453eeefd424a65834c28406c849f4aecde",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "7488fb04664dde16def79ee4fcfbd9e212054375658904507acf06e3c76a729e",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "NOT_AT_ALL_INTERESTED",
+            "label": "Not at all interested",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SLIGHTLY_INTERESTED",
+            "label": "Slightly interested",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "MODERATELY_INTERESTED",
+            "label": "Moderately interested",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "VERY_INTERESTED",
+            "label": "Very interested",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "EXTREMELY_INTERESTED",
+            "label": "Extremely interested",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 6,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Stated interest in the confirmed caf\u00e9 concept (planned caf\u00e9, takeaway and delivery, other beverages, cakes and desserts, bread and pastries, snacks) among the confirmed target customers.",
+        "population": "Office workers, the confirmed target customer group for the planned caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+        "limitations": "Not a measure of actual visits, purchases, willingness to pay or demand; no price or exact product is shown. Only takeaway and delivery are described; dine-in, walk-in service and other formats are unconfirmed and deliberately excluded, so results cannot be generalised to them. Category wording is broad and not approved menu items. The stem is a concept description, not a fielded offer. Segment membership, travel mode and catchment are unverified at proposal stage. Ordinal spacing assumed without evidence of interval equality. Findings are suggestive and should not be used to approve site, range or pricing decisions.",
+        "interpretation": "Single-select ordered scale: interest in the described caf\u00e9 concept rises from NOT_AT_ALL_INTERESTED (0) through SLIGHTLY_INTERESTED, MODERATELY_INTERESTED, VERY_INTERESTED to EXTREMELY_INTERESTED (4). Report the distribution over the five substantive codes against the stated denominator; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are reported separately. Treat the scale as ordinal only; do not assume equal intervals, do not compute a mean from codes as if metric, and do not read results as expected visits, purchases, demand or revenue. The stimulus describes the concept in confirmed terms only (takeaway and delivery; four broad categories); interest recorded is in that described concept, not in unstated menu items, prices or service modes.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "ORDERED_SCALE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "No fixed window; current stated interest at time of response."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0,
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:04.768132+08:00",
+    "cells": [
+      {
+        "code": "EXTREMELY_INTERESTED",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "MODERATELY_INTERESTED",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NOT_AT_ALL_INTERESTED",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SLIGHTLY_INTERESTED",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "VERY_INTERESTED",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "0b3105f3-fe3b-443e-b6ef-2f4b1e22bb71",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+    "question_version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "d6b9deea4697583791aca806ef80d2c65c4c5abf67863be3ab71a37b94832ce1",
+    "rules_hash": "a1f1ff4e473a31412269bb9ec2a60b032c898abb062555c81006a9bc4ddbb867",
+    "source_hash": "8721de1e72e0a06e0fd7b142aaaf50fd1d60afe0b1da8f56b8c507b5d3bd3863",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "6de94046a73900badb06c1d5e8b0830fccfa36d85a63fdee5c910f28a02512df",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "TAKEAWAY",
+            "label": "Takeaway",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "DELIVERY",
+            "label": "Delivery",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "EITHER_EQUALLY",
+            "label": "No preference between takeaway and delivery",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Stated most-preferred confirmed service fulfilment mode (Takeaway vs Delivery) for a social visit at the proposed caf\u00e9.",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are verified at sampling.",
+        "limitations": "Only two confirmed fulfilment formats are measured; dine-in or other modes are not offered because they are unconfirmed, so the item cannot be read as a complete format ranking. The caf\u00e9 is a concept, so responses are hypothetical and assert no offering. Self-reported single-choice preference does not measure purchase, frequency, spend or channel feasibility, and the RM30\u201349.99 band is a spending band, not a priced offer. The occasion qualification narrows the construct and may reduce comparability with earlier service-format measurement; segment membership and catchment remain sampling-stage verifications, not verified here.",
+        "interpretation": "TAKEAWAY and DELIVERY indicate a directional preference among the two confirmed fulfilment formats for the stated occasion; EITHER_EQUALLY is a substantive neutral (equal preference), not nonresponse. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the preference denominator. Results describe stated preference only, not actual channel use, willingness to pay, or demand. Because the confirmed occasion is a social visit, occasion-linked preference may differ from general service-format preference, so results are not interchangeable with a context-free format question.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "SINGLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "None required; current stated preference at time of response, not retrospective recall."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0,
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:08.859829+08:00",
+    "cells": [
+      {
+        "code": "DELIVERY",
+        "x": 3,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "33.333333",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "EITHER_EQUALLY",
+        "x": 3,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "33.333333",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "TAKEAWAY",
+        "x": 3,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "33.333333",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "5069a776-dc9a-4019-87da-5c79295ddf75",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+    "question_version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "8a4652cb19cde9c23fe64cf15f2d9c4f261f33a5325e6e6e69fdeb86d8c3c79c",
+    "rules_hash": "756f5a1764aec1c0d82ddefde465dae330c41c250c3f6c98c9c6848cf8455dfd",
+    "source_hash": "b77311dea1a20bc9440da65399bad4f179f89f0588f82b93e3ad6b07f0bdf875",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "d05f706e197f195fc0b5938b2ceb695ab5040948f50fe101ae299ad92bf357f3",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "VERY_UNINTERESTED",
+            "label": "Not at all interested",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SOMEWHAT_UNINTERESTED",
+            "label": "Slightly interested",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NEITHER",
+            "label": "Moderately interested",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SOMEWHAT_INTERESTED",
+            "label": "Very interested",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "VERY_INTERESTED",
+            "label": "Extremely interested",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 6,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Self-reported interest in the described proposed caf\u00e9 concept among the intended office-worker segment.",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+        "limitations": "Stated interest only; no price, product, package size or exact offer is described, so results do not test price acceptability. Segment membership and catchment are verified later at sampling. Labels are ordinal degrees, not a validated psychometric scale.",
+        "interpretation": "Higher codes indicate greater stated interest in the described concept; CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive. Interest is stated, not behavioural demand, and membership is not verified by this item.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "ORDERED_SCALE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": ""
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0,
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:16.219673+08:00",
+    "cells": [
+      {
+        "code": "NEITHER",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SOMEWHAT_INTERESTED",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SOMEWHAT_UNINTERESTED",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "VERY_INTERESTED",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "VERY_UNINTERESTED",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "4e3ca031-3c1b-43ef-a61b-f7085c014960",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+    "question_version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "bd9f7e94ee7650ef6fdbf432a31a8a01bf1bdc753f13685c8a0dcb6b68c03f68",
+    "rules_hash": "3b807e2e4703d6c0910f62bcf81faf1201a351fe4607a9316481ace0368407cc",
+    "source_hash": "6b5cc6ceed10177067d3c4de7672f9e704e300cfa3b0d009e41de75bb83914fb",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 11,
+    "a": 11,
+    "v": 10,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "999b1fd8e7ad6c9da5db089335c16187364b632b4bd9f570aeb29709f9cb86f9",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "OFFICE_WORKER",
+            "label": "I currently work in an office-based job, as an employee or business owner",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NOT_OFFICE_WORKER",
+            "label": "I do not currently work in an office-based job",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_SAY",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Self-reported membership in the declared customer segment (office workers) for the proposed caf\u00e9 in Kota Damansara; a segment classifier, not a measure of interest.",
+        "population": "Adults in the Kota Damansara study area; segment membership is self-reported and verified, if at all, only at sampling.",
+        "limitations": "Single-item self-report; office-based work is not externally verified and office worker is not further sub-typed. Classifier only: it cannot support a segment-interest finding without the paired independent interest item and same-session linkage. Excluded refusals reduce usable base. No cannot-judge option is offered, so borderline workers must choose or refuse.",
+        "interpretation": "OFFICE_WORKER and NOT_OFFICE_WORKER are substantive and mutually exclusive; PREFER_NOT_TO_SAY is nonresponse reported separately. Nothing here measures interest; responses serve only as a self-reported grouping variable to be linked, within the same session, to an independently answered interest item. No code implies verified employment or catchment membership.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "SINGLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "Current situation at time of survey; no retrospective window."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "PREFER_NOT_TO_SAY": 1
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 0,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 10,
+      "ANSWERED_NON_SUBSTANTIVE": 1
+    },
+    "created_at": "2026-12-05 21:59:25.258482+08:00",
+    "cells": [
+      {
+        "code": "NOT_OFFICE_WORKER",
+        "x": 1,
+        "v": 10,
+        "percentage": null,
+        "diagnostic_percentage": "10.000000",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "OFFICE_WORKER",
+        "x": 9,
+        "v": 10,
+        "percentage": null,
+        "diagnostic_percentage": "90.000000",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "b51fb675-b785-4d19-8319-ca1388d52e8e",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+    "question_version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "af207f31432ba9145ac53bedcba78c414e4c36c6f9d19f18229b3cbcdf9cd6a1",
+    "rules_hash": "fed32333c6a2531f4a160f51b5b4b4273bf76f95a37b0e733c4a862408442ca7",
+    "source_hash": "f771dcf8db152727cb1541d0de29fee22979a5e76b9c1d7f9643d62833b3d509",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "b2a2ce7b4092c2793abb591ebc6ee7d77b57120c80534b16d4b2c2a810803e26",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "VERY_DIFFICULT",
+            "label": "Very difficult",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SOMEWHAT_DIFFICULT",
+            "label": "Somewhat difficult",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NEITHER_EASY_NOR_DIFFICULT",
+            "label": "Neither easy nor difficult",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SOMEWHAT_EASY",
+            "label": "Somewhat easy",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "VERY_EASY",
+            "label": "Very easy",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Perceived ease or difficulty of reaching the confirmed caf\u00e9 location for a social visit (perception, not verified physical accessibility).",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment are verified at sampling.",
+        "limitations": "Single confirmed location and planned caf\u00e9; no verified site-access audit; office-worker membership and catchment are verified at sampling; no travel mode, time window, barrier cause, or verified accessibility is measured. Cannot-judge is non-substantive and reported separately.",
+        "interpretation": "Ordinal direction: VERY_DIFFICULT reflects the lowest perceived ease and VERY_EASY the highest; NEITHER is neutral. CANNOT_JUDGE is excluded from substantive percentages and reported separately. This measures perception only, not verified physical accessibility or reasons for difficulty.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "ORDERED_SCALE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "Not applicable; current perception, no recall window."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:31.170177+08:00",
+    "cells": [
+      {
+        "code": "NEITHER_EASY_NOR_DIFFICULT",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SOMEWHAT_DIFFICULT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SOMEWHAT_EASY",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "VERY_DIFFICULT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "VERY_EASY",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "1d74edee-3630-4a18-9611-c46a720c88d6",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+    "question_version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "bded9d8134ef8424f6a826ec253d04f3f34ade7ad1724d8d8c068eba02b48288",
+    "rules_hash": "9287047d16281f7bfb074a4b260d7ab8499d0e84009f15f2856a22a444858850",
+    "source_hash": "a60a22d03c5649e52d9a6385d7329747724bc96a27e1b7ecc5d04fd50e4a71ae",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "f53121f05d6cad5a379e1da4ab170c8f1a32b7a76880655d2f5e0c554af98b0e",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "CONCEPT",
+            "label": "The proposed caf\u00e9 described",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "USUAL_ALTERNATIVE",
+            "label": "My usual alternative for a social visit",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NO_USUAL_ALTERNATIVE",
+            "label": "I have no usual alternative for a social visit",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NEITHER",
+            "label": "Neither, or equally both",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "UNSURE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Stated choice between the proposed caf\u00e9 concept and the respondent's own usual alternative for a social visit.",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+        "limitations": "Single stated-preference item with a mutually exclusive fixed choice; the usual alternative is respondent-supplied, not predefined by us. Stimulus is limited to confirmed elements (caf\u00e9 concept, category set, takeaway and delivery, advance ordering and quick collection, location); no named product, size, exact price or promoted offer is shown. The RM30\u201349.99 band is a spending band and is not displayed as an offer. Travel mode is unset and not measured here. Office-worker status and catchment are verified at sampling. Not a market-share, incidence, demand or revenue estimate; ordering of options is presentational, not a scale.",
+        "interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "SINGLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "UNSURE": 0,
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:36.174620+08:00",
+    "cells": [
+      {
+        "code": "CONCEPT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NEITHER",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NO_USUAL_ALTERNATIVE",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "USUAL_ALTERNATIVE",
+        "x": 3,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "33.333333",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "030d443b-c809-4971-ad68-efa9d50af605",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+    "question_version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "56a28817d127fcb0a3db6bfa73320f47746770d9670cfb8f2a10969c0cfd95a1",
+    "rules_hash": "2c65abd4f89bbd104b8280f65fd6c0519644f014696d3b4006982914cd3bbdfc",
+    "source_hash": "3cb47ec6b349c77d41b01d8518caf97f7c4d10a03eb3339b82ce920113a02af8",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "d6a3f5ea471228b0c27566f07bdde33a306614e2aaf83ffec98569dece34e379",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "ITEM_PRICE",
+            "label": "The price of each item",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SIZE_PORTION",
+            "label": "The size or portion each price refers to",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "MANDATORY_CHARGES",
+            "label": "Any mandatory charges added to the bill",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "TAXES_FEES",
+            "label": "Whether taxes or service fees are included",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "DELIVERY_FEE",
+            "label": "The delivery fee, where delivery applies",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "MIN_ORDER",
+            "label": "Any minimum order amount",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PROMO_CONDITIONS",
+            "label": "Conditions attached to any promotion",
+            "lower": null,
+            "order": 6,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "ALL_LISTED",
+            "label": "All of the above",
+            "lower": null,
+            "order": 7,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NONE_NEEDED",
+            "label": "None of these; I would not need extra price information",
+            "lower": null,
+            "order": 8,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 9,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 10,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Price and mandatory-charge information needs before judging value of the proposed caf\u00e9 offer (exploratory information preference, not acceptability or willingness to pay).",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; segment membership and catchment verified at sampling.",
+        "limitations": "Exploratory information-preference item only; does not measure exact-offer acceptability, price fairness, willingness to pay or demand. No price amounts, products or charges are asserted. Delivery fee option is conditional on the confirmed delivery format. Self-reported information needs may not predict actual choice behaviour.",
+        "interpretation": "Each selected code indicates a price or charge information type the respondent reports needing before judging value. ALL_LISTED, NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are mutually exclusive with other selections. No selection implies acceptability, willingness to pay or an optimal price.",
+        "max_selections": 11,
+        "min_selections": 1,
+        "exclusive_codes": [
+          "ALL_LISTED",
+          "NONE_NEEDED",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "response_format": "MULTIPLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": ""
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0,
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:40.526251+08:00",
+    "cells": [
+      {
+        "code": "ALL_LISTED",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "DELIVERY_FEE",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "ITEM_PRICE",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "MANDATORY_CHARGES",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "MIN_ORDER",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NONE_NEEDED",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "PROMO_CONDITIONS",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SIZE_PORTION",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "TAXES_FEES",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "78654d15-c93b-436b-a426-c70a8ce84996",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+    "question_version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "d97ed5183df90dd2325d814c5b7acd47877bd92149c20835d3ca81a01d4ef548",
+    "rules_hash": "561cb37f08e3818025ca702fd5f619b4d41ffa2cda89835cc13ea0a80d0dcbd2",
+    "source_hash": "c9bbb1f39f0125fc0f47bcda92c19a7e8b1f1d8e57c0243b8aece588904354bd",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "7bed7f161835bb15649a7f4dd6941b00685eec53f66972536d044806d30b1bfe",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "EXISTING_CAFE",
+            "label": "An existing caf\u00e9",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "OTHER_EXISTING_FNB_OUTLET",
+            "label": "Another existing food or drink outlet",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NO_USUAL_ALTERNATIVE",
+            "label": "I do not have a usual alternative for this occasion",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Usual alternative source for a social visit (classification only; not switching intention).",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+        "limitations": "Broad alternative categories are used because no named competitors or additional outlet types are confirmed. The item does not measure switching intention, competitor strength, or market share. Office-worker membership is not verified here and is confirmed only at sampling. 'Another existing food or drink outlet' is a generic classification, not a confirmed offering. No fixed recall window is required for usual-practice classification.",
+        "interpretation": "Classifies the respondent's usual alternative for the confirmed social-visit occasion as an existing caf\u00e9, another existing food/drink outlet, or no usual alternative; prefer-not-to-answer is nonresponse. It is a supporting screen and does not measure intention to switch, visit interest, or preference for the proposed caf\u00e9.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "SINGLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "No fixed recall period; asks current usual practice."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:43.727841+08:00",
+    "cells": [
+      {
+        "code": "EXISTING_CAFE",
+        "x": 3,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "33.333333",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NO_USUAL_ALTERNATIVE",
+        "x": 3,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "33.333333",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "OTHER_EXISTING_FNB_OUTLET",
+        "x": 3,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "33.333333",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "bb3e9f4a-2a86-4dac-a687-f66d109ec3ae",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+    "question_version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "a261dbf71c43a059483ade8d6454b1a31a0241b8038a020ff7f24b963d6528b3",
+    "rules_hash": "3eab693bb035e90ea57fcf9bd3f2551a723781d68cf410b53739bb74d02f8cbe",
+    "source_hash": "fe46b859ea14d8b1530141204a5a20aff1cf3e8e507600d2d50897b056fd4c75",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "eeb6951f6e80d69aa45bb7f1e096ce735069d6be8bb37db5df37cff1db0ad8f3",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "EXTREMELY_IMPORTANT",
+            "label": "Extremely important",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "VERY_IMPORTANT",
+            "label": "Very important",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "MODERATELY_IMPORTANT",
+            "label": "Moderately important",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SLIGHTLY_IMPORTANT",
+            "label": "Slightly important",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NOT_AT_ALL_IMPORTANT",
+            "label": "Not at all important",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 6,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Stated importance of the confirmed convenience emphasis\u2014advance ordering combined with quick collection\u2014for a hypothetical social visit to the proposed caf\u00e9.",
+        "population": "Office workers, the confirmed target customer segment; individual membership and operational catchment are verified at sampling, not by this item.",
+        "limitations": "Combines two confirmed features into one capability, so individual importance of advance ordering versus quick collection cannot be separated. Hypothetical; no price, product/menu, travel, actual visit, or segment verification. Overlaps prior broad feature-importance item but is narrower and convenience-specific.",
+        "interpretation": "Higher selections indicate greater stated importance of the combined convenience capability for a hypothetical social visit. This is not a demand forecast, satisfaction measure, or approval of the concept.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "ORDERED_SCALE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "No reference period; hypothetical social visit."
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0,
+        "PREFER_NOT_TO_ANSWER": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:46.933384+08:00",
+    "cells": [
+      {
+        "code": "EXTREMELY_IMPORTANT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "MODERATELY_IMPORTANT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "NOT_AT_ALL_IMPORTANT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SLIGHTLY_IMPORTANT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "VERY_IMPORTANT",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  },
+  {
+    "contract_version": "ee01-diagnostic/1",
+    "id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "release_id": "889cb1ae-4628-5365-b968-6db9aa35f96d",
+    "slot_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+    "question_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+    "cutoff": "2026-12-05 21:58:59.599367+08:00",
+    "fingerprint": "290b9d67c54e15c57dd94248cbe59d0025861c9149a06bbe460506b6dce45a95",
+    "rules_hash": "81becbbafbb0366efaf8faf57e7d5b07d6beecd9bd88abd090a1fccade3764d3",
+    "source_hash": "d3308753db7ca410c405e219bfac6dc3fd96812b6d299e296939c6c201130d7d",
+    "scope": "ISOLATED_TEST",
+    "status": "WITHHELD_NOT_AUTHORIZED",
+    "q": 11,
+    "s": 9,
+    "a": 9,
+    "v": 9,
+    "metadata_json": {
+      "rule": "ACCEPTED_EFFECTIVE_DIAGNOSTIC",
+      "origin": "SYNTHETIC_TEST",
+      "authority": "AUTHORITY_UNVERIFIED",
+      "selection": "LATEST_ACCEPTED",
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "bank_version": "dynamic-32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9",
+      "cutoff_basis": "COMMITTED_BUILD_SNAPSHOT_WITH_EVENT_TIME_CUTOFF",
+      "manifest_hash": "13529c91a64fb63c18dc9fca90871017c87bb490af5bf20f8e6a8c26ffc0e85a",
+      "research_mode": "DEVELOPER_PREVIEW",
+      "stimulus_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "privacy_policy": "WITHHOLD_ALL_FINDINGS",
+      "consent_version": "233e84290eee3c6444896c25d7824bd77398c7e248fab465d30264f4cd35f910",
+      "real_reportable": false,
+      "routing_version": "TransitionDesign/02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "scientific_gaps": [
+        "A_DEFINITION_UNRESOLVED",
+        "REVISION_POLICY_UNVERIFIED",
+        "MEASUREMENT_CLAIM_UNAUTHORIZED"
+      ],
+      "question_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+      "synthetic_run_id": "5e4fec68-fc53-5e66-8300-f36e5e12ceb9",
+      "consent_semantics": "SIMULATED_NONHUMAN_NOT_INFORMED_CONSENT",
+      "instrument_version": "32521797be60cd5d86a9c5aa81ff0afab8a9addad63d77f9efec024fe8391602",
+      "question_content_hash": "87c561056d9668e68e82d95549987f9f73c846b80ab8866ce93dbcad3839e7eb",
+      "qualification_versions": [
+        "AUTHORIZED_SYNTHETIC_EXISTING_ACCOUNT_V1"
+      ],
+      "diagnostic_qualification": "TEST_ONLY_REPLAY_OF_FROZEN_FIXTURE_PREDICATES",
+      "transition_design_digest": "02b9d34e165a3470a6ca3b19cac58a5a6b2df87f1a61957d7cc675e22b2db523",
+      "measurement_specification": {
+        "unit": "",
+        "options": [
+          {
+            "code": "PARKING",
+            "label": "Difficulty finding parking near the location",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "TRAFFIC",
+            "label": "Traffic congestion getting to the location",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "TRANSIT",
+            "label": "Poor or inconvenient public transport access",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "WALK_DIST",
+            "label": "The walking distance from where I would arrive",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "SAFETY",
+            "label": "Concerns about safety or comfort of the route",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NONE",
+            "label": "None of these would discourage me",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "CANNOT_JUDGE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 6,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Perceived location-related obstacles that might discourage visiting the proposed caf\u00e9 at the confirmed site.",
+        "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; individual segment membership and catchment verified at sampling.",
+        "limitations": "Exploratory and hypothetical; does not verify actual obstacles, distances or causal impact on visiting. Barrier list is not exhaustive of all possible access concerns. Segment membership and catchment not verified here.",
+        "interpretation": "Each selection is a perceived obstacle, not a verified condition or causal effect. NONE is substantive no-barrier evidence. CANNOT_JUDGE is inability to assess, excluded from substantive denominators and reported separately. This reviewed derived partition resolves the contradictory source denominator metadata; original provider wording and options remain retained.",
+        "max_selections": 7,
+        "min_selections": 1,
+        "exclusive_codes": [
+          "NONE",
+          "CANNOT_JUDGE"
+        ],
+        "response_format": "MULTIPLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": ""
+      },
+      "separate_response_percentage": "UNAVAILABLE_NO_APPROVED_OVERALL_DENOMINATOR",
+      "separately_reported_response_counts": {
+        "CANNOT_JUDGE": 0
+      }
+    },
+    "counts_json": {
+      "INVALID": 0,
+      "REFUSED": 0,
+      "SKIPPED": 0,
+      "excluded": 1,
+      "not_shown": 2,
+      "SHOWN_NO_ANSWER": 0,
+      "ANSWERED_SUBSTANTIVE": 9,
+      "ANSWERED_NON_SUBSTANTIVE": 0
+    },
+    "created_at": "2026-12-05 21:59:50.754603+08:00",
+    "cells": [
+      {
+        "code": "NONE",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "PARKING",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "SAFETY",
+        "x": 1,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "11.111111",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "TRAFFIC",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "TRANSIT",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      },
+      {
+        "code": "WALK_DIST",
+        "x": 2,
+        "v": 9,
+        "percentage": null,
+        "diagnostic_percentage": "22.222222",
+        "status": "WITHHELD_NOT_AUTHORIZED"
+      }
+    ]
+  }
+]

@@ -86,6 +86,23 @@ class CustomerQuestionnaireService:
             unit.add_participant(cid,respondent);unit.commit()
             return {'campaign_id':cid,'respondent_id':respondent}
 
+    @staticmethod
+    def _invitation_session_summary(view):
+        """Minimum respondent-facing session facts carried by an invitation.
+
+        These are read from the authoritative session view, never from the mere
+        presence of a session id. The view already applies release, manifest,
+        respondent and lifecycle authority, so this adds no second routing
+        decision and no client-visible database detail.
+        """
+        saved=0
+        for row in view['routing']:
+            if row.get('verdict')=='SHOWN' and row.get('event_id'):
+                saved+=1
+        return {'status':view['status'],'lifecycle_status':view.get('lifecycle_status'),
+            'saved_answer_count':saved,'consented':view['consented'],
+            'can_submit':view['can_submit']}
+
     def invitations(self,actor):
         with self.store.open(actor) as unit:
             result=[];held=False;holds=[]
@@ -93,10 +110,22 @@ class CustomerQuestionnaireService:
                 try: release,m,_,grant=self._release(unit,row['release_id'],actor,'participate')
                 except CqRefused as exc:
                     held=True;holds.append({'code':exc.code});continue
+                summary=None
+                if row['session_id'] is not None:
+                    try:
+                        s,sr,sm,sp,sg=self._load(unit,row['session_id'],actor)
+                        summary=self._invitation_session_summary(self._view(unit,s,sr,sm,sp,sg))
+                    except CqRefused as exc:
+                        # An unreadable saved session must not be advertised as
+                        # paused or completed. The card stays available but is
+                        # explicitly UNAVAILABLE to the respondent.
+                        summary={'status':'UNAVAILABLE','lifecycle_status':exc.code,
+                            'saved_answer_count':0,'consented':False,'can_submit':False}
                 result.append({'campaign_id':row['id'],'release_id':row['release_id'],
                     'manifest_hash':release['manifest_hash'],
                     'title':f"{m['title']} ({len(m['questions'])} questions)",
-                    'session_id':row['session_id'],'execution_scope':grant.scope,
+                    'session_id':row['session_id'],'session_summary':summary,
+                    'execution_scope':grant.scope,
                     'production_fielding_authorized':grant.production_fielding_authorized})
             return {'contract_version':'cq-invitations/1','state':'ready' if result else 'held' if held else 'empty',
                 'code':'PRODUCTION_FIELDING_HOLD' if held and not result else None,
@@ -190,11 +219,32 @@ class CustomerQuestionnaireService:
                 raise CqRefused('CQ_RECEIPT_INTEGRITY_INVALID',503)
             if s['state']=='SUBMITTED' and (body['effective_answers']!=rows or body['decision_hash']!=digest(rows)):
                 raise CqRefused('CQ_RECEIPT_ROUTING_MISMATCH',503)
+        # Additive outcome vocabulary for the respondent UI. It is derived from
+        # the authoritative state/adaptive execution already computed above; it
+        # never enters the manifest, routing receipt or decision hashes. A
+        # submitted EVIDENCE_INSUFFICIENT collection is deliberately not called
+        # COMPLETED, and a screen-out is never called a submission.
+        adaptive_status=adaptive.get('status') if isinstance(adaptive,dict) else None
+        if s['state']=='WITHDRAWN':
+            lifecycle_status='WITHDRAWN'
+        elif adaptive_status=='SCREEN_OUT' or disposition=='INELIGIBLE':
+            lifecycle_status='SCREENED_OUT'
+        elif s['state']=='SUBMITTED':
+            if adaptive_status=='EVIDENCE_INSUFFICIENT':
+                lifecycle_status='EVIDENCE_INSUFFICIENT'
+            elif m.get('synthetic_test') is not None and disposition=='UNRESOLVED':
+                lifecycle_status='UNRESOLVED'
+            else:
+                lifecycle_status='COMPLETED'
+        elif adaptive_status=='EVIDENCE_INSUFFICIENT':
+            lifecycle_status='EVIDENCE_INSUFFICIENT'
+        else:
+            lifecycle_status='IN_PROGRESS'
         return {'contract_version':'cq-session/1','session_id':s['id'],'campaign_id':s['campaign_id'],
             'release_id':s['release_id'],'manifest_hash':release['manifest_hash'],
             'manifest':m,'execution_scope':g.scope,'production_fielding_authorized':g.production_fielding_authorized,
             'revision':s['revision'],'status':'PAUSED' if s['state']=='ACTIVE' and s.get('_paused') else s['state'],'consented':s['consented'],
-            'lifecycle_version':'cq-lifecycle/1','render_ack_version':'cq-render/1',
+            'lifecycle_version':'cq-lifecycle/1','lifecycle_status':lifecycle_status,'render_ack_version':'cq-render/1',
             'locale':s['locale'],'routing':rows,'answered_question_order':answered_order,
             'next_slot_id':next_slot if stimulus is None else None,
             'next_stimulus_kind':stimulus,'can_submit':can_act and next_slot is None and stimulus is None

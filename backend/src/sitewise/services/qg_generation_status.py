@@ -91,7 +91,22 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
                 and ack.get('confirmation_id')==str(confirmation_id) and ack.get('context_id')==str(context_id)):
                 acknowledged.update(ack.get('authorization_ids') or [])
                 if active_acknowledgement is None:active_acknowledgement=ack
-        blocking_unknown=[r for r in unknown if str(r['authorization_id']) not in acknowledged]
+        # An approved, guarded revalidation resolves captured content without
+        # rewriting the original unknown receipt or claiming known billing.
+        recovered=set()
+        from sitewise.services.live_question_revision import adopted as revisions_adopted
+        if revisions_adopted(c):
+            recovered={str(value) for value in c.execute(text('''
+                SELECT r.qg_authorization_id FROM public.m2_qg_live_question_revisions l
+                JOIN public.m2_qg_v7_questions q ON q.question_row_id=l.child_question_id
+                JOIN public.m2_qg_v7_runs r ON r.run_id=q.run_id
+                WHERE l.assessment_id=:a AND l.owner_user_id=:u
+                  AND l.correction_kind='CAPTURED_REVALIDATION'
+                  AND q.state='APPROVED' AND q.confirmation_id=:cf
+                  AND r.context_id=:ctx AND l.validation_json->>'result'='VALID'
+            '''),{'a':str(assessment_id),'u':str(actor_id),'cf':str(confirmation_id),
+                  'ctx':str(context_id)}).scalars()}
+        blocking_unknown=[r for r in unknown if str(r['authorization_id']) not in acknowledged|recovered]
         status='NOT_STARTED'
         if blocking_unknown:
             status='UNKNOWN'
@@ -105,7 +120,8 @@ def read(engine,*,actor_id,assessment_id,confirmation_id,context_id):
             'dispatch_accounting':recorded_dispatch_accounting(all_rows),
             'active_recovery_acknowledgement':active_acknowledgement,
             'unknown_provider_outcomes':len(unknown),
-            'acknowledged_unavailable_outputs':len(unknown)-len(blocking_unknown),
+            'acknowledged_unavailable_outputs':sum(str(r['authorization_id']) in acknowledged for r in unknown),
+            'revalidated_captured_outputs':sum(str(r['authorization_id']) in recovered for r in unknown),
             'blocking_unknown_provider_outcomes':len(blocking_unknown),
             'processing_confirmed':False,'status_basis':'RESERVATIONS_AND_PERSISTED_TERMINAL_RUNS',
             'persisted_questions':sum(r['question_count'] for r in rows),

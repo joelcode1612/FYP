@@ -25,6 +25,7 @@ from typing import Iterable
 from sqlalchemy import text
 
 from sitewise.project1 import objective_identity
+from sitewise.project1.contracts import WorkflowHeld
 from sitewise.services import objective_resolution, questionnaire_composition, question_provenance
 
 CONTRACT = 'sitewise-confirmed-question-pool/1'
@@ -34,7 +35,75 @@ VALIDATED = 'VALIDATED'
 FIXTURE_MODES = frozenset({'DETERMINISTIC'})
 FIXTURE_MODELS = frozenset({'deterministic-fixture'})
 
+#: Owner decision CP15. This is a maximum on the *confirmed pool*, not a
+#: respondent-time presentation budget. Fixed/catalogue items and generated
+#: items share the same ceiling; individual adaptive journeys may be shorter.
+MAX_CONFIRMED_QUESTIONS = 15
+CONFIRMED_POOL_QUANTITY_POLICY = 'confirmed-pool-maximum/15'
+POOL_QUANTITY_REFUSAL = 'CP15_CONFIRMED_POOL_MAXIMUM_EXCEEDED'
+
 _QCODE = re.compile(r'Q(\d{2})(?:\s*[–-]\s*Q?(\d{2}))?')
+
+
+def quantity_summary(*, questions=None, count=None, fixed_count=None,
+                     generated_count=None, question_ids=None, stage='') -> dict:
+    """Describe the confirmed-pool quantity without changing it."""
+    if questions is not None:
+        ids = [str(q.get('candidate_id') or q.get('question_id') or '')
+               for q in questions]
+        ids = [i for i in ids if i]
+        generated_count = sum(1 for i in ids if i.startswith('v7:'))
+        fixed_count = len(ids) - generated_count
+        count = len(ids)
+        question_ids = ids
+    ids = list(dict.fromkeys(str(i) for i in (question_ids or ()) if str(i)))
+    if count is None:
+        count = len(ids)
+    if generated_count is None:
+        generated_count = sum(1 for i in ids if i.startswith('v7:'))
+    if fixed_count is None:
+        fixed_count = int(count) - int(generated_count)
+    return {
+        'count': int(count), 'maximum': MAX_CONFIRMED_QUESTIONS,
+        'fixed_count': int(fixed_count), 'generated_count': int(generated_count),
+        'question_ids': ids, 'stage': stage,
+        'policy': CONFIRMED_POOL_QUANTITY_POLICY,
+        'within_maximum': int(count) <= MAX_CONFIRMED_QUESTIONS,
+    }
+
+
+def _refuse_if_above_maximum(summary: dict) -> dict:
+    if summary['within_maximum']:
+        return summary
+    exc = WorkflowHeld(POOL_QUANTITY_REFUSAL)
+    exc.detail = {
+        **summary,
+        'message': (
+            f"Confirmed questionnaire pool contains {summary['count']} questions; "
+            f'the owner maximum is {MAX_CONFIRMED_QUESTIONS}. Supply a revised '
+            'confirmed selection within the maximum. No questions were removed '
+            'automatically.'),
+        'blocked_stages': [
+            'ADAPTIVE_DESIGN_SELECTION', 'EGD_CS_CATALOGUE',
+            'EXECUTION_POLICY_ADOPTION', 'DYNAMIC_CQ_RELEASE'],
+        'pool_truncated': False,
+        'required_measurements_dropped': False,
+    }
+    raise exc
+
+
+def enforce_maximum(questions, *, stage='CONFIRMED_POOL_BUILD') -> dict:
+    """Refuse an oversized confirmed pool; never truncate it."""
+    return _refuse_if_above_maximum(
+        quantity_summary(questions=questions, stage=stage))
+
+
+def enforce_maximum_count(*, count, fixed_count, generated_count,
+                          question_ids, stage) -> dict:
+    """Validate a projected count before a selection write is appended."""
+    return _refuse_if_above_maximum(quantity_summary(
+        count=count, fixed_count=fixed_count, generated_count=generated_count,
+        question_ids=question_ids, stage=stage))
 
 
 def _baseline_objective_map() -> dict[str, tuple[str, ...]]:
@@ -209,7 +278,14 @@ def build(*, session, actor_id, assessment_id, revision,
         })
 
     from sitewise.services import v7_question_selection as v7
-    source, binding = v7.current(session.get_bind(), actor_id=actor_id, assessment_id=assessment_id)
+    context_engine = session.get_bind()
+    from sqlalchemy.engine import Connection
+    # Only the immutable/current context loader needs an Engine. Selection rows
+    # below still use the caller's locked transaction-bound Session. The held
+    # assessment lock prevents a concurrent revision/confirmation change.
+    if isinstance(context_engine, Connection):
+        context_engine = context_engine.engine
+    source, binding = v7.current(context_engine, actor_id=actor_id, assessment_id=assessment_id)
     if int(binding['revision']) != int(revision) or (confirmation_id and str(binding['confirmation_id']) != str(confirmation_id)):
         from sitewise.project1.contracts import WorkflowHeld
         raise WorkflowHeld('CONFIRMED_POOL_CONTEXT_STALE')
@@ -231,6 +307,8 @@ def build(*, session, actor_id, assessment_id, revision,
                 'source_assessment_revision': item['assessment_revision'],
                 'assessment_revision': binding['revision']})
 
+    quantity = enforce_maximum(accepted, stage='CONFIRMED_POOL_BUILD')
+
     baseline = baseline_questions()
     fixed_items = [
         {
@@ -250,6 +328,7 @@ def build(*, session, actor_id, assessment_id, revision,
         'questions': accepted,
         'development_only':any(q.get('development_only') for q in accepted),
         'deferred_research_review':[{'question_id':q['candidate_id'],'advisories':q.get('research_advisories',[])} for q in accepted if q.get('development_only')],
+        'quantity_control': quantity,
         'scientifically_accepted':False,'fielding_authorized':False,
         'context_packet_hash': packet_hash,
         'question_applicability': applicability,
@@ -261,4 +340,7 @@ def build(*, session, actor_id, assessment_id, revision,
     }
 
 
-__all__ = ['CONTRACT', 'baseline_questions', 'build', 'exclusion_reasons']
+__all__ = [
+    'CONFIRMED_POOL_QUANTITY_POLICY', 'CONTRACT', 'MAX_CONFIRMED_QUESTIONS',
+    'POOL_QUANTITY_REFUSAL', 'baseline_questions', 'build', 'enforce_maximum',
+    'enforce_maximum_count', 'exclusion_reasons', 'quantity_summary']

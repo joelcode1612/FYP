@@ -1,0 +1,22 @@
+[
+  {
+    "question_row_id": "70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+    "parent_question_id": "49277683-4252-56e7-9a07-b01ce02673ff",
+    "question_sha256": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+    "state": "UNDER_REVIEW",
+    "origin": "MANUAL_CORRECTION_OF_LIVE",
+    "already_existed": false,
+    "approval_inherited": false,
+    "selection_inherited": false
+  },
+  {
+    "question_row_id": "b2a78522-53fc-5505-8e62-7e22dae945b0",
+    "parent_question_id": "0d029662-c8d4-5857-b7e3-3d4ae8399e5c",
+    "question_sha256": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+    "state": "UNDER_REVIEW",
+    "origin": "MANUAL_CORRECTION_OF_LIVE",
+    "already_existed": false,
+    "approval_inherited": false,
+    "selection_inherited": false
+  }
+]

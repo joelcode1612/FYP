@@ -176,8 +176,7 @@ bool agentPropertyHasChanges({
   required Map<String, dynamic> patch,
   required bool hasQueuedPhoto,
   required bool hasSelectedPhoto,
-}) =>
-    patch.isNotEmpty || hasQueuedPhoto || hasSelectedPhoto;
+}) => patch.isNotEmpty || hasQueuedPhoto || hasSelectedPhoto;
 
 class SitewiseAddPropertyMobilePage extends ConsumerStatefulWidget {
   /// Resume an existing draft (`fyp.rental_properties.id`) from
@@ -335,6 +334,14 @@ class _SitewiseAddPropertyMobilePageState
   String? _photoMessage;
   final List<SelectedPropertyPhoto> _ownerPhotoQueue = [];
   final List<Map<String, dynamic>> _savedOwnerPhotos = [];
+
+  /// Explicit replacement target. A saved photo is identified by its backend
+  /// id; a queued photo only exists locally, so it is identified by index.
+  /// Both are cleared after success, failure or cancellation.
+  String? _replacingPhotoId;
+  int? _replacingQueueIndex;
+  bool get _photoOperationBusy =>
+      _replacingPhotoId != null || _replacingQueueIndex != null;
   final Map<String, dynamic> _agentChoices = {};
   XFile? _ownershipProofFile;
 
@@ -374,7 +381,10 @@ class _SitewiseAddPropertyMobilePageState
         _selectedPropertyPhoto = null;
         _photoMessage = null;
       });
-      ServiceLocator.listingsRevision.value++;
+      final propertyId = int.tryParse(id);
+      if (propertyId != null) {
+        ServiceLocator.notifyPropertyMutation(propertyId);
+      }
       return true;
     } catch (_) {
       if (mounted)
@@ -386,73 +396,151 @@ class _SitewiseAddPropertyMobilePageState
     }
   }
 
-  Future<void> _pickOwnerGalleryPhotos() async {
-    if (_photoPicking || _saving || _saveInFlight || !_editable) return;
+  /// Adds one photograph. It never clears the queue: an existing cover or
+  /// gallery entry is preserved, which is the difference between Add and
+  /// Replace.
+  Future<void> _addAnotherPhoto() async {
+    if (_photoPicking ||
+        _photoOperationBusy ||
+        _saving ||
+        _saveInFlight ||
+        !_editable) {
+      return;
+    }
     setState(() {
       _photoPicking = true;
       _photoMessage = null;
     });
     try {
-      final files = await openFiles(
-        acceptedTypeGroups: [
-          const XTypeGroup(
-            label: 'Property photos',
-            extensions: ['jpg', 'jpeg', 'png', 'webp'],
-          ),
-        ],
+      final photo = await choosePrimaryPropertyPhoto(
+        context,
+        title: _savedOwnerPhotos.isEmpty && _ownerPhotoQueue.isEmpty
+            ? 'Add a property photo'
+            : 'Add another photo',
       );
-      for (final file in files) {
-        final name = file.name.toLowerCase();
-        final type = name.endsWith('.png')
-            ? 'image/png'
-            : name.endsWith('.webp')
-            ? 'image/webp'
-            : 'image/jpeg';
-        final bytes = await file.readAsBytes();
-        if (bytes.isEmpty) continue;
-        if (mounted) {
-          setState(() {
-            _ownerPhotoQueue
-              ..clear()
-              ..add(SelectedPropertyPhoto(file.name, bytes, type));
-          });
-          break;
-        }
+      if (mounted && photo != null) {
+        setState(() => _ownerPhotoQueue.add(photo));
       }
-    } catch (e) {
-      if (mounted)
-        setState(() => _photoMessage = readableFailure(e, fallback: 'Could not select photos. Please try again.'));
+    } on Object catch (e) {
+      if (mounted) {
+        setState(
+          () => _photoMessage = readableFailure(
+            e,
+            fallback: 'Could not select a photo. Please try again.',
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _photoPicking = false);
     }
   }
 
-  Future<void> _takeOwnerPhoto() async {
-    if (_photoPicking || _saving || _saveInFlight || !_editable) return;
+  /// Replaces one persisted photograph through the PUT endpoint. The row id,
+  /// primary flag and caption are preserved by the backend; the local list is
+  /// updated in place so the gallery count cannot grow.
+  Future<void> _replaceSavedPhoto(Map<String, dynamic> photo) async {
+    final id = _draftId;
+    final photoId = '${photo['id'] ?? ''}';
+    if (id == null ||
+        photoId.isEmpty ||
+        _photoPicking ||
+        _photoOperationBusy ||
+        _saving ||
+        _saveInFlight ||
+        !_editable) {
+      return;
+    }
     setState(() {
       _photoPicking = true;
+      _replacingPhotoId = photoId;
       _photoMessage = null;
     });
     try {
-      final photo = await choosePrimaryPropertyPhoto(context);
-      if (mounted && photo != null) {
+      final replacement = await choosePrimaryPropertyPhoto(
+        context,
+        title: 'Replace photo',
+      );
+      // Cancel: the persisted row and the local preview stay untouched.
+      if (replacement == null) return;
+      final row = await _photoService.replacePhoto(id, photoId, replacement);
+      if (!mounted) return;
+      setState(() {
+        final index = _savedOwnerPhotos.indexWhere(
+          (candidate) => '${candidate['id']}' == photoId,
+        );
+        if (index >= 0) _savedOwnerPhotos[index] = row;
+        _photoMessage = 'Photo replaced.';
+      });
+      final propertyId = int.tryParse(id);
+      if (propertyId != null) {
+        ServiceLocator.notifyPropertyMutation(propertyId);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _photoMessage = readableFailure(
+            e,
+            fallback: 'Could not replace this photo. The original was kept.',
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
         setState(() {
-          _ownerPhotoQueue
-            ..clear()
-            ..add(photo);
+          _photoPicking = false;
+          _replacingPhotoId = null;
         });
       }
+    }
+  }
+
+  /// Replaces a queued, not-yet-uploaded photograph locally. No API call is
+  /// made; the new bytes will be inserted only when the queue is saved.
+  Future<void> _replaceQueuedPhoto(int index) async {
+    if (index < 0 ||
+        index >= _ownerPhotoQueue.length ||
+        _photoPicking ||
+        _photoOperationBusy ||
+        _saving ||
+        _saveInFlight ||
+        !_editable) {
+      return;
+    }
+    setState(() {
+      _photoPicking = true;
+      _replacingQueueIndex = index;
+      _photoMessage = null;
+    });
+    try {
+      final replacement = await choosePrimaryPropertyPhoto(
+        context,
+        title: 'Replace photo',
+      );
+      if (replacement == null || !mounted) return;
+      setState(() => _ownerPhotoQueue[index] = replacement);
     } on Object catch (e) {
-      if (mounted)
-        setState(() => _photoMessage = readableFailure(e, fallback: 'Could not take the photo. Please try again.'));
+      if (mounted) {
+        setState(
+          () => _photoMessage = readableFailure(
+            e,
+            fallback: 'Could not replace the selected photo.',
+          ),
+        );
+      }
     } finally {
-      if (mounted) setState(() => _photoPicking = false);
+      if (mounted) {
+        setState(() {
+          _photoPicking = false;
+          _replacingQueueIndex = null;
+        });
+      }
     }
   }
 
   Future<void> _uploadOwnerPhotoQueue() async {
     final id = _draftId;
     if (_ownerPhotoQueue.isEmpty) return;
+    if (_photoOperationBusy) return;
     if (id == null || id.trim().isEmpty) {
       throw StateError('Save the property before uploading its photo.');
     }
@@ -469,19 +557,27 @@ class _SitewiseAddPropertyMobilePageState
       final row = await _photoService.addPhoto(
         id,
         photo,
-        // This step selects the one current reference image. The backend
-        // promotes it and keeps any earlier photo records intact.
-        isPrimary: i == 0,
+        // Adding must not demote the existing cover. The backend still makes
+        // the very first photo of an empty gallery primary on its own.
+        isPrimary: false,
       );
       if (!mounted) return;
       setState(() {
-        _savedOwnerPhotos.add(row);
+        // A retried upload returns the existing row; never render it twice.
+        if (!_savedOwnerPhotos.any(
+          (saved) => '${saved['id']}' == '${row['id']}',
+        )) {
+          _savedOwnerPhotos.add(row);
+        }
         _ownerPhotoQueue.remove(photo);
         _photoUploadCompleted = i + 1;
         _photoUploadProgress = (i + 1) / pending.length;
       });
     }
-    ServiceLocator.listingsRevision.value++;
+    final propertyId = int.tryParse(id);
+    if (propertyId != null) {
+      ServiceLocator.notifyPropertyMutation(propertyId);
+    }
   }
 
   Future<void> _chooseOwnershipProof() async {
@@ -510,7 +606,10 @@ class _SitewiseAddPropertyMobilePageState
     } catch (e) {
       if (mounted)
         setState(
-          () => _submissionError = readableFailure(e, fallback: 'Could not select ownership proof. Please try again.'),
+          () => _submissionError = readableFailure(
+            e,
+            fallback: 'Could not select ownership proof. Please try again.',
+          ),
         );
     }
   }
@@ -522,7 +621,10 @@ class _SitewiseAddPropertyMobilePageState
     if (_uploadingOwnershipProof) return false;
     final draftId = _draftId;
     if (draftId == null) {
-      setState(() => _submissionError = 'Save the property draft before uploading proof.');
+      setState(
+        () => _submissionError =
+            'Save the property draft before uploading proof.',
+      );
       return false;
     }
     final file = _ownershipProofFile;
@@ -537,7 +639,8 @@ class _SitewiseAddPropertyMobilePageState
     });
     try {
       final bytes = await file.readAsBytes();
-      if (bytes.isEmpty) throw StateError('The selected ownership document is empty.');
+      if (bytes.isEmpty)
+        throw StateError('The selected ownership document is empty.');
       final lower = file.name.toLowerCase();
       final contentType = lower.endsWith('.pdf')
           ? 'application/pdf'
@@ -571,12 +674,17 @@ class _SitewiseAddPropertyMobilePageState
         _ownershipUploadedName = uploaded.originalFilename;
         _ownershipUploadStatus = 'Uploaded — awaiting Agent review';
       });
-      ServiceLocator.listingsRevision.value++;
+      final propertyId = int.tryParse(draftId.toString());
+      if (propertyId != null) {
+        ServiceLocator.notifyPropertyMutation(propertyId);
+      }
       return true;
     } catch (e) {
       if (mounted) {
-        setState(() => _ownershipUploadStatus =
-            'Upload failed — ${readableFailure(e, fallback: 'Try again.')}');
+        setState(
+          () => _ownershipUploadStatus =
+              'Upload failed — ${readableFailure(e, fallback: 'Try again.')}',
+        );
       }
       return false;
     } finally {
@@ -788,8 +896,10 @@ class _SitewiseAddPropertyMobilePageState
             'submitted',
             'needs_correction',
           }.contains(existing['workflow_status'])) {
+        // This is a read of an already-persisted assignment, not a mutation.
+        // Bumping the shared revision here made every workspace screen
+        // refetch simply because the form was opened.
         _applyAssignmentSummary(Map<String, dynamic>.from(existing));
-        ServiceLocator.listingsRevision.value++;
         if (mounted) setState(() {});
         return;
       }
@@ -844,7 +954,10 @@ class _SitewiseAddPropertyMobilePageState
           confirmedAssignment['workflow_status'] != 'requested') {
         throw StateError('The Agent request was not confirmed by the server.');
       }
-      ServiceLocator.listingsRevision.value++;
+      final propertyId = int.tryParse(id);
+      if (propertyId != null) {
+        ServiceLocator.notifyPropertyMutation(propertyId);
+      }
       setState(() {
         _submissionComplete = true;
         _submissionTitle = 'Request sent to Agent';
@@ -1494,7 +1607,8 @@ class _SitewiseAddPropertyMobilePageState
       await _uploadOwnerPhotoQueue();
       if (!mounted) return;
       if (!await _uploadSelectedPropertyPhoto() || !mounted) return;
-      ServiceLocator.listingsRevision.value++;
+      // The draft repository already notified on updateDraft, and each upload
+      // helper notified once after its own confirmation. No third bump here.
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Property changes saved.')));
@@ -1991,7 +2105,8 @@ class _SitewiseAddPropertyMobilePageState
   /// that opened it, and a cold deep link falls back to the original route
   /// replacement so the workspace is never stacked twice.
   Future<void> _onDockNavigate(String route) async {
-    if (route == '/provider/add-property' || route == '/provider/edit-property') {
+    if (route == '/provider/add-property' ||
+        route == '/provider/edit-property') {
       return;
     }
     if (!await _confirmDiscardIfUnsaved() || !mounted) return;
@@ -2240,26 +2355,28 @@ class _SitewiseAddPropertyMobilePageState
   /// callbacks are the existing navigation and save handlers, unchanged.
   Widget _buildActionBar() {
     final step = _step.clamp(1, _stepCount);
-    final busy = _photoPicking || _saving || _saveInFlight || _submittingToAgent;
-    final (String label, Future<void> Function() action, String? busyLabel) =
-        switch ((_isAgentEdit, step)) {
-          (true, 4) => ('Save changes', _saveProperty, 'Saving…'),
-          (true, _) => ('Continue', _goNext, null),
-          (false, 3) => (
-            'Save draft & continue',
-            _continueFromPhotos,
-            'Uploading photo…',
-          ),
-          (false, 5) => ('Send inspection request', _submitToAgent, 'Sending…'),
-          (false, 4) => ('Review request', _goNext, null),
-          (false, 2) => ('Continue to photo', _goNext, null),
-          _ => ('Continue', _goNext, null),
-        };
+    final busy =
+        _photoPicking || _saving || _saveInFlight || _submittingToAgent;
+    final (
+      String label,
+      Future<void> Function() action,
+      String? busyLabel,
+    ) = switch ((_isAgentEdit, step)) {
+      (true, 4) => ('Save changes', _saveProperty, 'Saving…'),
+      (true, _) => ('Continue', _goNext, null),
+      (false, 3) => (
+        'Save draft & continue',
+        _continueFromPhotos,
+        'Uploading photo…',
+      ),
+      (false, 5) => ('Send inspection request', _submitToAgent, 'Sending…'),
+      (false, 4) => ('Review request', _goNext, null),
+      (false, 2) => ('Continue to photo', _goNext, null),
+      _ => ('Continue', _goNext, null),
+    };
     return AddPropertyActionBar(
       secondaryLabel: step == 1 ? 'Cancel' : 'Back',
-      onSecondary: step == 1
-          ? () => unawaited(_goToListings())
-          : _goBack,
+      onSecondary: step == 1 ? () => unawaited(_goToListings()) : _goBack,
       secondaryEnabled: !busy,
       primaryLabel: label,
       busyLabel: busyLabel,
@@ -2289,7 +2406,12 @@ class _SitewiseAddPropertyMobilePageState
     final queued = _ownerPhotoQueue;
     final saved = _savedOwnerPhotos;
     final uploading = _photoUploadTotal > 0;
-    final busy = !_editable || _photoPicking || _saving || _saveInFlight;
+    final busy =
+        !_editable ||
+        _photoPicking ||
+        _photoOperationBusy ||
+        _saving ||
+        _saveInFlight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -2325,13 +2447,16 @@ class _SitewiseAddPropertyMobilePageState
             ),
           )
         else ...<Widget>[
-          if (queued.isNotEmpty)
-            _queuedPhotoTile(queued.first, 0)
-          else
-            _savedPhotoTile(saved.first),
+          // Persisted photos keep their real order and cover badge. Queued
+          // additions are appended, never promoted over an existing cover.
+          if (saved.isNotEmpty) _savedPhotoTile(saved.first),
           for (var index = 1; index < saved.length; index++) ...<Widget>[
             const SizedBox(height: 8),
             _savedPhotoTile(saved[index]),
+          ],
+          for (var index = 0; index < queued.length; index++) ...<Widget>[
+            const SizedBox(height: 8),
+            _queuedPhotoTile(queued[index], index),
           ],
         ],
         if (uploading) ...<Widget>[
@@ -2343,51 +2468,25 @@ class _SitewiseAddPropertyMobilePageState
           _buildInfoNotice(message, tone: AddPropertyNoticeTone.error),
         ],
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final buttonStyle = OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 44),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: busy ? null : _addAnotherPhoto,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 46),
               foregroundColor: _ink,
               side: const BorderSide(color: Color(0xFFDCE2EC)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(11),
               ),
-            );
-            final takePhoto = OutlinedButton.icon(
-              onPressed: busy ? null : _takeOwnerPhoto,
-              icon: const Icon(Icons.camera_alt_outlined, size: 18),
-              label: Text(
-                queued.isEmpty && saved.isEmpty ? 'Take photo' : 'Replace photo',
-              ),
-              style: buttonStyle,
-            );
-            final choosePhoto = OutlinedButton.icon(
-              onPressed: busy ? null : _pickOwnerGalleryPhotos,
-              icon: const Icon(Icons.photo_library_outlined, size: 18),
-              label: Text(
-                queued.isEmpty && saved.isEmpty
-                    ? 'Choose photo'
-                    : 'Choose another',
-              ),
-              style: buttonStyle,
-            );
-            // Two equal-width actions side by side where they fit; otherwise
-            // keep the existing wrapping behaviour on narrow screens.
-            if (constraints.maxWidth >= 320) {
-              return Row(
-                children: <Widget>[
-                  Expanded(child: takePhoto),
-                  const SizedBox(width: 8),
-                  Expanded(child: choosePhoto),
-                ],
-              );
-            }
-            return Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[takePhoto, choosePhoto],
-            );
-          },
+            ),
+            icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+            label: Text(
+              queued.isEmpty && saved.isEmpty
+                  ? 'Add photo'
+                  : 'Add another photo',
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         const Text(
@@ -2505,10 +2604,7 @@ class _SitewiseAddPropertyMobilePageState
                             meta,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: _muted,
-                              fontSize: 10,
-                            ),
+                            style: const TextStyle(color: _muted, fontSize: 10),
                           ),
                         ],
                       ),
@@ -2605,13 +2701,35 @@ class _SitewiseAddPropertyMobilePageState
 
   Widget _queuedPhotoTile(SelectedPropertyPhoto photo, int index) {
     final uploading = _photoUploadTotal > 0;
+    final replacing = _replacingQueueIndex == index;
+    final actionsEnabled =
+        !uploading && !_saving && !_saveInFlight && !_photoOperationBusy;
     return _coverPhotoCard(
       preview: Image.memory(photo.bytes, fit: BoxFit.cover),
       name: photo.name,
       sizeLabel: _formatBytes(photo.bytes.length),
-      status: uploading ? 'uploading' : 'ready to upload',
+      status: replacing
+          ? 'replacing'
+          : uploading
+          ? 'uploading'
+          : 'ready to upload',
+      // A queued photo is the cover only when it is the first-ever photo.
+      showCoverBadge: _savedOwnerPhotos.isEmpty && index == 0,
       actions: <Widget>[
-        if (!uploading && !_saving && !_saveInFlight)
+        if (actionsEnabled)
+          TextButton(
+            onPressed: () => _replaceQueuedPhoto(index),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              foregroundColor: _brandStrong,
+            ),
+            child: const Text(
+              'Replace',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+            ),
+          ),
+        if (actionsEnabled)
           TextButton(
             onPressed: () => setState(() => _ownerPhotoQueue.removeAt(index)),
             style: TextButton.styleFrom(
@@ -2630,9 +2748,13 @@ class _SitewiseAddPropertyMobilePageState
 
   Widget _savedPhotoTile(Map<String, dynamic> photo) {
     final isCover = photo['is_primary'] == true;
-    final name = _savedPhotoName(photo) ??
-        (isCover ? 'Cover photo' : 'Property photo');
+    final name =
+        _savedPhotoName(photo) ?? (isCover ? 'Cover photo' : 'Property photo');
     final bytes = _savedPhotoBytes(photo);
+    final photoId = '${photo['id'] ?? ''}';
+    final replacing = _replacingPhotoId == photoId;
+    final actionsEnabled =
+        _editable && !_saving && !_saveInFlight && !_photoOperationBusy;
     return _coverPhotoCard(
       preview: Image.network(
         '${photo['url'] ?? ''}',
@@ -2644,9 +2766,22 @@ class _SitewiseAddPropertyMobilePageState
       ),
       name: name,
       sizeLabel: bytes == null ? null : _formatBytes(bytes),
-      status: 'uploaded',
+      status: replacing ? 'replacing' : 'uploaded',
       showCoverBadge: isCover,
       actions: <Widget>[
+        if (actionsEnabled)
+          TextButton(
+            onPressed: () => _replaceSavedPhoto(photo),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              foregroundColor: _brandStrong,
+            ),
+            child: const Text(
+              'Replace',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+            ),
+          ),
         if (!isCover)
           TextButton(
             onPressed: !_editable || _saving || _saveInFlight
@@ -2682,43 +2817,80 @@ class _SitewiseAddPropertyMobilePageState
   }
 
   Future<void> _setCoverPhoto(Map<String, dynamic> photo) async {
-    if (_draftId == null) return;
+    final id = _draftId;
+    if (id == null || _photoPicking || _photoOperationBusy) return;
     final photoId = '${photo['id'] ?? ''}';
     if (photoId.isEmpty) return;
+    setState(() {
+      _photoPicking = true;
+      _photoMessage = null;
+    });
     try {
-      await ServiceLocator.apiClient.post(
-        '/api/v1/properties/listings/$_draftId/photos/$photoId/primary',
-        {},
-      );
+      await _photoService.setPrimaryPhoto(id, photoId);
+      // Re-read so the single-primary invariant is whatever the backend
+      // committed, not a local guess.
+      final rows = await _photoService.listPhotos(id);
+      if (!mounted) return;
       setState(() {
-        for (final row in _savedOwnerPhotos) {
-          row['is_primary'] = row['id']?.toString() == photoId;
-        }
+        _savedOwnerPhotos
+          ..clear()
+          ..addAll(rows);
+        _photoMessage = 'Cover photo updated.';
       });
+      final propertyId = int.tryParse(id);
+      if (propertyId != null) {
+        ServiceLocator.notifyPropertyMutation(propertyId);
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _photoMessage = readableFailure(
             e,
             fallback: 'Could not select the cover photo.',
           ),
         );
+      }
+    } finally {
+      if (mounted) setState(() => _photoPicking = false);
     }
   }
 
   Future<void> _removeSavedPhoto(Map<String, dynamic> photo) async {
-    if (_draftId == null) return;
+    final id = _draftId;
+    if (id == null || _photoPicking || _photoOperationBusy) return;
+    final photoId = '${photo['id'] ?? ''}';
+    if (photoId.isEmpty) return;
+    setState(() {
+      _photoPicking = true;
+      _photoMessage = null;
+    });
     try {
-      await _photoService.removePhoto(_draftId!, '${photo['id']}');
-      if (mounted) setState(() => _savedOwnerPhotos.remove(photo));
+      await _photoService.removePhoto(id, photoId);
+      // The backend promotes the oldest remaining photo when a primary is
+      // removed. Re-read instead of reproducing that rule locally.
+      final rows = await _photoService.listPhotos(id);
+      if (!mounted) return;
+      setState(() {
+        _savedOwnerPhotos
+          ..clear()
+          ..addAll(rows);
+        _photoMessage = 'Photo removed.';
+      });
+      final propertyId = int.tryParse(id);
+      if (propertyId != null) {
+        ServiceLocator.notifyPropertyMutation(propertyId);
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _photoMessage = readableFailure(
             e,
             fallback: 'Could not remove this photo.',
           ),
         );
+      }
+    } finally {
+      if (mounted) setState(() => _photoPicking = false);
     }
   }
 
@@ -2776,7 +2948,8 @@ class _SitewiseAddPropertyMobilePageState
 
   bool get _ownershipReady => _ownershipDocumentId != null;
 
-  List<AddPropertyChecklistItem> get _readinessItems => <AddPropertyChecklistItem>[
+  List<AddPropertyChecklistItem>
+  get _readinessItems => <AddPropertyChecklistItem>[
     AddPropertyChecklistItem(
       'Property and rental details complete',
       _detailsComplete && _rentalComplete,
@@ -2825,7 +2998,8 @@ class _SitewiseAddPropertyMobilePageState
       );
     }
     final agents = _agentChoices.entries.toList();
-    final cover = _savedOwnerPhotos
+    final cover =
+        _savedOwnerPhotos
             .where((row) => row['is_primary'] == true)
             .firstOrNull ??
         _savedOwnerPhotos.firstOrNull;
@@ -2841,7 +3015,8 @@ class _SitewiseAddPropertyMobilePageState
         const AddPropertySectionHeader(
           title: 'Inspection request',
           meta: '1 required',
-          subtitle: 'Confirm the Agent who will inspect this commercial property.',
+          subtitle:
+              'Confirm the Agent who will inspect this commercial property.',
         ),
         const SizedBox(height: 12),
         AddPropertyChecklist(
@@ -2884,7 +3059,11 @@ class _SitewiseAddPropertyMobilePageState
         const SizedBox(height: 5),
         const Text(
           'The Agent receives the listing package and ownership evidence.',
-          style: TextStyle(color: Color(0xFF6B7A90), fontSize: 10.5, height: 1.45),
+          style: TextStyle(
+            color: Color(0xFF6B7A90),
+            fontSize: 10.5,
+            height: 1.45,
+          ),
         ),
         const SizedBox(height: 14),
         Container(
@@ -3161,21 +3340,24 @@ class _SitewiseAddPropertyMobilePageState
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              for (var index = 0; index < propertyParkingOptions.length; index++)
-                ...<Widget>[
-                  if (index > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: AddPropertyChoiceTile(
-                      label: propertyParkingOptions[index],
-                      selected: propertyParkingOptions[index] == _parkingChoice,
-                      enabled: _editable,
-                      onTap: () => setState(() {
-                        _parkingChoice = propertyParkingOptions[index];
-                        _fieldErrors.remove('parking');
-                      }),
-                    ),
+              for (
+                var index = 0;
+                index < propertyParkingOptions.length;
+                index++
+              ) ...<Widget>[
+                if (index > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: AddPropertyChoiceTile(
+                    label: propertyParkingOptions[index],
+                    selected: propertyParkingOptions[index] == _parkingChoice,
+                    enabled: _editable,
+                    onTap: () => setState(() {
+                      _parkingChoice = propertyParkingOptions[index];
+                      _fieldErrors.remove('parking');
+                    }),
                   ),
-                ],
+                ),
+              ],
             ],
           ),
         ),
@@ -3327,7 +3509,8 @@ class _SitewiseAddPropertyMobilePageState
         const AddPropertySectionHeader(
           title: 'Property address',
           meta: '4 required',
-          subtitle: 'Use the exact unit address so the map and Agent inspection match.',
+          subtitle:
+              'Use the exact unit address so the map and Agent inspection match.',
         ),
         const SizedBox(height: 14),
         _buildTextField(
@@ -3364,7 +3547,9 @@ class _SitewiseAddPropertyMobilePageState
             options: cityOptions,
             enabled: _stateName.isNotEmpty,
             requiredField: true,
-            helper: _stateName.isEmpty ? null : 'Depends on the selected state.',
+            helper: _stateName.isEmpty
+                ? null
+                : 'Depends on the selected state.',
             error: _fieldErrors['city'],
             onSelected: _onCityChanged,
           ),
@@ -3402,7 +3587,9 @@ class _SitewiseAddPropertyMobilePageState
     final psf = rent != null && area != null && area > 0 ? rent / area : null;
     return AddPropertyInfoRow(
       label: 'Estimated rent per sq ft',
-      value: psf == null ? 'Add rent and area' : 'RM ${psf.toStringAsFixed(2)} / sq ft',
+      value: psf == null
+          ? 'Add rent and area'
+          : 'RM ${psf.toStringAsFixed(2)} / sq ft',
     );
   }
 
@@ -3733,7 +3920,9 @@ class _SitewiseAddPropertyMobilePageState
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
             decoration: BoxDecoration(
-              color: canOpen ? const Color(0xFFFCFDFF) : const Color(0xFFF3F5F8),
+              color: canOpen
+                  ? const Color(0xFFFCFDFF)
+                  : const Color(0xFFF3F5F8),
               border: Border.all(
                 color: error == null ? const Color(0xFFDCE2EC) : _errorBorder,
               ),
@@ -3804,7 +3993,9 @@ class _SitewiseAddPropertyMobilePageState
   Widget _buildOwnershipEvidenceSection() {
     final uploaded = _ownershipDocumentId != null;
     final fileName =
-        _ownershipUploadedName ?? _ownershipProofFile?.name ?? 'Ownership proof';
+        _ownershipUploadedName ??
+        _ownershipProofFile?.name ??
+        'Ownership proof';
     final lower = fileName.toLowerCase();
     final kind = lower.endsWith('.pdf')
         ? 'PDF'
@@ -3883,10 +4074,7 @@ class _SitewiseAddPropertyMobilePageState
                           ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: _muted,
-                            fontSize: 10,
-                          ),
+                          style: const TextStyle(color: _muted, fontSize: 10),
                         ),
                       ],
                     ),
@@ -4049,11 +4237,13 @@ class _SitewiseAddPropertyMobilePageState
     final documentId = _ownershipDocumentId;
     if (documentId == null) return;
     try {
-      final bytes = await ServiceLocator.propertyVerification
-          .downloadDocument(documentId);
+      final bytes = await ServiceLocator.propertyVerification.downloadDocument(
+        documentId,
+      );
       if (!mounted) return;
       final name = (_ownershipUploadedName ?? '').toLowerCase();
-      final image = name.endsWith('.png') ||
+      final image =
+          name.endsWith('.png') ||
           name.endsWith('.jpg') ||
           name.endsWith('.jpeg');
       await showDialog<void>(
@@ -4080,10 +4270,12 @@ class _SitewiseAddPropertyMobilePageState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(readableFailure(
-              e,
-              fallback: 'The ownership proof could not be opened.',
-            )),
+            content: Text(
+              readableFailure(
+                e,
+                fallback: 'The ownership proof could not be opened.',
+              ),
+            ),
           ),
         );
       }
@@ -4128,10 +4320,7 @@ class _SitewiseAddPropertyMobilePageState
               label: 'Title',
               value: _display(_propertyName),
             ),
-            AddPropertyReviewRow(
-              label: 'Type',
-              value: _display(_propertyType),
-            ),
+            AddPropertyReviewRow(label: 'Type', value: _display(_propertyType)),
             AddPropertyReviewRow(
               label: 'Built-up',
               value: _builtUpArea.isEmpty
@@ -4215,18 +4404,12 @@ class _SitewiseAddPropertyMobilePageState
           editEnabled: !_saving,
           onEdit: () => _editStep(2),
           rows: <AddPropertyReviewRow>[
-            AddPropertyReviewRow(
-              label: 'Street',
-              value: _display(_address),
-            ),
+            AddPropertyReviewRow(label: 'Street', value: _display(_address)),
             AddPropertyReviewRow(
               label: 'Area',
               value: areaLabel.isEmpty ? 'Not provided' : areaLabel,
             ),
-            AddPropertyReviewRow(
-              label: 'State',
-              value: _display(_stateName),
-            ),
+            AddPropertyReviewRow(label: 'State', value: _display(_stateName)),
             AddPropertyReviewRow(
               label: 'Verification',
               value: _addressVerificationLabel,
@@ -4262,15 +4445,21 @@ class _SitewiseAddPropertyMobilePageState
 
   Widget _buildReviewPhotoGroup() {
     final photos = _savedOwnerPhotos;
-    final cover = photos.where((row) => row['is_primary'] == true).firstOrNull ??
+    final cover =
+        photos.where((row) => row['is_primary'] == true).firstOrNull ??
         photos.firstOrNull;
     final queued = _ownerPhotoQueue.firstOrNull;
     final name = cover == null
         ? queued?.name
         : _savedPhotoName(cover) ?? 'Cover photo';
-    final bytes = cover == null ? queued?.bytes.length : _savedPhotoBytes(cover);
+    final bytes = cover == null
+        ? queued?.bytes.length
+        : _savedPhotoBytes(cover);
     final meta = <String>[
-      if (cover != null) 'Cover photo uploaded' else if (queued != null) 'Ready to upload',
+      if (cover != null)
+        'Cover photo uploaded'
+      else if (queued != null)
+        'Ready to upload',
       if (bytes != null) _formatBytes(bytes),
     ].join(' · ');
     return Column(

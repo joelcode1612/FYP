@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Stage 4 expected answers — after</title>
+<link rel="stylesheet" href="../web/sitewise_stage4_question_development.css" />
+<style>
+  body { margin: 0; background: #f4f7fb; }
+  .stage { width: 700px; padding: 24px; }
+  .capture-note {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-left: 4px solid #084bd4;
+    background: #eaf2ff;
+    color: #153b65;
+    font: 13px/1.5 system-ui, 'Segoe UI', sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <p class="capture-note" id="capture-note">
+    AFTER · Interactive visual prototype. Option selections are local demonstrations; no answers are persisted.
+    Wide question panel: the option grid uses the width available to the panel, not the browser viewport.
+  </p>
+  <div class="s4d">
+    <article class="question" aria-label="Question 4">
+      <div class="qtop">
+        <strong class="qnumber">Question 4</strong>
+        <span class="qformat">Multiple choice</span>
+        <span class="qreview-status pending">Pending review</span>
+      </div>
+      <div class="qbody">
+        <h4>O03 — Price Acceptability</h4>
+        <p class="qprov">
+          For a proposed café in Johor Bahru offering coffee and tea, other beverages, and bread and pastries:
+          before judging whether an item is good value, which price information would you need to see?
+          Select all that apply.
+        </p>
+        <div class="qmeta">
+          <span>Price Acceptability</span>
+          <span>Pricing exploration</span>
+        </div>
+      </div>
+      <p class="qintention complete">1 selected</p>
+      <details class="qoptions" open>
+        <summary>Expected Customer Answers</summary>
+        <p class="hint">Select the answers you expect customers to choose.</p>
+        <div class="choices" role="group" aria-label="Expected answer for question 4">
+          <button class="choice is-chosen" type="button" role="checkbox" aria-checked="true" aria-label="The price of the specific item I would order">
+            <span class="choice-mark square" aria-hidden="true">✓</span>
+            <span class="choice-label">The price of the specific item I would order</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="Whether any additional mandatory charges apply, and the total I would pay">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-label">Whether any additional mandatory charges apply, and the total I would pay</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="Whether the price differs between dine-in and takeaway">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-label">Whether the price differs between dine-in and takeaway</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="The portion or serving size that the price covers">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-label">The portion or serving size that the price covers</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="The typical price range across different drinks and food categories">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-label">The typical price range across different drinks and food categories</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="I would not need any further price information">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-label">I would not need any further price information</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="Not sure / cannot judge">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-label">Not sure / cannot judge</span>
+          </button>
+        </div>
+        <p class="hint qoptions-note">
+          These answers represent your expectations, not actual customer responses or research evidence.
+        </p>
+      </details>
+    </article>
+  </div>
+</div>
+<script>
+  const narrow = new URLSearchParams(location.search).get('panel') === 'narrow';
+  if (narrow) {
+    document.querySelector('.stage').style.width = '540px';
+    document.getElementById('capture-note').textContent =
+      'AFTER · Interactive visual prototype. Option selections are local demonstrations; no answers are persisted. ' +
+      'Narrow question panel: the same markup falls back to one column without a viewport breakpoint.';
+  }
+</script>
+</body>
+</html>

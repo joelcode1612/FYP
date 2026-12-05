@@ -1278,13 +1278,6 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
         concept_version=declarations["concept_version"],
         priced_offer=declarations["priced_offer"])
 
-    try:
-        populated = PreviewQuestionCatalogue.load().populate(values)
-    except PreviewCatalogueError as exc:
-        return {"status": COMPOSITION_UNAVAILABLE,
-                "reason": REASON_COMPOSITION_UNAVAILABLE,
-                "detail": str(exc)}
-
     pool = confirmed_question_pool.build(
         session=session, actor_id=actor_id, assessment_id=m2_id,
         revision=revision, confirmation_id=confirmation_id)
@@ -1292,26 +1285,40 @@ def _compose_evidence(session, *, m2_id, actor_id, revision: int,
         session, assessment_id=m2_id, confirmation_id=confirmation_id,
         revision=revision)
 
-    context = declarations["context"]
-    composed = composition.compose(
-        populated=populated,
-        candidates=pool["questions"],
-        assessment_id=str(m2_id),
-        confirmation_id=str(confirmation_id),
-        revision=revision,
-        declarations={
-            "slot_values": values,
-            # Same raw declarations the composed document receives, so the
-            # stage predicate and the document explain an unresolved slot the
-            # same way instead of drifting apart.
-            "study_area": declarations["study_area"],
-            "priced_offer": declarations["priced_offer"],
-            "context_available": context is not None,
-            "context_id": str(context["context_id"]) if context is not None else None,
-            "context_packet_hash": context["packet_hash"] if context is not None else None,
-        },
-        admitted_objective_count=admitted,
-    )
+    # Match the Stage 5 composed endpoint: a confirmed dynamic instrument
+    # has no legacy Q01-Q13 population obligations.
+    if pool["questions"] and all(q.get("v7_question") for q in pool["questions"]):
+        composed = composition.compose_confirmed_dynamic(
+            pool, revision=revision, confirmation_id=confirmation_id)
+        admitted = composed["admitted_objective_count"]
+    else:
+        try:
+            populated = PreviewQuestionCatalogue.load().populate(values)
+        except PreviewCatalogueError as exc:
+            return {"status": COMPOSITION_UNAVAILABLE,
+                    "reason": REASON_COMPOSITION_UNAVAILABLE,
+                    "detail": str(exc)}
+
+        context = declarations["context"]
+        composed = composition.compose(
+            populated=populated,
+            candidates=pool["questions"],
+            assessment_id=str(m2_id),
+            confirmation_id=str(confirmation_id),
+            revision=revision,
+            declarations={
+                "slot_values": values,
+                # Same raw declarations the composed document receives, so the
+                # stage predicate and the document explain an unresolved slot the
+                # same way instead of drifting apart.
+                "study_area": declarations["study_area"],
+                "priced_offer": declarations["priced_offer"],
+                "context_available": context is not None,
+                "context_id": str(context["context_id"]) if context is not None else None,
+                "context_packet_hash": context["packet_hash"] if context is not None else None,
+            },
+            admitted_objective_count=admitted,
+        )
 
     validation = composed.get("validation") or {}
     # Blocking requirements only. An optional one ("no additional questions were

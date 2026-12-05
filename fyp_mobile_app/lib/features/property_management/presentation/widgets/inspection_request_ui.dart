@@ -105,10 +105,11 @@ abstract final class InspectionLifecycle {
       'accepted' =>
         'The Agent has accepted the assignment. Editing is restricted while '
             'the inspection is completed.',
-      'declined' => (declineReason != null && declineReason.trim().isNotEmpty)
-          ? declineReason.trim()
-          : 'The Agent declined this request. The property was not inspected '
-                'or published.',
+      'declined' =>
+        (declineReason != null && declineReason.trim().isNotEmpty)
+            ? declineReason.trim()
+            : 'The Agent declined this request. The property was not inspected '
+                  'or published.',
       'submitted' =>
         'The inspection has been submitted. An Administrator is reviewing it; '
             'editing is restricted.',
@@ -167,7 +168,8 @@ class InspectionTimeline extends StatelessWidget {
     final raw = status.trim().toLowerCase();
     final declined = raw == 'declined';
     return Semantics(
-      label: 'Verification progress: ${InspectionLifecycle.label(status, published: published)}',
+      label:
+          'Verification progress: ${InspectionLifecycle.label(status, published: published)}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -206,7 +208,11 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color dotColor, IconData dotIcon, Color titleColor) = switch (state) {
+    final (
+      Color dotColor,
+      IconData dotIcon,
+      Color titleColor,
+    ) = switch (state) {
       _StageState.done => (_green, Icons.check_rounded, _ink),
       _StageState.current => (_blue, Icons.schedule_rounded, _ink),
       _StageState.failed => (_danger, Icons.close_rounded, _danger),
@@ -250,9 +256,7 @@ class _TimelineRow extends StatelessWidget {
                     child: Container(
                       width: 2,
                       margin: const EdgeInsets.symmetric(vertical: 2),
-                      color: state == _StageState.done
-                          ? _greenBorder
-                          : _line,
+                      color: state == _StageState.done ? _greenBorder : _line,
                     ),
                   ),
               ],
@@ -438,15 +442,12 @@ class InspectionSummaryCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (locationLabel != null && locationLabel!.trim().isNotEmpty) ...[
+                if (locationLabel != null &&
+                    locationLabel!.trim().isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Row(
                     children: <Widget>[
-                      const Icon(
-                        Icons.place_outlined,
-                        size: 12,
-                        color: _muted,
-                      ),
+                      const Icon(Icons.place_outlined, size: 12, color: _muted),
                       const SizedBox(width: 3),
                       Expanded(
                         child: Text(
@@ -519,6 +520,37 @@ abstract final class InspectionConfirmSheet {
         noteRequired: noteRequired,
         noteMinLength: noteMinLength,
       ),
+    );
+  }
+}
+
+/// The two authorized request responses, shared by the card and the detail
+/// panel so neither can diverge on wording or skip the required decline note.
+abstract final class AgentAssignmentDialogs {
+  static Future<InspectionSheetResult?> accept(BuildContext context) {
+    return InspectionConfirmSheet.show(
+      context,
+      title: 'Accept this request?',
+      message:
+          'You will be responsible for reviewing the evidence and completing '
+          'the property inspection. Owner editing becomes restricted according '
+          'to the existing workflow.',
+      confirmLabel: 'Accept request',
+    );
+  }
+
+  static Future<InspectionSheetResult?> decline(BuildContext context) {
+    return InspectionConfirmSheet.show(
+      context,
+      title: 'Decline inspection request?',
+      message:
+          'The Owner will see the declined status. A short reason is required '
+          'by the existing workflow.',
+      confirmLabel: 'Decline request',
+      tone: InspectionTone.danger,
+      noteLabel: 'Response note',
+      noteHint: 'Enter a short reason',
+      noteRequired: true,
     );
   }
 }

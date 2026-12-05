@@ -159,7 +159,14 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
         _ => (index - 1 + _tabIds.length) % _tabIds.length,
       };
       setState(() => _tab = _tabIds[next]);
-      if (_tabIds[next] == 'intelligence') unawaited(_refreshLocation());
+      if (_tabIds[next] == 'intelligence' &&
+          (_liveLocation == null ||
+              _locationActive(
+                _liveLocation ??
+                    component.detail.locationAnalysis.partB.researchAssociation,
+              ))) {
+        unawaited(_refreshLocation());
+      }
       // Move focus with the selection (roving tabindex).
       (el.querySelector('[data-vd-tab="${_tabIds[next]}"]') as web.HTMLElement?)
           ?.focus();
@@ -274,7 +281,9 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
           Component.text(_fullAddress(property)),
         ]),
         if (!component.showPanorama && detail.owner != null)
-          p(classes: 'small muted', [Component.text('Submitted by ${detail.owner!.displayName}')]),
+          p(classes: 'small muted', [
+            Component.text('Submitted by ${detail.owner!.displayName}'),
+          ]),
         div(classes: 'vd-hero__chips', [
           _lifecyclePill(statuses),
           _statusPill(
@@ -301,16 +310,30 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
           ]),
       ]),
       if (component.showPanorama)
-        div(classes: property.isPublished == true || detail.finalReview['approved'] == true
-            ? 'sw-r4-people sw-r4-locked' : 'sw-r4-people', [
-          div(classes: 'sw-r4-person', [
-            const Icon('person', size: 'sm'),
-            div([span(classes: 'small muted', [Component.text('Owner')]),
-              strong([Component.text(detail.owner?.displayName ?? 'Owner not reported')])]),
-          ]),
-          AgentAssignmentControl(key: ValueKey('review-agent-${property.propertyId}'),
-              propertyId: '${property.propertyId}'),
-        ]),
+        div(
+          classes:
+              property.isPublished == true ||
+                  detail.finalReview['approved'] == true
+              ? 'sw-r4-people sw-r4-locked'
+              : 'sw-r4-people',
+          [
+            div(classes: 'sw-r4-person', [
+              const Icon('person', size: 'sm'),
+              div([
+                span(classes: 'small muted', [Component.text('Owner')]),
+                strong([
+                  Component.text(
+                    detail.owner?.displayName ?? 'Owner not reported',
+                  ),
+                ]),
+              ]),
+            ]),
+            AgentAssignmentControl(
+              key: ValueKey('review-agent-${property.propertyId}'),
+              propertyId: '${property.propertyId}',
+            ),
+          ],
+        ),
       div(classes: 'vd-hero__facts', [
         _fact(
           'Monthly rent',
@@ -413,7 +436,14 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
   /// something first.
   void _selectTab(String id) {
     setState(() => _tab = id);
-    if (id == 'intelligence') unawaited(_refreshLocation());
+    if (id == 'intelligence' &&
+        (_liveLocation == null ||
+            _locationActive(
+              _liveLocation ??
+                  component.detail.locationAnalysis.partB.researchAssociation,
+            ))) {
+      unawaited(_refreshLocation());
+    }
   }
 
   // --- Tab 1: Property Overview -------------------------------------------------
@@ -445,11 +475,22 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
             div(classes: 'sw-r4-facts', [
               h3([Component.text('Property facts')]),
               div(classes: 'vd-info', [
-                _infoRow('Property type', _orNotProvided(property.propertyType)),
+                _infoRow(
+                  'Property type',
+                  _orNotProvided(property.propertyType),
+                ),
                 _infoRow('Floor', _orNotProvided(property.floorLevel)),
-                _infoRow('Unit position', _orNotProvided(property.unitPosition)),
+                _infoRow(
+                  'Unit position',
+                  _orNotProvided(property.unitPosition),
+                ),
                 _infoRow('Furnishing', _orNotProvided(property.furnishing)),
-                _infoRow('Frontage', property.frontageFt == null ? 'Not provided' : '${_num(property.frontageFt)} ft'),
+                _infoRow(
+                  'Frontage',
+                  property.frontageFt == null
+                      ? 'Not provided'
+                      : '${_num(property.frontageFt)} ft',
+                ),
                 _infoRow('Parking', _parkingLabel(property.hasParking)),
               ]),
             ]),
@@ -458,32 +499,32 @@ class _VerificationDetailBodyState extends State<_VerificationDetailBody> {
         ],
         div(classes: 'vd-overview-grid sw-r4-detail-facts', [
           if (!component.showPanorama) ...[
-_statusAxesBlock(detail),
-          _agentBlock(detail),
-          if (inspection.isNotEmpty)
-            section(classes: 'vd-panel', [
-              h3([Component.text('Submitted Agent inspection checklist')]),
-              for (final (key, title) in const [
-                ('floor_area_verified', 'Floor area'),
-                ('condition_verified', 'Condition'),
-                ('parking_verified', 'Parking'),
-                ('accessibility_verified', 'Accessibility'),
-              ])
-                _infoRow(
-                  title,
-                  inspection[key] == true
-                      ? 'Verified on site'
-                      : 'Not confirmed',
-                ),
-            ]),
-          for (final (key, title) in const [
-            ('condition_notes', 'Condition notes'),
-            ('parking_notes', 'Parking notes'),
-            ('accessibility_notes', 'Accessibility notes'),
-          ])
-            if (inspectionNotes[key] case final String note)
-              _infoRow(title, note),
-          _photos(detail),
+            _statusAxesBlock(detail),
+            _agentBlock(detail),
+            if (inspection.isNotEmpty)
+              section(classes: 'vd-panel', [
+                h3([Component.text('Submitted Agent inspection checklist')]),
+                for (final (key, title) in const [
+                  ('floor_area_verified', 'Floor area'),
+                  ('condition_verified', 'Condition'),
+                  ('parking_verified', 'Parking'),
+                  ('accessibility_verified', 'Accessibility'),
+                ])
+                  _infoRow(
+                    title,
+                    inspection[key] == true
+                        ? 'Verified on site'
+                        : 'Not confirmed',
+                  ),
+              ]),
+            for (final (key, title) in const [
+              ('condition_notes', 'Condition notes'),
+              ('parking_notes', 'Parking notes'),
+              ('accessibility_notes', 'Accessibility notes'),
+            ])
+              if (inspectionNotes[key] case final String note)
+                _infoRow(title, note),
+            _photos(detail),
           ],
           div(classes: 'stack sw-r4-all-facts', [
             h4(classes: 'vd-group-title', [
@@ -575,39 +616,67 @@ _statusAxesBlock(detail),
     final photo = photos[index];
     return div(classes: 'sw-r4-gallery', [
       div(classes: 'sw-r4-gallery-stage', [
-        img(src: photo.url,
-            alt: photo.caption ?? 'Property photo ${index + 1}',
-            classes: 'sw-r4-gallery-image'),
+        img(
+          src: photo.url,
+          alt: photo.caption ?? 'Property photo ${index + 1}',
+          classes: 'sw-r4-gallery-image',
+        ),
         if (photos.length > 1) ...[
-          button(classes: 'sw-r4-gallery-arrow sw-r4-prev',
+          button(
+            classes: 'sw-r4-gallery-arrow sw-r4-prev',
             attributes: {'type': 'button', 'aria-label': 'Previous photo'},
-            events: events(onClick: () => setState(() =>
-                _referencePhotoIndex = (index + photos.length - 1) % photos.length)),
-            [const Icon('chevron_left')]),
-          button(classes: 'sw-r4-gallery-arrow sw-r4-next',
+            events: events(
+              onClick: () => setState(
+                () => _referencePhotoIndex =
+                    (index + photos.length - 1) % photos.length,
+              ),
+            ),
+            [const Icon('chevron_left')],
+          ),
+          button(
+            classes: 'sw-r4-gallery-arrow sw-r4-next',
             attributes: {'type': 'button', 'aria-label': 'Next photo'},
-            events: events(onClick: () => setState(() =>
-                _referencePhotoIndex = (index + 1) % photos.length)),
-            [const Icon('chevron_right')]),
+            events: events(
+              onClick: () => setState(
+                () => _referencePhotoIndex = (index + 1) % photos.length,
+              ),
+            ),
+            [const Icon('chevron_right')],
+          ),
         ],
-        span(classes: 'sw-r4-photo-count', [Component.text('${index + 1} / ${photos.length}')]),
+        span(classes: 'sw-r4-photo-count', [
+          Component.text('${index + 1} / ${photos.length}'),
+        ]),
       ]),
       if (photos.length > 1)
         div(classes: 'sw-r4-thumbnails', [
           for (final (i, item) in photos.indexed)
-            button(classes: 'sw-r4-thumb${i == index ? ' is-active' : ''}',
-              attributes: {'type': 'button', 'aria-label': 'Show property photo ${i + 1}', 'aria-pressed': '${i == index}'},
-              events: events(onClick: () => setState(() => _referencePhotoIndex = i)),
-              [img(src: item.url, alt: '')]),
+            button(
+              classes: 'sw-r4-thumb${i == index ? ' is-active' : ''}',
+              attributes: {
+                'type': 'button',
+                'aria-label': 'Show property photo ${i + 1}',
+                'aria-pressed': '${i == index}',
+              },
+              events: events(
+                onClick: () => setState(() => _referencePhotoIndex = i),
+              ),
+              [img(src: item.url, alt: '')],
+            ),
         ]),
     ]);
   }
 
   Component _referenceInspection(Map inspection, Map notes) {
     return section(classes: 'sw-r4-inspection', [
-      h3([const Icon('fact_check', size: 'sm'), Component.text('Submitted agent inspection')]),
+      h3([
+        const Icon('fact_check', size: 'sm'),
+        Component.text('Submitted agent inspection'),
+      ]),
       if (inspection.isEmpty)
-        p(classes: 'small muted', [Component.text('No submitted agent inspection is available.')])
+        p(classes: 'small muted', [
+          Component.text('No submitted agent inspection is available.'),
+        ])
       else
         div(classes: 'sw-r4-inspection-rows', [
           for (final (key, label, noteKey) in const [
@@ -618,11 +687,22 @@ _statusAxesBlock(detail),
           ])
             div(classes: 'sw-r4-inspection-row', [
               strong([Component.text(label)]),
-              span(classes: inspection[key] == true ? 'sw-r4-verified' : 'sw-r4-unconfirmed', [
-                Icon(inspection[key] == true ? 'check' : 'info', size: 'sm'),
-                Component.text(inspection[key] == true ? 'Verified on site' : 'Not confirmed'),
+              span(
+                classes: inspection[key] == true
+                    ? 'sw-r4-verified'
+                    : 'sw-r4-unconfirmed',
+                [
+                  Icon(inspection[key] == true ? 'check' : 'info', size: 'sm'),
+                  Component.text(
+                    inspection[key] == true
+                        ? 'Verified on site'
+                        : 'Not confirmed',
+                  ),
+                ],
+              ),
+              span(classes: 'small muted', [
+                Component.text(notes[noteKey]?.toString() ?? '—'),
               ]),
-              span(classes: 'small muted', [Component.text(notes[noteKey]?.toString() ?? '—')]),
             ]),
         ]),
     ]);
@@ -678,13 +758,15 @@ _statusAxesBlock(detail),
         property: _mapProperty(detail.property),
         height: 260,
       ),
-      inProgress: active,
+      loading: _locationRequest && _liveLocation == null,
+      errorMessage: _liveLocation == null ? _locationError : null,
     );
   }
 
   LocationResearchAssociation? _liveLocation;
   Timer? _locationTimer;
   bool _locationRequest = false;
+  String? _locationError;
   bool _locationActive(LocationResearchAssociation value) =>
       value.predictionPending ||
       value.calculationStatus == 'pending' ||
@@ -696,7 +778,10 @@ _statusAxesBlock(detail),
         _locationRequest) {
       return;
     }
-    _locationTimer = Timer(const Duration(seconds: 2), _refreshLocation);
+    _locationTimer = Timer(
+      const Duration(seconds: 2),
+      () => unawaited(_refreshLocation()),
+    );
   }
 
   Future<void> _refreshLocation() async {
@@ -707,14 +792,28 @@ _statusAxesBlock(detail),
           .locationIntelligence(
             component.detail.property.propertyId.toString(),
           );
-      if (mounted) setState(() => _liveLocation = value);
-    } catch (_) {
-      // Keep the last saved result available if a scheduled read fails.
+      if (mounted) {
+        setState(() {
+          _liveLocation = value;
+          _locationError = null;
+        });
+      }
+    } catch (error) {
+      // Keep the last successful payload if a background poll fails; surface
+      // the failure only while no payload has been loaded yet.
+      if (mounted && _liveLocation == null) {
+        setState(
+          () => _locationError =
+              'Location intelligence could not be loaded: $error',
+        );
+      }
     } finally {
       _locationRequest = false;
-      if (mounted && _locationActive(
-        _liveLocation ?? component.detail.locationAnalysis.partB.researchAssociation,
-      )) {
+      if (mounted &&
+          _locationActive(
+            _liveLocation ??
+                component.detail.locationAnalysis.partB.researchAssociation,
+          )) {
         _scheduleLocationRefresh();
       }
     }
@@ -1056,17 +1155,17 @@ _statusAxesBlock(detail),
       h3([Component.text('Statuses')]),
       div(classes: 'vd-info', [
         _infoRow('Property lifecycle', axes.lifecycleLabel),
-        _infoRow('Listing verification', axes.listingVerification.replaceAll('_', ' ')),
+        _infoRow(
+          'Listing verification',
+          axes.listingVerification.replaceAll('_', ' '),
+        ),
         _infoRow(
           'Ownership verification',
           axes.ownershipVerification.replaceAll('_', ' '),
         ),
         _infoRow('Agent inspection', axes.agentInspectionLabel),
         _infoRow('360° panorama', axes.panoramaLabel),
-        _infoRow(
-          'Publication',
-          axes.isLive ? 'Published' : 'Not published',
-        ),
+        _infoRow('Publication', axes.isLive ? 'Published' : 'Not published'),
       ]),
     ]);
   }
@@ -1079,7 +1178,8 @@ _statusAxesBlock(detail),
       div(classes: 'vd-info', [
         _infoRow('Progress', agent.stageLabel),
         if (agent.assigned) _infoRow('Agent', agent.displayName),
-        if (agent.assignedAt != null) _infoRow('Assigned', _when(agent.assignedAt!)),
+        if (agent.assignedAt != null)
+          _infoRow('Assigned', _when(agent.assignedAt!)),
         if (agent.submittedAt != null)
           _infoRow('Submitted', _when(agent.submittedAt!)),
         if (agent.declineReason != null)

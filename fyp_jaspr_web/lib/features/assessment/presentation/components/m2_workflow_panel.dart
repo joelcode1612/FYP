@@ -482,17 +482,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     List<Map<String, dynamic>> sequence,
   ) {
     final savingNow = busy || _autoSaveInFlight;
-    final mode = _cardMode(item);
-    final required = item['effective_required'] == true;
-    final status = savingNow || _isDirty(item)
-        ? 'Saving answer…'
-        : isSaved
-            ? '✓ Answer saved'
-            : mode == 'no_input'
-                ? 'This question has no input in this instrument'
-                : !required
-                    ? 'Optional — you can continue'
-                    : 'Select an answer to continue';
+    final status = _guidedStatusText(item, isSaved);
     final onLast = index == total - 1;
     return div(classes: 'guided-m2__footer', [
       // On the review screen the forward control already returns to the
@@ -531,6 +521,20 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             : null,
       ),
     ]);
+  }
+
+  String _guidedStatusText(Map<String, dynamic> item, bool isSaved) {
+    final savingNow = busy || _autoSaveInFlight;
+    final mode = _cardMode(item);
+    final required = item['effective_required'] == true;
+    if (savingNow || _isDirty(item)) return 'Saving answer…';
+    if (isSaved) return '✓ Answer saved';
+    if (mode == 'no_input') {
+      return 'This question has no input in this instrument';
+    }
+    return !required
+        ? 'Optional — you can continue'
+        : 'Select an answer to continue';
   }
 
   Component _guidedProgressCard({
@@ -787,6 +791,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final key = '${section.item['item_key']}';
     final draft = _draft!;
     final values = _editorComposite[key] ?? const <String, dynamic>{};
+    final open = _openSupportSections.contains(section.title);
+    if (key == 'V3_SETUP') {
+      return _rentalBudgetSection(section, open);
+    }
     final fields = _compositeFields(section.item);
     final answered = draft.answers[key]?['answer_state'] == 'ANSWERED';
     final wholeItem = section.fields.isEmpty;
@@ -801,7 +809,6 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             return _compositeFilled('${field['type']}', values[name]);
           }).length;
     final total = wholeItem ? 1 : section.fields.length;
-    final open = _openSupportSections.contains(section.title);
     return div(classes: 'guided-m2__section', [
       button(
         classes: 'guided-m2__section-head',
@@ -856,6 +863,104 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             ),
         ]),
     ]);
+  }
+
+  /// The optional rental limit keeps the instrument's V3_SETUP identity and
+  /// autosave; only its presentation is specialised here. The header reads the
+  /// persisted answer, while the body reads the live editor map.
+  Component _rentalBudgetSection(_GuidedSupport section, bool open) {
+    final item = section.item;
+    final draft = _draft!;
+    final answer = draft.answers['V3_SETUP'];
+    final saved = answer is Map
+        ? (answer['value_json'] ?? answer['value'])
+        : null;
+    final savedAmount = saved is Map ? saved['budget'] : null;
+    final savedText = savedAmount is String
+        ? savedAmount.trim()
+        : savedAmount is num
+        ? '$savedAmount'
+        : '';
+    final isSaved =
+        answer is Map &&
+        answer['answer_state'] == 'ANSWERED' &&
+        savedText.isNotEmpty;
+    final heading = savedText.isEmpty
+        ? 'Not provided'
+        : 'RM ${_formatRentalAmount(savedText)} / month';
+    final status = _guidedStatusText(item, isSaved);
+    return div(classes: 'guided-m2__section guided-m2__rental-budget', [
+      button(
+        classes: 'guided-m2__section-head guided-m2__rental-budget__head',
+        attributes: {'type': 'button', 'aria-expanded': '$open'},
+        onClick: () => setState(() {
+          if (open) {
+            _openSupportSections.remove(section.title);
+          } else {
+            _openSupportSections.add(section.title);
+          }
+        }),
+        [
+          span(
+            classes: 'material-symbols-outlined guided-m2__rental-budget__icon',
+            attributes: const {'aria-hidden': 'true'},
+            [Component.text('account_balance_wallet')],
+          ),
+          span(
+            classes: 'guided-m2__section-title guided-m2__rental-budget__title',
+            [Component.text('Monthly Rental Budget')],
+          ),
+          span(classes: 'guided-m2__rental-budget__optional', [
+            Component.text('Optional'),
+          ]),
+          span(
+            classes:
+                'guided-m2__section-state guided-m2__rental-budget__state'
+                '${savedText.isEmpty ? '' : ' is-set'}',
+            [Component.text(heading)],
+          ),
+          span(
+            classes: 'material-symbols-outlined',
+            attributes: const {'aria-hidden': 'true'},
+            [Component.text(open ? 'expand_less' : 'expand_more')],
+          ),
+        ],
+      ),
+      if (open)
+        div(classes: 'guided-m2__section-body guided-m2__rental-budget__body', [
+          p(classes: 'guided-m2__rental-budget__question', [
+            Component.text(
+              'What is the maximum monthly rent you would consider for '
+              'your business premises?',
+            ),
+          ]),
+          _compositeEditor(item, only: section.fields, showActions: false),
+          span(
+            classes:
+                'guided-m2__status guided-m2__rental-budget__status'
+                '${isSaved ? ' is-saved' : ''}',
+            attributes: const {'role': 'status', 'aria-live': 'polite'},
+            [Component.text(status)],
+          ),
+          p(classes: 'guided-m2__hint guided-m2__rental-budget__guidance', [
+            Component.text(
+              'This amount is optional. It records a ceiling for '
+              'research, not a rental commitment.',
+            ),
+          ]),
+        ]),
+    ]);
+  }
+
+  String _formatRentalAmount(String raw) {
+    final parts = raw.trim().split('.');
+    final whole = parts.first;
+    final grouped = whole.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => ',',
+    );
+    if (parts.length == 2 && parts[1] == '00') return grouped;
+    return parts.length == 2 ? '$grouped.${parts[1]}' : grouped;
   }
 
   /// A compact review of the questions in the current sequence, with an Edit
@@ -3309,6 +3414,9 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final disabled = !_answerable(item);
     final value = values[name];
     final id = 'm2-$key-$name';
+    if (key == 'V3_SETUP' && name == 'budget' && type == 'AMOUNT_MYR') {
+      return _rentalBudgetField(item, field, value, id);
+    }
     if (_instrumentVersion == 'M2V3-RESTORED-06c074e10dc6' &&
         key == 'V3_DETAILS') {
       if (['product', 'portion', 'price', 'fulfil', 'charges'].contains(name) &&
@@ -3467,6 +3575,89 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           case final guidance?)
         _sampleGuidance(guidance),
     ]);
+  }
+
+  Component _rentalBudgetField(
+    Map<String, dynamic> item,
+    Map<String, dynamic> field,
+    Object? value,
+    String id,
+  ) {
+    final name = '${field['name']}';
+    final current = value is String ? value : '';
+    final disabled = !_answerable(item);
+    final clearDisabled = disabled || current.trim().isEmpty;
+    const quickAmounts = {
+      '2000': 'RM 2,000',
+      '3000': 'RM 3,000',
+      '5000': 'RM 5,000',
+      '10000': 'RM 10,000',
+    };
+    bool selected(String amount) {
+      final typed = double.tryParse(current.trim());
+      final option = double.tryParse(amount);
+      return typed != null && option != null && typed == option;
+    }
+
+    return div(
+      classes: 'asw-composite__field guided-m2__rental-budget__field',
+      [
+        label(
+          attributes: {'for': id},
+          [Component.text('Maximum Monthly Rent')],
+        ),
+        div(classes: 'guided-m2__rental-budget__amount', [
+          span(classes: 'guided-m2__rental-budget__prefix', [
+            Component.text('RM'),
+          ]),
+          input<String>(
+            type: InputType.text,
+            value: current,
+            disabled: disabled,
+            attributes: {
+              'id': id,
+              'aria-label': 'Maximum Monthly Rent',
+              'inputmode': 'decimal',
+              'placeholder': '0.00',
+              'autocomplete': 'off',
+            },
+            events: events<String>(
+              onInput: (v) => _setComposite(item, name, v),
+            ),
+          ),
+          span(classes: 'guided-m2__rental-budget__suffix', [
+            Component.text('/ month'),
+          ]),
+        ]),
+        div(classes: 'guided-m2__rental-budget__quick', [
+          for (final entry in quickAmounts.entries)
+            button(
+              classes:
+                  'sr-button sr-button--quiet guided-m2__rental-budget__chip'
+                  '${selected(entry.key) ? ' is-selected' : ''}',
+              attributes: {
+                'type': 'button',
+                'aria-pressed': '${selected(entry.key)}',
+                if (disabled) 'disabled': 'true',
+              },
+              onClick: disabled
+                  ? null
+                  : () => _setComposite(item, name, entry.key),
+              [Component.text(entry.value)],
+            ),
+        ]),
+        button(
+          classes: 'sr-button sr-button--quiet guided-m2__rental-budget__clear',
+          attributes: {
+            'type': 'button',
+            'aria-label': 'Clear monthly rent input',
+            if (clearDisabled) 'disabled': 'true',
+          },
+          onClick: clearDisabled ? null : () => _setComposite(item, name, ''),
+          [Component.text('Clear input')],
+        ),
+      ],
+    );
   }
 
   Component _compositeList(

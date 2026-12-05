@@ -8,6 +8,10 @@ def test_CQ23_pause_resume_same_session_idempotency_and_storage(lab):
     assert paused['status']=='PAUSED' and paused['next_slot_id'] is None and not paused['can_submit']
     assert post(lab,s,'pause',request)==paused
     assert lab['request']('GET','/sessions/'+sid)==paused
+    paused_card=next(i for i in lab['request']('GET','/invitations')['invitations']
+                     if i['session_id']==sid)
+    assert paused_card['session_summary']['status']=='PAUSED'
+    assert paused_card['session_summary']['saved_answer_count']>=1
     with lab['db'].connect() as c:
         assert c.scalar(text('SELECT state FROM cq_sessions WHERE id=:id'),{'id':sid})=='ACTIVE'
         assert c.scalar(text('SELECT count(*) FROM cq_lifecycle_events WHERE session_id=:id'),{'id':sid})==1
@@ -21,6 +25,13 @@ def test_CQ23_pause_resume_same_session_idempotency_and_storage(lab):
     resumed=respond(lab,resumed,'NONE');resumed=respond(lab,resumed,'ZERO')
     submitted=post(lab,resumed,'submit',{'request_id':str(uuid4())})
     post(lab,submitted,'pause',{'request_id':str(uuid4())},409)
+    # CP17: invitation status comes from the authoritative session view, and
+    # the saved count is persisted answers rather than session-id presence.
+    invitations=lab['request']('GET','/invitations')['invitations']
+    paused_card=next(i for i in invitations if i['session_id']==sid)
+    assert paused_card['session_summary']['status']=='SUBMITTED'
+    assert paused_card['session_summary']['lifecycle_status']=='COMPLETED'
+    assert paused_card['session_summary']['saved_answer_count']>=1
     lab['readbacks'].append({'test':'PERSISTED-PAUSE','session_id':sid,
         'pause_revision':paused['revision'],'resume_revision':paused['revision']+1,'source_answers_retained':True})
 

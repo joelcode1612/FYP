@@ -1307,6 +1307,125 @@ async def upload_listing_photo(
     return {"data": photo}
 
 
+@router.put("/listings/{property_id}/photos/{photo_id}", status_code=200)
+async def replace_listing_photo(
+    property_id: int,
+    photo_id: int,
+    file: UploadFile = File(...),  # noqa: B008 - FastAPI dependency idiom
+    caption: str | None = Form(default=None),  # noqa: B008
+    session: Session = Depends(get_db),
+    current: AuthenticatedUser = Depends(require_property_owner),
+):
+    """Replace one existing property photo in place.
+
+    The new object is validated and uploaded BEFORE the row is updated. The
+    row keeps its id, primary flag and caption, so the gallery count and the
+    cover designation do not change. The previous object is removed only after
+    a successful commit and only when no other row references it. A failure at
+    any step leaves the original row and object untouched.
+    """
+    from sitewise.services import photo_storage
+    from sitewise.services.photo_storage import (
+        PhotoRejected,
+        PhotoStorageUnavailable,
+    )
+
+    repo = FypPropertyRepository(session)
+    listing = _owned_listing_or_error(repo, property_id, current)
+    if not rbac.has_role(current.role, (rbac.ROLE_AGENT,)):
+        _owner_write_only(current)
+    agent_id = _require_listing_edit_permission(session, property_id, listing, current)
+
+    existing = repo.listing_photo(property_id, photo_id, for_update=True)
+    if existing is None:
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    data = await file.read(photo_storage.DEFAULT_MAX_BYTES + 1)
+    try:
+        ext = photo_storage.validate_photo(
+            file.filename or "", file.content_type or "", len(data)
+        )
+        url = photo_storage.save_photo(
+            data, ext, file.content_type or "", identity=str(property_id)
+        )
+    except PhotoRejected as exc:
+        raise HTTPException(
+            status_code=413 if exc.oversized else 422, detail=str(exc)
+        ) from exc
+    except PhotoStorageUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    if existing["url"] == url:
+        # Same bytes: the row already points at this content-addressed object.
+        # Return it without a second write or a second gallery record. Release
+        # the FOR UPDATE lock before responding.
+        session.rollback()
+        return {"data": existing}
+
+    clean_caption = None if caption is None else caption.strip()[:200]
+    try:
+        updated = repo.replace_listing_photo(
+            property_id,
+            photo_id,
+            url,
+            clean_caption,
+            commit=False,
+        )
+        if updated is None:
+            raise HTTPException(status_code=404, detail="Photo not found.")
+        if agent_id is not None:
+            session.execute(text("""
+                INSERT INTO fyp.verification_audit
+                    (audit_id, property_id, verification_id, verification_type,
+                     previous_status, new_status, action, reason, created_at)
+                VALUES (gen_random_uuid(), :pid, NULL, NULL, NULL, NULL,
+                        'agent_updated_property_photos', :reason, now())
+            """), {"pid": property_id,
+                   "reason": f"Agent {current.user_id} replaced a property photograph."})
+    except HTTPException:
+        session.rollback()
+        photo_storage.delete_photo(url)
+        raise
+    except Exception:
+        logger.exception(
+            "Property photo replacement failed (property_id=%s photo_id=%s)",
+            property_id,
+            photo_id,
+        )
+        try:
+            session.rollback()
+        finally:
+            photo_storage.delete_photo(url)
+        raise
+
+    try:
+        session.commit()
+    except Exception:
+        # Commit outcome may be unknown; keep the new object rather than risk
+        # deleting one that a committed row now references. Roll back so the
+        # original row remains the visible state for the next read.
+        session.rollback()
+        logger.exception(
+            "Property photo replacement commit failed (property_id=%s photo_id=%s)",
+            property_id,
+            photo_id,
+        )
+        raise
+
+    old_url = str(existing.get("url") or "")
+    if old_url and old_url != url:
+        try:
+            if repo.photo_url_reference_count(old_url) == 0:
+                photo_storage.delete_photo(old_url)
+        except Exception:  # noqa: BLE001 - cleanup is best-effort
+            logger.warning(
+                "Replaced photo cleanup skipped for property_id=%s photo_id=%s",
+                property_id,
+                photo_id,
+            )
+    return {"data": updated}
+
+
 @router.get("/listings/{property_id}/photos")
 def list_listing_photos(
     property_id: int,

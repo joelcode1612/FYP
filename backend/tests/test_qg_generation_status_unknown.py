@@ -5,6 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def no_revision_schema_in_legacy_status_fakes(monkeypatch):
+    # Existing fake connections model installations before revision adoption.
+    from sitewise.services import live_question_revision
+    monkeypatch.setattr(live_question_revision,'adopted',lambda connection:False)
+
 from sitewise.services import qg_generation_status as status
 
 

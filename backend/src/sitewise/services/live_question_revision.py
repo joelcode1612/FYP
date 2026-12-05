@@ -43,6 +43,18 @@ def adopted(conn):
     return bool(conn.execute(text('SELECT to_regclass(:t) IS NOT NULL'),{'t':TABLE}).scalar())
 
 
+def corrected_display_order(body, ordered_codes):
+    """Correct derived display ordering, preserving the authentic codebook."""
+    options={o['code']:o for o in body['options']}
+    if len(ordered_codes)!=len(options) or set(ordered_codes)!=set(options):
+        raise WorkflowHeld('QG_REVISION_OPTION_PERMUTATION_REQUIRED')
+    new=deepcopy(body)
+    new['options']=[deepcopy(options[c]) for c in ordered_codes]
+    new['temp_key']='TMP_REV_'+digest({'parent':digest(body),'display_order':ordered_codes})[:40].upper()
+    GeneratedQuestion.model_validate(new)
+    return new
+
+
 def revalidate_captured_run(engine, *, actor_id, assessment_id, run_id,
                             expected_output_sha256, rationale, complete_capture=None):
     """Admit a complete persisted provider candidate without changing its run.
@@ -174,7 +186,7 @@ def corrected_body(body,interpretation):
 
 
 def revise_interpretation(engine,*,actor_id,assessment_id,parent_question_id,expected_sha256,
-                          expected_revision,interpretation,rationale,derived_denominator=None):
+                          expected_revision,interpretation,rationale,derived_denominator=None,ordered_codes=None):
     if not isinstance(rationale,str) or not 8<=len(rationale.strip())<=1000:
         raise WorkflowHeld('QG_REVISION_RATIONALE_REQUIRED')
     from sitewise.project1.qg_v7_input import load_confirmed_context
@@ -201,6 +213,11 @@ def revise_interpretation(engine,*,actor_id,assessment_id,parent_question_id,exp
         if derived_denominator is not None:
             body=corrected_derived_denominator(body,**derived_denominator)
             kind='DERIVED_DENOMINATOR'
+        if ordered_codes is not None:
+            if derived_denominator is not None:raise WorkflowHeld('QG_REVISION_ONE_CORRECTION_KIND_REQUIRED')
+            body=corrected_display_order(body,ordered_codes)
+            kind='DERIVED_ORDERING'
+        if derived_denominator is not None or ordered_codes is not None:
             # Revalidate the authentic provider candidate against today's exact
             # confirmed facts; a projection correction cannot waive grounding.
             from sitewise.services.legacy_qg_generation import prepare_requests, validate_attribute_roles

@@ -107,6 +107,10 @@ abstract final class CaptureColors {
   /// The camera chrome background (`#121A27`).
   static const Color cameraChrome = SiteWiseColors.cameraStage;
 
+  /// Light camera-stage text. Kept as a CaptureColors token because overlay
+  /// screens style their controls from this palette, not from SiteWiseColors.
+  static const Color cameraInk = SiteWiseColors.cameraInk;
+
   /// The viewfinder's own background — the prototype's `.cam{background:#222}`.
   ///
   /// Deliberately *not* [cameraChrome]. The two states have to be told apart:

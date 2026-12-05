@@ -129,8 +129,9 @@ def main():
                 M2_DATABASE_URL=f'postgresql+psycopg2://postgres:{password}@127.0.0.1:55443/project1_cq_runtime_test',
                 M2_EXPECTED_DATABASE='project1_cq_runtime_test',
                 ANALYTICS_DATABASE_URL=f'postgresql+psycopg2://postgres:{password}@127.0.0.1:55443/project1_cq_runtime_test',
-                M2_UPSTREAM_ENABLED='false',M2_BCB_PERSISTENCE_ENABLED='false',CQ_RUNTIME_ENABLED='true',
-                PROJECT1_CP07_ENABLED='false',PROJECT1_WORKFLOW_ENABLED='false',TOKENHARBOR_ENABLED='false',
+                CQ_RUNTIME_ENABLED='true',PROJECT1_CP07_ENABLED='false',
+                # Removed settings are no longer accepted by Settings(); keeping
+                # them here made the private lab fail before any CQ test ran.
                 PYTHONPATH=str(root/'src')+os.pathsep+str(root),PYTHONIOENCODING='utf-8',
                 CQ_PRIVATE_CLUSTER=str(lab),CQ_EVIDENCE=str(out),PYTHONDONTWRITEBYTECODE='1')
             outcome = subprocess.run([sys.executable,'-B','-m','pytest','tests/cq_runtime/test_postgres_api.py',

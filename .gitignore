@@ -243,6 +243,8 @@ key.properties
 !/backend/tests/test_adaptive_journey_plan.py
 !/backend/tests/test_cp_qg_recovery_generation.py
 !/backend/tests/test_qg_recovery.py
+!/backend/tests/test_security_audit_gotrue.py
+!/backend/tests/test_expanded64_recovery.py
 !/backend/tests/project1/test_adaptive_customer_service_paths.py
 
 # ---------------------------------------------------------------------------
@@ -309,3 +311,7 @@ key.properties
 /backend/var/phase3_phase4_integration_20261202/
 
 backend/var/
+
+# Retain the focused functional synthetic connector regression.
+!/backend/tests/test_synthetic_execution_connector.py
+!/backend/tests/test_dynamic_progress_composition.py

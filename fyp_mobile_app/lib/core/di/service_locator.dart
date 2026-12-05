@@ -9,8 +9,7 @@ import 'package:fyp/features/property_management/data/draft_request_store.dart';
 import 'package:fyp/core/utils/draft_local_data_source.dart';
 import 'package:fyp/features/onboarding/data/onboarding_local_data_source.dart';
 import 'package:fyp/features/capture_360/data/opencv_panorama_stitcher_stub.dart'
-    if (dart.library.io)
-        'package:fyp/features/capture_360/data/opencv_panorama_stitcher.dart';
+    if (dart.library.io) 'package:fyp/features/capture_360/data/opencv_panorama_stitcher.dart';
 import 'package:fyp/features/capture_360/data/api_virtual_tour_repository.dart';
 import 'package:fyp/features/capture_360/data/api_panorama_viewer_repository.dart';
 import 'package:fyp/core/di/mobile_api_client.dart';
@@ -86,6 +85,21 @@ abstract final class ServiceLocator {
   /// uploaded or removed). Spaces watches it, so returning from Add Property
   /// shows the new record instead of the list captured on first build.
   static final ValueNotifier<int> listingsRevision = ValueNotifier<int>(0);
+
+  /// The property whose last successful mutation produced the current
+  /// [listingsRevision]. Listeners can compare this id and revalidate only the
+  /// affected record instead of every mounted card.
+  static int? lastMutatedPropertyId;
+
+  /// Single notification path for a persisted property mutation.
+  ///
+  /// Only call this AFTER the backend has confirmed the write. Unsaved form
+  /// edits must never reach it: a revision bump is a shared fetch signal, not
+  /// a local dirty-form flag.
+  static void notifyPropertyMutation(int propertyId) {
+    lastMutatedPropertyId = propertyId;
+    listingsRevision.value++;
+  }
 
   /// The signed-in account's own profile record (`PATCH /api/v1/users/me`).
   ///

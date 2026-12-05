@@ -203,22 +203,16 @@ def _prettify_role(role: str | None) -> str | None:
 def _auth_source_status(service: SupabaseAdminService) -> tuple[bool, str]:
     """Can this backend read ``auth.audit_log_entries`` right now?
 
-    Cached for a short window: a search must not hammer the API with a
-    doomed probe on every request, but a project that later exposes the
-    ``auth`` schema is picked up without a redeploy.
+    Cached for a short window so a search does not hammer the provider.
+    The probe uses GoTrue's admin audit endpoint, which is the supported
+    read path on hosted Supabase.
     """
     cached = _probe_cache.get("auth")
     now = time.monotonic()
     if cached and now - cached[0] < _PROBE_TTL_SECONDS:
         return cached[1], cached[2]
     try:
-        (
-            service.client.schema("auth")
-            .table("audit_log_entries")
-            .select("id", count="exact")
-            .limit(1)
-            .execute()
-        )
+        service.admin_audit_log(page=1, per_page=1)
     except Exception as exc:  # noqa: BLE001 — any failure = honestly unavailable
         raw = str(getattr(exc, "message", None) or exc)
         lowered = raw.lower()
@@ -230,15 +224,13 @@ def _auth_source_status(service: SupabaseAdminService) -> tuple[bool, str]:
                 "administrative feed. Sign-in / registration / MFA events are "
                 "therefore not shown."
             )
-        elif "not found" in lowered or "schema" in lowered or "pgrst" in lowered:
+        elif "404" in raw or "not found" in lowered:
             detail = (
                 "auth.audit_log_entries is not reachable through this backend: "
-                "the Supabase PostgREST API does not expose the auth schema "
-                "(default db-schemas are public + storage) and no direct "
-                "database connection is configured. Sign-in / registration / "
-                "MFA events from Supabase are therefore not shown. Expose the "
-                "auth schema to the service key or configure a direct "
-                "connection to enable it."
+                "the GoTrue admin audit endpoint returned 404 for the "
+                "configured Supabase project (wrong SUPABASE_URL or the audit "
+                "endpoint is disabled). Sign-in / registration / MFA events "
+                "are therefore not shown."
             )
         else:
             detail = (
@@ -250,9 +242,10 @@ def _auth_source_status(service: SupabaseAdminService) -> tuple[bool, str]:
         _probe_cache["auth"] = (now, False, detail)
         return False, detail
     detail = (
-        "auth.audit_log_entries read via the backend service connection. "
-        "Note: GoTrue writes audit entries on success only — failed sign-ins "
-        "and failed MFA verifications are not recorded by this source."
+        "auth.audit_log_entries read via the GoTrue admin audit endpoint with "
+        "the backend service key. Note: GoTrue writes audit entries on success "
+        "only — failed sign-ins and failed MFA verifications are not recorded "
+        "by this source."
     )
     _probe_cache["auth"] = (now, True, detail)
     return True, detail
@@ -344,57 +337,150 @@ def _admin_query(
     return query.order("changed_at", desc=True).range(offset, offset + limit - 1)
 
 
+def _parse_ts(value: str | None) -> datetime | None:
+    """Parse GoTrue/ISO timestamps to aware UTC for correct comparisons."""
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _fetch_auth_rows(
+    service: SupabaseAdminService, *, query: str | None = None
+) -> tuple[list[dict[str, Any]], bool]:
+    """Read auth rows via GoTrue admin API, bounded by ``_AUDIT_SCAN_CAP``.
+
+    GoTrue supports only coarse ``query`` scopes and offset pagination, so
+    exact filters are applied by :func:`_auth_rows` after the bounded fetch.
+    The boolean is True when the source has more rows than were read.
+    """
+    rows: list[dict[str, Any]] = []
+    page = 1
+    total = 0
+    while True:
+        batch, reported = service.admin_audit_log(
+            query=query, page=page, per_page=_GOTRUE_PAGE_SIZE
+        )
+        total = int(reported)
+        rows.extend(batch)
+        if not batch or len(rows) >= min(total, _AUDIT_SCAN_CAP):
+            break
+        page += 1
+    bounded = rows[:_AUDIT_SCAN_CAP]
+    truncated = total > len(bounded)
+    return bounded, truncated
+
+
+def _auth_matches(
+    row: dict[str, Any],
+    *,
+    category: str,
+    result: str,
+    search: str,
+    role_ids: list[str] | None,
+    date_from: str | None,
+    date_to: str | None,
+) -> bool:
+    payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+    action = str(payload.get("action") or "")
+    log_type = str(payload.get("log_type") or "")
+    actor_id = str(payload.get("actor_id") or "")
+    created = _parse_ts(row.get("created_at"))
+    if category == "auth" and log_type == "factor":
+        return False
+    if category == "mfa" and log_type != "factor":
+        return False
+    if result == "success" and action not in AUTH_SUCCESS_ACTIONS:
+        return False
+    if result == "info":
+        known_non_success = set(AUTH_LABELS) - AUTH_SUCCESS_ACTIONS
+        if action not in known_non_success:
+            return False
+    if result == "failed":
+        # GoTrue records only successful operations; never invent failures.
+        return False
+    if role_ids is not None and actor_id not in role_ids:
+        return False
+    start = _parse_ts(date_from)
+    end = _parse_ts(date_to)
+    if start and (created is None or created < start):
+        return False
+    if end and (created is None or created > end):
+        return False
+    if search:
+        lowered = search.lower()
+        terms = [action.lower(), str(payload.get("actor_username") or "").lower()]
+        if "@" in search or len(search) >= 3:
+            terms.append(str(payload.get("actor_name") or "").lower())
+        if not any(lowered in term for term in terms if term):
+            as_uuid = _maybe_uuid(search)
+            if not (
+                (as_uuid and actor_id == as_uuid)
+                or (as_uuid and str(row.get("id") or "") == as_uuid)
+            ):
+                return False
+    return True
+
+
+class _AuthResult:
+    """PostgREST-shaped result so callers keep one response contract."""
+
+    def __init__(
+        self, rows: list[dict[str, Any]], total: int, truncated: bool
+    ):
+        self.data = rows
+        self.count = int(total)
+        self.truncated = truncated
+
+    def execute(self) -> "_AuthResult":
+        return self
+
+
 def _auth_query(
     service: SupabaseAdminService,
     *,
     category: str,
     result: str,
     search: str,
+    role_ids: list[str] | None,
     date_from: str | None,
     date_to: str | None,
     offset: int,
     limit: int,
     want_count: bool,
-):
-    query = (
-        service.client.schema("auth")
-        .table("audit_log_entries")
-        .select("*", count="exact" if want_count else None)
+) -> _AuthResult:
+    """Server-filtered auth rows from GoTrue's admin audit endpoint.
+
+    A ``type:factor`` scope narrows the MFA tab at the provider; all other
+    predicates are exact, local checks over the bounded scan.
+    """
+    query = "type:factor" if category == "mfa" else None
+    rows, truncated = _fetch_auth_rows(service, query=query)
+    filtered = [
+        row
+        for row in rows
+        if _auth_matches(
+            row,
+            category=category,
+            result=result,
+            search=search,
+            role_ids=role_ids,
+            date_from=date_from,
+            date_to=date_to,
+        )
+    ]
+    filtered.sort(
+        key=lambda row: _parse_ts(row.get("created_at")) or datetime.min.replace(
+            tzinfo=timezone.utc
+        ),
+        reverse=True,
     )
-    if category == "auth":
-        # log_type is GoTrue's own classification of the action.
-        query = query.filter("payload->>log_type", "neq", "factor")
-    elif category == "mfa":
-        query = query.filter("payload->>log_type", "eq", "factor")
-    if result in ("success", "info"):
-        actions = AUTH_SUCCESS_ACTIONS if result == "success" else set()
-        if result == "info":
-            # Everything known-but-not-successful; unknown actions stay
-            # visible under 'all' rather than being guessed into a bucket.
-            actions = set(AUTH_LABELS) - AUTH_SUCCESS_ACTIONS
-        if actions:
-            query = query.in_(
-                "payload->>action", f"({','.join(sorted(actions))})"
-            )
-        else:
-            query = query.filter("payload->>action", "is", None)
-    elif result == "failed":
-        # Honest empty result: GoTrue does not record failures.
-        query = query.filter("payload->>action", "is", None)
-    if date_from:
-        query = query.gte("created_at", date_from)
-    if date_to:
-        query = query.lte("created_at", date_to)
-    if search:
-        terms = [f"payload->>action.ilike.*{search}*"]
-        if "@" in search or len(search) >= 3:
-            terms.append(f"payload->>actor_username.ilike.*{search}*")
-        as_uuid = _maybe_uuid(search)
-        if as_uuid:
-            terms.insert(0, f"payload->>actor_id.eq.{as_uuid}")
-            terms.append(f"id.eq.{as_uuid}")
-        query = query.or_(",".join(terms))
-    return query.order("created_at", desc=True).range(offset, offset + limit - 1)
+    return _AuthResult(filtered[offset : offset + limit], len(filtered), truncated)
 
 
 # ---------------------------------------------------------------------------
@@ -544,8 +630,10 @@ def list_security_audit(
     """Normalized read for the System activity page.
 
     Keeps ``GET /api/v1/staff/audit`` untouched; this is the additive,
-    filterable, paginated read the page uses. All filters are applied
-    SERVER-SIDE (PostgREST), so a search never downloads the whole history.
+    filterable, paginated read the page uses. Administrative filters run in
+    PostgREST; auth filters run in this backend over a bounded GoTrue admin
+    audit scan (GoTrue has no exact/date filters). A cap hit is disclosed in
+    ``notes`` rather than silently truncating the result.
     """
     offset = (page - 1) * page_size
     auth_available, auth_detail = _auth_source_status(service)
@@ -606,6 +694,7 @@ def list_security_audit(
                 category=category,
                 result=result,
                 search=search,
+                role_ids=role_ids,
                 date_from=date_from,
                 date_to=date_to,
                 offset=offset if category != "all" else 0,
@@ -618,6 +707,12 @@ def list_security_audit(
             raise SupabaseAdminError(f"Auth audit read failed: {exc}") from exc
         auth_rows = list(response.data or [])
         auth_total = int(response.count or 0)
+        if response.truncated:
+            notes.append(
+                "The authentication source scan reached its "
+                f"{_AUDIT_SCAN_CAP:,}-row safety cap; older events are not "
+                "included in the counts or table."
+            )
         if category == "all" and auth_total > len(auth_rows):
             truncated_merge = True
 
@@ -720,14 +815,17 @@ def list_security_audit(
 #: actions and are deliberately excluded here.
 LOGIN_ACTION = "login"
 
-#: Bound for the distinct-user count. PostgREST cannot COUNT(DISTINCT ...), so
-#: today's actor ids are read up to this cap; reaching it marks the figure
-#: approximate instead of silently reporting an undercount.
-_LOGIN_UNIQUE_CAP = 5000
-
 MYT = timezone(timedelta(hours=8))
 
 _PERIOD_DAYS = {"today": 0, "7d": 7, "30d": 30}
+
+
+def _myt_day_start_utc() -> datetime:
+    """Start of the current Malaysia calendar day as an aware UTC instant."""
+    now = datetime.now(MYT)
+    return datetime(now.year, now.month, now.day, tzinfo=MYT).astimezone(
+        timezone.utc
+    )
 
 
 def _login_profiles(
@@ -763,31 +861,27 @@ def _login_profiles(
     return profiles
 
 
-def _login_query(
+def _login_rows(
     service: SupabaseAdminService,
-    *,
-    actor_ids: list[str] | None,
-    date_from: str | None,
-    date_to: str | None,
-    offset: int,
-    limit: int,
-    want_count: bool,
-):
-    query = (
-        service.client.schema("auth")
-        .table("audit_log_entries")
-        .select("*", count="exact" if want_count else None)
-        .filter("payload->>action", "eq", LOGIN_ACTION)
+) -> tuple[list[dict[str, Any]], bool]:
+    """All successful sign-ins from the GoTrue admin audit endpoint.
+
+    ``action:login`` narrows the provider scan; the exact action check
+    prevents an ILIKE substring from admitting unrelated events.
+    """
+    rows, truncated = _fetch_auth_rows(service, query=f"action:{LOGIN_ACTION}")
+    logins = [
+        row
+        for row in rows
+        if str((row.get("payload") or {}).get("action") or "") == LOGIN_ACTION
+    ]
+    logins.sort(
+        key=lambda row: _parse_ts(row.get("created_at")) or datetime.min.replace(
+            tzinfo=timezone.utc
+        ),
+        reverse=True,
     )
-    if actor_ids is not None:
-        query = query.in_("payload->>actor_id", actor_ids)
-    if date_from:
-        query = query.gte("created_at", date_from)
-    if date_to:
-        query = query.lte("created_at", date_to)
-    return query.order("created_at", desc=True).range(
-        offset, offset + max(limit - 1, 0)
-    )
+    return logins, truncated
 
 
 def _login_scope(
@@ -825,6 +919,45 @@ def _login_scope(
     return scoped
 
 
+def _login_summary(
+    rows: list[dict[str, Any]], truncated: bool
+) -> dict[str, Any]:
+    """Full-source counts derived from one bounded login scan."""
+    today_start = _myt_day_start_utc()
+    seven_start = datetime.now(timezone.utc) - timedelta(days=7)
+    today_rows: list[dict[str, Any]] = []
+    last7 = 0
+    for row in rows:
+        created = _parse_ts(row.get("created_at"))
+        if created is None:
+            continue
+        if created >= today_start:
+            today_rows.append(row)
+        if created >= seven_start:
+            last7 += 1
+    actors = {
+        str((row.get("payload") or {}).get("actor_id") or "")
+        for row in today_rows
+    }
+    actors.discard("")
+    return {
+        "available": True,
+        "today": len(today_rows),
+        "unique_today": None if truncated else len(actors),
+        "last_7_days": last7,
+    }
+
+
+def _login_history_floor(rows: list[dict[str, Any]]) -> str | None:
+    """Earliest recorded sign-in — the boundary of available history."""
+    dated = [
+        (parsed, str(row.get("created_at") or ""))
+        for row in rows
+        if (parsed := _parse_ts(row.get("created_at"))) is not None
+    ]
+    return min(dated)[1] if dated else None
+
+
 def list_login_history(
     service: SupabaseAdminService,
     *,
@@ -834,15 +967,15 @@ def list_login_history(
     role: str = "all",
     period: str = "all",
 ) -> dict[str, Any]:
-    """Successful sign-ins only, filtered and paginated on the server.
+    """Successful sign-ins only, filtered and paginated from GoTrue's audit API.
 
-    The source is GoTrue's ``auth.audit_log_entries`` through the backend
-    service connection — the same source the security audit page probes.
-    Nothing is synthesised when that source is unavailable, and ``last_login``
-    is never used as a stand-in for historical records.
+    ``GET /auth/v1/admin/audit`` is the supported read path for
+    ``auth.audit_log_entries`` on hosted Supabase. Nothing is synthesised when
+    that source is unavailable, and ``last_login`` is never used as a stand-in
+    for historical records. Counts and the history boundary come from the full
+    bounded scan, never from the current page.
     """
     available, detail = _auth_source_status(service)
-    notes: list[str] = []
     if not available:
         return {
             "available": False,
@@ -861,6 +994,24 @@ def list_login_history(
             "notes": [detail],
         }
 
+    try:
+        login_rows, truncated = _login_rows(service)
+    except Exception as exc:  # noqa: BLE001
+        raise SupabaseAdminError(f"Login history read failed: {exc}") from exc
+
+    summary = _login_summary(login_rows, truncated)
+    history_from = _login_history_floor(login_rows)
+    notes: list[str] = [
+        "Only successful sign-ins are recorded by Supabase Auth. Failed "
+        "attempts and MFA completions are separate events and are not shown."
+    ]
+    if truncated:
+        notes.append(
+            "The authentication source scan reached its "
+            f"{_AUDIT_SCAN_CAP:,}-row safety cap; older sign-ins and exact "
+            "distinct-user counts are not included."
+        )
+
     search = _sanitize_search(search)
     actor_ids = _login_scope(service, search=search, role=role)
     if period == "today":
@@ -871,36 +1022,24 @@ def list_login_history(
         ).isoformat()
     else:
         date_from = None
+    start = _parse_ts(date_from)
 
-    if actor_ids is not None and not actor_ids:
-        return {
-            "available": True,
-            "detail": detail,
-            "events": [],
-            "total": 0,
-            "page": page,
-            "page_size": page_size,
-            "summary": _login_summary(service, detail),
-            "history_from": _login_history_floor(service),
-            "notes": [],
-        }
-
+    epoch = datetime.min.replace(tzinfo=timezone.utc)
+    matching = [
+        row
+        for row in login_rows
+        if (
+            actor_ids is None
+            or str((row.get("payload") or {}).get("actor_id") or "") in actor_ids
+        )
+        and (
+            start is None
+            or (_parse_ts(row.get("created_at")) or epoch) >= start
+        )
+    ]
+    total = len(matching)
     offset = (page - 1) * page_size
-    try:
-        response = _login_query(
-            service,
-            actor_ids=actor_ids,
-            date_from=date_from,
-            date_to=None,
-            offset=offset,
-            limit=page_size,
-            want_count=True,
-        ).execute()
-    except Exception as exc:  # noqa: BLE001
-        raise SupabaseAdminError(f"Login history read failed: {exc}") from exc
-
-    rows = list(response.data or [])
-    total = int(response.count or 0)
+    rows = matching[offset : offset + page_size]
     profiles = _login_profiles(
         service, [str((r.get("payload") or {}).get("actor_id") or "") for r in rows]
     )
@@ -921,10 +1060,6 @@ def list_login_history(
             }
         )
 
-    notes.append(
-        "Only successful sign-ins are recorded by Supabase Auth. Failed "
-        "attempts and MFA completions are separate events and are not shown."
-    )
     return {
         "available": True,
         "detail": detail,
@@ -932,84 +1067,7 @@ def list_login_history(
         "total": total,
         "page": page,
         "page_size": page_size,
-        "summary": _login_summary(service, detail),
-        "history_from": _login_history_floor(service),
+        "summary": summary,
+        "history_from": history_from,
         "notes": notes,
     }
-
-
-def _login_since(service: SupabaseAdminService, since: str) -> int:
-    query = (
-        service.client.schema("auth")
-        .table("audit_log_entries")
-        .select("id", count="exact")
-        .filter("payload->>action", "eq", LOGIN_ACTION)
-        .gte("created_at", since)
-        .limit(1)
-    )
-    return int(query.execute().count or 0)
-
-
-def _login_summary(
-    service: SupabaseAdminService, detail: str
-) -> dict[str, Any]:
-    """Full-source counts, never derived from the current page."""
-    try:
-        today_from = _myt_day_start_utc().isoformat()
-        seven_from = (
-            datetime.now(timezone.utc) - timedelta(days=7)
-        ).isoformat()
-        today = _login_since(service, today_from)
-        last7 = _login_since(service, seven_from)
-        actor_rows = (
-            service.client.schema("auth")
-            .table("audit_log_entries")
-            .select("payload->>actor_id")
-            .filter("payload->>action", "eq", LOGIN_ACTION)
-            .gte("created_at", today_from)
-            .limit(_LOGIN_UNIQUE_CAP)
-            .execute()
-        ).data or []
-        actors = {
-            str(
-                (row.get("payload") or {}).get("actor_id")
-                or row.get("actor_id")
-                or ""
-            )
-            for row in actor_rows
-        }
-        actors.discard("")
-        exact = len(actor_rows) < _LOGIN_UNIQUE_CAP
-        return {
-            "available": True,
-            "today": today,
-            "unique_today": len(actors) if exact else None,
-            "last_7_days": last7,
-        }
-    except Exception as exc:  # noqa: BLE001 — never fabricate a count
-        logger.warning("login summary unavailable: %s", type(exc).__name__)
-        return {
-            "available": False,
-            "today": None,
-            "unique_today": None,
-            "last_7_days": None,
-            "detail": "Summary counts are unavailable right now.",
-        }
-
-
-def _login_history_floor(service: SupabaseAdminService) -> str | None:
-    """Earliest recorded sign-in — the boundary of available history."""
-    try:
-        result = (
-            service.client.schema("auth")
-            .table("audit_log_entries")
-            .select("created_at")
-            .filter("payload->>action", "eq", LOGIN_ACTION)
-            .order("created_at", desc=False)
-            .limit(1)
-            .execute()
-        )
-        rows = result.data or []
-        return str(rows[0].get("created_at") or "") if rows else None
-    except Exception:  # noqa: BLE001
-        return None

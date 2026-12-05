@@ -6,6 +6,7 @@ import json
 import math
 import logging
 from functools import lru_cache
+from typing import Any
 
 from sqlalchemy import bindparam, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -21,7 +22,11 @@ from sitewise.ml.pu_expanded import (
     active_expanded_model_name, coordinate_input_validated,
     expanded_policy_split, uses_v2_feature_definitions, _score_property,
 )
-from sitewise.services.age_band_raster_service import COVERAGE_STATUSES
+from sitewise.services.age_band_raster_service import (
+    COVERAGE_STATUSES,
+    SOURCE_NAME as AGE_SOURCE_NAME,
+    SOURCE_YEAR as AGE_SOURCE_YEAR,
+)
 from sitewise.services.property_enrichment_service import (
     PropertyEnrichmentService, coordinate_hash, _valid_coordinates,
 )
@@ -190,7 +195,8 @@ def enqueue_outstanding(session: Session, property_id: int, *, full: bool = Fals
     if not targets:
         return {"queued": [], "reason": "Every category is already current for these coordinates."}
     queued = [name for name in targets if enqueue(session, property_id, category=name, force=True)]
-    return {"queued": queued, "reason": None}
+    if queued:
+        return {"queued": queued, "reason": None}
     in_flight = any(
         state in ("pending", "running")
         for state in session.execute(text("""
@@ -284,26 +290,122 @@ def _district_context(analytics: Session, latitude: float, longitude: float) -> 
     return result
 
 
-def _calculate(session: Session, category: str, latitude: float, longitude: float) -> dict:
+def _reusable_age_measurements(
+    session: Session,
+    property_id: int,
+    latitude: float,
+    longitude: float,
+    names: set[str],
+) -> dict[str, Any] | None:
+    """Return a stored age snapshot only when every compatibility gate passes.
+
+    A measurement is reused only for the SAME coordinates, calculation
+    version, feature-definition version and approved model, with the SAME
+    WorldPop age-sex source and year. Partial coverage is accepted only when
+    the source's own taxonomy says the radius was measured; a failed radius
+    remains absent rather than becoming a zero.
+    """
+    row = session.execute(text("""
+        SELECT expanded64_measurements
+        FROM fyp.property_geospatial_features WHERE property_id=:id
+        """), {"id": property_id}).first()
+    snapshot = ((row[0] if row else None) or {}).get("expanded64_age") or {}
+    if not snapshot or snapshot.get("status") != "current":
+        return None
+    if snapshot.get("coordinate_hash") != coordinate_hash(latitude, longitude):
+        return None
+    if snapshot.get("calculation_version") != VERSION:
+        return None
+    if snapshot.get("definition_version") != DEFINITIONS_VERSION:
+        return None
+    if not snapshot.get("uses_v2_feature_definitions"):
+        return None
+    expected_models = {active_expanded_model_name(), GENERAL_MODEL_NAME}
+    if snapshot.get("model_name") not in expected_models:
+        return None
+
+    versions = snapshot.get("feature_definition_versions") or {}
+    expected_versions = definition_versions()
+    values = snapshot.get("values") or {}
+    sources = snapshot.get("sources") or {}
+    methods = snapshot.get("methods") or {}
+    validated = set(snapshot.get("validated") or ())
+    if values.get("age_data_year") != AGE_SOURCE_YEAR:
+        return None
+    if AGE_SOURCE_NAME not in str(values.get("age_data_source") or ""):
+        return None
+
+    chosen: dict[str, float] = {}
+    chosen_sources: dict[str, str] = {}
+    chosen_methods: dict[str, str] = {}
+    chosen_validated: list[str] = []
+    status_text = str(values.get("age_data_status") or "")
+    for name in names:
+        if versions.get(name) != expected_versions.get(name):
+            return None
+        value = values.get(name)
+        if value is None or not math.isfinite(float(value)) or float(value) < 0:
+            continue
+        radius = "500m" if name.endswith("_500m") else "1km"
+        if not any(
+            f"{radius}:{flag}" in status_text for flag in COVERAGE_STATUSES
+        ):
+            continue
+        source = sources.get(name)
+        if not source:
+            return None
+        chosen[name] = round(float(value))
+        chosen_sources[name] = str(source)
+        chosen_methods[name] = str(methods.get(name) or "Area-weighted age band sums")
+        if name in validated:
+            chosen_validated.append(name)
+    if not chosen:
+        return None
+    return {
+        "values": chosen,
+        "sources": chosen_sources,
+        "methods": chosen_methods,
+        "validated": chosen_validated,
+        "reason": None,
+    }
+
+
+def _calculate(
+    session: Session,
+    category: str,
+    latitude: float,
+    longitude: float,
+    *,
+    property_id: int | None = None,
+) -> dict:
     names = {name for name, group in contract().items() if group == category}
     values, sources, methods, validated, reasons, failures = {}, {}, {}, [], [], []
     context = {}
     model_name = active_expanded_model_name()
     v2 = uses_v2_feature_definitions(model_name)
     if category == "age":
-        outcome = PropertyEnrichmentService(session)._age_population(latitude, longitude, {})
-        provenance = outcome.provenance or {}
-        for name in names:
-            value = (outcome.measurement or {}).get(name)
-            radius = "500m" if name.endswith("_500m") else "1km"
-            if (value is not None and math.isfinite(value) and value >= 0
-                    and provenance.get("per_radius", {}).get(radius, {}).get("status") in COVERAGE_STATUSES):
-                values[name] = round(value)
-                sources[name] = provenance.get("source", "WorldPop age-sex GeoTIFFs")
-                methods[name] = provenance.get("method", "Area-weighted age band sums")
-                validated.append(name)
-        if reason := outcome.error or provenance.get("reason"):
-            reasons.append(reason)
+        reused = (
+            _reusable_age_measurements(session, property_id, latitude, longitude, names)
+            if property_id is not None
+            else None
+        )
+        if reused is not None:
+            values, sources, methods = reused["values"], reused["sources"], reused["methods"]
+            validated = reused["validated"]
+        else:
+            outcome = PropertyEnrichmentService(session)._age_population(latitude, longitude, {})
+            provenance = outcome.provenance or {}
+            for name in names:
+                value = (outcome.measurement or {}).get(name)
+                radius = "500m" if name.endswith("_500m") else "1km"
+                if (value is not None and math.isfinite(value) and value >= 0
+                        and provenance.get("per_radius", {}).get(radius, {}).get("status") in COVERAGE_STATUSES):
+                    values[name] = round(value)
+                    sources[name] = provenance.get("source", "WorldPop age-sex GeoTIFFs")
+                    methods[name] = provenance.get("method", "Area-weighted age band sums")
+                    validated.append(name)
+            if reason := outcome.error or provenance.get("reason"):
+                reasons.append(reason)
     else:
         with Session(analytics_engine) as analytics:
             analytics.connection().exec_driver_sql("SET TRANSACTION READ ONLY")
@@ -423,8 +525,13 @@ def run_next(session: Session) -> bool:
         ) != job["coordinate_hash"]:
             result = {"values": {}, "status": "stale", "reason": "Property coordinates changed"}
         else:
-            result = _calculate(session, job["category"].removeprefix("expanded64_"),
-                                float(latitude), float(longitude))
+            result = _calculate(
+                session,
+                job["category"].removeprefix("expanded64_"),
+                float(latitude),
+                float(longitude),
+                property_id=job["property_id"],
+            )
     except Exception as exc:
         session.rollback()
         result = {"values": {}, "status": "failed", "reason": f"Collection failed ({type(exc).__name__})"}
@@ -710,6 +817,42 @@ INFORMATIONAL_KEYS = (
     "definition_version", "feature_definition_versions", "standardized_features",
     "uses_v2_feature_definitions", "model_name", "research_only",
 )
+
+#: Inference fields that belong to the same read as the measurements. Keeping
+#: them in an explicit allow-list prevents the admin Location Intelligence
+#: endpoint from dropping a genuine prediction or its SHAP explanation while
+#: still returning an explicit unavailability reason when either is absent.
+INFERENCE_KEYS = (
+    "available", "score", "label", "model_version", "model_name",
+    "score_meaning", "model_feature_count", "model_available_features",
+    "imputable_features", "unavailable_reason", "prediction_pending",
+    "prediction_unavailable", "missing_required_inputs", "explanation",
+    "explanation_unavailable_reason", "research_only",
+)
+
+
+def location_intelligence_projection(
+    session: Session, property_id: int, latitude, longitude, *,
+    address_validation_status: str | None = None,
+) -> dict:
+    """One admin-facing projection: measurements AND their genuine prediction.
+
+    ``informational_measurements()`` intentionally excludes machine-learning
+    output. The review panel, however, must not overwrite the prediction it
+    received with a measurement-only payload. This projection reads the same
+    fenced state with ``read_score=True`` so score, explanation and their
+    unavailability reasons travel with the measurements that produced them.
+    """
+    state = persisted_association(
+        session, property_id, latitude, longitude, read_score=True
+    )
+    payload = {key: state[key] for key in INFORMATIONAL_KEYS if key in state}
+    payload.update({key: state[key] for key in INFERENCE_KEYS if key in state})
+    payload["property_id"] = property_id
+    payload["measurements_available"] = bool(state.get("calculated_features"))
+    payload["address_validation_status"] = address_validation_status
+    payload.update(measurement_report(state))
+    return payload
 
 
 def informational_measurements(

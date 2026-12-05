@@ -369,12 +369,18 @@
       "at": "2026-12-03T22:17:02.492705+00:00",
       "n": 73,
       "scenario": "AR-LT synthetic routing-design evaluation"
+    },
+    {
+      "at": "2026-12-05T13:31:06.489569+00:00",
+      "n": 74,
+      "scenario": "AR-LT synthetic routing-design evaluation"
     }
   ],
   "limit": 120,
   "limit_raised_at": "2026-11-18T02:15:00+08:00",
   "limit_raised_by": "PROJECT1-DIRECT-QG-V3.0-CP-03",
   "requests": {
+    "08464a24-1a28-5848-bad4-28efa3bcf5a4:c649efca0ac9ffa20b6e04006bd6fbf844fc6314089275ade835e6371cb1bfb7": 74,
     "3ccd9e7a-5ad0-567f-84e5-6117815f94ab:62ff4b68717c161f024165a7b5ac0fc6a526995547e4e1a7ecef96d7fcad899e": 73,
     "4a9fa5ec-4775-56b4-9876-1a5ffbae0203:ace64e1e7c58af0435476521d626394df9d5371580efdc910c005ae5d04a827c": 70,
     "82cdbf1b1153ec77e6cc5ca78891d9fb49c4d0ed5dd63c08dac88a539769c669": 68,
@@ -406,5 +412,5 @@
       }
     }
   },
-  "spent": 73
+  "spent": 74
 }

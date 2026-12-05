@@ -36,6 +36,9 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
                 'admission':{'status':'HELD','real_reportable':False},
                 'reason_code':'EE01_AUTHORIZED_QUESTION_VERSION_SNAPSHOT_REQUIRED'})
     from sitewise.project1.routing_design_prompt import is_registered,POOL_PROMPT_KEY,POOL_PROMPT_VERSION
+    from sitewise.services.confirmed_question_pool import (
+        CONFIRMED_POOL_QUANTITY_POLICY, MAX_CONFIRMED_QUESTIONS,
+    )
     registered=is_registered(POOL_PROMPT_KEY)
     if not registered: blocked.append('RD_CONFIRMED_POOL_PROMPT_NOT_REGISTERED_FOR_DISPATCH')
     if not questions: blocked.append('RD_CONFIRMED_POOL_EMPTY')
@@ -43,8 +46,17 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
     return {'contract_version':'routing-pool-integration/1','assessment_id':str(assessment_id),
         'revision':binding['revision'],'confirmation_id':binding['confirmation_id'],
         'context_packet_hash':binding['context_packet_hash'],'confirmed_question_count':len(questions),
-        'configuration_targets':{str(n):{'ready':len(questions)>=n,'available':len(questions),
-            'pool_policy':'ENTIRE_POOL_NO_SILENT_TRUNCATION'} for n in (10,15,20)},
+        'configuration_targets':{str(n):{
+            'ready':len(questions)>=n and len(questions)<=MAX_CONFIRMED_QUESTIONS,
+            'available':len(questions),
+            'target_kind':'SELECTION_TARGET_NOT_A_MAXIMUM',
+            'pool_policy':'ENTIRE_POOL_NO_SILENT_TRUNCATION',
+            'owner_maximum':MAX_CONFIRMED_QUESTIONS} for n in (10,15,20)},
+        'quantity_control':{
+            'maximum_confirmed_questions':MAX_CONFIRMED_QUESTIONS,
+            'policy':CONFIRMED_POOL_QUANTITY_POLICY,
+            'enforced_before_adaptive_processing':True,
+            'respondent_time_budget':False},
         'context':context.as_dict() if context else None,'prompt':prompt,
         'prompt_registration':{'key':POOL_PROMPT_KEY,'version':POOL_PROMPT_VERSION,'registered':registered},
         'dynamic_question_charts':charts,
@@ -125,6 +137,7 @@ def execution_preview(engine, *, actor_id,assessment_id,expected_revision):
         'maximum_calls':1,'maximum_input_bytes':settings.ar_max_input_bytes,
         'maximum_output_tokens':8000,'timeout_seconds':90,'automatic_retries':False,
         'entire_confirmed_pool':True,'question_count':result['confirmed_question_count'],
+        'confirmed_pool_maximum':result['quantity_control']['maximum_confirmed_questions'],
         'disclosure':terms,'disclosure_digest':consent.consent_digest(terms),
         'cost_estimate':None,'spending_limit_enforced':False}
     blocked=[b for b in result['blockers'] if b!='RD_FRESH_EXECUTION_CONSENT_REQUIRED']

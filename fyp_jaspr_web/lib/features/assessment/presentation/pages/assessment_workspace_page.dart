@@ -510,9 +510,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   String? _m2LinkError;
   String _m2LinkFor = '';
   int _m2LinkRequest = 0;
-  // Which operation produced the current error state. A failed lookup is safe
-  // to repeat as a lookup; a failed initialization must be retried as the
-  // same idempotent POST, not converted into another read-only lookup.
+  // Which operation produced the current error state. Retry always verifies
+  // the read-only link first: if a lost initialization response actually
+  // created a record, the verification mounts it instead of posting again.
   bool _m2RetryInitialization = false;
 
   /// Whether the collapsed location-scoring inputs are expanded.
@@ -535,24 +535,33 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// futures would let the document render once without it and again with it.
   Future<_ReportBundle>? _reportFuture;
   String? _objectiveExecutionMessage;
-  bool _preparingObjectiveExplanation=false;
+  bool _preparingObjectiveExplanation = false;
 
   Future<void> _prepareObjectiveExplanation(AssessmentRecord record) async {
-    if(_preparingObjectiveExplanation)return;
-    final id=record.assessmentId;
-    setState((){_preparingObjectiveExplanation=true;_objectiveExecutionMessage='Preparing the evidence-bound request. No cloud call is being made.';});
-    final result=await _api.objectiveExplanationPreview(id);
-    if(!mounted)return;
-    setState((){
-      _preparingObjectiveExplanation=false;
-      if(result.ok && result.value != null){
-        final preview=result.value!;final manifest=preview['manifest'] as Map? ?? const {};
-        _objectiveExecutionMessage='Awaiting fresh execution consent. ${manifest['provider']} / ${manifest['model']}; '
-          '${manifest['maximum_calls']} call; objectives ${manifest['selected_objectives']}; '
-          '${manifest['actual_input_bytes']} input bytes; output ceiling ${manifest['max_output_tokens']} tokens; '
-          'timeout ${manifest['timeout_seconds']} seconds; no retries; cost estimate unavailable; no spending cap. '
-          'Manifest ${preview['manifest_sha256']}. No call was dispatched.';
-      } else {_objectiveExecutionMessage='The execution proposal could not be prepared. Existing charts remain available.';}
+    if (_preparingObjectiveExplanation) return;
+    final id = record.assessmentId;
+    setState(() {
+      _preparingObjectiveExplanation = true;
+      _objectiveExecutionMessage =
+          'Preparing the evidence-bound request. No cloud call is being made.';
+    });
+    final result = await _api.objectiveExplanationPreview(id);
+    if (!mounted) return;
+    setState(() {
+      _preparingObjectiveExplanation = false;
+      if (result.ok && result.value != null) {
+        final preview = result.value!;
+        final manifest = preview['manifest'] as Map? ?? const {};
+        _objectiveExecutionMessage =
+            'Awaiting fresh execution consent. ${manifest['provider']} / ${manifest['model']}; '
+            '${manifest['maximum_calls']} call; objectives ${manifest['selected_objectives']}; '
+            '${manifest['actual_input_bytes']} input bytes; output ceiling ${manifest['max_output_tokens']} tokens; '
+            'timeout ${manifest['timeout_seconds']} seconds; no retries; cost estimate unavailable; no spending cap. '
+            'Manifest ${preview['manifest_sha256']}. No call was dispatched.';
+      } else {
+        _objectiveExecutionMessage =
+            'The execution proposal could not be prepared. Existing charts remain available.';
+      }
     });
   }
 
@@ -832,30 +841,30 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// record changed in the workspace shows its new state.
   void _closeAssessment() {
     setState(() {
-    _invalidateWorkflowReadiness();
-    replaceStageInUrl('', propertyId: '');
-    _openPropertyId = null;
-    _checkpoint = null;
-    _openStage = null;
-    _record = null;
-    _reportRecord = null;
-    _draft = null;
-    _draftErrors = const {};
-    _typesFuture = null;
-    _evidenceFuture = null;
-    _reportFuture = null;
-    _resetReview();
-    _propSearch = '';
-    _evidenceFilter = 'all';
-    _evidenceSearch = '';
-    _notice = null;
-    _writeError = null;
-    _busy = false;
-    // The listing is a different destination: drop the workspace snapshot and
-    // stop listening to an assessment this page no longer shows.
-    _load = null;
-    _loadKey = '';
-    _historyFuture = _loadListing();
+      _invalidateWorkflowReadiness();
+      replaceStageInUrl('', propertyId: '');
+      _openPropertyId = null;
+      _checkpoint = null;
+      _openStage = null;
+      _record = null;
+      _reportRecord = null;
+      _draft = null;
+      _draftErrors = const {};
+      _typesFuture = null;
+      _evidenceFuture = null;
+      _reportFuture = null;
+      _resetReview();
+      _propSearch = '';
+      _evidenceFilter = 'all';
+      _evidenceSearch = '';
+      _notice = null;
+      _writeError = null;
+      _busy = false;
+      // The listing is a different destination: drop the workspace snapshot and
+      // stop listening to an assessment this page no longer shows.
+      _load = null;
+      _loadKey = '';
+      _historyFuture = _loadListing();
     });
     // Detached outside `setState` so the bus is never mutated during a build
     // phase triggered by the rebuild above.
@@ -1365,7 +1374,9 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
             _adoptLoad(_Started(updated));
           });
         }
-      } while (_stageReloadQueued && mounted && propertyId == _activePropertyId);
+      } while (_stageReloadQueued &&
+          mounted &&
+          propertyId == _activePropertyId);
     } finally {
       _stageReloadInFlight = false;
     }
@@ -3171,7 +3182,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     // reads fnb_concept, recommendation_priority and space_size_preference,
     // none of which M2V1 collects — deleting it would silently disable
     // location scoring rather than replace it.
-    _m2QuestionnaireSection(record),
+    _m2QuestionnaireSection(record, property),
   ];
 
   /// The five-question recommender, demoted from a second questionnaire to a
@@ -3236,7 +3247,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// The lookup is started from here because Step 2 is the first place the
   /// marketplace assessment id and the M2 panel meet. Nothing is guessed: until
   /// the service returns an id, the panel is not mounted at all.
-  Component _m2QuestionnaireSection(AssessmentRecord record) {
+  Component _m2QuestionnaireSection(
+    AssessmentRecord record,
+    CommercialProperty? property,
+  ) {
     if (_m2LinkFor != record.assessmentId) {
       _m2LinkFor = record.assessmentId;
       _m2LinkStatus = 'idle';
@@ -3245,32 +3259,63 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       _m2RetryInitialization = false;
       Future.microtask(() => _resolveM2Link(record.assessmentId));
     }
-    return section(classes: 'panel asw-inline', [
-      _panelHead(
-        icon: 'fact_check',
-        title: 'Business declaration (M2 research questionnaire)',
-      ),
-      div(classes: 'panel__body stack stack--md', [
-        _m2LinkBody(record),
-        // Declaration editing is the owner's own unfinished work, not a
-        // readiness failure. It gets its own line so neither reads as the other.
-        if (_declarationNotice != null)
-          p(classes: 'small asw-muted', [Component.text(_declarationNotice!)]),
-        if (_readinessError != null)
-          p(classes: 'small asw-muted', [Component.text(_readinessError!)]),
-        // Recovery is offered only when the readiness request itself failed.
-        // A blocking verdict is authoritative; retrying it adds no information.
-        if (_readinessRetrievalFailed && !_declarationEditing)
-          ActionButton(
-            'Retry progress check',
-            variant: 'secondary',
-            onClick: () => _refreshWorkflowReadiness(record.assessmentId),
-          ),
-      ]),
-    ]);
+    final linked = _m2LinkStatus == 'linked';
+    return section(
+      classes: linked ? 'panel asw-inline' : 'panel asw-inline m2-entry',
+      [
+        if (linked)
+          _panelHead(
+            icon: 'fact_check',
+            title: stageHeading('business_requirements'),
+          )
+        else
+          _m2EntryStep(record, property),
+        div(classes: 'panel__body stack stack--md', [
+          _m2LinkBody(record, property),
+          // The entry card owns the whole pre-questionnaire conversation.
+          // Readiness/declaration chatter belongs to a linked questionnaire,
+          // and must never leak into a lookup, welcome or loading state.
+          if (linked && _declarationNotice != null)
+            p(classes: 'small asw-muted', [
+              Component.text(_declarationNotice!),
+            ]),
+          if (linked && _readinessError != null)
+            p(classes: 'small asw-muted', [Component.text(_readinessError!)]),
+          // Recovery is offered only when the readiness request itself failed.
+          // A blocking verdict is authoritative; retrying it adds no information.
+          if (linked && _readinessRetrievalFailed && !_declarationEditing)
+            ActionButton(
+              'Retry progress check',
+              variant: 'secondary',
+              onClick: () => _refreshWorkflowReadiness(record.assessmentId),
+            ),
+        ]),
+      ],
+    );
   }
 
-  Component _m2LinkBody(AssessmentRecord record) {
+  /// The local Stage 2 heading. The workspace header and journey stepper are
+  /// already rendered by the shell; this is the step's own context row only.
+  Component _m2EntryStep(
+    AssessmentRecord record,
+    CommercialProperty? property,
+  ) => div(classes: 'asw-stepbar m2-entry__step', [
+    div(classes: 'm2-entry__step-copy', [
+      p(classes: 'm2-entry__kicker', [Component.text('Step 2 of 5')]),
+      h2(classes: 'm2-entry__step-title', [
+        Component.text(stageHeading('business_requirements')),
+      ]),
+      p(classes: 'm2-entry__step-desc', [
+        Component.text('Provide information about your planned business.'),
+      ]),
+    ]),
+    span(classes: 'asw-stepbar__pill m2-entry__pill', [
+      Icon('home_work', size: 'sm'),
+      Component.text(property?.title ?? 'Property ${record.propertyId}'),
+    ]),
+  ]);
+
+  Component _m2LinkBody(AssessmentRecord record, CommercialProperty? property) {
     switch (_m2LinkStatus) {
       case 'linked':
         return M2WorkflowPanel(
@@ -3333,62 +3378,133 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           },
         );
       case 'initializing':
-        return _m2Notice(
-          'Preparing the M2 questionnaire…',
-          'Creating this assessment\'s M2 research record. This happens once '
-              'per assessment.',
-          busy: true,
-        );
+        return _m2Notice('Preparing your questionnaire…', busy: true);
       case 'error':
         return _m2Notice(
-          'The M2 questionnaire could not be resolved',
-          _m2LinkError ?? 'The M2 service did not answer.',
-          action: _m2RetryInitialization
-              ? (
-                  'Retry initialization',
-                  () => _initializeM2Link(record.assessmentId),
-                )
-              : ('Try again', () => _resolveM2Link(record.assessmentId)),
+          "We couldn't prepare your questionnaire",
+          detail: 'Check your connection and try again. Your answers are safe.',
+          // Diagnostics stay in the DOM as data, never in the reader's copy.
+          diagnostics: <String, String>{
+            'data-error': ?_m2LinkError,
+            'data-retry': _m2RetryInitialization ? 'initialization' : 'lookup',
+          },
+          action: ('Try Again', () => _retryM2FromFailure(record.assessmentId)),
         );
       case 'unlinked':
-        return _m2Notice(
-          'This assessment has no M2 research record yet',
-          // The item count is a property of the instrument, which is not known
-          // until the link resolves. Naming a number here was wrong the moment
-          // a second instrument version existed, so the sentence describes the
-          // questionnaire instead of counting it.
-          'Initialize it to open the business-declaration questionnaire for '
-              'this assessment. Existing M2 records are not reused, and no '
-              'other assessment\'s answers are shown.',
-          action: (
-            'Initialize M2 questionnaire',
-            () => _initializeM2Link(record.assessmentId),
-          ),
-        );
+        return _m2EntryWelcome(record, property);
       default:
-        return _m2Notice(
-          'Resolving the M2 questionnaire…',
-          'Looking up the M2 research record linked to this assessment.',
-          busy: true,
-        );
+        return _m2Notice('Loading business details…', busy: true);
     }
   }
 
+  /// The welcome card shown only after the lookup proves this assessment has
+  /// no M2 record. No counts or durations are asserted: the instrument is
+  /// resolved only after initialization.
+  Component _m2EntryWelcome(
+    AssessmentRecord record,
+    CommercialProperty? property,
+  ) {
+    final propertyTitle = property?.title ?? 'Property ${record.propertyId}';
+    final propertyMeta = property == null
+        ? 'Linked to this assessment'
+        : '${property.id} · ${property.city}';
+    return div(classes: 'm2-entry__card', [
+      div(classes: 'm2-entry__icon', [Icon('description', size: 'sm')]),
+      h2(classes: 'm2-entry__title', [
+        Component.text('Tell us about your business'),
+      ]),
+      p(classes: 'm2-entry__intro', [
+        Component.text(
+          'Your answers help SiteWise identify relevant customer research '
+          'objectives and prepare a questionnaire for your proposed business.',
+        ),
+      ]),
+      div(classes: 'm2-entry__topics', [
+        _m2EntryTopic(
+          '01',
+          'Business concept',
+          'Your planned food and beverage business.',
+        ),
+        _m2EntryTopic(
+          '02',
+          'Target customers',
+          'The customers you intend to attract.',
+        ),
+        _m2EntryTopic(
+          '03',
+          'Pricing & budget',
+          'Your pricing plans and rental budget.',
+        ),
+        _m2EntryTopic(
+          '04',
+          'Business preparation',
+          'Your experience and research preparation.',
+        ),
+      ]),
+      div(classes: 'm2-entry__property', [
+        p(classes: 'm2-entry__property-label', [
+          Component.text('Selected property'),
+        ]),
+        p(classes: 'm2-entry__property-title', [Component.text(propertyTitle)]),
+        p(classes: 'm2-entry__property-meta', [Component.text(propertyMeta)]),
+      ]),
+      p(classes: 'm2-entry__note', [
+        Component.text(
+          'You can save your answers and return later. Choose an undecided '
+          'answer where available if your business plans are not final.',
+        ),
+      ]),
+      div(classes: 'm2-entry__actions', [
+        ActionButton(
+          'Start Questionnaire',
+          onClick: () => _initializeM2Link(record.assessmentId),
+        ),
+      ]),
+    ]);
+  }
+
+  Component _m2EntryTopic(String number, String title, String detail) =>
+      div(classes: 'm2-entry__topic', [
+        span(classes: 'm2-entry__topic-number', [Component.text(number)]),
+        div(classes: 'm2-entry__topic-copy', [
+          p(classes: 'm2-entry__topic-title', [Component.text(title)]),
+          p(classes: 'm2-entry__topic-detail', [Component.text(detail)]),
+        ]),
+      ]);
+
+  /// Loading and failure states replace the welcome card entirely. There is
+  /// never a premature action, and no backend wording reaches the reader.
   Component _m2Notice(
-    String title,
-    String body, {
+    String title, {
+    String? detail,
     bool busy = false,
+    Map<String, String> diagnostics = const {},
     (String, Future<void> Function())? action,
-  }) => div(classes: 'bdj-empty', [
-    p(classes: 'bdj-empty__title', [Component.text(title)]),
-    p(classes: 'bdj-empty__body', [Component.text(body)]),
-    if (busy) p(classes: 'small asw-muted', [Component.text('Working…')]),
-    if (action != null)
-      ActionButton(action.$1, variant: 'secondary', onClick: () => action.$2()),
-  ]);
+  }) => div(
+    classes: 'm2-entry__state',
+    attributes: <String, String>{'aria-live': 'polite', ...diagnostics},
+    [
+      if (busy)
+        span(
+          classes: 'm2-entry__spinner',
+          attributes: const {'role': 'status', 'aria-label': 'Loading'},
+          [],
+        ),
+      p(classes: 'm2-entry__state-title', [Component.text(title)]),
+      if (detail != null)
+        p(classes: 'm2-entry__state-detail', [Component.text(detail)]),
+      if (action != null)
+        ActionButton(
+          action.$1,
+          variant: 'secondary',
+          onClick: () => action.$2(),
+        ),
+    ],
+  );
 
   Future<void> _resolveM2Link(String assessmentId) async {
     if (_m2LinkFor != assessmentId) return;
+    if (_m2LinkStatus == 'loading' || _m2LinkStatus == 'initializing') return;
     final request = ++_m2LinkRequest;
     setState(() {
       _m2LinkStatus = 'loading';
@@ -3421,6 +3537,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     // clear `_m2LinkFor` between that render and the click, so binding here is
     // the difference between an actual POST and a silent no-op. The id is the
     // record's own id, never a caller-supplied assessment.
+    if (_m2LinkStatus == 'loading' || _m2LinkStatus == 'initializing') return;
     _m2LinkFor = assessmentId;
     final request = ++_m2LinkRequest;
     setState(() {
@@ -3454,6 +3571,22 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         _m2LinkStatus = 'error';
         _m2LinkError = _m2FailureText(error);
       });
+    }
+  }
+
+  /// Retry from the failure card.
+  ///
+  /// An initialization may have succeeded remotely before the response was
+  /// lost, so the read-only lookup always goes first. Only a confirmed
+  /// `unlinked` result justifies another POST; a `linked` result opens the
+  /// saved questionnaire and an unresolved lookup stays a retryable lookup.
+  Future<void> _retryM2FromFailure(String assessmentId) async {
+    if (_m2LinkStatus == 'loading' || _m2LinkStatus == 'initializing') return;
+    _m2LinkFor = assessmentId;
+    await _resolveM2Link(assessmentId);
+    if (!mounted || _m2LinkFor != assessmentId) return;
+    if (_m2LinkStatus == 'unlinked') {
+      await _initializeM2Link(assessmentId);
     }
   }
 
@@ -4907,8 +5040,12 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         // on, so this parameter widens what is *described* — never what is
         // authorized. Every row's admission block stays `HELD`.
         questionCharts: bundle?.questionCharts,
-        onRefreshReport: () => setState((){_reportFuture=null;_objectiveExecutionMessage=null;}),
-        onPrepareObjectiveExplanation: () => _prepareObjectiveExplanation(record),
+        onRefreshReport: () => setState(() {
+          _reportFuture = null;
+          _objectiveExecutionMessage = null;
+        }),
+        onPrepareObjectiveExplanation: () =>
+            _prepareObjectiveExplanation(record),
         objectiveExecutionMessage: _objectiveExecutionMessage,
         // RP-13: the confirmed business description this assessment is
         // bound to. `null` when the read failed, which leaves section 02 in

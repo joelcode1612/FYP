@@ -7,6 +7,7 @@ import '../../../core/config/cq_development_access.dart';
 import 'package:fyp/features/assessment/presentation/viewmodels/cq_view_model.dart';
 import 'package:fyp/features/assessment/presentation/cq_error_message.dart';
 import 'package:fyp/features/assessment/presentation/widgets/cq_ui_primitives.dart';
+import 'questionnaire_screen.dart';
 import 'synthetic_inspection_page.dart';
 
 /// UI-only refresh of the existing authenticated invitation workflow.
@@ -114,17 +115,43 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
   }
 
   Future<void> _open(CqInvitation invitation) async {
+    if (busy) return;
     setState(() => busy = true);
     try {
-      final session = invitation.sessionId == null
-          ? await ref.read(cqRepositoryProvider).start(invitation, 'EN')
-          : await ref.read(cqRepositoryProvider).read(invitation.sessionId!);
-      if (mounted) {
-        await Navigator.of(
-          context,
-        ).pushNamed(AppRoutes.assessmentQuestionnaire, arguments: session.id);
+      final repository = ref.read(cqRepositoryProvider);
+      if (invitation.sessionId == null) {
+        final session = await repository.start(invitation, 'EN');
+        if (mounted) {
+          await Navigator.of(context).pushNamed(
+            AppRoutes.assessmentQuestionnaire,
+            arguments: session.id,
+          );
+        }
+      } else if (invitation.sessionSummary.state ==
+          CqInvitationState.paused) {
+        // Reuse the exact persisted id. The page verifies PAUSED before it
+        // calls the existing resume operation; no second session is created.
+        if (mounted) {
+          await Navigator.of(context).pushNamed(
+            AppRoutes.assessmentQuestionnaire,
+            arguments: CqSessionRouteArgs(
+              invitation.sessionId!,
+              resumeOnLoad: true,
+            ),
+          );
+        }
+      } else {
+        final session = await repository.read(invitation.sessionId!);
+        if (mounted) {
+          await Navigator.of(context).pushNamed(
+            AppRoutes.assessmentQuestionnaire,
+            arguments: session.id,
+          );
+        }
       }
-      await _load();
+      // Returning from pause, completion or viewing re-reads the authoritative
+      // invitation list so the card status is never a stale local guess.
+      if (mounted) await _load(silent: true);
     } on AppFailure catch (e) {
       logCqFailure('invitation open', e);
       if (mounted) {
@@ -140,6 +167,58 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  ({String detail, String action, IconData icon, bool enabled})
+  _cardPresentation(CqInvitation invitation) {
+    final summary = invitation.sessionSummary;
+    return switch (summary.state) {
+      CqInvitationState.notStarted => (
+        detail: 'Ready to start.',
+        action: 'Start questionnaire',
+        icon: Icons.play_arrow_rounded,
+        enabled: true,
+      ),
+      CqInvitationState.inProgress => (
+        detail: 'In progress. Continue from your saved question.',
+        action: 'Continue questionnaire',
+        icon: Icons.arrow_forward_rounded,
+        enabled: true,
+      ),
+      CqInvitationState.paused => (
+        detail:
+            'Paused — ${summary.savedAnswerCount} saved answers retained.',
+        action: 'Resume questionnaire',
+        icon: Icons.play_circle_outline_rounded,
+        enabled: true,
+      ),
+      CqInvitationState.submitted => (
+        detail: summary.lifecycleStatus == 'EVIDENCE_INSUFFICIENT'
+            ? 'Submitted — evidence incomplete. ${summary.savedAnswerCount} saved answers.'
+            : 'Submitted. ${summary.savedAnswerCount} saved answers.',
+        action: 'View submission',
+        icon: Icons.visibility_outlined,
+        enabled: true,
+      ),
+      CqInvitationState.screenedOut => (
+        detail: 'Participation ended. No completion claim is made.',
+        action: 'View outcome',
+        icon: Icons.block_rounded,
+        enabled: invitation.sessionId != null,
+      ),
+      CqInvitationState.withdrawn => (
+        detail: 'Participation withdrawn.',
+        action: 'Withdrawn',
+        icon: Icons.exit_to_app_outlined,
+        enabled: false,
+      ),
+      CqInvitationState.unavailable => (
+        detail: 'This questionnaire is currently unavailable.',
+        action: 'Unavailable',
+        icon: Icons.error_outline,
+        enabled: false,
+      ),
+    };
   }
 
   @override
@@ -166,35 +245,36 @@ class _CqInvitationsPageState extends ConsumerState<CqInvitationsPage> {
           tone: CqNoticeTone.warning,
           messageKey: const Key('cq-invitations-state'),
         ),
-      for (final invitation in invitations)
-        CqPanel(
+      ...invitations.map((invitation) {
+        final card = _cardPresentation(invitation);
+        return CqPanel(
           title: invitation.title,
           icon: Icons.assignment_outlined,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                // A non-null sessionId proves a session exists, nothing more.
-                // The API does not expose its state, so this must not say
-                // "resume" — that would promise a resume for a questionnaire
-                // the respondent has already submitted. Opening it is always
-                // safe: the server returns whatever the session actually is.
-                invitation.sessionId == null
-                    ? 'Ready to start.'
-                    : 'You have already opened this questionnaire.',
+                card.detail,
+                key: ValueKey(
+                  'cq-invitation-status-${invitation.sessionId ?? "new"}',
+                ),
                 style: const TextStyle(color: CqUiColors.secondary),
               ),
               const SizedBox(height: 14),
               CqFullWidthAction(
-                text: invitation.sessionId == null ? 'Start' : 'Open',
-                icon: invitation.sessionId == null
-                    ? Icons.play_arrow_rounded
-                    : Icons.arrow_forward_rounded,
-                onPressed: busy ? null : () => _open(invitation),
+                text: card.action,
+                icon: card.icon,
+                actionKey: ValueKey(
+                  'cq-invitation-action-${invitation.sessionId ?? "new"}',
+                ),
+                onPressed: busy || !card.enabled
+                    ? null
+                    : () => _open(invitation),
               ),
             ],
           ),
-        ),
+        );
+      }),
       for (final run in developerRuns)
         CqPanel(
           title: 'Developer-only synthetic inspection',

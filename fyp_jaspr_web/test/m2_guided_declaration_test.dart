@@ -282,7 +282,12 @@ void main() {
 
     expect(find.text('Planned products'), findsOneComponent);
     expect(find.text('Service formats'), findsOneComponent);
-    expect(find.text('Monthly rental limit'), findsOneComponent);
+    expect(find.text('Monthly Rental Budget'), findsOneComponent);
+    await tester.click(_button('Monthly Rental Budget'));
+    await tester.pump();
+    expect(find.text('Maximum Monthly Rent'), findsOneComponent);
+    expect(find.text('RM 2,000'), findsOneComponent);
+    expect(find.text('Clear input'), findsOneComponent);
     // Sections start closed; opening one reveals only that section's fields.
     expect(find.text('Planned product categories'), findsNothing);
     await tester.click(_button('Planned products'));

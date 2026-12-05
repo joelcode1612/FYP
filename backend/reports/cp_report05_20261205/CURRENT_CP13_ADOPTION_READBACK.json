@@ -1,0 +1,455 @@
+{
+  "candidate_ids": [
+    "3ab42e08-3ab4-4e5f-84f0-1acf4171d8fe",
+    "702ed90a-9763-4408-ad0c-fa2dd083abd0",
+    "36808f85-bcba-4f6f-bc64-bef9a5173e62",
+    "962b44f0-a16c-47df-a3fb-a8daebefe247",
+    "0bf5d716-912e-466d-a83d-79b7a95adc9a",
+    "5681431e-a32e-4b85-9abc-7ff4880a8508",
+    "ead82ee6-5077-46f8-a9cf-2d9615507e3c",
+    "83d35dba-a337-452e-aa0a-bccd4595b840",
+    "aad4476c-e1ab-4fe4-8ce5-90fdb5a0c08f",
+    "4a7ca54d-900f-470c-bee9-406992e61cdc",
+    "fcf7ca79-0e3a-47cb-b663-25eed757417e"
+  ],
+  "independent_confirmations": [
+    {
+      "confirmation_event_id": "cd978b65-f3ff-422c-be44-da56118523d5",
+      "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "f9af316e-4e41-4664-8f1c-4edb2b4757f7",
+      "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "2c32c8af-bb35-4694-8bcb-f4a84da0e57d",
+      "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "35d41828-9dbf-4cb7-8441-a5447249072c",
+      "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "6218d6b5-f2e7-4b04-ad8c-9cdcfdd7934b",
+      "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "36e16d76-9c57-476c-b4ed-10e699446b45",
+      "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "2c6e1422-d7a1-4116-9437-dcfc83194112",
+      "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "cd6b40a8-e701-4f4a-a548-96bdc69aee50",
+      "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "a54fed86-82cc-40ac-89d6-54cc2ca74c45",
+      "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "35cd1809-26ec-4f10-851a-77de238ec1eb",
+      "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    },
+    {
+      "confirmation_event_id": "8cc5c5a2-3311-49d2-a903-2dd5e238cdb5",
+      "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+      "independent_confirmed": true,
+      "candidate_status": "UNDER_REVIEW",
+      "conditional_rule_created": false,
+      "fielding_authorized": false
+    }
+  ],
+  "assembled": {
+    "ready": true,
+    "blockers": [],
+    "bundle": {
+      "design": {
+        "configuration_id": "POOL:c38de2f6c3b499bbff310761bf88d1c4e5fe9f16533b6b9752568451364c3fa3",
+        "revision": 14,
+        "start": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+        "questions": [
+          {
+            "question_id": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+            "codes": [
+              "OTHER_BEVERAGES",
+              "CAKES_AND_DESSERTS",
+              "BREAD_AND_PASTRIES",
+              "SNACKS",
+              "NO_PREFERENCE",
+              "NONE_OF_THESE",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "OTHER_BEVERAGES",
+              "CAKES_AND_DESSERTS",
+              "BREAD_AND_PASTRIES",
+              "SNACKS",
+              "NO_PREFERENCE",
+              "NONE_OF_THESE",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+            "codes": [
+              "NOT_AT_ALL_INTERESTED",
+              "SLIGHTLY_INTERESTED",
+              "MODERATELY_INTERESTED",
+              "VERY_INTERESTED",
+              "EXTREMELY_INTERESTED",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "NOT_AT_ALL_INTERESTED",
+              "SLIGHTLY_INTERESTED",
+              "MODERATELY_INTERESTED",
+              "VERY_INTERESTED",
+              "EXTREMELY_INTERESTED",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+            "codes": [
+              "TAKEAWAY",
+              "DELIVERY",
+              "EITHER_EQUALLY",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "TAKEAWAY",
+              "DELIVERY",
+              "EITHER_EQUALLY",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+            "codes": [
+              "VERY_UNINTERESTED",
+              "SOMEWHAT_UNINTERESTED",
+              "NEITHER",
+              "SOMEWHAT_INTERESTED",
+              "VERY_INTERESTED",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "VERY_UNINTERESTED",
+              "SOMEWHAT_UNINTERESTED",
+              "NEITHER",
+              "SOMEWHAT_INTERESTED",
+              "VERY_INTERESTED",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+            "codes": [
+              "OFFICE_WORKER",
+              "NOT_OFFICE_WORKER",
+              "PREFER_NOT_TO_SAY"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "OFFICE_WORKER",
+              "NOT_OFFICE_WORKER",
+              "PREFER_NOT_TO_SAY"
+            ]
+          },
+          {
+            "question_id": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+            "codes": [
+              "VERY_DIFFICULT",
+              "SOMEWHAT_DIFFICULT",
+              "NEITHER_EASY_NOR_DIFFICULT",
+              "SOMEWHAT_EASY",
+              "VERY_EASY",
+              "CANNOT_JUDGE"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "VERY_DIFFICULT",
+              "SOMEWHAT_DIFFICULT",
+              "NEITHER_EASY_NOR_DIFFICULT",
+              "SOMEWHAT_EASY",
+              "VERY_EASY",
+              "CANNOT_JUDGE"
+            ]
+          },
+          {
+            "question_id": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+            "codes": [
+              "CONCEPT",
+              "USUAL_ALTERNATIVE",
+              "NO_USUAL_ALTERNATIVE",
+              "NEITHER",
+              "UNSURE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "CONCEPT",
+              "USUAL_ALTERNATIVE",
+              "NO_USUAL_ALTERNATIVE",
+              "NEITHER",
+              "UNSURE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+            "codes": [
+              "ITEM_PRICE",
+              "SIZE_PORTION",
+              "MANDATORY_CHARGES",
+              "TAXES_FEES",
+              "DELIVERY_FEE",
+              "MIN_ORDER",
+              "PROMO_CONDITIONS",
+              "ALL_LISTED",
+              "NONE_NEEDED",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "ITEM_PRICE",
+              "SIZE_PORTION",
+              "MANDATORY_CHARGES",
+              "TAXES_FEES",
+              "DELIVERY_FEE",
+              "MIN_ORDER",
+              "PROMO_CONDITIONS",
+              "ALL_LISTED",
+              "NONE_NEEDED",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+            "codes": [
+              "EXISTING_CAFE",
+              "OTHER_EXISTING_FNB_OUTLET",
+              "NO_USUAL_ALTERNATIVE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "EXISTING_CAFE",
+              "OTHER_EXISTING_FNB_OUTLET",
+              "NO_USUAL_ALTERNATIVE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+            "codes": [
+              "NOT_AT_ALL_IMPORTANT",
+              "SLIGHTLY_IMPORTANT",
+              "MODERATELY_IMPORTANT",
+              "VERY_IMPORTANT",
+              "EXTREMELY_IMPORTANT",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "NOT_AT_ALL_IMPORTANT",
+              "SLIGHTLY_IMPORTANT",
+              "MODERATELY_IMPORTANT",
+              "VERY_IMPORTANT",
+              "EXTREMELY_IMPORTANT",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ]
+          },
+          {
+            "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+            "codes": [
+              "PARKING",
+              "TRAFFIC",
+              "TRANSIT",
+              "WALK_DIST",
+              "SAFETY",
+              "NONE",
+              "CANNOT_JUDGE"
+            ],
+            "required": false,
+            "applicability": [],
+            "resolution_codes": [
+              "PARKING",
+              "TRAFFIC",
+              "TRANSIT",
+              "WALK_DIST",
+              "SAFETY",
+              "NONE",
+              "CANNOT_JUDGE"
+            ]
+          }
+        ],
+        "transitions": [
+          {
+            "source": "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+            "destination": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+            "conditions": []
+          },
+          {
+            "source": "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec",
+            "destination": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+            "conditions": []
+          },
+          {
+            "source": "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008",
+            "destination": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+            "conditions": []
+          },
+          {
+            "source": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+            "destination": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+            "conditions": []
+          },
+          {
+            "source": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+            "destination": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+            "conditions": []
+          },
+          {
+            "source": "v7:912aed5c-117f-592c-be56-23dbb064d2c5",
+            "destination": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+            "conditions": []
+          },
+          {
+            "source": "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+            "destination": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+            "conditions": []
+          },
+          {
+            "source": "v7:b6a9e66b-9725-543b-bc55-587372e13b67",
+            "destination": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+            "conditions": []
+          },
+          {
+            "source": "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189",
+            "destination": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+            "conditions": []
+          },
+          {
+            "source": "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa",
+            "destination": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+            "conditions": []
+          },
+          {
+            "source": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+            "destination": "POOL_COMPLETE",
+            "conditions": []
+          }
+        ],
+        "terminals": [
+          {
+            "terminal_id": "POOL_COMPLETE",
+            "kind": "NORMAL_COMPLETE",
+            "reason": "All applicable confirmed-pool questions resolved.",
+            "policy_id": ""
+          }
+        ],
+        "version": "ar-transition-test/1"
+      },
+      "design_digest": "43d2333f7359656632e25403baa96b1b97932b033287ce96ce946d1506359100",
+      "context_digest": "dd818827e3b03a5cf6ca469ac6035a68e0300f6b2041a72a6407ad0636d57733",
+      "question_versions": {
+        "v7:4849fd63-0072-5ab8-a7e3-1a885dbc668d": "f90c9e1848201184e43fd105d73edc75f3a0efafdfc3da3b59b82f78c22c0e29",
+        "v7:78d3c3fc-342f-5e4c-aceb-e13b951c19ec": "9256eaa6af2c47d25791ba36ac84585cd0dd752e627aa319765f9c64d1e81d0c",
+        "v7:0ff44e7c-2182-58ff-86f6-f92ba53a1008": "aff59347189d1514c1db457c54e682648163a471ebb2366f97afd9a494eb53a0",
+        "v7:86ff52ce-581b-563c-8362-0b6881ac7159": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d",
+        "v7:f32d2f67-da5e-5236-84b6-5917abe58578": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce",
+        "v7:912aed5c-117f-592c-be56-23dbb064d2c5": "97c72902f03ba60683cca70182ca61288ae643006c9986aac1b525635d402aa0",
+        "v7:fff75dd7-f18f-5348-a4d5-5f5c248d1211": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+        "v7:b6a9e66b-9725-543b-bc55-587372e13b67": "fd2a4ca21e9d0105dc5b922994af520e0ce85e95aacdb800a9263ca81f922f0b",
+        "v7:b8d27cd5-57be-5ce6-b4c2-5146f891c189": "c15b7c03c9e06fcb6f188fb9e6e8f1f5319fcf07bbe8e25b592e92b791952a33",
+        "v7:70352098-e3f4-58d7-bc08-c2c3cf375ffa": "bf4d37e5550ac0a35166f33284515fba06c82990011f4020f915f3a5239f25bd",
+        "v7:b2a78522-53fc-5505-8e62-7e22dae945b0": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca"
+      },
+      "adoption_ids": [
+        "cd978b65-f3ff-422c-be44-da56118523d5",
+        "f9af316e-4e41-4664-8f1c-4edb2b4757f7",
+        "2c32c8af-bb35-4694-8bcb-f4a84da0e57d",
+        "35d41828-9dbf-4cb7-8441-a5447249072c",
+        "6218d6b5-f2e7-4b04-ad8c-9cdcfdd7934b",
+        "36e16d76-9c57-476c-b4ed-10e699446b45",
+        "2c6e1422-d7a1-4116-9437-dcfc83194112",
+        "cd6b40a8-e701-4f4a-a548-96bdc69aee50",
+        "a54fed86-82cc-40ac-89d6-54cc2ca74c45",
+        "35cd1809-26ec-4f10-851a-77de238ec1eb",
+        "8cc5c5a2-3311-49d2-a903-2dd5e238cdb5"
+      ],
+      "pool_confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+      "fielding_authorized": false
+    }
+  }
+}

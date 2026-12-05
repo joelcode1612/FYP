@@ -1,3 +1,7 @@
+> LATEST AUTHORITATIVE UPDATE: see CURRENT_SYSTEM_COMPLETION_AND_DEMONSTRATION_STATUS.md. CP12 confirmed11/11, QG43/45, holds0; CP13 executed/reviewed; CP14 EGD_CS_READY_SET/1 adopted; CP15 published release889cb1ae-4628-5365-b968-6db9aa35f96d and Android current-run screen verified; CP16 persisted10 automated submissions,11 EE01 snapshots/charts and3 validated genuine technical AI explanations. Actual web report rendering and manual owner acceptance remain pending. Original manual session WITHDRAWN; preserve it. Security acceptance DEFERRED_BY_OWNER. Older snapshots below are historical, not current blockers.
+
+> CURRENT AUTHORITATIVE STATUS: see CURRENT_SYSTEM_COMPLETION_AND_DEMONSTRATION_STATUS.md. All11 slots are approved AND confirmed with persisted owner expectations; unresolved slots0; QG43/45; holds0. CP13 actual call and11 reviewed independent dispositions persisted. CP14 catalogue and EGD_CS_READY_SET/1 policy adopted. Current release blocked by CQ_PUBLICATION_TARGET_UNVERIFIED: publisher DSN absent and existing publisher role NOLOGIN. Earlier missing-slot/expectation snapshots below are retained historical evidence, not current blockers. CP15/16 live customer/report demonstration and owner acceptance remain pending.
+
 
 ## Owner visibility directive — OR-01 through OR-06
 
@@ -20,3 +24,13 @@ LATEST OR-02 CRITICAL_FAILURE: campaign 74918940-b4c5-4b67-968b-ce0f94d7b06a pre
 
 OR-01 INFORMATIONAL: backend and PostgreSQL reachable; revision 14 / BCB current; 11-slot / 33-dispatch manifest ready with no holds. Authenticated execution BLOCKED by missing browser-control native pipe; saved owner-run real-session script is available. No consent/cloud dispatch performed. CP12 IN_PROGRESS; OR-02–OR-06 pending. See ADAPTIVE_DELIVERY_PROGRESS.md for evidence, affected files and next work. This update does not supersede the continuous development authorization.
 
+
+
+## Latest CP12 correction and independent-report reconciliation
+
+All11 measurement slots have approved traceable development versions; unresolved measurement slots=0. Full current pool is not yet confirmed: existing Stage4 confirmation requires missing owner expected responses (V7_OWNER_INTENTION_REQUIRED). Owner input requested; no expectation fabricated. QG consumption remains43/45; no extra cloud dispatch. Final O05/AO03 corrected children and report-by-report classifications are in INDEPENDENT_REPORT_RECONCILIATION.md and ELEVEN_APPROVED_QUESTIONS_FOR_CONFIRMATION.md. CP13 awaits confirmed pool; CP14 awaits actual current design. CP15 local integration report is absent and owned by independent local agent; CP15/16 live release/acceptance remain pending. No runtime counter or duplicate EGD/routing implementation added.
+
+
+## P0 responsibility split — 2026-12-06
+
+Local-agent handover prepared: LOCAL_AGENT_P0_DELEGATION.md. Distribution to the existing second account, fresh preserved owner attempt, database/concurrency checks and CP15 integration report remain LOCAL_AGENT_PENDING. Codex report visual verification remains BLOCKED_EXTENSION_UI; no screenshots claimed. Five existing hermetic routing-hook fixture checks PASS, explicitly not persisted integrated journeys (CURRENT_EXISTING_ADAPTIVE_FIXTURE_VERIFICATION.json). No new QG, publication or AI explanation requests. Details and requirements caveats: CURRENT_SYSTEM_COMPLETION_AND_DEMONSTRATION_STATUS.md. Owner acceptance remains PENDING; security acceptance DEFERRED_BY_OWNER.

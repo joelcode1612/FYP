@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_logic/shared_logic.dart';
@@ -7,8 +9,10 @@ import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
 import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
 import 'package:fyp/features/property_management/domain/entities/agent_workflow.dart';
+import 'package:fyp/features/property_management/data/provider_workspace_service.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart'
     show ProviderListing, isMfaRequired;
+import 'package:fyp/features/property_management/presentation/widgets/inspection_request_ui.dart';
 import 'package:fyp/shared/presentation/components/m3_kit.dart';
 import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
 import 'package:fyp/shared/presentation/components/provider_ui.dart';
@@ -532,6 +536,101 @@ class _VerificationCard extends StatefulWidget {
 
 class _VerificationCardState extends State<_VerificationCard> {
   bool _expanded = false;
+  bool _busy = false;
+
+  /// The authorized response operations already bump the shared listings
+  /// revision, so the page's existing listener invalidates this queue. This
+  /// guard only prevents a second request while one is in flight.
+  Future<void> _respondToRequest({required bool accept}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final decision = accept
+          ? await AgentAssignmentDialogs.accept(context)
+          : await AgentAssignmentDialogs.decline(context);
+      if (!mounted || decision == null || !decision.confirmed) return;
+      final note = decision.note?.trim() ?? '';
+      if (!accept && note.length < 2) return;
+      await ProviderWorkspaceService.inspectionCommand(
+        widget.row.listing.id,
+        accept ? 'accept' : 'decline',
+        accept ? const <String, dynamic>{} : {'reason': note},
+      );
+      if (!mounted) return;
+      if (accept) {
+        // Only a confirmed backend acceptance may open the verification
+        // screen; a failed POST never gets here and never navigates.
+        widget.onOpen(agentVerificationRoute, arguments: widget.row.listing.id);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            readableFailure(
+              error,
+              fallback: accept
+                  ? 'The assignment could not be accepted.'
+                  : 'The assignment could not be declined.',
+            ),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _cardActions(ProviderListing listing, AgentWorkflow workflow) {
+    final actions = agentVerificationCardActions(workflow);
+    if (actions.isEmpty) {
+      return const Text(
+        'Read-only · Editing is closed for this verification state.',
+        style: TextStyle(
+          fontFamily: kFontFamily,
+          fontSize: 14,
+          height: 1.4,
+          color: SitewiseM3.muted,
+        ),
+      );
+    }
+    return ProviderCardActions(
+      actions: [
+        for (final action in actions)
+          ProviderCardAction(
+            label: action.label,
+            icon: switch (action) {
+              AgentVerificationCardAction.reject => Icons.close_rounded,
+              AgentVerificationCardAction.accept => Icons.check_rounded,
+              AgentVerificationCardAction.continueVerification =>
+                Icons.arrow_forward_rounded,
+            },
+            emphasis: switch (action) {
+              AgentVerificationCardAction.accept ||
+              AgentVerificationCardAction.continueVerification =>
+                ProviderCardActionEmphasis.primary,
+              AgentVerificationCardAction.reject =>
+                ProviderCardActionEmphasis.secondary,
+            },
+            onPressed: _busy
+                ? null
+                : switch (action) {
+                    AgentVerificationCardAction.reject => () => unawaited(
+                      _respondToRequest(accept: false),
+                    ),
+                    AgentVerificationCardAction.accept => () => unawaited(
+                      _respondToRequest(accept: true),
+                    ),
+                    AgentVerificationCardAction.continueVerification =>
+                      () => widget.onOpen(
+                        agentVerificationRoute,
+                        arguments: listing.id,
+                      ),
+                  },
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -640,29 +739,7 @@ class _VerificationCardState extends State<_VerificationCard> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (task.actionLabel != null)
-                    ProviderCardActions(
-                      actions: [
-                        ProviderCardAction(
-                          label: task.actionLabel!,
-                          icon: Icons.arrow_forward_rounded,
-                          onPressed: () =>
-                              widget.onOpen(task.route, arguments: listing.id),
-                          emphasis: ProviderCardActionEmphasis.primary,
-                        ),
-                      ],
-                    )
-                  else
-                    const Text(
-                      'Read-only · Editing is closed for this verification '
-                      'state.',
-                      style: TextStyle(
-                        fontFamily: kFontFamily,
-                        fontSize: 14,
-                        height: 1.4,
-                        color: SitewiseM3.muted,
-                      ),
-                    ),
+                  _cardActions(listing, AgentWorkflow.of(listing)),
                   if (hasDetails) ...[
                     const SizedBox(height: 4),
                     TextButton.icon(

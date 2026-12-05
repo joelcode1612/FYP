@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Stage 4 expected answers — before</title>
+<link rel="stylesheet" href="../web/sitewise_stage4_question_development.css" />
+<style>
+  body { margin: 0; background: #f4f7fb; }
+  .stage { width: 640px; padding: 24px; }
+  .capture-note {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-left: 4px solid #b45309;
+    background: #fff7ed;
+    color: #7c2d12;
+    font: 13px/1.5 system-ui, 'Segoe UI', sans-serif;
+  }
+  /* Restore the pre-correction option presentation on top of the live sheet. */
+  .before-scope .s4d .question .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .before-scope .s4d .question .choice {
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    min-height: 42px;
+  }
+  .before-scope .s4d .question .choice-mark { margin-top: 0; }
+  .before-scope .s4d .question .choice-code {
+    display: block;
+    flex: 0 0 34px;
+    min-width: 34px;
+    font-weight: 700;
+    font-size: 12px;
+    color: #475569;
+  }
+</style>
+</head>
+<body>
+<div class="stage before-scope">
+  <p class="capture-note">
+    BEFORE · Interactive visual prototype. Option selections are local demonstrations; no answers are persisted.
+    The internal option code and the answer label compete for the same row.
+  </p>
+  <div class="s4d">
+    <article class="question" aria-label="Question 4">
+      <div class="qtop">
+        <strong class="qnumber">Question 4</strong>
+        <span class="qformat">Multiple choice</span>
+        <span class="qreview-status pending">Pending review</span>
+      </div>
+      <div class="qbody">
+        <h4>O03 — Price Acceptability</h4>
+        <p class="qprov">
+          For a proposed café in Johor Bahru offering coffee and tea, other beverages, and bread and pastries:
+          before judging whether an item is good value, which price information would you need to see?
+          Select all that apply.
+        </p>
+        <div class="qmeta">
+          <span>Price Acceptability</span>
+          <span>Pricing exploration</span>
+        </div>
+      </div>
+      <p class="qintention complete">Expected answer completed</p>
+      <details class="qoptions" open>
+        <summary>Response options &amp; expected answer · completed</summary>
+        <p class="hint">
+          Choose the answer you expect customers to give. This planning answer is not a customer response or research evidence.
+        </p>
+        <div class="choices" role="group" aria-label="Expected answer for question 4">
+          <button class="choice is-chosen" type="button" role="checkbox" aria-checked="true" aria-label="ITEM_PRICE — The price of the specific item I would order">
+            <span class="choice-mark square" aria-hidden="true">✓</span>
+            <span class="choice-code">ITEM_PRICE</span>
+            <span>The price of the specific item I would order</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="MANDATORY_CHARGES_TOTAL — Whether any additional mandatory charges apply, and the total I would pay">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-code">MANDATORY_CHARGES_TOTAL</span>
+            <span>Whether any additional mandatory charges apply, and the total I would pay</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="DINE_IN_TAKEAWAY — Whether the price differs between dine-in and takeaway">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-code">DINE_IN_TAKEAWAY</span>
+            <span>Whether the price differs between dine-in and takeaway</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="PORTION_SIZE — The portion or serving size that the price covers">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-code">PORTION_SIZE</span>
+            <span>The portion or serving size that the price covers</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="PRICE_RANGE_BY_CATEGORY — The typical price range across different drinks and food categories">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-code">PRICE_RANGE_BY_CATEGORY</span>
+            <span>The typical price range across different drinks and food categories</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="NO_FURTHER_PRICE_INFO — I would not need any further price information">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-code">NO_FURTHER_PRICE_INFO</span>
+            <span>I would not need any further price information</span>
+          </button>
+          <button class="choice" type="button" role="checkbox" aria-checked="false" aria-label="NOT_SURE_CANNOT_JUDGE — Not sure / cannot judge">
+            <span class="choice-mark square" aria-hidden="true"></span>
+            <span class="choice-code">NOT_SURE_CANNOT_JUDGE</span>
+            <span>Not sure / cannot judge</span>
+          </button>
+        </div>
+      </details>
+    </article>
+  </div>
+</div>
+</body>
+</html>

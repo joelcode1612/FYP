@@ -367,9 +367,24 @@ def review_detail(property_id: int, session: DbSession, admin: AdminUser) -> dic
     return payload
 
 
+@staff_router.get("/location-intelligence/worker")
+def location_intelligence_worker(admin: AdminUser) -> dict:
+    """Dedicated readiness for the Expanded64 measurement worker.
+
+    This is deliberately separate from ``/api/v1/health``: a healthy API can
+    still have no enrichment thread, no queue table or no configured raster
+    set. The admin panel uses this contract to explain why a queued recovery
+    action cannot progress, without changing the general liveness verdict.
+    """
+    from sitewise.services.expanded64_worker import status
+
+    return status()
+
+
 @staff_router.get("/{property_id}/location-intelligence")
 def location_intelligence_status(property_id: int, session: DbSession, admin: AdminUser) -> dict:
-    from sitewise.services.expanded64_enrichment import persisted_association
+    from sitewise.services.expanded64_enrichment import location_intelligence_projection
+    from sitewise.services.expanded64_worker import status as worker_status
     from sitewise.services.property_location_service import address_is_geocodable
     from sqlalchemy import text
 
@@ -379,7 +394,16 @@ def location_intelligence_status(property_id: int, session: DbSession, admin: Ad
     ), {"id": property_id}).first()
     if coordinates is None:
         raise HTTPException(status_code=404, detail="Property not found.")
-    payload = persisted_association(session, property_id, *coordinates[:2])
+    # Serve one coherent projection: every measurement with its own
+    # state/reason, plus the genuine prediction and explanation produced from
+    # that exact fenced vector. A measurement-only read would overwrite the
+    # review detail's score with null and make the panel report "not
+    # available" even when inference succeeded.
+    payload = location_intelligence_projection(
+        session, property_id, *coordinates[:2],
+        address_validation_status=coordinates[2],
+    )
+    payload["worker"] = worker_status()
     # Reported so the reviewer can tell "never queued" from "queued but the
     # address verdict was not server-derived".
     payload["address_validation_status"] = coordinates[2]

@@ -1,3 +1,7 @@
+> LATEST AUTHORITATIVE UPDATE: see CURRENT_SYSTEM_COMPLETION_AND_DEMONSTRATION_STATUS.md. CP12 confirmed11/11, QG43/45, holds0; CP13 executed/reviewed; CP14 EGD_CS_READY_SET/1 adopted; CP15 published release889cb1ae-4628-5365-b968-6db9aa35f96d and Android current-run screen verified; CP16 persisted10 automated submissions,11 EE01 snapshots/charts and3 validated genuine technical AI explanations. Actual web report rendering and manual owner acceptance remain pending. Original manual session WITHDRAWN; preserve it. Security acceptance DEFERRED_BY_OWNER. Older snapshots below are historical, not current blockers.
+
+> CURRENT AUTHORITATIVE STATUS: see CURRENT_SYSTEM_COMPLETION_AND_DEMONSTRATION_STATUS.md. All11 slots are approved AND confirmed with persisted owner expectations; unresolved slots0; QG43/45; holds0. CP13 actual call and11 reviewed independent dispositions persisted. CP14 catalogue and EGD_CS_READY_SET/1 policy adopted. Current release blocked by CQ_PUBLICATION_TARGET_UNVERIFIED: publisher DSN absent and existing publisher role NOLOGIN. Earlier missing-slot/expectation snapshots below are retained historical evidence, not current blockers. CP15/16 live customer/report demonstration and owner acceptance remain pending.
+
 # Owner checklist — CP11–CP16
 
 Next planned milestone: RD-01–RD-14 Stage 4 workflow reassignment and Stage 5 redesign, registered PENDING_PREREQUISITES in RD_STAGE4_STAGE5_MILESTONE.md. It does not replace or renumber CP11–CP16. Do not begin the full redesign until all listed core integration gates pass. Genuine authorized cloud calls are required for live LLM acceptance; no new isolated environment.
@@ -41,6 +45,7 @@ Updated at the CP11 proposal / CP12 investigation milestone on 5 December 2026. 
 
 ## CP15 — Adaptive questionnaire demonstration
 
+- [x] Enforce the confirmed-pool maximum of 15 questions — implemented at selection, pool build, AR context and release boundaries; 9 hermetic tests pass. This is not a respondent-time budget.
 - [ ] Prepare authorized synthetic questionnaire release — proposal ready; actual release and write authorization absent.
 - [ ] Demonstrate screen-out — technical transition tests pass; actual release pending.
 - [ ] Demonstrate conditional branching — technical transition tests pass; actual release pending.
@@ -121,3 +126,8 @@ Continuous execution remains authorized, with mandatory visible review milestone
 Classify updates INFORMATIONAL, REVIEW_AVAILABLE, OWNER_DECISION_REQUIRED, BLOCKED or CRITICAL_FAILURE. Continue authorized reversible work during owner review. Pause only affected work for changed research constructs/architecture, destructive operations, exceeded cloud scope, critical validation defects or activity beyond authorization. Each milestone records previous/current checkpoint status, actual versus expected result, evidence, V&V, limitations, affected entities/files, decision if any and next work. Historical authorization is superseded only as explicitly recorded; evidence is never rewritten.
 
 Current OR-01: BLOCKED for fresh authenticated execution verification. Latest CUA inventory returned no browser-extension connections although Chrome is running; native fallback returned minimized-window failure. Earlier successful extension readback is historical, not proof of current control availability. Terminal socket restriction remains previously observed. No QG dispatch, confirmation, routing campaign or synthetic write was performed during this attempt. CP12 remains IN_PROGRESS; no new PASS. Reconnect browser extension to continue actual authenticated workflow. Preserve installed A/B/C and existing policies; do not repeat migrations.
+
+
+## Latest CP12 correction and independent-report reconciliation
+
+All11 measurement slots have approved traceable development versions; unresolved measurement slots=0. Full current pool is not yet confirmed: existing Stage4 confirmation requires missing owner expected responses (V7_OWNER_INTENTION_REQUIRED). Owner input requested; no expectation fabricated. QG consumption remains43/45; no extra cloud dispatch. Final O05/AO03 corrected children and report-by-report classifications are in INDEPENDENT_REPORT_RECONCILIATION.md and ELEVEN_APPROVED_QUESTIONS_FOR_CONFIRMATION.md. CP13 awaits confirmed pool; CP14 awaits actual current design. CP15 local integration report is absent and owned by independent local agent; CP15/16 live release/acceptance remain pending. No runtime counter or duplicate EGD/routing implementation added.

@@ -183,6 +183,7 @@ class Settings(BaseSettings):
     # Separate local operator inspection. Never authorizes participation.
     cq_synthetic_preview_enabled: bool = False
     cq_synthetic_interactive_enabled: bool = False
+    cq_synthetic_execution_database_url: SecretStr = SecretStr('')
     # --- CQ publication (DD-096) -------------------------------------------
     # Publication is a distinct operation from respondent runtime, performed by
     # a distinct database principal (`p1_cq_publisher`). Publication never

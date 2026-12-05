@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="12.620" timestamp="2026-12-06T01:00:36.139947+08:00" hostname="LAPTOP-UJ2L47AK"><testcase classname="tests.cq_runtime.test_postgres_api" name="test_CQ23_pause_resume_same_session_idempotency_and_storage" time="10.169"><failure message="AssertionError: {&quot;detail&quot;:{&quot;code&quot;:&quot;CQ_STORAGE_UNAVAILABLE&quot;,&quot;message&quot;:&quot;The questionnaire operation was refused.&quot;,&quot;category&quot;:&quot;DOCUMENT&quot;}}&#10;assert 503 in (200,)&#10; +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code">lab = {'db': Engine(postgresql+psycopg2://postgres:***@127.0.0.1:55443/project1_cq_runtime_test), 'app': &lt;fastapi.applicatio...'owner': UUID('d0760b51-1cf3-4ee8-b35f-e7e5dedf5f97'), 'respondent': UUID('4a90bca3-d4d5-4a70-a67e-51c83a16347f'), ...}
+
+    def test_CQ23_pause_resume_same_session_idempotency_and_storage(lab):
+&gt;       s=respond(lab,session(lab,'C0'),['LIVE']);sid=s['session_id'];request={'request_id':str(uuid4())}
+                      ^^^^^^^^^^^^^^^^^
+
+tests\cq_runtime\pause_checks.py:6: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\cq_runtime\test_postgres_api.py:273: in session
+    campaign=lab['request']('POST',f'/assessments/{aid}/campaign',uid=lab['owner'],json={'release_id':rid})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+method = 'POST'
+path = '/assessments/14d0d6f9-bcf0-4639-972e-cdaa13777c3a/campaign'
+expected = 200, uid = UUID('d0760b51-1cf3-4ee8-b35f-e7e5dedf5f97')
+kwargs = {'json': {'release_id': '60349a63-e3a1-4a19-a323-12462a4c0dd8'}}
+
+    def request(method,path,expected=200,uid=respondent,**kwargs):
+        response=client.request(method,path,headers={} if uid is None else {'Authorization':'Bearer '+token(uid)},**kwargs)
+        accepted=expected if isinstance(expected,tuple) else (expected,)
+        data=response.json();readback={'kind':'NO_CQ_WRITE','result':'NOT_APPLICABLE'};used=[]
+        if response.status_code==200:
+            with db.connect() as c:
+                sid=data.get('session_id')
+                if sid:
+                    root=dict(c.execute(text('SELECT * FROM cq_sessions WHERE id=:id'),{'id':sid}).mappings().one())
+                    used=['cq_sessions'];assert root['revision']&gt;=data.get('revision',0)
+                    if data.get('receipt'):
+                        assert c.execute(text('SELECT payload_json FROM cq_submission_receipts WHERE session_id=:id'),{'id':sid}).scalar_one()==data['receipt']
+                        used.append('cq_submission_receipts')
+                    counts={t:c.execute(text(f'SELECT count(*) FROM {t} WHERE session_id=:id'),{'id':sid}).scalar_one() for t in
+                        ('cq_consent_events','cq_stimulus_deliveries','cq_routing_decisions','cq_presentations','cq_answer_revisions','cq_effective_answers','cq_submission_receipts')}
+                    used+=list(counts)
+                    readback={'kind':'INDEPENDENT_SQL_CONNECTION','session_id':sid,'revision':root['revision'],'status':root['state'],
+                        'counts':counts,'result':'PASS'}
+                elif data.get('contract_version')=='cq-release/1':
+                    assert c.execute(text('SELECT manifest_json FROM cq_manifest_releases WHERE id=:id'),{'id':data['release_id']}).scalar_one()==data['manifest']
+                    used=['cq_manifest_releases','cq_bank_versions','cq_question_assignments'];readback={'kind':'INDEPENDENT_MANIFEST_READBACK','result':'PASS'}
+                elif 'assessment_id' in data and not data.get('contract_version'):
+                    assert str(c.execute(text('SELECT assessment_id FROM cq_campaigns WHERE id=:id'),{'id':data['id']}).scalar_one())==data['assessment_id']
+                    used=['m2_assessments','cq_campaigns'];readback={'kind':'INDEPENDENT_CAMPAIGN_READBACK','result':'PASS'}
+                elif 'respondent_id' in data:
+                    assert c.execute(text('SELECT count(*) FROM cq_participants WHERE campaign_id=:id AND respondent_user_id=:uid'),
+                        {'id':data['campaign_id'],'uid':data['respondent_id']}).scalar_one()==1
+                    used=['cq_campaigns','cq_participants'];readback={'kind':'INDEPENDENT_PARTICIPANT_READBACK','result':'PASS'}
+        state['traces'].append({'test_id':state['case'],'method':method,'path':'/api/v1/cq'+path,
+            'route_registered':True,'feature_flag':'cq_runtime_enabled','authentication':'none' if uid is None else 'verified signed private JWT + active DB profile',
+            'authorization':'private-cluster-only test authority; respondent ownership/consent; no production fielding',
+            'expected_http':expected,'actual_http':response.status_code,'input':kwargs,'response_contract':response.json().get('contract_version'),
+            'database_tables':used,'independent_readback':readback,
+            'output':data,'result':'PASS' if response.status_code in accepted else 'FAIL'})
+&gt;       assert response.status_code in accepted,response.text
+E       AssertionError: {"detail":{"code":"CQ_STORAGE_UNAVAILABLE","message":"The questionnaire operation was refused.","category":"DOCUMENT"}}
+E       assert 503 in (200,)
+E        +  where 503 = &lt;Response [503 Service Unavailable]&gt;.status_code
+
+tests\cq_runtime\test_postgres_api.py:220: AssertionError</failure></testcase></testsuite></testsuites>

@@ -361,6 +361,11 @@ abstract final class AppRoutes {
       assessmentQuestionnaire => (
         RouteAccess.workspace,
         () => switch (settings.arguments) {
+          final CqSessionRouteArgs args when args.sessionId.trim().isNotEmpty =>
+            QuestionnaireScreen(
+              assessmentId: args.sessionId,
+              resumeOnLoad: args.resumeOnLoad,
+            ),
           final String id when id.trim().isNotEmpty => QuestionnaireScreen(
             assessmentId: id,
           ),

@@ -1,0 +1,163 @@
+{
+  "progress": {
+    "contract_version": "sitewise-assessment-progress/1",
+    "completed_stages": 5,
+    "remaining_stages": 0,
+    "total_stages": 5,
+    "progress_percent": 100,
+    "current_stage": 5,
+    "current_stage_key": "assessment_report",
+    "stages": [
+      {
+        "key": "select_property",
+        "number": 1,
+        "title": "Select property",
+        "state": "COMPLETE",
+        "complete": true,
+        "reason": null,
+        "completed_at": "2026-12-04 18:11:05.982386"
+      },
+      {
+        "key": "business_requirements",
+        "number": 2,
+        "title": "Business requirements",
+        "state": "COMPLETE",
+        "complete": true,
+        "reason": null,
+        "completed_at": "2026-12-04 18:15:42.625207+08:00"
+      },
+      {
+        "key": "location_evidence",
+        "number": 3,
+        "title": "Location evidence",
+        "state": "COMPLETE",
+        "complete": true,
+        "reason": null,
+        "completed_at": "2026-12-04 18:15:42.625207+08:00"
+      },
+      {
+        "key": "ai_explanation",
+        "number": 4,
+        "title": "AI recommendation explanation",
+        "state": "COMPLETE",
+        "complete": true,
+        "reason": null,
+        "completed_at": "2026-12-05 20:37:12.109347+08:00"
+      },
+      {
+        "key": "assessment_report",
+        "number": 5,
+        "title": "Assessment report",
+        "state": "COMPLETE",
+        "complete": true,
+        "reason": null,
+        "completed_at": null
+      }
+    ]
+  },
+  "composition": {
+    "status": "VALID",
+    "contract_version": "sitewise-questionnaire-composition/1",
+    "counts": {
+      "fixed_core": 0,
+      "additional": 11,
+      "approved_additional": 11
+    },
+    "population_status": "POPULATED",
+    "additional_status": "AVAILABLE",
+    "admitted_objective_count": 8,
+    "confirmed_question_pool": "sitewise-confirmed-question-pool/1",
+    "confirmed_questions": 11,
+    "excluded_questions": 0,
+    "blocking_requirements": [],
+    "validation_status": "VALID",
+    "validation_issues": 0
+  },
+  "stage5": {
+    "contract_version": "sitewise-stage5-completion/1",
+    "status": "COMPLETE",
+    "complete": true,
+    "reason": null,
+    "predicates": {
+      "S5-01": {
+        "predicate": "S5-01",
+        "title": "Stage 4 complete",
+        "satisfied": true,
+        "reason": null,
+        "evidence": {}
+      },
+      "S5-02": {
+        "predicate": "S5-02",
+        "title": "Composition valid",
+        "satisfied": true,
+        "reason": null,
+        "evidence": {
+          "composition_status": "VALID",
+          "population_status": "POPULATED"
+        }
+      },
+      "S5-03": {
+        "predicate": "S5-03",
+        "title": "No blocking composition requirement",
+        "satisfied": true,
+        "reason": null,
+        "evidence": {
+          "blocking_count": 0,
+          "codes": []
+        }
+      },
+      "S5-04": {
+        "predicate": "S5-04",
+        "title": "Every applicable objective covered",
+        "satisfied": true,
+        "reason": null,
+        "evidence": {
+          "counts": {
+            "objectives": 8,
+            "applicable": 8,
+            "covered": 8,
+            "uncovered": 0,
+            "other_evidence": 0,
+            "out_of_scope": 0,
+            "unresolved": 0,
+            "approved_questions": 11,
+            "approved_unvalidated": 0,
+            "approved_unselected": 0,
+            "covered_by_item": 0,
+            "excluded_test_doubles": 0,
+            "provenance_unknown": 0,
+            "needs_revalidation": 0,
+            "held_by_engine": 0
+          },
+          "blockers": []
+        }
+      }
+    },
+    "predicate_order": [
+      "S5-01",
+      "S5-02",
+      "S5-03",
+      "S5-04"
+    ],
+    "publication_readiness": {
+      "ready": false,
+      "composition_blockers": [],
+      "questionnaire_available": false,
+      "note": "Publication readiness is derived from the same composed document but is a separate decision. A completed questionnaire that is not publishable is the normal state of a finished draft."
+    },
+    "release_authorization": {
+      "granted": false,
+      "note": "No code path grants release authority, and completion is not authorization. Fielding and publication stay false."
+    },
+    "fielding_authorized": false,
+    "publication_authorized": false,
+    "scientifically_accepted": false,
+    "customer_fielding_enabled": false,
+    "report": {
+      "composed": true,
+      "section_count": 9,
+      "contract_version": "report-composition/1",
+      "note": "Reported only. report_composition degrades every missing input to a named state and always returns its sections, so it cannot be a completion predicate."
+    }
+  }
+}

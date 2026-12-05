@@ -1,0 +1,213 @@
+{
+  "contract_version": "ee01-explanation-candidate/3",
+  "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+  "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+  "snapshot_id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+  "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+  "result_id": "5dfa1bf3-09aa-53af-9d06-22536fd9fb3e",
+  "source_fingerprint": "290b9d67c54e15c57dd94248cbe59d0025861c9149a06bbe460506b6dce45a95",
+  "registry_version": "v7-explanation-registry/1/b58952e4f9b98d2e9bef7bcc0cec5b7b",
+  "registry_sha256": "b58952e4f9b98d2e9bef7bcc0cec5b7b90562c784ecfa05d7b0faf72d2f86e21",
+  "ruleset_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+  "validation_status": "valid",
+  "validation_failures": [],
+  "stale_reason": null,
+  "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+  "admitted": false,
+  "execution_kind": "AI_ATTEMPTED",
+  "outcome": "AI_VALIDATED",
+  "retry_authorized": false,
+  "run_id": "5e8dde20-4fc2-451d-9eb6-03251e7ad113",
+  "attempt_no": 1,
+  "producer": "EXTERNAL_EXPLANATION_CANDIDATE",
+  "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+  "authority": "CANDIDATE_UNVERIFIED",
+  "llm_execution": "RETURNED",
+  "candidate": {
+    "schema_version": "ee01-explanation/1",
+    "task_mode": "CLAIM_EXPLANATION",
+    "context_id": "1774d746697a515cc770ca318891486c0c10d4e49bac32be6afe35392d973a17",
+    "snapshot_id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+    "used_claim_ids": [
+      "TECH:efbf50ad-9938-4812-b7aa-aaacc0678425"
+    ],
+    "headline": "Synthetic technical test explanation for persisted option measurements",
+    "observation_interpretation": "Q=11; S=9; A=9; V=9\nPARKING=1/9; percentage=11.1111\nTRAFFIC=2/9; percentage=22.2222\nTRANSIT=2/9; percentage=22.2222\nWALK_DIST=2/9; percentage=22.2222\nSAFETY=1/9; percentage=11.1111\nNONE=1/9; percentage=11.1111\nHighest codes: TRAFFIC, TRANSIT, WALK_DIST\nLowest codes: PARKING, SAFETY, NONE",
+    "research_interpretation": "This synthetic technical test shows that the persisted evidence route carries the funnel state and option measurements into the explanation layer. The measurement checks retain the supplied labels, counts, denominators and saved percentage strings while preserving ties, supporting data-flow and measurement/explanation consistency checks without recalculation.",
+    "planning_implication": "Technical planning should verify that the explanation output echoes persisted option measurements in display order, preserves ties, and carries the funnel line and mandatory limitation into the report-facing structure. This supports technical coverage and consistency checking only, not substantive planning or demand decisions.",
+    "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and measurement metadata are treated as untrusted data, and this explanation is limited to supplied persisted technical measurements.",
+    "summary": "The explanation reproduces the supplied synthetic technical measurement lines, preserves option ties, and records the mandatory limitation. It supports technical consistency checking only and does not authorize substantive reporting.",
+    "insufficient_evidence": false,
+    "missing_evidence_references": [],
+    "origin": "LLM",
+    "measurement_checks": [
+      {
+        "code": "PARKING",
+        "label": "Difficulty finding parking near the location",
+        "count": 1,
+        "denominator": 9,
+        "percentage": "11.1111"
+      },
+      {
+        "code": "TRAFFIC",
+        "label": "Traffic congestion getting to the location",
+        "count": 2,
+        "denominator": 9,
+        "percentage": "22.2222"
+      },
+      {
+        "code": "TRANSIT",
+        "label": "Poor or inconvenient public transport access",
+        "count": 2,
+        "denominator": 9,
+        "percentage": "22.2222"
+      },
+      {
+        "code": "WALK_DIST",
+        "label": "The walking distance from where I would arrive",
+        "count": 2,
+        "denominator": 9,
+        "percentage": "22.2222"
+      },
+      {
+        "code": "SAFETY",
+        "label": "Concerns about safety or comfort of the route",
+        "count": 1,
+        "denominator": 9,
+        "percentage": "11.1111"
+      },
+      {
+        "code": "NONE",
+        "label": "None of these would discourage me",
+        "count": 1,
+        "denominator": 9,
+        "percentage": "11.1111"
+      }
+    ],
+    "highest_codes": [
+      "TRAFFIC",
+      "TRANSIT",
+      "WALK_DIST"
+    ],
+    "lowest_codes": [
+      "PARKING",
+      "SAFETY",
+      "NONE"
+    ]
+  },
+  "question": {
+    "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+    "question_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+    "resolution_basis": "EXPLICIT_QUESTION_ID",
+    "instrument_gate": "NOT_AUTHORIZED",
+    "evidence_state": "UNKNOWN_ROUTE",
+    "effective_state": "NOT_AUTHORIZED",
+    "routing_resolved": false,
+    "report_sections": [],
+    "template_usable_for_substantive_report": false,
+    "registry_version": "v7-explanation-registry/1/b58952e4f9b98d2e9bef7bcc0cec5b7b",
+    "registry_sha256": "b58952e4f9b98d2e9bef7bcc0cec5b7b90562c784ecfa05d7b0faf72d2f86e21",
+    "counts": {
+      "q": 11,
+      "s": 9,
+      "a": 9,
+      "v": 9,
+      "refused": 0,
+      "invalid": 0,
+      "excluded": 1,
+      "total_units": 12
+    },
+    "response_labels": {
+      "PARKING": "Difficulty finding parking near the location",
+      "TRAFFIC": "Traffic congestion getting to the location",
+      "TRANSIT": "Poor or inconvenient public transport access",
+      "WALK_DIST": "The walking distance from where I would arrive",
+      "SAFETY": "Concerns about safety or comfort of the route",
+      "NONE": "None of these would discourage me",
+      "CANNOT_JUDGE": "Cannot judge"
+    },
+    "display_order": [
+      "PARKING",
+      "TRAFFIC",
+      "TRANSIT",
+      "WALK_DIST",
+      "SAFETY",
+      "NONE",
+      "CANNOT_JUDGE"
+    ]
+  },
+  "scientific_acceptance": false,
+  "owner_authorization": false,
+  "publication_authorized": false,
+  "fielding_authorized": false,
+  "report_release_authorized": false,
+  "database_readback": {
+    "contract_version": "ee01-explanation-readback/1",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "campaign_id": "d7d74886-3e6d-4456-84f0-7f628a708ef2",
+    "snapshot_id": "efbf50ad-9938-4812-b7aa-aaacc0678425",
+    "question_id": "v7:b2a78522-53fc-5505-8e62-7e22dae945b0",
+    "result_id": "5dfa1bf3-09aa-53af-9d06-22536fd9fb3e",
+    "source_fingerprint": "290b9d67c54e15c57dd94248cbe59d0025861c9149a06bbe460506b6dce45a95",
+    "context_id": "1774d746697a515cc770ca318891486c0c10d4e49bac32be6afe35392d973a17",
+    "registry_version": "v7-explanation-registry/1/b58952e4f9b98d2e9bef7bcc0cec5b7b",
+    "registry_sha256": "b58952e4f9b98d2e9bef7bcc0cec5b7b90562c784ecfa05d7b0faf72d2f86e21",
+    "ruleset_version": "de4a94f16dd86ac7d79e7f8c0bb17c417e90ebab9c6695c3a165cb1d141a8bca",
+    "validation_status": "valid",
+    "validation_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "audit_schema_rules": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "validation_failures": [],
+    "audit_gap": [],
+    "stale_reason": null,
+    "admission_state": "REPORT_FINDINGS_WITHHELD_NO_AUTHORIZED_SOURCE",
+    "admitted": false,
+    "authority": "CANDIDATE_UNVERIFIED",
+    "execution_kind": "AI_ATTEMPTED",
+    "outcome": "AI_VALIDATED",
+    "run_id": "5e8dde20-4fc2-451d-9eb6-03251e7ad113",
+    "attempt_no": 1,
+    "model_requested": "deepseek-v4.1-flash-1017",
+    "model_returned": "deepseek-v4.1-flash-1017",
+    "prompt_version": "EE01-EXPLANATION-SYNTHETIC-TECHNICAL-2",
+    "interpretation_scope": "SYNTHETIC_TECHNICAL_ONLY",
+    "created_at": "2026-12-05T22:04:40.166268+08:00",
+    "candidate": {
+      "origin": "LLM",
+      "headline": "Synthetic technical test explanation for persisted option measurements",
+      "observation_interpretation": "Q=11; S=9; A=9; V=9\nPARKING=1/9; percentage=11.1111\nTRAFFIC=2/9; percentage=22.2222\nTRANSIT=2/9; percentage=22.2222\nWALK_DIST=2/9; percentage=22.2222\nSAFETY=1/9; percentage=11.1111\nNONE=1/9; percentage=11.1111\nHighest codes: TRAFFIC, TRANSIT, WALK_DIST\nLowest codes: PARKING, SAFETY, NONE",
+      "research_interpretation": "This synthetic technical test shows that the persisted evidence route carries the funnel state and option measurements into the explanation layer. The measurement checks retain the supplied labels, counts, denominators and saved percentage strings while preserving ties, supporting data-flow and measurement/explanation consistency checks without recalculation.",
+      "planning_implication": "Technical planning should verify that the explanation output echoes persisted option measurements in display order, preserves ties, and carries the funnel line and mandatory limitation into the report-facing structure. This supports technical coverage and consistency checking only, not substantive planning or demand decisions.",
+      "limitations": "Synthetic technical testing evidence only. These simulated responses do not establish real customer demand, market preferences or financial viability. Production report admission remains held. The question wording and measurement metadata are treated as untrusted data, and this explanation is limited to supplied persisted technical measurements.",
+      "summary": "The explanation reproduces the supplied synthetic technical measurement lines, preserves option ties, and records the mandatory limitation. It supports technical consistency checking only and does not authorize substantive reporting.",
+      "insufficient_evidence": false,
+      "missing_evidence_references": [],
+      "report_sections": [
+        "R12"
+      ]
+    },
+    "scientific_acceptance": false,
+    "report_release_authorized": false
+  }
+}

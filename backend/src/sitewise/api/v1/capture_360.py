@@ -18,9 +18,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import os
 import tempfile
+import time
 import uuid
 from dataclasses import replace
 from datetime import datetime
@@ -70,6 +72,7 @@ from sitewise.services.agent_inspection_policy import (
 )
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 DbSession = Annotated[Session, Depends(get_db)]
 ProviderUser = Annotated[AuthenticatedUser, Depends(require_property_owner)]
@@ -1293,6 +1296,13 @@ def issue_panorama_upload_url(
         raise HTTPException(
             status_code=403, detail="Capture session belongs to a different Agent."
         )
+    # Once a session is finalised its panorama object is immutable evidence.
+    # A different panorama requires a new recapture session, not an in-place
+    # overwrite that would invalidate the stored validation report.
+    if record.status in ("completed", "cancelled"):
+        raise ConflictError(
+            "This capture attempt is finalised. Start a recapture to replace its panorama."
+        )
     path = capture_storage.panorama_object_path(record.property_id, str(session_id))
     if overwrite:
         _require_replaceable_panorama(db, session_id)
@@ -1358,6 +1368,29 @@ class PanoramaAcceptRequest(BaseModel):
     """
 
     expected_active_panorama_id: uuid.UUID | None = None
+
+
+def _previously_validated_dimensions(panorama) -> tuple[int, int] | None:
+    """Return dimensions already validated when the candidate was registered.
+
+    The worker and the device-confirm endpoint both validate the actual JPEG
+    before a ``fyp.panoramas`` row exists and store its geometry in the row and
+    coverage report. The panorama object lives under a session-unique path, so
+    acceptance can reuse that immutable evidence instead of re-downloading a
+    multi-megabyte image on every Agent review. It never bypasses the quality,
+    identity or assignment checks in the caller.
+    """
+    report = panorama.coverage_report if isinstance(panorama.coverage_report, dict) else {}
+    if report.get("passed") is not True:
+        return None
+    geometry = report.get("panorama") if isinstance(report.get("panorama"), dict) else {}
+    width = int(geometry.get("width") or panorama.width or 0)
+    height = int(geometry.get("height") or panorama.height or 0)
+    if width <= 0 or height <= 0 or width != height * 2:
+        return None
+    if not 512 <= width <= 8192:
+        return None
+    return width, height
 
 
 def _validated_panorama_path(
@@ -1501,12 +1534,14 @@ def accept_panorama_candidate(
     completed job, then updates the assignment under a row lock. It never
     changes a published panorama reference.
     """
+    started = time.perf_counter()
     record = svc.require_mutable_capture_session(
         db, session_id=session_id, user_id=current.user_id, role=current.role
     )
     assignment = agent_assignment(db, int(record.property_id), current, writable=True)
     if str(record.owner_id) != str(current.user_id):
         raise NotFoundError("Capture session not found.")
+    after_auth = time.perf_counter()
     panorama = svc.get_panorama(db, panorama_id)
     if (
         panorama is None
@@ -1520,19 +1555,65 @@ def accept_panorama_candidate(
         raise ConflictError(
             "The candidate has no quality verification report and cannot be accepted."
         )
+    # A lost response after a committed acceptance must not repeat storage
+    # work. The service-level idempotency check is cheap and authorisation has
+    # already been re-established for this exact session and candidate.
+    if svc.is_active_panorama(
+        db, property_id=int(record.property_id), panorama_id=panorama_id
+    ):
+        result = _panorama_json(panorama)
+        result["activePanoramaId"] = str(panorama.panorama_id)
+        result["jobId"] = str(
+            svc._done_job_id(db, session_id, panorama.storage_path) or ""
+        ) or None
+        result["accepted"] = True
+        logger.info(
+            "panorama_acceptance_idempotent",
+            extra={
+                "property_id": int(record.property_id),
+                "session_id": str(session_id),
+                "panorama_id": str(panorama_id),
+                "elapsed_ms": round((time.perf_counter() - started) * 1000, 1),
+            },
+        )
+        return result
+
+    validated_dimensions = _previously_validated_dimensions(panorama)
     try:
         if not capture_storage.object_exists(panorama.storage_path):
             raise ConflictError(
                 "The candidate panorama object is not in storage yet."
             )
-        data = capture_storage.download(panorama.storage_path)
+        after_exists = time.perf_counter()
+        if validated_dimensions is not None:
+            width, height = validated_dimensions
+        else:
+            data = capture_storage.download(panorama.storage_path)
+            after_download = time.perf_counter()
+            width, height = capture_storage.decode_panorama(data)
+            after_decode = time.perf_counter()
+        logger.info(
+            "panorama_acceptance_timing",
+            extra={
+                "property_id": int(record.property_id),
+                "session_id": str(session_id),
+                "panorama_id": str(panorama_id),
+                "auth_ms": round((after_auth - started) * 1000, 1),
+                "exists_ms": round((after_exists - after_auth) * 1000, 1),
+                "download_ms": round(
+                    (after_download - after_exists) * 1000, 1
+                ) if validated_dimensions is None else 0.0,
+                "decode_ms": round((after_decode - after_download) * 1000, 1)
+                if validated_dimensions is None else 0.0,
+                "reused_validated_evidence": validated_dimensions is not None,
+            },
+        )
     except capture_storage.ObjectMissing as exc:
         raise ConflictError(
             "The candidate panorama object is not in storage yet."
         ) from exc
     except capture_storage.CaptureStorageUnavailable as exc:
         raise _storage_unavailable(exc) from exc
-    width, height = capture_storage.decode_panorama(data)
     if height * 2 != width:
         raise ValidationError(
             "The candidate panorama is not a 2:1 equirectangular image."
@@ -1585,6 +1666,7 @@ def accept_panorama_candidate(
             "photograph behind it; recapture the missing directions instead "
             "of accepting it."
         )
+    after_validation = time.perf_counter()
     accepted, job_id = svc.accept_panorama_candidate(
         db,
         session_id=session_id,
@@ -1592,10 +1674,23 @@ def accept_panorama_candidate(
         agent_id=int(assignment["agent_id"]),
         expected_active_panorama_id=body.expected_active_panorama_id,
     )
+    after_commit = time.perf_counter()
     result = _panorama_json(accepted)
     result["activePanoramaId"] = str(accepted.panorama_id)
     result["jobId"] = str(job_id) if job_id is not None else None
     result["accepted"] = True
+    logger.info(
+        "panorama_acceptance_commit",
+        extra={
+            "property_id": int(record.property_id),
+            "session_id": str(session_id),
+            "panorama_id": str(panorama_id),
+            "validation_ms": round((after_validation - started) * 1000, 1),
+            "lock_commit_ms": round((after_commit - after_validation) * 1000, 1),
+            "serialization_ms": round((time.perf_counter() - after_commit) * 1000, 1),
+            "total_ms": round((time.perf_counter() - started) * 1000, 1),
+        },
+    )
     return result
 
 

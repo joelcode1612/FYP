@@ -213,6 +213,85 @@ void main() {
     });
   });
 
+  group('verification card actions', () {
+    test('a request offers both authorized responses, not View Status', () {
+      final workflow = AgentWorkflow.of(listing(assignmentStatus: 'requested'));
+      expect(agentVerificationCardActions(workflow), const [
+        AgentVerificationCardAction.reject,
+        AgentVerificationCardAction.accept,
+      ]);
+      expect(
+        agentVerificationCardActions(workflow).map((action) => action.label),
+        ['Reject', 'Accept'],
+      );
+      expect(workflow.route, '/provider/inspection');
+    });
+
+    for (final testCase in <(String, ProviderListing)>[
+      ('accepted', listing(assignmentStatus: 'accepted')),
+      (
+        'owner evidence',
+        listing(
+          assignmentStatus: 'accepted',
+          nextAction: 'await_owner_proof',
+          nextActionOwner: 'owner',
+        ),
+      ),
+      (
+        'owner correction',
+        listing(
+          assignmentStatus: 'accepted',
+          nextAction: 'await_owner_proof',
+          correctionNote: 'Please replace the document.',
+        ),
+      ),
+      (
+        'geospatial processing',
+        listing(
+          assignmentStatus: 'accepted',
+          nextAction: 'wait_enrichment',
+          nextActionOwner: 'system',
+        ),
+      ),
+      ('administrator review', listing(assignmentStatus: 'submitted')),
+      (
+        'corrections',
+        listing(
+          status: 'rejected',
+          correctionAction: 'listing_information_requested',
+          correctionNote: 'Add the unit number.',
+        ),
+      ),
+    ]) {
+      test('${testCase.$1} offers one Continue into verification', () {
+        final workflow = AgentWorkflow.of(testCase.$2);
+        expect(agentVerificationCardActions(workflow), const [
+          AgentVerificationCardAction.continueVerification,
+        ]);
+        expect(workflow.route, '/provider/inspection');
+      });
+    }
+
+    test('closed and unclassifiable records offer no verification action', () {
+      for (final closed in <ProviderListing>[
+        listing(assignmentStatus: 'declined'),
+        listing(
+          status: 'rejected',
+          correctionAction: 'listing_rejected',
+          correctionNote: 'Not acceptable.',
+        ),
+        listing(status: 'approved', published: true),
+        listing(status: 'something_new'),
+      ]) {
+        expect(
+          agentVerificationCardActions(AgentWorkflow.of(closed)),
+          isEmpty,
+          reason: 'closed record ${closed.id} must not offer a workflow action',
+        );
+      }
+    });
+  });
+
   group('filter counts use the same predicates as the rows', () {
     test('every row lands in exactly one lifecycle bucket', () {
       final rows = [
@@ -220,11 +299,13 @@ void main() {
         listing(assignmentStatus: 'accepted'),
         listing(assignmentStatus: 'submitted'),
         listing(assignmentStatus: 'declined'),
-        listing(status: 'approved', published: true, assignmentStatus: 'submitted'),
+        listing(
+          status: 'approved',
+          published: true,
+          assignmentStatus: 'submitted',
+        ),
       ];
-      final classified = [
-        for (final row in rows) (row, AgentWorkflow.of(row)),
-      ];
+      final classified = [for (final row in rows) (row, AgentWorkflow.of(row))];
       final total = AgentPropertyFilter.values
           .where((filter) => filter != AgentPropertyFilter.all)
           .fold<int>(
@@ -238,10 +319,7 @@ void main() {
       expect(chips.first.$3, rows.length);
       for (final (filter, _, count) in chips.skip(1)) {
         expect(count, greaterThan(0));
-        expect(
-          count,
-          classified.where((row) => filter.matches(row.$2)).length,
-        );
+        expect(count, classified.where((row) => filter.matches(row.$2)).length);
       }
     });
   });
