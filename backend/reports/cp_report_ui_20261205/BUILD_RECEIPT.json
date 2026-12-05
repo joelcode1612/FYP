@@ -1,0 +1,21 @@
+{
+  "status": "BUILD_PASS_LIVE_ACCEPTANCE_BLOCKED",
+  "bundle_bytes": 1974772,
+  "bundle_sha256": "29d27913e68f80cdabcc1606e149d3805c3f23ed71be3c97f04bf1d108f4b246",
+  "build_seconds": 81,
+  "target_assessment": "25f6e217-4b00-476c-85ef-69ac2eb5c523",
+  "last_verified_BCB_revision": 14,
+  "actual_current_question_count": null,
+  "actual_current_chart_count": null,
+  "actual_current_measurement_count": null,
+  "actual_current_explanation_count": null,
+  "database_reads": "BLOCKED_LOCAL_SOCKET_ACCESS_DENIED",
+  "new_migrations": 0,
+  "paid_LLM_requests": 0,
+  "routing_engine_changes": false,
+  "mobile_customer_questionnaire_and_routing_acceptance": "IN_SCOPE_NOT_VERIFIED_BY_REPORT_TESTS",
+  "mobile_report_layout": "OUT_OF_SCOPE_BY_OWNER",
+  "frontend_tests_passed": 68,
+  "backend_inventory_tests_passed": 6,
+  "static_analysis": "No issues found"
+}

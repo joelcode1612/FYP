@@ -1773,6 +1773,20 @@ class FypPropertyRepository:
     )
 
     #: Operational related tables the FK graph cascades on master delete.
+    #:
+    #: Every entry must name a table that EXISTS and whose key column is
+    #: integer-compatible with ``fyp.rental_properties.id``. Five previous
+    #: entries violated one or both rules and made this method raise
+    #: ``UndefinedTable`` (or an operator type error) before deleting anything:
+    #: ``fyp.favourite_properties``, ``fyp.recommendation_results`` and
+    #: ``fyp.virtual_tours`` were singular/plural drift, and
+    #: ``agent_listing_assignment`` / ``property_enquiry`` resolved against the
+    #: default search_path instead of ``fyp``.
+    #:
+    #: ``fyp.favorite_property`` and ``fyp.recommendation_result`` are
+    #: deliberately ABSENT: their ``property_id`` is the catalogue's text id
+    #: (``EP-01877``), not a ``rental_properties.id`` foreign key, so they are
+    #: not children of the row being deleted.
     _DELETE_CASCADES: tuple[tuple[str, str], ...] = (
         ("fyp.property_photos", "property_id"),
         ("fyp.property_features", "property_id"),
@@ -1780,11 +1794,9 @@ class FypPropertyRepository:
         ("fyp.property_listing_sources", "property_id"),
         ("fyp.property_enrichment_category", "property_id"),
         ("fyp.property_feature_freshness", "property_id"),
-        ("fyp.favourite_properties", "property_id"),
-        ("fyp.recommendation_results", "property_id"),
-        ("fyp.virtual_tours", "property_id"),
-        ("agent_listing_assignment", "listing_id"),
-        ("property_enquiry", "property_id"),
+        ("fyp.virtual_tour", "property_id"),
+        ("fyp.agent_listing_assignment", "listing_id"),
+        ("fyp.property_enquiry", "property_id"),
         ("fnb_a.property_geospatial_feature", "property_key"),
     )
 

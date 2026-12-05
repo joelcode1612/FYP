@@ -90,7 +90,7 @@ def _patch_all_db_settings(url: str) -> None:
 
     settings.database_url = url
     settings.analytics_database_url = url
-    settings.m2_database_url = SecretStr(url)
+    settings.database_url = url
     settings.m2_expected_database = TARGET_DB
     settings.ee01_database_url = SecretStr(url)
     settings.ee01_expected_database = TARGET_DB

@@ -81,7 +81,9 @@ class MobilePropertyCardSkeleton extends StatelessWidget {
   }
 }
 
-/// A short stack of card skeletons for list loading states.
+/// Compact loading body usable inside a Column, sliver or page body.
+/// Keep the original constructor for existing callers. It no longer creates
+/// a nested viewport or a stack of simulated property cards.
 class MobilePropertyListSkeleton extends StatelessWidget {
   final int count;
   final EdgeInsetsGeometry padding;
@@ -94,12 +96,17 @@ class MobilePropertyListSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    return Padding(
       padding: padding,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: count,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => const MobilePropertyCardSkeleton(),
+      child: const SizedBox(
+        height: 96,
+        child: Center(
+          child: CircularProgressIndicator(
+            color: SitewiseColors.action,
+            semanticsLabel: 'Loading properties',
+          ),
+        ),
+      ),
     );
   }
 }

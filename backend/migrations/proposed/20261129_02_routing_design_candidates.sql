@@ -172,10 +172,16 @@ CREATE TABLE IF NOT EXISTS project1.routing_design_candidates (
         CHECK (status <> 'ADOPTED' OR semantic_state = 'VALID'),
 
     -- Adoption is a recorded act with a principal and a receipt, or it is not
-    -- adoption. This is the constraint that makes "adopted by default" impossible.
+    -- adoption. Retiring an adopted candidate keeps its complete historical
+    -- receipt: the repository's COALESCE update deliberately never erases it.
+    -- Partial receipts or receipts attached to pre-adoption states are refused.
     CONSTRAINT rd_candidates_adoption_evidence_chk
-        CHECK ((status = 'ADOPTED') =
-               (adopted_by IS NOT NULL AND adopted_at IS NOT NULL
+        CHECK ((status <> 'ADOPTED'
+                AND adopted_by IS NULL AND adopted_at IS NULL
+                AND adoption_receipt IS NULL)
+               OR
+               (status IN ('ADOPTED', 'SUPERSEDED', 'WITHDRAWN', 'STALE')
+                AND adopted_by IS NOT NULL AND adopted_at IS NOT NULL
                 AND adoption_receipt IS NOT NULL
                 AND length(btrim(adoption_receipt)) >= 8)),
 

@@ -1,0 +1,25 @@
+{
+  "source": "Effective local configuration probes, not HTTP response captures",
+  "paid_requests": 0,
+  "probes": {
+    "ee01": {
+      "status": 503,
+      "detail": {
+        "code": "EE01_DATABASE_TARGET_UNVERIFIED"
+      }
+    },
+    "explanation_read": {
+      "status": 503,
+      "detail": {
+        "code": "EXPLANATION_MODULE_HOLD",
+        "message": "EE-01 explanation candidates are not activated."
+      }
+    },
+    "explanation_store": {
+      "status": 503,
+      "detail": {
+        "code": "EXPLANATION_STORE_TARGET_UNVERIFIED"
+      }
+    }
+  }
+}

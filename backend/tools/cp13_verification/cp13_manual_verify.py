@@ -275,7 +275,7 @@ def live(args,settings,inventory):
         if not identity or identity[2]!=args.revision: raise ValueError('source mismatch')
         # A clone of a real record is not an isolated new test identity. Ensure
         # this UUID is absent from original Dss before contacting a write route.
-        original=make_url(settings.m2_database_url.get_secret_value())
+        original=make_url(settings.database_url)
         if original.database!='Dss':raise ValueError('original Dss identity unavailable')
         conn=psycopg2.connect(host=original.host,port=original.port or 5432,dbname=original.database,
             user=original.username,password=original.password,connect_timeout=5,

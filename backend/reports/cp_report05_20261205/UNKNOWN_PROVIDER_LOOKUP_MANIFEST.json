@@ -1,0 +1,90 @@
+{
+  "campaign_id": "74918940-b4c5-4b67-968b-ce0f94d7b06a",
+  "unknown_attempts": [
+    {
+      "slot": 2,
+      "objective_id": "O01",
+      "purpose": "EXPLORATION",
+      "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+      "run_id": "732888de-b568-5833-9b09-c68905a558fe",
+      "started_at": "2026-12-05T05:56:44.160635+00:00",
+      "completed_at": "2026-12-05T05:57:14.892053+00:00",
+      "failure_detail": null,
+      "provider_id_if_recorded": "chatcmpl-4346ba4e3a7a42459aa7d7de63c8cc70",
+      "provider_response_bytes": 13651
+    },
+    {
+      "slot": 5,
+      "objective_id": "O03",
+      "purpose": "EXPLORATION",
+      "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+      "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+      "started_at": "2026-12-05T05:56:44.166864+00:00",
+      "completed_at": "2026-12-05T05:57:04.421863+00:00",
+      "failure_detail": "ReadError",
+      "provider_id_if_recorded": null,
+      "provider_response_bytes": null
+    },
+    {
+      "slot": 6,
+      "objective_id": "O04",
+      "purpose": "VALIDATION",
+      "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+      "run_id": "b1e092de-5383-50bd-9db7-a1a2a68f2168",
+      "started_at": "2026-12-05T05:56:44.168597+00:00",
+      "completed_at": "2026-12-05T05:57:16.433841+00:00",
+      "failure_detail": "ReadTimeout",
+      "provider_id_if_recorded": null,
+      "provider_response_bytes": null
+    },
+    {
+      "slot": 7,
+      "objective_id": "O05",
+      "purpose": "VALIDATION",
+      "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+      "run_id": "b82c92bf-e439-593b-a36c-613ba1d1fdb4",
+      "started_at": "2026-12-05T05:56:44.170514+00:00",
+      "completed_at": "2026-12-05T05:56:51.210342+00:00",
+      "failure_detail": "ConnectError",
+      "provider_id_if_recorded": null,
+      "provider_response_bytes": null
+    },
+    {
+      "slot": 8,
+      "objective_id": "O06",
+      "purpose": "VALIDATION",
+      "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+      "run_id": "19e2d608-a61f-54ba-a88a-1784d1edc602",
+      "started_at": "2026-12-05T05:56:44.172200+00:00",
+      "completed_at": "2026-12-05T05:57:09.941110+00:00",
+      "failure_detail": "ReadError",
+      "provider_id_if_recorded": null,
+      "provider_response_bytes": null
+    },
+    {
+      "slot": 9,
+      "objective_id": "AO01",
+      "purpose": "EXPLORATION",
+      "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+      "run_id": "f33ff039-6071-543a-a685-33d1ff0cfcbb",
+      "started_at": "2026-12-05T05:56:44.174819+00:00",
+      "completed_at": "2026-12-05T05:57:07.389966+00:00",
+      "failure_detail": "ReadError",
+      "provider_id_if_recorded": null,
+      "provider_response_bytes": null
+    },
+    {
+      "slot": 10,
+      "objective_id": "AO03",
+      "purpose": "VALIDATION",
+      "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+      "run_id": "a7dd8a00-62fc-5e58-923f-39aa20670343",
+      "started_at": "2026-12-05T05:56:44.177888+00:00",
+      "completed_at": "2026-12-05T05:56:56.304993+00:00",
+      "failure_detail": "ConnectError",
+      "provider_id_if_recorded": null,
+      "provider_response_bytes": null
+    }
+  ],
+  "dispatches_performed": 0
+}

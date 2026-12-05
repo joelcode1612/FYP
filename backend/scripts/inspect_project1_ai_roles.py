@@ -45,5 +45,5 @@ def run(label, url):
         print(f"[{label}] CONNECT_FAIL {type(exc).__name__}: {str(exc)[:160]}")
 
 
-run("m2", settings.m2_database_url.get_secret_value())
+run("m2", settings.database_url)
 run("app", settings.database_url)

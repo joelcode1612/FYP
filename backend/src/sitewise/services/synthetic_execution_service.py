@@ -69,8 +69,8 @@ class ExecutionStore:
         with Session(self.engine,autoflush=False) as s:
             try:
                 s.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ'))
-                role=s.execute(text('SELECT current_user,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).one()
-                if role!=('p1_ee01_runtime',False,False):raise CqRefused('SYNTHETIC_RESTRICTED_ROLE_REQUIRED',503)
+                from sitewise.db.research_reader_scope import bind_research_reader
+                bind_research_reader(s.connection(), 'p1_ee01_runtime')
                 # Bound to the developer on purpose: RLS on `cq_campaigns` is
                 # owner-scoped, so binding the respondent would hide the campaign
                 # and every lookup below would return zero rows.

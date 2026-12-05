@@ -67,7 +67,7 @@ def bind_restricted_principal(session, actor_id) -> None:
     ``p1_m2_runtime`` and the owner policies read ``project1.actor_id``. Two
     paths reach that state:
 
-    * a direct ``p1_m2_runtime`` login (production ``M2_DATABASE_URL``), or
+    * a direct ``p1_m2_runtime`` login (centralized ``DATABASE_URL``), or
     * ``SET LOCAL ROLE p1_m2_runtime`` from a login that may assume it. The
       disposable harness logs in as a superuser; RLS still applies to
       ``current_user`` after the switch, so the harness exercises the same

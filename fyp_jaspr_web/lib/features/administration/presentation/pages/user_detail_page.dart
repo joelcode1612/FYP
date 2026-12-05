@@ -6,6 +6,7 @@ import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
 import 'package:sitewise_jaspr_web/features/administration/data/user_detail_api.dart';
+import 'package:sitewise_jaspr_web/features/administration/presentation/pages/agents_page.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
 
 @client
@@ -295,6 +296,8 @@ class _UserDetailPageState extends State<UserDetailPage> {
               ),
           ]),
       ]),
+      if (_isAdmin && !isSelf && user.role == AppRole.agent)
+        AdminAgentsPage(embedded: true, agentUserId: user.id),
       if (_confirmStatus case final String target) _confirmation(user, target),
     ]);
   }

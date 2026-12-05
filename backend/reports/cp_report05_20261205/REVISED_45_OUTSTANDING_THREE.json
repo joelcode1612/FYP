@@ -1,0 +1,2223 @@
+{
+  "phase": "RETURNED",
+  "preview": {
+    "manifest": {
+      "contract_version": "qg-v7-execution-consent/2",
+      "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "calls": [
+        {
+          "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+          "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+          "revision": 14,
+          "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+          "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+          "objective_id": "O03",
+          "registry_authority_id": "f80d2db1a98da6161ea111dfa89cdfc0738e38a308203721b60ef99e5aae2d2a",
+          "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+          "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+          "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+          "model": "deepseek-v4.1-flash-1017",
+          "quantity": 1,
+          "round": 0,
+          "purpose": "EXPLORATION",
+          "ordinal": 0,
+          "input_sha256": "a3fbc4da68b6f7cb9ca2fa788c4ef11d6adf0e94460e8e921b1f198da0ee53e8"
+        },
+        {
+          "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+          "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+          "revision": 14,
+          "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+          "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+          "objective_id": "O05",
+          "registry_authority_id": "619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+          "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+          "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+          "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+          "model": "deepseek-v4.1-flash-1017",
+          "quantity": 1,
+          "round": 0,
+          "purpose": "VALIDATION",
+          "ordinal": 0,
+          "input_sha256": "13b2612a44bd78f82dad4406433cb8714606e915f9de8d9be81141a0a1113c9c"
+        },
+        {
+          "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+          "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+          "revision": 14,
+          "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+          "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+          "objective_id": "AO01",
+          "registry_authority_id": null,
+          "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+          "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+          "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+          "model": "deepseek-v4.1-flash-1017",
+          "quantity": 1,
+          "round": 0,
+          "purpose": "EXPLORATION",
+          "ordinal": 0,
+          "input_sha256": "8ff73610b1f12a8c53704fe1eef41d26d5b802ae876c5cb9a2427a30728e4902",
+          "restored_decision_id": "a625c5c5-f632-4011-8eb8-c9b6514815e1",
+          "measurement_intent_id": "AO01-I01"
+        },
+        {
+          "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+          "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+          "revision": 14,
+          "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+          "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+          "objective_id": "O03",
+          "registry_authority_id": "f80d2db1a98da6161ea111dfa89cdfc0738e38a308203721b60ef99e5aae2d2a",
+          "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+          "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+          "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+          "model": "deepseek-v4.1-flash-1017",
+          "quantity": 1,
+          "round": 1,
+          "purpose": "EXPLORATION",
+          "ordinal": 0,
+          "input_sha256": "1e2f2d6f30e7b02a3f8719c8c732326c7d82ff7638162353b7a653e8cba3bce3"
+        },
+        {
+          "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+          "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+          "revision": 14,
+          "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+          "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+          "objective_id": "O05",
+          "registry_authority_id": "619ccade5f489f6b887aa5b723de2ffc68d4a315cafda4e80696e6701a1783e5",
+          "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+          "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+          "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+          "model": "deepseek-v4.1-flash-1017",
+          "quantity": 1,
+          "round": 1,
+          "purpose": "VALIDATION",
+          "ordinal": 0,
+          "input_sha256": "b1097f86859a77efa82a69a72fb155b1c12f45e160b48104150f79282edce1cf"
+        }
+      ],
+      "held": [],
+      "data_shared": [
+        "objective_relevant_confirmed_bcb_projection",
+        "research_objective_definitions",
+        "legacy_candidate_measurement_contract",
+        "individual_measurement_intent",
+        "source_refs_and_binding_metadata",
+        "measurement_applicable_uncertainties"
+      ],
+      "entire_context_packet": false,
+      "execution_limits": {
+        "maximum_output_tokens": 8000,
+        "maximum_input_bytes": 64000,
+        "timeout_seconds": 30,
+        "maximum_concurrency": 3,
+        "maximum_recovery_rounds": 2,
+        "automatic_retries": false,
+        "initial_provider_calls": 3,
+        "maximum_provider_calls": 5,
+        "maximum_total_tokens": 40000,
+        "maximum_questions": 3,
+        "budget_basis": "PROVIDER_CALLS_AND_OUTPUT_TOKENS",
+        "spending_limit_enforced": true
+      },
+      "maximum_recovery_rounds": 2,
+      "rounds": [
+        {
+          "round": 0,
+          "label": "Initial",
+          "provider_calls": 3,
+          "questions_requested": 3,
+          "question_capacity": "UP_TO_ONE_PER_CALL"
+        },
+        {
+          "round": 1,
+          "label": "Recovery 1",
+          "provider_calls": 3,
+          "questions_requested": "UP_TO_REMAINING",
+          "question_capacity": "UP_TO_ONE_PER_CALL"
+        },
+        {
+          "round": 2,
+          "label": "Recovery 2",
+          "provider_calls": 3,
+          "questions_requested": "UP_TO_REMAINING",
+          "question_capacity": "UP_TO_ONE_PER_CALL"
+        }
+      ],
+      "automatic_recovery": true,
+      "recovery_policy": "A shortfall is recovered automatically for a bounded number of rounds. Each recovery dispatch consumes one of the slots granted below; no further consent is created at generation time.",
+      "spending_limit_enforced": true,
+      "budget_basis": "PROVIDER_CALLS_AND_OUTPUT_TOKENS",
+      "maximum_cost": null,
+      "cost_basis": "NO_PRICE_TABLE_DEPLOYMENT_BUDGET_IS_CALLS_AND_TOKENS",
+      "authorization_bindings_are_per_objective": true,
+      "max_calls": 5,
+      "requests": [
+        {
+          "request_number": 1,
+          "objective_id": "O03",
+          "purpose": "EXPLORATION",
+          "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+          "measurement_intent_id": null
+        },
+        {
+          "request_number": 2,
+          "objective_id": "O05",
+          "purpose": "VALIDATION",
+          "measurement_intent": "Importance of the confirmed convenience emphasis.",
+          "measurement_intent_id": null
+        },
+        {
+          "request_number": 3,
+          "objective_id": "AO01",
+          "purpose": "EXPLORATION",
+          "measurement_intent": "Identify the alternative normally used for the declared occasion, including none and prefer not to say. Classification only; does not measure switching intention.",
+          "measurement_intent_id": "AO01-I01"
+        }
+      ],
+      "execution_mode": "CONCURRENT_INDIVIDUAL",
+      "maximum_concurrency": 3,
+      "selected_objective_ids": [
+        "O03",
+        "O05",
+        "AO01"
+      ],
+      "maximum_questions": 3,
+      "requested_question_count": 3,
+      "maximum_questions_per_call": 1,
+      "max_attempts_per_call": 1,
+      "automatic_retries": false,
+      "fielding_authorized": false,
+      "question_approval": false,
+      "recovery_acknowledgement": {
+        "decision": "ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY",
+        "revision": 14,
+        "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+        "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+        "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "authority_source": "OWNER_REVISED_EXECUTION_AUTHORIZATION_45_TOTAL_30_CONSUMED",
+        "authorization_ids": [
+          "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+          "125789ba-d200-41f8-a094-98e7c0861184",
+          "1b70c4f7-22f9-4734-912f-d84e16e1ee0f",
+          "5309f91a-5b13-472a-917a-f017ae2d6586",
+          "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+          "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+          "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+          "ef93f550-a189-45ec-8d71-eb9915706d0d"
+        ],
+        "maximum_generation_slots": 11,
+        "cumulative_dispatch_ceiling": 45,
+        "unknown_costs_remain_unknown": true,
+        "historical_attempts_remain_consumed": true,
+        "historical_consumed_dispatches_at_decision": 30
+      },
+      "cumulative_dispatch_ceiling": 45,
+      "prior_reserved_dispatches": 40
+    },
+    "manifest_sha256": "947fe9940a9ae063cf7e1c01daf7244185302f35e2cd09fcdd447f02c39671dc",
+    "schema_adopted": true,
+    "ready_for_consent": true
+  },
+  "before": {
+    "status": "ACKNOWLEDGED_UNAVAILABLE_OUTPUTS",
+    "unresolved": false,
+    "reserved_attempts": 18,
+    "implementation": "QG-RECONCILIATION-UNKNOWN-OUTCOME/4",
+    "dispatch_accounting": {
+      "scope": "ALL_OWNER_REVISION_CONTEXT_AUTHORIZATIONS",
+      "reserved_dispatches": 40,
+      "consumed_reservations": 40,
+      "confirmed_attempted_dispatches": 40,
+      "attempted_dispatches_without_usage": 8,
+      "known_usage": {
+        "prompt_tokens": 207574,
+        "completion_tokens": 74072,
+        "total_tokens": 281646
+      },
+      "known_or_reserved_output_tokens": 106072,
+      "reservations_without_known_output_ceiling": 0,
+      "usage_complete": false,
+      "remaining_dispatch_authority": null,
+      "authority_note": "Reservation counts do not grant another campaign or refund failed attempts."
+    },
+    "active_recovery_acknowledgement": {
+      "decision": "ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY",
+      "revision": 14,
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+      "authority_source": "OWNER_REVISED_EXECUTION_AUTHORIZATION_45_TOTAL_30_CONSUMED",
+      "authorization_ids": [
+        "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+        "125789ba-d200-41f8-a094-98e7c0861184",
+        "1b70c4f7-22f9-4734-912f-d84e16e1ee0f",
+        "5309f91a-5b13-472a-917a-f017ae2d6586",
+        "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+        "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+        "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+        "ef93f550-a189-45ec-8d71-eb9915706d0d"
+      ],
+      "maximum_generation_slots": 11,
+      "cumulative_dispatch_ceiling": 45,
+      "unknown_costs_remain_unknown": true,
+      "historical_attempts_remain_consumed": true,
+      "historical_consumed_dispatches_at_decision": 30
+    },
+    "unknown_provider_outcomes": 8,
+    "acknowledged_unavailable_outputs": 8,
+    "blocking_unknown_provider_outcomes": 0,
+    "processing_confirmed": false,
+    "status_basis": "OWNER_BOUND_CAMPAIGN_AND_COMMITTED_ROWS",
+    "persisted_questions": 7,
+    "attempts": [
+      {
+        "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+        "objective_id": "AO01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.200263+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 22.158,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "f33ff039-6071-543a-a685-33d1ff0cfcbb",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+        "objective_id": "O06",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.910313+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 24.959,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "19e2d608-a61f-54ba-a88a-1784d1edc602",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+        "objective_id": "O03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.778511+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 19.478,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+        "objective_id": "O01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.722972+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 30.104,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "732888de-b568-5833-9b09-c68905a558fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+        "objective_id": "O04",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.721156+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadTimeout",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 31.666,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "b1e092de-5383-50bd-9db7-a1a2a68f2168",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.190450+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ConnectError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 11.084,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "a7dd8a00-62fc-5e58-923f-39aa20670343",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+        "objective_id": "O05",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.888855+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ConnectError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 6.22,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "b82c92bf-e439-593b-a36c-613ba1d1fdb4",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "1b70c4f7-22f9-4734-912f-d84e16e1ee0f",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 16:09:13.460924+08:00",
+        "consumed_at": "2026-12-05 16:10:34.387511+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 30.26,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "2bfd12ad-c3f7-5bdc-8b6a-349168d0db6a",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "03980680-d69e-40e7-b2d3-1bb7aab508a3",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:24:28.183197+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 10432,
+            "prompt_tokens": 6749,
+            "completion_tokens": 3683
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "c7ad4709343a83d90696c664df3a918d3be78c8b180dc8c63343eead3d8e1b32",
+          "duration_seconds": 19.826,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "a1b715f5-dc78-5722-b4ad-649ca2b4f707",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "2052ab5d-19d1-4d09-bd50-7affd8c0d97a",
+        "objective_id": "O06",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:23:38.939128+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 7201,
+            "prompt_tokens": 6525,
+            "completion_tokens": 676
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "935afdf6f043805ad49d7ea6c09871c62309293994aee1bb3e7d3e8172f8f671",
+          "duration_seconds": 27.292,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "b7fa587b-ef4e-5194-91cf-291ca3b6cb67",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "2a9ab1c5-930d-4782-bf66-4cfe96e035d6",
+        "objective_id": "AO01",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:24:07.184655+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 10855,
+            "prompt_tokens": 6855,
+            "completion_tokens": 4000
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "failure_code": "PROVIDER_INCOMPLETE_RESPONSE",
+          "cost_currency": null,
+          "finish_reason": "length",
+          "partial_chars": 2526,
+          "execution_mode": "LIVE",
+          "failure_detail": "len=2526 brace_balance=3 bracket_balance=1 quotes_odd=True ends='U'",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "8e2d58a2b1fcf0cac15cad41a27d0aa9aced9771b3d58b71c65aa2d4788a9c1e",
+          "duration_seconds": 24.182,
+          "identity_verified": true,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "e04214bd-ea2c-52cc-9713-7e3b98e523fd",
+        "result": "EXECUTION_FAILED",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "784e10e9-1795-4003-b181-14c9810507f0",
+        "objective_id": "AO01",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:24:10.782788+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 9577,
+            "prompt_tokens": 6857,
+            "completion_tokens": 2720
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "62a0775d55839458280eedd26ce78421bfa3ae002426b987265b2c9e9bf1eb4a",
+          "duration_seconds": 16.489,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "cbbef6c3-e7bf-5f96-ac81-7378cff02848",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "856db8cb-5722-4386-9b63-586b202f3ea1",
+        "objective_id": "O01",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:23:03.074909+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 9677,
+            "prompt_tokens": 6446,
+            "completion_tokens": 3231
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "a0cb1a21b9d8b1987c99afa5fe29b8b48d39d9cb450805fc2e33ba8405cd1fa6",
+          "duration_seconds": 19.287,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "91adf5f1-e180-5e50-8ac0-1caa2a2f0fe1",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "96adfaa5-a837-4353-ba4d-a154ce4bb765",
+        "objective_id": "O04",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:23:23.795907+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 8794,
+            "prompt_tokens": 6454,
+            "completion_tokens": 2340
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "b2a8599953ef2c5ee74392ea7c815bb9b72930c7f942143e72400c1540899f90",
+          "duration_seconds": 14.569,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "e704d3b1-ca1a-55a4-bc25-7b08624f4a0d",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "a3121165-b5c5-4ac7-8156-7bfd7efeea97",
+        "objective_id": "O06",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:23:56.264773+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 8675,
+            "prompt_tokens": 6646,
+            "completion_tokens": 2029
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "c2d489fec10c818e8ce94cc7c17a23621b5a7243e68c827ba9d1c65b58216e1f",
+          "duration_seconds": 13.5,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "7fed0950-b925-59a3-ba7f-1b66197c0105",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "c20f85eb-009d-4c8b-aca6-72500ab7e4de",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:24:31.868296+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 7373,
+            "prompt_tokens": 6731,
+            "completion_tokens": 642
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "05d50dd96edb16e7783bf605d505329e99bb2466d7363a3b95e87368579f33ad",
+          "duration_seconds": 26.594,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "680807b5-0600-5a07-816b-c4aa9fb28df0",
+        "result": "VALID",
+        "reason": null,
+        "question_count": 1
+      },
+      {
+        "authorization_id": "cd40647a-e5c7-4cdc-b9f6-9e18385fce59",
+        "objective_id": "O03",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:23:03.170595+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 7574,
+            "prompt_tokens": 6751,
+            "completion_tokens": 823
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "3b7196c3a17f5d9ee850585e5f8cbc5805d5ead98af615f193cbdfa2e140e344",
+          "duration_seconds": 26.981,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "49c831ba-f190-59ad-b86a-2e17e6cc4f0b",
+        "result": "REJECTED",
+        "reason": "PROHIBITED_OPTIMUM_PRICE",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "f5d25d36-a97f-4fae-8ba0-0e121397366e",
+        "objective_id": "O05",
+        "issued_at": "2026-12-05 16:23:02.351521+08:00",
+        "consumed_at": "2026-12-05 16:23:30.805083+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 10436,
+            "prompt_tokens": 6436,
+            "completion_tokens": 4000
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "failure_code": "PROVIDER_INCOMPLETE_RESPONSE",
+          "cost_currency": null,
+          "finish_reason": "length",
+          "partial_chars": 1005,
+          "execution_mode": "LIVE",
+          "failure_detail": "len=1005 brace_balance=1 bracket_balance=1 quotes_odd=True ends='d'",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "8a5bd56ccfcd4f06dabf761f12bc52823e7a589f9b7c7fcd5851fb104be5cda4",
+          "duration_seconds": 24.791,
+          "identity_verified": true,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "76910676-2f46-54f5-9d23-58629ea13b59",
+        "result": "EXECUTION_FAILED",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "question_count": 0
+      }
+    ],
+    "automatic_retry_allowed": false,
+    "campaign_id": "5342bd47-7260-41f5-82bc-d8ff90e6c27d",
+    "accounting": {
+      "requested_count": 10,
+      "planned_executable": 10,
+      "terminal_executable": 10,
+      "persisted_count": 7,
+      "shortfall": 3,
+      "over_delivered": 0,
+      "outcomes": [
+        {
+          "request_number": 1,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "856db8cb-5722-4386-9b63-586b202f3ea1",
+          "question_ids": [
+            "78d3c3fc-342f-5e4c-aceb-e13b951c19ec"
+          ],
+          "round": 0
+        },
+        {
+          "request_number": 2,
+          "outcome": "VALIDATION_REJECTED",
+          "objective_id": "O03",
+          "purpose": "EXPLORATION",
+          "reason": "PROHIBITED_OPTIMUM_PRICE",
+          "authorization_id": "cd40647a-e5c7-4cdc-b9f6-9e18385fce59",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 3,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O04",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "96adfaa5-a837-4353-ba4d-a154ce4bb765",
+          "question_ids": [
+            "0ff44e7c-2182-58ff-86f6-f92ba53a1008"
+          ],
+          "round": 0
+        },
+        {
+          "request_number": 4,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O05",
+          "purpose": "VALIDATION",
+          "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+          "authorization_id": "f5d25d36-a97f-4fae-8ba0-0e121397366e",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 5,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O06",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "2052ab5d-19d1-4d09-bd50-7affd8c0d97a",
+          "question_ids": [
+            "86ff52ce-581b-563c-8362-0b6881ac7159"
+          ],
+          "round": 0
+        },
+        {
+          "request_number": 6,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "O06",
+          "purpose": "EXPLORATION",
+          "reason": null,
+          "authorization_id": "a3121165-b5c5-4ac7-8156-7bfd7efeea97",
+          "question_ids": [
+            "f32d2f67-da5e-5236-84b6-5917abe58578"
+          ],
+          "round": 0
+        },
+        {
+          "request_number": 7,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "AO01",
+          "purpose": "EXPLORATION",
+          "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+          "authorization_id": "2a9ab1c5-930d-4782-bf66-4cfe96e035d6",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 8,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "AO01",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "784e10e9-1795-4003-b181-14c9810507f0",
+          "question_ids": [
+            "e9fccf67-adf1-50e2-8411-744f79a277ce"
+          ],
+          "round": 0
+        },
+        {
+          "request_number": 9,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "AO03",
+          "purpose": "VALIDATION",
+          "reason": null,
+          "authorization_id": "03980680-d69e-40e7-b2d3-1bb7aab508a3",
+          "question_ids": [
+            "912aed5c-117f-592c-be56-23dbb064d2c5"
+          ],
+          "round": 0
+        },
+        {
+          "request_number": 10,
+          "outcome": "SUCCESSFULLY_PERSISTED",
+          "objective_id": "AO03",
+          "purpose": "EXPLORATION",
+          "reason": null,
+          "authorization_id": "c20f85eb-009d-4c8b-aca6-72500ab7e4de",
+          "question_ids": [
+            "0d029662-c8d4-5857-b7e3-3d4ae8399e5c"
+          ],
+          "round": 0
+        }
+      ],
+      "outcome_counts": {
+        "HELD_BEFORE_DISPATCH": 0,
+        "PENDING": 0,
+        "RUNNING": 0,
+        "SUCCESSFULLY_PERSISTED": 7,
+        "ALREADY_EXISTED": 0,
+        "PROVIDER_EXECUTION_FAILED": 2,
+        "VALIDATION_REJECTED": 1,
+        "DUPLICATE_REJECTED": 0,
+        "ABSTAINED": 0,
+        "PERSISTENCE_FAILED": 0,
+        "CANCELLED_OR_INTERRUPTED": 0
+      },
+      "rounds_completed": 1,
+      "provider_calls_planned": 10,
+      "failure_categories": {
+        "CORRECTABLE_VALIDATION": 3
+      },
+      "execution_percent": 100,
+      "yield_percent": 70,
+      "rounds": [
+        {
+          "round": 0,
+          "label": "Initial",
+          "dispatched": 10,
+          "persisted": 7,
+          "requested": 10,
+          "outcome_counts": {
+            "HELD_BEFORE_DISPATCH": 0,
+            "PENDING": 0,
+            "RUNNING": 0,
+            "SUCCESSFULLY_PERSISTED": 7,
+            "ALREADY_EXISTED": 0,
+            "PROVIDER_EXECUTION_FAILED": 2,
+            "VALIDATION_REJECTED": 1,
+            "DUPLICATE_REJECTED": 0,
+            "ABSTAINED": 0,
+            "PERSISTENCE_FAILED": 0,
+            "CANCELLED_OR_INTERRUPTED": 0
+          }
+        }
+      ],
+      "maximum_recovery_rounds": 2,
+      "recovery_rounds_used": 0,
+      "yield": {
+        "requested": 10,
+        "persisted": 7,
+        "shortfall": 3,
+        "over_delivered": 0,
+        "percent": 70,
+        "outcome": "PARTIAL",
+        "by_objective": [
+          {
+            "objective_id": "O01",
+            "requested": 1,
+            "persisted": 1,
+            "shortfall": 0
+          },
+          {
+            "objective_id": "O03",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O04",
+            "requested": 1,
+            "persisted": 1,
+            "shortfall": 0
+          },
+          {
+            "objective_id": "O05",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O06",
+            "requested": 2,
+            "persisted": 2,
+            "shortfall": 0
+          },
+          {
+            "objective_id": "AO01",
+            "requested": 2,
+            "persisted": 1,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "AO03",
+            "requested": 2,
+            "persisted": 2,
+            "shortfall": 0
+          }
+        ]
+      }
+    },
+    "automatic_recovery_rounds": 2,
+    "recovery_rounds_used": 0,
+    "yield": {
+      "requested": 10,
+      "persisted": 7,
+      "shortfall": 3,
+      "over_delivered": 0,
+      "percent": 70,
+      "outcome": "PARTIAL",
+      "by_objective": [
+        {
+          "objective_id": "O01",
+          "requested": 1,
+          "persisted": 1,
+          "shortfall": 0
+        },
+        {
+          "objective_id": "O03",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O04",
+          "requested": 1,
+          "persisted": 1,
+          "shortfall": 0
+        },
+        {
+          "objective_id": "O05",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O06",
+          "requested": 2,
+          "persisted": 2,
+          "shortfall": 0
+        },
+        {
+          "objective_id": "AO01",
+          "requested": 2,
+          "persisted": 1,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "AO03",
+          "requested": 2,
+          "persisted": 2,
+          "shortfall": 0
+        }
+      ]
+    }
+  },
+  "output_limit_note": "Existing supported 8000-token option selected for truncated required output; unchanged provider/model and cumulative dispatch ceiling.",
+  "consent": {
+    "granted": true,
+    "consent_ids": [
+      {
+        "objective_id": "O03",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "8116ec7d-ea37-41a0-95cc-5ddfe378c651"
+      },
+      {
+        "objective_id": "O05",
+        "round": 0,
+        "purpose": "VALIDATION",
+        "ordinal": 0,
+        "consent_id": "c58e49e5-4476-4caf-acff-8d374004bd45"
+      },
+      {
+        "objective_id": "AO01",
+        "round": 0,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "cdd87b7c-5944-4331-a67c-34374f0371e8"
+      },
+      {
+        "objective_id": "O03",
+        "round": 1,
+        "purpose": "EXPLORATION",
+        "ordinal": 0,
+        "consent_id": "3de030b0-7bfe-46c2-b098-851eeed73e41"
+      },
+      {
+        "objective_id": "O05",
+        "round": 1,
+        "purpose": "VALIDATION",
+        "ordinal": 0,
+        "consent_id": "b2a3c5bb-bd33-47d2-8840-23db1dee6992"
+      }
+    ],
+    "manifest_sha256": "947fe9940a9ae063cf7e1c01daf7244185302f35e2cd09fcdd447f02c39671dc",
+    "maximum_provider_calls": 5,
+    "maximum_recovery_rounds": 2,
+    "dispatched": false,
+    "fielding_authorized": false
+  },
+  "generation": {
+    "contract_version": "P1-QG-FIXED-OPTION-1.0",
+    "service_version": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5",
+    "campaign_id": "ea029042-25e1-454b-972f-416e5cb377be",
+    "run_id": "36e0762e-7245-5f5e-9652-2f272cf51393",
+    "objective_ids": [
+      "O03",
+      "O05",
+      "AO01"
+    ],
+    "requested_count": 3,
+    "generated_count": 0,
+    "shortfall": 3,
+    "questions": [],
+    "results": [
+      {
+        "request_number": 1,
+        "objective_id": "O03",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+        "measurement_intent_id": null,
+        "slot": 1,
+        "round": 0,
+        "ordinal": 0,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "bcb_revision": 14,
+        "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+        "started_at": "2026-12-05T08:26:55.949556+00:00",
+        "input_bytes": 34044,
+        "model": "deepseek-v4.1-flash-1017",
+        "authorization_id": "0ca1be9b-b972-4280-b2e7-d3b57e199ab9",
+        "validation_seconds": 0.002,
+        "persistence_seconds": 0.007,
+        "persisted_question_ids": [],
+        "run_id": "36e0762e-7245-5f5e-9652-2f272cf51393",
+        "validation_result": "REJECTED",
+        "cloud_attempted": true,
+        "budget_reserved": true,
+        "provider_started_campaign_seconds": 1.7672967999988032,
+        "provider_seconds": 25.796,
+        "candidate": {
+          "decision": "DRAFT",
+          "question": "Thinking about a purchase at the proposed caf\u00e9 in Kota Damansara, which price information would you need before you could judge whether it is acceptable? Select all that apply.",
+          "justification": "O03's permanent construct needs a complete exact offer (product, portion, price, charges); all are null, so acceptability itself cannot be asked. The authorised measurement intent admits an exploratory price/mandatory-charge information preference, which is answerable from confirmed facts: caf\u00e9 concept, takeaway and delivery formats, advance ordering and quick collection features, office-worker segment, Kota Damansara location. No amount, product, fee or charge is asserted; options name information types only and comparison wording is hypothetical. Distinct from prior acceptability (Q07) and expected-price (Q13) items. DRAFT rather than abstention because a grounded, answerable nominal item remains.",
+          "denominator_specification": "Substantive codes EXACT_ITEM_PRICE, TOTAL_AMOUNT_PAYABLE, WHAT_PRICE_INCLUDES, SERVICE_FORMAT_APPLIED, COMPARISON_WITH_USUAL and NONE_OF_THESE are all in the reporting denominator; each is a respondent-level selection proportion, and because selection is multi-code a respondent may appear in several code denominators. Excluded from every substantive denominator: CANNOT_JUDGE and PREFER_NOT_TO_ANSWER, which are reported separately as nonresponse and never combined with substantive codes or with each other in a single figure.",
+          "used_confirmed_facts": [
+            "bcb:F2@865a6eaa-5e5d-4099-a0e5-62357343cf8b",
+            "bcb:F3@47a1b138-e031-4f2b-82bf-f7169d237bb0",
+            "bcb:V3_DETAILS@778212dd-ac15-4518-8cf5-1be49ba0076c",
+            "bcb:restored_v3@0c4eb072db002727557156e7a8a11d4548220ecd5bd0af1da693ed7f9467ec0a"
+          ],
+          "fixed_measurement": {
+            "contract_version": "P1-QG-FIXED-OPTION-1.0",
+            "response_format": "MULTIPLE_CHOICE",
+            "construct": "Stated price/mandatory-charge information a respondent would need before judging whether a price at the proposed caf\u00e9 is acceptable \u2014 an exploratory information-preference construct, not acceptability, value verdict or willingness to pay.",
+            "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are verified at sampling and are not asserted by this item.",
+            "reference_period": "None \u2014 stated information preference at time of survey; no recall window.",
+            "options": [
+              {
+                "code": "EXACT_ITEM_PRICE",
+                "label": "The exact price of the specific item I would buy",
+                "order": 0
+              },
+              {
+                "code": "TOTAL_AMOUNT_PAYABLE",
+                "label": "The total amount payable for my order, not only the item price",
+                "order": 1
+              },
+              {
+                "code": "WHAT_PRICE_INCLUDES",
+                "label": "What the price includes",
+                "order": 2
+              },
+              {
+                "code": "SERVICE_FORMAT_APPLIED",
+                "label": "Which service format the price applies to (takeaway or delivery)",
+                "order": 3
+              },
+              {
+                "code": "COMPARISON_WITH_USUAL",
+                "label": "How the price would compare with what I usually pay at other caf\u00e9s",
+                "order": 4
+              },
+              {
+                "code": "NONE_OF_THESE",
+                "label": "None of these \u2014 no further price information would be needed",
+                "order": 5
+              },
+              {
+                "code": "CANNOT_JUDGE",
+                "label": "Cannot judge",
+                "order": 6
+              },
+              {
+                "code": "PREFER_NOT_TO_ANSWER",
+                "label": "Prefer not to answer",
+                "order": 7
+              }
+            ],
+            "min_selections": 1,
+            "max_selections": 8,
+            "exclusive_codes": [
+              "NONE_OF_THESE",
+              "CANNOT_JUDGE",
+              "PREFER_NOT_TO_ANSWER"
+            ],
+            "interpretation": "For each code, the share of respondents selecting it indicates stated need for that information before judging value. EXACT_ITEM_PRICE and TOTAL_AMOUNT_PAYABLE are separate because item price and amount payable are different information types. NONE_OF_THESE is a substantive 'no further information needed' answer, not nonresponse. Results describe information preferences only; they are not acceptance of any price, not a value verdict, not willingness to pay and not an optimal price. No amounts are shown, so no price threshold is implied.",
+            "limitations": "Exact offer absent, so no acceptability judgement is elicited and this item cannot fulfil the permanent O03 construct. Stated information needs may not predict actual evaluation behaviour. Nominal, unranked options give no intensity or ordering. Comparison wording is hypothetical and does not assert competing caf\u00e9s. No fee or charge is claimed to exist; the amount-payable option is conditional. Segment membership and catchment unverified here. No demand, profit or price-level inference is supported.",
+            "unit": ""
+          }
+        },
+        "reason": "QG_FIXED_OPTION_SCHEMA_INVALID",
+        "error_type": "WorkflowHeld",
+        "execution": {
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "max_tokens": 8000,
+          "identity_verified": true,
+          "http_status": 200,
+          "usage": {
+            "prompt_tokens": 8222,
+            "completion_tokens": 4017,
+            "total_tokens": 12239
+          },
+          "finish_reason": "stop",
+          "provider_reported_cost": null,
+          "cost_currency": null,
+          "schema_validation": "VALID",
+          "dispatched": true,
+          "dispatch_attempted": true,
+          "response_sha256": "bc3e004eab40c5c3e3b2cf72bec52b148272848ec016e5790907648a7194a04d",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "duration_seconds": 25.796
+        },
+        "already_existed_question_ids": [],
+        "persisted_question": null,
+        "completed_at": "2026-12-05T08:27:22.107006+00:00",
+        "total_seconds": 26.157,
+        "campaign_elapsed_seconds": 27.574
+      },
+      {
+        "request_number": 2,
+        "objective_id": "O05",
+        "purpose": "VALIDATION",
+        "measurement_intent": "Importance of the confirmed convenience emphasis.",
+        "measurement_intent_id": null,
+        "slot": 2,
+        "round": 0,
+        "ordinal": 0,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "bcb_revision": 14,
+        "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+        "started_at": "2026-12-05T08:26:55.951401+00:00",
+        "input_bytes": 32523,
+        "model": "deepseek-v4.1-flash-1017",
+        "authorization_id": "0b69ca58-9976-40f3-aae1-485d7b7d664d",
+        "validation_seconds": null,
+        "persistence_seconds": 0.012,
+        "persisted_question_ids": [],
+        "run_id": "dcfeebce-db1c-52dd-a30c-7b5171c70175",
+        "validation_result": "EXECUTION_FAILED",
+        "cloud_attempted": true,
+        "budget_reserved": true,
+        "provider_started_campaign_seconds": 1.9162768999995023,
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "error_type": "WorkflowHeld",
+        "provider_seconds": 31.778,
+        "execution": {
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "model_returned": null,
+          "max_tokens": 8000,
+          "identity_verified": false,
+          "http_status": null,
+          "usage": null,
+          "finish_reason": null,
+          "provider_reported_cost": null,
+          "cost_currency": null,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatched": null,
+          "dispatch_attempted": true,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "failure_detail": "ReadTimeout",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "duration_seconds": 31.778
+        },
+        "already_existed_question_ids": [],
+        "persisted_question": null,
+        "completed_at": "2026-12-05T08:27:28.239567+00:00",
+        "total_seconds": 32.288,
+        "campaign_elapsed_seconds": 33.706
+      },
+      {
+        "request_number": 3,
+        "objective_id": "AO01",
+        "purpose": "EXPLORATION",
+        "measurement_intent": "Identify the alternative normally used for the declared occasion, including none and prefer not to say. Classification only; does not measure switching intention.",
+        "measurement_intent_id": "AO01-I01",
+        "slot": 3,
+        "round": 0,
+        "ordinal": 0,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "bcb_revision": 14,
+        "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+        "started_at": "2026-12-05T08:27:22.109147+00:00",
+        "input_bytes": 34309,
+        "model": "deepseek-v4.1-flash-1017",
+        "authorization_id": "6085fe71-8f13-4a52-8d02-edf51b7cb29f",
+        "validation_seconds": null,
+        "persistence_seconds": 0.01,
+        "persisted_question_ids": [],
+        "run_id": "df8fe8bd-8c56-5897-bdca-94d065b22eb7",
+        "validation_result": "EXECUTION_FAILED",
+        "cloud_attempted": true,
+        "budget_reserved": true,
+        "provider_started_campaign_seconds": 28.029856799999834,
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "error_type": "WorkflowHeld",
+        "provider_seconds": 30.028,
+        "execution": {
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "model_returned": null,
+          "max_tokens": 8000,
+          "identity_verified": false,
+          "http_status": 200,
+          "usage": null,
+          "finish_reason": null,
+          "provider_reported_cost": null,
+          "cost_currency": null,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatched": true,
+          "dispatch_attempted": true,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "duration_seconds": 30.028
+        },
+        "already_existed_question_ids": [],
+        "persisted_question": null,
+        "completed_at": "2026-12-05T08:27:52.601167+00:00",
+        "total_seconds": 30.492,
+        "campaign_elapsed_seconds": 58.068
+      }
+    ],
+    "held_objectives": [],
+    "persisted_question_ids": [],
+    "rounds": [
+      {
+        "round": 0,
+        "label": "Initial",
+        "requested": 3,
+        "dispatched": 3,
+        "persisted": 0,
+        "held": 0,
+        "accounting": {
+          "requested_count": 3,
+          "planned_executable": 3,
+          "terminal_executable": 3,
+          "persisted_count": 0,
+          "shortfall": 3,
+          "over_delivered": 0,
+          "outcomes": [
+            {
+              "request_number": 1,
+              "outcome": "VALIDATION_REJECTED",
+              "objective_id": "O03",
+              "purpose": "EXPLORATION",
+              "reason": "QG_FIXED_OPTION_SCHEMA_INVALID",
+              "authorization_id": "0ca1be9b-b972-4280-b2e7-d3b57e199ab9",
+              "question_ids": []
+            },
+            {
+              "request_number": 2,
+              "outcome": "PROVIDER_EXECUTION_FAILED",
+              "objective_id": "O05",
+              "purpose": "VALIDATION",
+              "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+              "authorization_id": "0b69ca58-9976-40f3-aae1-485d7b7d664d",
+              "question_ids": []
+            },
+            {
+              "request_number": 3,
+              "outcome": "PROVIDER_EXECUTION_FAILED",
+              "objective_id": "AO01",
+              "purpose": "EXPLORATION",
+              "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+              "authorization_id": "6085fe71-8f13-4a52-8d02-edf51b7cb29f",
+              "question_ids": []
+            }
+          ],
+          "outcome_counts": {
+            "HELD_BEFORE_DISPATCH": 0,
+            "PENDING": 0,
+            "RUNNING": 0,
+            "SUCCESSFULLY_PERSISTED": 0,
+            "ALREADY_EXISTED": 0,
+            "PROVIDER_EXECUTION_FAILED": 2,
+            "VALIDATION_REJECTED": 1,
+            "DUPLICATE_REJECTED": 0,
+            "ABSTAINED": 0,
+            "PERSISTENCE_FAILED": 0,
+            "CANCELLED_OR_INTERRUPTED": 0
+          },
+          "execution_percent": 100,
+          "yield_percent": 0
+        },
+        "verdicts": [
+          {
+            "outcome": "VALIDATION_REJECTED",
+            "category": "CORRECTABLE_VALIDATION",
+            "label": "Response did not meet the measurement contract",
+            "disposition": "RECOVERABLE",
+            "recoverable": true,
+            "request_number": 1,
+            "objective_id": "O03",
+            "purpose": "EXPLORATION"
+          },
+          {
+            "outcome": "PROVIDER_EXECUTION_FAILED",
+            "category": "UNKNOWN_OUTCOME",
+            "label": "Execution outcome unknown \u2014 reconcile first",
+            "disposition": "RECONCILE_FIRST",
+            "recoverable": false,
+            "request_number": 2,
+            "objective_id": "O05",
+            "purpose": "VALIDATION"
+          },
+          {
+            "outcome": "PROVIDER_EXECUTION_FAILED",
+            "category": "UNKNOWN_OUTCOME",
+            "label": "Execution outcome unknown \u2014 reconcile first",
+            "disposition": "RECONCILE_FIRST",
+            "recoverable": false,
+            "request_number": 3,
+            "objective_id": "AO01",
+            "purpose": "EXPLORATION"
+          }
+        ],
+        "outcome_counts": {
+          "HELD_BEFORE_DISPATCH": 0,
+          "PENDING": 0,
+          "RUNNING": 0,
+          "SUCCESSFULLY_PERSISTED": 0,
+          "ALREADY_EXISTED": 0,
+          "PROVIDER_EXECUTION_FAILED": 2,
+          "VALIDATION_REJECTED": 1,
+          "DUPLICATE_REJECTED": 0,
+          "ABSTAINED": 0,
+          "PERSISTENCE_FAILED": 0,
+          "CANCELLED_OR_INTERRUPTED": 0
+        },
+        "remaining_after": {
+          "O03": 1,
+          "O05": 1,
+          "AO01": 1
+        },
+        "stopped_because": "UNRESOLVED_EXECUTION"
+      }
+    ],
+    "maximum_recovery_rounds": 2,
+    "execution": {
+      "execution_mode": "LIVE",
+      "model_requested": "deepseek-v4.1-flash-1017",
+      "sequential": false,
+      "maximum_concurrency": 10,
+      "automatic_retries": false,
+      "automatic_recovery_rounds": 2,
+      "recovery_rounds_used": 0,
+      "total_seconds": 58.08,
+      "dispatches": 3,
+      "budget": {
+        "maximum_provider_calls": 5,
+        "provider_calls_used": 3,
+        "provider_calls_remaining": 2,
+        "maximum_total_tokens": 40000,
+        "total_tokens_used": 20017,
+        "total_tokens_remaining": 19983,
+        "calls_by_objective": {
+          "O03": 1,
+          "O05": 1,
+          "AO01": 1
+        },
+        "token_budget_basis": "OUTPUT_TOKENS_WITH_CONSERVATIVE_RESERVATIONS",
+        "reserved_calls": 3,
+        "attempted_calls": 3,
+        "pending_reservations": 0,
+        "not_dispatched_reservations": 0,
+        "unknown_usage_calls": 2,
+        "known_usage": {
+          "prompt_tokens": 8222,
+          "completion_tokens": 4017,
+          "total_tokens": 12239
+        }
+      }
+    },
+    "fielding_authorized": false,
+    "accounting": {
+      "requested_count": 3,
+      "planned_executable": 3,
+      "terminal_executable": 3,
+      "persisted_count": 0,
+      "shortfall": 3,
+      "over_delivered": 0,
+      "outcomes": [
+        {
+          "request_number": 1,
+          "outcome": "VALIDATION_REJECTED",
+          "objective_id": "O03",
+          "purpose": "EXPLORATION",
+          "reason": "QG_FIXED_OPTION_SCHEMA_INVALID",
+          "authorization_id": "0ca1be9b-b972-4280-b2e7-d3b57e199ab9",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 2,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O05",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "0b69ca58-9976-40f3-aae1-485d7b7d664d",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 3,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "AO01",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "6085fe71-8f13-4a52-8d02-edf51b7cb29f",
+          "question_ids": [],
+          "round": 0
+        }
+      ],
+      "outcome_counts": {
+        "HELD_BEFORE_DISPATCH": 0,
+        "PENDING": 0,
+        "RUNNING": 0,
+        "SUCCESSFULLY_PERSISTED": 0,
+        "ALREADY_EXISTED": 0,
+        "PROVIDER_EXECUTION_FAILED": 2,
+        "VALIDATION_REJECTED": 1,
+        "DUPLICATE_REJECTED": 0,
+        "ABSTAINED": 0,
+        "PERSISTENCE_FAILED": 0,
+        "CANCELLED_OR_INTERRUPTED": 0
+      },
+      "rounds_completed": 1,
+      "provider_calls_planned": 3,
+      "failure_categories": {
+        "CORRECTABLE_VALIDATION": 1,
+        "UNKNOWN_OUTCOME": 2
+      },
+      "execution_percent": 100,
+      "yield_percent": 0
+    },
+    "performance": {
+      "requests_authorized": 3,
+      "requests_dispatched": 3,
+      "actual_concurrency_achieved": 2,
+      "provider_successes": 1,
+      "provider_failures": 2,
+      "drafts_generated": 1,
+      "abstentions": 0,
+      "rejected_questions": 1,
+      "validated_questions": 0,
+      "persisted_questions": 0,
+      "input_tokens": 8222,
+      "output_tokens": 4017,
+      "total_tokens": 12239,
+      "actual_cost": null,
+      "cost_currency": null,
+      "fastest_request_seconds": 26.157,
+      "slowest_request_seconds": 32.288,
+      "average_request_seconds": 29.646,
+      "median_request_seconds": 30.492,
+      "end_to_end_seconds": 58.08,
+      "time_to_first_persisted_question_seconds": null,
+      "validated_questions_per_minute": null,
+      "tokens_per_persisted_question": null
+    },
+    "yield": {
+      "requested": 3,
+      "persisted": 0,
+      "shortfall": 3,
+      "over_delivered": 0,
+      "percent": 0,
+      "outcome": "NONE",
+      "by_objective": [
+        {
+          "objective_id": "O03",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O05",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "AO01",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        }
+      ]
+    },
+    "artifacts_directory": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\backend\\var\\legacy_qg_individual\\5d961aa4-a1af-4425-b21e-7c7b7cbdf60a\\ea029042-25e1-454b-972f-416e5cb377be"
+  },
+  "status_after": {
+    "status": "UNKNOWN",
+    "unresolved": true,
+    "reserved_attempts": 11,
+    "implementation": "QG-RECONCILIATION-UNKNOWN-OUTCOME/4",
+    "dispatch_accounting": {
+      "scope": "ALL_OWNER_REVISION_CONTEXT_AUTHORIZATIONS",
+      "reserved_dispatches": 43,
+      "consumed_reservations": 43,
+      "confirmed_attempted_dispatches": 43,
+      "attempted_dispatches_without_usage": 10,
+      "known_usage": {
+        "prompt_tokens": 215796,
+        "completion_tokens": 78089,
+        "total_tokens": 293885
+      },
+      "known_or_reserved_output_tokens": 126089,
+      "reservations_without_known_output_ceiling": 0,
+      "usage_complete": false,
+      "remaining_dispatch_authority": null,
+      "authority_note": "Reservation counts do not grant another campaign or refund failed attempts."
+    },
+    "active_recovery_acknowledgement": {
+      "decision": "ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY",
+      "revision": 14,
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+      "authority_source": "OWNER_REVISED_EXECUTION_AUTHORIZATION_45_TOTAL_30_CONSUMED",
+      "authorization_ids": [
+        "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+        "125789ba-d200-41f8-a094-98e7c0861184",
+        "1b70c4f7-22f9-4734-912f-d84e16e1ee0f",
+        "5309f91a-5b13-472a-917a-f017ae2d6586",
+        "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+        "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+        "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+        "ef93f550-a189-45ec-8d71-eb9915706d0d"
+      ],
+      "maximum_generation_slots": 11,
+      "cumulative_dispatch_ceiling": 45,
+      "unknown_costs_remain_unknown": true,
+      "historical_attempts_remain_consumed": true,
+      "historical_consumed_dispatches_at_decision": 30
+    },
+    "unknown_provider_outcomes": 10,
+    "acknowledged_unavailable_outputs": 8,
+    "blocking_unknown_provider_outcomes": 2,
+    "processing_confirmed": false,
+    "status_basis": "OWNER_BOUND_CAMPAIGN_AND_COMMITTED_ROWS",
+    "persisted_questions": 0,
+    "attempts": [
+      {
+        "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+        "objective_id": "AO01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.200263+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 22.158,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "f33ff039-6071-543a-a685-33d1ff0cfcbb",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+        "objective_id": "O06",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.910313+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 24.959,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "19e2d608-a61f-54ba-a88a-1784d1edc602",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+        "objective_id": "O03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.778511+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 19.478,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+        "objective_id": "O01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.722972+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 30.104,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "732888de-b568-5833-9b09-c68905a558fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+        "objective_id": "O04",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.721156+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadTimeout",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 31.666,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "b1e092de-5383-50bd-9db7-a1a2a68f2168",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.190450+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ConnectError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 11.084,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "a7dd8a00-62fc-5e58-923f-39aa20670343",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+        "objective_id": "O05",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.888855+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ConnectError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 6.22,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "b82c92bf-e439-593b-a36c-613ba1d1fdb4",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "1b70c4f7-22f9-4734-912f-d84e16e1ee0f",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 16:09:13.460924+08:00",
+        "consumed_at": "2026-12-05 16:10:34.387511+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 30.26,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": false,
+        "run_id": "2bfd12ad-c3f7-5bdc-8b6a-349168d0db6a",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "0b69ca58-9976-40f3-aae1-485d7b7d664d",
+        "objective_id": "O05",
+        "issued_at": "2026-12-05 16:26:55.879372+08:00",
+        "consumed_at": "2026-12-05 16:26:56.415456+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 8000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadTimeout",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 31.778,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "dcfeebce-db1c-52dd-a30c-7b5171c70175",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "0ca1be9b-b972-4280-b2e7-d3b57e199ab9",
+        "objective_id": "O03",
+        "issued_at": "2026-12-05 16:26:55.879372+08:00",
+        "consumed_at": "2026-12-05 16:26:56.274330+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 12239,
+            "prompt_tokens": 8222,
+            "completion_tokens": 4017
+          },
+          "dispatched": true,
+          "max_tokens": 8000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "bc3e004eab40c5c3e3b2cf72bec52b148272848ec016e5790907648a7194a04d",
+          "duration_seconds": 25.796,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "36e0762e-7245-5f5e-9652-2f272cf51393",
+        "result": "REJECTED",
+        "reason": "QG_FIXED_OPTION_SCHEMA_INVALID",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "6085fe71-8f13-4a52-8d02-edf51b7cb29f",
+        "objective_id": "AO01",
+        "issued_at": "2026-12-05 16:26:55.879372+08:00",
+        "consumed_at": "2026-12-05 16:27:22.547336+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": true,
+          "max_tokens": 8000,
+          "http_status": 200,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 30.028,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "df8fe8bd-8c56-5897-bdca-94d065b22eb7",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      }
+    ],
+    "automatic_retry_allowed": false,
+    "campaign_id": "ea029042-25e1-454b-972f-416e5cb377be",
+    "accounting": {
+      "requested_count": 3,
+      "planned_executable": 3,
+      "terminal_executable": 3,
+      "persisted_count": 0,
+      "shortfall": 3,
+      "over_delivered": 0,
+      "outcomes": [
+        {
+          "request_number": 1,
+          "outcome": "VALIDATION_REJECTED",
+          "objective_id": "O03",
+          "purpose": "EXPLORATION",
+          "reason": "QG_FIXED_OPTION_SCHEMA_INVALID",
+          "authorization_id": "0ca1be9b-b972-4280-b2e7-d3b57e199ab9",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 2,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O05",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "0b69ca58-9976-40f3-aae1-485d7b7d664d",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 3,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "AO01",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "6085fe71-8f13-4a52-8d02-edf51b7cb29f",
+          "question_ids": [],
+          "round": 0
+        }
+      ],
+      "outcome_counts": {
+        "HELD_BEFORE_DISPATCH": 0,
+        "PENDING": 0,
+        "RUNNING": 0,
+        "SUCCESSFULLY_PERSISTED": 0,
+        "ALREADY_EXISTED": 0,
+        "PROVIDER_EXECUTION_FAILED": 2,
+        "VALIDATION_REJECTED": 1,
+        "DUPLICATE_REJECTED": 0,
+        "ABSTAINED": 0,
+        "PERSISTENCE_FAILED": 0,
+        "CANCELLED_OR_INTERRUPTED": 0
+      },
+      "rounds_completed": 1,
+      "provider_calls_planned": 3,
+      "failure_categories": {
+        "CORRECTABLE_VALIDATION": 1,
+        "UNKNOWN_OUTCOME": 2
+      },
+      "execution_percent": 100,
+      "yield_percent": 0,
+      "rounds": [
+        {
+          "round": 0,
+          "label": "Initial",
+          "dispatched": 3,
+          "persisted": 0,
+          "requested": 3,
+          "outcome_counts": {
+            "HELD_BEFORE_DISPATCH": 0,
+            "PENDING": 0,
+            "RUNNING": 0,
+            "SUCCESSFULLY_PERSISTED": 0,
+            "ALREADY_EXISTED": 0,
+            "PROVIDER_EXECUTION_FAILED": 2,
+            "VALIDATION_REJECTED": 1,
+            "DUPLICATE_REJECTED": 0,
+            "ABSTAINED": 0,
+            "PERSISTENCE_FAILED": 0,
+            "CANCELLED_OR_INTERRUPTED": 0
+          }
+        }
+      ],
+      "maximum_recovery_rounds": 2,
+      "recovery_rounds_used": 0,
+      "yield": {
+        "requested": 3,
+        "persisted": 0,
+        "shortfall": 3,
+        "over_delivered": 0,
+        "percent": 0,
+        "outcome": "NONE",
+        "by_objective": [
+          {
+            "objective_id": "O03",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O05",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "AO01",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          }
+        ]
+      }
+    },
+    "automatic_recovery_rounds": 2,
+    "recovery_rounds_used": 0,
+    "yield": {
+      "requested": 3,
+      "persisted": 0,
+      "shortfall": 3,
+      "over_delivered": 0,
+      "percent": 0,
+      "outcome": "NONE",
+      "by_objective": [
+        {
+          "objective_id": "O03",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O05",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "AO01",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        }
+      ]
+    }
+  }
+}

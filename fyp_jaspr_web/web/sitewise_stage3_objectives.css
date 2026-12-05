@@ -1440,3 +1440,9 @@
   .s3e .rv3-finding-card .rv3-insight-explanation { padding: 14px; margin: 14px 0; }
   .s3e .rv3-finding-card.rv3-permanent-card { padding: 14px; }
 }
+
+/* The mounted V3 review starts at its metrics; the workspace supplies its header. */
+.s3e > .asw-stephead { margin-bottom: 16px; }
+.s3e > .s3e-layout > .s3e-main > .rv3-metrics:first-child { margin-top: 0; }
+.s3e > .s3e-layout > .s3e-main > .rv3-result-summary { margin-top: 8px; }
+.s3e .s3e-rail > .s3e-card > h3:first-child { margin-top: 0; }

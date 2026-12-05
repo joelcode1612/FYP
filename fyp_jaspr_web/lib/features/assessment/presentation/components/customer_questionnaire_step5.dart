@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:sitewise_jaspr_web/features/recommendations/data/full_analysis_actions.dart'
+    show copyText;
 import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dart';
 import 'dart:math';
 
@@ -125,6 +127,10 @@ class _CustomerQuestionnaireStep5State
   /// Expanded rows of the fixed-core table, by item id.
   final Set<String> _expanded = <String>{};
 
+  /// Read-only view filter: 0 all, 1 permanent, 2 additional. It never changes
+  /// questionnaire membership, order, publication payload or routing.
+  int _objectiveFilter = 0;
+
   List<Map<String, dynamic>> _objectiveScope = const [];
   String? _objectiveScopeNote;
 
@@ -145,9 +151,17 @@ class _CustomerQuestionnaireStep5State
     try {
       await AppLocator.routingDesign.confirmIndependent(id, design, revision);
       if (!mounted) return;
-      await _loadDesigns(id, _loadRequest);
       _announce('stage5-independent-adopted');
-      await _load();
+      // Adopting one design moves the routing summary and the publication
+      // readiness that depends on it — and nothing else. The composed document,
+      // the collection state and the execution contract are unchanged, and
+      // re-reading them replaced verified content (and the reader's unsaved
+      // respondent-target draft) for no new information.
+      await _loadDesigns(id, _loadRequest);
+      if (!mounted) return;
+      await _loadRouting(id, _loadRequest);
+      if (!mounted) return;
+      await _loadPublication(id, _loadRequest);
     } catch (error) {
       if (mounted) setState(() => _designsNote = 'Adoption refused: $error');
     }
@@ -426,7 +440,13 @@ class _CustomerQuestionnaireStep5State
 
   /// The value the slider and number box are showing but that has not been
   /// committed with "Set" yet.
-  int _candidateDraft = 100;
+  String _candidateDraft = '100';
+  bool _candidateEdited = false;
+  String? _targetValidation;
+  String? _collectionCode;
+  bool _collectionLoading = true;
+  bool _checkingPublication = false;
+  String? _diagnosticCopyNote;
 
   // -- adaptive routing (what is in force) -----------------------------------
 
@@ -498,7 +518,14 @@ class _CustomerQuestionnaireStep5State
         draft['manifest_sha256'] as String,
       );
       _announce('execution_policy_adopted');
-      await _load();
+      if (!mounted) return;
+      // Same reasoning as the independent-design adoption: only the routing
+      // view and the readiness that reads it moved.
+      await _loadDesigns(id, _loadRequest);
+      if (!mounted) return;
+      await _loadRouting(id, _loadRequest);
+      if (!mounted) return;
+      await _loadPublication(id, _loadRequest);
     } on Object catch (error) {
       if (mounted)
         setState(
@@ -582,6 +609,15 @@ class _CustomerQuestionnaireStep5State
   /// while a request is in flight must not paint the previous assessment's
   /// questionnaire under the new heading.
   int _loadRequest = 0;
+
+  /// Per-resource read tickets.
+  ///
+  /// [_loadRequest] changes only on a full page load, so two overlapping
+  /// targeted reads of the same resource both carried the same value and the
+  /// slower one won. Each resource now has its own monotonic ticket, and a
+  /// response is applied only if it is still the newest one for that resource.
+  int _collectionTicket = 0;
+  int _publicationTicket = 0;
 
   @override
   void initState() {
@@ -667,6 +703,12 @@ class _CustomerQuestionnaireStep5State
       // to one campaign and must not be carried across a reload.
       _collection = null;
       _collectionNote = null;
+      _collectionCode = null;
+      _collectionLoading = true;
+      _collectionBusy = false;
+      _candidateEdited = false;
+      _candidateDraft = '100';
+      _targetValidation = null;
       // Routing belongs to one assessment too: carrying it across a reload would
       // show one assessment's adopted rules under another assessment's heading.
       _routing = RoutingDesignSummary.unread;
@@ -854,21 +896,48 @@ class _CustomerQuestionnaireStep5State
 
   @override
   Component build(BuildContext context) {
+    // Initial loading renders the page title and skeletons only. Everything
+    // else on this page is a statement about a document: the summary counts,
+    // the publication gate, the respondent-target form, the fielding controls.
+    // Rendering them before the questionnaire has been read produced "—" where
+    // a count belongs, "not composed yet" where a verdict belongs, and a
+    // Publish button above a document that did not exist yet.
+    final loading = _phase == _Phase.loading;
     return div(classes: 'cq5', [
       section(
         attributes: const {'aria-label': 'Customer questionnaire review'},
         [
           _heading(),
-          _metaStrip(),
+          if (!loading) _metaStrip(),
           div(classes: 'cqr-layout', [
             div(classes: 'cqr-main', [_mainCard()]),
-            _aside(),
+            if (loading) _asideLoading() else _aside(),
           ]),
         ],
       ),
       if (_previewOpen && _items.isNotEmpty) _previewDialog(),
     ]);
   }
+
+  /// The rail's shape before anything is known: same containers, skeletons.
+  ///
+  /// No publication control, no respondent-target input and no fielding panel —
+  /// each of those writes, and none of them can be offered for a questionnaire
+  /// the page has not read.
+  Component _asideLoading() => aside(
+    classes: 'cqr-rail',
+    attributes: const {'aria-busy': 'true', 'aria-label': 'Publication requirements'},
+    [
+      div(classes: 'stack stack--md', [
+        const Skeleton(variant: 'title'),
+        const Skeleton(variant: 'row', count: 3),
+        const Skeleton(variant: 'block'),
+        p(classes: 'small asw-muted', [
+          Component.text('Loading the questionnaire…'),
+        ]),
+      ]),
+    ],
+  );
 
   /// One header: the stage, the object, and the one thing this page cannot do.
   ///
@@ -881,40 +950,16 @@ class _CustomerQuestionnaireStep5State
       span(classes: 'cqr-head__icon', [Icon('assignment', size: 'lg')]),
       div([
         div(classes: 'cqr-head__eyebrow', [Component.text('Step 5 of 5')]),
-        h2([Component.text(stageHeading('assessment_report'))]),
-        p(classes: 'cqr-head__sub', [Component.text(_headerLine(_document))]),
+        h2([Component.text('Review & Publish Questionnaire')]),
+        p(classes: 'cqr-head__sub', [Component.text(_headerLine())]),
       ]),
     ]),
-    button(
-      classes: 'cqr-head__act',
-      attributes: {'type': 'button', if (_items.isEmpty) 'disabled': ''},
-      events: events(
-        onClick: _items.isEmpty
-            ? null
-            : () => setState(() {
-                _previewIndex = 0;
-                _previewOpen = true;
-              }),
-      ),
-      [Icon('visibility', size: 'sm'), Component.text('Preview as Respondent')],
-    ),
   ]);
 
-  /// States the count and the revision when there is a document, and states the
-  /// absence when there is not. Never a zero standing in for "not loaded".
-  ///
-  /// DD-096: this page publishes the instrument. Saying it "cannot publish the
-  /// questionnaire" above a working Publish button was the last surviving
-  /// sentence from the hard-disabled version. Collecting answers is still not
-  /// this page's job, and publishing still does not start fielding.
-  String _headerLine(ComposedQuestionnaire? document) {
-    if (document == null) {
-      return 'Your questionnaire will appear here once it has loaded.';
-    }
-    return 'Your questionnaire contains ${document.totalCount} questions. '
-        'Publishing finalizes this version but does not start collecting '
-        'responses.';
-  }
+  /// One stable subtitle. Counts, readiness and revision belong to the summary
+  /// and the publication card, not to the page heading.
+  String _headerLine() =>
+      'Review your finalized customer questionnaire before publishing.';
 
   /// The five composition facts, as one strip beside the document they describe.
   ///
@@ -924,70 +969,38 @@ class _CustomerQuestionnaireStep5State
   /// publication gate.
   Component _metaStrip() {
     final document = _document;
-
     final mapping = Stage5ObjectiveMapping(
-      document?.items ?? const [],
+      document?.items ?? const <ComposedItem>[],
       _objectiveScope,
     );
-
-    final approved =
-        (document?.approvedFixedCoreCount ?? 0) +
-        (document?.approvedAdditionalCount ?? 0);
-    final total = document?.totalCount ?? 0;
-
-    final adoptedIndependent = _designs
-        .where((design) => design.independent && design.applied)
+    final permanent = mapping.rows
+        .where(
+          (row) =>
+              RegExp(r'^O0?[1-6]$').hasMatch(row.id) && row.items.isNotEmpty,
+        )
         .length;
-    final routingLabel = _routing.unknown
-        ? 'Unread'
-        : adoptedIndependent > 0
-        ? '$adoptedIndependent independent adopted'
-        : _routing.hasAdoptedRule
-        ? '${_routing.adoptedInForce} in force'
-        : _routing.proposed > 0
-        ? '${_routing.proposed} proposed'
-        : 'None adopted';
+    final additional = mapping.rows
+        .where((row) => row.id.startsWith('AO') && row.items.isNotEmpty)
+        .length;
 
     return div(
       classes: 'cqr-meta',
       attributes: const {'aria-label': 'Questionnaire summary'},
       [
         _metaCell(
-          'Question pool',
-          document == null ? '—' : '$total',
-          sub: document == null
-              ? 'not composed yet'
-              : '${document.fixedCoreCount} baseline + '
-                    '${document.additionalCount} additional',
+          'Included questions',
+          document == null ? '—' : '${document.items.length}',
+          sub: 'In the finalized questionnaire',
         ),
         _metaCell(
-          'Authorized',
-          document == null ? '—' : '$approved / $total',
-          sub: document == null
-              ? 'readiness not loaded'
-              : 'server-recorded approvals',
+          'Permanent objectives represented',
+          '$permanent',
+          sub: 'Distinct objectives with an included question',
         ),
         _metaCell(
-          'Objectives mapped',
-          document == null
-              ? '—'
-              : '${mapping.mappedCount} / ${mapping.rows.length}',
-          sub: document == null
-              ? 'no composed document'
-              : _objectiveScopeNote ??
-                    'Question mappings, not scientific coverage',
-        ),
-        _metaCell(
-          'Routing status',
-          routingLabel,
-          sub: _routing.unknown
-              ? (_routingNote ?? 'not read')
-              : adoptedIndependent > 0
-              ? '$adoptedIndependent independent questions'
-              : '${_routing.questionsAffected.length} question(s) affected',
-          tone: _routing.unknown
-              ? 'warn'
-              : (_routing.hasAdoptedRule ? 'ok' : null),
+          'Additional objectives represented',
+          '$additional',
+          sub: 'Distinct objectives with an included question',
         ),
       ],
     );
@@ -1006,22 +1019,41 @@ class _CustomerQuestionnaireStep5State
     if (sub != null) div(classes: 'cqr-meta__sub', [Component.text(sub)]),
   ]);
 
-  /// One questionnaire view; configuration and adoption stay in the main content.
-  Component _mainCard() =>
-      section(classes: 'cqr-card', [..._body(), _foot(_document)]);
-
-  /// The one honesty statement this page makes, said once.
-  Component _foot(ComposedQuestionnaire? document) => div(classes: 'cqr-foot', [
-    Icon('info', size: 'sm'),
-    span([
-      Component.text(
-        document == null
-            ? 'The questionnaire preview is not available yet.'
-            : 'This is a questionnaire preview. No customer responses are '
-                  'collected here.',
-      ),
+  /// One questionnaire card: its title, its single preview action, the finalized
+  /// list, and the one way back when the owner came here from Stage 4.
+  Component _mainCard() => section(classes: 'cqr-card', [
+    div(classes: 'cqr-card__head', [
+      h3([Component.text('Customer Questionnaire')]),
+      if (_items.isNotEmpty)
+        button(
+          classes: 'cq-secondary cqr-preview',
+          attributes: const {'type': 'button'},
+          events: events(onClick: _openPreview),
+          [
+            Icon('visibility', size: 'sm'),
+            Component.text('Preview as Respondent'),
+          ],
+        ),
     ]),
+    ..._body(),
+    if (_phase == _Phase.ready && component.onBack != null)
+      div(classes: 'cqr-foot', [
+        button(
+          classes: 'cq-secondary',
+          attributes: const {'type': 'button'},
+          events: events(onClick: component.onBack),
+          [
+            Icon('arrow_back', size: 'sm'),
+            Component.text('Back to Stage 4'),
+          ],
+        ),
+      ]),
   ]);
+
+  void _openPreview() => setState(() {
+    _previewIndex = 0;
+    _previewOpen = true;
+  });
 
   // ------------------------------------------------------------------ body
 
@@ -1029,21 +1061,19 @@ class _CustomerQuestionnaireStep5State
     switch (_phase) {
       case _Phase.loading:
         return [
-          div(classes: 'cqr-pad', [
-            div(
-              classes: 'cq-blocked',
-              attributes: const {'aria-busy': 'true'},
-              [
-                strong([Component.text('Composing the questionnaire…')]),
-                p([
-                  Component.text(
-                    'Resolving your confirmed declaration and the composed '
-                    'document. No questions are shown until both agree.',
-                  ),
-                ]),
-              ],
-            ),
-          ]),
+          div(
+            classes: 'cqr-pad stack stack--md',
+            attributes: const {'aria-busy': 'true'},
+            [
+              const Skeleton(variant: 'title'),
+              const Skeleton(variant: 'text', count: 2),
+              const Skeleton(variant: 'row', count: 4),
+              const Skeleton(variant: 'block'),
+              p(classes: 'small asw-muted', [
+                Component.text('Composing the questionnaire…'),
+              ]),
+            ],
+          ),
         ];
       case _Phase.stale:
         return [
@@ -1058,7 +1088,6 @@ class _CustomerQuestionnaireStep5State
         ];
       case _Phase.blocked:
         return [
-          ..._designSection(),
           div(classes: 'cqr-pad', [
             _notice(
               title: 'Questionnaire not available for this assessment',
@@ -1070,7 +1099,6 @@ class _CustomerQuestionnaireStep5State
         ];
       case _Phase.failed:
         return [
-          ..._designSection(),
           div(classes: 'cqr-pad', [
             _notice(
               title: 'The questionnaire could not be loaded',
@@ -1084,9 +1112,40 @@ class _CustomerQuestionnaireStep5State
         ];
       case _Phase.ready:
         final document = _document!;
-        return [_statusLine(document), ..._listView(document)];
+        return [_preparationStatus(), ..._listView(document)];
     }
   }
+
+  /// One preparation line, read from the backend verdict on the composed
+  /// document. The existence of a questionnaire object is never enough.
+  Component _preparationStatus() {
+    final document = _document;
+    if (document == null) return const Component.empty();
+    final requirements = document.questionnaireReadiness.requirements;
+    final satisfied = requirements.isNotEmpty &&
+        requirements.every((requirement) => requirement.isSatisfied);
+    final outdated = _phase == _Phase.stale || _readinessOutdated;
+    return div(
+      classes: 'cqr-prep',
+      attributes: const {'role': 'status', 'aria-live': 'polite'},
+      [
+        Icon(satisfied && !outdated ? 'check_circle' : 'report_problem', size: 'sm'),
+        span([
+          Component.text(
+            outdated
+                ? 'Questionnaire preparation is outdated for this revision.'
+                : satisfied
+                ? 'Questionnaire preparation completed.'
+                : 'Questionnaire preparation requires action.',
+          ),
+        ]),
+        if (document.assessmentRevision > 0)
+          small([Component.text('Revision ${document.assessmentRevision}')]),
+      ],
+    );
+  }
+
+  bool get _readinessOutdated => _publishCode != null || _publishNote != null;
 
   Component _notice({
     required String title,
@@ -1126,16 +1185,113 @@ class _CustomerQuestionnaireStep5State
     ]);
   }
 
-  /// The main questionnaire: both sections plus the reasons the document is
-  /// incomplete. This is the view the design called "Question list".
+  /// One authoritative list, in the server's finalized order. A dynamic
+  /// composition may contain zero historical fixed-core questions, so there is
+  /// no empty "Core questions" section and no legacy catalogue to insert.
   List<Component> _listView(ComposedQuestionnaire document) {
+    final all = document.items;
+    final mapping = Stage5ObjectiveMapping(all, _objectiveScope);
+    final names = <String, String>{
+      for (final row in mapping.rows) row.id: row.name,
+    };
+    bool isPermanent(ComposedItem item) => RegExp(r'^O0?[1-6]$').hasMatch(
+      canonicalMappingId(item.objectiveId ?? ''),
+    );
+    final visible = all.where((item) => switch (_objectiveFilter) {
+      1 => isPermanent(item),
+      2 => !isPermanent(item),
+      _ => true,
+    }).toList();
+
     return [
-      div(classes: 'cqr-pad', _objectiveMapping(document)),
-      ..._designSection(),
-      ..._fixedCoreSection(document),
-      ..._additionalSection(document),
-      ..._requirementsSection(document),
+      _sectionHead('Customer Questionnaire', '${all.length}', 'Finalized order'),
+      div(classes: 'cqr-filter', attributes: const {
+        'role': 'group',
+        'aria-label': 'Filter by objective category',
+      }, [
+        for (final entry in const [
+          (0, 'All objectives'),
+          (1, 'Permanent objectives'),
+          (2, 'Additional objectives'),
+        ])
+          button(
+            classes: 'cq-secondary${_objectiveFilter == entry.$1 ? ' is-active' : ''}',
+            attributes: {
+              'type': 'button',
+              'aria-pressed': (_objectiveFilter == entry.$1).toString(),
+            },
+            events: events(
+              onClick: () => setState(() => _objectiveFilter = entry.$1),
+            ),
+            [Component.text(entry.$2)],
+          ),
+      ]),
+      if (visible.isEmpty)
+        div(classes: 'cqr-pad', [
+          p([
+            Component.text(
+              'No question in this questionnaire matches the selected '
+              'objective category.',
+            ),
+          ]),
+        ])
+      else
+        div(classes: 'cqr-list', [
+          for (final item in visible)
+            _questionCard(
+              all.indexOf(item) + 1,
+              item,
+              names[canonicalMappingId(item.objectiveId ?? '')] ??
+                  'Objective not recorded',
+            ),
+        ]),
     ];
+  }
+
+  /// One card for every included question, whatever its historical class.
+  Component _questionCard(int number, ComposedItem item, String objectiveName) {
+    final open = _expanded.contains(item.itemId);
+    return div(classes: 'cqr-row-wrap', [
+      div(classes: 'cqr-row', [
+        span(classes: 'cqr-id', [Component.text('$number')]),
+        div([
+          p(classes: 'cqr-stem', [Component.text(item.stem)]),
+          p(classes: 'cqr-qmeta', [
+            Component.text('$objectiveName · ${_shortFormat(item.responseFormat)}'),
+          ]),
+        ]),
+        button(
+          classes: 'cqr-chev',
+          attributes: {
+            'type': 'button',
+            'aria-expanded': open.toString(),
+            'aria-label': '${open ? 'Hide' : 'Show'} response options for '
+                'question $number',
+          },
+          events: events(
+            onClick: () => setState(() {
+              if (open) {
+                _expanded.remove(item.itemId);
+              } else {
+                _expanded.add(item.itemId);
+              }
+            }),
+          ),
+          [Icon(open ? 'expand_less' : 'chevron_right', size: 'sm')],
+        ),
+      ]),
+      if (open)
+        div(classes: 'cqr-inline', [
+          if (item.options.isNotEmpty)
+            ul([for (final option in item.options) li([Component.text(option.display)])])
+          else
+            p([Component.text('No response options were composed for this question.')]),
+          details(classes: 'cq-detail-box', [
+            summary([Component.text('Measurement and provenance')]),
+            _itemDetailBox(item),
+          ]),
+        ]),
+    ]);
   }
 
   /// The individual Adaptive Questionnaire Design cards.
@@ -1144,198 +1300,6 @@ class _CustomerQuestionnaireStep5State
   /// the question list that follows is its consequence. The count in the header is
   /// the number of cards actually rendered, so a failed read shows zero next to a
   /// sentence saying why rather than a figure standing in for a document.
-  List<Component> _designSection() {
-    final additional = _designs.where((d) => !d.isFixedCore).toList();
-    final inForce = additional.where((d) => d.applied).length;
-    final note = _designsNote != null
-        ? 'not read'
-        : additional.isEmpty
-        ? 'fixed core only'
-        : '$inForce of ${additional.length} additional in force';
-    return [
-      _sectionHead('Adaptive questionnaire design', '${_designs.length}', note),
-      div(classes: 'cqr-pad', [
-        if (_executionContract != null) ...[
-          p([
-            Component.text(
-              _executionContract!['confirmed_question_count'] == 0
-                  ? 'This revision has no confirmed question pool. Published releases retain their own questionnaire and adopted policy; they have not been changed.'
-                  : _executionContract!['ready_set_policy_adopted'] == true
-                  ? 'An EGD-CS execution policy is adopted for future compilation. Published releases retain their own pinned policy.'
-                  : 'The current design retains its adopted traversal. EGD-CS selection is implemented; activation awaits approved evidence mappings and adoption of the exact execution policy.',
-            ),
-          ]),
-          if ((_executionContract!['blockers'] as List?)?.isNotEmpty == true)
-            ul([
-              for (final reason in _executionContract!['blockers'] as List)
-                li([Component.text('$reason')]),
-            ]),
-        ],
-        if (_executionContractError != null)
-          p([Component.text(_executionContractError!)]),
-        ..._executionPolicyReview(),
-        AdaptiveDesignCards(
-          designs: _designs,
-          note: _designsNote,
-          onConfirmIndependent: _confirmIndependent,
-        ),
-      ]),
-    ];
-  }
-
-  List<Component> _executionPolicyReview() {
-    final draft = _executionContract?['prepared_policy'];
-    if (draft is! Map || draft['manifest'] is! Map) return const [];
-    final manifest = draft['manifest'] as Map;
-    final policy = manifest['policy'] as Map;
-    return [
-      h4([Component.text('Review evidence requirements and EGD-CS policy')]),
-      p([
-        Component.text(
-          'This is a scientific mapping and execution-policy decision. It does not publish a questionnaire, enable customer collection, or change a historical release.',
-        ),
-      ]),
-      for (final requirement in (policy['requirements'] as List))
-        p([
-          Component.text(
-            '${requirement['construct']} · ${requirement['population']} · ${requirement['mandatory'] == true ? 'Mandatory evidence' : 'Supplementary evidence'}',
-          ),
-        ]),
-      for (final question
-          in (_executionContract!['question_bindings'] as List)) ...[
-        p([
-          strong([Component.text('${question['question_text']}')]),
-        ]),
-        for (final mapping in (policy['mappings'] as List).where(
-          (m) => m['question_id'] == question['question_id'],
-        ))
-          p([
-            Component.text(
-              'Requirement ${mapping['requirement_id']} · substantive response codes: ${(mapping['substantive_codes'] as List).join(', ')}',
-            ),
-          ]),
-      ],
-      p([
-        Component.text(
-          'Approval reference: ${policy['catalogue_approval_ref']}. Ranking: mandatory evidence first, ${policy['priority_mode']}, stable question identity. Group exits and burden budgets remain disabled.',
-        ),
-      ]),
-      p([Component.text('Exact review: ${draft['manifest_sha256']}')]),
-      details([
-        summary([
-          Component.text(
-            'Complete question, evidence and stopping policy for review',
-          ),
-        ]),
-        pre([
-          Component.text(
-            const JsonEncoder.withIndent('  ').convert({
-              'question_versions': manifest['question_versions'],
-              'policy': policy,
-              'terminal_policies': manifest['terminal_policies'],
-              'compiled_design_digest': manifest['compiled_design_digest'],
-            }),
-          ),
-        ]),
-      ]),
-      label([
-        input(
-          type: InputType.checkbox,
-          checked: _executionApproval,
-          disabled: _executionSaving,
-          events: events(
-            onChange: (_) =>
-                setState(() => _executionApproval = !_executionApproval),
-          ),
-        ),
-        Component.text(
-          ' I have reviewed and explicitly approve these exact evidence mappings and execution policy.',
-        ),
-      ]),
-      button(
-        disabled: !_executionApproval || _executionSaving || component.busy,
-        events: events(onClick: _adoptExecutionPolicy),
-        [
-          Component.text(
-            _executionSaving
-                ? 'Saving approval…'
-                : 'Approve evidence mappings & adopt EGD-CS',
-          ),
-        ],
-      ),
-    ];
-  }
-
-  List<Component> _objectiveMapping(ComposedQuestionnaire document) {
-    final mapping = Stage5ObjectiveMapping(document.items, _objectiveScope);
-    return [
-      h3([Component.text('Research objective mapping')]),
-      p(classes: 'muted', [
-        Component.text(
-          'Question mappings describe this questionnaire. They do not establish scientific coverage or collected evidence.',
-        ),
-      ]),
-      if (_objectiveScopeNote != null)
-        p([Component.text(_objectiveScopeNote!)]),
-      div(classes: 'cq-table-wrap', [
-        table([
-          thead([
-            tr([
-              th([Component.text('Research objective')]),
-              th([Component.text('Questions mapped')]),
-              th([Component.text('Mapping status')]),
-            ]),
-          ]),
-          tbody([
-            for (final row in mapping.rows)
-              tr([
-                td([
-                  strong([Component.text(row.id)]),
-                  Component.text(' — ${row.name}'),
-                ]),
-                td([Component.text('${row.items.length}')]),
-                td([
-                  Component.text(row.items.isEmpty ? 'Not mapped' : 'Mapped'),
-                ]),
-              ]),
-          ]),
-        ]),
-      ]),
-      if (mapping.unscopedItems.isNotEmpty)
-        p(classes: 'muted', [
-          Component.text(
-            '${mapping.unscopedItems.length} question(s) have a missing or unverified objective mapping; they are not counted as mapped objectives.',
-          ),
-        ]),
-      details(classes: 'cq-detail-box', [
-        summary([
-          Component.text('More details — individual question mappings'),
-        ]),
-        for (final row in mapping.rows)
-          p([
-            Component.text(
-              '${row.id}: ${row.items.isEmpty ? 'No question mapped' : row.items.map((item) => _short(item.itemId)).join(', ')}',
-            ),
-          ]),
-        p([
-          Component.text(
-            'Scientific coverage is not supplied by this composition read. Publication and evidence checks remain authoritative backend decisions.',
-          ),
-        ]),
-      ]),
-      details(classes: 'cq-detail-box', [
-        summary([Component.text('Business details used')]),
-        p([
-          Component.text(
-            _contextStatus == 'PERSISTED' && _contextSourceCurrent
-                ? 'This questionnaire uses your current confirmed business details (saved version ${_short(_contextId)}).'
-                : 'The associated business details are unresolved${_contextError == null ? '.' : ': $_contextError'}',
-          ),
-        ]),
-      ]),
-    ];
-  }
-
   Component _itemDetailBox(ComposedItem item) => div(classes: 'cq-detail-box', [
     h4([
       Component.text(
@@ -1388,329 +1352,12 @@ class _CustomerQuestionnaireStep5State
       ]),
   ]);
 
-  /// The document's own verdicts, stated before any question.
-  ///
-  /// A dot line rather than a row of pills: four filled pills above the first
-  /// question read as four actions, and these are four facts about the document.
-  Component _statusLine(ComposedQuestionnaire document) => div(
-    classes: 'cqr-status',
-    attributes: const {'aria-label': 'Composition status'},
-    [
-      _statusItem(
-        'Composition ${_pretty(document.compositionStatus).toLowerCase()}',
-        good: document.compositionValid,
-      ),
-      _statusItem(
-        'Population ${_pretty(document.populationStatus).toLowerCase()}',
-      ),
-      _statusItem(
-        document.additionalCount == 0
-            ? 'No additional question eligible'
-            : '${document.additionalCount} additional approved',
-        good: document.additionalCount > 0,
-      ),
-      if (document.excludedCount > 0)
-        _statusItem('${document.excludedCount} questions excluded'),
-      if (document.blockingRequirements.isNotEmpty)
-        _statusItem(
-          '${document.blockingRequirements.length} blocking requirement(s)',
-          warn: true,
-        ),
-      if (!document.validation.passed)
-        _statusItem(
-          'Validation failed (${document.validation.failureCount})',
-          warn: true,
-        ),
-    ],
-  );
-
-  Component _statusItem(String label, {bool good = false, bool warn = false}) =>
-      span(classes: 'cqr-status__i', [
-        span(
-          classes:
-              'cqr-dot${good
-                  ? ' cqr-dot--ok'
-                  : warn
-                  ? ' cqr-dot--warn'
-                  : ''}',
-          const [],
-        ),
-        Component.text(label),
-      ]);
-
-  List<Component> _fixedCoreSection(ComposedQuestionnaire document) {
-    final items = document.fixedCore;
-    return [
-      _sectionHead(
-        'Core questions',
-        '${items.length}',
-        'Fixed questions · View only',
-      ),
-      if (items.isEmpty)
-        div(classes: 'cqr-pad', [
-          div(classes: 'cq-blocked', [
-            strong([Component.text('No fixed questions available')]),
-            p([
-              Component.text(
-                'The composition service returned no fixed-core question, which is '
-                'a server-side condition. Nothing is substituted here.',
-              ),
-            ]),
-          ]),
-        ])
-      else
-        div(classes: 'cqr-list', [for (final item in items) _coreRow(item)]),
-    ];
-  }
-
-  /// One governed question: id, wording, option preview, one format label.
-  ///
-  /// The six-column table this replaces carried two columns — measurement and
-  /// approval — whose value was identical on all thirteen rows, and a third
-  /// whose text was clipped by the panel edge at 1280px. Those constants are now
-  /// stated once in the section head, and the wording gets the width instead.
-  Component _coreRow(ComposedItem item) {
-    final open = _expanded.contains(item.itemId);
-    return div(classes: 'cqr-row-wrap', [
-      div(classes: 'cqr-row', [
-        span(classes: 'cqr-id', [Component.text(_short(item.itemId))]),
-        div([
-          p(classes: 'cqr-stem', [Component.text(item.stem)]),
-          if (item.hasUnresolvedRequiredSlot)
-            span(classes: 'cqr-flag', [
-              Component.text(
-                'Unresolved: '
-                '${item.unresolvedSlots.where((slot) => slot.required).map((slot) => slot.token).join(', ')}',
-              ),
-            ])
-          else if (item.options.isNotEmpty)
-            div(classes: 'cqr-opts', [
-              Component.text(
-                item.options.map((opt) => opt.display).join(' · '),
-              ),
-            ]),
-        ]),
-        span(classes: 'cqr-fmt', [
-          Component.text(_shortFormat(item.responseFormat)),
-        ]),
-        button(
-          classes: 'cqr-chev',
-          attributes: {
-            'type': 'button',
-            'aria-expanded': open.toString(),
-            'aria-label': 'Show details for ${_short(item.itemId)}',
-          },
-          events: events(
-            onClick: () => setState(() {
-              if (open) {
-                _expanded.remove(item.itemId);
-              } else {
-                _expanded.add(item.itemId);
-              }
-            }),
-          ),
-          [Icon(open ? 'expand_less' : 'chevron_right', size: 'sm')],
-        ),
-      ]),
-      if (open) _coreDetail(item),
-    ]);
-  }
-
-  Component _coreDetail(ComposedItem item) => div(classes: 'cqr-inline', [
-    _itemDetailBox(item),
-    p([
-      Component.text(
-        'Permission to use: ${_pretty(item.authorityToActivate ?? 'NOT_RECORDED')}',
-      ),
-    ]),
-    p([
-      Component.text(
-        'Response collection authorized: ${item.fieldingAuthorized ? 'yes' : 'no'} · Publication authorized: ${item.publicationAuthorized ? 'yes' : 'no'}',
-      ),
-    ]),
-  ]);
-
   /// A short, readable form of the response format for the row's right column.
   /// The full server token stays in the details view, unedited.
   static String _shortFormat(String raw) {
     if (raw.contains('MATRIX')) return 'Matrix';
     if (raw.contains('MULTI')) return 'Multi-select';
     return 'Single choice';
-  }
-
-  List<Component> _additionalSection(ComposedQuestionnaire document) {
-    final items = document.additional;
-    return [
-      _sectionHead(
-        'Additional questions',
-        '${items.length}',
-        'Approved by you in Stage 4',
-      ),
-      if (items.isEmpty)
-        div(classes: 'cqr-pad', [
-          div(classes: 'cq-blocked', [
-            strong([Component.text('No additional question is included')]),
-            p([
-              Component.text(
-                document.admittedObjectiveCount == 0
-                    ? 'No research objective has been admitted for this '
-                          'confirmation, so no additional question can be generated.'
-                    : 'No generated question currently meets every eligibility '
-                          'condition. The exclusions below state which condition '
-                          'each one failed.',
-              ),
-            ]),
-          ]),
-        ])
-      else
-        for (final item in items) _additionalCard(item),
-    ];
-  }
-
-  Component _additionalCard(ComposedItem item) => div(classes: 'cqr-add', [
-    div(classes: 'cqr-add__head', [
-      span(classes: 'cqr-id cqr-id--extra', [
-        Component.text(_short(item.itemId)),
-      ]),
-      span(classes: 'cqr-add__ok', [
-        Component.text(_pretty(item.reviewDecision ?? 'APPROVED')),
-      ]),
-      if ((item.executionMode ?? '').isNotEmpty)
-        span(classes: 'cqr-add__mode', [
-          Component.text(_pretty(item.executionMode!)),
-        ]),
-    ]),
-    p(classes: 'cqr-stem', [Component.text(item.stem)]),
-    if (item.options.isNotEmpty)
-      div(classes: 'cqr-add__opts', [
-        for (final option in item.options)
-          span(classes: 'cqr-opt', [Component.text(option.display)]),
-      ]),
-    p(classes: 'cqr-add__bind', [
-      Component.text(
-        'Objective ${_short(item.objectiveId)} · '
-        'admission ${_short(item.objectiveAdmissionId)} · '
-        'basis ${_pretty(item.semanticBasis ?? 'NOT_RECORDED')} · '
-        'structural ${_pretty(item.structuralStatus ?? '—')} · '
-        'semantic ${_pretty(item.semanticStatus ?? '—')} · '
-        'provenance ${_pretty(item.provenanceStatus ?? '—')}',
-      ),
-    ]),
-    details([
-      summary([Component.text('More measurement details')]),
-      _itemDetailBox(item),
-    ]),
-    if (item.hasScopedIntendedOption)
-      div(classes: 'cqr-intended', [
-        strong([Component.text('Your intended answer')]),
-        span([Component.text(item.ownerIntendedOption!)]),
-        small([
-          Component.text(
-            'Your expected answer is for your reference only. It will not be '
-            'preselected for customers or counted as a response.',
-          ),
-        ]),
-      ]),
-  ]);
-
-  List<Component> _requirementsSection(ComposedQuestionnaire document) {
-    final blocking = document.blockingRequirements;
-    final exclusions = document.excludedCandidates;
-    if (blocking.isEmpty && exclusions.isEmpty) {
-      return [
-        div(classes: 'cqr-block cqr-block--clear', [
-          h4(classes: 'cqr-block__h', [
-            Icon('check_circle', size: 'sm'),
-            Component.text('Questionnaire requirements'),
-          ]),
-          p(classes: 'cqr-block__d', [
-            Component.text(
-              'No outstanding requirements or excluded questions in this '
-              'preview.',
-            ),
-          ]),
-        ]),
-      ];
-    }
-    return [
-      // One card, not a section head plus a detail box. These rows are the
-      // reason the publish control is closed, so they sit where the reader is
-      // already looking for that answer.
-      div(classes: 'cqr-block', [
-        h4(classes: 'cqr-block__h', [
-          Icon('report_problem', size: 'sm'),
-          Component.text('Questionnaire requirements'),
-        ]),
-        for (final requirement in blocking)
-          div(classes: 'cqr-block__item', [
-            // The headline names the item and the reason in one line; the
-            // server's own sentence goes below it, never concatenated onto it,
-            // so the two cannot read as a single run-on statement.
-            div(classes: 'cqr-block__t', [
-              Component.text(
-                (requirement.itemId ?? '').isNotEmpty
-                    ? '${_short(requirement.itemId)} · ${requirement.label}'
-                    : requirement.label,
-              ),
-              span(classes: 'cqr-block__code', [
-                Component.text(requirement.code),
-              ]),
-            ]),
-            p(classes: 'cqr-block__d', [Component.text(requirement.detail)]),
-          ]),
-        if (exclusions.isNotEmpty) ...[
-          div(classes: 'cqr-block__h cqr-block__h--sub', [
-            Component.text('Excluded questions (${exclusions.length})'),
-            // The rejected questions are shown by default — an owner who reads
-            // "2 candidates excluded" needs to know *which* questions they
-            // declined — and this control is how the list is put away again.
-            button(
-              classes: 'cqr-block__toggle',
-              attributes: {
-                'type': 'button',
-                'aria-expanded': _showExcluded.toString(),
-              },
-              events: events(
-                onClick: () => setState(() => _showExcluded = !_showExcluded),
-              ),
-              [Component.text(_showExcluded ? 'Show less' : 'Show more')],
-            ),
-          ]),
-          if (_showExcluded)
-            for (final exclusion in exclusions)
-              div(classes: 'cqr-block__item', [
-                div(classes: 'cqr-block__t', [
-                  Component.text(
-                    'Question ${_short(exclusion.candidateId)} · '
-                    '${exclusion.label}',
-                  ),
-                  span(classes: 'cqr-block__code', [
-                    Component.text(exclusion.reason),
-                  ]),
-                ]),
-                // The rejected candidate's own wording. It is the candidate the
-                // composer refused, not a composed item: nothing shown here is
-                // in the instrument and none of it can be published.
-                p(
-                  classes: exclusion.question.isEmpty
-                      ? 'cqr-block__q is-empty'
-                      : 'cqr-block__q',
-                  [
-                    Component.text(
-                      exclusion.question.isEmpty
-                          ? 'No wording was recorded for this question.'
-                          : exclusion.question,
-                    ),
-                  ],
-                ),
-                if ((exclusion.objectiveId ?? '').isNotEmpty)
-                  small(classes: 'cqr-block__d', [
-                    Component.text('Objective ${exclusion.objectiveId}'),
-                  ]),
-              ]),
-        ],
-      ]),
-    ];
   }
 
   /// A quiet group header: the title, its count, and at most one qualifier.
@@ -1726,69 +1373,97 @@ class _CustomerQuestionnaireStep5State
 
   // ----------------------------------------------------------------- aside
 
+  /// The sidebar is one read-only flow section and one publication card.
+  /// Preparation, collection and fielding controls are not mounted here.
   Component _aside() {
     final document = _document;
+    final report = _publication;
+    final published = report != null &&
+        (report.isAlreadyPublished || report.receiptVerified);
+    final checking = _checkingPublication;
+    final publishing = _publishing;
+
     return aside(
       classes: 'cqr-rail',
-      attributes: const {'aria-label': 'Publication requirements'},
+      attributes: const {'aria-label': 'Publication readiness'},
       [
-        AdaptiveRoutingCard(
-          summary: _routing,
-          note: _routingNote,
-          independentCount: _designs.where((d) => d.independent).length,
-          confirmedIndependentCount: _designs
-              .where((d) => d.independent && d.applied)
-              .length,
-        ),
-        _fieldingPanel(),
-        // Collection planning is its own card, as in the reference. The figure
-        // is persisted through Stage5CollectionPort; it is not a publication
-        // gate and never grants one.
+        _flowSection(),
         section(classes: 'cqr-card', [
           div(classes: 'cqr-card__head', [
-            h3([Component.text('Collection planning')]),
-          ]),
-          _candidateTargetBlock(),
-        ]),
-        section(classes: 'cqr-card', [
-          div(classes: 'cqr-card__head', [
-            h3([Component.text('Publication')]),
+            h3([Component.text('Publication Readiness')]),
             span(classes: 'cqr-card__state', [
               Component.text(_publishStateLabel()),
             ]),
           ]),
-          // The owner removed the red requirement rows from this surface. The
-          // backend still derives QR-01..QR-04 and QV-01..QV-10, and the publish
-          // button still obeys [_publishAvailable] and the backend publication
-          // report. Hiding the rows is presentation-only: it does not grant
-          // publication authority, scientific acceptance or fielding.
-          div(classes: 'cqr-gate__act', [
-            button(
-              classes: 'cq-publish',
-              attributes: {
-                'type': 'button',
-                if (!_publishAvailable) 'disabled': '',
-                'aria-disabled': (!_publishAvailable).toString(),
-              },
-              events: events(onClick: _publishAvailable ? _publish : null),
-              [
-                Component.text(
-                  document?.publicationReadiness.testOnly == true
-                      ? 'Publish TEST ONLY questionnaire'
-                      : 'Publish Questionnaire',
-                ),
-              ],
-            ),
-            small(classes: 'cqr-gate__cap', [
-              Component.text(_publishCaption(document)),
-            ]),
-          ]),
-          _publishDetails(),
           _readinessDetails(document),
+          if (checking)
+            p(classes: 'cqr-pad',
+              attributes: const {'role': 'status', 'aria-live': 'polite'},
+              [Component.text('Checking publication status…')])
+          else if (publishing)
+            p(classes: 'cqr-pad',
+              attributes: const {'role': 'status', 'aria-live': 'polite'},
+              [Component.text('Publishing questionnaire…')])
+          else if (published)
+            div(classes: 'cqr-pad', [
+              p([Component.text(
+                'This questionnaire version is published. Publication does '
+                'not enable customer collection.')]),
+              p(classes: 'small asw-muted', [Component.text(
+                'Collection management is a separate post-publication surface '
+                'and is not offered here.')]),
+            ])
+          else if (_publishAvailable)
+            div(classes: 'cqr-gate__act', [
+              p([Component.text(
+                'Publishing finalizes the reviewed questionnaire version.')]),
+              button(
+                classes: 'cq-publish',
+                attributes: const {'type': 'button'},
+                events: events(onClick: _publish),
+                [Component.text('Publish Questionnaire')],
+              ),
+            ])
+          else
+            div(classes: 'cqr-pad', [p([Component.text(_publishCaption(document))])]),
+          if (!checking && !publishing && _m2Id != null)
+            button(
+              classes: 'cq-secondary cqr-status-refresh',
+              attributes: const {'type': 'button'},
+              events: events(
+                onClick: () => _loadPublication(_m2Id!, _loadRequest),
+              ),
+              [Component.text('Refresh Status')],
+            ),
+          _publishDetails(),
         ]),
       ],
     );
   }
+
+  /// Read-only description of the adopted execution policy. No diagram, no
+  /// preparation action, no independent routing algorithm.
+  Component _flowSection() => details(classes: 'cqr-card cqr-flow', [
+    summary(classes: 'cqr-card__head', [Component.text('Questionnaire Flow')]),
+    if (_routing.unknown)
+      p(classes: 'cqr-pad', [Component.text(
+        'The adopted flow could not be verified'
+        '${_routingNote == null ? '' : ': $_routingNote'}.')])
+    else ...[
+      if (_items.isNotEmpty)
+        p(classes: 'cqr-pad', [
+          Component.text('Start question: ${_items.first.stem}'),
+        ]),
+      p(classes: 'cqr-pad', [Component.text(
+        _routing.hasAdoptedRule
+            ? '${_routing.adoptedInForce} adopted rule(s) apply to '
+                '${_routing.questionsAffected.length} question(s). '
+                'Conditional branching, question skipping, screen-outs and '
+                'early completion follow the adopted policy.'
+            : 'No adaptive rule is in force. The questionnaire is read in '
+                'finalized order and ends with normal completion.')]),
+    ],
+  ]);
 
   /// Read-only readiness details, collapsed by default.
   ///
@@ -1821,9 +1496,7 @@ class _CustomerQuestionnaireStep5State
             [Component.text(requirement.label)],
           ),
           div(classes: 'cqr-ready__copy', [
-            strong([
-              Component.text('${requirement.code} · ${requirement.title}'),
-            ]),
+            strong([Component.text(requirement.title)]),
             if (requirement.missing.isNotEmpty)
               span([Component.text(requirement.missing.join(' '))]),
             if (requirement.action != null)
@@ -1847,27 +1520,22 @@ class _CustomerQuestionnaireStep5State
   /// look like an unfinished questionnaire (Stage 5 §9).
   String _publishStateLabel() {
     if (_publishing) return 'Publishing…';
-    final report = _publication;
-    if (report == null) {
-      if (_publishCode == null) return 'Checking publication requirements…';
+    if (_checkingPublication) return 'Checking publication status…';
+    if (_publishNote != null || _publishCode != null) {
       return switch (_publishBlock) {
-        PublicationBlock.unavailable => 'Service unavailable',
+        PublicationBlock.stalePreview => 'Questionnaire revision changed',
+        PublicationBlock.document => 'Questionnaire requirements unresolved',
         PublicationBlock.unauthenticated => 'Sign in again',
-        PublicationBlock.ownership => 'Not your assessment',
-        PublicationBlock.stalePreview => 'Changed since preview',
-        PublicationBlock.document => 'Publication blocked',
-        PublicationBlock.unknown => 'Checking publication requirements…',
+        PublicationBlock.ownership => 'Assessment access unavailable',
+        _ => 'Publication service unavailable',
       };
     }
-    if (report.isAlreadyPublished) {
-      final revoked =
-          (_fielding?['latest_fielding_decision'] as Map?)?['action'] ==
-          'REVOKE';
-      return revoked ? 'Published · collection revoked' : 'Published';
-    }
-    if (report.receiptVerified) return 'Published';
+    final report = _publication;
+    if (report == null) return 'Checking publication status…';
+    if (report.isAlreadyPublished || report.receiptVerified)
+      return 'Successfully published';
     if (report.isPublishable) return 'Ready to publish';
-    return 'Publication blocked';
+    return 'Questionnaire requirements unresolved';
   }
 
   /// The server's refusal, with its code, behind a disclosure.
@@ -1875,61 +1543,64 @@ class _CustomerQuestionnaireStep5State
   /// The caption carries the actionable sentence; this carries the machine code
   /// and the category, for a reader who is reporting the problem rather than
   /// fixing it. Nothing here is invented: an absent refusal renders nothing.
-  Component _publishDetails() {
-    // Two sources, because a refusal arrives two ways. `_publishCode` is a
-    // refusal this screen received from a publish attempt; `publicationBlockers`
-    // is the same list reported by the preview, before anything was pressed.
-    // Rendering only the first meant a preview that had already said "this
-    // cannot be published" showed no reason at all until the owner pressed the
-    // disabled button.
-    final blockers =
-        _publication?.publicationBlockers ?? const <PublicationBlocker>[];
-    if (_publishCode == null && blockers.isEmpty) {
-      return const Component.empty();
-    }
-    final category = switch (_publishBlock) {
-      PublicationBlock.unavailable => 'the publication service',
-      PublicationBlock.unauthenticated => 'your sign-in',
-      PublicationBlock.ownership => 'assessment ownership',
-      PublicationBlock.stalePreview => 'your previewed questionnaire version',
-      PublicationBlock.document => 'this questionnaire',
-      PublicationBlock.unknown => 'publication',
-    };
-    return details(classes: 'cqr-ready cqr-ready--code', [
-      summary(classes: 'cqr-ready__summary', [Component.text('More details')]),
-      if (_publishCode != null)
-        div(classes: 'cqr-ready__row', [
-          span(classes: 'cqr-ready__status', [Component.text('Code')]),
-          div(classes: 'cqr-ready__copy', [
-            strong([Component.text(_publishCode!)]),
-            span([Component.text('Reported against $category.')]),
-            if (_publishStatus != null)
-              span([Component.text('HTTP ${_publishStatus!}')]),
-          ]),
-        ]),
-      // What the preview says would stop the write, with the server's own
-      // sentence and — where it names one — the question or design it belongs
-      // to. Nothing is summarised into a count: "1 blocker" is not actionable.
-      for (final blocker in blockers)
-        div(classes: 'cqr-ready__row', [
-          span(classes: 'cqr-ready__status', [Component.text(blocker.code)]),
-          div(classes: 'cqr-ready__copy', [
-            if ((blocker.message ?? '').isNotEmpty)
-              span([Component.text(blocker.message!)]),
-            for (final item in blocker.items)
-              span([
-                Component.text(
-                  [
-                    item.code,
-                    if ((item.questionId ?? '').isNotEmpty) item.questionId!,
-                    if ((item.action ?? '').isNotEmpty) item.action!,
-                  ].join(' — '),
-                ),
-              ]),
-          ]),
-        ]),
-    ]);
-  }
+  String _publicationDiagnostics() =>
+      const JsonEncoder.withIndent('  ').convert({
+        'code': _publishCode,
+        'http_status': _publishStatus,
+        'message': _publishNote,
+        'publication_state': _publication?.state,
+        'blockers': [
+          for (final blocker
+              in _publication?.publicationBlockers ?? <PublicationBlocker>[])
+            {
+              'code': blocker.code,
+              'message': blocker.message,
+              'items': [
+                for (final item in blocker.items)
+                  {
+                    'code': item.code,
+                    'question': item.questionId,
+                    'action': item.action,
+                  },
+              ],
+            },
+        ],
+        'questionnaire_requirements': [
+          for (final requirement
+              in _document?.questionnaireReadiness.requirements ?? [])
+            {'code': requirement.code, 'missing': requirement.missing},
+        ],
+      });
+
+  Component _publishDetails() => details(classes: 'cqr-ready cqr-ready--code', [
+    summary(classes: 'cqr-ready__summary', [
+      Component.text('Technical details'),
+    ]),
+    pre(classes: 'cqr-diagnostics', [
+      Component.text(_publicationDiagnostics()),
+    ]),
+    button(
+      classes: 'cq-secondary',
+      attributes: const {'type': 'button'},
+      events: events(
+        onClick: () async {
+          final copied = await copyText(_publicationDiagnostics());
+          if (mounted)
+            setState(
+              () => _diagnosticCopyNote = copied
+                  ? 'Diagnostic details copied.'
+                  : 'Select and copy the details above. Clipboard access is unavailable.',
+            );
+        },
+      ),
+      [Component.text('Copy diagnostic details')],
+    ),
+    if (_diagnosticCopyNote != null)
+      p(
+        attributes: const {'role': 'status'},
+        [Component.text(_diagnosticCopyNote!)],
+      ),
+  ]);
 
   /// True when the server says this questionnaire can be published now.
   ///
@@ -1940,7 +1611,11 @@ class _CustomerQuestionnaireStep5State
   /// `false` "endpoint wired" flag, which is why the control could never open
   /// (DD-096).
   bool get _publishAvailable =>
-      !_publishing && (_publication?.isPublishable ?? false);
+      !_publishing &&
+      !_checkingPublication &&
+      _publishCode == null &&
+      _publishNote == null &&
+      (_publication?.isPublishable ?? false);
 
   /// The server's publication decision is the single authority for this
   /// control: the button and the caption beneath it must never disagree.
@@ -1961,121 +1636,46 @@ class _CustomerQuestionnaireStep5State
   /// a separate note, so the warning survives without contradicting the
   /// control.
   String _publishCaption(ComposedQuestionnaire? document) {
-    if (document == null) {
-      return 'Unavailable until a composed questionnaire is retrieved.';
-    }
-    if (_publishing) return 'Publishing questionnaire…';
-    // The server's own sentence wins whenever there is one: it names the
-    // undecided declaration, the stale revision or the unconfigured principal,
-    // which no local wording can. The state label above the caption says which
-    // *kind* of refusal it is.
-    if (_publishNote != null) return _publishNote!;
+    if (_publishing)
+      return 'Please wait while this questionnaire version is published.';
+    if (_checkingPublication)
+      return 'Checking whether this version can be published.';
+    if (_publishCode != null) return _publishCaptionForCode(_publishCode!);
+    if (_publishNote != null)
+      return 'Publication status could not be checked. Try checking again.';
+    if (document == null) return 'Load the questionnaire before publishing.';
     final report = _publication;
-    if (report == null) {
-      return _publishCode == null
-          ? 'Checking publication requirements…'
-          : _publishCaptionForCode(_publishCode!);
-    }
-
-    // Already released. Say so, and say why pressing again writes nothing:
-    // publication is idempotent by manifest hash, so no duplicate release or
-    // campaign can be created from here.
-    if (report.isAlreadyPublished) {
-      // The button label already says "TEST ONLY"; the caption must not read as
-      // a production publication either, so the stamp travels with it.
-      final stamp = document.publicationReadiness.testOnly
-          ? ' It is the TEST ONLY release, not a production instrument.'
-          : '';
-      return 'This questionnaire version has already been published '
-          '(${report.authorizedCount} of ${report.questionCount} questions '
-          'authorized). Publishing it again will not create a duplicate.'
-          '$stamp${_fieldingNote(report)}';
-    }
-    // Success is claimed on the persisted receipt only. A 200 that carries no
-    // release id, no manifest digest or no assignment count is not evidence
-    // that a release exists, so it is reported as an unconfirmed write rather
-    // than as a publication (Stage 5 §9).
-    if (report.isPublished) {
-      if (!report.receiptVerified) {
-        return 'Publication could not be verified. Refresh the page before '
-            'trying again.';
-      }
+    if (report == null) return 'Publication status has not been checked yet.';
+    if (report.isAlreadyPublished || report.receiptVerified) {
       final stamp = document.publicationReadiness.testOnly
           ? ' This is a TEST ONLY release.'
           : '';
-      return 'Questionnaire published successfully with '
-          '${report.authorizedCount} authorized questions.'
-          '$stamp${_fieldingNote(report)}';
+      return 'This questionnaire version has already been published. Publishing again will not create a duplicate.$stamp${_fieldingNote(report)}';
     }
-
-    // Genuinely blocked by the server. The document verdict is true here as
-    // well, so it is still listed — it is context for a closed control, not
-    // the thing that closes it. What closes it is the server's own admission.
-    if (!report.isPublishable) {
-      // The server's own blocker sentences come first, because they name the
-      // cause. Deriving the caption from the counts instead reported an
-      // unapplied routing design as "the document is not publishable": every
-      // question authorised, the write refused for a reason the counts cannot
-      // express. The local reasons survive only as a fallback for a report that
-      // carries no blockers at all.
-      final serverReasons = report.publicationBlockers
-          .map((blocker) => (blocker.message ?? '').trim())
-          .where((sentence) => sentence.isNotEmpty)
-          .toList(growable: false);
-      final reasons = <String>[
-        ...serverReasons,
-        if (serverReasons.isEmpty && !document.isPublishable)
-          'the document is not publishable — nothing in it is scientifically '
-              'accepted or approved for collecting customer responses',
-        if (serverReasons.isEmpty && report.authorizedCount < 1)
-          'no question was authorized, so the release would be empty',
-        if (serverReasons.isEmpty &&
-            report.state != 'PREVIEW' &&
-            report.state != 'ALREADY_PUBLISHED')
-          'the publication report is in state ${report.state}',
-      ];
-      return reasons.isEmpty
-          ? 'Publication blocked: the server has not admitted this revision for '
-                'publication.'
-          : 'Publication blocked: ${reasons.join('; ')}.';
-    }
-
-    // Publishable. The interim test-release stamp is part of the action's own
-    // meaning, so it leads rather than following a "Ready" claim.
-    if (document.publicationReadiness.testOnly) {
-      return 'TEST ONLY: publishing creates a test release stamped '
-          '"${document.publicationReadiness.testReleaseMarker ?? 'TEST ONLY'}". '
-          'It is not scientifically accepted and not authorized for '
-          'collecting customer responses.${_documentCompletionNote(document)}';
-    }
-    return 'Ready to publish.${_documentCompletionNote(document)}';
+    if (report.isPublished)
+      return 'Publication could not be verified. Check publication status before trying again.';
+    if (!report.isPublishable)
+      return 'Resolve the questionnaire requirements below, then check publication status again.';
+    if (document.publicationReadiness.testOnly)
+      return 'TEST ONLY: this creates a test release, not approval to collect customer responses.${_documentCompletionNote(document)}';
+    return 'Publishing finalizes this version. It does not enable customer collection.${_documentCompletionNote(document)}';
   }
 
-  /// The fallback sentence when a refusal arrived with no message of its own.
-  ///
-  /// The server sends a specific sentence for every refusal it raises, so this
-  /// is the path for a transport-level failure — no response body, a timeout, an
-  /// old deployment. It still separates the deployment from the document, which
-  /// is the distinction that matters when there is nothing else to read.
-  String _publishCaptionForCode(String code) {
-    return switch (publicationBlockFor(status: _publishStatus, code: code)) {
-      PublicationBlock.unavailable =>
-        'Publication service unavailable: this deployment cannot publish '
-            '($code).',
-      PublicationBlock.unauthenticated =>
-        'Publication service unavailable: your sign-in was not accepted '
-            '($code). Sign in again.',
-      PublicationBlock.ownership =>
-        'Publication blocked: this assessment belongs to another account '
-            '($code).',
-      PublicationBlock.stalePreview =>
-        'Publication blocked: the questionnaire changed since it was previewed '
-            '($code). Check publication requirements again.',
-      PublicationBlock.document =>
-        'Publication blocked: the server refused this questionnaire ($code).',
-      PublicationBlock.unknown => 'Checking publication requirements…',
-    };
-  }
+  String _publishCaptionForCode(String code) => switch (publicationBlockFor(
+    status: _publishStatus,
+    code: code,
+  )) {
+    PublicationBlock.unauthenticated =>
+      'Sign in again, then check publication status.',
+    PublicationBlock.ownership =>
+      'This account cannot access the selected assessment.',
+    PublicationBlock.stalePreview =>
+      'The questionnaire changed. Check publication status to review the current version.',
+    PublicationBlock.document =>
+      'Resolve the questionnaire requirements, then check publication status again.',
+    _ =>
+      'The publication service is unavailable. Your questionnaire is still available to review. Try checking again later.',
+  };
 
   /// Fielding is a separate axis from publication, and the report answers it.
   ///
@@ -2114,51 +1714,78 @@ class _CustomerQuestionnaireStep5State
   static const int _candidateMin = 1;
   static const int _candidateMax = 9999;
 
-  /// Clamps free-text entry into the accepted range. An unparseable value keeps
-  /// the previous draft rather than silently becoming 1.
-  int _clampCandidate(String raw) {
-    final parsed = int.tryParse(raw.trim());
-    if (parsed == null) return _candidateDraft;
-    if (parsed < _candidateMin) return _candidateMin;
-    if (parsed > _candidateMax) return _candidateMax;
-    return parsed;
-  }
+  /// Validate the draft exactly; never silently clamp or replace invalid input.
+  int? _clampCandidate(String raw) => parseRespondentTarget(raw);
 
-  /// The publication gate: how many candidates this questionnaire is fielded to.
-  ///
-  /// A draft value is always visible, but only "Set" commits it. Until it is
-  /// committed the publish control stays closed — that is the purpose of the
-  /// control, not a side effect of it.
+  void _editTarget(String value) => setState(() {
+    _candidateDraft = value;
+    _candidateEdited = true;
+    _targetValidation = _clampCandidate(value) == null
+        ? 'Enter a whole number from 1 to 9,999.'
+        : null;
+    _collectionNote = null;
+  });
+
+  /// Campaign-bound planning only. A target never grants publication authority.
   Component _candidateTargetBlock() {
-    final committed = _candidateTarget;
+    final ended = _collection?.isEnded == true;
+    final editingDisabled = _collectionBusy || ended;
+    final parsed = _clampCandidate(_candidateDraft);
+    final dirty = _candidateEdited && parsed != _candidateTarget;
+    final canSave =
+        !editingDisabled &&
+        !_collectionLoading &&
+        _collection != null &&
+        parsed != null &&
+        parsed != _candidateTarget;
+    final state = _collectionBusy
+        ? 'Saving…'
+        : ended
+        ? 'Collection ended'
+        : _targetValidation != null
+        ? 'Check your target'
+        : dirty
+        ? 'Unsaved changes'
+        : _candidateTarget != null
+        ? 'Saved'
+        : 'Not saved';
     return div(classes: 'cq-candidate', [
-      // The gate row directly above already names this control and shows its
-      // committed value, so the block only carries the control's own state. The
-      // two inputs keep their own `aria-label`, so nothing is lost to a reader
-      // who arrives at the slider first.
-      div(classes: 'cq-candidate__head', [
-        span(
-          classes:
-              'cq-candidate__state ${committed == null ? 'is-locked' : 'is-ready'}',
-          [Component.text(committed == null ? 'Not set' : 'Set')],
+      p(classes: 'cq-candidate__meta', [
+        Component.text(
+          _collectionLoading
+              ? 'Loading saved target…'
+              : _collection == null
+              ? 'Saved target unavailable'
+              : 'Saved target: ${_candidateTarget == null ? 'Not set' : '${_candidateTarget!} people'}',
         ),
       ]),
-      input(
-        type: InputType.range,
-        classes: 'cq-candidate__range',
-        attributes: {
-          'min': '$_candidateMin',
-          'max': '$_candidateMax',
-          'step': '1',
-          'value': '$_candidateDraft',
-          'aria-label': 'Potential participants to invite',
-        },
-        events: events<String>(
-          onInput: (value) => setState(() {
-            _candidateDraft = _clampCandidate(value);
-          }),
-        ),
+      label(
+        attributes: const {'for': 'cq-respondent-target'},
+        [Component.text('Draft respondent target')],
       ),
+      div(classes: 'cq-candidate__row', [
+        input(
+          type: InputType.number,
+          classes: 'cq-candidate__num',
+          attributes: {
+            'id': 'cq-respondent-target',
+            'min': '$_candidateMin',
+            'max': '$_candidateMax',
+            'step': '1',
+            'inputmode': 'numeric',
+            'value': _candidateDraft,
+            'aria-label': 'Draft respondent target',
+            'aria-describedby': 'cq-target-help cq-target-feedback',
+            'aria-invalid': (_targetValidation != null).toString(),
+            if (editingDisabled) 'disabled': '',
+          },
+          events: events<String>(onInput: _editTarget),
+        ),
+        span(classes: 'cq-candidate__unit', [Component.text('people')]),
+      ]),
+      small(id: 'cq-target-help', [
+        Component.text('Whole numbers from 1 to 9,999.'),
+      ]),
       div(classes: 'cq-candidate__presets', [
         for (final preset in const [50, 100, 200, 500])
           button(
@@ -2166,69 +1793,52 @@ class _CustomerQuestionnaireStep5State
             attributes: {
               'type': 'button',
               'aria-label': 'Set draft target to $preset',
-              'aria-pressed': (_candidateDraft == preset).toString(),
-              if (_collectionBusy || _collection?.isEnded == true)
-                'disabled': '',
+              'aria-pressed': (parsed == preset).toString(),
+              if (editingDisabled) 'disabled': '',
             },
             events: events(
-              onClick: (_collectionBusy || _collection?.isEnded == true)
-                  ? null
-                  : () => setState(() => _candidateDraft = preset),
+              onClick: editingDisabled ? null : () => _editTarget('$preset'),
             ),
             [Component.text('$preset')],
           ),
       ]),
-      div(classes: 'cq-candidate__row', [
-        input(
-          type: InputType.number,
-          classes: 'cq-candidate__num',
-          attributes: {
-            'min': '$_candidateMin',
-            'max': '$_candidateMax',
-            'step': '1',
-            'value': '$_candidateDraft',
-            'aria-label': 'Potential participants to invite, exact number',
-          },
-          events: events<String>(
-            onInput: (value) => setState(() {
-              _candidateDraft = _clampCandidate(value);
-            }),
+      button(
+        classes: 'cq-candidate__set',
+        attributes: {'type': 'button', if (!canSave) 'disabled': ''},
+        events: events(onClick: canSave ? _saveTarget : null),
+        [
+          Component.text(
+            _collectionBusy
+                ? 'Saving…'
+                : _candidateTarget == null
+                ? 'Save Target'
+                : 'Update Target',
           ),
-        ),
-        span(classes: 'cq-candidate__unit', [Component.text('people')]),
-        button(
-          classes: 'cq-candidate__set',
-          attributes: {
-            'type': 'button',
-            if (_collectionBusy || _collection?.isEnded == true) 'disabled': '',
-          },
-          events: events(
-            // The figure is persisted, not merely remembered: this call is what
-            // makes it survive a reload, a logout and a different device.
-            onClick: (_collectionBusy || _collection?.isEnded == true)
-                ? null
-                : _saveTarget,
+        ],
+      ),
+      p(
+        id: 'cq-target-feedback',
+        classes: 'cq-candidate__note',
+        attributes: const {'role': 'status', 'aria-live': 'polite'},
+        [Component.text(_targetValidation ?? _collectionNote ?? state)],
+      ),
+      if (ended)
+        p([
+          Component.text(
+            'Collection has ended. The saved target cannot be changed.',
           ),
-          [Component.text(committed == null ? 'Set' : 'Update')],
-        ),
-      ]),
-      div(classes: 'cq-candidate__meta', [
-        span([Component.text('Range $_candidateMin – $_candidateMax')]),
-        span([
-          if (committed == null)
-            Component.text('Draft · not set')
-          else ...[
-            strong([Component.text('$committed')]),
-            Component.text(' people to invite'),
-          ],
         ]),
-      ]),
-      // The outcome of the last "Set". This used to be reported inside the
-      // Collection card; with that card gone the acknowledgement has to stay
-      // beside the control that produced it, or a save would look like a no-op.
-      if (_collectionNote != null)
-        small(classes: 'cq-candidate__note', [
-          Component.text(_collectionNote!),
+      if (_collectionCode == Stage5CollectionCodes.campaignNotFound)
+        p([
+          Component.text(
+            'Publish the questionnaire before saving a respondent target. Your draft is not saved yet.',
+          ),
+        ])
+      else if (!_collectionLoading && _collection == null)
+        p([
+          Component.text(
+            'The target service is unavailable. Saving is disabled until collection status can be checked.',
+          ),
         ]),
     ]);
   }
@@ -2239,9 +1849,15 @@ class _CustomerQuestionnaireStep5State
   /// on screen and is still valid, so an unavailable publication service must
   /// degrade the publish card rather than the page.
   Future<void> _loadPublication(String m2Id, int request) async {
+    if (!mounted || request != _loadRequest) return;
+    final ticket = ++_publicationTicket;
+    setState(() => _checkingPublication = true);
     try {
       final result = await component.publication.preview(assessmentId: m2Id);
-      if (!mounted || request != _loadRequest) return;
+      if (!mounted ||
+          request != _loadRequest ||
+          ticket != _publicationTicket)
+        return;
       setState(() {
         _publication = result.ok ? result.value : null;
         _publishCode = result.ok ? null : result.failure?.code;
@@ -2254,19 +1870,34 @@ class _CustomerQuestionnaireStep5State
               );
         _publishNote = result.ok
             ? null
-            : (result.failure?.message ??
-                  'Publication requirements could not be checked.');
+            : result.failure?.message ??
+                  'Publication status could not be checked.';
       });
-      await _loadFielding();
     } on Object catch (error) {
-      if (!mounted || request != _loadRequest) return;
+      if (!mounted ||
+          request != _loadRequest ||
+          ticket != _publicationTicket)
+        return;
       setState(() {
         _publication = null;
         _publishCode = null;
         _publishStatus = null;
-        _publishBlock = PublicationBlock.unknown;
-        _publishNote = 'Publication requirements could not be checked: $error';
+        _publishBlock = PublicationBlock.unavailable;
+        _publishNote = 'Publication status could not be checked: $error';
       });
+    } finally {
+      if (mounted && request == _loadRequest && ticket == _publicationTicket)
+        setState(() => _checkingPublication = false);
+    }
+    if (!mounted || request != _loadRequest) return;
+    try {
+      await _loadFielding();
+    } on Object catch (_) {
+      if (mounted && request == _loadRequest)
+        setState(
+          () => _fieldingError =
+              'Collection authorization status could not be checked.',
+        );
     }
   }
 
@@ -2279,34 +1910,53 @@ class _CustomerQuestionnaireStep5State
   /// not claim the deployment is broken because the questionnaire has not been
   /// published.
   Future<void> _loadCollection(String m2Id, int request) async {
+    if (!mounted || request != _loadRequest) return;
+    final ticket = ++_collectionTicket;
+    setState(() => _collectionLoading = true);
     try {
       final result = await component.collection.read(assessmentId: m2Id);
-      if (!mounted || request != _loadRequest) return;
+      if (!mounted || request != _loadRequest || ticket != _collectionTicket)
+        return;
       setState(() {
         _collection = result.ok ? result.value : null;
-        _collectionNote = result.ok ? null : result.failure?.message;
-        final target = result.ok ? result.value?.respondentTarget : null;
-        // The committed figure comes from the server. The draft follows it only
-        // when the reader has not typed something of their own.
-        _candidateTarget = target;
-        if (target != null) _candidateDraft = target;
+        _collectionCode = result.failure?.code;
+        _collectionNote = result.ok
+            ? null
+            : 'The saved target could not be loaded.';
+        _candidateTarget = result.ok ? result.value?.respondentTarget : null;
+        if (!_candidateEdited) _candidateDraft = '${_candidateTarget ?? 100}';
       });
-    } on Object catch (error) {
-      if (!mounted || request != _loadRequest) return;
+    } on Object catch (_) {
+      if (!mounted || request != _loadRequest || ticket != _collectionTicket)
+        return;
       setState(() {
         _collection = null;
-        _collectionNote = 'Collection state could not be read: $error';
+        _collectionCode = null;
+        _collectionNote =
+            'The target service could not be reached. Try reloading the questionnaire.';
       });
+    } finally {
+      if (mounted && request == _loadRequest && ticket == _collectionTicket)
+        setState(() => _collectionLoading = false);
     }
   }
 
-  /// Commits the planning figure to the server.
-  ///
-  /// The response is the normalised state the server actually stored, so the
-  /// number on screen after this call is the stored one and not the typed one.
   Future<void> _saveTarget() async {
     final m2Id = _m2Id;
-    if (m2Id == null || _collectionBusy) return;
+    final target = _clampCandidate(_candidateDraft);
+    if (target == null) {
+      setState(
+        () => _targetValidation = 'Enter a whole number from 1 to 9,999.',
+      );
+      return;
+    }
+    if (m2Id == null ||
+        _collectionBusy ||
+        _collectionLoading ||
+        _collection == null ||
+        _collection!.isEnded)
+      return;
+    final request = _loadRequest;
     setState(() {
       _collectionBusy = true;
       _collectionNote = null;
@@ -2314,30 +1964,51 @@ class _CustomerQuestionnaireStep5State
     try {
       final result = await component.collection.setTarget(
         assessmentId: m2Id,
-        target: _candidateDraft,
+        target: target,
         requestId: _requestId(),
       );
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
       setState(() {
-        _collectionBusy = false;
         if (result.ok) {
           _collection = result.value;
-          final saved = result.value?.respondentTarget;
-          _candidateTarget = saved;
-          if (saved != null) _candidateDraft = saved;
-          _collectionNote = 'Saved.';
+          _candidateTarget = result.value?.respondentTarget;
+          if (_candidateTarget != null) {
+            _candidateDraft = '$_candidateTarget';
+            _candidateEdited = false;
+            _targetValidation = null;
+            _collectionNote = 'Target saved.';
+          } else {
+            _collectionNote =
+                'The service did not confirm a saved target. Reload before trying again.';
+          }
         } else {
+          _collectionCode = result.failure?.code;
+          if (_collectionCode == Stage5CollectionCodes.campaignNotFound) {
+            _collection = null;
+            _candidateTarget = null;
+          }
+          if (_collectionCode == Stage5CollectionCodes.targetLocked) {
+            _collection = CollectionSnapshot({
+              ...?_collection?.raw,
+              'lifecycle_state': 'ENDED',
+            });
+          }
           _collectionNote =
-              result.failure?.message ?? 'The target could not be saved.';
+              _collectionCode == Stage5CollectionCodes.targetInvalid
+              ? 'Enter a whole number from 1 to 9,999.'
+              : 'The target could not be saved. Your draft has been kept. Try again later.';
         }
       });
       if (result.ok) _announce('collection-target-saved');
-    } on Object catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _collectionBusy = false;
-        _collectionNote = 'The target could not be saved: $error';
-      });
+    } on Object catch (_) {
+      if (mounted && request == _loadRequest)
+        setState(
+          () => _collectionNote =
+              'The target service could not be reached. Your draft has been kept.',
+        );
+    } finally {
+      if (mounted && request == _loadRequest)
+        setState(() => _collectionBusy = false);
     }
   }
 
@@ -2490,16 +2161,10 @@ class _CustomerQuestionnaireStep5State
           div(classes: 'respondent-dialog-head', [
             div([
               p(classes: 'stage-guidance-kicker', [
-                Component.text('CUSTOMER VIEW · NOT FIELDED'),
+                Component.text('Linear reading preview'),
               ]),
-              h2([Component.text('Questionnaire preview')]),
-              p([
-                Component.text(
-                  'This is how the composed question would be shown. No answer '
-                  'is collected, stored or counted, and nothing here is '
-                  'published.',
-                ),
-              ]),
+              h2([Component.text('Preview')]),
+              p([Component.text('Preview only. Your answers will not be submitted.')]),
             ]),
             button(
               classes: 'dialog-close',
@@ -2594,7 +2259,7 @@ class _CustomerQuestionnaireStep5State
                   }
                 }),
               ),
-              [Component.text(last ? 'Finish preview' : 'Next question')],
+              [Component.text(last ? 'Finish Preview' : 'Continue')],
             ),
           ]),
         ],

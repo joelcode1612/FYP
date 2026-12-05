@@ -367,6 +367,7 @@ final class QgV7Result {
     this.failedRequests = 0,
     this.accounting = const {},
     this.campaignId,
+    this.recovery,
   });
 
   final String runId;
@@ -388,6 +389,10 @@ final class QgV7Result {
 
   /// Why fewer than [requestedCount] came back, as the model stated it.
   final List<Map<String, dynamic>> unresolvedRequirements;
+
+  /// The campaign report, including any automatic recovery round. Null for a
+  /// response that carried no accounting at all.
+  final QgRecoveryReport? recovery;
 
   factory QgV7Result.fromJson(Map<String, dynamic> json) {
     final execution = Map<String, dynamic>.from(
@@ -424,6 +429,7 @@ final class QgV7Result {
         for (final u in (json['unresolved_requirements'] as List? ?? []))
           if (u is Map<String, dynamic>) u,
       ],
+      recovery: QgRecoveryReport.fromJson(json),
     );
   }
 }
@@ -434,6 +440,241 @@ abstract interface class QgExecutionStatusPort {
     required String confirmationId,
     required String contextId,
   });
+}
+
+/// One requested slot's verdict, as the server classified it.
+///
+/// The category is the server's, not a label chosen here: the page groups by it
+/// and shows the reason, so a failure the backend would recover is never shown
+/// as one the owner must fix.
+final class QgRoundVerdict {
+  const QgRoundVerdict({
+    required this.objectiveId,
+    required this.purpose,
+    required this.category,
+    required this.label,
+    required this.disposition,
+    required this.recoverable,
+    this.reason,
+  });
+
+  final String objectiveId;
+  final String? purpose;
+  final String category;
+  final String label;
+  final String disposition;
+  final bool recoverable;
+  final String? reason;
+
+  static QgRoundVerdict fromJson(Map<String, dynamic> json) => QgRoundVerdict(
+    objectiveId: '${json['objective_id'] ?? ''}',
+    purpose: json['purpose'] as String?,
+    category: '${json['category'] ?? 'UNKNOWN'}',
+    label: '${json['label'] ?? ''}',
+    disposition: '${json['disposition'] ?? 'TERMINAL'}',
+    recoverable: json['recoverable'] == true,
+    reason: json['reason'] as String?,
+  );
+}
+
+/// One generation round: the initial pass or an automatic recovery.
+final class QgGenerationRound {
+  const QgGenerationRound({
+    required this.round,
+    required this.label,
+    required this.requested,
+    required this.dispatched,
+    required this.persisted,
+    required this.held,
+    this.stoppedBecause,
+    this.detail,
+    this.verdicts = const [],
+    this.outcomeCounts = const {},
+  });
+
+  /// 0 is the pass the owner asked for; 1..n are automatic recovery rounds.
+  final int round;
+  final String label;
+  final int requested;
+  final int dispatched;
+  final int persisted;
+  final int held;
+  final String? stoppedBecause;
+  final String? detail;
+  final List<QgRoundVerdict> verdicts;
+  final Map<String, int> outcomeCounts;
+
+  bool get isRecovery => round > 0;
+
+  static QgGenerationRound fromJson(Map<String, dynamic> json) =>
+      QgGenerationRound(
+        round: (json['round'] as num?)?.toInt() ?? 0,
+        label: '${json['label'] ?? ''}',
+        requested: (json['requested'] as num?)?.toInt() ?? 0,
+        dispatched: (json['dispatched'] as num?)?.toInt() ?? 0,
+        persisted: (json['persisted'] as num?)?.toInt() ?? 0,
+        held: (json['held'] as num?)?.toInt() ?? 0,
+        stoppedBecause: json['stopped_because'] as String?,
+        detail: json['detail'] as String?,
+        verdicts: [
+          for (final v in (json['verdicts'] as List? ?? const []))
+            if (v is Map<String, dynamic>) QgRoundVerdict.fromJson(v),
+        ],
+        outcomeCounts: {
+          for (final entry
+              in (json['outcome_counts'] as Map? ?? const {}).entries)
+            if (entry.value is num) '${entry.key}': (entry.value as num).toInt(),
+        },
+      );
+}
+
+/// Per-objective yield, so a shortfall names which objective fell short.
+final class QgObjectiveYield {
+  const QgObjectiveYield({
+    required this.objectiveId,
+    required this.requested,
+    required this.persisted,
+    required this.shortfall,
+  });
+
+  final String objectiveId;
+  final int requested;
+  final int persisted;
+  final int shortfall;
+
+  static QgObjectiveYield fromJson(Map<String, dynamic> json) => QgObjectiveYield(
+    objectiveId: '${json['objective_id'] ?? ''}',
+    requested: (json['requested'] as num?)?.toInt() ?? 0,
+    persisted: (json['persisted'] as num?)?.toInt() ?? 0,
+    shortfall: (json['shortfall'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// What the campaign actually did, including any automatic recovery.
+///
+/// Every number here is read from the server. The page never recomputes a
+/// shortfall, a yield or a remaining count: a second calculation is a second
+/// answer, and the two would eventually disagree in front of the owner.
+final class QgRecoveryReport {
+  const QgRecoveryReport({
+    required this.requested,
+    required this.persisted,
+    required this.shortfall,
+    required this.percent,
+    required this.outcome,
+    this.byObjective = const [],
+    this.rounds = const [],
+    this.failureCategories = const {},
+    this.maximumRecoveryRounds = 0,
+    this.recoveryRoundsUsed = 0,
+    this.providerCallsPlanned = 0,
+    this.providerCallsAuthorized,
+    this.outcomeCounts = const {},
+  });
+
+  final int requested;
+  final int persisted;
+  final int shortfall;
+
+  /// `COMPLETE` | `PARTIAL` | `NONE`, as the server stated it.
+  final String outcome;
+
+  /// Persisted as a percentage of requested.
+  final int percent;
+
+  final List<QgObjectiveYield> byObjective;
+  final List<QgGenerationRound> rounds;
+
+  /// Category id → number of slots, from the server's classification.
+  final Map<String, int> failureCategories;
+
+  final int maximumRecoveryRounds;
+  final int recoveryRoundsUsed;
+  final int providerCallsPlanned;
+  final int? providerCallsAuthorized;
+  final Map<String, int> outcomeCounts;
+
+  int get remaining => shortfall > 0 ? shortfall : 0;
+
+  bool get recovered => recoveryRoundsUsed > 0;
+
+  bool get exhausted =>
+      maximumRecoveryRounds > 0 && recoveryRoundsUsed >= maximumRecoveryRounds;
+
+  /// The round currently running, or the last one that ran.
+  QgGenerationRound? get currentRound => rounds.isEmpty ? null : rounds.last;
+
+  /// Reads either the generation response or the status read, so a browser
+  /// reload shows the same report as the pass that produced it.
+  static QgRecoveryReport? fromJson(Map<String, dynamic> json) {
+    final yield = json['yield'] as Map?;
+    final accounting = json['accounting'] as Map?;
+    final execution = json['execution'] as Map?;
+    if (yield == null && accounting == null) return null;
+    // The generation response carries the rounds at the top level; the status
+    // read nests them inside its accounting block. Both describe the same
+    // campaign, so both are read here rather than in two places.
+    final rawRounds = (json['rounds'] as List?) ?? (accounting?['rounds'] as List?);
+    final rounds = [
+      for (final r in (rawRounds ?? const []))
+        if (r is Map<String, dynamic>) QgGenerationRound.fromJson(r),
+    ];
+    final requested =
+        (yield?['requested'] as num?)?.toInt() ??
+        (accounting?['requested_count'] as num?)?.toInt() ??
+        0;
+    final persisted =
+        (yield?['persisted'] as num?)?.toInt() ??
+        (accounting?['persisted_count'] as num?)?.toInt() ??
+        0;
+    final categories = <String, int>{
+      for (final entry
+          in (accounting?['failure_categories'] as Map? ?? const {}).entries)
+        if (entry.value is num) '${entry.key}': (entry.value as num).toInt(),
+    };
+    final outcomeCounts = <String, int>{
+      for (final entry
+          in (accounting?['outcome_counts'] as Map? ?? const {}).entries)
+        if (entry.value is num) '${entry.key}': (entry.value as num).toInt(),
+    };
+    final budget = execution?['budget'] as Map?;
+    return QgRecoveryReport(
+      requested: requested,
+      persisted: persisted,
+      shortfall:
+          (yield?['shortfall'] as num?)?.toInt() ??
+          (accounting?['shortfall'] as num?)?.toInt() ??
+          0,
+      percent:
+          (yield?['percent'] as num?)?.toInt() ??
+          (accounting?['yield_percent'] as num?)?.toInt() ??
+          0,
+      outcome:
+          '${yield?['outcome'] ?? (persisted >= requested && requested > 0 ? 'COMPLETE' : (persisted > 0 ? 'PARTIAL' : 'NONE'))}',
+      byObjective: [
+        for (final o in (yield?['by_objective'] as List? ?? const []))
+          if (o is Map<String, dynamic>) QgObjectiveYield.fromJson(o),
+      ],
+      rounds: rounds,
+      failureCategories: categories,
+      maximumRecoveryRounds:
+          (json['maximum_recovery_rounds'] as num?)?.toInt() ??
+          (accounting?['maximum_recovery_rounds'] as num?)?.toInt() ??
+          (execution?['automatic_recovery_rounds'] as num?)?.toInt() ??
+          0,
+      recoveryRoundsUsed:
+          (execution?['recovery_rounds_used'] as num?)?.toInt() ??
+          (accounting?['recovery_rounds_used'] as num?)?.toInt() ??
+          (rounds.where((r) => r.isRecovery).length),
+      providerCallsPlanned:
+          (accounting?['provider_calls_planned'] as num?)?.toInt() ??
+          rounds.fold<int>(0, (sum, r) => sum + r.dispatched),
+      providerCallsAuthorized:
+          (budget?['maximum_provider_calls'] as num?)?.toInt() ??
+          (accounting?['maximum_provider_calls'] as num?)?.toInt(),
+      outcomeCounts: outcomeCounts,
+    );
+  }
 }
 
 final class QgGenerationApi implements QgGenerationPort, QgExecutionStatusPort {

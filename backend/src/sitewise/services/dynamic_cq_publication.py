@@ -7,8 +7,14 @@ from sitewise.services import cq_release_builder as builder
 from sitewise.services.cq_publication_service import PUBLICATION_ROLE
 
 
-def require_publishable_pool(pool):
-    if pool.get('development_only'):
+def require_publishable_pool(pool, *, synthetic_run_id=None):
+    # A reviewed development pool may be frozen into the existing isolated
+    # synthetic release. It remains ineligible for a production release; the
+    # exact adopted EGD policy and per-run execution grants are checked below
+    # and again by the respondent runtime.
+    if synthetic_run_id is not None:
+        UUID(str(synthetic_run_id))
+    if pool.get('development_only') and synthetic_run_id is None:
         raise CqRefused('CQ_DEFERRED_RESEARCH_REVIEW_REQUIRED',409,blockers=pool.get('deferred_research_review',[]))
 
 
@@ -21,8 +27,7 @@ class DynamicPublicationService:
         from sitewise.services.confirmed_question_pool import build
         from sitewise.services.confirmed_routing_policy import assemble
         from sitewise.project1.contracts import WorkflowHeld
-        from sitewise.db.session import engine
-        from sqlmodel import Session
+        from sitewise.db.routing_session import routing_session_for
         with m2_session_for(actor) as session:
             found=session.execute(text('SELECT 1 FROM m2_qg_v7_questions WHERE assessment_id=:a AND owner_user_id=:u LIMIT 1'),
                 {'a':str(aid),'u':str(actor)}).scalar()
@@ -33,9 +38,8 @@ class DynamicPublicationService:
                 pool=build(session=session,actor_id=actor,assessment_id=aid,
                     revision=binding['revision'],confirmation_id=binding['confirmation_id'])
             if not pool['questions']:raise CqRefused('CQ_CONFIRMED_POOL_REQUIRED',409)
-            require_publishable_pool(pool)
-            with Session(engine) as session:
-                session.execute(text("SELECT set_config('project1.actor_id',:u,true)"),{'u':str(actor)})
+            require_publishable_pool(pool,synthetic_run_id=synthetic_run_id)
+            with routing_session_for(actor) as session:
                 routing=assemble(session,get_m2_engine(),actor_id=actor,assessment_id=aid,expected_revision=binding['revision'])
             if not routing['ready']:
                 raise CqRefused('CQ_ADOPTED_WHOLE_POOL_ROUTING_REQUIRED',409,blockers=routing['blockers'])
@@ -48,7 +52,7 @@ class DynamicPublicationService:
                     raise CqRefused('CQ_ADOPTED_EGD_SYNTHETIC_POLICY_REQUIRED',409)
             elif (design.get('ready_set_policy') or {}).get('allow_incomplete_submission'):
                 raise CqRefused('CQ_SYNTHETIC_ONLY_EGD_POLICY_REQUIRED',409)
-        except WorkflowHeld as exc:raise CqRefused(str(exc),409) from None
+        except WorkflowHeld as exc:raise CqRefused(str(exc),503 if str(exc).startswith('ROUTING_') else 409) from None
         from sitewise.project1 import consent_notice
         from sitewise.services.customer_questionnaire_candidate import load_sources
         from sitewise.services.dynamic_cq_release import build as manifest_build

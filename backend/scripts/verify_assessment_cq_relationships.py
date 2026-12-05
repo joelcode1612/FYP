@@ -63,7 +63,7 @@ def main():
     args = parser.parse_args()
     settings = Settings(_env_file=(BACKEND / ".env", BACKEND / ".env.local"))
     main_url = make_url(settings.database_url)
-    m2_url = make_url(settings.m2_database_url.get_secret_value())
+    m2_url = make_url(settings.database_url)
     if (main_url.database != "Final_Location_Analysis" or m2_url.database != "Dss"
             or main_url.drivername != "postgresql+psycopg2"
             or m2_url.drivername != "postgresql+psycopg2"

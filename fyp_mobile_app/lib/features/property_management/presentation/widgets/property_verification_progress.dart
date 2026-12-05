@@ -1088,72 +1088,25 @@ class PropertyVerificationProgressView extends StatelessWidget {
 
 enum _Milestone { done, current, pending, failed }
 
-/// Skeleton whose card silhouettes match the loaded progress screen, so the
-/// header and body do not visibly change shape when data arrives. No counts,
-/// percentages or status words are shown before the backend answers.
+/// Compact initial loading body. Keep the existing class name for callers;
+/// do not render a second page of placeholder cards before verification.
 class PropertyVerificationProgressSkeleton extends StatelessWidget {
   const PropertyVerificationProgressSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) => ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.fromLTRB(_gutter, 12, _gutter, 28),
-    children: <Widget>[
-      _block(height: 88),
-      const SizedBox(height: _sectionGap),
-      _block(height: 78),
-      const SizedBox(height: _sectionGap),
-      _block(height: 96),
-      const SizedBox(height: _sectionGap),
-      _block(height: 260),
-      const SizedBox(height: _sectionGap),
-      _block(height: 52),
-      const SizedBox(height: _sectionGap),
-      _block(height: 52),
-      const SizedBox(height: _sectionGap),
-      _block(height: 52),
-    ],
-  );
-
-  Widget _block({required double height}) => Container(
-    height: height,
-    decoration: BoxDecoration(
-      color: SitewiseM3.surface,
-      border: Border.all(color: _line),
-      borderRadius: BorderRadius.circular(_cardRadius),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            height: 12,
-            width: 140,
-            decoration: BoxDecoration(
-              color: _quietWash,
-              borderRadius: BorderRadius.circular(6),
-            ),
+    children: const <Widget>[
+      SizedBox(
+        height: 120,
+        child: Center(
+          child: CircularProgressIndicator(
+            color: SitewiseColors.action,
+            semanticsLabel: 'Loading verification',
           ),
-          const SizedBox(height: 10),
-          Container(
-            height: 10,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: _quietWash,
-              borderRadius: BorderRadius.circular(5),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Container(
-            height: 10,
-            width: 180,
-            decoration: BoxDecoration(
-              color: _quietWash,
-              borderRadius: BorderRadius.circular(5),
-            ),
-          ),
-        ],
+        ),
       ),
-    ),
+    ],
   );
 }

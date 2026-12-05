@@ -1,0 +1,1621 @@
+{
+  "at_utc": "2026-12-05T06:56:10.901192+00:00",
+  "cloud_calls_this_audit": 0,
+  "database_mutations": false,
+  "binding": {
+    "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+    "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+    "revision": 14,
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+    "restored_decisions": {
+      "AO01": "a625c5c5-f632-4011-8eb8-c9b6514815e1",
+      "AO03": "a0f532a5-d830-40dc-b904-df47bd724216"
+    },
+    "input_version": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5"
+  },
+  "semantic_attributes": {
+    "concept_type": "Caf\u00e9",
+    "customer_segments": "Office workers",
+    "spending_band_not_exact_offer": "RM30\u201349.99",
+    "product_categories": [
+      "Other beverages",
+      "Cakes and desserts",
+      "Bread and pastries",
+      "Snacks"
+    ],
+    "service_fulfilment_formats": [
+      "Takeaway",
+      "Delivery"
+    ],
+    "customer_facing_features": [
+      "Advance ordering",
+      "Quick collection"
+    ],
+    "ordering_capabilities": [
+      "Advance ordering"
+    ],
+    "customer_occasion": "Social visit",
+    "expected_customer_travel_mode": null,
+    "selected_property": {
+      "id": "MD-01755",
+      "address": "Kota Damansara The Strand Ground Floor Shop For Rent, Kota Damansara, Selangor",
+      "state": "Selangor",
+      "dataset_validation": "UNVERIFIED_RESEARCH_DATASET"
+    }
+  },
+  "status": {
+    "status": "UNKNOWN",
+    "unresolved": true,
+    "reserved_attempts": 10,
+    "implementation": "QG-RECONCILIATION-UNKNOWN-OUTCOME/2",
+    "dispatch_accounting": {
+      "scope": "ALL_OWNER_REVISION_CONTEXT_AUTHORIZATIONS",
+      "reserved_dispatches": 10,
+      "consumed_reservations": 10,
+      "confirmed_attempted_dispatches": 10,
+      "attempted_dispatches_without_usage": 7,
+      "known_usage": {
+        "prompt_tokens": 17836,
+        "completion_tokens": 10559,
+        "total_tokens": 28395
+      },
+      "known_or_reserved_output_tokens": 38559,
+      "reservations_without_known_output_ceiling": 0,
+      "usage_complete": false,
+      "remaining_dispatch_authority": null,
+      "authority_note": "Reservation counts do not grant another campaign or refund failed attempts."
+    },
+    "unknown_provider_outcomes": 7,
+    "processing_confirmed": false,
+    "status_basis": "OWNER_BOUND_CAMPAIGN_AND_COMMITTED_ROWS",
+    "persisted_questions": 0,
+    "attempts": [
+      {
+        "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+        "objective_id": "AO01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.200263+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 22.158,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "f33ff039-6071-543a-a685-33d1ff0cfcbb",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+        "objective_id": "O06",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.910313+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 24.959,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "19e2d608-a61f-54ba-a88a-1784d1edc602",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "2c686fda-b187-436a-979a-e5b0559a56b7",
+        "objective_id": "O02",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.748959+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 9943,
+            "prompt_tokens": 5943,
+            "completion_tokens": 4000
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "failure_code": "PROVIDER_INCOMPLETE_RESPONSE",
+          "cost_currency": null,
+          "finish_reason": "length",
+          "partial_chars": 2624,
+          "execution_mode": "LIVE",
+          "failure_detail": "len=2624 brace_balance=2 bracket_balance=0 quotes_odd=True ends='l'",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "3d5229aae921005016b4ffd1412e7c2480bd5a4f986c24b77580d623904d52de",
+          "duration_seconds": 24.689,
+          "identity_verified": true,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "4e78cc7b-4f45-56c8-aa66-aabe0321b73a",
+        "result": "EXECUTION_FAILED",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "496bb63e-3446-422d-ac77-a0c66e1ab0b9",
+        "objective_id": "O02",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.724429+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 9952,
+            "prompt_tokens": 5952,
+            "completion_tokens": 4000
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "failure_code": "PROVIDER_INCOMPLETE_RESPONSE",
+          "cost_currency": null,
+          "finish_reason": "length",
+          "partial_chars": 1723,
+          "execution_mode": "LIVE",
+          "failure_detail": "len=1723 brace_balance=2 bracket_balance=0 quotes_odd=True ends='s'",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "ed3ddc1eda70f72aa4ef82bda65708fe8c70cbf18d388f2c4d22e40a94eb2058",
+          "duration_seconds": 26.452,
+          "identity_verified": true,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "efe438d9-076e-552d-bf39-0fb691b17a60",
+        "result": "EXECUTION_FAILED",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+        "objective_id": "O03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.778511+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 19.478,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "667ed0fa-7e41-41c5-a85f-e2514dd12444",
+        "objective_id": "O01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.746969+08:00",
+        "execution": {
+          "usage": {
+            "total_tokens": 8500,
+            "prompt_tokens": 5941,
+            "completion_tokens": 2559
+          },
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "cost_currency": null,
+          "finish_reason": "stop",
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": "deepseek-v4.1-flash-1017",
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "response_sha256": "785f22a888486f37bc2db8c184a36744a0e4681d0e80ba700a78e891348c1a9c",
+          "duration_seconds": 17.983,
+          "identity_verified": true,
+          "schema_validation": "VALID",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "c525937e-ad34-5d6c-a14d-daec53dcb4bf",
+        "result": "REJECTED",
+        "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+        "objective_id": "O01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.722972+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": true,
+          "max_tokens": 4000,
+          "http_status": 200,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 30.104,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "732888de-b568-5833-9b09-c68905a558fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+        "objective_id": "O04",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.721156+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ReadTimeout",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 31.666,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "b1e092de-5383-50bd-9db7-a1a2a68f2168",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.190450+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ConnectError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 11.084,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "a7dd8a00-62fc-5e58-923f-39aa20670343",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+        "objective_id": "O05",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.888855+08:00",
+        "execution": {
+          "usage": null,
+          "dispatched": null,
+          "max_tokens": 4000,
+          "http_status": null,
+          "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "cost_currency": null,
+          "finish_reason": null,
+          "execution_mode": "LIVE",
+          "failure_detail": "ConnectError",
+          "model_provider": "tokenharbor",
+          "model_returned": null,
+          "model_requested": "deepseek-v4.1-flash-1017",
+          "duration_seconds": 6.22,
+          "identity_verified": false,
+          "schema_validation": "NOT_VALIDATED",
+          "dispatch_attempted": true,
+          "provider_reported_cost": null
+        },
+        "is_latest": true,
+        "run_id": "b82c92bf-e439-593b-a36c-613ba1d1fdb4",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      }
+    ],
+    "automatic_retry_allowed": false,
+    "campaign_id": "74918940-b4c5-4b67-968b-ce0f94d7b06a",
+    "accounting": {
+      "requested_count": 10,
+      "planned_executable": 10,
+      "terminal_executable": 10,
+      "persisted_count": 0,
+      "shortfall": 10,
+      "over_delivered": 0,
+      "outcomes": [
+        {
+          "request_number": 1,
+          "outcome": "VALIDATION_REJECTED",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+          "authorization_id": "667ed0fa-7e41-41c5-a85f-e2514dd12444",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 2,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O01",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 3,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O02",
+          "purpose": "VALIDATION",
+          "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+          "authorization_id": "2c686fda-b187-436a-979a-e5b0559a56b7",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 4,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+          "authorization_id": "496bb63e-3446-422d-ac77-a0c66e1ab0b9",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 5,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O03",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 6,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O04",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 7,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O05",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 8,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O06",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 9,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "AO01",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 10,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "AO03",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+          "question_ids": [],
+          "round": 0
+        }
+      ],
+      "outcome_counts": {
+        "HELD_BEFORE_DISPATCH": 0,
+        "PENDING": 0,
+        "RUNNING": 0,
+        "SUCCESSFULLY_PERSISTED": 0,
+        "ALREADY_EXISTED": 0,
+        "PROVIDER_EXECUTION_FAILED": 9,
+        "VALIDATION_REJECTED": 1,
+        "DUPLICATE_REJECTED": 0,
+        "ABSTAINED": 0,
+        "PERSISTENCE_FAILED": 0,
+        "CANCELLED_OR_INTERRUPTED": 0
+      },
+      "rounds_completed": 1,
+      "provider_calls_planned": 10,
+      "failure_categories": {
+        "CORRECTABLE_VALIDATION": 3,
+        "UNKNOWN_OUTCOME": 7
+      },
+      "execution_percent": 100,
+      "yield_percent": 0,
+      "rounds": [
+        {
+          "round": 0,
+          "label": "Initial",
+          "dispatched": 10,
+          "persisted": 0,
+          "requested": 10,
+          "outcome_counts": {
+            "HELD_BEFORE_DISPATCH": 0,
+            "PENDING": 0,
+            "RUNNING": 0,
+            "SUCCESSFULLY_PERSISTED": 0,
+            "ALREADY_EXISTED": 0,
+            "PROVIDER_EXECUTION_FAILED": 9,
+            "VALIDATION_REJECTED": 1,
+            "DUPLICATE_REJECTED": 0,
+            "ABSTAINED": 0,
+            "PERSISTENCE_FAILED": 0,
+            "CANCELLED_OR_INTERRUPTED": 0
+          }
+        }
+      ],
+      "maximum_recovery_rounds": 2,
+      "recovery_rounds_used": 0,
+      "yield": {
+        "requested": 10,
+        "persisted": 0,
+        "shortfall": 10,
+        "over_delivered": 0,
+        "percent": 0,
+        "outcome": "NONE",
+        "by_objective": [
+          {
+            "objective_id": "O01",
+            "requested": 2,
+            "persisted": 0,
+            "shortfall": 2
+          },
+          {
+            "objective_id": "O02",
+            "requested": 2,
+            "persisted": 0,
+            "shortfall": 2
+          },
+          {
+            "objective_id": "O03",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O04",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O05",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O06",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "AO01",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "AO03",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          }
+        ]
+      }
+    },
+    "automatic_recovery_rounds": 0,
+    "recovery_rounds_used": 0,
+    "yield": null
+  },
+  "runtime_source": {
+    "generation_status": "QG-RECONCILIATION-UNKNOWN-OUTCOME/2",
+    "unknown_outcome_guard_loaded": true,
+    "budget_reservations_loaded": true
+  },
+  "historical_output_evidence": [
+    {
+      "slot": "1",
+      "provider_id": "chatcmpl-1b681c4cf7a84b18ad6f8c2e1ad33adc",
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 5941,
+        "completion_tokens": 2559,
+        "total_tokens": 8500
+      },
+      "answer_characters": 4190,
+      "reasoning_characters": 7100
+    },
+    {
+      "slot": "3",
+      "provider_id": "chatcmpl-7b153aa6c2574244a925c32f6a1a60ed",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 5943,
+        "completion_tokens": 4000,
+        "total_tokens": 9943,
+        "prompt_tokens_details": {
+          "cached_tokens": 4096
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4096
+      },
+      "answer_characters": 2626,
+      "reasoning_characters": 15016
+    },
+    {
+      "slot": "4",
+      "provider_id": "chatcmpl-471bbe02a86d4f23825d035eb2a98712",
+      "finish_reason": "length",
+      "usage": {
+        "prompt_tokens": 5952,
+        "completion_tokens": 4000,
+        "total_tokens": 9952
+      },
+      "answer_characters": 1724,
+      "reasoning_characters": 16094
+    }
+  ],
+  "citation_failure": {
+    "actual_candidate_fields": [
+      "decision",
+      "question",
+      "justification",
+      "denominator_specification",
+      "unresolved_assumptions",
+      "missing_business_facts",
+      "abstention_code",
+      "fixed_measurement"
+    ],
+    "used_confirmed_facts_present": false,
+    "historical_schema_required": [
+      "decision",
+      "question",
+      "justification"
+    ],
+    "actual_rejected_candidate": {
+      "decision": "DRAFT",
+      "question": "If the proposed caf\u00c3\u00a9 opened at Kota Damansara The Strand, how interested would you be in visiting for a social visit, assuming a typical spend of RM30\u00e2\u20ac\u201c49.99 per person?",
+      "justification": "A source-grounded measurement is possible within O01: the concept (caf\u00c3\u00a9), the location, the intended social-visit occasion, target office workers and the spending band are all confirmed, so abstention is not warranted. Narrowing to the confirmed occasion and segment, plus an explicit band (not a priced offer), separates this from the general first-three-months likelihood item Q05 and from price acceptability Q07. Price band is presented as a band only; no product, menu item, service mode or travel mode is invented. Only confirmed fulfilment formats exist, so none are named or implied in the stem. Not an approval, not an observation; owner review required, including overlap check against Q05/Q09.",
+      "denominator_specification": "Codes VERY_INTERESTED, SOMEWHAT_INTERESTED, NEITHER, NOT_VERY_INTERESTED and NOT_AT_ALL_INTERESTED form the ordered-scale denominator (base = respondents selecting any of these five). Codes NOT_SURE and PREFER_NOT_TO_ANSWER are excluded from the scale and reported separately as non-substantive.",
+      "unresolved_assumptions": [
+        "Office-worker respondents' workplaces fall within the Kota Damansara catchment; not confirmed.",
+        "A concept stimulus consistent with the confirmed facts is supplied separately at fieldwork.",
+        "Respondents read 'social visit' in the confirmed intended-occasion sense.",
+        "RM30\u00e2\u20ac\u201c49.99 is displayed as a spending band, never as a price for a specific item.",
+        "Residual construct overlap with Q05 and Q09 requires owner judgement."
+      ],
+      "missing_business_facts": [],
+      "abstention_code": null,
+      "fixed_measurement": {
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "response_format": "ORDERED_SCALE",
+        "construct": "Stated interest in visiting the confirmed caf\u00c3\u00a9 concept at the confirmed location, for the confirmed social-visit occasion, under the confirmed spending band, among target office workers.",
+        "population": "Office workers in the Kota Damansara area who are the confirmed target customers of the proposed caf\u00c3\u00a9.",
+        "reference_period": "None required; stated interest is captured at time of survey, with no visit or purchase window.",
+        "options": [
+          {
+            "code": "VERY_INTERESTED",
+            "label": "Very interested",
+            "order": 0
+          },
+          {
+            "code": "SOMEWHAT_INTERESTED",
+            "label": "Somewhat interested",
+            "order": 1
+          },
+          {
+            "code": "NEITHER",
+            "label": "Neither interested nor uninterested",
+            "order": 2
+          },
+          {
+            "code": "NOT_VERY_INTERESTED",
+            "label": "Not very interested",
+            "order": 3
+          },
+          {
+            "code": "NOT_AT_ALL_INTERESTED",
+            "label": "Not at all interested",
+            "order": 4
+          },
+          {
+            "code": "NOT_SURE",
+            "label": "Not sure",
+            "order": 5
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "order": 6
+          }
+        ],
+        "min_selections": 1,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "interpretation": "Higher scale positions denote greater stated interest in visiting the proposed caf\u00c3\u00a9 for a social visit at the confirmed location given the confirmed spending band. It is an attitudinal statement of interest only, not a predicted visit, purchase, demand or price acceptability. NOT_SURE and PREFER_NOT_TO_ANSWER are non-substantive and are not placed on the interest continuum. Because the stem fixes occasion, segment and band, results are conditional and are not comparable to unconditional concept-likelihood items.",
+        "limitations": "Interest is conditional on the confirmed social-visit occasion, the office-worker segment and the RM30\u00e2\u20ac\u201c49.99 band; other occasions or segments are not covered. The band is not a price for any specific item, and no product, menu item, package size, travel mode or service mode is stated, offered or implied. Takeaway and delivery are the only confirmed formats and are deliberately not named in the stem, so results cannot be read as format preference. Walking is expected customer travel, not walk-in service. Two non-scale options soften strict ordinality. Office-worker membership is verified at sampling, not by this item. Possible residual overlap with prior concept-likelihood and occasion items requires owner duplicate review. No demand, profit or threshold inference is supported."
+      }
+    }
+  },
+  "fixed_catalogue": {
+    "schema_version": "cq-preview-catalogue/1",
+    "authority": "PREVIEW_ONLY_NON_AUTHORITATIVE",
+    "not_a_qg_bank": true,
+    "production_fielding_authorized": false,
+    "report_release_authorized": false,
+    "provenance": {
+      "artifact": "artifacts/cq_fc4d_50_real_service_replay_v1/runs/regression_lifecycle/api_execution.json",
+      "artifact_bytes": 108505329,
+      "artifact_sha256": "e4c2436df8c5ae4beb61b8fab81c81022caf0a7717c3dd18926ebafc903e9244",
+      "extraction_key": "validation{id,stem,...}",
+      "generated_at_utc": "2026-11-24T05:35:45.609225+00:00",
+      "generator": "backend/var/e2e/pg18/generate_preview_catalogue.py"
+    },
+    "question_ids": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04",
+      "Q05",
+      "Q06",
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13"
+    ],
+    "questions": [
+      {
+        "question_id": "Q01",
+        "stem": "Which of the following describe your connection to [named area]? Select all that apply. If none apply, select one of: Rarely, Never, Not sure.",
+        "type": "multi_select_with_exclusive_terminals",
+        "class": "ESSENTIAL_SCREEN",
+        "construct": "G01_AREA_AFFILIATION",
+        "disposition": "REWRITE_WITH_ROUTE_OUTS_RESTORED",
+        "codes": [
+          "LIVE",
+          "WORK",
+          "STUDY",
+          "RUN_BUSINESS",
+          "VISIT_PURPOSE",
+          "PASS_THROUGH",
+          "RARELY",
+          "NEVER",
+          "NOT_SURE"
+        ],
+        "display_order": [
+          "LIVE",
+          "WORK",
+          "STUDY",
+          "RUN_BUSINESS",
+          "VISIT_PURPOSE",
+          "PASS_THROUGH",
+          "RARELY",
+          "NEVER",
+          "NOT_SURE"
+        ],
+        "max_selections": null,
+        "exclusive_codes": [
+          "RARELY",
+          "NEVER",
+          "NOT_SURE"
+        ],
+        "non_substantive_codes": [
+          "NEVER",
+          "NOT_SURE",
+          "RARELY"
+        ],
+        "substantive_codes": [
+          "LIVE",
+          "WORK",
+          "STUDY",
+          "RUN_BUSINESS",
+          "VISIT_PURPOSE",
+          "PASS_THROUGH"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06",
+          "G07",
+          "G08"
+        ],
+        "source_original": "CS-01",
+        "measurement_status": "BLOCKED_MEASUREMENT",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q02",
+        "stem": "In the last four weeks, on how many days were you physically present in [named area]? Please count each day once, even if you were there more than once that day.",
+        "type": "ordinal_single",
+        "class": "ESSENTIAL_SCREEN",
+        "construct": "G01_AREA_PRESENCE_FREQUENCY",
+        "disposition": "REWRITE_BLOCKED_SOURCE",
+        "codes": [
+          "NONE",
+          "DAYS_1_3",
+          "DAYS_4_10",
+          "DAYS_11_20",
+          "DAYS_GT_20",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "NONE",
+          "DAYS_1_3",
+          "DAYS_4_10",
+          "DAYS_11_20",
+          "DAYS_GT_20"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G07"
+        ],
+        "source_original": "CS-02",
+        "measurement_status": "SCIENTIFIC_APPROVAL_PENDING",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q03",
+        "stem": "If you decided to visit the caf\u00c3\u00a9 described above, where would you most likely begin that journey?",
+        "type": "nominal_single",
+        "class": "ESSENTIAL",
+        "construct": "GEO_ORIGIN_TYPE_01",
+        "disposition": "NON_EQUIVALENT_REPLACEMENT_BLOCKED_SOURCE",
+        "codes": [
+          "HOME",
+          "WORKPLACE",
+          "STUDY_LOCATION",
+          "OTHER_ACTIVITY",
+          "VARIES",
+          "DECLINE",
+          "NOT_SURE"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "DECLINE",
+          "NOT_SURE"
+        ],
+        "substantive_codes": [
+          "HOME",
+          "WORKPLACE",
+          "STUDY_LOCATION",
+          "OTHER_ACTIVITY",
+          "VARIES"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G03",
+          "G05"
+        ],
+        "source_original": "CS-11",
+        "measurement_status": "BLOCKED_SOURCE",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q04",
+        "stem": "In the past 30 days, on how many occasions have you bought food or a drink from an existing caf\u00c3\u00a9?",
+        "type": "ordinal_single",
+        "class": "ESSENTIAL",
+        "construct": "D04_EXISTING_USE",
+        "disposition": "NON_EQUIVALENT_REWRITE",
+        "codes": [
+          "ZERO",
+          "ONE",
+          "TWO_THREE",
+          "FOUR_SEVEN",
+          "EIGHT_PLUS",
+          "CANNOT_REMEMBER",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "CANNOT_REMEMBER",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "ZERO",
+          "ONE",
+          "TWO_THREE",
+          "FOUR_SEVEN",
+          "EIGHT_PLUS"
+        ],
+        "gate_dependencies": [
+          "G03",
+          "G04",
+          "G05"
+        ],
+        "source_original": "CS-03",
+        "measurement_status": "BLOCKED_MEASUREMENT",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q05",
+        "stem": "If the caf\u00c3\u00a9 described in [concept_card_version] opened in [named area], how likely would you be to visit it at least once during its first three months?",
+        "type": "ordinal_single",
+        "class": "ESSENTIAL",
+        "construct": "D01_CONCEPT_INTENT",
+        "disposition": "REWRITE_COMPOUND",
+        "codes": [
+          "DEF_NO",
+          "PROB_NO",
+          "UNSURE",
+          "PROB_YES",
+          "DEF_YES",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": [
+          "DEF_NO",
+          "PROB_NO",
+          "UNSURE",
+          "PROB_YES",
+          "DEF_YES",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "DEF_NO",
+          "PROB_NO",
+          "UNSURE",
+          "PROB_YES",
+          "DEF_YES"
+        ],
+        "gate_dependencies": [
+          "G03",
+          "G04",
+          "G05",
+          "G06"
+        ],
+        "source_original": "CS-06",
+        "measurement_status": "BLOCKED_MEASUREMENT",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q06",
+        "stem": "Which of the following categories from this proposed caf\u00c3\u00a9 menu would you be interested in? Select up to three.",
+        "type": "multi_select",
+        "class": "ESSENTIAL",
+        "construct": "D02_PRODUCT_INTEREST",
+        "disposition": "REWRITE_WITH_RESOLVABLE_OTHER",
+        "codes": [
+          "COFFEE_ESPRESSO",
+          "NON_COFFEE",
+          "BAKED_PASTRY",
+          "LIGHT_MEALS",
+          "DESSERTS",
+          "RETAIL",
+          "UNLISTED_CATEGORY_REPORTED",
+          "NONE",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 3,
+        "exclusive_codes": [
+          "NONE",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "non_substantive_codes": [
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "COFFEE_ESPRESSO",
+          "NON_COFFEE",
+          "BAKED_PASTRY",
+          "LIGHT_MEALS",
+          "DESSERTS",
+          "RETAIL",
+          "UNLISTED_CATEGORY_REPORTED",
+          "NONE"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06"
+        ],
+        "source_original": "CS-09",
+        "measurement_status": "BLOCKED_MEASUREMENT",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q07",
+        "stem": "How acceptable would paying [exact_rm_price] for [one_exact_product_size_quantity_fulfilment_and_charges] at the proposed caf\u00c3\u00a9 be to you?",
+        "type": "ordinal_single",
+        "class": "ESSENTIAL_CONDITIONAL",
+        "construct": "D03A_PRICE_ACCEPT",
+        "disposition": "NON_EQUIVALENT_REPLACEMENT",
+        "codes": [
+          "VERY_UNACCEPTABLE",
+          "SOMEWHAT_UNACCEPTABLE",
+          "NEITHER",
+          "SOMEWHAT_ACCEPTABLE",
+          "VERY_ACCEPTABLE",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "VERY_UNACCEPTABLE",
+          "SOMEWHAT_UNACCEPTABLE",
+          "NEITHER",
+          "SOMEWHAT_ACCEPTABLE",
+          "VERY_ACCEPTABLE"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06"
+        ],
+        "source_original": "CS-07",
+        "measurement_status": "BLOCKED_MEASUREMENT",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q08",
+        "stem": "Thinking only about the existing-caf\u00c3\u00a9 visits you reported in the past 30 days, on which occasions did you visit a caf\u00c3\u00a9? Select all that apply.",
+        "type": "multi_select",
+        "class": "CONDITIONAL_R07",
+        "construct": "D05A_PAST_OCCASION",
+        "disposition": "NEW_ITEM",
+        "codes": [
+          "WORK_BREAK",
+          "STUDY",
+          "SOCIAL",
+          "ON_THE_GO",
+          "UNLISTED_OCCASION_REPORTED",
+          "CANNOT_REMEMBER",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": null,
+        "exclusive_codes": [
+          "CANNOT_REMEMBER"
+        ],
+        "non_substantive_codes": [
+          "CANNOT_REMEMBER",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "WORK_BREAK",
+          "STUDY",
+          "SOCIAL",
+          "ON_THE_GO",
+          "UNLISTED_OCCASION_REPORTED"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06"
+        ],
+        "source_original": null,
+        "measurement_status": "BLOCKED_SOURCE",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q09",
+        "stem": "If you visited this proposed caf\u00c3\u00a9, on which occasions might you choose to visit? Select all that apply.",
+        "type": "multi_select",
+        "class": "CONDITIONAL_R07",
+        "construct": "D05B_PLANNED_OCCASION",
+        "disposition": "NEW_ITEM",
+        "codes": [
+          "WORK_BREAK",
+          "STUDY",
+          "SOCIAL",
+          "ON_THE_GO",
+          "UNLISTED_OCCASION_REPORTED",
+          "NONE",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": null,
+        "exclusive_codes": [
+          "NONE",
+          "CANNOT_JUDGE"
+        ],
+        "non_substantive_codes": [
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "WORK_BREAK",
+          "STUDY",
+          "SOCIAL",
+          "ON_THE_GO",
+          "UNLISTED_OCCASION_REPORTED",
+          "NONE"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06"
+        ],
+        "source_original": null,
+        "measurement_status": "BLOCKED_SOURCE",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q10",
+        "stem": "For each feature of the described caf\u00c3\u00a9, how important would that feature be to you if you chose to visit?",
+        "type": "ordinal_matrix",
+        "class": "CONDITIONAL_R07",
+        "construct": "D06_EXPERIENCE_PRIORITY",
+        "disposition": "NEW_ITEM",
+        "codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT",
+          "NOT_APPLICABLE",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "NOT_APPLICABLE",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "NOT_AT_ALL_IMPORTANT",
+          "SLIGHTLY_IMPORTANT",
+          "MODERATELY_IMPORTANT",
+          "VERY_IMPORTANT",
+          "EXTREMELY_IMPORTANT"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06",
+          "G05"
+        ],
+        "source_original": null,
+        "measurement_status": "G06_APPROVAL_PENDING",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q11",
+        "stem": "For the proposed caf\u00c3\u00a9 offer, which service format would you mainly choose?",
+        "type": "nominal_single",
+        "class": "OPTIONAL_CONTEXT",
+        "construct": "FMT01_FORMAT_CHOICE",
+        "disposition": "RESEARCH_ONLY",
+        "codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EITHER_EQUALLY",
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "CANNOT_JUDGE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "DINE_IN",
+          "TAKEAWAY",
+          "EITHER_EQUALLY"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06"
+        ],
+        "source_original": "CS-08",
+        "measurement_status": "BLOCKED_OWNER",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q12",
+        "stem": "What is your usual way of travelling to [named area]?",
+        "type": "nominal_single",
+        "class": "OPTIONAL_CONTEXT",
+        "construct": "GEO_TRANSPORT_TO_AREA_01",
+        "disposition": "OPTIONAL_CONTEXT",
+        "codes": [
+          "WALK",
+          "MOTORCYCLE",
+          "CAR",
+          "PUBLIC_TRANSPORT",
+          "OTHER",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER",
+          "OTHER"
+        ],
+        "substantive_codes": [
+          "WALK",
+          "MOTORCYCLE",
+          "CAR",
+          "PUBLIC_TRANSPORT"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G07"
+        ],
+        "source_original": "CS-12",
+        "measurement_status": "BLOCKED_MEASUREMENT",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      },
+      {
+        "question_id": "Q13",
+        "stem": "What would you expect to pay for [defined item: medium latte, dine-in]?",
+        "type": "ordinal_single",
+        "class": "OPTIONAL_CONTEXT",
+        "construct": "EXP01_PRICE_EXPECTATION",
+        "disposition": "RESTORED_FROM_ORIGINAL_AS_SEPARATE_CONSTRUCT",
+        "codes": [
+          "LT_RM8",
+          "RM8_TO_1199",
+          "RM12_TO_1499",
+          "RM15_TO_1799",
+          "GE_RM18",
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "display_order": null,
+        "max_selections": 1,
+        "exclusive_codes": [],
+        "non_substantive_codes": [
+          "NOT_SURE",
+          "PREFER_NOT_TO_ANSWER"
+        ],
+        "substantive_codes": [
+          "LT_RM8",
+          "RM8_TO_1199",
+          "RM12_TO_1499",
+          "RM15_TO_1799",
+          "GE_RM18"
+        ],
+        "gate_dependencies": [
+          "G01",
+          "G06"
+        ],
+        "source_original": "CS-07",
+        "measurement_status": "BLOCKED_OWNER",
+        "approval_state": "NOT_APPROVED",
+        "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT"
+      }
+    ]
+  },
+  "fixed_projection": [
+    {
+      "question_id": "Q01",
+      "wording": "Which of the following describe your connection to [named area]? Select all that apply. If none apply, select one of: Rarely, Never, Not sure.",
+      "options": [],
+      "codes": [
+        "LIVE",
+        "WORK",
+        "STUDY",
+        "RUN_BUSINESS",
+        "VISIT_PURPOSE",
+        "PASS_THROUGH",
+        "RARELY",
+        "NEVER",
+        "NOT_SURE"
+      ],
+      "construct": "G01_AREA_AFFILIATION",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q02",
+      "wording": "In the last four weeks, on how many days were you physically present in [named area]? Please count each day once, even if you were there more than once that day.",
+      "options": [],
+      "codes": [
+        "NONE",
+        "DAYS_1_3",
+        "DAYS_4_10",
+        "DAYS_11_20",
+        "DAYS_GT_20",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "G01_AREA_PRESENCE_FREQUENCY",
+      "measurement_status": "SCIENTIFIC_APPROVAL_PENDING",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q03",
+      "wording": "If you decided to visit the caf\u00e9 described above, where would you most likely begin that journey?",
+      "options": [],
+      "codes": [
+        "HOME",
+        "WORKPLACE",
+        "STUDY_LOCATION",
+        "OTHER_ACTIVITY",
+        "VARIES",
+        "DECLINE",
+        "NOT_SURE"
+      ],
+      "construct": "GEO_ORIGIN_TYPE_01",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q04",
+      "wording": "In the past 30 days, on how many occasions have you bought food or a drink from an existing caf\u00e9?",
+      "options": [],
+      "codes": [
+        "ZERO",
+        "ONE",
+        "TWO_THREE",
+        "FOUR_SEVEN",
+        "EIGHT_PLUS",
+        "CANNOT_REMEMBER",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D04_EXISTING_USE",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q05",
+      "wording": "If the caf\u00e9 described in [concept_card_version] opened in [named area], how likely would you be to visit it at least once during its first three months?",
+      "options": [],
+      "codes": [
+        "DEF_NO",
+        "PROB_NO",
+        "UNSURE",
+        "PROB_YES",
+        "DEF_YES",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D01_CONCEPT_INTENT",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O01",
+        "O06"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q06",
+      "wording": "Which of the following categories from this proposed caf\u00e9 menu would you be interested in? Select up to three.",
+      "options": [],
+      "codes": [
+        "COFFEE_ESPRESSO",
+        "NON_COFFEE",
+        "BAKED_PASTRY",
+        "LIGHT_MEALS",
+        "DESSERTS",
+        "RETAIL",
+        "UNLISTED_CATEGORY_REPORTED",
+        "NONE",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D02_PRODUCT_INTEREST",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O02"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q07",
+      "wording": "How acceptable would paying [exact_rm_price] for [one_exact_product_size_quantity_fulfilment_and_charges] at the proposed caf\u00e9 be to you?",
+      "options": [],
+      "codes": [
+        "VERY_UNACCEPTABLE",
+        "SOMEWHAT_UNACCEPTABLE",
+        "NEITHER",
+        "SOMEWHAT_ACCEPTABLE",
+        "VERY_ACCEPTABLE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D03A_PRICE_ACCEPT",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O03"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q08",
+      "wording": "Thinking only about the existing-caf\u00e9 visits you reported in the past 30 days, on which occasions did you visit a caf\u00e9? Select all that apply.",
+      "options": [],
+      "codes": [
+        "WORK_BREAK",
+        "STUDY",
+        "SOCIAL",
+        "ON_THE_GO",
+        "UNLISTED_OCCASION_REPORTED",
+        "CANNOT_REMEMBER",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D05A_PAST_OCCASION",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q09",
+      "wording": "If you visited this proposed caf\u00e9, on which occasions might you choose to visit? Select all that apply.",
+      "options": [],
+      "codes": [
+        "WORK_BREAK",
+        "STUDY",
+        "SOCIAL",
+        "ON_THE_GO",
+        "UNLISTED_OCCASION_REPORTED",
+        "NONE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D05B_PLANNED_OCCASION",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q10",
+      "wording": "For each feature of the described caf\u00e9, how important would that feature be to you if you chose to visit?",
+      "options": [],
+      "codes": [
+        "NOT_AT_ALL_IMPORTANT",
+        "SLIGHTLY_IMPORTANT",
+        "MODERATELY_IMPORTANT",
+        "VERY_IMPORTANT",
+        "EXTREMELY_IMPORTANT",
+        "NOT_APPLICABLE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D06_EXPERIENCE_PRIORITY",
+      "measurement_status": "G06_APPROVAL_PENDING",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O05"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q11",
+      "wording": "For the proposed caf\u00e9 offer, which service format would you mainly choose?",
+      "options": [],
+      "codes": [
+        "DINE_IN",
+        "TAKEAWAY",
+        "EITHER_EQUALLY",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "FMT01_FORMAT_CHOICE",
+      "measurement_status": "BLOCKED_OWNER",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O04"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q12",
+      "wording": "What is your usual way of travelling to [named area]?",
+      "options": [],
+      "codes": [
+        "WALK",
+        "MOTORCYCLE",
+        "CAR",
+        "PUBLIC_TRANSPORT",
+        "OTHER",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "GEO_TRANSPORT_TO_AREA_01",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q13",
+      "wording": "What would you expect to pay for [defined item: medium latte, dine-in]?",
+      "options": [],
+      "codes": [
+        "LT_RM8",
+        "RM8_TO_1199",
+        "RM12_TO_1499",
+        "RM15_TO_1799",
+        "GE_RM18",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "EXP01_PRICE_EXPECTATION",
+      "measurement_status": "BLOCKED_OWNER",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    }
+  ],
+  "sealed_bank_metadata": {
+    "version": "P3-01C-VNEXT-0.6.1-CUST-REC",
+    "items": 13,
+    "sha256": "ec2b5494ecf82447076e0d7a2bfb57599a24f049bbcc925a9ecbea6e833bce59",
+    "source": "CUST03_CORRECTED_QUESTIONNAIRE_AND_ROUTING_CONTRACT.json",
+    "labels": "CODE_AS_LABEL_SOURCE_DECLARES_CODES_ONLY"
+  },
+  "sealed_bank_matches_preview": false
+}

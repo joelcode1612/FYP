@@ -1,0 +1,27 @@
+{
+  "operation": "DOCUMENTED_READ_ONLY_REQUEST_VERIFICATION",
+  "url": "https://tokenharbor.ai/api/verify/chatcmpl-4346ba4e3a7a42459aa7d7de63c8cc70",
+  "cloud_generation_dispatches": 0,
+  "http_status": 200,
+  "response": {
+    "found": true,
+    "id": "chatcmpl-4346ba4e3a7a42459aa7d7de63c8cc70",
+    "integrity": {
+      "requested_model": "deepseek-v4.1-flash-1017",
+      "upstream_model": "deepseek-v4.1-flash-1017",
+      "provider": null,
+      "task_type": null,
+      "tokens_in": 1850,
+      "tokens_out": 4000,
+      "cache_read_tokens": 4096,
+      "cache_write_tokens": 0,
+      "usage_source": "measured",
+      "price_tier": null,
+      "ttfb_ms": 1082,
+      "cache_hit": false,
+      "ok": true,
+      "created_at": "2026-12-05T05:57:11.684992+00:00",
+      "completion_id": "chatcmpl-4346ba4e3a7a42459aa7d7de63c8cc70"
+    }
+  }
+}

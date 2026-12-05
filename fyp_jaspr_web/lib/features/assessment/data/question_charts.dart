@@ -1,16 +1,16 @@
-/// The fixed-question chart register for the report's questionnaire section:
+/// The released-question chart register for the report's questionnaire section:
 /// `question-charts/1`.
 ///
 /// Why this is not [ChartPreviewBundle]
 /// -----------------------------------
 /// `chart-preview/1` answers "which measured slots can a developer inspect",
 /// so it carries only the questions that were measured. That is the wrong shape
-/// for a report section whose structure is fixed at thirteen items: a question
+/// for a report section representing every released item: a question
 /// that was never measured has to appear as a row that says so, because a
 /// section that silently shrank reads as "nothing to report here" rather than
 /// "this was not measured".
 ///
-/// So this contract always answers thirteen rows in instrument order, and each
+/// The inventory follows the actual release in published order, and each
 /// row carries its own state. A row is one of:
 ///
 /// * `MEASURED` — a validated spec is attached and may be drawn;
@@ -248,6 +248,8 @@ class QuestionChartExplanation {
   /// check exists to catch.
   bool boundToChart(String? chartHash) =>
       state.hasProse &&
+      validationStatus == 'valid' &&
+      resultId != null && resultId!.isNotEmpty &&
       contextHash != null &&
       chartHash != null &&
       contextHash == chartHash;
@@ -313,9 +315,17 @@ class QuestionChartRow {
     required this.specRefusalCode,
     required this.explanation,
     this.offlineExplanation=const {},
+    this.objectiveId,
+    this.measurementIntentId,
+    this.questionPurpose,
+    this.questionVersion,
   });
 
   final String questionId;
+  final String? objectiveId;
+  final String? measurementIntentId;
+  final String? questionPurpose;
+  final String? questionVersion;
 
   /// The frozen item's own stem. Empty when the contract carried none.
   final String title;
@@ -403,6 +413,12 @@ class QuestionChartRow {
       return explanationProse ??
           'An explanation is bound to this chart but carried no printable text.';
     }
+    if (slot.state == QuestionExplanationState.bound && slot.validationStatus != 'valid') {
+      return 'Explanation withheld: the stored result is not validated.';
+    }
+    if (slot.state == QuestionExplanationState.bound && (slot.resultId == null || slot.resultId!.isEmpty)) {
+      return 'Explanation withheld: no persisted result identity was supplied.';
+    }
     switch (slot.state) {
       case QuestionExplanationState.bound:
         return spec == null
@@ -417,6 +433,10 @@ class QuestionChartRow {
         return 'No explanation: this question has no frozen measurement on this '
             'campaign, so there is nothing to explain.';
       case QuestionExplanationState.noResult:
+        if (state == QuestionChartState.notShown) {
+          return 'No explanation: this question was not shown, so no response '
+              'distribution was collected. This is not zero demand.';
+        }
         return 'Measured, but no explanation has been generated for it.';
       case QuestionExplanationState.stale:
         return 'Explanation withheld: the stored result no longer matches this '
@@ -501,6 +521,10 @@ class QuestionChartRow {
 
     return QuestionChartRow(
       questionId: questionId,
+      objectiveId: raw['objective_id']?.toString(),
+      measurementIntentId: raw['measurement_intent_id']?.toString(),
+      questionPurpose: raw['question_purpose']?.toString(),
+      questionVersion: raw['question_version']?.toString(),
       title: raw['title']?.toString() ?? '',
       constructId: raw['construct_id']?.toString() ?? '',
       responseKind: raw['response_kind']?.toString() ?? '',
@@ -523,7 +547,7 @@ class QuestionChartRow {
   }
 }
 
-/// The whole answer: thirteen fixed questions in instrument order.
+/// The whole answer: released permanent and additional questions in published order.
 class QuestionCharts {
   const QuestionCharts({
     required this.contractVersion,
@@ -540,6 +564,9 @@ class QuestionCharts {
     this.researchLimitations = const [],
     this.objectiveExplanations = const {},
     this.technicalSummary=const {},
+    this.releaseId,
+    this.manifestHash,
+    this.releasedQuestionCount,
   });
 
   final String contractVersion;
@@ -563,6 +590,9 @@ class QuestionCharts {
   final String? explanationMessage;
 
   final List<QuestionChartRow> questions;
+  final String? releaseId;
+  final String? manifestHash;
+  final int? releasedQuestionCount;
   final Map<String,dynamic> objectiveExplanations;
   final Map<String,dynamic> technicalSummary;
   final List<String> researchLimitations;
@@ -589,13 +619,12 @@ class QuestionCharts {
   int get unknownStateCount =>
       questions.where((row) => row.state == QuestionChartState.unknown).length;
 
-  /// Every fixed question the report shows a panel for.
+  /// Legacy baseline size only; never used as the report's released count.
   static const int fixedQuestionCount = 13;
 
   /// Parses the envelope, refusing a payload that is not this contract or that
-  /// describes a different assessment. A row that cannot be read is dropped
-  /// rather than repaired, so a malformed question never becomes a blank panel
-  /// pretending to be a measured one.
+  /// describes a different assessment. Duplicate or unreadable identities
+  /// refuse the inventory instead of silently dropping a released question.
   static QuestionCharts? tryParse(Object? raw, {required String assessmentId}) {
     if (raw is! Map) return null;
     if (raw['contract_version'] != questionChartsContract) return null;
@@ -610,6 +639,23 @@ class QuestionCharts {
     final binding = raw['binding'];
     final preview = raw['preview'];
     final explanation = raw['explanation'];
+    final release = raw['dynamic_question_binding'];
+    final rows = <QuestionChartRow>[];
+    final identities = <String>{};
+    for (final entry in rawQuestions) {
+      final row = QuestionChartRow.tryParse(entry);
+      if (row == null || !identities.add(row.questionId)) return null;
+      rows.add(row);
+    }
+    if (release is Map && release['status'] == 'READ' &&
+        (release['released_question_count'] is! int ||
+         (release['released_question_count'] as int) < 0)) {
+      return null;
+    }
+    final expectedCount = release is Map && release['status'] == 'READ'
+        ? release['released_question_count'] as int?
+        : null;
+    if (expectedCount != null && expectedCount != rows.length) return null;
 
     return QuestionCharts(
       contractVersion: questionChartsContract,
@@ -630,9 +676,10 @@ class QuestionCharts {
               : true,
       explanationMessage:
           explanation is Map ? explanation['message']?.toString() : null,
-      questions: [
-        for (final entry in rawQuestions) ?QuestionChartRow.tryParse(entry),
-      ],
+      questions: rows,
+      releaseId: release is Map ? release['release_id']?.toString() : null,
+      manifestHash: release is Map ? release['manifest_hash']?.toString() : null,
+      releasedQuestionCount: expectedCount,
       researchLimitations: [
         for (final item in raw['research_limitations'] as List? ?? const []) '$item',
       ],

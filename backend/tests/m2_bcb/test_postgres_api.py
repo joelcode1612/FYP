@@ -700,7 +700,7 @@ def test_PG25_wrong_database_target_rejected_before_source_access(lab,monkeypatc
     from pydantic import SecretStr
     from sitewise.core.config import settings
     mid=create(lab)
-    monkeypatch.setattr(settings,'m2_database_url',SecretStr('postgresql+psycopg2://unused@127.0.0.1:1/Final_Location_Analysis'))
+    monkeypatch.setattr(settings,'database_url','postgresql+psycopg2://unused@127.0.0.1:1/unavailable_test_target')
     response=lab['request']('GET',f'/assessments/{mid}',503)
     assert response.json()['detail']['code']=='M2_DATABASE_TARGET_UNVERIFIED'
 

@@ -697,7 +697,7 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
 
         # ---- objective arm: its own execution evidence -------------------
         #
-        # ``PROJECT1_BDJ_CONTRACT=objective`` does not write ``bdj_results``:
+        # The historical objective pathway did not write ``bdj_results``:
         # the route dispatches the model, records the attempt and its receipt,
         # persists the proposals bound to that run/attempt, and records one
         # disposition for the ending. Requiring a findings-arm result row here
@@ -708,13 +708,13 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
         # ``bdj_objective_dispositions`` are the records the route already
         # writes. A deployment that has not applied the dispositions migration
         # has no rows there, and the proposals alone still prove persistence.
-        records["contract"] = _bdj_contract()
-        if records["contract"] == "objective":
-            (records["objective_attempts"], records["objective_receipts"],
-             records["objective_dispositions"],
-             records["objective_dispositions_available"],
-             records["objective_ledger_readable"]) = _objective_evidence(
-                ledger, m2_assessment_id=m2_assessment_id, actor_id=actor_id)
+        # Derive historical contract from persisted attempts, not deployment settings.
+        (records["objective_attempts"], records["objective_receipts"],
+         records["objective_dispositions"],
+         records["objective_dispositions_available"],
+         records["objective_ledger_readable"]) = _objective_evidence(
+            ledger, m2_assessment_id=m2_assessment_id, actor_id=actor_id)
+        records["contract"] = "objective" if records["objective_attempts"] else "findings"
 
     # ---- /2 registration evidence ---------------------------------------
     # Read at the confirmation's own revision. A confirmation that is stale is
@@ -763,19 +763,6 @@ def collect(cur, *, marketplace_assessment_id: UUID, m2_assessment_id: UUID,
 # decide - pure function over the collected records
 # ---------------------------------------------------------------------------
 
-def _bdj_contract() -> str:
-    """The configured BDJ arm, read from settings with a findings default.
-
-    Imported lazily: this module is also used by tests and probes that never
-    build the application settings object.
-    """
-    try:
-        from sitewise.core.config import settings
-        value = (getattr(settings, "project1_bdj_contract", "findings") or "")
-        value = value.strip().lower()
-    except Exception:  # noqa: BLE001 - an unreadable setting is the default arm
-        value = "findings"
-    return value if value in ("findings", "objective") else "findings"
 
 
 #: The six endings ``bdj_objective_dispositions`` admits, and whether each one

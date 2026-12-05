@@ -1,0 +1,109 @@
+{
+  "status": "READ_COMPLETED",
+  "changes_performed": false,
+  "paid_requests": 0,
+  "fielding_authorized": false,
+  "metadata_connection": {
+    "database": "Final_Location_Analysis",
+    "port": 5432,
+    "effective_role": "postgres",
+    "login_role": "postgres",
+    "superuser": true,
+    "bypassrls": true,
+    "read_only": "on"
+  },
+  "required_relations": {
+    "project1.routing_design_candidates": true,
+    "project1.routing_design_rules": true,
+    "project1.routing_design_events": true,
+    "public.m2_qg_v7_runs": true,
+    "public.m2_qg_v7_questions": true,
+    "public.m2_qg_v7_pool_decisions": true
+  },
+  "binding": {
+    "status": "READ",
+    "identity": {
+      "database": "Final_Location_Analysis",
+      "port": 5432,
+      "effective_role": "p1_m2_runtime",
+      "login_role": "postgres",
+      "superuser": false,
+      "bypassrls": false,
+      "read_only": "on"
+    },
+    "links": [
+      {
+        "marketplace_assessment_id": "25f6e217-4b00-476c-85ef-69ac2eb5c523",
+        "m2_assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+        "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "revoked_at": null,
+        "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "revision": 14,
+        "confirmed_revision": 14,
+        "confirmations": [
+          {
+            "id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+            "assessment_revision": 14,
+            "actor_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+            "created_at": "2026-12-04 18:15:42.625207+08:00"
+          }
+        ],
+        "contexts": [
+          {
+            "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+            "id": null,
+            "assessment_revision": "14",
+            "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+            "lifecycle_status": "PERSISTED"
+          }
+        ]
+      }
+    ]
+  },
+  "bcb_readiness": {
+    "builder_version": "BCB-RESTORED-V3/1",
+    "context_compatible": true,
+    "context_incompatible_reason": null,
+    "uncertainty_version_status": "UNBOUND",
+    "uncertainty_supersession_action": null,
+    "source_is_current": true
+  },
+  "confirmed_pool": {
+    "count": 0,
+    "questions": [],
+    "excluded": [],
+    "v7_excluded": [],
+    "development_only": false,
+    "deferred_research_review": [],
+    "scientifically_accepted": false,
+    "fielding_authorized": false
+  },
+  "execution_contract": {
+    "contract_version": "egd-execution-readiness/1",
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "revision": 14,
+    "confirmed_question_count": 0,
+    "context_digest": null,
+    "pool_confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+    "supported_modes": [
+      "LEGACY_TRAVERSAL/1",
+      "EGD_CS_READY_SET/1"
+    ],
+    "future_compilation_mode": "LEGACY_TRAVERSAL/1",
+    "ready_set_policy_adopted": false,
+    "historical_releases_changed": false,
+    "blockers": [
+      "RD_CONFIRMED_POOL_EMPTY",
+      "AR_EGD_APPROVED_EVIDENCE_CATALOGUE_REQUIRED",
+      "AR_EGD_EXACT_RELEASE_EXECUTION_POLICY_ADOPTION_REQUIRED"
+    ],
+    "groups_enabled": false,
+    "burden_budget_enabled": false,
+    "question_bindings": [],
+    "prepared_policy": null,
+    "cloud_execution_required": false,
+    "publication_authorized": false
+  },
+  "routing_candidate_dispositions": [],
+  "execution_policy_events": []
+}

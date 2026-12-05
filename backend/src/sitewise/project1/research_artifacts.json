@@ -1,0 +1,69 @@
+{
+  "schema_version": "sitewise-research-artifacts/1",
+  "authority": "Integrity metadata only; approvals remain in their existing records.",
+  "artifacts": {
+    "restored-v3-definition": {
+      "kind": "file-lf",
+      "path": "modules/decision_engine/domain/restored_v3_definition.json",
+      "version": "M2V3-RESTORED-06c074e10dc6",
+      "sha256": "18b9c7dcd777535cb557b3a1842a43bca90971fc9f24b99e4310fe8f5bee597e",
+      "purpose": "active-integrity"
+    },
+    "restored-v3-objectives": {
+      "kind": "file-lf",
+      "path": "modules/decision_engine/domain/restored_v3_objectives.json",
+      "version": "source/06c074e10dc63ebceb2fe33a9920bc97eccde1a20f49a57a488f3b2f342a4a81",
+      "sha256": "7010062d5c13ae53b062e074d8746907696276ef9d428960b765dbf4291820e7",
+      "purpose": "active-integrity"
+    },
+    "restored-v3-stage2-engine": {
+      "kind": "file-lf",
+      "path": "modules/decision_engine/domain/restored_v3_stage2_engine.cjs",
+      "version": "M2V3-RESTORED-06c074e10dc6",
+      "sha256": "42a7913dfcb19446f155065591e73f9df4f2ff3238738d2c0fb0e07a3160bc92",
+      "purpose": "active-integrity"
+    },
+    "restored-v3-research-engine": {
+      "kind": "file-lf",
+      "path": "modules/decision_engine/domain/restored_v3_engine.cjs",
+      "version": "M2V3-RESTORED-06c074e10dc6",
+      "sha256": "889109721fbe12555995a4b0e0ad49653eb6061290974d10c2b3165a17b9a3fc",
+      "purpose": "active-integrity"
+    },
+    "historical-bdj-M2V1": {
+      "kind": "file-lf",
+      "path": "project1/rules/bdj_m2v1_ig_proposal.py",
+      "version": "BDJ-M2V1-IG-0.1-PROP",
+      "sha256": "c0797e6b02ed56ec3c8fa79d50aa05a039cb8d71ce2a8855e8c142cd9080a8e0",
+      "purpose": "historical-readback"
+    },
+    "historical-bdj-M2V2": {
+      "kind": "file-lf",
+      "path": "project1/rules/bdj_m2v2_ig_proposal.py",
+      "version": "BDJ-M2V2-IG-0.1-PROP",
+      "sha256": "871c2a2ec3ca33fd836ea78f91c450d8f0342d21c665c6b1785a0e793ceff45d",
+      "purpose": "historical-readback"
+    },
+    "QG_FIXED_OPTION_COMPACT": {
+      "kind": "prompt-content",
+      "key": "QG_FIXED_OPTION_COMPACT",
+      "version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "purpose": "active-integrity"
+    },
+    "QG_V7_DRAFT_02_CANDIDATE": {
+      "kind": "prompt-content",
+      "key": "QG_V7_DRAFT_02_CANDIDATE",
+      "version": "qg-v7-draft-02.2",
+      "sha256": "93b5f7685938ee8757aafd48c0d4516c96ad6f56c012cfdcd87fd54bf2fd4299",
+      "purpose": "active-integrity"
+    },
+    "ROUTING_DESIGN_POOL": {
+      "kind": "prompt-content",
+      "key": "ROUTING_DESIGN_POOL",
+      "version": "AR-LT-PROMPT-4-POOL-2",
+      "sha256": "7bd5fdf6e175416db6407e70fe1f5bda6101b8dff08853e051a94a53c6120faa",
+      "purpose": "active-integrity"
+    }
+  }
+}

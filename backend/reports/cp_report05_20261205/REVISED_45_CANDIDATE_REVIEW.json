@@ -1,0 +1,89 @@
+{
+  "scope": "EXISTING_GOVERNED_DEVELOPMENT_REVIEW",
+  "historical_versions_preserved": true,
+  "review": [
+    {
+      "question_id": "29d66193-749d-5818-9d24-ee3654b0351a",
+      "objective_id": "O01",
+      "prior_state": "REJECTED",
+      "decision": "REJECTED",
+      "rationale": "Previously rejected incorrect denominator version retained unchanged.",
+      "stem": "Based on the caf\u00e9 concept description, how appealing would this caf\u00e9 be to you as a place for a social visit?"
+    },
+    {
+      "question_id": "b87e9108-0f94-524a-a4c6-a9132fb6555c",
+      "objective_id": "AO01",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "Nonresponse codes NOT_SURE/PREFER_NOT_TO_SAY are labelled non-substantive in interpretation but stored as substantive denominator evidence. Replace classification metadata via a new governed candidate.",
+      "stem": "For a social visit, which one of the following would you normally choose? Select one; if nothing applies, choose 'No usual place', 'Not sure' or 'Prefer not to say'."
+    },
+    {
+      "question_id": "58de0cd5-ac58-5ce8-a202-eb4d7a470927",
+      "objective_id": "AO03",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "CANNOT_JUDGE is uncertainty but stored as substantive evidence. Full response reporting base must not be confused with substantive evidence/EE-01 denominator. Replace using explicit code classification.",
+      "stem": "Thinking about a possible visit to a caf\u00e9 at The Strand, Kota Damansara, which of these might discourage you from going? Select all that apply. If none, select None; if unsure, select Cannot judge."
+    },
+    {
+      "question_id": "4849fd63-0072-5ab8-a7e3-1a885dbc668d",
+      "objective_id": "O02",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "APPROVED",
+      "rationale": "Verified comparative preference among confirmed categories; substantive NONE/no-preference retained; uncertainty/refusal excluded; source/codebook/context valid. Development selection only, not production fielding.",
+      "stem": "At the proposed caf\u00e9, which one of these product categories would you most prefer for a social visit? Select one."
+    },
+    {
+      "question_id": "ab3aac66-3259-5a0d-9d46-e0ebe2300bfd",
+      "objective_id": "O01",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "Stored denominator includes CANNOT_JUDGE and PREFER_NOT_TO_ANSWER despite explicit exclusion in original provider specification. Immutable version cannot be approved.",
+      "stem": "The proposed caf\u00e9 would offer takeaway and delivery. How interested would you be in ordering from this caf\u00e9?"
+    },
+    {
+      "question_id": "18f862d5-ca74-5120-9ec5-7ddcca23966c",
+      "objective_id": "O04",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "EITHER_EQUALLY expresses a substantive non-directional service preference, not refusal/uncertainty; stored non-substantive classification does not preserve this distinction.",
+      "stem": "For the proposed caf\u00e9, which service format would you mainly choose? Select one."
+    },
+    {
+      "question_id": "49277683-4252-56e7-9a07-b01ce02673ff",
+      "objective_id": "O05",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "Ordinal response order is highest to lowest despite the existing required ascending coding convention. Replace the same convenience-importance slot; preserve original version.",
+      "stem": "If you visited the proposed caf\u00e9 for a social visit, how important would it be that you can order in advance and collect quickly?"
+    },
+    {
+      "question_id": "e701e745-d30a-5c86-a7e0-aae5d0f9a149",
+      "objective_id": "O06",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "Provider member-only denominator and stored whole-classification denominator are not the same approved measurement base. Need one explicit substantive membership classification base including valid non-members, with later same-session segment linkage.",
+      "stem": "Which best describes your current work situation? Select one."
+    },
+    {
+      "question_id": "178e838f-557e-5f08-99a0-b4abdd467ec9",
+      "objective_id": "O06",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "Measures product-category interest rather than the required general concept-interest component of O06 linkage. Also misclassifies substantive NONE and removes codes from a denominator when original text excluded them only from numerators.",
+      "stem": "Thinking about the caf\u00e9 concept described, how interested would you be in each of the following product categories if it opened at The Strand, Kota Damansara? Select all that apply. If none interest you, select None; if unsure, select Cannot judge."
+    },
+    {
+      "question_id": "31320b6e-494f-5f6b-ae17-638b98b466f2",
+      "objective_id": "AO01",
+      "prior_state": "UNDER_REVIEW",
+      "decision": "REJECTED",
+      "rationale": "Stem asks unrestricted outlet choice, not explicitly choice versus the respondents usual alternative. Switching interpretation is stronger than the actual stem; replace same AO01-I02 slot.",
+      "stem": "Thinking about a social visit, if this caf\u00e9 opened at The Strand, Kota Damansara, which would you most likely choose? Select one."
+    }
+  ],
+  "preserved_valid_slots": 1,
+  "outstanding_slots": 10,
+  "dispatches_in_review": 0
+}

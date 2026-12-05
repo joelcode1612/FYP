@@ -73,7 +73,7 @@ def main():
     from sqlalchemy import create_engine
     from sqlalchemy.engine import make_url
     settings = Settings(_env_file=str(ROOT / '.env'))
-    raw = settings.m2_database_url.get_secret_value() or settings.database_url
+    raw = settings.database_url
     url = make_url(raw)
     if url.drivername != 'postgresql+psycopg2' or url.database != settings.m2_expected_database or url.database != 'Dss':
         raise ValueError('Existing dedicated M2 target guard is not satisfied.')

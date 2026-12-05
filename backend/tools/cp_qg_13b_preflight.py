@@ -1,35 +1,70 @@
-"""Read-only catalogue evidence. No consent, migrations or provider calls."""
+"""Existing CP-QG-13B preflight, now parameterized and transaction-read-only."""
+import argparse
 import json
 from pathlib import Path
-from sqlalchemy import text
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from dotenv import load_dotenv
-load_dotenv(Path(__file__).resolve().parents[1] / '.env')
-from sitewise.db.m2_session import get_m2_engine
-from sitewise.services.qg_v7_generation import _bind
+from uuid import UUID
 
-OUT = Path('var/cp_qg_13b')
-OUT.mkdir(exist_ok=True)
-TABLES = ['m2_qg_v7_execution_consents', 'm2_qg_authorizations',
-          'm2_restored_v3_justification_decisions']
-engine = get_m2_engine()
-with engine.connect() as c:
-    c.execute(text('SET TRANSACTION READ ONLY'))
-    _bind(c, '32ef694a-69b0-4863-a77f-b9cf6c056b56')
-    evidence = {'target': dict(c.execute(text('select current_database() as database, inet_server_port() as port, current_user as role')).mappings().one())}
-    for table in TABLES:
-        params = {'t': table, 'q': 'public.' + table}
-        evidence[table] = {}
-        for key, query in {
-            'columns': "select column_name,data_type,is_nullable,column_default from information_schema.columns where table_schema='public' and table_name=:t order by ordinal_position",
-            'constraints': 'select conname,pg_get_constraintdef(oid) as definition from pg_constraint where conrelid=to_regclass(:q) or confrelid=to_regclass(:q)',
-            'policies': "select * from pg_policies where schemaname='public' and tablename=:t",
-            'grants': "select grantee,privilege_type from information_schema.role_table_grants where table_schema='public' and table_name=:t",
-            'triggers': 'select tgname,pg_get_triggerdef(oid) as definition,pg_get_functiondef(tgfoid) as function from pg_trigger where tgrelid=to_regclass(:q) and not tgisinternal',
-            'rls': 'select relrowsecurity,relforcerowsecurity,relacl::text from pg_class where oid=to_regclass(:q)',
-        }.items():
-            evidence[table][key] = [dict(r) for r in c.execute(text(query), params).mappings()]
-    evidence['approvals'] = [dict(r) for r in c.execute(text("select * from public.m2_restored_v3_justification_decisions where assessment_id='15ad0136-6b51-4ce7-aeb8-762f7db41119' order by decided_at")).mappings()]
-(OUT / 'deployed_schema.json').write_text(json.dumps(evidence, default=str, indent=2), encoding='utf-8')
-print(json.dumps(evidence, default=str, indent=2))
+BACKEND = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(BACKEND/'src'))
+from sqlalchemy import create_engine,text
+from sqlalchemy.engine import make_url
+from sitewise.core.config import settings
+from sitewise.repositories.m2_context_bindings import bind_restricted_principal
+from cp_core_readonly_state import core_error
+
+TABLES=('m2_qg_v7_execution_consents','m2_qg_authorizations','m2_restored_v3_justification_decisions')
+
+
+def main(args):
+    result={'status':'STARTED','changes_performed':False,'paid_calls':0,'consents_granted':0}
+    e=None
+    try:
+        u=make_url(settings.database_url)
+        if u.host not in ('localhost','127.0.0.1') or u.port!=5432 or u.database!='Final_Location_Analysis':
+            raise RuntimeError('CP13B_TARGET_MISMATCH')
+        e=create_engine(u,hide_parameters=True,connect_args={'connect_timeout':5,
+            'options':'-c default_transaction_read_only=on -c statement_timeout=15000'})
+        with e.connect() as c:
+            bind_restricted_principal(c,args.owner_id)
+            result['identity']=dict(c.execute(text('''SELECT current_database() AS database,
+                inet_server_port() AS port,current_user AS effective_role,
+                current_setting('transaction_read_only') AS read_only''')).mappings().one())
+            a=c.execute(text('SELECT owner_user_id,revision,confirmed_revision FROM public.m2_assessments WHERE id=:a'),
+                {'a':args.assessment_id}).mappings().one_or_none()
+            if not a or str(a['owner_user_id'])!=str(args.owner_id):
+                raise RuntimeError('CP13B_ASSESSMENT_NOT_OWNED')
+            result['assessment']={'assessment_id':str(args.assessment_id),**dict(a)}
+            for table in TABLES:
+                result[table]={}
+                for key,query in {
+                    'columns':"SELECT column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name=:t ORDER BY ordinal_position",
+                    'constraints':'SELECT conname,pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid=to_regclass(:q) OR confrelid=to_regclass(:q)',
+                    'triggers':'SELECT tgname,pg_get_triggerdef(oid) AS definition,pg_get_functiondef(tgfoid) AS function_definition FROM pg_trigger WHERE tgrelid=to_regclass(:q) AND NOT tgisinternal',
+                    'rls':'SELECT relrowsecurity,relforcerowsecurity FROM pg_class WHERE oid=to_regclass(:q)',
+                }.items():
+                    result[table][key]=[dict(x) for x in c.execute(text(query),{'t':table,'q':'public.'+table}).mappings()]
+            result['authority_functions']=[dict(x) for x in c.execute(text('''
+                SELECT p.proname,pg_get_functiondef(p.oid) AS definition
+                FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+                WHERE n.nspname='public' AND p.proname IN
+                ('cp13b_restored_authority_guard','cp13b_additional_finding_guard')''')).mappings()]
+            c.rollback()
+            result['status']='READ_COMPLETED'
+    except Exception as exc:
+        result['status']='BLOCKED';result['error']=core_error(exc)
+        if type(exc) is RuntimeError:result['error']['category']=str(exc)
+    finally:
+        if e is not None:e.dispose()
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    args.output.write_text(json.dumps(result,default=str,indent=2)+'\n',encoding='utf-8')
+    print('Sanitized CP13B preflight:',args.output.resolve())
+    return 0 if result['status']=='READ_COMPLETED' else 2
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--assessment-id',type=UUID,required=True)
+    p.add_argument('--owner-id',type=UUID,required=True)
+    p.add_argument('--output',type=Path,required=True)
+    raise SystemExit(main(p.parse_args()))

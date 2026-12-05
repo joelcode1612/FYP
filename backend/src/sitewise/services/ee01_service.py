@@ -37,9 +37,8 @@ class Ee01Service:
                 c.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ'))
             elif c.get_isolation_level()!='REPEATABLE READ':
                 raise CqRefused('EE01_TRANSACTION_ISOLATION_REQUIRED',503)
-            role = c.execute(text('SELECT current_user,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).one()
-            if role != ('p1_ee01_runtime', False, False):
-                raise CqRefused('EE01_RESTRICTED_ROLE_REQUIRED', 503)
+            from sitewise.db.research_reader_scope import bind_research_reader
+            bind_research_reader(c, 'p1_ee01_runtime')
             c.execute(text("SELECT set_config('project1.actor_id',:actor,true)"), {'actor': str(actor)})
             yield c
 

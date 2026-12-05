@@ -959,7 +959,7 @@ def _append_restored_additional(objectives: list[Objective], *, packet: dict,
             relevance='RELEVANT' if relevant else 'NOT_RELEVANT',
             justification_decision='APPROVED',
             objective_authorized=True,
-            separately_authorized=True,  # This persisted approval names this additional objective.
+            separately_authorized=(objective_id not in BACKLOG or (ready and relevant)),
             applicability_revalidated=True,
             measurement_ready=ready,
             exact_offer_required=False,

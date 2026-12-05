@@ -57,6 +57,8 @@ def _warm_explainers() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from sitewise.project1.research_artifacts import validate_manifest
+    validate_manifest()
     # Schema creation is OFF by default: the application must not create or
     # migrate tables on startup. Enable SITEWISE_DB_AUTO_CREATE only for a
     # disposable local database.
@@ -289,7 +291,8 @@ app.include_router(v1_router, prefix="/api/v1")
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok"}
+    from sitewise.services.qg_generation_status import runtime_implementation
+    return {"status": "ok", "implementation": runtime_implementation()}
 
 
 @app.get("/api/v1/health")

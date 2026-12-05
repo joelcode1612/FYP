@@ -846,7 +846,7 @@ def read(engine, *, actor_id, authorization_id) -> dict | None:
     with engine.connect() as conn:
         _bind(conn, actor_id)
         row = conn.execute(text("""
-            SELECT authorization_id, restored_decision_id, assessment_id, confirmation_id,
+            SELECT authorization_id, to_jsonb(m2_qg_authorizations)->>'restored_decision_id' AS restored_decision_id, assessment_id, confirmation_id,
                    assessment_revision, source_fingerprint, context_id,
                    context_packet_hash, objective_id, objective_admission_id,
                    measurement_id, measurement_version, prompt_version,

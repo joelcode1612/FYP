@@ -1,3 +1,8 @@
+> Current deployment: M2 and BCB use the central DATABASE_URL. M2_EXPECTED_DATABASE,
+> if supplied, must agree with that URL. Every transaction binds p1_m2_runtime and
+> its authenticated owner. The older dedicated-target instructions below are
+> historical implementation notes, not deployment requirements. BDJ execution is retired.
+
 # Entrepreneur M2 → persisted BCB
 
 This extension completes the independently testable persistence path around the
@@ -6,26 +11,17 @@ production instrument/binding. UI and downstream execution are unchanged.
 
 ## Runtime and authority
 
-The M2 router remains default-off (`M2_UPSTREAM_ENABLED`). The BCB operations also
-require `M2_BCB_PERSISTENCE_ENABLED`, default false. Production bindings are now
-resolved by `M2ContextBindings` from persisted M2 rows only: `owner_user_id` is the
-ownership authority and the owner-scoped tenant label, the confirmed snapshot
-supplies the concept version/digest, findings at the confirmed revision supply rule
-versions, and `m2_confirmed_uncertainties` supplies the confirmed uncertainty.
-`M2OwnershipAuthorization` enforces actor ownership, role and permitted purpose
-before any content is opened. A tenant registry, concept approval receipt, verified
-finding authority, GEO catalogue and external source citation cannot be derived
-from these tables, so those slots stay empty and the frozen builder fails closed.
-The current read-only Dss inspection found no registered M2 instrument or items.
+The active M2/BCB routes are mounted unconditionally. M2 and BCB share the
+central `DATABASE_URL`; `M2_EXPECTED_DATABASE` is an optional assertion that must
+match that URL, not a connection selector. Every owner transaction establishes
+`p1_m2_runtime` (NOSUPERUSER, NOBYPASSRLS) and binds the authenticated actor using
+transaction-local state. Pool rollback and rebinding remain mandatory.
 
-The backend-folder `.env` currently selects `Final_Location_Analysis` for the main
-application. M2/BCB now use `db/m2_session.py`: an explicit `M2_DATABASE_URL`, or the
-existing application URL only when it already matches `M2_EXPECTED_DATABASE`
-(default `Dss`) and the existing psycopg2 driver. A mismatch fails before source
-access as `M2_DATABASE_TARGET_UNVERIFIED`. No `.env` or main application target was
-changed. Disposable runners explicitly set their private target and expected name.
-Production also requires a verified UUID relationship between authenticated profiles
-and Dss.users; no profile mirror or tenant ID is invented or written here.
+New assessments select the exact authorized instrument from `active_m2_policy`.
+Restored V3 uses deterministic confirmation-bound research objectives. Retired
+BDJ dispatch routes and artifact environment pins are not deployment requirements.
+Historical results, proposal decisions and provenance are read through the
+existing owner-scoped adapters; no records are copied or deleted.
 
 `BusinessContextBuilderV1`, its schema identifier and frozen packet contract are
 reused unchanged. It requires trusted scope/access decisions before opening the

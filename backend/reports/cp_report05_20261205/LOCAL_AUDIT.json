@@ -1,0 +1,286 @@
+{
+  "configuration": {
+    "primary": {
+      "configured": true,
+      "host": "localhost",
+      "port": 5432,
+      "database": "Final_Location_Analysis",
+      "role": "postgres"
+    },
+    "m2": {
+      "configured": true,
+      "host": "localhost",
+      "port": 5432,
+      "database": "Final_Location_Analysis",
+      "role": "postgres"
+    },
+    "ee01": {
+      "configured": false
+    },
+    "ee01_expected_database": "",
+    "explanations_enabled": false,
+    "explanation_store": {
+      "configured": false
+    },
+    "explanation_expected_database": "",
+    "explanation_expected_port": 0
+  },
+  "assessments": [
+    {
+      "assessment_id": "25f6e217-4b00-476c-85ef-69ac2eb5c523",
+      "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+      "property_id": "MD-01755",
+      "owner_identity_source": "Stored owner of explicitly named assessment; not fresh JWT verification",
+      "m2": {
+        "status": "READ",
+        "identity": {
+          "database": "Final_Location_Analysis",
+          "port": 5432,
+          "effective_role": "p1_m2_runtime",
+          "login_role": "postgres",
+          "superuser": false,
+          "bypassrls": false,
+          "read_only": "on"
+        },
+        "links": [
+          {
+            "marketplace_assessment_id": "25f6e217-4b00-476c-85ef-69ac2eb5c523",
+            "m2_assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+            "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+            "revoked_at": null,
+            "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+            "revision": 14,
+            "confirmed_revision": 14,
+            "confirmations": [
+              {
+                "id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+                "assessment_revision": 14,
+                "actor_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+                "created_at": "2026-12-04 18:15:42.625207+08:00"
+              }
+            ],
+            "contexts": [
+              {
+                "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+                "id": null,
+                "assessment_revision": "14",
+                "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+                "lifecycle_status": "PERSISTED"
+              }
+            ]
+          }
+        ]
+      },
+      "ee01": {
+        "status": "BLOCKED",
+        "category": "EXISTING_READER_CREDENTIALS_NOT_CONFIGURED"
+      },
+      "explanations": {
+        "status": "BLOCKED",
+        "category": "EXISTING_READER_CREDENTIALS_NOT_CONFIGURED"
+      }
+    }
+  ],
+  "changes_performed": false,
+  "administrative_metadata_only": {
+    "identity": {
+      "database": "Final_Location_Analysis",
+      "port": 5432,
+      "effective_role": "postgres",
+      "login_role": "postgres",
+      "superuser": true,
+      "bypassrls": true,
+      "read_only": "on"
+    },
+    "roles": [
+      {
+        "rolname": "p1_m2_runtime",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": false
+      },
+      {
+        "rolname": "p1_ee01_runtime",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": false
+      },
+      {
+        "rolname": "p1ai_runtime",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": false
+      }
+    ],
+    "tables": [
+      {
+        "table": "fyp.assessment",
+        "schema": "fyp",
+        "relname": "assessment",
+        "relkind": "r",
+        "rls": false,
+        "force_rls": false,
+        "oid": 254747,
+        "role_select": {
+          "p1_m2_runtime": false,
+          "p1_ee01_runtime": false,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.m2_assessment_links",
+        "schema": "public",
+        "relname": "m2_assessment_links",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": true,
+        "oid": 489530,
+        "role_select": {
+          "p1_m2_runtime": true,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.m2_assessments",
+        "schema": "public",
+        "relname": "m2_assessments",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": false,
+        "oid": 489545,
+        "role_select": {
+          "p1_m2_runtime": true,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.m2_confirmation_snapshots",
+        "schema": "public",
+        "relname": "m2_confirmation_snapshots",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": false,
+        "oid": 489743,
+        "role_select": {
+          "p1_m2_runtime": true,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.m2_business_contexts",
+        "schema": "public",
+        "relname": "m2_business_contexts",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": false,
+        "oid": 489675,
+        "role_select": {
+          "p1_m2_runtime": true,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.cq_campaigns",
+        "schema": "public",
+        "relname": "cq_campaigns",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": false,
+        "oid": 489080,
+        "role_select": {
+          "p1_m2_runtime": true,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.cq_manifest_releases",
+        "schema": "public",
+        "relname": "cq_manifest_releases",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": false,
+        "oid": 489145,
+        "role_select": {
+          "p1_m2_runtime": true,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.cq_sessions",
+        "schema": "public",
+        "relname": "cq_sessions",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": false,
+        "oid": 489279,
+        "role_select": {
+          "p1_m2_runtime": true,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.ee01_measurement_snapshots",
+        "schema": "public",
+        "relname": "ee01_measurement_snapshots",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": true,
+        "oid": 489466,
+        "role_select": {
+          "p1_m2_runtime": false,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "public.ee01_report_readbacks",
+        "schema": "public",
+        "relname": "ee01_report_readbacks",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": true,
+        "oid": 489495,
+        "role_select": {
+          "p1_m2_runtime": false,
+          "p1_ee01_runtime": true,
+          "p1ai_runtime": false
+        }
+      },
+      {
+        "table": "project1_ai.explanation_results",
+        "schema": "project1_ai",
+        "relname": "explanation_results",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": true,
+        "oid": 488874,
+        "role_select": {
+          "p1_m2_runtime": false,
+          "p1_ee01_runtime": false,
+          "p1ai_runtime": true
+        }
+      },
+      {
+        "table": "project1_ai.explanation_result_validations",
+        "schema": "project1_ai",
+        "relname": "explanation_result_validations",
+        "relkind": "r",
+        "rls": true,
+        "force_rls": true,
+        "oid": 488862,
+        "role_select": {
+          "p1_m2_runtime": false,
+          "p1_ee01_runtime": false,
+          "p1ai_runtime": true
+        }
+      }
+    ]
+  }
+}

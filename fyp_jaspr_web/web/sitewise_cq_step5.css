@@ -58,170 +58,29 @@
 
 /* ------------------------------------------------------------------ heading */
 
-.cq5 .cq-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
-}
 
-.cq5 .cq-heading-icon {
-  flex: none;
-  height: 40px;
-  width: 40px;
-  border-radius: 10px;
-  background: var(--cq-blue-soft);
-  display: grid;
-  place-items: center;
-  color: var(--cq-blue);
-}
 
-.cq5 .cq-heading-icon .ms {
-  font-size: 20px;
-}
 
-.cq5 .cq-heading-eyebrow {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--cq-blue);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
 
-.cq5 .cq-heading h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.25;
-  letter-spacing: -0.3px;
-  color: var(--cq-ink);
-}
 
-.cq5 .cq-heading p {
-  margin: 4px 0 0;
-  color: var(--cq-muted);
-  line-height: 1.55;
-  font-size: 14px;
-}
 
 /* ------------------------------------------------------------------- layout */
 
-.cq5 .cq-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) 280px;
-  gap: 14px;
-  align-items: start;
-  min-width: 0;
-}
 
-.cq5 .cq-main,
-.cq5 .cq-aside {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
 
-.cq5 .cq-panel {
-  background: var(--surface);
-  border: 1px solid var(--cq-line);
-  border-radius: var(--radius-lg);
-  min-width: 0;
-}
 
 /* -------------------------------------------------------------------- panel */
 
-.cq5 .cq-panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--asw-soft,#f7f9fd);
-}
 
-.cq5 .cq-panel-head h3 {
-  margin: 0 0 4px;
-  font-family: var(--font-display);
-  font-size: 16px;
-  letter-spacing: -0.2px;
-  color: var(--cq-ink);
-}
 
-.cq5 .cq-panel-head p {
-  margin: 0;
-  color: var(--cq-muted);
-  line-height: 1.5;
-  font-size: 13.5px;
-}
 
-.cq5 .cq-panel-title {
-  display: flex;
-  gap: 10px;
-  min-width: 0;
-}
 
-.cq5 .cq-panel-title .ms {
-  font-size: 22px;
-  color: var(--cq-blue);
-  margin-top: 1px;
-}
 
-.cq5 .cq-preview-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: var(--cq-radius);
-  border: 1px solid var(--asw-border,#e1e8f1);
-  background: var(--surface);
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--asw-ink,#182235);
-  white-space: nowrap;
-  flex: 0 0 auto;
-  cursor: pointer;
-  min-height: 44px;
-}
 
-.cq5 .cq-preview-btn:hover {
-  background: var(--asw-soft,#f7f9fd);
-}
 
-/* --------------------------------------------------------------------- tabs */
 
-.cq5 .cq-tabs {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 0 20px 14px;
-  min-width: 0;
-}
 
-.cq5 .cq-tab {
-  border: 1px solid var(--asw-border,#e1e8f1);
-  background: var(--surface);
-  color: var(--asw-muted,#475569);
-  font-weight: 700;
-  border-radius: var(--cq-radius);
-  padding: 10px 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  min-height: 44px;
-  cursor: pointer;
-}
 
-.cq5 .cq-tab.is-active {
-  background: var(--cq-blue-soft);
-  border-color: var(--asw-action-border,#bfdbfe);
-  color: var(--cq-blue);
-}
-
-.cq5 .cq-tab .ms {
-  font-size: 16px;
-}
 
 .cq5 .cq-view-copy {
   padding: 0 20px 13px;
@@ -859,33 +718,12 @@
 /* ---------------------------------------------------------------- responsive */
 
 @media (max-width: 1100px) {
-  .cq5 .cq-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 760px) {
-  .cq5 .cq-panel-head {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 16px;
-  }
 
-  .cq5 .cq-preview-btn {
-    width: 100%;
-    justify-content: center;
-  }
 
-  .cq5 .cq-tabs {
-    padding: 0 16px 12px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-  }
 
-  .cq5 .cq-tab {
-    white-space: nowrap;
-    flex: 0 0 auto;
-  }
 
   .cq5 .cq-view-copy,
   .cq5 .cq-detail-view {
@@ -1311,11 +1149,8 @@
 /* ==========================================================================
  * Stage 5 review layout (`cqr-*`)
  * --------------------------------------------------------------------------
- * Supersedes the `cq-heading` / `cq-layout` / `cq-panel-head` / `cq-tabs` /
- * `cq-table` / `cq-summary` / `cq-decision` / `cq-status-strip` /
- * `cq-section-head` / `cq-additional` blocks above. Those rules are kept for
- * now because nothing else references them and deleting them is a separate,
- * mechanical change; no element emits their class names any more.
+ * The unused legacy heading, layout, panel and tab-navigation rules have
+ * been removed. The approved continuous review uses the `cqr-*` rules below.
  *
  * Still live from the older block: `cq-detail-box`, `cq-blocked`, `cq-code`,
  * `cq-publish`, `cq-candidate*`, `cq-secondary`, `cq-primary`, the respondent

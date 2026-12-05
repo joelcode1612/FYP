@@ -5,28 +5,29 @@ import 'package:shared_logic/shared_logic.dart';
 import 'package:fyp/core/di/service_locator.dart';
 import 'package:fyp/core/theme/sitewise_m3.dart';
 import 'package:fyp/core/theme/sitewise_theme.dart';
-import 'package:fyp/shared/presentation/components/m3_kit.dart';
-import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
 import 'package:fyp/features/dashboard/application/provider_dashboard_controller.dart';
+import 'package:fyp/features/property_management/domain/entities/agent_workflow.dart';
 import 'package:fyp/features/property_management/domain/entities/provider_models.dart'
-    show isMfaRequired;
-import 'package:fyp/shared/presentation/components/provider_ui.dart';
+    show ProviderListing, isMfaRequired;
+import 'package:fyp/shared/presentation/components/m3_kit.dart';
 import 'package:fyp/shared/presentation/components/provider_card_actions.dart';
+import 'package:fyp/shared/presentation/components/provider_ui.dart';
 import 'package:fyp/shared/presentation/components/sitewise_network_image.dart';
+import 'package:fyp/shared/presentation/layouts/provider_tab_scope.dart';
 
-/// The Agent task queue — `/provider/tasks`.
+/// The Agent **Verification** queue — `/provider/tasks`.
 ///
-/// This screen holds no data of its own. It renders
-/// [providerDashboardProvider], the same bundle the Agent Home reads, so the
-/// "Tasks requiring attention" strip on Home and the list here are two views
-/// of one classification — never two rules that can drift apart.
+/// Scope is the outstanding verification workflow only. A property is listed
+/// while [AgentLifecycle.isOutstanding] holds: a request, inspection work,
+/// Owner evidence, corrections, readiness to submit, or an administrator's
+/// review. Approved, declined and finally rejected properties are closed and
+/// remain reachable through Listings; they are never counted here.
 ///
-/// A task exists only because an assigned property is in a state that asks for
-/// something. Nothing is invented: no deadline (SiteWise records none), no
-/// viewing appointment, no self-assigned work, and no task created merely
-/// because a property was approved. Properties that are locked for review are
-/// shown as tracked, with a status view instead of an edit, because the
-/// backend refuses edits while an administrator holds the submission.
+/// This screen holds no data of its own. It renders [providerDashboardProvider]
+/// and reuses [AgentWorkflow] and [ProviderAgentTask], so Verification,
+/// Assigned Properties and Agent Home cannot disagree about a property's state.
+/// Eligibility is derived from the lifecycle classification — never from the
+/// displayed label text.
 class ProviderTasksMobilePage extends ConsumerStatefulWidget {
   const ProviderTasksMobilePage({super.key});
 
@@ -35,43 +36,77 @@ class ProviderTasksMobilePage extends ConsumerStatefulWidget {
       _ProviderTasksMobilePageState();
 }
 
-/// The task screen's filters — the same lifecycle groups Assigned Properties
-/// uses, so the two screens cannot disagree about which bucket a property is
-/// in, or about how many rows that bucket holds.
-// SITEWISE_AGENT_VERIFICATION_UI_V1
-// Presentation-only buckets over the existing dashboard classification.
-enum _TaskFilter {
-  all('All'),
+/// Presentation-only buckets over [AgentLifecycle]. Every outstanding
+/// lifecycle maps to exactly one bucket, so the counts add up to the total.
+enum _VerificationFilter {
+  all('All pending'),
   requests('Requests'),
   inspection('Inspection'),
   owner('Owner evidence'),
-  review('Admin review'),
-  approved('Approved');
+  review('Admin review');
 
-  const _TaskFilter(this.label);
+  const _VerificationFilter(this.label);
   final String label;
+
+  bool matches(AgentLifecycle lifecycle) => switch (this) {
+    _VerificationFilter.all => lifecycle.isOutstanding,
+    _VerificationFilter.requests => lifecycle == AgentLifecycle.request,
+    _VerificationFilter.inspection => _isInspectionPhase(lifecycle),
+    _VerificationFilter.owner => lifecycle.awaitingOwnerEvidence,
+    _VerificationFilter.review => lifecycle == AgentLifecycle.pendingReview,
+  };
 }
 
-_TaskFilter _verificationBucket(ProviderAgentTask task) {
-  if (task.kind == ProviderAgentTaskKind.completed) return _TaskFilter.approved;
-  if (task.responsibility == 'owner') return _TaskFilter.owner;
-  if (task.kind == ProviderAgentTaskKind.awaitingReview)
-    return _TaskFilter.review;
-  if (task.listing.isRequestPending) return _TaskFilter.requests;
-  return _TaskFilter.inspection;
+/// Inspection-phase lifecycles: accepted work, on-site progress, processing
+/// that still blocks submission, readiness, and administrator corrections.
+/// Corrections live here because they return the property to the Agent.
+bool _isInspectionPhase(AgentLifecycle lifecycle) => switch (lifecycle) {
+  AgentLifecycle.accepted ||
+  AgentLifecycle.draft ||
+  AgentLifecycle.inspecting ||
+  AgentLifecycle.awaitingEnrichment ||
+  AgentLifecycle.readyToSubmit ||
+  AgentLifecycle.corrections => true,
+  _ => false,
+};
+
+/// The bucket an outstanding lifecycle belongs to, or null when the property
+/// is outside the Verification scope.
+_VerificationFilter? _bucketOf(AgentLifecycle lifecycle) {
+  for (final filter in _VerificationFilter.values) {
+    if (filter != _VerificationFilter.all && filter.matches(lifecycle)) {
+      return filter;
+    }
+  }
+  return null;
+}
+
+/// One row: the task, its authoritative classification, and its bucket.
+class _VerificationRow {
+  const _VerificationRow({
+    required this.task,
+    required this.lifecycle,
+    required this.bucket,
+  });
+
+  final ProviderAgentTask task;
+  final AgentLifecycle lifecycle;
+  final _VerificationFilter bucket;
+
+  ProviderListing get listing => task.listing;
 }
 
 class _ProviderTasksMobilePageState
     extends ConsumerState<ProviderTasksMobilePage> {
-  _TaskFilter _filter = _TaskFilter.all;
+  _VerificationFilter _filter = _VerificationFilter.all;
 
   @override
   void initState() {
     super.initState();
     // Mutations anywhere in the provider workspace (accept / decline, proof
     // upload, inspection save, panorama sync, submit, admin decisions) bump
-    // the shared revision; the task queue must re-read it just like Home,
-    // even when Home was never mounted in this session.
+    // the shared revision; this queue must re-read it even when Home was
+    // never mounted in this session.
     ServiceLocator.listingsRevision.addListener(_reload);
   }
 
@@ -83,9 +118,7 @@ class _ProviderTasksMobilePageState
 
   void _reload() => ref.invalidate(providerDashboardProvider);
 
-  /// Tab routes stay inside the shell; anything else is a drill-in. The task
-  /// cards point at the existing listing screen, which is where each role's
-  /// authorized action already lives.
+  /// Tab routes stay inside the shell; anything else is a drill-in.
   void _open(String route, {Object? arguments}) {
     final scope = ProviderTabScope.maybeOf(context);
     if (scope != null && scope.handlesRoute(route)) {
@@ -104,7 +137,9 @@ class _ProviderTasksMobilePageState
           settleRefresh(ref.refresh(providerDashboardProvider.future)),
       child: dashboard.when(
         skipLoadingOnRefresh: true,
-        loading: providerLoadingView,
+        // A compact indicator keeps the shell and the refresh gesture intact
+        // without replacing the whole surface with a skeleton.
+        loading: () => _CompactLoading(),
         error: (error, _) => providerContent(
           children: [
             if (isMfaRequired(error))
@@ -119,7 +154,7 @@ class _ProviderTasksMobilePageState
               ),
           ],
         ),
-        data: (data) => _TasksBody(
+        data: (data) => _VerificationBody(
           data: data,
           filter: _filter,
           onFilterChanged: (filter) => setState(() => _filter = filter),
@@ -130,8 +165,33 @@ class _ProviderTasksMobilePageState
   }
 }
 
-class _TasksBody extends StatelessWidget {
-  const _TasksBody({
+/// A compact loader that still permits the pull-to-refresh gesture.
+class _CompactLoading extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: const [
+        SizedBox(
+          height: 160,
+          child: Center(
+            child: SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                color: SitewiseColors.action,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VerificationBody extends StatelessWidget {
+  const _VerificationBody({
     required this.data,
     required this.filter,
     required this.onFilterChanged,
@@ -139,35 +199,48 @@ class _TasksBody extends StatelessWidget {
   });
 
   final ProviderDashboardData data;
-  final _TaskFilter filter;
-  final ValueChanged<_TaskFilter> onFilterChanged;
+  final _VerificationFilter filter;
+  final ValueChanged<_VerificationFilter> onFilterChanged;
   final void Function(String route, {Object? arguments}) onOpen;
 
-  List<ProviderAgentTask> _items(_TaskFilter value) => data.agentTasks
-      .where(
-        (task) =>
-            value == _TaskFilter.all || _verificationBucket(task) == value,
-      )
-      .toList();
-
-  String _sectionTitle(_TaskFilter value) => switch (value) {
-    _TaskFilter.all => 'All properties',
-    _TaskFilter.requests => 'New verification requests',
-    _TaskFilter.inspection => 'Inspection and processing',
-    _TaskFilter.owner => 'Waiting for Owner evidence',
-    _TaskFilter.review => 'Awaiting Administrator review',
-    _TaskFilter.approved => 'Approved properties',
-  };
+  /// Every eligible property exactly once, keyed by the operational id.
+  ///
+  /// [buildAgentTasks] already emits one task per listing; the map is a
+  /// defensive guard against a duplicated payload producing two cards.
+  List<_VerificationRow> _rows() {
+    final byId = <int, _VerificationRow>{};
+    for (final task in data.agentTasks) {
+      final lifecycle = AgentWorkflow.of(task.listing).lifecycle;
+      final bucket = _bucketOf(lifecycle);
+      if (bucket == null) continue;
+      byId.putIfAbsent(
+        task.listing.id,
+        () =>
+            _VerificationRow(task: task, lifecycle: lifecycle, bucket: bucket),
+      );
+    }
+    return byId.values.toList()
+      ..sort((a, b) => a.listing.id.compareTo(b.listing.id));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final sections = filter == _TaskFilter.all
-        ? _TaskFilter.values.where((value) => value != _TaskFilter.all).toList()
-        : [filter];
-    final visible = _items(filter);
-    final pending =
-        _items(_TaskFilter.requests).length +
-        _items(_TaskFilter.inspection).length;
+    final rows = _rows();
+    final visible = filter == _VerificationFilter.all
+        ? rows
+        : rows.where((row) => row.bucket == filter).toList();
+
+    final total = rows.length;
+    final ownerCount = rows
+        .where((row) => row.bucket == _VerificationFilter.owner)
+        .length;
+    final reviewCount = rows
+        .where((row) => row.bucket == _VerificationFilter.review)
+        .length;
+    // Additive by construction: every outstanding property is in exactly one
+    // bucket, so the three working indicators sum to the total.
+    final pendingCount = total - ownerCount - reviewCount;
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
@@ -203,9 +276,9 @@ class _TasksBody extends StatelessWidget {
             final columns = constraints.maxWidth >= 720
                 ? 4
                 : constraints.maxWidth >= 300 &&
-                        MediaQuery.textScalerOf(context).scale(14) <= 20
-                    ? 2
-                    : 1;
+                      MediaQuery.textScalerOf(context).scale(14) <= 20
+                ? 2
+                : 1;
             final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
             return Wrap(
               spacing: 8,
@@ -213,7 +286,7 @@ class _TasksBody extends StatelessWidget {
               children: [
                 _SummaryTile(
                   width: width,
-                  value: pending,
+                  value: pendingCount,
                   label: 'Pending verification',
                   icon: Icons.fact_check_outlined,
                   wash: SitewiseM3.quiet,
@@ -221,7 +294,7 @@ class _TasksBody extends StatelessWidget {
                 ),
                 _SummaryTile(
                   width: width,
-                  value: _items(_TaskFilter.owner).length,
+                  value: ownerCount,
                   label: 'Owner evidence',
                   icon: Icons.verified_user_outlined,
                   wash: SitewiseM3.amberWash,
@@ -229,7 +302,7 @@ class _TasksBody extends StatelessWidget {
                 ),
                 _SummaryTile(
                   width: width,
-                  value: _items(_TaskFilter.review).length,
+                  value: reviewCount,
                   label: 'Admin review',
                   icon: Icons.hourglass_top_rounded,
                   wash: SitewiseM3.amberWash,
@@ -237,9 +310,9 @@ class _TasksBody extends StatelessWidget {
                 ),
                 _SummaryTile(
                   width: width,
-                  value: _items(_TaskFilter.approved).length,
-                  label: 'Approved',
-                  icon: Icons.check_circle_outline_rounded,
+                  value: total,
+                  label: 'Total outstanding',
+                  icon: Icons.inventory_2_outlined,
                   wash: SitewiseM3.greenWash,
                   tone: SitewiseM3.green,
                 ),
@@ -270,17 +343,22 @@ class _TasksBody extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.filter_list_rounded,
-                    size: 20, color: SitewiseColors.action),
+                const Icon(
+                  Icons.filter_list_rounded,
+                  size: 20,
+                  color: SitewiseColors.action,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: DropdownButtonHideUnderline(
-                    child: DropdownButton<_TaskFilter>(
+                    child: DropdownButton<_VerificationFilter>(
                       value: filter,
                       isExpanded: true,
                       itemHeight: null,
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: SitewiseM3.ink),
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: SitewiseM3.ink,
+                      ),
                       style: const TextStyle(
                         fontFamily: kFontFamily,
                         fontSize: 16,
@@ -288,15 +366,15 @@ class _TasksBody extends StatelessWidget {
                         color: SitewiseM3.ink,
                       ),
                       items: [
-                        for (final value in _TaskFilter.values)
-                          DropdownMenuItem<_TaskFilter>(
+                        for (final value in _VerificationFilter.values)
+                          DropdownMenuItem<_VerificationFilter>(
                             value: value,
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(minHeight: 48),
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  '${value == _TaskFilter.all ? 'All properties' : value.label} (${_items(value).length})',
+                                  '${value.label} (${_count(rows, value)})',
                                 ),
                               ),
                             ),
@@ -312,48 +390,57 @@ class _TasksBody extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 18),
-        if (visible.isEmpty)
-          ProviderMessage(
-            icon: Icons.fact_check_outlined,
-            title: data.listings.isEmpty
-                ? 'No assigned properties yet'
-                : 'No verification records in this filter',
-            body: data.listings.isEmpty
-                ? 'Your assigned properties will appear here.'
-                : 'Choose All to see the available verification records.',
+        const SizedBox(height: 20),
+        const Text(
+          'Properties to Verify',
+          style: TextStyle(
+            fontFamily: kFontFamily,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: SitewiseM3.ink,
           ),
-        for (final value in sections)
-          if (_items(value).isNotEmpty) ...[
-            Text(
-              _sectionTitle(value),
-              style: const TextStyle(
-                fontFamily: kFontFamily,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: SitewiseM3.ink,
-              ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          total == 1
+              ? '1 property outstanding'
+              : '$total properties outstanding',
+          style: const TextStyle(
+            fontFamily: kFontFamily,
+            fontSize: 15,
+            height: 1.4,
+            color: SitewiseM3.muted,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (total == 0)
+          const ProviderMessage(
+            icon: Icons.task_alt_rounded,
+            title: "You're all caught up",
+            body: 'No assigned properties currently require verification.',
+          )
+        else if (visible.isEmpty)
+          ProviderMessage(
+            icon: Icons.filter_list_off_rounded,
+            title: 'No properties in this filter',
+            body:
+                'Choose ${_VerificationFilter.all.label} to see all '
+                '$total outstanding ${total == 1 ? 'property' : 'properties'}.',
+          )
+        else
+          for (final row in visible)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _VerificationCard(row: row, onOpen: onOpen),
             ),
-            const SizedBox(height: 4),
-            Text(
-              '${_items(value).length} ${_items(value).length == 1 ? 'property' : 'properties'}',
-              style: const TextStyle(
-                fontFamily: kFontFamily,
-                fontSize: 16,
-                color: SitewiseM3.muted,
-              ),
-            ),
-            const SizedBox(height: 10),
-            for (final task in _items(value))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _TaskCard(task: task, onOpen: onOpen),
-              ),
-            const SizedBox(height: 6),
-          ],
       ],
     );
   }
+
+  int _count(List<_VerificationRow> rows, _VerificationFilter value) =>
+      value == _VerificationFilter.all
+      ? rows.length
+      : rows.where((row) => row.bucket == value).length;
 }
 
 // SITEWISE_VERIFICATION_OVERVIEW_COMPACT_V1
@@ -430,186 +517,337 @@ class _SummaryTile extends StatelessWidget {
   );
 }
 
-class _TaskCard extends StatelessWidget {
-  const _TaskCard({required this.task, required this.onOpen});
-  final ProviderAgentTask task;
+/// One verification card: full-width photograph, status badge, identity,
+/// the three evidence rows, the workflow action, and an expandable details
+/// section for inspection progress, administrator feedback and instructions.
+class _VerificationCard extends StatefulWidget {
+  const _VerificationCard({required this.row, required this.onOpen});
+
+  final _VerificationRow row;
   final void Function(String route, {Object? arguments}) onOpen;
 
   @override
+  State<_VerificationCard> createState() => _VerificationCardState();
+}
+
+class _VerificationCardState extends State<_VerificationCard> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final listing = task.listing;
-    final bucket = _verificationBucket(task);
-    final waitingOwner = bucket == _TaskFilter.owner;
-    final approved = bucket == _TaskFilter.approved;
-    final waiting =
-        waitingOwner ||
-        bucket == _TaskFilter.review ||
-        task.responsibility == 'system';
+    final row = widget.row;
+    final task = row.task;
+    final listing = row.listing;
+    final lifecycle = row.lifecycle;
+    final address = listing.address.trim();
+    final photoStatus = listing.photoCount == 0
+        ? false
+        : (listing.photoCount != null && listing.photoCount! > 0) ||
+              (listing.imageUrl ?? '').trim().isNotEmpty
+        ? true
+        : null;
     final progress = listing.inspectionProgress;
     final note = task.note?.trim();
     final date = _formatDay(task.noteAt ?? listing.submissionTimestamp);
-    final photo = listing.imageUrl?.trim() ?? '';
-    final photoStatus = photo.isNotEmpty || (listing.photoCount ?? 0) > 0
-        ? true
-        : listing.photoCount == 0
-        ? false
-        : null;
-    final tone = approved
-        ? SitewiseM3.green
-        : waiting
-        ? SitewiseM3.amber
-        : SitewiseColors.action;
-    final wash = approved
-        ? SitewiseM3.greenWash
-        : waiting
-        ? SitewiseM3.amberWash
-        : SitewiseM3.quiet;
+    final hasDetails =
+        task.instruction.trim().isNotEmpty ||
+        progress != null ||
+        (note != null && note.isNotEmpty);
+
     return M3Card(
-      padding: const EdgeInsets.all(12),
-      onTap: () => onOpen(task.route, arguments: listing.id),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: SitewiseNetworkImage(
-                  url: listing.imageUrl,
-                  width: 64,
-                  height: 64,
-                  fit: BoxFit.cover,
-                  semanticLabel: 'Photo of ${listing.displayTitle}',
-                  fallback: Container(
-                    width: 64,
-                    height: 64,
-                    color: providerWash,
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.storefront_outlined,
-                      size: 28,
-                      color: SitewiseColors.action,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      listing.displayTitle,
-                      style: const TextStyle(
-                        fontFamily: kFontFamily,
-                        fontSize: 18,
-                        height: 1.25,
-                        fontWeight: FontWeight.w800,
-                        color: SitewiseM3.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          size: 18,
-                          color: SitewiseM3.muted,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            listing.address.trim().isEmpty
-                                ? 'Address not recorded'
-                                : listing.address.trim(),
-                            style: const TextStyle(
-                              fontFamily: kFontFamily,
-                              fontSize: 16,
-                              height: 1.35,
-                              color: SitewiseM3.muted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: wash,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              children: [
-                Icon(task.icon, color: tone, size: 19),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    task.category,
-                    style: TextStyle(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(SitewiseM3.radiusCard),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _PhotoHeader(listing: listing, lifecycle: lifecycle),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    listing.displayTitle,
+                    style: const TextStyle(
                       fontFamily: kFontFamily,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                      height: 1.25,
+                      fontWeight: FontWeight.w800,
                       color: SitewiseM3.ink,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 5),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 18,
+                        color: SitewiseM3.muted,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          address.isEmpty ? 'Address not recorded' : address,
+                          style: const TextStyle(
+                            fontFamily: kFontFamily,
+                            fontSize: 15,
+                            height: 1.35,
+                            color: SitewiseM3.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: providerSoft,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: SitewiseM3.line),
+                    ),
+                    child: Column(
+                      children: [
+                        _EvidenceLine(
+                          icon: Icons.description_outlined,
+                          label: 'Ownership proof',
+                          state: listing.ownershipProofUploaded,
+                          yes: 'Uploaded',
+                          no: 'Required',
+                          text: listing.ownershipEvidenceLabel,
+                        ),
+                        const Divider(height: 16),
+                        _EvidenceLine(
+                          icon: Icons.photo_outlined,
+                          label: 'Property photographs',
+                          state: photoStatus,
+                          yes: 'Available',
+                          no: 'Not uploaded',
+                          text: listing.photoEvidenceLabel,
+                        ),
+                        const Divider(height: 16),
+                        _EvidenceLine(
+                          icon: Icons.threesixty_outlined,
+                          label: '360° panorama',
+                          state: listing.hasViewablePanoramaEvidence,
+                          yes: 'Confirmed',
+                          no: 'Not captured',
+                          text: listing.panoramaEvidenceLabel,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (task.actionLabel != null)
+                    ProviderCardActions(
+                      actions: [
+                        ProviderCardAction(
+                          label: task.actionLabel!,
+                          icon: Icons.arrow_forward_rounded,
+                          onPressed: () =>
+                              widget.onOpen(task.route, arguments: listing.id),
+                          emphasis: ProviderCardActionEmphasis.primary,
+                        ),
+                      ],
+                    )
+                  else
+                    const Text(
+                      'Read-only · Editing is closed for this verification '
+                      'state.',
+                      style: TextStyle(
+                        fontFamily: kFontFamily,
+                        fontSize: 14,
+                        height: 1.4,
+                        color: SitewiseM3.muted,
+                      ),
+                    ),
+                  if (hasDetails) ...[
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      onPressed: () => setState(() => _expanded = !_expanded),
+                      icon: Icon(
+                        _expanded
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        size: 20,
+                      ),
+                      label: Text(_expanded ? 'Hide details' : 'Details'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: SitewiseColors.action,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 6,
+                        ),
+                        minimumSize: const Size(0, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      alignment: Alignment.topCenter,
+                      child: _expanded
+                          ? _Details(
+                              instruction: task.instruction,
+                              progress: progress,
+                              progressLabel: listing.inspectionProgressDisplay,
+                              note: note,
+                              date: date,
+                              isReview:
+                                  row.bucket == _VerificationFilter.review,
+                            )
+                          : const SizedBox(width: double.infinity),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The photograph and the current verification status badge.
+class _PhotoHeader extends StatelessWidget {
+  const _PhotoHeader({required this.listing, required this.lifecycle});
+
+  final ProviderListing listing;
+  final AgentLifecycle lifecycle;
+
+  @override
+  Widget build(BuildContext context) {
+    final (tone, wash) = _statusTone(lifecycle);
+    return Stack(
+      children: [
+        AspectRatio(
+          aspectRatio: 16 / 9,
+          child: SitewiseNetworkImage(
+            url: listing.imageUrl,
+            fit: BoxFit.cover,
+            semanticLabel: 'Photograph of ${listing.displayTitle}',
+            fallback: Container(
+              color: providerWash,
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.storefront_outlined,
+                    size: 34,
+                    color: SitewiseColors.action.withValues(alpha: 0.7),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'No photograph available',
+                    style: TextStyle(
+                      fontFamily: kFontFamily,
+                      fontSize: 13,
+                      color: SitewiseM3.muted,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: providerSoft,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: SitewiseM3.line),
-            ),
-            child: Column(
-              children: [
-                _EvidenceLine(
-                  icon: Icons.description_outlined,
-                  label: 'Ownership proof',
-                  state: listing.ownershipProofUploaded,
-                  yes: 'Uploaded',
-                  no: 'Required',
-                  text: listing.ownershipEvidenceLabel,
+        ),
+        Positioned(
+          left: 10,
+          top: 10,
+          right: 10,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: wash,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: tone.withValues(alpha: 0.35)),
+              ),
+              child: Text(
+                _statusLabel(listing),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: kFontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: tone,
                 ),
-                const Divider(height: 16),
-                _EvidenceLine(
-                  icon: Icons.photo_outlined,
-                  label: 'Property photos',
-                  state: photoStatus,
-                  yes: 'Available',
-                  no: 'Not uploaded',
-                  text: listing.photoEvidenceLabel,
-                ),
-                const Divider(height: 16),
-                _EvidenceLine(
-                  icon: Icons.threesixty_outlined,
-                  label: '360° panorama',
-                  state: listing.hasViewablePanoramaEvidence,
-                  yes: 'Confirmed',
-                  no: 'Not captured',
-                  text: listing.panoramaEvidenceLabel,
-                ),
-              ],
+              ),
             ),
           ),
-          if (progress != null && !waitingOwner) ...[
-            const SizedBox(height: 12),
+        ),
+      ],
+    );
+  }
+}
+
+/// The badge wording reuses the existing classification. A panorama-gated
+/// state already carries its sharper override in [AgentWorkflow.displayLabel].
+String _statusLabel(ProviderListing listing) =>
+    AgentWorkflow.of(listing).displayLabel;
+
+(Color, Color) _statusTone(AgentLifecycle lifecycle) => switch (lifecycle) {
+  AgentLifecycle.readyToSubmit => (SitewiseM3.green, SitewiseM3.greenWash),
+  AgentLifecycle.corrections => (SitewiseColors.warning, SitewiseM3.amberWash),
+  AgentLifecycle.awaitingOwnerProof ||
+  AgentLifecycle.awaitingOwnerCorrection ||
+  AgentLifecycle.awaitingEnrichment ||
+  AgentLifecycle.pendingReview => (SitewiseM3.amber, SitewiseM3.amberWash),
+  _ => (SitewiseColors.action, SitewiseM3.quiet),
+};
+
+class _Details extends StatelessWidget {
+  const _Details({
+    required this.instruction,
+    required this.progress,
+    required this.progressLabel,
+    required this.note,
+    required this.date,
+    required this.isReview,
+  });
+
+  final String instruction;
+  final double? progress;
+  final String progressLabel;
+  final String? note;
+  final String? date;
+  final bool isReview;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: providerWash,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: SitewiseM3.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (instruction.trim().isNotEmpty)
             Text(
-              listing.inspectionProgressDisplay,
+              instruction,
               style: const TextStyle(
                 fontFamily: kFontFamily,
                 fontSize: 14,
+                height: 1.45,
+                color: SitewiseM3.ink,
+              ),
+            ),
+          if (progress != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              progressLabel,
+              style: const TextStyle(
+                fontFamily: kFontFamily,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: SitewiseM3.ink,
               ),
@@ -625,85 +863,34 @@ class _TaskCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 10),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: wash,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline, size: 20, color: tone),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    task.instruction,
-                    style: const TextStyle(
-                      fontFamily: kFontFamily,
-                      fontSize: 16,
-                      height: 1.4,
-                      color: SitewiseM3.ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (date != null && bucket == _TaskFilter.review) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Recorded date: $date',
-              style: const TextStyle(
-                fontFamily: kFontFamily,
-                fontSize: 14,
-                color: SitewiseM3.muted,
-              ),
-            ),
-          ],
-          if (note != null && note.isNotEmpty) ...[
+          if (note != null && note!.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
               'Administrator feedback${date == null ? '' : ' · $date'}',
               style: const TextStyle(
                 fontFamily: kFontFamily,
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: SitewiseM3.ink,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              note,
+              note!,
               style: const TextStyle(
                 fontFamily: kFontFamily,
-                fontSize: 16,
-                height: 1.4,
+                fontSize: 14,
+                height: 1.45,
                 color: SitewiseM3.ink,
               ),
             ),
-          ],
-          if (task.actionLabel != null) ...[
-            const SizedBox(height: 12),
-            ProviderCardActions(
-              actions: [
-                ProviderCardAction(
-                  label: task.actionLabel!,
-                  icon: Icons.arrow_forward_rounded,
-                  onPressed: () => onOpen(task.route, arguments: listing.id),
-                  emphasis: ProviderCardActionEmphasis.primary,
-                ),
-              ],
-            ),
-          ] else if (!approved) ...[
+          ] else if (isReview && date != null) ...[
             const SizedBox(height: 10),
-            const Text(
-              'Read-only · Editing is closed for this verification state.',
-              style: TextStyle(
+            Text(
+              'Submitted $date',
+              style: const TextStyle(
                 fontFamily: kFontFamily,
-                fontSize: 14,
+                fontSize: 13,
                 color: SitewiseM3.muted,
               ),
             ),

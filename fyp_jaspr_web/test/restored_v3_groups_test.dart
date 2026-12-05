@@ -97,6 +97,15 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
+    // The single Stage 2 action is offered on the final answer review, so the
+    // questionnaire has to be walked to its end before it can be seen. The
+    // answers in this fixture are complete, so every step is available.
+    for (var i = 0; i < 4; i++) {
+      await tester.click(buttonText('Continue'));
+      await tester.pump();
+    }
+    await tester.click(buttonText('Review answers'));
+    await tester.pump();
     // Nothing is confirmed yet, so the single action offers confirmation.
     expect(find.text('Submit & Continue to Stage 3'), findsOneComponent);
     expect(find.text('Reconfirm & Continue to Stage 3'), findsNothing);
@@ -115,7 +124,7 @@ void main() {
     // The technical instrument banner is gone; the questionnaire itself is not.
     expect(find.textContaining('12 question definitions'), findsNothing);
     expect(find.textContaining('conditional D1'), findsNothing);
-    expect(find.text('Declaration progress'), findsOneComponent);
+    expect(find.text('Your progress'), findsOneComponent);
     expect(client.calls.where((call) => call.contains('concept-preview')), isEmpty);
   });
 
@@ -131,13 +140,21 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
-    await tester.click(find.ancestor(
-      of: find.text('Submit & Continue to Stage 3'),
-      matching: find.tag('button'),
-    ));
+    // F5 is recorded as NOT_PROVIDED, so the last step refuses to open the
+    // review — and the submission action is never mounted at all.
+    for (var i = 0; i < 4; i++) {
+      await tester.click(buttonText('Continue'));
+      await tester.pump();
+    }
+    expect(find.text('Question 5 of 5').evaluate(), isNotEmpty);
+    expect(find.text('Submit & Continue to Stage 3'), findsNothing);
+    await tester.click(buttonText('Review answers'));
     await tester.pump();
+    expect(find.text('Review your business description'), findsNothing);
     expect(client.calls.where((call) => call.startsWith('POST ')), isEmpty);
     expect(navigated, isFalse);
-    expect(find.textContaining('Complete and save every required answer'), findsOneComponent);
   });
 }
+
+Finder buttonText(String text) =>
+    find.ancestor(of: find.text(text), matching: find.tag('button'));

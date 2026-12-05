@@ -1,0 +1,825 @@
+{
+  "status": "READ_COMPLETED",
+  "changes_performed": false,
+  "paid_calls": 0,
+  "consents_granted": 0,
+  "identity": {
+    "database": "Final_Location_Analysis",
+    "port": 5432,
+    "effective_role": "p1_m2_runtime",
+    "read_only": "on"
+  },
+  "assessment": {
+    "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+    "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+    "revision": 14,
+    "confirmed_revision": 14
+  },
+  "m2_qg_v7_execution_consents": {
+    "columns": [
+      {
+        "column_name": "consent_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "owner_user_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "assessment_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "confirmation_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "assessment_revision",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "context_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "context_packet_hash",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "objective_id",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "registry_authority_id",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "input_sha256",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "prompt_version",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "prompt_sha256",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "model",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "endpoint",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "quantity",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "manifest_sha256",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "consent_digest",
+        "data_type": "text",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "consent_block",
+        "data_type": "jsonb",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "request_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "granted_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "expires_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "consumed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "revoked_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES"
+      }
+    ],
+    "constraints": [
+      {
+        "conname": "m2_qg_v7_execution_consents_assessment_revision_check",
+        "definition": "CHECK ((assessment_revision >= 1))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_check",
+        "definition": "CHECK ((expires_at > granted_at))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_check1",
+        "definition": "CHECK ((((consent_block ->> 'granted_by'::text) = (owner_user_id)::text) IS TRUE))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_check2",
+        "definition": "CHECK ((((consent_block ->> 'consent_digest'::text) = consent_digest) IS TRUE))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_check3",
+        "definition": "CHECK ((((consent_block ->> 'manifest_sha256'::text) = manifest_sha256) IS TRUE))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_check4",
+        "definition": "CHECK ((((consent_block -> 'call'::text) = jsonb_build_object('assessment_id', (assessment_id)::text, 'confirmation_id', (confirmation_id)::text, 'revision', assessment_revision, 'context_id', (context_id)::text, 'bcb_fingerprint', context_packet_hash, 'objective_id', objective_id, 'registry_authority_id', registry_authority_id, 'input_sha256', input_sha256, 'prompt_version', prompt_version, 'prompt_sha256', prompt_sha256, 'model', model, 'endpoint', endpoint, 'quantity', quantity)) IS TRUE))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_consent_block_check",
+        "definition": "CHECK ((jsonb_typeof(consent_block) = 'object'::text))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_consent_block_check1",
+        "definition": "CHECK (((consent_block @> '{\"granted\": true, \"max_attempts\": 1, \"contract_version\": \"qg-v7-execution-consent/1\", \"automatic_retries\": false}'::jsonb) IS TRUE))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_consent_digest_check",
+        "definition": "CHECK ((consent_digest ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_context_packet_hash_check",
+        "definition": "CHECK ((context_packet_hash ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_consent_block_not_null",
+        "definition": "NOT NULL consent_block"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_input_sha256_check",
+        "definition": "CHECK ((input_sha256 ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_manifest_sha256_check",
+        "definition": "CHECK ((manifest_sha256 ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_objective_id_check",
+        "definition": "CHECK ((objective_id = ANY (ARRAY['O01'::text, 'O02'::text, 'O03'::text, 'O04'::text, 'O05'::text, 'O06'::text])))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_prompt_sha256_check",
+        "definition": "CHECK ((prompt_sha256 ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_quantity_check",
+        "definition": "CHECK (((quantity >= 1) AND (quantity <= 20)))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_registry_authority_id_check",
+        "definition": "CHECK ((registry_authority_id ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_consent_id_not_null",
+        "definition": "NOT NULL consent_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_owner_user_id_not_null",
+        "definition": "NOT NULL owner_user_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_assessment_id_not_null",
+        "definition": "NOT NULL assessment_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_confirmation_id_not_null",
+        "definition": "NOT NULL confirmation_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_assessment_revision_not_null",
+        "definition": "NOT NULL assessment_revision"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_context_id_not_null",
+        "definition": "NOT NULL context_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_context_packet_hash_not_null",
+        "definition": "NOT NULL context_packet_hash"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_objective_id_not_null",
+        "definition": "NOT NULL objective_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_registry_authority_id_not_null",
+        "definition": "NOT NULL registry_authority_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_input_sha256_not_null",
+        "definition": "NOT NULL input_sha256"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_prompt_version_not_null",
+        "definition": "NOT NULL prompt_version"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_prompt_sha256_not_null",
+        "definition": "NOT NULL prompt_sha256"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_model_not_null",
+        "definition": "NOT NULL model"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_endpoint_not_null",
+        "definition": "NOT NULL endpoint"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_quantity_not_null",
+        "definition": "NOT NULL quantity"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_manifest_sha256_not_null",
+        "definition": "NOT NULL manifest_sha256"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_consent_digest_not_null",
+        "definition": "NOT NULL consent_digest"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_request_id_not_null",
+        "definition": "NOT NULL request_id"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_granted_at_not_null",
+        "definition": "NOT NULL granted_at"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_expires_at_not_null",
+        "definition": "NOT NULL expires_at"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_assessment_id_request_id_object_key",
+        "definition": "UNIQUE (assessment_id, request_id, objective_id)"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_pkey",
+        "definition": "PRIMARY KEY (consent_id)"
+      },
+      {
+        "conname": "m2_qg_authorizations_v7_consent_id_fkey",
+        "definition": "FOREIGN KEY (v7_consent_id) REFERENCES m2_qg_v7_execution_consents(consent_id)"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_assessment_id_fkey",
+        "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_confirmation_id_fkey",
+        "definition": "FOREIGN KEY (confirmation_id) REFERENCES m2_confirmation_snapshots(id)"
+      },
+      {
+        "conname": "m2_qg_v7_execution_consents_context_id_fkey",
+        "definition": "FOREIGN KEY (context_id) REFERENCES m2_business_contexts(context_id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tgname": "v7_execution_consent_guard",
+        "definition": "CREATE TRIGGER v7_execution_consent_guard BEFORE DELETE OR UPDATE ON public.m2_qg_v7_execution_consents FOR EACH ROW EXECUTE FUNCTION m2_qg_v7_execution_consent_guard()"
+      }
+    ],
+    "rls": [
+      {
+        "relrowsecurity": true,
+        "relforcerowsecurity": true
+      }
+    ]
+  },
+  "m2_qg_authorizations": {
+    "columns": [
+      {
+        "column_name": "authorization_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "assessment_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "confirmation_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "assessment_revision",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "source_fingerprint",
+        "data_type": "character",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "context_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "context_packet_hash",
+        "data_type": "character",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "objective_id",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "objective_admission_id",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "measurement_id",
+        "data_type": "character varying",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "measurement_version",
+        "data_type": "character varying",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "prompt_version",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "prompt_sha256",
+        "data_type": "character",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "issued_by",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "issued_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "expires_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "consumed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "consumed_candidate_id",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "request_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "purpose",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "scope",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "consent_version",
+        "data_type": "character varying",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "consent_digest",
+        "data_type": "character",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "objective_decision_id",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "objective_kind",
+        "data_type": "character varying",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "measurement_basis",
+        "data_type": "character varying",
+        "is_nullable": "YES"
+      },
+      {
+        "column_name": "v7_consent_id",
+        "data_type": "uuid",
+        "is_nullable": "YES"
+      }
+    ],
+    "constraints": [
+      {
+        "conname": "ck_qg_auth_expiry",
+        "definition": "CHECK ((expires_at > issued_at))"
+      },
+      {
+        "conname": "m2_qg_authorizations_assessment_revision_check",
+        "definition": "CHECK ((assessment_revision >= 0))"
+      },
+      {
+        "conname": "m2_qg_authorizations_authority_declared",
+        "definition": "CHECK (((objective_decision_id IS NULL) OR ((objective_kind IS NOT NULL) AND (measurement_basis IS NOT NULL))))"
+      },
+      {
+        "conname": "m2_qg_authorizations_authority_present",
+        "definition": "CHECK ((((v7_consent_id IS NULL) AND ((objective_admission_id IS NOT NULL) OR (objective_decision_id IS NOT NULL))) OR ((v7_consent_id IS NOT NULL) AND (objective_admission_id IS NULL) AND (objective_decision_id IS NULL) AND (objective_kind IS NOT NULL) AND ((objective_kind)::text = 'MANDATORY_REGISTRY_OBJECTIVE'::text) AND (measurement_basis IS NOT NULL) AND ((measurement_basis)::text = ANY (ARRAY[('PROPOSED_NOT_CONFIRMED'::character varying)::text, ('APPROVED_SPECIFICATION'::character varying)::text])) AND ((objective_id)::text = ANY (ARRAY[('O01'::character varying)::text, ('O02'::character varying)::text, ('O03'::character varying)::text, ('O04'::character varying)::text, ('O05'::character varying)::text, ('O06'::character varying)::text])) AND (consent_version IS NOT NULL) AND (consent_digest IS NOT NULL))))"
+      },
+      {
+        "conname": "m2_qg_authorizations_consent_digest_check",
+        "definition": "CHECK (((consent_digest IS NULL) OR (consent_digest ~ '^[0-9a-f]{64}$'::text)))"
+      },
+      {
+        "conname": "m2_qg_authorizations_consent_pair_check",
+        "definition": "CHECK (((consent_version IS NULL) = (consent_digest IS NULL)))"
+      },
+      {
+        "conname": "m2_qg_authorizations_context_packet_hash_check",
+        "definition": "CHECK ((context_packet_hash ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_authorizations_measurement_basis_check",
+        "definition": "CHECK (((measurement_basis IS NULL) OR ((measurement_id IS NOT NULL) = ((measurement_basis)::text = 'APPROVED_SPECIFICATION'::text))))"
+      },
+      {
+        "conname": "m2_qg_authorizations_objective_id_check",
+        "definition": "CHECK ((length(btrim((objective_id)::text)) > 0))"
+      },
+      {
+        "conname": "m2_qg_authorizations_objective_kind_check",
+        "definition": "CHECK (((objective_kind IS NULL) OR ((objective_kind)::text = ANY (ARRAY[('MANDATORY_REGISTRY_OBJECTIVE'::character varying)::text, ('ADDITIONAL_ASSESSMENT_OBJECTIVE'::character varying)::text]))))"
+      },
+      {
+        "conname": "m2_qg_authorizations_prompt_sha256_check",
+        "definition": "CHECK ((prompt_sha256 ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_authorizations_purpose_check",
+        "definition": "CHECK (((purpose)::text = 'SYNTHETIC_QG_RESEARCH_EVALUATION'::text))"
+      },
+      {
+        "conname": "m2_qg_authorizations_scope_check",
+        "definition": "CHECK (((scope)::text = 'QG_FIXED_OPTION_CANDIDATE'::text))"
+      },
+      {
+        "conname": "m2_qg_authorizations_source_fingerprint_check",
+        "definition": "CHECK ((source_fingerprint ~ '^[a-f0-9]{64}$'::text))"
+      },
+      {
+        "conname": "m2_qg_authorizations_authorization_id_not_null",
+        "definition": "NOT NULL authorization_id"
+      },
+      {
+        "conname": "m2_qg_authorizations_assessment_id_not_null",
+        "definition": "NOT NULL assessment_id"
+      },
+      {
+        "conname": "m2_qg_authorizations_confirmation_id_not_null",
+        "definition": "NOT NULL confirmation_id"
+      },
+      {
+        "conname": "m2_qg_authorizations_assessment_revision_not_null",
+        "definition": "NOT NULL assessment_revision"
+      },
+      {
+        "conname": "m2_qg_authorizations_source_fingerprint_not_null",
+        "definition": "NOT NULL source_fingerprint"
+      },
+      {
+        "conname": "m2_qg_authorizations_context_id_not_null",
+        "definition": "NOT NULL context_id"
+      },
+      {
+        "conname": "m2_qg_authorizations_context_packet_hash_not_null",
+        "definition": "NOT NULL context_packet_hash"
+      },
+      {
+        "conname": "m2_qg_authorizations_objective_id_not_null",
+        "definition": "NOT NULL objective_id"
+      },
+      {
+        "conname": "m2_qg_authorizations_prompt_version_not_null",
+        "definition": "NOT NULL prompt_version"
+      },
+      {
+        "conname": "m2_qg_authorizations_prompt_sha256_not_null",
+        "definition": "NOT NULL prompt_sha256"
+      },
+      {
+        "conname": "m2_qg_authorizations_issued_by_not_null",
+        "definition": "NOT NULL issued_by"
+      },
+      {
+        "conname": "m2_qg_authorizations_issued_at_not_null",
+        "definition": "NOT NULL issued_at"
+      },
+      {
+        "conname": "m2_qg_authorizations_expires_at_not_null",
+        "definition": "NOT NULL expires_at"
+      },
+      {
+        "conname": "m2_qg_authorizations_request_id_not_null",
+        "definition": "NOT NULL request_id"
+      },
+      {
+        "conname": "m2_qg_authorizations_purpose_not_null",
+        "definition": "NOT NULL purpose"
+      },
+      {
+        "conname": "m2_qg_authorizations_scope_not_null",
+        "definition": "NOT NULL scope"
+      },
+      {
+        "conname": "m2_qg_authorizations_pkey",
+        "definition": "PRIMARY KEY (authorization_id)"
+      },
+      {
+        "conname": "uq_qg_auth_request",
+        "definition": "UNIQUE (assessment_id, request_id)"
+      },
+      {
+        "conname": "m2_qg_authorizations_objective_admission_id_fkey",
+        "definition": "FOREIGN KEY (objective_admission_id) REFERENCES m2_bdj_objective_admissions(admission_id)"
+      },
+      {
+        "conname": "m2_qg_authorizations_objective_decision_fkey",
+        "definition": "FOREIGN KEY (objective_decision_id, confirmation_id) REFERENCES m2_bdj_objective_decisions(decision_id, confirmation_id)"
+      },
+      {
+        "conname": "m2_qg_authorizations_v7_consent_id_fkey",
+        "definition": "FOREIGN KEY (v7_consent_id) REFERENCES m2_qg_v7_execution_consents(consent_id)"
+      },
+      {
+        "conname": "m2_qg_candidates_qg_authorization_id_fkey",
+        "definition": "FOREIGN KEY (qg_authorization_id) REFERENCES m2_qg_authorizations(authorization_id)"
+      },
+      {
+        "conname": "m2_qg_consent_consumptions_authorization_fkey",
+        "definition": "FOREIGN KEY (authorization_id) REFERENCES m2_qg_authorizations(authorization_id) ON DELETE RESTRICT"
+      },
+      {
+        "conname": "m2_qg_recovery_exceptions_prior_authorization_id_fkey",
+        "definition": "FOREIGN KEY (prior_authorization_id) REFERENCES m2_qg_authorizations(authorization_id)"
+      },
+      {
+        "conname": "m2_qg_v7_runs_qg_authorization_id_fkey",
+        "definition": "FOREIGN KEY (qg_authorization_id) REFERENCES m2_qg_authorizations(authorization_id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tgname": "m2_qg_authorization_guard_trg",
+        "definition": "CREATE TRIGGER m2_qg_authorization_guard_trg BEFORE DELETE OR UPDATE ON public.m2_qg_authorizations FOR EACH ROW EXECUTE FUNCTION m2_qg_authorization_guard()"
+      },
+      {
+        "tgname": "m2_qg_authorizations_authority_guard",
+        "definition": "CREATE TRIGGER m2_qg_authorizations_authority_guard BEFORE INSERT ON public.m2_qg_authorizations FOR EACH ROW EXECUTE FUNCTION m2_qg_objective_authority_guard()"
+      },
+      {
+        "tgname": "v7_authority_guard",
+        "definition": "CREATE TRIGGER v7_authority_guard BEFORE INSERT OR UPDATE ON public.m2_qg_authorizations FOR EACH ROW EXECUTE FUNCTION m2_qg_v7_authority_guard()"
+      }
+    ],
+    "rls": [
+      {
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      }
+    ]
+  },
+  "m2_restored_v3_justification_decisions": {
+    "columns": [
+      {
+        "column_name": "decision_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "assessment_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "confirmation_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "assessment_revision",
+        "data_type": "integer",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "finding_key",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "objective_id",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "objective_catalogue_version",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "context_id",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "rules_source_sha256",
+        "data_type": "character",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "justification_sha256",
+        "data_type": "character",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "context_packet_hash",
+        "data_type": "character",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "decision",
+        "data_type": "character varying",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "decided_by",
+        "data_type": "uuid",
+        "is_nullable": "NO"
+      },
+      {
+        "column_name": "decided_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO"
+      }
+    ],
+    "constraints": [
+      {
+        "conname": "m2_restored_v3_justification_decision_assessment_revision_check",
+        "definition": "CHECK ((assessment_revision >= 0))"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_check",
+        "definition": "CHECK (((((finding_key)::text = 'BP03'::text) AND ((objective_id)::text = 'AO01'::text)) OR (((finding_key)::text = 'BP05'::text) AND ((objective_id)::text = 'AO03'::text)) OR (((finding_key)::text = 'BP07'::text) AND ((objective_id)::text = 'AO02'::text))))"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_check1",
+        "definition": "CHECK (((rules_source_sha256 ~ '^[0-9a-f]{64}$'::text) AND (justification_sha256 ~ '^[0-9a-f]{64}$'::text) AND (context_packet_hash ~ '^[0-9a-f]{64}$'::text)))"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_decision_check",
+        "definition": "CHECK (((decision)::text = ANY (ARRAY[('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text])))"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_decision_id_not_null",
+        "definition": "NOT NULL decision_id"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_assessment_id_not_null",
+        "definition": "NOT NULL assessment_id"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_confirmation_id_not_null",
+        "definition": "NOT NULL confirmation_id"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decis_assessment_revision_not_null",
+        "definition": "NOT NULL assessment_revision"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_finding_key_not_null",
+        "definition": "NOT NULL finding_key"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_objective_id_not_null",
+        "definition": "NOT NULL objective_id"
+      },
+      {
+        "conname": "m2_restored_v3_justificatio_objective_catalogue_versio_not_null",
+        "definition": "NOT NULL objective_catalogue_version"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_context_id_not_null",
+        "definition": "NOT NULL context_id"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decis_rules_source_sha256_not_null",
+        "definition": "NOT NULL rules_source_sha256"
+      },
+      {
+        "conname": "m2_restored_v3_justification_deci_justification_sha256_not_null",
+        "definition": "NOT NULL justification_sha256"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decis_context_packet_hash_not_null",
+        "definition": "NOT NULL context_packet_hash"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_decision_not_null",
+        "definition": "NOT NULL decision"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_decided_by_not_null",
+        "definition": "NOT NULL decided_by"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_decided_at_not_null",
+        "definition": "NOT NULL decided_at"
+      },
+      {
+        "conname": "m2_restored_v3_justification__assessment_id_confirmation_id_key",
+        "definition": "UNIQUE (assessment_id, confirmation_id, finding_key)"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_pkey",
+        "definition": "PRIMARY KEY (decision_id)"
+      },
+      {
+        "conname": "m2_restored_v3_justification__confirmation_id_assessment_i_fkey",
+        "definition": "FOREIGN KEY (confirmation_id, assessment_id, assessment_revision, decided_by) REFERENCES m2_confirmation_snapshots(id, assessment_id, assessment_revision, actor_user_id)"
+      },
+      {
+        "conname": "m2_restored_v3_justification__context_id_confirmation_id_a_fkey",
+        "definition": "FOREIGN KEY (context_id, confirmation_id, assessment_id, assessment_revision, decided_by) REFERENCES m2_business_contexts(context_id, confirmation_id, assessment_id, assessment_revision, owner_user_id)"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_assessment_id_fkey",
+        "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+      },
+      {
+        "conname": "m2_restored_v3_justification_decisions_confirmation_id_fkey",
+        "definition": "FOREIGN KEY (confirmation_id) REFERENCES m2_confirmation_snapshots(id)"
+      }
+    ],
+    "triggers": [
+      {
+        "tgname": "immutable_decisions",
+        "definition": "CREATE TRIGGER immutable_decisions BEFORE DELETE OR UPDATE ON public.m2_restored_v3_justification_decisions FOR EACH ROW EXECUTE FUNCTION m2_restored_v3_decisions_immutable()"
+      }
+    ],
+    "rls": [
+      {
+        "relrowsecurity": true,
+        "relforcerowsecurity": true
+      }
+    ]
+  },
+  "authority_functions": []
+}

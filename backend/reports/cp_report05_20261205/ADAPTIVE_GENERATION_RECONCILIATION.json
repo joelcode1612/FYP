@@ -1,0 +1,475 @@
+{
+  "status": {
+    "status": "COMPLETED_WITH_ERRORS",
+    "unresolved": false,
+    "reserved_attempts": 10,
+    "processing_confirmed": false,
+    "status_basis": "OWNER_BOUND_CAMPAIGN_AND_COMMITTED_ROWS",
+    "persisted_questions": 0,
+    "attempts": [
+      {
+        "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+        "objective_id": "AO01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.200263+08:00",
+        "run_id": "f33ff039-6071-543a-a685-33d1ff0cfcbb",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+        "objective_id": "O06",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.910313+08:00",
+        "run_id": "19e2d608-a61f-54ba-a88a-1784d1edc602",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "2c686fda-b187-436a-979a-e5b0559a56b7",
+        "objective_id": "O02",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.748959+08:00",
+        "run_id": "4e78cc7b-4f45-56c8-aa66-aabe0321b73a",
+        "result": "EXECUTION_FAILED",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "496bb63e-3446-422d-ac77-a0c66e1ab0b9",
+        "objective_id": "O02",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.724429+08:00",
+        "run_id": "efe438d9-076e-552d-bf39-0fb691b17a60",
+        "result": "EXECUTION_FAILED",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+        "objective_id": "O03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.778511+08:00",
+        "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "667ed0fa-7e41-41c5-a85f-e2514dd12444",
+        "objective_id": "O01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.746969+08:00",
+        "run_id": "c525937e-ad34-5d6c-a14d-daec53dcb4bf",
+        "result": "REJECTED",
+        "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+        "objective_id": "O01",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.722972+08:00",
+        "run_id": "732888de-b568-5833-9b09-c68905a558fe",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+        "objective_id": "O04",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.721156+08:00",
+        "run_id": "b1e092de-5383-50bd-9db7-a1a2a68f2168",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+        "objective_id": "AO03",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:45.190450+08:00",
+        "run_id": "a7dd8a00-62fc-5e58-923f-39aa20670343",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      },
+      {
+        "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+        "objective_id": "O05",
+        "issued_at": "2026-12-05 13:56:43.945879+08:00",
+        "consumed_at": "2026-12-05 13:56:44.888855+08:00",
+        "run_id": "b82c92bf-e439-593b-a36c-613ba1d1fdb4",
+        "result": "EXECUTION_FAILED",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "question_count": 0
+      }
+    ],
+    "automatic_retry_allowed": false,
+    "campaign_id": "74918940-b4c5-4b67-968b-ce0f94d7b06a",
+    "accounting": {
+      "requested_count": 10,
+      "planned_executable": 10,
+      "terminal_executable": 10,
+      "persisted_count": 0,
+      "shortfall": 10,
+      "over_delivered": 0,
+      "outcomes": [
+        {
+          "request_number": 1,
+          "outcome": "VALIDATION_REJECTED",
+          "objective_id": "O01",
+          "purpose": "VALIDATION",
+          "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+          "authorization_id": "667ed0fa-7e41-41c5-a85f-e2514dd12444",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 2,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O01",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 3,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O02",
+          "purpose": "VALIDATION",
+          "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+          "authorization_id": "2c686fda-b187-436a-979a-e5b0559a56b7",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 4,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O02",
+          "purpose": "EXPLORATION",
+          "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+          "authorization_id": "496bb63e-3446-422d-ac77-a0c66e1ab0b9",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 5,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O03",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 6,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O04",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 7,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O05",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 8,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "O06",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 9,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "AO01",
+          "purpose": "EXPLORATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+          "question_ids": [],
+          "round": 0
+        },
+        {
+          "request_number": 10,
+          "outcome": "PROVIDER_EXECUTION_FAILED",
+          "objective_id": "AO03",
+          "purpose": "VALIDATION",
+          "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+          "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+          "question_ids": [],
+          "round": 0
+        }
+      ],
+      "outcome_counts": {
+        "HELD_BEFORE_DISPATCH": 0,
+        "PENDING": 0,
+        "RUNNING": 0,
+        "SUCCESSFULLY_PERSISTED": 0,
+        "ALREADY_EXISTED": 0,
+        "PROVIDER_EXECUTION_FAILED": 9,
+        "VALIDATION_REJECTED": 1,
+        "DUPLICATE_REJECTED": 0,
+        "ABSTAINED": 0,
+        "PERSISTENCE_FAILED": 0,
+        "CANCELLED_OR_INTERRUPTED": 0
+      },
+      "rounds_completed": 1,
+      "provider_calls_planned": 10,
+      "failure_categories": {
+        "CORRECTABLE_VALIDATION": 3,
+        "UNKNOWN_OUTCOME": 7
+      },
+      "execution_percent": 100,
+      "yield_percent": 0,
+      "rounds": [
+        {
+          "round": 0,
+          "label": "Initial",
+          "dispatched": 10,
+          "persisted": 0,
+          "requested": 10,
+          "outcome_counts": {
+            "HELD_BEFORE_DISPATCH": 0,
+            "PENDING": 0,
+            "RUNNING": 0,
+            "SUCCESSFULLY_PERSISTED": 0,
+            "ALREADY_EXISTED": 0,
+            "PROVIDER_EXECUTION_FAILED": 9,
+            "VALIDATION_REJECTED": 1,
+            "DUPLICATE_REJECTED": 0,
+            "ABSTAINED": 0,
+            "PERSISTENCE_FAILED": 0,
+            "CANCELLED_OR_INTERRUPTED": 0
+          }
+        }
+      ],
+      "maximum_recovery_rounds": 2,
+      "recovery_rounds_used": 0,
+      "yield": {
+        "requested": 10,
+        "persisted": 0,
+        "shortfall": 10,
+        "over_delivered": 0,
+        "percent": 0,
+        "outcome": "NONE",
+        "by_objective": [
+          {
+            "objective_id": "O01",
+            "requested": 2,
+            "persisted": 0,
+            "shortfall": 2
+          },
+          {
+            "objective_id": "O02",
+            "requested": 2,
+            "persisted": 0,
+            "shortfall": 2
+          },
+          {
+            "objective_id": "O03",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O04",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O05",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "O06",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "AO01",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          },
+          {
+            "objective_id": "AO03",
+            "requested": 1,
+            "persisted": 0,
+            "shortfall": 1
+          }
+        ]
+      }
+    },
+    "automatic_recovery_rounds": 0,
+    "recovery_rounds_used": 0,
+    "yield": null
+  },
+  "history": {
+    "runs": [
+      {
+        "run_id": "b1e092de-5383-50bd-9db7-a1a2a68f2168",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "6671ef053b160d61c9934b5503426690fe4908c954a96f646c2f1e747f65d5d3",
+        "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+        "created_at": "2026-12-05 13:57:16.427642+08:00"
+      },
+      {
+        "run_id": "732888de-b568-5833-9b09-c68905a558fe",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "62e535baf485213b99e92ad553ca98bc8e615995f6caf0b318f58a574e16f082",
+        "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+        "created_at": "2026-12-05 13:57:14.888155+08:00"
+      },
+      {
+        "run_id": "efe438d9-076e-552d-bf39-0fb691b17a60",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "e00a7f01d8e7773bc554a76bfe5921496eab65048030eb8466b41eacb99cfa78",
+        "output_sha256": "fe7a76f36fc543a8f006a705e89ce89a976a27d5ccb7256807512d1eaaf85633",
+        "created_at": "2026-12-05 13:57:11.281834+08:00"
+      },
+      {
+        "run_id": "19e2d608-a61f-54ba-a88a-1784d1edc602",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "f6eaa990ee809fd60cded503d779ca006f0c6c4adc733efac8abe56171790d33",
+        "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+        "created_at": "2026-12-05 13:57:09.930516+08:00"
+      },
+      {
+        "run_id": "4e78cc7b-4f45-56c8-aa66-aabe0321b73a",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "b8f0dbb755613cda9361b1479dd1486a2c29214b72161943249d1c5c3a36a5eb",
+        "output_sha256": "fe7a76f36fc543a8f006a705e89ce89a976a27d5ccb7256807512d1eaaf85633",
+        "created_at": "2026-12-05 13:57:09.606246+08:00"
+      },
+      {
+        "run_id": "f33ff039-6071-543a-a685-33d1ff0cfcbb",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "d061e7df726216c0968a6286dceaa7a6d370e15ea5477c76f56d4ab851bc62b2",
+        "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+        "created_at": "2026-12-05 13:57:07.385318+08:00"
+      },
+      {
+        "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "1d1e2be9100f645164ca6828be0629e8cccd367b192cbb8a401c07c9faf29bb2",
+        "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+        "created_at": "2026-12-05 13:57:04.415540+08:00"
+      },
+      {
+        "run_id": "c525937e-ad34-5d6c-a14d-daec53dcb4bf",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "16b5ca3ab1397a3cef00c5c1d6ad08278b2f541764fd191e8908725655141b5a",
+        "output_sha256": "88286f3ffa42f023dcdf22148447c09eac32abebf8491a28e094864343c73ede",
+        "created_at": "2026-12-05 13:57:02.869456+08:00"
+      },
+      {
+        "run_id": "a7dd8a00-62fc-5e58-923f-39aa20670343",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "58f57bc3be4ced8494cb8032cb2b845fdee2a27b9c6077ecd8eb0e26b1449748",
+        "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+        "created_at": "2026-12-05 13:56:56.298898+08:00"
+      },
+      {
+        "run_id": "b82c92bf-e439-593b-a36c-613ba1d1fdb4",
+        "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+        "assessment_revision": 14,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "model_returned": null,
+        "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+        "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+        "input_sha256": "58d795f4110b4de3c9e1c0553924f29752746d48180b647e93032b3fddf53834",
+        "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+        "created_at": "2026-12-05 13:56:51.178026+08:00"
+      }
+    ],
+    "questions": []
+  }
+}

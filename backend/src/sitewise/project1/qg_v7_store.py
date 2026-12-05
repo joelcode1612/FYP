@@ -76,6 +76,22 @@ def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
             conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
                          {'key':'legacy-qg:'+binding.assessment_id})
             for question in output.generated_questions:
+                authority = conn.execute(text("""SELECT to_jsonb(a)->>'restored_decision_id' AS restored_decision_id,
+                    g.consent_block->'call'->>'measurement_intent_id' AS intent_id
+                    FROM public.m2_qg_authorizations a
+                    JOIN public.m2_qg_v7_execution_consents g ON g.consent_id=a.v7_consent_id
+                    WHERE a.authorization_id=:id AND a.issued_by=:u AND a.assessment_id=:a
+                      AND a.confirmation_id=:c AND a.assessment_revision=:r AND a.objective_id=:o
+                      AND a.context_id=:ctx AND a.context_packet_hash=:h
+                      AND a.prompt_version=:pv AND a.prompt_sha256=:ph
+                      AND a.consumed_at IS NOT NULL AND g.consumed_at IS NOT NULL"""),
+                    {'id':str(authorization_id),'u':str(actor_id),'a':binding.assessment_id,
+                     'c':binding.confirmation_id,'r':binding.revision,'o':question.objective_id,
+                     'ctx':receipt['context_id'],'h':binding.bcb_fingerprint,
+                     'pv':receipt['prompt_version'],'ph':receipt['prompt_sha256']}).mappings().one_or_none()
+                if (not authority or str(authority['restored_decision_id'] or '') != str(question.restored_decision_id or '')
+                        or (authority['intent_id'] or None) != question.measurement_intent_id):
+                    raise WorkflowHeld('QG_PERSISTENCE_AUTHORITY_MISMATCH')
                 duplicate=conn.execute(text("""SELECT 1 FROM public.m2_qg_v7_questions
                     WHERE assessment_id=:a AND owner_user_id=:u
                       AND lower(regexp_replace(btrim(question_json->>'stem'),'\\s+',' ','g'))=
@@ -87,7 +103,7 @@ def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
                 from sitewise.project1.qg_fixed_options import equivalent_question_measurement
                 prior=conn.execute(text('''SELECT q.question_json FROM public.m2_qg_v7_questions q
                     JOIN public.m2_qg_v7_runs r ON r.run_id=q.run_id
-                    WHERE q.assessment_id=:a AND q.owner_user_id=:u
+                    WHERE q.assessment_id=:a AND q.owner_user_id=:u AND q.state<>'REJECTED'
                        '''),
                     {'a':binding.assessment_id,'u':str(actor_id)}).scalars()
                 body=question.model_dump(mode='json')
@@ -128,6 +144,12 @@ def persist(engine, *, actor_id, source: Input, output: Output, receipt: dict,
             'receipt': json.dumps(receipt, ensure_ascii=False),
         }).rowcount
 
+        if inserted == 0:
+            existing_run = conn.execute(text("""SELECT input_sha256,output_sha256,qg_authorization_id
+                FROM public.m2_qg_v7_runs WHERE run_id=:id"""), {'id':str(run_id)}).mappings().one()
+            if (str(existing_run['input_sha256']) != input_sha or str(existing_run['output_sha256']) != output_sha
+                    or str(existing_run['qg_authorization_id']) != str(authorization_id)):
+                raise WorkflowHeld('QG_V7_RUN_BINDING_MISMATCH')
         for question in output.generated_questions:
             body = question.model_dump(mode='json')
             row_id = question_id_for(source, question)
@@ -165,7 +187,7 @@ def read(engine, *, actor_id, assessment_id) -> dict:
              ORDER BY created_at DESC
         """), {'a': str(assessment_id)}).mappings().all()
         questions = conn.execute(text("""
-            SELECT question_row_id, run_id, objective_id, temp_key, state,
+            SELECT question_row_id, run_id, confirmation_id, assessment_revision, objective_id, temp_key, state,
                    question_sha256, question_json, decided_by, decided_at,
                    decision_note, created_at
               FROM public.m2_qg_v7_questions

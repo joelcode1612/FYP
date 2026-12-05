@@ -1,0 +1,223 @@
+{
+  "parent": "e9fccf67-adf1-50e2-8411-744f79a277ce",
+  "child": "fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+  "original_unchanged": true,
+  "provider_candidate_unchanged": true,
+  "state": "APPROVED",
+  "denominator": {
+    "construct": "Stated choice between the proposed café concept and the respondent's own usual alternative for a social visit.",
+    "population": "Office workers, the confirmed target customer group for the proposed café in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+    "interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+    "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded.",
+    "denominator_codes": [
+      "CONCEPT",
+      "USUAL_ALTERNATIVE",
+      "NO_USUAL_ALTERNATIVE",
+      "NEITHER"
+    ],
+    "non_substantive_codes": [
+      "UNSURE",
+      "PREFER_NOT_TO_ANSWER"
+    ]
+  },
+  "question": {
+    "stem": "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.",
+    "options": [
+      {
+        "code": "CONCEPT",
+        "basis": null,
+        "label": "The proposed café described",
+        "exclusive": false
+      },
+      {
+        "code": "USUAL_ALTERNATIVE",
+        "basis": null,
+        "label": "My usual alternative for a social visit",
+        "exclusive": false
+      },
+      {
+        "code": "NO_USUAL_ALTERNATIVE",
+        "basis": null,
+        "label": "I have no usual alternative for a social visit",
+        "exclusive": false
+      },
+      {
+        "code": "NEITHER",
+        "basis": null,
+        "label": "Neither, or equally both",
+        "exclusive": false
+      },
+      {
+        "code": "UNSURE",
+        "basis": null,
+        "label": "Cannot judge",
+        "exclusive": false
+      },
+      {
+        "code": "PREFER_NOT_TO_ANSWER",
+        "basis": null,
+        "label": "Prefer not to answer",
+        "exclusive": false
+      }
+    ],
+    "temp_key": "TMP_REV_94DC94B156193F5BCF98DF1E779D1041E11A43BF",
+    "rationale": "Draft within AO01 switching intention, VALIDATION purpose. Corrects the prior defect by benchmarking the concept against the respondent's own usual alternative for the confirmed social-visit occasion, and by supplying no-usual-alternative, neither/equal and cannot-judge codes; no market-share, share-of-preference, demand or profit inference. Only confirmed elements are referenced (café concept, office-worker target group, social visit, advance ordering and quick collection, takeaway and delivery). No named products, sizes or exact priced offer are asserted, so the RM30–49.99 band is not presented as a price. Travel mode is unset and not referenced; walking is not implied. Single choice, mutually exclusive fixed codes, no free text.",
+    "obligation": "OPTIONAL",
+    "open_ended": false,
+    "limitations": [
+      "Single stated-preference item with a mutually exclusive fixed choice; the usual alternative is respondent-supplied, not predefined by us. Stimulus is limited to confirmed elements (café concept, category set, takeaway and delivery, advance ordering and quick collection, location); no named product, size, exact price or promoted offer is shown. The RM30–49.99 band is a spending band and is not displayed as an offer. Travel mode is unset and not measured here. Office-worker status and catchment are verified at sampling. Not a market-share, incidence, demand or revenue estimate; ordering of options is presentational, not a scale."
+    ],
+    "source_refs": [
+      "objective:AO01",
+      "decision:a625c5c5-f632-4011-8eb8-c9b6514815e1",
+      "bcb:F2@865a6eaa-5e5d-4099-a0e5-62357343cf8b",
+      "bcb:restored_v3@0c4eb072db002727557156e7a8a11d4548220ecd5bd0af1da693ed7f9467ec0a",
+      "bcb:F1@3348e125-2284-49de-9794-782fae0d79a4",
+      "bcb:F3@47a1b138-e031-4f2b-82bf-f7169d237bb0",
+      "bcb:F4@aa98143c-8d5d-47ed-baab-ca1ada003357",
+      "bcb:F5@57534182-dd3f-4aa5-97ce-c318866bcd1c",
+      "bcb:V3_DETAILS@778212dd-ac15-4518-8cf5-1be49ba0076c"
+    ],
+    "objective_id": "AO01",
+    "applicability": [],
+    "max_selections": 1,
+    "min_selections": 1,
+    "business_anchor": null,
+    "response_format": "SINGLE_CHOICE",
+    "legacy_candidate": {
+      "routing": {
+        "UNSURE": "END",
+        "CONCEPT": "END",
+        "NEITHER": "END",
+        "USUAL_ALTERNATIVE": "END",
+        "NO_USUAL_ALTERNATIVE": "END",
+        "PREFER_NOT_TO_ANSWER": "END"
+      },
+      "decision": "DRAFT",
+      "question": "For a social visit, would you choose the proposed café described here or your usual alternative for that occasion? Select one.",
+      "limitations": "Single stated-preference item with a mutually exclusive fixed choice; the usual alternative is respondent-supplied, not predefined by us. Stimulus is limited to confirmed elements (café concept, category set, takeaway and delivery, advance ordering and quick collection, location); no named product, size, exact price or promoted offer is shown. The RM30–49.99 band is a spending band and is not displayed as an offer. Travel mode is unset and not measured here. Office-worker status and catchment are verified at sampling. Not a market-share, incidence, demand or revenue estimate; ordering of options is presentational, not a scale.",
+      "justification": "Draft within AO01 switching intention, VALIDATION purpose. Corrects the prior defect by benchmarking the concept against the respondent's own usual alternative for the confirmed social-visit occasion, and by supplying no-usual-alternative, neither/equal and cannot-judge codes; no market-share, share-of-preference, demand or profit inference. Only confirmed elements are referenced (café concept, office-worker target group, social visit, advance ordering and quick collection, takeaway and delivery). No named products, sizes or exact priced offer are asserted, so the RM30–49.99 band is not presented as a price. Travel mode is unset and not referenced; walking is not implied. Single choice, mutually exclusive fixed codes, no free text.",
+      "response_codes": [
+        "CONCEPT",
+        "USUAL_ALTERNATIVE",
+        "NO_USUAL_ALTERNATIVE",
+        "NEITHER",
+        "UNSURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "abstention_code": null,
+      "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded.",
+      "response_options": [
+        "The proposed café described",
+        "My usual alternative for a social visit",
+        "I have no usual alternative for a social visit",
+        "Neither, or equally both",
+        "Cannot judge",
+        "Prefer not to answer"
+      ],
+      "fixed_measurement": {
+        "unit": "",
+        "options": [
+          {
+            "code": "CONCEPT",
+            "label": "The proposed café described",
+            "lower": null,
+            "order": 0,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "USUAL_ALTERNATIVE",
+            "label": "My usual alternative for a social visit",
+            "lower": null,
+            "order": 1,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NO_USUAL_ALTERNATIVE",
+            "label": "I have no usual alternative for a social visit",
+            "lower": null,
+            "order": 2,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "NEITHER",
+            "label": "Neither, or equally both",
+            "lower": null,
+            "order": 3,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "UNSURE",
+            "label": "Cannot judge",
+            "lower": null,
+            "order": 4,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          },
+          {
+            "code": "PREFER_NOT_TO_ANSWER",
+            "label": "Prefer not to answer",
+            "lower": null,
+            "order": 5,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": true
+          }
+        ],
+        "construct": "Stated choice between the proposed café concept and the respondent's own usual alternative for a social visit.",
+        "population": "Office workers, the confirmed target customer group for the proposed café in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+        "limitations": "Single stated-preference item with a mutually exclusive fixed choice; the usual alternative is respondent-supplied, not predefined by us. Stimulus is limited to confirmed elements (café concept, category set, takeaway and delivery, advance ordering and quick collection, location); no named product, size, exact price or promoted offer is shown. The RM30–49.99 band is a spending band and is not displayed as an offer. Travel mode is unset and not measured here. Office-worker status and catchment are verified at sampling. Not a market-share, incidence, demand or revenue estimate; ordering of options is presentational, not a scale.",
+        "interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+        "max_selections": 1,
+        "min_selections": 1,
+        "exclusive_codes": [],
+        "response_format": "SINGLE_CHOICE",
+        "contract_version": "P1-QG-FIXED-OPTION-1.0",
+        "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded."
+      },
+      "used_confirmed_facts": [
+        "bcb:F2@865a6eaa-5e5d-4099-a0e5-62357343cf8b",
+        "bcb:F3@47a1b138-e031-4f2b-82bf-f7169d237bb0",
+        "bcb:V3_DETAILS@778212dd-ac15-4518-8cf5-1be49ba0076c",
+        "bcb:restored_v3@0c4eb072db002727557156e7a8a11d4548220ecd5bd0af1da693ed7f9467ec0a",
+        "01755"
+      ],
+      "missing_business_facts": [],
+      "unresolved_assumptions": [],
+      "measurement_description": "Stated choice between the proposed café concept and the respondent's own usual alternative for a social visit.",
+      "construct_interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+      "denominator_specification": "Substantive denominator: codes CONCEPT, USUAL_ALTERNATIVE, NO_USUAL_ALTERNATIVE and NEITHER (one selection each, single choice). Excluded and reported separately: codes UNSURE and PREFER_NOT_TO_ANSWER. Each code appears in exactly one group; no numerator or subgroup base is implied."
+    },
+    "measurement_role": "CORE",
+    "question_purpose": "VALIDATION",
+    "measurement_rules": {
+      "construct": "Stated choice between the proposed café concept and the respondent's own usual alternative for a social visit.",
+      "population": "Office workers, the confirmed target customer group for the proposed café in Kota Damansara; possession of a usual alternative and segment membership are screened and verified at sampling, not asserted by this item.",
+      "interpretation": "CONCEPT indicates stated intention to choose the proposed outlet over the respondent's own usual alternative on the declared social-visit occasion. USUAL_ALTERNATIVE indicates stated preference for the existing alternative. NO_USUAL_ALTERNATIVE records absence of an existing alternative and is substantive, not nonresponse. NEITHER records equal or no preference and is substantive. UNSURE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the substantive base. Results describe stated preference only within this item; they are not market share, competitor strength, demand or profit.",
+      "reference_period": "None required; the item is occasion-defined (social visit) rather than time-bounded.",
+      "denominator_codes": [
+        "CONCEPT",
+        "USUAL_ALTERNATIVE",
+        "NO_USUAL_ALTERNATIVE",
+        "NEITHER"
+      ],
+      "non_substantive_codes": [
+        "UNSURE",
+        "PREFER_NOT_TO_ANSWER"
+      ]
+    },
+    "measurement_purpose": "Stated choice between the proposed café concept and the respondent's own usual alternative for a social visit.",
+    "restored_decision_id": "a625c5c5-f632-4011-8eb8-c9b6514815e1",
+    "measurement_intent_id": "AO01-I02",
+    "measurement_requirements": []
+  }
+}

@@ -68,7 +68,8 @@ Map<String, dynamic> _row({
   'reason_code': reasonCode,
   'snapshot': snapshot,
   'denominator': denominator,
-  'spec': spec,
+  'spec': spec == null ? null : {...spec, 'question_id': questionId,
+    'campaign_id': 'de3121ff-8e96-46dc-9330-1cc438b143a5'},
   'admission': {'status': 'HELD', 'real_reportable': false},
   'explanation': explanation,
 };
@@ -111,7 +112,7 @@ List<Map<String, dynamic>> _thirteen() => [
     snapshot: {
       'snapshot_id': '669c440c-0000-0000-0000-000000000000',
       'cutoff': '2026-11-25T18:00:00+00:00',
-      'question_version': 'CUST03-1',
+      'question_version': 'q05-v1',
       'admission_state': 'HELD',
       'candidates': 1,
       'selection': 'LATEST_CUTOFF_PER_SLOT_THEN_SNAPSHOT_ID/1',
@@ -189,6 +190,72 @@ QuestionCharts _parse(List<Map<String, dynamic>> rows) {
 }
 
 void main() {
+  group('questionnaire-based report presentation', () {
+    test('keeps published interleaved order and refuses duplicate identities', () {
+      final raw = _envelope([
+        _row(questionId: 'fixed-last', objective: 'O02'),
+        _row(questionId: 'additional', objective: 'AO03'),
+        _row(questionId: 'fixed-first', objective: 'O01'),
+      ]);
+      raw['dynamic_question_binding'] = {
+        'status': 'READ', 'released_question_count': 3,
+        'release_id': 'frozen-release', 'manifest_hash': 'frozen-digest',
+      };
+      final parsed = QuestionCharts.tryParse(raw, assessmentId: _assessmentId)!;
+      expect(parsed.questions.map((row) => row.questionId),
+          ['fixed-last', 'additional', 'fixed-first']);
+      expect(parsed.releaseId, 'frozen-release');
+      expect(QuestionCharts.tryParse(_envelope([
+        _row(questionId: 'duplicate'), _row(questionId: 'duplicate'),
+      ]), assessmentId: _assessmentId), isNull);
+      (raw['dynamic_question_binding'] as Map)['released_question_count'] = 4;
+      expect(QuestionCharts.tryParse(raw, assessmentId: _assessmentId), isNull);
+    });
+
+    testComponents('renders numbered question cards even with objective narratives', (tester) {
+      final raw = _envelope([
+        _row(questionId: 'permanent', objective: 'O01', title: 'Published permanent wording'),
+        _row(questionId: 'additional', objective: 'AO03', title: 'Published additional wording'),
+      ]);
+      raw['objective_explanations'] = {'objectives': [{
+        'objective_id': 'O01', 'state': 'AVAILABLE',
+        'candidate': {'summary': 'Objective synthesis must not hide question cards'},
+      }]};
+      tester.pumpComponent(_view(QuestionCharts.tryParse(raw, assessmentId: _assessmentId)));
+      expect(find.text('Question 1'), findsOneComponent);
+      expect(find.text('Question 2'), findsOneComponent);
+      expect(find.text('Published permanent wording'), findsOneComponent);
+      expect(find.text('Published additional wording'), findsOneComponent);
+      expect(find.text('Research objectives and questionnaire scope'), findsOneComponent);
+      expect(find.text('Historical question explanation details'), findsNothing);
+      expect(find.text('Objective synthesis must not hide question cards'), findsNothing);
+      expect(find.text('Key measured finding'), findsComponents);
+    });
+
+    testComponents('a chart from another campaign cannot enter a question card', (tester) {
+      final row = _row(questionId: 'Q05', state: 'MEASURED',
+          spec: syntheticPreviewChartPayload());
+      (row['spec'] as Map)['campaign_id'] = 'different-campaign';
+      tester.pumpComponent(_view(_parse([row])));
+      expect(find.text('Share of V'), findsNothing);
+      expect(find.textContaining('No result is disclosed.'), findsOneComponent);
+    });
+
+    testComponents('a matching hash alone does not validate a stored narrative', (tester) {
+      final row = _row(questionId: 'Q05', state: 'MEASURED',
+          spec: syntheticPreviewChartPayload());
+      row['explanation'] = {
+        'state': 'BOUND', 'context_hash': 'a' * 64, 'result_id': 'stored-id',
+        'validation_status': 'invalid',
+        'candidate': {'observation_interpretation': 'Invalid prose must stay withheld'},
+      };
+      tester.pumpComponent(_view(_parse([row])));
+      expect(find.text('Share of V'), findsOneComponent);
+      expect(find.textContaining('Invalid prose must stay withheld'), findsNothing);
+      expect(find.textContaining('stored result is not validated'), findsOneComponent);
+    });
+  });
+
   group('seven-section report admission', () {
     Map<String, dynamic> admittedIntent(String id) {
       final spec = conformanceChartPayload();
@@ -332,14 +399,12 @@ void main() {
       );
     });
 
-    test('drops a row with no question id instead of inventing one', () {
-      final charts = _parse([
+    test('refuses an incomplete inventory rather than silently dropping a row', () {
+      final charts = QuestionCharts.tryParse(_envelope([
         _row(questionId: 'Q01'),
         {'state': 'MEASURED', 'title': 'no id'},
-      ]);
-
-      expect(charts.questions.length, 1);
-      expect(charts.questions.single.questionId, 'Q01');
+      ]), assessmentId: _assessmentId);
+      expect(charts, isNull);
     });
 
     test('an unknown state becomes unknown rather than being guessed at', () {

@@ -168,7 +168,7 @@ def candidates(cols, need, exclude=()):
 
 
 def main() -> int:
-    engine = create_engine(settings.m2_database_url.get_secret_value(),
+    engine = create_engine(settings.database_url,
                            hide_parameters=True)
     structural, operational = {}, {}
 

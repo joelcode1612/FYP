@@ -1,0 +1,86 @@
+diff --git a/backend/src/sitewise/repositories/catalog_repository.py b/backend/src/sitewise/repositories/catalog_repository.py
+index b9f98587..7fe19f9a 100644
+--- a/backend/src/sitewise/repositories/catalog_repository.py
++++ b/backend/src/sitewise/repositories/catalog_repository.py
+@@ -63,11 +63,11 @@ PUBLIC_CATALOGUE_SQL = """
+     UNION ALL
+     SELECT id::text, name, COALESCE(address_formatted, address), city, state,
+            postcode, rental_price, COALESCE(size_sqft, built_up_sqft),
+-           latitude, longitude, property_type, catalogue_image_url,
+-           catalogue_source_url, NULL::double precision, NULL::text, id
++           latitude, longitude, property_type, to_jsonb(rental_properties)->>'catalogue_image_url',
++           to_jsonb(rental_properties)->>'catalogue_source_url', NULL::double precision, NULL::text, id
+     FROM fyp.rental_properties
+-    WHERE catalogue_id IS NULL AND is_published IS TRUE AND verification_status = 'approved'
+-      AND NOT EXISTS (SELECT 1 FROM fyp.catalogue_properties c WHERE c.id = rental_properties.id::text)
++    WHERE is_published IS TRUE AND verification_status = 'approved'
++      AND NOT EXISTS (SELECT 1 FROM fyp.catalogue_properties c WHERE c.id = rental_properties.id::text OR c.rental_property_id = rental_properties.id)
+ """
+ PROPERTY_FROM = (
+     f"FROM ({PUBLIC_CATALOGUE_SQL}) p "
+diff --git a/backend/src/sitewise/repositories/fyp_property_repository.py b/backend/src/sitewise/repositories/fyp_property_repository.py
+index 1d3a2525..f3442337 100644
+--- a/backend/src/sitewise/repositories/fyp_property_repository.py
++++ b/backend/src/sitewise/repositories/fyp_property_repository.py
+@@ -471,8 +471,9 @@ class FypPropertyRepository:
+                     UNION ALL
+                     SELECT r.cid, p.id, 1 AS priority
+                     FROM fyp.rental_properties p
+-                    JOIN requested r
+-                      ON (r.cid = p.listing_id OR r.cid = p.catalogue_id)
++                    JOIN fyp.catalogue_properties catalogue
++                      ON catalogue.rental_property_id = p.id
++                    JOIN requested r ON r.cid = catalogue.id
+                     WHERE p.owner_id IS NULL
+                 ), target AS (
+                     SELECT DISTINCT ON (cid) cid, property_id
+diff --git a/fyp_jaspr_web/lib/features/assessment/data/question_charts.dart b/fyp_jaspr_web/lib/features/assessment/data/question_charts.dart
+index 9cbf4fa3..522ffe78 100644
+--- a/fyp_jaspr_web/lib/features/assessment/data/question_charts.dart
++++ b/fyp_jaspr_web/lib/features/assessment/data/question_charts.dart
+@@ -417,6 +417,10 @@ class QuestionChartRow {
+         return 'No explanation: this question has no frozen measurement on this '
+             'campaign, so there is nothing to explain.';
+       case QuestionExplanationState.noResult:
++        if (state == QuestionChartState.notShown) {
++          return 'No explanation: this question was not shown, so no response '
++              'distribution was collected. This is not zero demand.';
++        }
+         return 'Measured, but no explanation has been generated for it.';
+       case QuestionExplanationState.stale:
+         return 'Explanation withheld: the stored result no longer matches this '
+diff --git a/fyp_jaspr_web/lib/features/assessment/presentation/pages/assessment_report_view.dart b/fyp_jaspr_web/lib/features/assessment/presentation/pages/assessment_report_view.dart
+index d94dfc24..d00f82db 100644
+--- a/fyp_jaspr_web/lib/features/assessment/presentation/pages/assessment_report_view.dart
++++ b/fyp_jaspr_web/lib/features/assessment/presentation/pages/assessment_report_view.dart
+@@ -909,7 +909,7 @@ final class AssessmentReportView extends StatelessComponent {
+       return [
+         _card(icon:'insights',title:'Technical research summary',trailing:const Pill('Synthetic evidence',tone:'neutral'),children:[
+           p(classes:'asw-rpt__note',[Component.text('${charts!.technicalSummary['submitted']} submitted synthetic questionnaires are attached to this campaign. ${charts.questions.where((row)=>row.isDrawable).length} question distributions remain independently measured; no objective score or pooled percentage is calculated.')]),
+-          p(classes:'asw-rpt__note',[Component.text('Question-level explanations are authorized offline fixtures, not cloud-generated market findings. Read each distribution with its original wording, population, denominator and version.')]),
++          p(classes:'asw-rpt__note',[Component.text('Each question identifies its explanation source: a validated LLM result, an authorized offline fixture, or an availability message. Synthetic technical interpretations are not market findings. Read each distribution with its original wording, population, denominator and version.')]),
+           for(final limitation in charts.researchLimitations) p(classes:'asw-rpt__note',[Component.text(limitation)]),
+           _copySlot('Next evidence steps','Resolve the declared measurement gaps and obtain the required production measurement and report-admission authority before drawing business conclusions. Preserve alternative-question measurements separately.'),
+         ]),
+diff --git a/fyp_jaspr_web/test/question_chart_explanation_binding_test.dart b/fyp_jaspr_web/test/question_chart_explanation_binding_test.dart
+index 40e54423..8dd38f98 100644
+--- a/fyp_jaspr_web/test/question_chart_explanation_binding_test.dart
++++ b/fyp_jaspr_web/test/question_chart_explanation_binding_test.dart
+@@ -358,6 +358,17 @@ void main() {
+       expect(row.explanationLine, contains('bound to a different measurement'));
+     });
+ 
++    test('an unshown item with no result is not labelled measured', () {
++      final row = _single(_row(
++        questionId: 'Q09',
++        state: 'NOT_SHOWN',
++        explanation: _explanation(state: 'NO_RESULT'),
++      ));
++      expect(row.explanationLine, contains('was not shown'));
++      expect(row.explanationLine, contains('not zero demand'));
++      expect(row.explanationLine, isNot(contains('Measured,')));
++    });
++
+     test('no measurement is not "no explanation"', () {
+       final row = _single(
+         _row(

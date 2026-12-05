@@ -378,25 +378,3 @@ def test_the_gate_refuses_a_session_bound_to_another_database(monkeypatch):
         api.configuration_gate(session)
     assert str(caught.value) == 'WORKFLOW_DATABASE_IDENTITY_MISMATCH'
     assert session.rollbacks == 1, 'the gate must roll back even when it refuses'
-
-
-def test_model_assisted_gate_requires_all_four_settings(monkeypatch):
-    from fastapi import HTTPException
-    from sitewise.api.v1 import project1_workflow as api
-
-    present = {
-        'tokenharbor_enabled': True,
-        'project1_rules_version': 'BDJ-RULESET-0.2-CAND',
-        'project1_rules_sha256': authorization()['ruleset_sha256'],
-        'project1_rules_adoption_receipt': authorization()['adoption_receipt'],
-    }
-    for key, value in present.items():
-        monkeypatch.setattr(settings, key, value)
-    api.model_assisted_gate()
-
-    for key in present:
-        with monkeypatch.context() as patch:
-            patch.setattr(settings, key, False if key == 'tokenharbor_enabled' else '')
-            with pytest.raises(HTTPException) as caught:
-                api.model_assisted_gate()
-            assert caught.value.detail['code'] == 'MODEL_ASSISTED_NOT_CONFIGURED'

@@ -1,4 +1,5 @@
-import 'package:jaspr/jaspr.dart' show DomElement;
+import 'dart:async';
+import 'package:jaspr/jaspr.dart' show DomElement, ValueKey;
 import 'package:jaspr_test/jaspr_test.dart';
 import 'package:shared_logic/shared_logic.dart';
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
@@ -159,7 +160,18 @@ class _FakePublicationPort implements Stage5PublicationPort {
 /// refusal and never relabels to "Update". The fake echoes the target it was
 /// given, which is what the real route does.
 class _FakeCollectionPort implements Stage5CollectionPort {
-  Map<String, dynamic> _snapshot = const {'lifecycle_state': 'OPEN'};
+  _FakeCollectionPort({
+    Map<String, dynamic> initial = const {'lifecycle_state': 'OPEN'},
+    this.readFailure,
+    this.saveFailure,
+    this.saveGate,
+    this.normalizedTarget,
+  }) : _snapshot = initial;
+  Map<String, dynamic> _snapshot;
+  final AssessmentFailure? readFailure;
+  final AssessmentFailure? saveFailure;
+  final Completer<void>? saveGate;
+  final int? normalizedTarget;
 
   int reads = 0;
   int writes = 0;
@@ -169,6 +181,8 @@ class _FakeCollectionPort implements Stage5CollectionPort {
     required String assessmentId,
   }) async {
     reads++;
+    if (readFailure != null)
+      return ApiResult<CollectionSnapshot>.error(readFailure!);
     return ApiResult<CollectionSnapshot>.success(CollectionSnapshot(_snapshot));
   }
 
@@ -179,9 +193,12 @@ class _FakeCollectionPort implements Stage5CollectionPort {
     required String requestId,
   }) async {
     writes++;
+    if (saveGate != null) await saveGate!.future;
+    if (saveFailure != null)
+      return ApiResult<CollectionSnapshot>.error(saveFailure!);
     _snapshot = {
       'lifecycle_state': 'OPEN',
-      'progress': {'respondent_target': target},
+      'progress': {'respondent_target': normalizedTarget ?? target},
     };
     return ApiResult<CollectionSnapshot>.success(CollectionSnapshot(_snapshot));
   }
@@ -242,6 +259,185 @@ void main() {
 
   setUp(() => originalM2 = AppLocator.m2);
   tearDown(() => AppLocator.m2 = originalM2);
+
+  Future<void> renderTarget(
+    dynamic tester,
+    _FakeCollectionPort collection, {
+    int key = 1,
+    _FakePublicationPort? publication,
+  }) async {
+    AppLocator.m2 = ApiM2Repository(_FakeM2Client());
+    tester.pumpComponent(
+      CustomerQuestionnaireStep5(
+        key: ValueKey(key),
+        assessmentId: stage5MarketplaceAssessmentId,
+        api: _FakeComposedPort(
+          ApiResult<ComposedQuestionnaire>.success(_document()),
+        ),
+        collection: collection,
+        publication: publication ?? _FakePublicationPort(),
+      ),
+    );
+    for (var i = 0; i < 8; i++) {
+      await tester.pump();
+    }
+  }
+
+  test(
+    'respondent target validation rejects invalid drafts instead of clamping',
+    () {
+      for (final raw in ['', '0', '-1', '10000', '1.5', '1e2', 'abc']) {
+        expect(parseRespondentTarget(raw), isNull, reason: raw);
+      }
+      expect(parseRespondentTarget('1'), 1);
+      expect(parseRespondentTarget('9999'), 9999);
+      expect(parseRespondentTarget(' 200 '), 200);
+    },
+  );
+
+  testComponents('target uses server-confirmed value and survives remount', (
+    tester,
+  ) async {
+    final collection = _FakeCollectionPort(normalizedTarget: 175);
+    await renderTarget(tester, collection);
+    await tester.click(
+      find.ancestor(of: find.text('200'), matching: find.tag('button')).first,
+    );
+    expect(find.text('Unsaved changes'), findsOneComponent);
+    await tester.click(withClass('cq-candidate__set'));
+    await tester.pump();
+    expect(collection.writes, 1);
+    expect(find.text('Saved target: 175 people'), findsOneComponent);
+    await renderTarget(tester, collection, key: 2);
+    expect(find.text('Saved target: 175 people'), findsOneComponent);
+    final input =
+        withClass('cq-candidate__num').evaluate().single as DomElement;
+    expect(input.component.attributes?['value'], '175');
+  });
+
+  testComponents(
+    'saving locks controls and prevents duplicate target requests',
+    (tester) async {
+      final gate = Completer<void>();
+      final collection = _FakeCollectionPort(saveGate: gate);
+      await renderTarget(tester, collection);
+      await tester.click(withClass('cq-candidate__set'));
+      expect(collection.writes, 1);
+      final input =
+          withClass('cq-candidate__num').evaluate().single as DomElement;
+      expect(input.component.attributes?.containsKey('disabled'), isTrue);
+      await tester.click(withClass('cq-candidate__set'));
+      expect(collection.writes, 1);
+      gate.complete();
+      await tester.pump();
+      expect(find.text('Target saved.'), findsOneComponent);
+    },
+  );
+
+  testComponents(
+    'ended collection locks numeric input and all quick selections',
+    (tester) async {
+      await renderTarget(
+        tester,
+        _FakeCollectionPort(
+          initial: const {
+            'lifecycle_state': 'ENDED',
+            'progress': {'respondent_target': 100},
+          },
+        ),
+      );
+      for (final className in [
+        'cq-candidate__num',
+        'cq-candidate__set',
+        'cq-candidate__preset',
+      ]) {
+        for (final node in withClass(className).evaluate()) {
+          expect(
+            (node as DomElement).component.attributes?.containsKey('disabled'),
+            isTrue,
+          );
+        }
+      }
+      expect(
+        find.textContaining('saved target cannot be changed'),
+        findsOneComponent,
+      );
+    },
+  );
+
+  testComponents(
+    'missing campaign shows pre-publication prerequisite and cannot save',
+    (tester) async {
+      final collection = _FakeCollectionPort(
+        readFailure: const AssessmentFailure(
+          code: Stage5CollectionCodes.campaignNotFound,
+          status: 404,
+          message: 'Not found',
+        ),
+      );
+      await renderTarget(tester, collection);
+      expect(
+        find.textContaining('Publish the questionnaire before saving'),
+        findsOneComponent,
+      );
+      await tester.click(withClass('cq-candidate__set'));
+      expect(collection.writes, 0);
+    },
+  );
+
+  testComponents(
+    'target service failure preserves draft and reports failed save',
+    (tester) async {
+      await renderTarget(
+        tester,
+        _FakeCollectionPort(
+          saveFailure: const AssessmentFailure(
+            status: 503,
+            message: 'Unavailable',
+          ),
+        ),
+      );
+      await tester.click(withClass('cq-candidate__set'));
+      expect(
+        find.textContaining('Your draft has been kept'),
+        findsOneComponent,
+      );
+      expect(find.text('Saved target: Not set'), findsOneComponent);
+    },
+  );
+
+  testComponents(
+    'status refresh is read-only and distinguishes unavailable service',
+    (tester) async {
+      final publication = _FakePublicationPort(
+        previewResult: const ApiResult<PublicationReport>.error(
+          AssessmentFailure(
+            status: 503,
+            code: Stage5PublicationCodes.targetUnverified,
+            message: 'Restricted publisher configuration missing',
+          ),
+        ),
+      );
+      await renderTarget(
+        tester,
+        _FakeCollectionPort(),
+        publication: publication,
+      );
+      expect(find.text('Publication service unavailable'), findsOneComponent);
+      expect(find.text('Technical details'), findsOneComponent);
+      await tester.click(
+        find
+            .ancestor(
+              of: find.text('Check Publication Status'),
+              matching: find.tag('button'),
+            )
+            .first,
+      );
+      expect(publication.previews, 2);
+      expect(publication.publishes, 0);
+      expect(disabledPublishButton(), findsOneComponent);
+    },
+  );
 
   // ------------------------------------------------------------------ model
 
@@ -437,6 +633,7 @@ void main() {
         assessmentId: stage5MarketplaceAssessmentId,
         api: port,
         publication: publication,
+        collection: _FakeCollectionPort(),
       ),
     );
     for (var i = 0; i < 8; i++) {
@@ -470,15 +667,13 @@ void main() {
     // unmet conditions, and the control carries no click handler, so its
     // presence is a statement about wording, not capability.
     expect(find.text('Publish Questionnaire'), findsOneComponent);
-    expect(find.text('Not set'), findsOneComponent);
+    expect(find.textContaining('Saved target'), findsOneComponent);
     expect(
-      find.textContaining(
-        'Publication blocked: the document is not publishable',
-      ),
+      find.textContaining('Resolve the questionnaire requirements'),
       findsOneComponent,
     );
     expect(
-      find.textContaining('no question was authorized'),
+      find.text('Questionnaire requirements unresolved'),
       findsOneComponent,
     );
     expect(publication.previews, 1);
@@ -533,7 +728,7 @@ void main() {
 
         expect(enabledPublishButton(), findsOneComponent);
         expect(disabledPublishButton(), findsNothing);
-        expect(find.textContaining('Ready to publish.'), findsOneComponent);
+        expect(find.text('Ready to publish'), findsOneComponent);
         // The contradiction itself: no "Disabled:" while the control is open.
         expect(find.textContaining('Disabled:'), findsNothing);
         // The document verdict survives as a separate, non-blocking note.
@@ -582,10 +777,7 @@ void main() {
         ),
       );
 
-      expect(
-        find.textContaining('Questionnaire published successfully with'),
-        findsOneComponent,
-      );
+      expect(find.text('Successfully published'), findsOneComponent);
       expect(
         find.textContaining('Response collection authorized.'),
         findsOneComponent,
@@ -623,10 +815,10 @@ void main() {
 
       expect(disabledPublishButton(), findsOneComponent);
       expect(
-        find.textContaining('no question was authorized'),
+        find.text('Questionnaire requirements unresolved'),
         findsOneComponent,
       );
-      expect(find.textContaining('Ready to publish.'), findsNothing);
+      expect(find.text('Ready to publish'), findsNothing);
     });
 
     testComponents(
@@ -660,14 +852,12 @@ void main() {
 
         expect(disabledPublishButton(), findsOneComponent);
         expect(enabledPublishButton(), findsNothing);
-        expect(find.textContaining('Ready to publish.'), findsNothing);
+        expect(find.text('Ready to publish'), findsNothing);
         // The caption must name the real cause, not blame the document. The
         // server's sentence appears twice by design -- once as the caption and
         // once as the detail row -- so the caption is matched on its own prefix.
         expect(
-          find.textContaining(
-            'Publication blocked: 1 adopted routing design could not be applied',
-          ),
+          find.textContaining('1 adopted routing design could not be applied'),
           findsOneComponent,
         );
         expect(
@@ -675,7 +865,7 @@ void main() {
           findsNothing,
         );
         // And the actionable detail is available without pressing anything.
-        expect(find.text('More details'), findsOneComponent);
+        expect(find.text('Technical details'), findsOneComponent);
         expect(
           find.textContaining('ROUTING_DESIGN_NOT_APPLIED'),
           findsOneComponent,
@@ -769,26 +959,26 @@ void main() {
     // The target starts unset. Its status chip is still present, but the red
     // requirement row that used to describe it has been removed from this
     // surface; the target remains a plan, not a publication gate.
-    expect(find.text('Not set'), findsOneComponent);
+    expect(find.textContaining('Saved target'), findsOneComponent);
 
     // Committing a target relabels the control to Update and flips the chip, so
     // the control never reads as still-unset.
     await tester.click(
-      find.ancestor(of: find.text('Set'), matching: find.tag('button')).first,
+      find
+          .ancestor(of: find.text('Save Target'), matching: find.tag('button'))
+          .first,
     );
     await tester.pump();
 
-    expect(find.text('Set'), findsOneComponent);
-    expect(find.text('Update'), findsOneComponent);
-    expect(find.text('Not set'), findsNothing);
+    expect(find.text('Target saved.'), findsOneComponent);
+    expect(find.text('Update Target'), findsOneComponent);
+    expect(find.text('Saved target: 100 people'), findsOneComponent);
     expect(find.text('Not planned'), findsNothing);
 
     // The target is not what keeps the control closed. What does is the
     // document's own verdict, which is not the entrepreneur's to override.
     expect(
-      find.textContaining(
-        'Publication blocked: the document is not publishable',
-      ),
+      find.textContaining('Resolve the questionnaire requirements'),
       findsOneComponent,
     );
     expect(find.textContaining('no candidate target is set'), findsNothing);
@@ -1236,7 +1426,7 @@ void main() {
 
     // The requirement rows are hidden; the card header still reports the
     // already-published state, and the caption explains the idempotent re-publish.
-    expect(find.text('Published'), findsOneComponent);
+    expect(find.text('Successfully published'), findsOneComponent);
     expect(find.text('Publication blocked'), findsNothing);
     expect(find.textContaining('already been published'), findsOneComponent);
 

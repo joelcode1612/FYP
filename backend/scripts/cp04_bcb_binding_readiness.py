@@ -88,7 +88,7 @@ def columns(conn):
 
 
 def main() -> int:
-    engine = create_engine(settings.m2_database_url.get_secret_value(), hide_parameters=True)
+    engine = create_engine(settings.database_url, hide_parameters=True)
     results = {}
     with engine.connect() as c:
         tx = c.begin()

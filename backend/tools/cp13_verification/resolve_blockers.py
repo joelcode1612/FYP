@@ -56,7 +56,7 @@ def main():
             purpose=auth['purpose'],receipt_present=bool(auth['operator_receipt']),
             scope='Existing exact-source synthetic authorization, not authority for any newly selected assessment')
     except WorkflowHeld as exc:result['qg_authorization']=dict(code=str(exc))
-    urls={'m2':settings.m2_database_url.get_secret_value(),'workflow':settings.project1_runtime_database_url.get_secret_value()}
+    urls={'m2':settings.database_url,'workflow':settings.project1_runtime_database_url.get_secret_value()}
     for name,url in urls.items():
         try:
             u=make_url(url)

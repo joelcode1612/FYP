@@ -63,10 +63,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from sitewise.db.m2_session import m2_session_for
-from sitewise.db.session import get_db
+from sitewise.db.routing_session import routing_session_for
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur
 from sitewise.project1 import adaptive_design_cards as design_cards
 from sitewise.project1 import routing_design_binding as binding_resolver
@@ -76,7 +77,21 @@ from sitewise.project1.contracts import WorkflowHeld
 router = APIRouter()
 
 Owner = Annotated[AuthenticatedUser, Depends(require_entrepreneur)]
-AppSession = Annotated[Session, Depends(get_db)]
+
+
+def get_routing_db(user: Owner):
+    try:
+        with routing_session_for(user.user_id, write=True) as session:
+            yield session
+    except WorkflowHeld as exc:
+        if str(exc).startswith('ROUTING_'):
+            raise HTTPException(503, detail={'code':str(exc)}) from None
+        raise
+    except SQLAlchemyError:
+        raise HTTPException(503, detail={'code':'ROUTING_STORAGE_UNAVAILABLE'}) from None
+
+
+AppSession = Annotated[Session, Depends(get_routing_db)]
 
 #: ``WorkflowHeld`` codes and the HTTP status each one means. Everything not
 #: listed is a 409: the request was well formed, the lifecycle refused it. A 400

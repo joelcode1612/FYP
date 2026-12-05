@@ -131,16 +131,9 @@ class Settings(BaseSettings):
     # research authority by themselves. The former M2_BCB_PERSISTENCE_ENABLED
     # switch is refused at startup if a stale line remains; see
     # REMOVED_SETTINGS.
-    # Separate only when needed: never silently move property/auth modules.
-    # Blank reuses DATABASE_URL only if it already names the expected target.
-    m2_database_url: SecretStr = SecretStr('')
-    # The consolidated research tables live in the primary application database.
-    # This value is a safety check, not a separate deployment setting: an M2 URL
-    # that points anywhere else is refused before a query is issued.
-    m2_expected_database: str = 'Final_Location_Analysis'
-    # Optional deployment override. The active-instrument policy lives in
-    # services/active_m2_policy.py; this setting must never select a legacy form.
-    m2_default_instrument_code: str = ''
+    # M2 and BCB share DATABASE_URL. An optional expected name is a guard,
+    # never a second target; startup refuses disagreement with the central URL.
+    m2_expected_database: str = ''
     # Disabled until a reviewed database identity migration is installed.
     # Key is a separately provisioned secret, never the database password.
     m2_protected_identity_enabled: bool = False
@@ -169,6 +162,11 @@ class Settings(BaseSettings):
     # model did not declare it, so pydantic discarded the value and every one of
     # those checks raised AttributeError instead of refusing. DD-128.
     ee01_expected_database: str = ''
+    # Routing persistence has its own explicit nonprivileged connector. Never
+    # fall back to the primary application/admin engine when unconfigured.
+    routing_database_url: SecretStr = SecretStr('')
+    routing_expected_database: str = ''
+    routing_expected_port: int = 0
     # Candidate-only explanation surface. Default-off; the route stays mounted
     # so the hold is discoverable, but generation returns 503 until an admitted
     # measurement, disclosure adapter and reviewed attempt ledger row exist.
@@ -210,12 +208,6 @@ class Settings(BaseSettings):
     # per request instead of reading a switch. The former
     # PROJECT1_WORKFLOW_ENABLED switch is refused at startup if a stale line
     # remains; see REMOVED_SETTINGS.
-    # BDJ output contract selector. 'findings' is the historical behaviour and
-    # stays the default so nothing changes until a gate is explicitly passed.
-    # 'shadow' evaluates both without persisting; 'objective' serves the
-    # objective-proposal contract. Read through selected_bdj_contract(), which refuses
-    # an unknown value instead of falling back.
-    project1_bdj_contract: str = "findings"
     # BDJ *evaluation policy* selector: which mechanism decides the findings.
     # Read through `bdj_policy.active()`, which refuses an unrecognised value
     # rather than coercing it, and which defaults to the historical `RULES_V1`
@@ -247,32 +239,7 @@ class Settings(BaseSettings):
     project1_rules_m2v1_version: str = ""
     project1_rules_m2v1_sha256: str = ""
     project1_rules_m2v1_adoption_receipt: str = ""
-    project1_rules_m2v2_version: str = ""
-    project1_rules_m2v2_sha256: str = ""
-    project1_rules_m2v2_adoption_receipt: str = ""
 
-    # The deterministic catalogue (expanded Approach A). Pinned separately from
-    # the M2V2 model-facing trio above: a deterministic evaluation is a different
-    # mechanism, so adopting it must not silently change which artefact a
-    # RULES_V1 run loads, and a stored finding must be attributable to one set of
-    # pins or the other. Empty by default -- an unset pin is simply not adopted.
-    project1_rules_m2v2_a_version: str = ""
-    project1_rules_m2v2_a_sha256: str = ""
-    project1_rules_m2v2_a_adoption_receipt: str = ""
-    #: Objective-artefact adoption, binding the same way the ruleset does. The
-    #: ruleset pin covers the findings rules only; the objective prompt and the
-    #: issue-resolution policy decide which objective a LIVE run may propose, so
-    #: they are adopted independently. All three values of a pair must be set or
-    #: that artefact is unadopted and a LIVE run is refused — a partial set never
-    #: borrows the other artefact's receipt. Fingerprints are taken over the
-    #: prompt's own declared content and the policy's published surface, so a
-    #: comment or a line-ending change cannot read as a content change.
-    project1_objective_prompt_version: str = ""
-    project1_objective_prompt_sha256: str = ""
-    project1_objective_prompt_adoption_receipt: str = ""
-    project1_issue_policy_version: str = ""
-    project1_issue_policy_sha256: str = ""
-    project1_issue_policy_adoption_receipt: str = ""
     #: Operational cost breaker for objective generation passes that win no
     #: approval. This is NOT an owner business rule and NOT part of the
     #: cardinality contract: ``0`` (the default) disables it, and the
@@ -480,6 +447,12 @@ class Settings(BaseSettings):
         derived here. Operators may still set a distinct URL when a deployment
         genuinely needs one.
         """
+        from sqlalchemy.engine import make_url
+
+        target = make_url(self.database_url)
+        if self.m2_expected_database and self.m2_expected_database != target.database:
+            raise ValueError('M2_EXPECTED_DATABASE must match the centralized DATABASE_URL target')
+        self.m2_expected_database = target.database or ''
         if not self.analytics_database_url:
             self.analytics_database_url = self.database_url
         return self
@@ -496,22 +469,6 @@ def local_database_url(database: str):
     if url.host not in {"localhost", "127.0.0.1", "::1"}:
         raise ValueError("Local maintenance requires a loopback DATABASE_URL")
     return url.set(database=database)
-
-
-BDJ_CONTRACTS = ("findings", "shadow", "objective")
-
-
-def selected_bdj_contract() -> str:
-    """The BDJ output contract, refused if the configured value is unknown.
-
-    Fail-closed on purpose: a typo must not silently fall back to the historical
-    behaviour or, worse, to the new one.
-    """
-    value = settings.project1_bdj_contract
-    if value not in BDJ_CONTRACTS:
-        raise ValueError(
-            "PROJECT1_BDJ_CONTRACT must be one of %s, got %r" % (BDJ_CONTRACTS, value))
-    return value
 
 
 #: Upper bound on any single provider call, applied where a call is constructed.

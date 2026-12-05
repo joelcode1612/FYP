@@ -1,0 +1,8 @@
+{
+  "command": "dart test test/stage4_generation_report_test.dart test/stage4_actual_readback_test.dart --reporter expanded",
+  "exit_code": 0,
+  "passed": 10,
+  "scope": "EXISTING_REAL_COMPONENT_REPORT_AND_RECORDED_READBACK_TESTS",
+  "live_browser_acceptance": false,
+  "generation_dispatches": 0
+}

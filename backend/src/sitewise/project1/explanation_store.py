@@ -255,10 +255,13 @@ class PostgresExplanationStore:
                 f'EXPLANATION_STORE_TARGET_REFUSED: {database}@{port}')
 
     def _scope(self, conn) -> None:
+        if self.role == 'p1ai_runtime':
+            from sitewise.db.research_reader_scope import bind_research_reader
+            bind_research_reader(conn, self.role)
         if self.actor_id is not None:
             conn.execute(text("SELECT set_config('project1.actor_id', :actor, true)"),
                          {'actor': self.actor_id})
-        if self.role != 'postgres':
+        if self.role not in ('postgres', 'p1ai_runtime'):
             # Role names are validated in __init__, so this is not an injection
             # surface. SET LOCAL keeps the privilege confined to this transaction.
             conn.execute(text(f'SET LOCAL ROLE {self.role}'))

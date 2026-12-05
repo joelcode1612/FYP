@@ -4,7 +4,6 @@ from functools import lru_cache
 from uuid import UUID
 
 from sqlalchemy import event, text
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 from sqlmodel import Session, create_engine
 
@@ -26,30 +25,21 @@ def _engine(url):
 
 def _verified_engine(raw: str):
     try:
-        url = make_url(raw)
+        from sitewise.db.targets import verified_research_url
+        verified_research_url(raw)
     except (ArgumentError, ValueError, TypeError):
-        raise AssessmentError('The dedicated M2 database target has not been verified.',
+        raise AssessmentError('The centralized M2 database target has not been verified.',
             code='M2_DATABASE_TARGET_UNVERIFIED', status_code=503) from None
-    valid = (url.drivername == 'postgresql+psycopg2' and
-             url.database == settings.m2_expected_database and bool(url.database))
-    if not valid:
-        raise AssessmentError('The dedicated M2 database target has not been verified.',
-            code='M2_DATABASE_TARGET_UNVERIFIED', status_code=503)
     return _engine(raw)
 
 
 def resolved_m2_database_url() -> str:
     """The single resolution path for every M2 target connection.
 
-    An explicit ``M2_DATABASE_URL`` still selects a dedicated runtime login when
-    one is deployed. When it is absent, the consolidated research database named
-    by ``DATABASE_URL`` is used. This is not a privileged fallback:
-    :func:`sitewise.repositories.m2_context_bindings.bind_restricted_principal`
-    establishes ``p1_m2_runtime`` on every BCB transaction and refuses a
-    superuser, a BYPASSRLS login, or a login that cannot assume that role before
-    any row is read.
+    DATABASE_URL is the only target. Every M2 transaction establishes the
+    restricted p1_m2_runtime role before binding its authenticated actor.
     """
-    return settings.m2_database_url.get_secret_value() or settings.database_url
+    return settings.database_url
 
 
 def get_m2_engine():
@@ -100,7 +90,8 @@ def m2_session_for(actor_id: UUID):
     engine = get_m2_engine()
     with Session(engine) as session:
         def bind_actor(_session, _transaction, connection):
-            bind_m2_actor(connection, actor_id)
+            from sitewise.repositories.m2_context_bindings import bind_restricted_principal
+            bind_restricted_principal(connection, actor_id)
 
         # Transaction-local scope resets on commit/rollback and is restored for
         # this same verified actor when SQLAlchemy starts the next transaction.

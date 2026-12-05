@@ -835,15 +835,12 @@ def _current_expected_identity(session, m2_id):
     is what it used to do when the caller supplied only the fingerprint
     (CP-PROG-02).
 
-    Resolution goes through ``ruleset_resolver.resolve_ruleset`` — the same
-    function the dispatch path uses — so the comparison cannot be made against a
-    ruleset that no run is permitted to use. That resolver recomputes the module
-    hash and refuses an unadopted family; both refusals become "unverified" here
-    rather than being softened into a pass.
+    Historical identity comes from the integrity-checked artifact manifest.
+    This read compares provenance only; it cannot authorize retired execution.
     """
     try:
         from sitewise.project1.prompts import PROMPTS, source_prompt_key
-        from sitewise.project1.ruleset_resolver import resolve_ruleset
+        from sitewise.project1.research_artifacts import historical_ruleset_identity
 
         instrument = session.execute(
             _sql("SELECT i.version_tag FROM public.m2_assessments a "
@@ -851,9 +848,9 @@ def _current_expected_identity(session, m2_id):
                  "WHERE a.id = :id"), {"id": str(m2_id)}).scalar()
         if not instrument:
             return {}
-        binding = resolve_ruleset(str(instrument))
+        binding = historical_ruleset_identity(str(instrument))
         prompt = PROMPTS[source_prompt_key(str(instrument))]
-        return {"ruleset_version": binding.version,
+        return {"ruleset_version": binding["version"],
                 "prompt_version": prompt.version}
     except Exception:  # noqa: BLE001 - unresolvable identity is a stated hold
         return {}

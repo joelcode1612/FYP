@@ -485,6 +485,7 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
   Component build(BuildContext context) {
     final state = context.watch(entrepreneurNotifierProvider);
     final saved = context.watch(appNotifierProvider.select((app) => app.saved));
+    final compared = context.watch(appNotifierProvider.select((app) => app.compared));
     final available = _notifier.hasRecommendationSearch;
 
     if (!available && state.ranked.isEmpty) {
@@ -530,6 +531,8 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
                 _errorBanner(state.recommendationError!),
               if (_hasSearched)
                 _resultHead(state),
+              if (_hasSearched || compared.isNotEmpty)
+                _comparisonBar(compared),
               if (!_hasSearched)
                 const EmptyState(
                   title: 'Choose your property filters',
@@ -543,7 +546,7 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
               else ...[
                 div(classes: 'rec2__list', [
                   for (final item in state.ranked)
-                    _card(item, saved),
+                    _card(item, saved, compared),
                 ]),
                 if (state.recommendationHasMore)
                   div(classes: 'rec2__more', [
@@ -752,7 +755,6 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
 
   Component _filters(EntrepreneurState state) {
     final facets = _facetsFor(state);
-    final compareCount = context.read(appNotifierProvider).compared.length;
     final states = _optionPairs(facets?.states ?? const <FacetOption>[]);
     final cities = _optionPairs(facets?.cities ?? const <FacetOption>[]);
     final types = _optionPairs(facets?.propertyTypes ?? const <FacetOption>[]);
@@ -910,19 +912,6 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
               ),
             ]),
           ActionButton('Clear all', variant: 'secondary', onClick: _reset),
-          span(classes: 'rec2__compare-bar', [
-            Component.text(
-              compareCount >= AppState.maxCompare
-                  ? '$compareCount of ${AppState.maxCompare} in comparison — remove one to add another'
-                  : '$compareCount of ${AppState.maxCompare} in comparison',
-            ),
-            if (compareCount >= 2)
-              const ActionLink(
-                'View comparison',
-                href: '/entrepreneur/compare',
-                variant: 'secondary',
-              ),
-          ]),
         ]),
       ],
     );
@@ -1674,13 +1663,39 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
     );
   }
 
+  Component _comparisonBar(Set<String> compared) {
+    final count = compared.length;
+    final full = count >= AppState.maxCompare;
+    return div(classes: 'sw-rec-compare-bar', [
+      div(classes: 'sw-rec-compare-copy', [
+        strong([Component.text('Compare properties ($count/${AppState.maxCompare})')]),
+        p(attributes: const {'role': 'status'}, [
+          Component.text(full
+              ? 'Shortlist full. Remove a property to add another.'
+              : count < 2
+                  ? 'Select at least two properties to compare.'
+                  : 'Your selected properties are ready to compare.'),
+        ]),
+      ]),
+      if (count >= 2)
+        const ActionLink('View comparison',
+            href: '/entrepreneur/compare', variant: 'primary'),
+      if (count > 0)
+        ActionButton('Clear', variant: 'secondary', onClick: () =>
+            context.read(appNotifierProvider.notifier).clearCompared()),
+    ]);
+  }
+
   Component _card(
     RankedProperty item,
     Set<String> saved,
+    Set<String> compared,
   ) {
     final prop = item.property;
     final match = item.match;
     final isSaved = saved.contains(prop.id);
+    final isCompared = compared.contains(prop.id);
+    final compareFull = !isCompared && compared.length >= AppState.maxCompare;
     final locationScore = item.puAvailable == true && item.puScore != null
         ? item.puScore
         : item.suitabilityAvailable
@@ -1706,7 +1721,7 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
             : match.unverified.isNotEmpty && match.unmatched.isEmpty
                 ? '${total - matched} not verified yet'
                 : '${total - matched} not met or unverified';
-    return article(classes: 'rec2-card sw-rec-compact', [
+    return article(classes: 'rec2-card sw-rec-compact${isCompared ? ' is-compared' : ''}', [
       div(classes: 'rec2-card__media', [
         if ((prop.imageUrl ?? '').isNotEmpty)
           img(src: prop.imageUrl ?? '', alt: 'Photograph of ${prop.title}')
@@ -1784,6 +1799,27 @@ class _RecommendationsPageState extends State<RecommendationsPage> {
             variant: 'secondary',
             icon: isSaved ? 'bookmark' : 'bookmark_border',
             onClick: () => _toggleSaved(prop.id),
+          ),
+          button(
+            classes: 'btn btn--secondary sw-rec-compare-toggle${isCompared ? ' is-on' : ''}',
+            attributes: {
+              'type': 'button',
+              'aria-pressed': isCompared ? 'true' : 'false',
+              'aria-label': isCompared
+                  ? 'Remove ${prop.title} from comparison'
+                  : 'Add ${prop.title} to comparison',
+              if (compareFull) 'disabled': '',
+              if (compareFull) 'title': 'Comparison is full. Remove one property first.',
+            },
+            events: events(onClick: () {
+              if (!compareFull) {
+                context.read(appNotifierProvider.notifier).toggleCompared(prop.id);
+              }
+            }),
+            [
+              Icon(isCompared ? 'check' : 'compare_arrows', size: 'sm'),
+              Component.text(isCompared ? 'Selected' : 'Compare'),
+            ],
           ),
         ]),
       ]),

@@ -1,0 +1,3742 @@
+{
+  "mode": "READ_ONLY",
+  "created_at_utc": "2026-12-05T03:25:53.271013+00:00",
+  "database_changes": false,
+  "paid_requests": 0,
+  "status": "DATABASE_READ_COMPLETED_REQUIRES_RECONCILIATION",
+  "prior_application_report": {
+    "mtime_utc": "2026-12-05T00:08:35.419782+00:00",
+    "contents": {
+      "status": "BLOCKED",
+      "paid_requests": 0,
+      "applied_scopes": [],
+      "private_configuration_written": false,
+      "reviewed_files": {
+        "A": {
+          "file": "backend\\reports\\cp_report05_20261205\\ROUTING_RUNTIME_ACCESS_PROPOSAL.sql",
+          "sha256": "426c87417413f81f0bf26a274b8db3b5a3ff327591bf6ef880a5f983d66ba8f8"
+        },
+        "B": {
+          "file": "backend\\migrations\\proposed\\20261129_02_routing_design_candidates.sql",
+          "sha256": "259f1bc7a1ce27b087a8a4748ae8039d92c899481ae3177f64e207281cc664f4"
+        },
+        "C": {
+          "file": "backend\\migrations\\proposed\\20261204_01_additional_qg_execution.sql",
+          "sha256": "91c5a3d1b32c39a44f2802297a274f800d6984250dba06a40a2c10c3aad91093"
+        },
+        "C_ROLLBACK": {
+          "file": "backend\\migrations\\proposed\\20261204_01_additional_qg_execution_rollback.sql",
+          "sha256": "4b675eba94eefd6246971c7196eb7b91513aab42bf2088941ca3874e66ceea91"
+        }
+      },
+      "database_identity": {
+        "database": "Final_Location_Analysis",
+        "port": 5432,
+        "login": "postgres",
+        "effective_role": "postgres"
+      },
+      "cp13b_schema_matches_review": {
+        "m2_qg_v7_execution_consents": true,
+        "m2_qg_authorizations": true,
+        "m2_restored_v3_justification_decisions": true
+      },
+      "authority_guard_before_sha256": "b58a9950a12a14170f8ed3174223bf1e89e3146a2d40d54ac9fa6203d7a3e3ad",
+      "authority_guard_review_required": false,
+      "assessment": {
+        "id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+        "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "revision": 14,
+        "confirmed_revision": 14
+      },
+      "baseline_table_security": [
+        {
+          "nspname": "cp12",
+          "relname": "guarded_relations",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "cp12",
+          "relname": "handoff_key",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "cp12",
+          "relname": "operations",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "cp12",
+          "relname": "original_definition",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "cp12",
+          "relname": "policy",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "cp12",
+          "relname": "target_reviews",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "demand_gen",
+          "relname": "dedup_audit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "demand_gen",
+          "relname": "features",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "demand_gen",
+          "relname": "pois_master",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "demand_gen",
+          "relname": "pois_raw",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "demand_gen",
+          "relname": "states",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "demand_gen",
+          "relname": "subject_poi_pairs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "demand_gen",
+          "relname": "subjects",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "candidate_group",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "candidates",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "coord_check",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "demand_pois",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "district_income",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "district_population",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "district_stats",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "dup_pairs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "duplicate_review",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "evidence",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "extraction_batches",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_competition_counts",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_competition_scoped",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_demand",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_demand_extra",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_population",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_road_class",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_roads",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_socioeconomic",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "f_transit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "fnb_outlet",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "fnb_outlet_stage",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "graph",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "graph_nodes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "label_decision_log",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "major_roads",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "net_edges",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "net_endpoints",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "net_ends",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "net_nodes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "osm_edit_times",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_canonical",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_geo",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_labels",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_labels_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_members",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_names",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_node",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_positive_label",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_scope",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_source_ids",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlet_verification",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "outlets",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "overture_match",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "overture_places",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "prohibited_source_quarantine",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "property_geospatial_feature",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "pu_competitors",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "pu_features",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "pu_points",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "refresh_run",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "road_junctions",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "source_absence",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "source_snapshot",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "stage_runs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "study_area",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "study_area_states",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "transit_poi_node",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "transit_pois",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fnb_a",
+          "relname": "union_edges",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "addresses",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "agent_listing_assignment",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "ai_explanation",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "assessment",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "capture_frame_images",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "capture_frame_matches",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "capture_frames",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "capture_retention_runs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "capture_sessions",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "district_demographic",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "dosm_flood_impact",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "entrepreneur_preferences",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "favorite_property",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "listing_change_audit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "listing_change_request",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "ml_explanation_cache",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "nearby_competitor",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "notifications",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "panorama_jobs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "panoramas",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_enquiry",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_enrichment_category",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_feature_freshness",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_features",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_foot_traffic",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_geospatial_features",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_listing_sources",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_listing_verification",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_photos",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_subject_links",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "property_verification",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "provider_verification",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "recommendation_result",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "rental_properties",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "verification_audit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "verification_document",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp",
+          "relname": "virtual_tour",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "_b50",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "a_family",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "a_family2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "a_family_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "all_points",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "b_family",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "b_family_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "bufs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "building_support",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "buildings_study",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "c_intersections",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "c_intersections_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "comp_size",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "e_ped_junctions",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "e_ped_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_active_services",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_active_trips",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_calendar",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_calendar_dates",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_dep",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_routes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_stop_modes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_stop_routes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_stop_times",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_stops",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "gtfs_trips",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "iso_edges",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "iso_poly",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "iso_poly_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "iso_pop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "iso_pop_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "landscan_fix_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "nearest_ext_routes_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "node_cost",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "osm_transit_density_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "osm_transit_pts_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "ped_deg",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "ped_junctions_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pilot",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pilot2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pilot3",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pilot3_reach",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pilot4",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pilot4_reach",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pilot_reach",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "points",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "pos_building",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "positives",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_comp",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_input",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_input_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_reach",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_reach2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_reach_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_snap",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_snap2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_snap_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "prop_stop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "property_population_spatial",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "road_deg",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "road_junctions_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "road_metrics",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "road_metrics_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "roads_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "stop_facility",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "stop_facility2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "stop_snap",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "study_area",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "transit_density",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "transit_density_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "walk_deg",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "walk_edges",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "walk_nodes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "walk_stop_pairs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "walk_stop_pairs2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "walk_stop_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "walk_vertices",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "we_components",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "we_edges",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "fyp_features",
+          "relname": "worldpop_fix_v2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "relname": "building_density",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "relname": "building_density_prior_comparison",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "relname": "gtfs_osm_reconciliation",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "relname": "gtfs_service_check",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "relname": "gtfs_stops_current",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "relname": "transportation_recovery",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "relname": "walk_reverification",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "agg",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "buf",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "district",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "feat",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "in_study",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "node_cands",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "node_dupes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "node_src",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "pairs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "poly_cands",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "poly_src",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "pop_disc",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "property_pass_locations",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "recheck_1000",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "recheck_3000",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "recheck_500",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "study_rings",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "tiles",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "popfeat",
+          "relname": "tiles2",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "attempt_receipts",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "attempts",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_authorization_consumptions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_objective_dispositions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_raw_responses",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=a/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_real_data_authorizations",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_result_findings",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_result_sources",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_result_validations",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_results",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1_m2_runtime=r/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_validation_diagnostics",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "explanation_result_validations",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{p1ai_owner=arwdDxtm/p1ai_owner,p1ai_engine=arw/p1ai_owner,p1ai_runtime=ar/p1ai_owner,p1ai_audit=r/p1ai_owner}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "explanation_results",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{p1ai_owner=arwdDxtm/p1ai_owner,p1ai_engine=arw/p1ai_owner,p1ai_runtime=ar/p1ai_owner,p1ai_audit=r/p1ai_owner}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "finding_provenance",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "m2_objective_autogeneration",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=arw/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "qg_dispatch_outcomes",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{p1ai_owner=arwdDxtm/p1ai_owner,p1ai_engine=arw/p1ai_owner,p1ai_runtime=ar/p1ai_owner,p1ai_audit=r/p1ai_owner}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "qg_explanation_audit",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": null
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "qg_explanation_audit_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": null
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "runs",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "schema_versions",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres}"
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "synthetic_trial_authority",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1ai_engine=arw/postgres,p1ai_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "_fnb_pts",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "_poi_bus",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "_wp_tiles",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "address",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "alembic_version",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "assessment",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "assessment_workflow_projection",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "combined_roads",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_answer_revisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_bank_versions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_campaigns",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres,p1_m2_runtime=r/postgres,p1_cq_publisher=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_collection_state",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=arw/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_consent_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_effective_answers",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=arw/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_lifecycle_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_manifest_releases",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=r/postgres,p1_cq_publisher=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_participants",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_presentations",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_question_assignments",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_rejected_answer_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_release_authority_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_render_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_routing_decisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_schema_migrations",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_session_controls",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_sessions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_stimulus_deliveries",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_submission_receipts",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_cases",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_execution_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_execution_grants",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_import_records",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_import_retirements",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_import_runs",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_preview_grants",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "dbg_comp",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "district_age_population",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "district_population",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "district_road_metrics",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "diva_roads",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "dun_income",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_category_cells",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_measurement_snapshots",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_report_readbacks",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_source_units",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "gadm_country",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "gadm_districts",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "gadm_states",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "hh_income_district",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "hh_income_parlimen",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "hies_malaysia_percentile",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "labor_force_statistics_district",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "landscan_2024",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_answer_revisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_assessment_links",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_assessments",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_evaluations",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_findings",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_objective_admissions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_objective_decisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_objective_proposals",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_business_context_builds",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=arw/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_business_contexts",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=arw/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_candidate_owner_reviews",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_candidate_review_assignments",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_clarification_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_confirmation_snapshots",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_confirmed_uncertainties",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_desired_options",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_instrument_versions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=r/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_item_versions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=r/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_measurement_decisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_measurement_specs",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_active_question",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_authorizations",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_candidate_reviews",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_candidates",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres,p1_ee01_runtime=r/postgres,p1_cq_publisher=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_consent_consumptions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres,p1ai_engine=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_consent_grants",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1ai_engine=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_live_question_revisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_recovery_exceptions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_v7_execution_consents",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_v7_pool_decisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_v7_questions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1ai_engine=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_v7_runs",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres,p1ai_engine=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_research_clarifications",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_research_objective_sources",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_research_revisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_restored_v3_justification_decisions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=ar/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_review_events",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_m2_runtime=arw/postgres,p1_ee01_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_review_question_versions",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,p1_ee01_runtime=r/postgres,p1_m2_runtime=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "malaysia_admin_hierarchy",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ml_explanation_cache",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "open_buildings",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "osm2pgsql_properties",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pf_gtfs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pf_pop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pf_road",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pf_transit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "planet_osm_line",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "planet_osm_nodes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "planet_osm_point",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "planet_osm_polygon",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "planet_osm_rels",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "planet_osm_roads",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "planet_osm_ways",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "population_malaysia",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pp_ls_drive10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pp_ls_walk10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pp_wp_drive10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pp_wp_drive15",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pp_wp_walk10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pp_wp_walk15",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_car_iso",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_done",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_hit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_props",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_snap",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_walk_iso",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_walk_poly",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_wd_hit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_wd_hit_x",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_wt_reach",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pr_xdone",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_assign",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_comp_strong",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_comp_und",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_comp_walk",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_edges",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_edges_undir",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_links",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_links_pair",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_nearest_station",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_oneway_rev",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_outlets",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_parking",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_parking_features",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_routes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_snap",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_stations",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_street_parking",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_verts",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_vin",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_vkey",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_vnet_car_dst",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_vnet_car_out",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_vnet_undir",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_vnet_walk",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "psense_vout",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pz_coords",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pz_geo",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pz_landscan",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pz_pop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pz_props",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pz_worldpop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pzu_landscan",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pzu_points",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "pzu_worldpop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "spatial_ref_sys",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,=r/postgres}"
+        },
+        {
+          "nspname": "public",
+          "relname": "state_hies",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "state_population",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "sw_positive_fnb_population_features",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "u955_landscan",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "uf_gtfs",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "uf_pop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "uf_road",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "uf_transit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_calendar",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_calendar_date",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_feed",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_route",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_service_date",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_stop",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_stop_ref",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_stop_snap",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_stop_time",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ug_trip",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "up_ls_drive10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "up_ls_walk10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "up_wp_drive10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "up_wp_drive15",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "up_wp_walk10",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "up_wp_walk15",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_car_iso",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_carnode",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_comp",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_done",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_fac_route",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_fac_service",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_facility",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_hit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_road",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_routes",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_snap",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_stop_dk",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_vdeg",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_walk_iso",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_walk_poly",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_walknode",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_wd_hit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_wd_hit_x",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_wt_reach",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "ur_xdone",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "usense_props",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "user_tokens",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "users",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "public",
+          "relname": "worldpop_2025_constrained",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "recovery_values",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_availability_1849",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_car_iso",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_characteristics_955",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_competitor_category_map",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_competitor_dedupe",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_competitor_features_1849",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_competitor_outlets",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_density_955",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_feature",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_hit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_matrix_1849_recovered",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_parking_audit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_parking_recovery_1849",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_q1_q5_scores_955",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_walk_iso",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_walk_poly",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_wd_hit",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_wd_hit_x",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_worldpop_status",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_wp_overlay",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "rx_wt_reach",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "relname": "status_1849",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "sitewise_analytics",
+          "relname": "subject_features",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "sitewise_analytics",
+          "relname": "transit_stop_reconciliation",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": null
+        },
+        {
+          "nspname": "topology",
+          "relname": "layer",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,=r/postgres}"
+        },
+        {
+          "nspname": "topology",
+          "relname": "topology",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "acl": "{postgres=arwdDxtm/postgres,=r/postgres}"
+        }
+      ],
+      "historical_row_counts": {
+        "m2_assessments": 174,
+        "m2_qg_authorizations": 210,
+        "m2_qg_v7_execution_consents": 167,
+        "m2_restored_v3_justification_decisions": 7
+      },
+      "error": {
+        "type": "MemoryError",
+        "sqlstate": null
+      }
+    }
+  },
+  "reviewed_files": {
+    "A": {
+      "file": "backend\\reports\\cp_report05_20261205\\ROUTING_RUNTIME_ACCESS_PROPOSAL.sql",
+      "sha256": "426c87417413f81f0bf26a274b8db3b5a3ff327591bf6ef880a5f983d66ba8f8"
+    },
+    "B": {
+      "file": "backend\\migrations\\proposed\\20261129_02_routing_design_candidates.sql",
+      "sha256": "259f1bc7a1ce27b087a8a4748ae8039d92c899481ae3177f64e207281cc664f4"
+    },
+    "C": {
+      "file": "backend\\migrations\\proposed\\20261204_01_additional_qg_execution.sql",
+      "sha256": "91c5a3d1b32c39a44f2802297a274f800d6984250dba06a40a2c10c3aad91093"
+    },
+    "C_ROLLBACK": {
+      "file": "backend\\migrations\\proposed\\20261204_01_additional_qg_execution_rollback.sql",
+      "sha256": "4b675eba94eefd6246971c7196eb7b91513aab42bf2088941ca3874e66ceea91"
+    }
+  },
+  "backup_files": [
+    {
+      "name": "20261204T233155Z.dump",
+      "bytes": 10945571181,
+      "mtime_utc": "2026-12-05T00:08:34.384681+00:00",
+      "completion": "UNKNOWN_WITHOUT_SUCCESSFUL_PG_DUMP_EXIT_RECEIPT",
+      "private_configuration_copy_present": true,
+      "toc_exit_code": 0,
+      "toc_readable": true,
+      "note": "Readable TOC does not verify every data block or prove dump completion.",
+      "bytes_at_end_of_check": 10945571181,
+      "growth_during_check": 0,
+      "writer_activity": "NO_GROWTH_OBSERVED_NOT_PROOF_OF_COMPLETION"
+    }
+  ],
+  "routing_configuration": {
+    "dsn_present": false,
+    "expected_database": "",
+    "expected_port": 0
+  },
+  "database_identity": {
+    "database": "Final_Location_Analysis",
+    "port": 5432,
+    "read_only": "on"
+  },
+  "A_roles": [],
+  "A_memberships": [],
+  "B_tables": [
+    {
+      "table": "routing_design_candidates",
+      "exists": false
+    },
+    {
+      "table": "routing_design_rules",
+      "exists": false
+    },
+    {
+      "table": "routing_design_events",
+      "exists": false
+    },
+    {
+      "table": "rd_schema_migrations",
+      "exists": false
+    }
+  ],
+  "C_contract_blockers": [
+    "QG_EXECUTION_CONSENT_VERSION_UNSUPPORTED",
+    "QG_EXECUTION_SLOT_BINDING_SCHEMA_UNSUPPORTED",
+    "QG_EXECUTION_AUTHORITY_VERSION_UNSUPPORTED"
+  ],
+  "C_constraints": [
+    {
+      "conname": "ck_qg_auth_expiry",
+      "definition": "CHECK ((expires_at > issued_at))"
+    },
+    {
+      "conname": "m2_qg_authorizations_assessment_id_not_null",
+      "definition": "NOT NULL assessment_id"
+    },
+    {
+      "conname": "m2_qg_authorizations_assessment_revision_check",
+      "definition": "CHECK ((assessment_revision >= 0))"
+    },
+    {
+      "conname": "m2_qg_authorizations_assessment_revision_not_null",
+      "definition": "NOT NULL assessment_revision"
+    },
+    {
+      "conname": "m2_qg_authorizations_authority_declared",
+      "definition": "CHECK (((objective_decision_id IS NULL) OR ((objective_kind IS NOT NULL) AND (measurement_basis IS NOT NULL))))"
+    },
+    {
+      "conname": "m2_qg_authorizations_authority_present",
+      "definition": "CHECK ((((v7_consent_id IS NULL) AND ((objective_admission_id IS NOT NULL) OR (objective_decision_id IS NOT NULL))) OR ((v7_consent_id IS NOT NULL) AND (objective_admission_id IS NULL) AND (objective_decision_id IS NULL) AND (objective_kind IS NOT NULL) AND ((objective_kind)::text = 'MANDATORY_REGISTRY_OBJECTIVE'::text) AND (measurement_basis IS NOT NULL) AND ((measurement_basis)::text = ANY (ARRAY[('PROPOSED_NOT_CONFIRMED'::character varying)::text, ('APPROVED_SPECIFICATION'::character varying)::text])) AND ((objective_id)::text = ANY (ARRAY[('O01'::character varying)::text, ('O02'::character varying)::text, ('O03'::character varying)::text, ('O04'::character varying)::text, ('O05'::character varying)::text, ('O06'::character varying)::text])) AND (consent_version IS NOT NULL) AND (consent_digest IS NOT NULL))))"
+    },
+    {
+      "conname": "m2_qg_authorizations_authorization_id_not_null",
+      "definition": "NOT NULL authorization_id"
+    },
+    {
+      "conname": "m2_qg_authorizations_confirmation_id_not_null",
+      "definition": "NOT NULL confirmation_id"
+    },
+    {
+      "conname": "m2_qg_authorizations_consent_digest_check",
+      "definition": "CHECK (((consent_digest IS NULL) OR (consent_digest ~ '^[0-9a-f]{64}$'::text)))"
+    },
+    {
+      "conname": "m2_qg_authorizations_consent_pair_check",
+      "definition": "CHECK (((consent_version IS NULL) = (consent_digest IS NULL)))"
+    },
+    {
+      "conname": "m2_qg_authorizations_context_id_not_null",
+      "definition": "NOT NULL context_id"
+    },
+    {
+      "conname": "m2_qg_authorizations_context_packet_hash_check",
+      "definition": "CHECK ((context_packet_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_authorizations_context_packet_hash_not_null",
+      "definition": "NOT NULL context_packet_hash"
+    },
+    {
+      "conname": "m2_qg_authorizations_expires_at_not_null",
+      "definition": "NOT NULL expires_at"
+    },
+    {
+      "conname": "m2_qg_authorizations_issued_at_not_null",
+      "definition": "NOT NULL issued_at"
+    },
+    {
+      "conname": "m2_qg_authorizations_issued_by_not_null",
+      "definition": "NOT NULL issued_by"
+    },
+    {
+      "conname": "m2_qg_authorizations_measurement_basis_check",
+      "definition": "CHECK (((measurement_basis IS NULL) OR ((measurement_id IS NOT NULL) = ((measurement_basis)::text = 'APPROVED_SPECIFICATION'::text))))"
+    },
+    {
+      "conname": "m2_qg_authorizations_objective_admission_id_fkey",
+      "definition": "FOREIGN KEY (objective_admission_id) REFERENCES m2_bdj_objective_admissions(admission_id)"
+    },
+    {
+      "conname": "m2_qg_authorizations_objective_decision_fkey",
+      "definition": "FOREIGN KEY (objective_decision_id, confirmation_id) REFERENCES m2_bdj_objective_decisions(decision_id, confirmation_id)"
+    },
+    {
+      "conname": "m2_qg_authorizations_objective_id_check",
+      "definition": "CHECK ((length(btrim((objective_id)::text)) > 0))"
+    },
+    {
+      "conname": "m2_qg_authorizations_objective_id_not_null",
+      "definition": "NOT NULL objective_id"
+    },
+    {
+      "conname": "m2_qg_authorizations_objective_kind_check",
+      "definition": "CHECK (((objective_kind IS NULL) OR ((objective_kind)::text = ANY (ARRAY[('MANDATORY_REGISTRY_OBJECTIVE'::character varying)::text, ('ADDITIONAL_ASSESSMENT_OBJECTIVE'::character varying)::text]))))"
+    },
+    {
+      "conname": "m2_qg_authorizations_pkey",
+      "definition": "PRIMARY KEY (authorization_id)"
+    },
+    {
+      "conname": "m2_qg_authorizations_prompt_sha256_check",
+      "definition": "CHECK ((prompt_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_authorizations_prompt_sha256_not_null",
+      "definition": "NOT NULL prompt_sha256"
+    },
+    {
+      "conname": "m2_qg_authorizations_prompt_version_not_null",
+      "definition": "NOT NULL prompt_version"
+    },
+    {
+      "conname": "m2_qg_authorizations_purpose_check",
+      "definition": "CHECK (((purpose)::text = 'SYNTHETIC_QG_RESEARCH_EVALUATION'::text))"
+    },
+    {
+      "conname": "m2_qg_authorizations_purpose_not_null",
+      "definition": "NOT NULL purpose"
+    },
+    {
+      "conname": "m2_qg_authorizations_request_id_not_null",
+      "definition": "NOT NULL request_id"
+    },
+    {
+      "conname": "m2_qg_authorizations_scope_check",
+      "definition": "CHECK (((scope)::text = 'QG_FIXED_OPTION_CANDIDATE'::text))"
+    },
+    {
+      "conname": "m2_qg_authorizations_scope_not_null",
+      "definition": "NOT NULL scope"
+    },
+    {
+      "conname": "m2_qg_authorizations_source_fingerprint_check",
+      "definition": "CHECK ((source_fingerprint ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_authorizations_source_fingerprint_not_null",
+      "definition": "NOT NULL source_fingerprint"
+    },
+    {
+      "conname": "m2_qg_authorizations_v7_consent_id_fkey",
+      "definition": "FOREIGN KEY (v7_consent_id) REFERENCES m2_qg_v7_execution_consents(consent_id)"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_assessment_id_fkey",
+      "definition": "FOREIGN KEY (assessment_id) REFERENCES m2_assessments(id)"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_assessment_id_not_null",
+      "definition": "NOT NULL assessment_id"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_assessment_id_request_id_object_key",
+      "definition": "UNIQUE (assessment_id, request_id, objective_id)"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_assessment_revision_check",
+      "definition": "CHECK ((assessment_revision >= 1))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_assessment_revision_not_null",
+      "definition": "NOT NULL assessment_revision"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_check",
+      "definition": "CHECK ((expires_at > granted_at))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_check1",
+      "definition": "CHECK ((((consent_block ->> 'granted_by'::text) = (owner_user_id)::text) IS TRUE))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_check2",
+      "definition": "CHECK ((((consent_block ->> 'consent_digest'::text) = consent_digest) IS TRUE))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_check3",
+      "definition": "CHECK ((((consent_block ->> 'manifest_sha256'::text) = manifest_sha256) IS TRUE))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_check4",
+      "definition": "CHECK ((((consent_block -> 'call'::text) = jsonb_build_object('assessment_id', (assessment_id)::text, 'confirmation_id', (confirmation_id)::text, 'revision', assessment_revision, 'context_id', (context_id)::text, 'bcb_fingerprint', context_packet_hash, 'objective_id', objective_id, 'registry_authority_id', registry_authority_id, 'input_sha256', input_sha256, 'prompt_version', prompt_version, 'prompt_sha256', prompt_sha256, 'model', model, 'endpoint', endpoint, 'quantity', quantity)) IS TRUE))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_confirmation_id_fkey",
+      "definition": "FOREIGN KEY (confirmation_id) REFERENCES m2_confirmation_snapshots(id)"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_confirmation_id_not_null",
+      "definition": "NOT NULL confirmation_id"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_consent_block_check",
+      "definition": "CHECK ((jsonb_typeof(consent_block) = 'object'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_consent_block_check1",
+      "definition": "CHECK (((consent_block @> '{\"granted\": true, \"max_attempts\": 1, \"contract_version\": \"qg-v7-execution-consent/1\", \"automatic_retries\": false}'::jsonb) IS TRUE))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_consent_block_not_null",
+      "definition": "NOT NULL consent_block"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_consent_digest_check",
+      "definition": "CHECK ((consent_digest ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_consent_digest_not_null",
+      "definition": "NOT NULL consent_digest"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_consent_id_not_null",
+      "definition": "NOT NULL consent_id"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_context_id_fkey",
+      "definition": "FOREIGN KEY (context_id) REFERENCES m2_business_contexts(context_id)"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_context_id_not_null",
+      "definition": "NOT NULL context_id"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_context_packet_hash_check",
+      "definition": "CHECK ((context_packet_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_context_packet_hash_not_null",
+      "definition": "NOT NULL context_packet_hash"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_endpoint_not_null",
+      "definition": "NOT NULL endpoint"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_expires_at_not_null",
+      "definition": "NOT NULL expires_at"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_granted_at_not_null",
+      "definition": "NOT NULL granted_at"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_input_sha256_check",
+      "definition": "CHECK ((input_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_input_sha256_not_null",
+      "definition": "NOT NULL input_sha256"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_manifest_sha256_check",
+      "definition": "CHECK ((manifest_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_manifest_sha256_not_null",
+      "definition": "NOT NULL manifest_sha256"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_model_not_null",
+      "definition": "NOT NULL model"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_objective_id_check",
+      "definition": "CHECK ((objective_id = ANY (ARRAY['O01'::text, 'O02'::text, 'O03'::text, 'O04'::text, 'O05'::text, 'O06'::text])))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_objective_id_not_null",
+      "definition": "NOT NULL objective_id"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_owner_user_id_not_null",
+      "definition": "NOT NULL owner_user_id"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_pkey",
+      "definition": "PRIMARY KEY (consent_id)"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_prompt_sha256_check",
+      "definition": "CHECK ((prompt_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_prompt_sha256_not_null",
+      "definition": "NOT NULL prompt_sha256"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_prompt_version_not_null",
+      "definition": "NOT NULL prompt_version"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_quantity_check",
+      "definition": "CHECK (((quantity >= 1) AND (quantity <= 20)))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_quantity_not_null",
+      "definition": "NOT NULL quantity"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_registry_authority_id_check",
+      "definition": "CHECK ((registry_authority_id ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_registry_authority_id_not_null",
+      "definition": "NOT NULL registry_authority_id"
+    },
+    {
+      "conname": "m2_qg_v7_execution_consents_request_id_not_null",
+      "definition": "NOT NULL request_id"
+    },
+    {
+      "conname": "uq_qg_auth_request",
+      "definition": "UNIQUE (assessment_id, request_id)"
+    }
+  ],
+  "C_restored_decision_columns": [],
+  "C_functions": []
+}

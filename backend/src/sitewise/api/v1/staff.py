@@ -1681,6 +1681,33 @@ def list_security_audit(
     )
 
 
+@router.get("/audit/login-history")
+def list_login_history(
+    admin: AdminMfaUser,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=200),
+    search: str = Query(default="", max_length=120),
+    role: str = Query(default="all", max_length=40),
+    period: str = Query(default="all", pattern="^(all|today|7d|30d)$"),
+) -> dict:
+    """Successful sign-ins only — the read-only Login History source.
+
+    ADDITIVE: `GET /audit` (dashboard) and `GET /audit/security` keep their
+    exact contracts. Authorization is identical: an authenticated
+    administrator with completed MFA. Every filter and pagination happens
+    server-side on `auth.audit_log_entries`; an unreadable source returns an
+    explicit unavailable state, never empty or fabricated rows.
+    """
+    return security_audit.list_login_history(
+        _admin_service(),
+        page=page,
+        page_size=page_size,
+        search=search,
+        role=role,
+        period=period,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Staff self-service: assigned listings + verification findings
 # ---------------------------------------------------------------------------

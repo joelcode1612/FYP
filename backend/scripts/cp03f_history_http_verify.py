@@ -39,9 +39,9 @@ def _m2_dsn() -> str:
     explicit = os.environ.get("ACTIVITY_HISTORY_DB_URL")
     if explicit:
         return explicit
-    url = settings.m2_database_url.get_secret_value()
+    url = settings.database_url
     if not url:
-        raise SystemExit("M2_DATABASE_URL is not configured")
+        raise SystemExit("DATABASE_URL is not configured")
     return url
 
 

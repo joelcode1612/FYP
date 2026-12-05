@@ -150,7 +150,11 @@ class PersistedBusinessContextService:
 
     @staticmethod
     def _select(unit, selection, actor, *, initialize_build=True):
-        assessment = unit.m2.get_assessment_for_update(selection.assessment_id, actor.user_id)
+        # Construction serializes changes; reproduction is a read within the
+        # store's REPEATABLE READ snapshot and must also work in READ ONLY mode.
+        read_assessment = (unit.m2.get_assessment_for_update if initialize_build
+                           else unit.m2.get_assessment)
+        assessment = read_assessment(selection.assessment_id, actor.user_id)
         if assessment is None:
             raise NotFoundError('Assessment not found.')
         if (assessment['revision'] != selection.revision or

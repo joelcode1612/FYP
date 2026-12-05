@@ -57,13 +57,10 @@ def prepare(engine, *, actor_id,assessment_id,expected_revision=None):
 def segment_interest_linkage(questions):
     """Question-version linkage only; never infer verified segment membership."""
     o6=[q for q in questions if q.get('objective_id')=='O06']
-    support=[q for q in o6 if q.get('question_purpose')=='EXPLORATION' and
-        {'OFFICE_WORKER','VISITOR','BOTH','NEITHER','PREFER_NOT_TO_SAY'}==
-        {o['code'] for o in (q.get('v7_question') or {}).get('options',[])}]
-    interest=[q for q in o6 if q.get('question_purpose')=='VALIDATION' and
-        {'VERY_INTERESTED','SOMEWHAT_INTERESTED','NEITHER_INTERESTED_NOR_UNINTERESTED',
-         'SOMEWHAT_UNINTERESTED','NOT_AT_ALL_INTERESTED'}==
-        {o['code'] for o in (q.get('v7_question') or {}).get('options',[])}]
+    # Roles are the reviewed purposes of exact confirmed versions, not a
+    # historical fixture's OFFICE_WORKER/VISITOR code vocabulary.
+    support=[q for q in o6 if q.get('question_purpose')=='EXPLORATION']
+    interest=[q for q in o6 if q.get('question_purpose')=='VALIDATION']
     if len(support)!=1 or len(interest)!=1:
         return {'O06':{'state':'QUESTION_LINKAGE_PENDING','support_question_count':len(support),
             'interest_question_count':len(interest),'verified_segment_claim_authorized':False}}
@@ -73,8 +70,9 @@ def segment_interest_linkage(questions):
         'identification_question':{'id':support[0]['candidate_id'],'version':digest(support[0]['v7_question'])},
         'interest_question':{'id':interest[0]['candidate_id'],'version':digest(interest[0]['v7_question'])},
         'join_scope':'SAME_PINNED_RESPONDENT_SESSION','membership_basis':'SELF_REPORTED',
-        'nonresponse_code':'PREFER_NOT_TO_SAY','overlap_code':'BOTH',
-        'overlap_policy':'Do not add OFFICE_WORKER and VISITOR group totals as disjoint populations.',
+        'nonresponse_code':next(iter((support[0]['v7_question'].get('measurement_rules') or {}).get('non_substantive_codes',[])),None),
+        'overlap_code':('BOTH' if any(o['code']=='BOTH' for o in support[0]['v7_question'].get('options',[])) else None),
+        'overlap_policy':'Use the exact reviewed membership codebook; no external membership inference.',
         'verified_segment_claim_authorized':False,'measurements_authorized':False}}
 
 

@@ -1,0 +1,72 @@
+# Existing QG recovery reconciliation and reuse audit
+
+Architecture is frozen. Retain the current questionnaire definitions, six permanent and approved additional objectives, BCB, QG V7 surfaces, Adaptive Design Selection, EGD-CS, deterministic routing, EE-01, database schema and report architecture. No fixed-question classification/coverage architecture is introduced. This audit performed no generation dispatches, consent grants, historical record resets or schema/security changes.
+
+## Existing implementation inventory and history
+
+Branch merge_jed_branch_2; HEAD c71e53c9c4a37de1a00a645b8b97a14eaca6a3a3 (final_stage_V1, 4 December). Recent tracked history also includes a3628971 and d2f65bfc. All eleven owner-named files exist. Seven are tracked at HEAD and modified; qg_recovery.py, its two recovery test files and stage4_generation_report_test.dart are currently working-only files. They were preserved. Their absence from Git history does not mean the implementation is absent. RECOVERY_REUSE_INVENTORY.json records exact paths, hashes, tracked status and per-file history.
+
+HEAD contains the earlier individual generator, status reader and consent-v1 baseline; current uncommitted files contain the substantially implemented bounded recovery/consent-v2/Stage 4 report. Git cannot independently reconstruct an uncommitted checkpoint before the recent corrections. Attribution of the recent changes below uses this conversation's actual edits as well as HEAD comparisons; the whole dirty diff is not attributed to this agent.
+
+- qg_recovery.py: existing four dispositions, failure categorization/feedback, per-objective remaining quantities, recovery target planning, round-stop decision and Budget class. Recent accounting extended this same Budget class with reserve/reconcile; it did not create a parallel budget service.
+- legacy_qg_generation.py: active individual provider dispatcher and the single authoritative automatic recovery loop, bounded by the existing helpers; unique campaign/round/slot artifacts and revision/authority revalidation.
+- qg_v7_execution.py: existing qg-v7-execution-consent/2 disclosure/grant/issue, distinct slots for initial and two recovery rounds, one-way single-use authority. No new consent implementation was added by this audit.
+- qg_generation_status.py: existing owner-bound status and campaign restoration. Recent changes preserve unknown outcomes and reconstruct cumulative durable attempts rather than trusting success-only counters.
+- test_qg_recovery.py / test_cp_qg_recovery_generation.py: existing classification/budget/loop regressions; recent failure accounting and mixed-purpose tests extend these.
+- qg_generation_api.dart: existing status transport and QgRecoveryReport parser, including nested accounting rounds.
+- stage4_development_notifier.dart: existing authoritative status restoration, no repeat request when unresolved, and generation-result/consent/pool orchestration.
+- stage_four_question_development.dart / existing CSS: existing read-only recovery/yield/failure report and one Generate action. No report redesign was made.
+- stage4_generation_report_test.dart: existing real-component report checks. No second report or Generate control was added.
+
+## Responsibility reconciliation matrix
+
+| Responsibility | Existing implementation | Recent correction | Compatibility | Required action |
+| --- | --- | --- | --- | --- |
+| Active generation pathway | API dispatches legacy_qg_generation.generate; service qg_v7_generation.generate immediately refuses as deactivated | None | REUSE_EXISTING | Retain active pathway; do not reactivate alternate implementation. |
+| Automatic recovery loop | Single while-loop in active generator; initial plus at most two recoveries | None | REUSE_EXISTING | No additional recovery implementation necessary. |
+| Failure classification | qg_recovery.classify with COMPLETE/RECOVERABLE/TERMINAL/RECONCILE_FIRST; feedback reused by loop/report | Status consumes the same classifier for unknown outcomes | COMPATIBLE | Retain one active classifier. Other historical BDJ/manual classifiers are not the active automatic QG loop. |
+| Atomic call/output reservations | Existing Budget and consent/authorization reservation | Same Budget reserves atomically before durable consent spend; finally reconciles every attempted/failure path | ALREADY_CORRECTED | Reuse; unknown output usage retains the full reservation. |
+| Compatibility charge helper | Budget.charge exists for earlier fixture callers | Production dispatcher uses reserve/reconcile on that same Budget | COMPATIBLE | Not a second production budget; preserve compatibility rather than reimplement it. |
+| Timeout accounting | Historical attempted calls could be omitted from success-only budget charging | Calls retained on timeout/failure; durable authorizations reconstruct historical attempts | ALREADY_CORRECTED | Preserve all ten consumed attempts; do not refund unknown calls. |
+| Durable/restart reconstruction | Existing authorization, consent, run and artifact stores | Additive dispatch_accounting reads the same records across the bound context | COMPATIBLE | Keep original erroneous historical summary immutable and expose corrected derived counts. |
+| Unknown provider outcomes | Existing loop stops RECONCILE_FIRST | Status no longer treats an unknown failure receipt as resolution | ALREADY_CORRECTED | Seven local holds remain; no automatic redispatch or fallback. |
+| Successful question preservation | Loop accumulates persisted IDs/yields and retains results on refused recovery | No replacement | REUSE_EXISTING | Existing tests cover expiry/revision/partial results. |
+| Outstanding measurement purposes | Existing per-objective shortfall plus failed-purpose list | Found list accumulated historical failures, so a later round could repeat an already successful purpose | REQUIRES_MINIMAL_FIX → ALREADY_CORRECTED | Clear failed_purposes before processing the current round's verdicts. Reproduced incorrect VALIDATION retry; regression now recovers only outstanding EXPLORATION. |
+| Slot/campaign identity | UUID campaign, round/ordinal/objective/purpose-bound consent, unique authority and context checks | No replacement | REUSE_EXISTING | Preserve expiry, scope, revision and consumed-authority checks. |
+| Questions versus dispatches | Existing maximum_questions differs from max_calls; up to 3 dispatch slots per initial requirement | No replacement | REUSE_EXISTING | Eleven remains a maximum requirement count, never thirty-three questions. |
+| Cumulative owner ceiling | Existing budget enforces the manifest/campaign ceiling | Durable cumulative consumption is now visible | MISSING automatic cross-campaign owner-limit enforcement | Before any newly consented campaign, cap the existing preview/consent/dispatcher using ten retained attempts: at most 23 further dispatches within 33 total. Current unresolved gate prevents execution; do not treat a new campaign's own ceiling as fresh owner authority. No new budget system is proposed. |
+| Citation grounding | Compact schema made citation field optional although validator requires it for DRAFT | Required compact citation field; existing grounding validator unchanged | ALREADY_CORRECTED | Reuse; do not retrofit citations into rejected historical output. |
+| O06 target segment | Existing declared-segment input plus hardcoded Students instruction | Removed stale example; uses currently declared segment (Office workers) | ALREADY_CORRECTED | Preserve exact revision/BCB binding; no new objective or measurement architecture. |
+| Stage 4 persisted report | Existing status transport/parser/component/CSS | Found status wrapper overwrote nested yield and recovery-round metadata with null/zero | REQUIRES_MINIMAL_FIX → ALREADY_CORRECTED | Read existing nested accounting values as fallback. No frontend redesign or second report. |
+| Legacy explicit recovery | qg_authorization.recovery_of / m2_qg_recovery_exceptions | No change or reuse to bypass V7 | CONFLICTING if repurposed for this campaign | Existing mechanism expects objective_decision_id-bound legacy consent; all ten current attempts have v7_consent_id and no objective_decision_id. Table presence does not establish applicability. |
+| Abandoning an unrecoverable V7 outcome | No active V7 receipt/owner-acknowledgement operation found | None implemented | MISSING | Obtain provider evidence or an explicit owner decision for a minimal in-place acknowledgement correction; do not silently clear UNKNOWN. |
+
+No duplicate recovery service, automatic retry loop, consent architecture, budget service or Stage 4 report was created. The established implementation is sufficient for bounded automatic recovery of recoverable failures; it is not an existing governed abandonment mechanism for these unknown outcomes.
+
+## Critical invariants and verification
+
+The active loop calls the existing classify/next_round/recovery_targets, never grants consent during recovery and only resolves already granted per-round slots through issue. qg_attempt.reserve still atomically consumes consent and authorization in one transaction. Concurrent Budget reservations, timeout/failure charging, expiry, revision changes, preserved partial results and unique campaign IDs are covered by the targeted existing-generator tests.
+
+This audit first reproduced five failing assertions: one wrong-purpose retry and four nested-status restoration failures. After the two minimal corrections, **34 targeted backend tests passed** (RECOVERY_REUSE_TARGETED_TESTS.log). The targeted Dart command `dart test test/stage4_generation_report_test.dart test/stage4_actual_readback_test.dart --reporter expanded` passed **10 tests**; the latter is an existing recorded-readback test, not current live browser acceptance. No attempt was made to reproduce the previously reported 395 backend / 113 Dart totals. The prior 173 checks remain historical evidence from the preceding turn, not a fresh total for this audit.
+
+Fresh database audit confirms revision 14 and ten existing V7-bound authorizations, zero legacy objective_decision_id bindings, zero saved generated questions and seven locally unresolved provider outcomes. Existing m2_qg_recovery_exceptions is present, but its legacy contract does not clear this V7 hold. No table/role/policy/migration was changed.
+
+## New provider evidence — one identified request
+
+Recovered chatcmpl-4346ba4e3a7a42459aa7d7de63c8cc70 from slot 2's truncated local envelope. A documented read-only `GET /api/verify/<id>` returned HTTP 200/found=true, ok=true, requested/upstream model deepseek-v4.1-flash-1017, tokens_out=4000, tokens_in=1850, cache_read_tokens=4096 and a timestamp of 05:57:11 UTC on 5 December. This proves provider execution for that request, not a saved/valid question or a complete bill. No generation endpoint was called. Local receipt was not overwritten; all ten attempts stay consumed. See PROVIDER_READONLY_VERIFICATION.json.
+
+The other six unknown attempts have no locally recorded provider ID. UNKNOWN_PROVIDER_LOOKUP_MANIFEST.json lists all seven affected authorizations, objectives, purposes, start/end timestamps and the one recovered provider ID. The official provider documentation describes Usage request history/logs and the read-only verifier: https://tokenharbor.ai/faq and https://tokenharbor.ai/verify. Public verification returns metadata only, not missing answer content. Account-specific Usage export is still needed for the six unidentifiable requests. No authenticated provider-history connector is available in this session.
+
+Local status remains UNKNOWN / unresolved=true / 7 local unknown receipts. New provider observation is preserved separately; it does not assert seven provider executions are still entirely unknown. One is now independently confirmed executed; six still lack provider outcome evidence. No failed/successful/uncharged reclassification was fabricated.
+
+## Exact next action / recovery decision
+
+Preferred: reconcile TokenHarbor Usage records for 13:56–13:58 Malaysia time (05:56–05:58 UTC), 5 December, using the lookup manifest. Bind each provider observation to its actual authorization and retain usage/cost unavailability explicitly. Recover any real complete output only through the unchanged schema/grounding validator, never by completing partial JSON or inventing questions.
+
+If those records are unavailable, an owner statement alone currently has no executable V7 abandonment operation to record it. The exact decision required is whether to authorize a **minimal correction of the existing V7 status/preview/consent path** to record an explicit owner acknowledgement of these seven named local holds (including the one known-executed/lost-output request), retaining original outcomes, historical receipts, consumed grants and any unknown cost. Acknowledgement must mean “do not wait for unrecoverable output before separately authorized recovery,” never “request failed,” “request was free” or “consent is reusable.” Reuse existing schema/records only; if that is not possible under current constraints, stop rather than add a new store.
+
+The same decision must require the existing envelope/dispatcher to retain all ten attempts against the unchanged 33 cumulative ceiling, so fresh dispatch authority is no more than 23 and generation slots no more than 11. Exact fresh quantities and consent remain subject to existing reviewed measurement requirements. No acknowledgement, grant, new envelope or dispatch has been created by this audit. This is the genuine unresolved recovery decision, not a request to reapprove already authorized ordinary development.
+
+After valid reconciliation/acknowledgement and the cumulative-bound compatibility correction: use the existing generator and consent mechanism, confirm valid pool, proceed continuously through actual Adaptive Design Selection → EGD-CS → adopted routing → persisted questionnaire → prepared integrated journey driver → customer application verification/screenshots. No additional recovery implementation or architecture redesign is needed for that workflow.
+
+OR-01: running environment preserved and refreshed only to load actual fixes. OR-02: reuse/correction/provider evidence REVIEW_AVAILABLE, recovery blocked. OR-03/04: actual design/catalogue pending pool. OR-05: no actual customer questionnaire yet. OR-06: targeted tests pass; actual persisted journey and downstream acceptance pending. CP12 remains IN_PROGRESS and CP13–CP16 are not complete.

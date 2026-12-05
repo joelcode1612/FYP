@@ -51,18 +51,8 @@ INSTRUMENT_CODE = ACTIVE_M2_CODE
 
 
 def default_instrument_code() -> str:
-    """An optional deployment override may only select the active instrument."""
-    from sitewise.core.config import settings
-
-    configured = (getattr(settings, "m2_default_instrument_code", "") or "").strip()
-    if configured and configured != ACTIVE_M2_CODE:
-        raise AssessmentLinkError(
-            "LEGACY_M2_INSTRUMENT_RETIRED",
-            "The configured M2 instrument is retired. Select Restored V3.",
-            status_code=409,
-        )
+    """The authoritative active-instrument policy is the only selector."""
     return ACTIVE_M2_CODE
-
 
 class AssessmentLinkError(Exception):
     """A refusal with a stable code the API layer can map to a status."""

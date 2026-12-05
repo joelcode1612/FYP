@@ -649,7 +649,7 @@ class _ProviderPropertyDetailMobilePageState
                     ),
                 ],
                 const SizedBox(height: 20),
-                if (data.agent case final agent?)
+                if (data.agent != null)
                   ProviderCardActions(
                     actions: [
                       ProviderCardAction(
@@ -658,17 +658,14 @@ class _ProviderPropertyDetailMobilePageState
                             : 'Inspect property',
                         icon: Icons.fact_check_outlined,
                         onPressed: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => ProviderAgentInspectionPanel(
-                                propertyId: listing.id,
-                                listing: listing,
-                                inspectionDetail: agent,
-                                readOnly: listing.lockedForEditing,
-                              ),
-                            ),
+                          // ONE verification screen per property. Replacing the
+                          // detail route avoids stacking a second inspection
+                          // page (and a second Scaffold) on top of this one;
+                          // back returns to the list the Agent came from.
+                          await Navigator.of(context).pushReplacementNamed(
+                            '/provider/inspection',
+                            arguments: '${listing.id}',
                           );
-                          if (mounted) await _load();
                         },
                         emphasis: ProviderCardActionEmphasis.primary,
                       ),

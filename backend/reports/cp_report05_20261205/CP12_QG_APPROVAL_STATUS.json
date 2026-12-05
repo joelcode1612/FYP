@@ -1,0 +1,29 @@
+{
+  "status": "SUPERSEDED_HOLD_FIXED_REUSE_CP13B_V2_AND_USD_BUDGET",
+  "executed": false,
+  "manifest_sha256": "1d886973e931f4165ba8aab2b82b121adab7abc43831ba722d56c112c556b075",
+  "requested_questions": 8,
+  "executable_maximum_questions": 6,
+  "held_objectives": [
+    "AO01",
+    "AO03"
+  ],
+  "execution_limits": {
+    "maximum_output_tokens": 4000,
+    "maximum_input_bytes": 64000,
+    "timeout_seconds": 30,
+    "maximum_concurrency": 6,
+    "maximum_recovery_rounds": 2,
+    "automatic_retries": false,
+    "initial_provider_calls": 6,
+    "maximum_provider_calls": 18,
+    "maximum_total_tokens": 72000,
+    "maximum_questions": 6,
+    "budget_basis": "PROVIDER_CALLS_AND_OUTPUT_TOKENS",
+    "spending_limit_enforced": true
+  },
+  "additional_objectives_executable": false,
+  "maximum_cost": null,
+  "note": "No consent created. Readiness for six executable requests does not resolve two held additional-objective requests.",
+  "superseded_by_proposal_sha256": "e870aabee685a08035da08ffec2a654f5438ae6ef7cf7b0fd264b443393588a5"
+}

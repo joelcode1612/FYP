@@ -1,0 +1,205 @@
+{
+  "proposal_sha256": "e870aabee685a08035da08ffec2a654f5438ae6ef7cf7b0fd264b443393588a5",
+  "proposal": {
+    "contract_version": "qg-review-preparation/1",
+    "status": "HOLD_NOT_AN_EXECUTION_CONSENT",
+    "prepared_date_local": "2026-12-05",
+    "paid_execution_enabled": false,
+    "consent_created": false,
+    "binding": {
+      "assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+      "revision": 14,
+      "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "bcb_fingerprint": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+      "context_packet_hash": null
+    },
+    "required_objectives": [
+      "O01",
+      "O02",
+      "O03",
+      "O04",
+      "O05",
+      "O06",
+      "AO01",
+      "AO03"
+    ],
+    "question_plan": [
+      {
+        "objective_id": "O01",
+        "quantity": 1,
+        "purposes": [
+          "VALIDATION"
+        ],
+        "roles": [
+          "CORE_CONCEPT_INTEREST"
+        ]
+      },
+      {
+        "objective_id": "O02",
+        "quantity": 1,
+        "purposes": [
+          "VALIDATION"
+        ],
+        "roles": [
+          "CORE_PRODUCT_PREFERENCE"
+        ]
+      },
+      {
+        "objective_id": "O03",
+        "quantity": 1,
+        "purposes": [
+          "EXPLORATION"
+        ],
+        "roles": [
+          "PRICE_INFORMATION_EXPLORATION_NOT_EXACT_OFFER_ACCEPTANCE"
+        ]
+      },
+      {
+        "objective_id": "O04",
+        "quantity": 1,
+        "purposes": [
+          "VALIDATION"
+        ],
+        "roles": [
+          "CORE_SERVICE_PREFERENCE"
+        ]
+      },
+      {
+        "objective_id": "O05",
+        "quantity": 1,
+        "purposes": [
+          "VALIDATION"
+        ],
+        "roles": [
+          "CORE_EXPERIENCE_PREFERENCE"
+        ]
+      },
+      {
+        "objective_id": "O06",
+        "quantity": 2,
+        "purposes": [
+          "EXPLORATION",
+          "VALIDATION"
+        ],
+        "roles": [
+          "SELF_REPORTED_SEGMENT_SUPPORT",
+          "SEGMENT_INTEREST"
+        ]
+      },
+      {
+        "objective_id": "AO01",
+        "quantity": 2,
+        "purposes": [
+          "EXPLORATION",
+          "VALIDATION"
+        ],
+        "intent_ids": [
+          "AO01-I01",
+          "AO01-I02"
+        ],
+        "roles": [
+          "ALTERNATIVE_IDENTIFICATION_SUPPORT",
+          "COMPARATIVE_CHOICE_CORE"
+        ]
+      },
+      {
+        "objective_id": "AO03",
+        "quantity": 2,
+        "purposes": [
+          "VALIDATION",
+          "EXPLORATION"
+        ],
+        "intent_ids": [
+          "AO03-I01",
+          "AO03-I02"
+        ],
+        "roles": [
+          "PERCEIVED_ACCESS_CORE",
+          "SPECIFIC_PERCEIVED_BARRIERS"
+        ]
+      }
+    ],
+    "quantities": {
+      "baseline_no_reuse_new_questions_proposed": 11,
+      "fixed_items_activated": 0,
+      "verified_fixed_reuse_substitutions": 0,
+      "final_generation_quantity": null,
+      "current_dispatchable_requests": 0,
+      "final_quantity_condition": "Finalize exact approved reusable question versions, semantics and adapters; generate only remaining distinct intents. Do not count supporting items as core evidence."
+    },
+    "recovery": {
+      "maximum_recovery_rounds_after_initial": 2,
+      "maximum_total_dispatches_per_unfilled_slot": 3,
+      "maximum_transport_retries": 0,
+      "initial_requests_no_reuse": 11,
+      "maximum_requests_no_reuse": 33,
+      "maximum_unique_new_questions": 11,
+      "recovery_only_for_remaining_shortfall": true
+    },
+    "provider": {
+      "endpoint": "https://tokenharbor.ai/v1/chat/completions",
+      "model": "deepseek-v4.1-flash-1017",
+      "output_tokens_per_call": 4000,
+      "input_bytes_per_call_existing_limit": 64000,
+      "timeout_seconds": 30,
+      "maximum_concurrency_proposed": 6
+    },
+    "monetary_budget": {
+      "currency": "USD",
+      "proposed_maximum_total": "1.00",
+      "authorized_maximum_total": "0.00",
+      "owner_approved": false,
+      "enforcement_status": "NOT_IMPLEMENTED_EXECUTION_HELD",
+      "rate_basis": {
+        "uncached_input_per_million": "0.30",
+        "output_per_million": "1.20",
+        "discounts_or_cache_savings_assumed": false,
+        "source": "https://tokenharbor.ai/models/deepseek-v4.1-flash-1017",
+        "verified_date_local": "2026-12-05",
+        "basis_note": "Conservative standard published rates; current promotional rates may be lower. Reverify actual account/rates before consent."
+      },
+      "planning_estimate_assumptions": {
+        "input_tokens_per_call": 12000,
+        "output_tokens_per_call": 2000,
+        "empirically_measured": false
+      },
+      "estimated_initial_cost": "0.06600000",
+      "estimated_all_recovery_calls_at_typical_size": "0.19800000",
+      "planning_envelope": {
+        "assumed_max_input_tokens_per_call": 65536,
+        "max_output_tokens_per_call": 4000,
+        "cost_for_all_max_calls": "0.80720640",
+        "is_guaranteed_billing_bound": false,
+        "limitation": "Byte limits are not a verified provider-token upper bound. Hidden/framing/billed reasoning, rate changes and account fees require verification. USD cap requires pre-dispatch reservation and reconciliation, not only an estimate."
+      }
+    },
+    "execution_blockers": [
+      "FIXED_ITEM_APPROVAL_AND_REUSE_DECISION_PENDING",
+      "FIXED_BANK_TO_CONFIRMED_POOL_ADAPTER_NOT_IMPLEMENTED",
+      "QG_EXECUTION_CONSENT_VERSION_UNSUPPORTED",
+      "QG_EXECUTION_SLOT_BINDING_SCHEMA_UNSUPPORTED",
+      "QG_EXECUTION_AUTHORITY_VERSION_UNSUPPORTED",
+      "QG_ADDITIONAL_EXECUTION_CONSENT_SCHEMA_UNSUPPORTED",
+      "QG_ADDITIONAL_EXECUTION_AUTHORITY_SCHEMA_UNSUPPORTED",
+      "HARD_MONETARY_BUDGET_GUARD_REQUIRED",
+      "FRESH_EXACT_RUNTIME_MANIFEST_AND_OWNER_CONSENT_REQUIRED"
+    ],
+    "proposal_migration_hashes": {
+      "20261129_02_routing_design_candidates.sql": "259f1bc7a1ce27b087a8a4748ae8039d92c899481ae3177f64e207281cc664f4",
+      "20261204_01_additional_qg_execution.sql": "91c5a3d1b32c39a44f2802297a274f800d6984250dba06a40a2c10c3aad91093",
+      "20261204_01_additional_qg_execution_rollback.sql": "4b675eba94eefd6246971c7196eb7b91513aab42bf2088941ca3874e66ceea91"
+    },
+    "supersedes_for_consent": "1d886973e931f4165ba8aab2b82b121adab7abc43831ba722d56c112c556b075",
+    "does_not_authorize": [
+      "migration",
+      "new_grants",
+      "paid_execution",
+      "question_approval",
+      "routing_policy_adoption",
+      "synthetic_persistence",
+      "production_fielding",
+      "report_admission"
+    ]
+  }
+}

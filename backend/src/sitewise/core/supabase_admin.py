@@ -350,6 +350,57 @@ class SupabaseAdminService:
             )
         return response.json() if response.content else {}
 
+    def admin_audit_log(
+        self,
+        *,
+        query: str | None = None,
+        page: int = 1,
+        per_page: int = 200,
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Read ``auth.audit_log_entries`` through GoTrue's admin API.
+
+        Hosted Supabase PostgREST does not expose the ``auth`` schema, so a
+        service-role ``client.schema('auth').table('audit_log_entries')``
+        query cannot work. GoTrue's documented admin endpoint is the supported
+        read path with the service key and needs no project schema change.
+
+        Returns ``(rows, X-Total-Count)``. Only coarse ``query`` scopes
+        (``author:``, ``action:``, ``type:``) are supported by GoTrue, so exact
+        filters are applied by the caller. No payload or key is logged.
+        """
+        url = f"{settings.supabase_url.rstrip('/')}/auth/v1/admin/audit"
+        params: dict[str, Any] = {"page": page, "per_page": per_page}
+        if query:
+            params["query"] = query
+        headers = {
+            "apikey": settings.supabase_secret_key,
+            "Authorization": f"Bearer {settings.supabase_secret_key}",
+        }
+        try:
+            response = httpx.get(
+                url,
+                params=params,
+                headers=headers,
+                timeout=settings.supabase_admin_timeout_seconds,
+            )
+        except httpx.HTTPError as exc:
+            raise AuthUnavailableError(
+                "The authentication service is temporarily unavailable."
+            ) from exc
+        if response.status_code >= 400:
+            raise SupabaseAdminError(
+                f"GoTrue admin audit call failed ({response.status_code})."
+            )
+        rows = response.json() if response.content else []
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise SupabaseAdminError("GoTrue admin audit returned an unreadable payload.")
+        raw_total = response.headers.get("X-Total-Count", str(len(rows)))
+        try:
+            total = int(raw_total)
+        except (TypeError, ValueError):
+            total = len(rows)
+        return rows, total
+
     # ------------------------------------------------------------------
     # Authoritative identity rows (public.users in the Supabase DB)
     # ------------------------------------------------------------------

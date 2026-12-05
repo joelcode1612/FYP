@@ -212,6 +212,18 @@ def objectives(assessment_id: UUID, confirmation_id: UUID, context_id: UUID,
     from sitewise.project1.additional_measurement_intents import coverage
     from sitewise.project1.qg_v7_input import load_confirmed_context
     intent_packet = load_confirmed_context(engine, actor_id=user.user_id, assessment_id=assessment_id)['packet']
+    prior_questions = qg_v7_store.read(engine, actor_id=user.user_id, assessment_id=assessment_id)['questions']
+    def intent_coverage(objective):
+        intents = coverage(objective, intent_packet)
+        for intent in intents:
+            approved = [q for q in prior_questions if q['state']=='APPROVED'
+                and q['question_json'].get('measurement_intent_id')==intent['intent_id']
+                and str(q['confirmation_id'])==str(confirmation_id)
+                and int(q['assessment_revision'])==int(provenance['revision'])]
+            intent['approved_question_count'] = len(approved)
+            intent['direct_measurement_count'] = len(approved) if intent['direct_construct_measurement'] else 0
+            intent['coverage_status'] = 'APPROVED_ITEM' if approved else 'NO_APPROVED_ITEM'
+        return intents
     rows = []
     from sitewise.services.qg_v7_execution import objective_execution_blockers
     with engine.connect() as conn:
@@ -240,7 +252,7 @@ def objectives(assessment_id: UUID, confirmation_id: UUID, context_id: UUID,
                          and (o.measurement_ready or o.exploration_ready)
                          and o.objective_id not in holds),
             'execution_consent_required': True,
-            'measurement_intents': coverage(o, intent_packet),
+            'measurement_intents': intent_coverage(o),
             'decision_ref': o.decision_ref,
             'approval_provenance':o.authorization_provenance,
         })

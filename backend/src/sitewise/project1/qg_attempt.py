@@ -94,6 +94,16 @@ def reserve(engine, *, actor_id, authorization_id, assessment_id,
             """), {'a':str(assessment_id),'u':str(actor_id),'r':int(assessment_revision)}).first()
             if not locked:
                 raise WorkflowHeld('QG_V7_CURRENT_CONTEXT_REQUIRED')
+            # The assessment row above serializes cumulative consumption across workers.
+            block=conn.execute(text('SELECT consent_block FROM public.m2_qg_v7_execution_consents WHERE consent_id=:id'),
+                {'id':str(v7_consent_id)}).scalar() or {}
+            ack=block.get('recovery_acknowledgement')
+            if ack:
+                used=conn.execute(text('''SELECT count(*) FROM public.m2_qg_authorizations
+                    WHERE assessment_id=:a AND confirmation_id=:c AND issued_by=:u
+                    AND consumed_at IS NOT NULL'''),{'a':str(assessment_id),'c':str(confirmation_id),'u':str(actor_id)}).scalar_one()
+                if used>=int(ack['cumulative_dispatch_ceiling']):
+                    raise WorkflowHeld('QG_CUMULATIVE_DISPATCH_LIMIT_REACHED')
             reserved = conn.execute(text("""
                 UPDATE public.m2_qg_v7_execution_consents g SET consumed_at=now()
                  FROM public.m2_qg_authorizations a
@@ -106,7 +116,7 @@ def reserve(engine, *, actor_id, authorization_id, assessment_id,
                    AND a.assessment_id=g.assessment_id AND a.confirmation_id=g.confirmation_id
                    AND a.assessment_revision=g.assessment_revision AND a.issued_by=g.owner_user_id
                    AND a.objective_id=g.objective_id
-                   AND a.restored_decision_id IS NOT DISTINCT FROM g.restored_decision_id
+                   AND (to_jsonb(a)->>'restored_decision_id') IS NOT DISTINCT FROM (to_jsonb(g)->>'restored_decision_id')
                    AND a.context_id=g.context_id AND a.context_packet_hash=g.context_packet_hash
                    AND a.prompt_sha256=g.prompt_sha256 AND a.consent_digest=g.consent_digest
                    AND EXISTS (SELECT 1 FROM public.m2_business_context_builds b

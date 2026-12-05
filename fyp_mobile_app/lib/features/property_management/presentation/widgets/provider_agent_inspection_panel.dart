@@ -83,6 +83,10 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   final GlobalKey _detailsKey = GlobalKey();
   final GlobalKey _checklistKey = GlobalKey();
   final GlobalKey _panoramaKey = GlobalKey();
+
+  /// The checklist starts collapsed so the first screen is a readable summary,
+  /// not a wall of checkboxes. The Next Action control expands it on demand.
+  bool _checksExpanded = false;
   bool _loaded = false;
   int _refreshRevision = 0;
   int tourRevision = 0;
@@ -869,11 +873,11 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     );
   }
 
-  /// The one AppBar every body state shares: white, dark navy title and a
-  /// hairline divider. No redundant subtitle — the page title and the status
-  /// panel below carry the meaning.
+  /// One shared header for the property detail workflow, distinct from the
+  /// Verification navigation destination.
   ProviderPageAppBar get _progressAppBar => const ProviderPageAppBar(
-    title: 'Verification',
+    title: 'Property Verification',
+    subtitle: 'Review evidence, update details and submit.',
     eyebrow: '',
     systemOverlayStyle: SystemUiOverlayStyle.dark,
   );
@@ -901,7 +905,27 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
                   ),
                 ],
               )
-            : const PropertyVerificationProgressSkeleton(),
+            : providerLoadingView(),
+      );
+    }
+
+    // The route detail can arrive before the authorized inspection response.
+    // Never mount a form with default values or actions during that interval.
+    if (!_loaded && (loading || error != null)) {
+      return Scaffold(
+        backgroundColor: providerCanvas,
+        appBar: _progressAppBar,
+        body: loading
+            ? providerLoadingView()
+            : providerContent(
+                children: <Widget>[
+                  ProviderMessage(
+                    title: 'Inspection unavailable',
+                    body: error ?? 'The inspection could not be loaded.',
+                    onRetry: () => refresh(),
+                  ),
+                ],
+              ),
       );
     }
 
@@ -975,7 +999,7 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         return Scaffold(
           backgroundColor: providerCanvas,
           appBar: _progressAppBar,
-          body: const PropertyVerificationProgressSkeleton(),
+          body: providerLoadingView(),
         );
       }
       final photos = detail.photos.where(
@@ -1056,7 +1080,8 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     }
 
     // Active, authorized inspections keep the existing editable workflow.
-    final canSubmit = !busy &&
+    final canSubmit =
+        !busy &&
         !loading &&
         editable &&
         allConfirmed &&
@@ -1064,16 +1089,21 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
         submissionBlockers.isEmpty &&
         panoramaId != null;
     final submitLabel = ownershipCorrectionReason != null
-        ? 'Awaiting Owner Correction'
+        ? 'Awaiting owner correction'
         : status == 'needs_correction'
-        ? 'Resubmit to Admin'
-        : 'Submit to Admin';
+        ? 'Resubmit to Administrator'
+        : 'Submit to Administrator';
     return Scaffold(
       backgroundColor: providerCanvas,
       appBar: _progressAppBar,
       body: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(providerGutter, 12, providerGutter, 24),
+        padding: const EdgeInsets.fromLTRB(
+          providerGutter,
+          12,
+          providerGutter,
+          24,
+        ),
         children: [
           KeyedSubtree(
             key: _overviewKey,
@@ -1090,21 +1120,68 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             panoramaId: panoramaId,
             awaitingOwner: ownershipCorrectionReason != null,
           ),
+          // The administrator's correction reason is the reason this screen is
+          // editable again. It belongs above the work, not buried in a card.
+          if (status == 'needs_correction' ||
+              (listing.correctionNote ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _CorrectionBanner(
+              reason: (listing.correctionNote ?? '').trim(),
+              requestedAt: listing.correctionAt,
+            ),
+          ],
           const SizedBox(height: 12),
           _nextActionCard(),
           const SizedBox(height: 20),
-          const Text('Verification tasks', style: TextStyle(
-            fontFamily: kFontFamily, fontSize: 20, fontWeight: FontWeight.w800,
-            color: SitewiseM3.ink,
-          )),
-          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: SitewiseM3.quiet,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.fact_check_outlined,
+                  color: SitewiseColors.action,
+                  size: 26,
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Verification tasks',
+                        style: TextStyle(
+                          fontFamily: kFontFamily,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: SitewiseM3.ink,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Complete the required checks for this property.',
+                        style: TextStyle(color: SitewiseM3.muted, height: 1.4),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           KeyedSubtree(key: _ownershipKey, child: ownershipEvidenceCard()),
           if (editable) ...[
             const SizedBox(height: 12),
             KeyedSubtree(key: _detailsKey, child: propertyDetailsCard()),
           ],
           const SizedBox(height: 12),
-          KeyedSubtree(key: _checklistKey, child: checklist(context)),
+          KeyedSubtree(
+            key: _checklistKey,
+            child: _physicalInspectionSection(context),
+          ),
           const SizedBox(height: 12),
           KeyedSubtree(
             key: _panoramaKey,
@@ -1129,10 +1206,15 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Supporting information', style: TextStyle(
-            fontFamily: kFontFamily, fontSize: 20, fontWeight: FontWeight.w800,
-            color: SitewiseM3.ink,
-          )),
+          const Text(
+            'Supporting information',
+            style: TextStyle(
+              fontFamily: kFontFamily,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: SitewiseM3.ink,
+            ),
+          ),
           const SizedBox(height: 10),
           _requirementsSummary(),
           const SizedBox(height: 12),
@@ -1148,66 +1230,178 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
             ),
             const SizedBox(height: 12),
           ],
-          _InspectionOverview(listing: listing, detail: detail, detailsOnly: true),
+          _InspectionOverview(
+            listing: listing,
+            detail: detail,
+            detailsOnly: true,
+          ),
           const SizedBox(height: 12),
           _accessCard(),
         ],
       ),
-      bottomNavigationBar: progressOnly ? null : SafeArea(
-        top: false,
-        child: Container(
-          decoration: const BoxDecoration(
-            color: SitewiseM3.surface,
-            border: Border(top: BorderSide(color: SitewiseM3.line)),
-          ),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(children: [
-                Expanded(child: OutlinedButton.icon(
-                  onPressed: busy || loading || !editable ? null : () => save(),
-                  style: _verificationOutlineStyle(),
-                  icon: const Icon(Icons.save_outlined, size: 18),
-                  label: const Text('Save draft', textAlign: TextAlign.center),
-                )),
-                const SizedBox(width: 8),
-                Expanded(child: OutlinedButton.icon(
-                  onPressed: loading ? null : previewSummary,
-                  style: _verificationOutlineStyle(),
-                  icon: const Icon(Icons.visibility_outlined, size: 18),
-                  label: const Text('Review', textAlign: TextAlign.center),
-                )),
-              ]),
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed: canSubmit ? submitInspection : null,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 52),
-                  backgroundColor: SitewiseColors.action,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: SitewiseM3.line,
-                  disabledForegroundColor: SitewiseM3.muted,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      bottomNavigationBar: progressOnly
+          ? null
+          : SafeArea(
+              top: false,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: SitewiseM3.surface,
+                  border: Border(top: BorderSide(color: SitewiseM3.line)),
                 ),
-                child: Row(children: [
-                  Icon(canSubmit ? Icons.send_outlined : Icons.lock_outline_rounded, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(submitLabel, style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w700,
-                  ))),
-                  if (canSubmit) const Icon(Icons.arrow_forward_rounded, size: 20),
-                ]),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _verificationActionPair(
+                      OutlinedButton.icon(
+                        onPressed: busy || loading || !editable
+                            ? null
+                            : () => save(),
+                        style: _verificationOutlineStyle(),
+                        icon: const Icon(Icons.save_outlined, size: 18),
+                        label: const Text(
+                          'Save Draft',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: busy || loading ? null : previewSummary,
+                        style: _verificationOutlineStyle(),
+                        icon: const Icon(Icons.visibility_outlined, size: 18),
+                        label: const Text(
+                          'Review',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      minPairWidth: 270,
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: canSubmit ? submitInspection : null,
+                      style: _verificationFilledStyle(),
+                      icon: Icon(
+                        canSubmit
+                            ? Icons.send_outlined
+                            : Icons.lock_outline_rounded,
+                        size: 20,
+                      ),
+                      label: Text(submitLabel, textAlign: TextAlign.center),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
+
+  /// Collapsible physical-inspection section. The summary stays visible while
+  /// the four-check form is hidden until it is needed; the Next Action control
+  /// expands this same section through its GlobalKey.
+  Widget _physicalInspectionSection(BuildContext context) {
+    final outstanding = checks.entries
+        .where((entry) => !entry.value)
+        .map((entry) => labels[entry.key]!)
+        .join(', ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: () => setState(() => _checksExpanded = !_checksExpanded),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: SitewiseM3.quiet,
+              border: Border.all(color: SitewiseM3.line),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.fact_check_outlined,
+                  color: SitewiseColors.action,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Physical inspection checklist',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: SitewiseM3.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        outstanding.isEmpty
+                            ? '$confirmed of ${checks.length} checks confirmed'
+                            : '$confirmed of ${checks.length} confirmed · $outstanding outstanding',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: SitewiseM3.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  _checksExpanded
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                  color: SitewiseColors.action,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_checksExpanded) ...[
+          const SizedBox(height: 12),
+          checklist(context),
+        ],
+      ],
+    );
+  }
+
+  /// Two equal-width actions on wide screens; stacked, full-width actions on
+  /// narrow phones so neither label is truncated.
+  Widget _verificationActionPair(
+    Widget first,
+    Widget second, {
+    double minPairWidth = 240,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth < minPairWidth * 2 + 8) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[first, const SizedBox(height: 8), second],
+        );
+      }
+      return Row(
+        children: <Widget>[
+          Expanded(child: first),
+          const SizedBox(width: 8),
+          Expanded(child: second),
+        ],
+      );
+    },
+  );
+
+  ButtonStyle _verificationFilledStyle() => FilledButton.styleFrom(
+    minimumSize: const Size(0, 52),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    backgroundColor: SitewiseColors.action,
+    foregroundColor: Colors.white,
+    disabledBackgroundColor: SitewiseM3.line,
+    disabledForegroundColor: SitewiseM3.muted,
+    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  );
 
   ButtonStyle _verificationOutlineStyle() => OutlinedButton.styleFrom(
     minimumSize: const Size(0, 48),
@@ -1218,7 +1412,11 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
 
-  Widget _verificationDisclosure({required String title, required IconData icon, required Widget child}) => Container(
+  Widget _verificationDisclosure({
+    required String title,
+    required IconData icon,
+    required Widget child,
+  }) => Container(
     decoration: BoxDecoration(
       color: SitewiseM3.surface,
       border: Border.all(color: SitewiseM3.line),
@@ -1230,24 +1428,31 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
       shape: const RoundedRectangleBorder(),
       collapsedShape: const RoundedRectangleBorder(),
       leading: Icon(icon, color: SitewiseColors.action, size: 22),
-      title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: SitewiseM3.ink)),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: SitewiseM3.ink,
+        ),
+      ),
       children: [child],
     ),
   );
 
+  /// The title and address already appear in [_InspectionOverview]; repeating
+  /// them here showed the same facts twice on one screen. This card now
+  /// carries only the action that changes them.
   Widget propertyDetailsCard() => ProviderCard(
     title: 'Property details',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          widget.listing?.displayTitle ?? 'Listing L-${widget.propertyId}',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+        const Text(
+          'Update the listing facts this verification depends on. Saved '
+          'inspection evidence is kept.',
+          style: TextStyle(fontSize: 14, height: 1.4, color: SitewiseM3.muted),
         ),
-        if (widget.listing?.address case final address?) ...[
-          const SizedBox(height: 4),
-          Text(address, style: const TextStyle(color: SitewiseM3.muted)),
-        ],
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerLeft,
@@ -1605,6 +1810,14 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
   };
 
   void _focus(GlobalKey key) {
+    if (!mounted) return;
+    if (key == _checklistKey && !_checksExpanded) {
+      // The checklist is collapsed by default. Expand it first, then scroll
+      // after the new body has been laid out so the target has its final size.
+      setState(() => _checksExpanded = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focus(key));
+      return;
+    }
     final target = key.currentContext;
     if (target == null) return;
     Scrollable.ensureVisible(
@@ -1728,22 +1941,45 @@ class _InspectionState extends State<ProviderAgentInspectionPanel>
           onTap: onPressed,
           child: Padding(
             padding: const EdgeInsets.all(14),
-            child: Row(children: [
-              Icon(icon, color: SitewiseColors.action, size: 24),
-              const SizedBox(width: 12),
-              Expanded(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Next action', style: TextStyle(fontSize: 14, color: SitewiseColors.action, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(label, style: const TextStyle(fontSize: 16, color: SitewiseM3.ink, fontWeight: FontWeight.w700, height: 1.3)),
+            child: Row(
+              children: [
+                Icon(icon, color: SitewiseColors.action, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Next action',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: SitewiseColors.action,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: SitewiseM3.ink,
+                          fontWeight: FontWeight.w700,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (onPressed != null) ...[
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: SitewiseColors.action,
+                    size: 22,
+                  ),
                 ],
-              )),
-              if (onPressed != null) ...[
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_rounded, color: SitewiseColors.action, size: 22),
               ],
-            ]),
+            ),
           ),
         ),
       ),
@@ -2050,9 +2286,19 @@ class _InspectionStatusCard extends StatelessWidget {
     final known = !loading && readinessKnown;
     final good = ready && known && !awaitingOwner;
     final needsAttention = awaitingOwner || status == 'needs_correction';
-    final tone = good ? SitewiseM3.green : needsAttention ? SitewiseM3.amber : SitewiseColors.action;
-    final wash = good ? SitewiseM3.greenWash : needsAttention ? SitewiseM3.amberWash : SitewiseM3.quiet;
-    final progress = total > 0 ? (completed / total).clamp(0.0, 1.0).toDouble() : 0.0;
+    final tone = good
+        ? SitewiseM3.green
+        : needsAttention
+        ? SitewiseM3.amber
+        : SitewiseColors.action;
+    final wash = good
+        ? SitewiseM3.greenWash
+        : needsAttention
+        ? SitewiseM3.amberWash
+        : SitewiseM3.quiet;
+    final progress = total > 0
+        ? (completed / total).clamp(0.0, 1.0).toDouble()
+        : 0.0;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -2064,41 +2310,112 @@ class _InspectionStatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(color: wash, borderRadius: BorderRadius.circular(10)),
-              child: Icon(good ? Icons.check_circle_outline_rounded : needsAttention ? Icons.error_outline_rounded : Icons.fact_check_outlined, color: tone, size: 22),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Text(label, style: TextStyle(fontFamily: kFontFamily, fontSize: 18, fontWeight: FontWeight.w800, color: tone))),
-          ]),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: wash,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  good
+                      ? Icons.check_circle_outline_rounded
+                      : needsAttention
+                      ? Icons.error_outline_rounded
+                      : Icons.fact_check_outlined,
+                  color: tone,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: kFontFamily,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: tone,
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
           if (!known)
-            Text(loading ? 'Checking verification status…' : 'Check results are not available yet.', style: const TextStyle(fontSize: 16, color: SitewiseM3.ink))
+            Text(
+              loading
+                  ? 'Checking verification status…'
+                  : 'Check results are not available yet.',
+              style: const TextStyle(fontSize: 16, color: SitewiseM3.ink),
+            )
           else ...[
-            Row(children: [
-              const Expanded(child: Text('Inspection checks', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: SitewiseM3.ink))),
-              Text('$completed / $total', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: SitewiseM3.ink)),
-            ]),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Inspection checks',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: SitewiseM3.ink,
+                    ),
+                  ),
+                ),
+                Text(
+                  '$completed / $total',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: SitewiseM3.ink,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(5),
-              child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: SitewiseM3.line, color: good ? SitewiseM3.green : SitewiseColors.action, semanticsLabel: 'Inspection checks completed', semanticsValue: '$completed of $total'),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                backgroundColor: SitewiseM3.line,
+                color: good ? SitewiseM3.green : SitewiseColors.action,
+                semanticsLabel: 'Inspection checks completed',
+                semanticsValue: '$completed of $total',
+              ),
             ),
           ],
           if (panoramaId != null) ...[
             const SizedBox(height: 12),
-            const Row(children: [
-              Icon(Icons.check_circle_outline_rounded, color: SitewiseM3.green, size: 20),
-              SizedBox(width: 8),
-              Expanded(child: Text('Confirmed 360° panorama available', style: TextStyle(fontSize: 16, color: SitewiseM3.green, fontWeight: FontWeight.w600))),
-            ]),
+            const Row(
+              children: [
+                Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: SitewiseM3.green,
+                  size: 20,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Confirmed 360° panorama available',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: SitewiseM3.green,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
           if (!loading && blockers.isNotEmpty) ...[
             const SizedBox(height: 12),
             Container(
-              decoration: BoxDecoration(color: SitewiseM3.amberWash, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: SitewiseM3.amberWash,
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: ExpansionTile(
                 tilePadding: const EdgeInsets.symmetric(horizontal: 12),
                 childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
@@ -2106,17 +2423,49 @@ class _InspectionStatusCard extends StatelessWidget {
                 collapsedShape: const RoundedRectangleBorder(),
                 iconColor: SitewiseM3.amber,
                 collapsedIconColor: SitewiseM3.amber,
-                leading: const Icon(Icons.info_outline_rounded, color: SitewiseM3.amber, size: 20),
-                title: Text(historical ? 'Requirements before submission' : '${blockers.length} outstanding ${blockers.length == 1 ? 'requirement' : 'requirements'}', style: const TextStyle(fontSize: 16, color: SitewiseM3.ink, fontWeight: FontWeight.w700)),
+                leading: const Icon(
+                  Icons.info_outline_rounded,
+                  color: SitewiseM3.amber,
+                  size: 20,
+                ),
+                title: Text(
+                  historical
+                      ? 'Requirements before submission'
+                      : '${blockers.length} outstanding ${blockers.length == 1 ? 'requirement' : 'requirements'}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: SitewiseM3.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 children: [
                   for (final blocker in blockers)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Padding(padding: EdgeInsets.only(top: 3), child: Icon(Icons.circle_outlined, color: SitewiseM3.amber, size: 15)),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(blocker, style: const TextStyle(fontSize: 16, height: 1.4, color: SitewiseM3.ink))),
-                      ]),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 3),
+                            child: Icon(
+                              Icons.circle_outlined,
+                              color: SitewiseM3.amber,
+                              size: 15,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              blocker,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.4,
+                                color: SitewiseM3.ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),
@@ -2125,7 +2474,82 @@ class _InspectionStatusCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
 
+/// The administrator's correction reason, shown above the work it re-opened.
+class _CorrectionBanner extends StatelessWidget {
+  const _CorrectionBanner({required this.reason, this.requestedAt});
+
+  final String reason;
+  final String? requestedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final parsed = requestedAt == null ? null : DateTime.tryParse(requestedAt!);
+    final date = parsed == null
+        ? null
+        : '${parsed.day}/${parsed.month}/${parsed.year}';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: SitewiseM3.amberWash,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: SitewiseM3.amber.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            color: SitewiseM3.amber,
+            size: 22,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Corrections required',
+                  style: TextStyle(
+                    fontFamily: kFontFamily,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: SitewiseM3.ink,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  reason.isEmpty
+                      ? 'An administrator requires corrections before this '
+                            'submission can be approved.'
+                      : reason,
+                  style: const TextStyle(
+                    fontFamily: kFontFamily,
+                    fontSize: 15,
+                    height: 1.45,
+                    color: SitewiseM3.ink,
+                  ),
+                ),
+                if (date != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Requested $date',
+                    style: const TextStyle(
+                      fontFamily: kFontFamily,
+                      fontSize: 13,
+                      color: SitewiseM3.muted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

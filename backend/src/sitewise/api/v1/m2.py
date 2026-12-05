@@ -261,32 +261,6 @@ def update_answer(assessment_id: UUID, item_key: str, payload: AnswerUpdate,
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@router.post("/assessments/{assessment_id}/bdj/evaluate")
-def evaluate_bdj(assessment_id: UUID, payload: RevisionRequest, user: Owner, service: M2):
-    """Confirmed declarations are required before the governed BDJ path."""
-    # Both refusals on this route are 409: a revision/confirmation mismatch is a
-    # ``ConflictError`` and a consent refusal is a ``WorkflowHeld`` whose code is
-    # not infrastructure-class. The status alone therefore cannot tell an
-    # operator which gate fired, and a support report that says only "409" is
-    # unresolvable. These two lines record the decision inputs and the outcome,
-    # never declaration text.
-    _log.info('bdj.evaluate requested assessment=%s expected_revision=%s actor=%s',
-              assessment_id, payload.expected_revision, user.user_id)
-    row = service.repo.latest_confirmation(assessment_id, user.user_id)
-    if row is None:
-        _log.info('bdj.evaluate refused code=M2_CONFIRMATION_REQUIRED '
-                  'assessment=%s expected_revision=%s confirmed=none',
-                  assessment_id, payload.expected_revision)
-        raise HTTPException(409, detail={'code':'M2_CONFIRMATION_REQUIRED',
-            'message':'Confirm the current saved M2 declarations before BDJ evaluation.'})
-    _log.info('bdj.evaluate source check confirmation=%s snapshot_revision=%s '
-              'expected_revision=%s', row['id'], row['assessment_revision'],
-              payload.expected_revision)
-    with service.locked_confirmed_source(assessment_id, user.user_id,
-            confirmation_id=row['id'], expected_revision=payload.expected_revision):
-        pass
-    from sitewise.services.m2_bdj_execution import execute_confirmed_bdj
-    return execute_confirmed_bdj(service, user, assessment_id, payload.expected_revision)
 
 
 @router.get("/assessments/{assessment_id}/business-understanding")

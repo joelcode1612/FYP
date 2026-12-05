@@ -55,7 +55,7 @@ SELECT c.relname, c.relkind::text AS kind,
 
 
 def main() -> int:
-    engine = create_engine(settings.m2_database_url.get_secret_value())
+    engine = create_engine(settings.database_url)
     with engine.connect() as conn:
         rows = conn.execute(CLOSURE, {"roots": ROOTS, "role": ROLE}).all()
 

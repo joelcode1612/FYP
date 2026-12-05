@@ -1,0 +1,15 @@
+{
+  "at_utc": "2026-12-05T07:45:07.747275+00:00",
+  "health": {
+    "status": "ok",
+    "implementation": {
+      "generation_status": "QG-RECONCILIATION-UNKNOWN-OUTCOME/3",
+      "active_generator": "sitewise.services.legacy_qg_generation.generate",
+      "maximum_recovery_rounds": 2,
+      "unknown_outcome_guard_loaded": true,
+      "budget_reservations_loaded": true
+    }
+  },
+  "restart_reason": "Load the two verified in-place recovery/status compatibility fixes",
+  "generation_dispatches": 0
+}

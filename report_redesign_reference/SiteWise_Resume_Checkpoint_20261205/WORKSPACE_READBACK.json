@@ -1,0 +1,32 @@
+{
+  "branch": "merge_jed_branch_2",
+  "head": "c71e53c9c4a37de1a00a645b8b97a14eaca6a3a3",
+  "tracked_status": [
+    " M backend/src/sitewise/repositories/catalog_repository.py",
+    " M backend/src/sitewise/repositories/fyp_property_repository.py",
+    " M fyp_jaspr_web/lib/features/assessment/data/question_charts.dart",
+    " M fyp_jaspr_web/lib/features/assessment/presentation/pages/assessment_report_view.dart",
+    " M fyp_jaspr_web/test/question_chart_explanation_binding_test.dart",
+    "?? backend/prepare_replacements.py"
+  ],
+  "bundles": [
+    {
+      "Path": "C:\\Users\\HP\\OneDrive\\Desktop\\sport-marketplace\\FYP\\fyp_jaspr_web\\build\\jaspr\\main.client.dart.js",
+      "Hash": "92CA2A477D946AD00373C691D9EBEF0AD95647E2E7C2A18BA74AC0F510DA07E2"
+    },
+    {
+      "Path": "C:\\Users\\HP\\OneDrive\\Desktop\\sport-marketplace\\FYP\\backend\\var\\e2e\\frontend\\main.client.dart.js",
+      "Hash": "9E806B24CCFF316AEEF00380BAC03D01F276B231E7193635B80008A75FF0E78B"
+    }
+  ],
+  "listeners": [
+    {
+      "LocalPort": 8090,
+      "OwningProcess": 14128
+    },
+    {
+      "LocalPort": 5544,
+      "OwningProcess": 3640
+    }
+  ]
+}

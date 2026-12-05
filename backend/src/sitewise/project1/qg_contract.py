@@ -87,7 +87,7 @@ _SENTENCE = re.compile(r'(?<=[.!?])\s+')
 #: demand and denies preference, so a marker after the match must not exempt it.
 _NEGATION_MARKERS = (
     'cannot', 'can not', 'does not', 'do not', 'did not', 'will not',
-    'is not', 'are not', 'was not', 'were not', 'never', 'no claim',
+    'is not', 'are not', 'was not', 'were not', 'never', 'no claim', 'no selection implies',
     'outside what', 'unable to', 'not able to', 'not measure', 'not establish',
     'not intended', 'not a claim',
 )

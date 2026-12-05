@@ -289,13 +289,6 @@ class _ComparePageState extends State<ComparePage> {
       div(classes: 'cmp__notes', [
         for (final note in result.notes)
           p([Component.text(note)]),
-        p(classes: 'cmp__context', [
-          Component.text(
-            'Research association index is supporting context only: an '
-            'uncalibrated 0–100 research measure, not a success probability '
-            'and not used to order this comparison.',
-          ),
-        ]),
       ]),
       div(classes: 'cmp__actions', [
         ActionButton(
@@ -556,6 +549,12 @@ class _ComparePageState extends State<ComparePage> {
             div(classes: 'cmp__tradeoff', [Component.text(text)]),
         ]),
       _researchRow(properties),
+      p(classes: 'cmp__hint', [
+        Component.text(
+          'Shows similarity to existing F&B business locations. '
+          'It does not predict business success or rank these properties.',
+        ),
+      ]),
       // CP07: one consolidated statement for the whole comparison.
       p(classes: 'cmp__hint', [
         Component.text(
@@ -678,23 +677,11 @@ class _ComparePageState extends State<ComparePage> {
     return null;
   }
 
-  /// Research index stays visibly separate from every factual comparison row.
+  /// Model-derived similarity score, not an overall comparison ranking.
   Component _researchRow(List<CompareProperty> properties) =>
       div(classes: 'cmp__row cmp__row--context', [
         div(classes: 'cmp__row-label', [
-          span([Component.text('Research association index')]),
-          span(classes: 'cmp__unit', [
-            Component.text('Expanded64 · 0–100 · context only'),
-          ]),
-          p(classes: 'cmp__cell-note', [
-            Component.text(
-              properties.first.researchIndexMeaning.isEmpty
-                  ? 'Uncalibrated P-vs-U research association index; '
-                      'not a success probability and not used to rank this '
-                      'comparison.'
-                  : properties.first.researchIndexMeaning,
-            ),
-          ]),
+          span([Component.text('Location Similarity Score')]),
         ]),
         for (final property in properties)
           div(classes: 'cmp__row-cell', [

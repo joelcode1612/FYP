@@ -442,6 +442,11 @@ def validate_fixed_candidate(raw: dict, facts: ConfirmedFacts, *,
 
 class CompactFixedOptionCandidate(FixedOptionCandidate):
     """Same candidate, with response projections supplied by project_option_set."""
+    denominator_specification: str = Field(min_length=1, max_length=500, description='Name every option code and explicitly state which codes are included and which are excluded from each denominator. Stay within 500 characters, matching the existing admission contract.')
+    used_confirmed_facts: list[str] = Field(max_length=32, description=(
+        'Exact source_ref identifiers from confirmed_facts.facts used by this candidate. '
+        'Required in the response; DRAFT needs at least one verified reference. '
+        'An abstention may use an empty list. Never invent citations.'))
     @classmethod
     def model_json_schema(cls,**kwargs):
         schema=super().model_json_schema(**kwargs)
@@ -457,9 +462,9 @@ class CompactFixedOptionCandidate(FixedOptionCandidate):
 def equivalent_question_measurement(left: dict, right: dict) -> bool:
     """Conservative duplicate rule, independent of objective IDs and code aliases.
 
-    This detects identical wording or identical declared measurement semantics;
-    it is not a claim to understand arbitrary paraphrases. Distinct populations,
-    periods, interpretations or response meanings remain distinct measurements.
+    Compare server intent slots and normalized measurement semantics. Different
+    prose interpretations do not manufacture a distinct measure of the same
+    construct, population, reference period and response meanings.
     """
     # A stable server intent represents one coverage slot. Rephrasing a filled
     # slot in a later run must not manufacture new construct coverage.
@@ -467,11 +472,22 @@ def equivalent_question_measurement(left: dict, right: dict) -> bool:
             left.get('measurement_intent_id') == right.get('measurement_intent_id')):
         return True
     import unicodedata
-    def norm(value):return ' '.join(re.findall(r'\w+',unicodedata.normalize('NFKC',str(value or '')).casefold()))
+    def norm(value):
+        value=' '.join(re.findall(r'\w+',unicodedata.normalize('NFKC',str(value or '')).casefold()))
+        aliases={
+            'perceived accessibility':('perceived ease of access','access difficulty','ease of reaching','difficulty reaching'),
+            'switching intention':('intention to switch','comparative outlet choice','stated switching intention'),
+            'prospective customers':('potential customers','intended customers','eligible customers'),
+            'access barriers':('barriers to access','location related access barriers'),
+        }
+        for canonical, phrases in aliases.items():
+            for phrase in phrases:
+                value=re.sub(r'\b'+re.escape(phrase)+r'\b',canonical,value)
+        return value
     if norm(left.get('stem')) and norm(left.get('stem'))==norm(right.get('stem')):return True
     def signature(body):
         rules=body.get('measurement_rules') or {}
-        required=[norm(rules.get(k)) for k in ('construct','population','interpretation')]
+        required=[norm(rules.get(k)) for k in ('construct','population')]
         if not all(required):return None
         labels=[norm(o.get('label')) for o in body.get('options',[])]
         if not labels or any(not v for v in labels):return None

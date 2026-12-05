@@ -45,7 +45,6 @@ List<WebDestination> webDestinationsFor(AppRole role) => switch (role) {
     // registered routes, pages and audit reads for direct links. Removing an
     // entry here changes navigation only — the router guard still authorizes
     // every `/admin/*` route independently.
-    WebDestination(route: '/admin/agents', icon: 'badge', label: 'Agents'),
     WebDestination(
       route: '/admin/listings',
       icon: 'business',
@@ -54,7 +53,7 @@ List<WebDestination> webDestinationsFor(AppRole role) => switch (role) {
     WebDestination(
       route: '/admin/activity',
       icon: 'history',
-      label: 'System Activity',
+      label: 'Login History',
     ),
   ],
   // The Agent web workspace is retired: property management is the Flutter
@@ -178,7 +177,8 @@ String parentShellRoute(String route) {
     '/entrepreneur/add-property': '/entrepreneur',
     '/admin/user-detail': '/admin/users',
     '/admin/listing-detail': '/admin/listings',
-    '/admin/agent-detail': '/admin/agents',
+    '/admin/agents': '/admin/users',
+    '/admin/agent-detail': '/admin/users',
   };
   return parents[route] ?? route;
 }

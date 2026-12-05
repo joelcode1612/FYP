@@ -7,11 +7,12 @@ import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dar
 /// The authenticated GET/POST boundary. Injected in tests so the decision
 /// contract (including the 409 reconciliation) can be exercised without a
 /// live backend; production uses [WebAuth.requestDetailed].
-typedef RestoredV3Request = Future<Map<String, dynamic>> Function(
-  String path, {
-  String method,
-  Map<String, dynamic>? body,
-});
+typedef RestoredV3Request =
+    Future<Map<String, dynamic>> Function(
+      String path, {
+      String method,
+      Map<String, dynamic>? body,
+    });
 
 /// Source-exact backend projections. No local decisions or invented findings.
 class RestoredV3DiagnosisView extends StatefulComponent {
@@ -93,7 +94,8 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
     final body = result['body'];
     if (body is Map) {
       final detail = body['detail'];
-      if (detail is Map && detail['code'] is String) return detail['code'] as String;
+      if (detail is Map && detail['code'] is String)
+        return detail['code'] as String;
     }
     return null;
   }
@@ -130,10 +132,11 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
     if (current == null || current['can_decide'] != true) return;
     final id = data['assessment_id'];
     _submittingFindingId = findingId;
-    if (mounted) setState(() {
-      busy = findingId;
-      error = null;
-    });
+    if (mounted)
+      setState(() {
+        busy = findingId;
+        error = null;
+      });
     try {
       final saved = await _request(
         '/api/v1/m2/assessments/$id/restored-v3-justifications/$findingId/decision',
@@ -153,8 +156,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
           // controls instead of asking the owner to retry an impossible write.
           await _reconcileReview();
           if (mounted) {
-            setState(() => error =
-                'This decision was already recorded. The saved decision is shown below.');
+            setState(
+              () => error =
+                  'This decision was already recorded. The saved decision is shown below.',
+            );
           }
           return;
         }
@@ -170,12 +175,14 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
       );
       // Apply the receipt from the accepted POST immediately, so even a failed
       // readback cannot leave a second decision control active.
-      final receipt = saved['body'] is Map ? (saved['body'] as Map)['receipt'] : null;
+      final receipt = saved['body'] is Map
+          ? (saved['body'] as Map)['receipt']
+          : null;
       if (receipt is Map && mounted) {
         setState(() {
-          final findings = rows('findings')
-              .map((f) => Map<String, dynamic>.from(f))
-              .toList();
+          final findings = rows(
+            'findings',
+          ).map((f) => Map<String, dynamic>.from(f)).toList();
           for (final f in findings) {
             if (_value(f['id'], '') == findingId) {
               f['decision'] = value;
@@ -210,10 +217,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
   /// Presentation of the server's recorded decision. Nothing here creates a
   /// decision: a finding only gets controls when `can_decide` is true.
   String _decisionWord(Object? decision) => switch ('$decision') {
-        'APPROVED' => 'Approved',
-        'REJECTED' => 'Rejected',
-        _ => 'Pending',
-      };
+    'APPROVED' => 'Approved',
+    'REJECTED' => 'Rejected',
+    _ => 'Pending',
+  };
 
   String _decisionRecordText(Map finding) {
     final decision = _decisionWord(finding['decision']);
@@ -228,8 +235,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
 
   bool _eligibleForStage4(Map finding) =>
       finding['decision'] == 'APPROVED' &&
-      ['CURRENT', 'REVALIDATED']
-          .contains(_value(finding['decision_applicability'], 'CURRENT'));
+      [
+        'CURRENT',
+        'REVALIDATED',
+      ].contains(_value(finding['decision_applicability'], 'CURRENT'));
 
   /// The reference pairs each finding with the rules that produced it. This is
   /// presentation grouping only: the rule outcomes themselves come from the
@@ -284,9 +293,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
           tbody([
             for (final row in rows)
               tr([
-                th(attributes: const {'scope': 'row'}, [
-                  Component.text(_value(row['source'])),
-                ]),
+                th(
+                  attributes: const {'scope': 'row'},
+                  [Component.text(_value(row['source']))],
+                ),
                 td([Component.text(_value(row['value']))]),
               ]),
           ]),
@@ -294,10 +304,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
       ]);
 
   Component _whyBlock(Map x) => section(classes: 'rv3-insight-explanation', [
-        h4([Component.text('Why this matters to your business')]),
-        for (final paragraph in (x['why_paragraphs'] as List? ?? []))
-          p([Component.text(_value(paragraph))]),
-      ]);
+    h4([Component.text('Why this matters to your business')]),
+    for (final paragraph in (x['why_paragraphs'] as List? ?? []))
+      p([Component.text(_value(paragraph))]),
+  ]);
 
   Component _technicalDetails(Map x, List<Map> relatedRouting) {
     final technical = (x['technical'] as Map? ?? {});
@@ -305,18 +315,25 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
     final answers = (technical['source_answer_identifiers'] as List? ?? []);
     final limitations = (technical['research_limitations'] as List? ?? []);
     final rows = <Map<String, dynamic>>[
-      {'source': 'Objective definition', 'value': technical['objective_definition']},
-      {'source': 'Measurement boundary', 'value': technical['measurement_boundary']},
+      {
+        'source': 'Objective definition',
+        'value': technical['objective_definition'],
+      },
+      {
+        'source': 'Measurement boundary',
+        'value': technical['measurement_boundary'],
+      },
       {
         'source': 'Evidence references',
-        'value': refs.entries
-            .map((e) => '${e.key}: ${e.value}')
-            .join('; '),
+        'value': refs.entries.map((e) => '${e.key}: ${e.value}').join('; '),
       },
       {'source': 'Source answer identifiers', 'value': answers.join(', ')},
       {'source': 'Confirmation revision', 'value': data['assessment_revision']},
       {'source': 'Confirmation identity', 'value': data['confirmation_id']},
-      {'source': 'Context packet fingerprint', 'value': data['context_packet_hash']},
+      {
+        'source': 'Context packet fingerprint',
+        'value': data['context_packet_hash'],
+      },
       {
         'source': 'Explanation template version',
         'value': technical['explanation_template_version'],
@@ -334,9 +351,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
         tbody([
           for (final row in rows)
             tr([
-              th(attributes: const {'scope': 'row'}, [
-                Component.text(_value(row['source'])),
-              ]),
+              th(
+                attributes: const {'scope': 'row'},
+                [Component.text(_value(row['source']))],
+              ),
               td([Component.text(_value(row['value']))]),
             ]),
         ]),
@@ -354,12 +372,13 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
     final definition = f['objective_definition'] as Map?;
     final mandatory = definition?['scope'] == 'Permanent';
     final routeIds = _routeIds(_value(f['id'], ''));
-    final relatedRouting = rows('routing')
-        .where((rule) => routeIds.contains(_value(rule['id'], '')))
-        .toList();
+    final relatedRouting = rows(
+      'routing',
+    ).where((rule) => routeIds.contains(_value(rule['id'], ''))).toList();
     final business = _evidence(x, 'business_evidence');
     final location = _evidence(x, 'location_evidence');
-    final paragraphs = (x['why_paragraphs'] as List?) ??
+    final paragraphs =
+        (x['why_paragraphs'] as List?) ??
         <Object?>[f['why'] ?? f['evidence_text']];
     final plain = (x['plain_objective'] as Map? ?? {});
     final readiness = (x['readiness'] as Map? ?? {});
@@ -368,7 +387,9 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
       classes: 'rv3-finding-card',
       attributes: {'data-finding': _value(f['id'], '')},
       [
-        span(classes: 'rv3-tag', [Component.text(_value(x['scope_label'], f['status']))]),
+        span(classes: 'rv3-tag', [
+          Component.text(_value(x['scope_label'], f['status'])),
+        ]),
         h3([Component.text(_value(x['objective_heading'], f['title']))]),
         if (business.isNotEmpty)
           _evidenceTable('Based on your business description', business),
@@ -384,15 +405,21 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
         div(classes: 'rv3-coverage', [
           p([
             strong([Component.text('Research objective: ')]),
-            Component.text(_value(x['objective_heading'], _objectiveLine(definition))),
+            Component.text(
+              _value(x['objective_heading'], _objectiveLine(definition)),
+            ),
           ]),
           p([
             strong([Component.text('Why this research topic? ')]),
-            Component.text(_value(x['coverage_explanation'], f['coverage_explanation'])),
+            Component.text(
+              _value(x['coverage_explanation'], f['coverage_explanation']),
+            ),
           ]),
           p([
             strong([Component.text('Ready for survey review? ')]),
-            Component.text(_value(readiness['text'], _readinessLine(definition))),
+            Component.text(
+              _value(readiness['text'], _readinessLine(definition)),
+            ),
           ]),
           if (objectiveScope == 'Initial candidate')
             p([
@@ -447,8 +474,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
             attributes: {
               'data-finding': _value(f['id'], ''),
               'data-decision': _value(f['decision'], 'PENDING'),
-              'data-applicability':
-                  _value(f['decision_applicability'], 'NO_DECISION'),
+              'data-applicability': _value(
+                f['decision_applicability'],
+                'NO_DECISION',
+              ),
               'data-can-decide': '${f['can_decide'] == true}',
             },
             [Component.text(_decisionRecordText(f))],
@@ -462,14 +491,13 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
     final findings = rows('findings'), objectives = rows('objectives');
     final presentation = (data['presentation'] as Map? ?? {});
     final byId = <String, Map>{for (final f in findings) _value(f['id']): f};
-    var permanent = objectives
-        .where((o) => o['scope'] == 'Permanent')
-        .toList();
+    var permanent = objectives.where((o) => o['scope'] == 'Permanent').toList();
     if (permanent.isEmpty) permanent.addAll(restoredV3PermanentDefinitions);
     final permanentPresentation = <String, Map>{
-      for (final p in (presentation['permanent_objectives'] as List? ?? [])
-          .whereType<Map>())
-        _value(p['id']): p
+      for (final p
+          in (presentation['permanent_objectives'] as List? ?? [])
+              .whereType<Map>())
+        _value(p['id']): p,
     };
     final suggested = (presentation['suggested_groups'] as List? ?? [])
         .whereType<Map>()
@@ -483,18 +511,57 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
         : permanent.length;
     final suggestedCount = metrics.isNotEmpty
         ? metrics['suggested']
-        : objectives
-            .where((o) => o['scope'] == 'Initial candidate')
-            .length;
+        : objectives.where((o) => o['scope'] == 'Initial candidate').length;
     final totalCount = metrics.isNotEmpty
         ? metrics['total']
         : permanent.length + suggestedCount;
     final usedFindingIds = <String>{};
     final ready = data['status'] == 'READY';
-    // Mirror qg_preparation: only CURRENT/REVALIDATED approvals are available
-    // to Stage 4, even when a REVALIDATION_REQUIRED history row is retained.
-    final approved = findings.where(_eligibleForStage4).length;
-    final rejected = findings.where((f) => f['decision'] == 'REJECTED').length;
+    // Summary counts describe distinct additional objectives, never permanent
+    // findings or historical receipts. Show decision totals only for an
+    // unambiguous one-to-one objective/review mapping with current semantics.
+    final additionalReviews = <String, List<Map>>{};
+    for (final finding in findings) {
+      if (finding['reviewable'] != true || finding['map'] == null) continue;
+      additionalReviews
+          .putIfAbsent(_value(finding['map']), () => [])
+          .add(finding);
+    }
+    final pendingObjectives = additionalReviews.values
+        .where((group) => group.any((f) => f['can_decide'] == true))
+        .length;
+    final reviewNeedsChecking = additionalReviews.values.any(
+      (group) => group.any(
+        (f) => f['decision_applicability'] == 'REVALIDATION_REQUIRED',
+      ),
+    );
+    final canSummarizeDecisions =
+        ready &&
+        data['history_available'] == true &&
+        additionalReviews.isNotEmpty &&
+        additionalReviews.values.every(
+          (group) =>
+              group.length == 1 &&
+              (group.single['can_decide'] == true ||
+                  const [
+                    'CURRENT',
+                    'REVALIDATED',
+                  ].contains(group.single['decision_applicability'])),
+        );
+    final approved = additionalReviews.values
+        .where((group) => group.length == 1 && _eligibleForStage4(group.single))
+        .length;
+    final rejected = additionalReviews.values
+        .where(
+          (group) =>
+              group.length == 1 &&
+              group.single['decision'] == 'REJECTED' &&
+              const [
+                'CURRENT',
+                'REVALIDATED',
+              ].contains(group.single['decision_applicability']),
+        )
+        .length;
     return div(classes: 's3e-layout', [
       div(classes: 's3e-main', [
         if (error != null)
@@ -513,22 +580,17 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
             line('Status', data['code']),
           ]),
         if (ready) ...[
-          h2([Component.text('Business Insights & Research Needs')]),
-          p([Component.text(_value(
-            presentation['intro'],
-            'Based on your business plans and selected property, here are the research topics that could help you make better business decisions.',
-          ))]),
           div(classes: 'rv3-metrics', [
             div(classes: 'rv3-metric', [
               small([Component.text('Permanent objectives')]),
               strong([Component.text('$permanentCount')]),
             ]),
             div(classes: 'rv3-metric', [
-              small([Component.text('Suggested additional objectives')]),
+              small([Component.text('Additional objectives')]),
               strong([Component.text('$suggestedCount')]),
             ]),
             div(classes: 'rv3-metric', [
-              small([Component.text('Total proposed objectives')]),
+              small([Component.text('Total objectives')]),
               strong([Component.text('$totalCount')]),
             ]),
           ]),
@@ -550,7 +612,10 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
                   return _findingCard(related);
                 }
                 final plain = _value(detail['plain'], o['definition']);
-                final needs = _value(detail['needs'], 'measurement requirements not supplied');
+                final needs = _value(
+                  detail['needs'],
+                  'measurement requirements not supplied',
+                );
                 final isReady = detail['ready'] == true;
                 return article(
                   classes: 'rv3-finding-card rv3-permanent-card',
@@ -559,7 +624,11 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
                     span(classes: 'rv3-tag', [
                       Component.text('Permanent research objective'),
                     ]),
-                    h3([Component.text('$id — ${_value(o['name'], 'Unnamed objective')}')]),
+                    h3([
+                      Component.text(
+                        '$id — ${_value(o['name'], 'Unnamed objective')}',
+                      ),
+                    ]),
                     p([Component.text(plain)]),
                     p(classes: 'rv3-muted', [
                       Component.text(
@@ -576,38 +645,50 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
           section(classes: 'rv3-result-summary', [
             h3([Component.text('2. Suggested Additional Research Objectives')]),
             p(classes: 'rv3-muted', [
-              Component.text('These topics come from your answers and the selected location.'),
+              Component.text(
+                'These topics come from your answers and the selected location.',
+              ),
             ]),
             if (suggested.isEmpty)
-              p([Component.text('No additional objectives are suggested from your current answers.')]),
+              p([
+                Component.text(
+                  'No additional objectives are suggested from your current answers.',
+                ),
+              ]),
             for (final group in suggested)
               for (final fid in (group['finding_ids'] as List? ?? []))
-                if (byId[_value(fid)] != null && !usedFindingIds.contains(_value(fid)))
+                if (byId[_value(fid)] != null &&
+                    !usedFindingIds.contains(_value(fid)))
                   _findingCard(byId[_value(fid)]!),
           ]),
           if (findings.any((f) => f['map'] == null))
             section(classes: 'rv3-result-summary', [
               h3([Component.text('Separate planning notes')]),
               for (final f in findings)
-                if (f['map'] == null && !usedFindingIds.contains(_value(f['id'])))
+                if (f['map'] == null &&
+                    !usedFindingIds.contains(_value(f['id'])))
                   _findingCard(f),
             ]),
           details(classes: 's3e-card', [
-            summary([Component.text('Future research objectives (not active)')]),
+            summary([
+              Component.text('Future research objectives (not active)'),
+            ]),
             for (final o in future)
               p([
-                strong([Component.text('${_value(o['id'])} — ${_value(o['name'])}')]),
+                strong([
+                  Component.text('${_value(o['id'])} — ${_value(o['name'])}'),
+                ]),
                 br(),
                 Component.text(_value(o['plain'])),
               ]),
             p(classes: 'rv3-muted', [
-              Component.text('These topics are for future review, not current recommendations.'),
+              Component.text(
+                'These topics are for future review, not current recommendations.',
+              ),
             ]),
           ]),
           details(classes: 's3e-card', [
-            summary([
-              Component.text('Existing technical routing audit'),
-            ]),
+            summary([Component.text('Existing technical routing audit')]),
             for (final r in rows('routing'))
               line('${r['id']} · ${r['outcome']}', r['reason']),
           ]),
@@ -616,29 +697,27 @@ class _DiagnosisState extends State<RestoredV3DiagnosisView> {
       aside(classes: 's3e-rail', [
         section(classes: 's3e-card', [
           h3([Component.text('Review summary')]),
-          line(
-            'Business context',
-            ready ? 'Current and confirmed' : 'Held',
-          ),
-          line('Permanent objectives', permanent.length),
-          line(
-            'Approved justifications',
-            data['history_available'] == true ? approved : 'Unknown',
-          ),
-          line(
-            'Rejected justifications',
-            data['history_available'] == true ? rejected : 'Unknown',
-          ),
-          line(
-            'Pending justifications',
-            findings.where((f) => f['can_decide'] == true).length,
-          ),
-          p([
-            Component.text(
-              'Approval records agreement with the justification. It does not approve questionnaire coverage, establish scientific readiness or authorize backlog objectives.',
-            ),
-          ]),
-          p([Component.text('AO04–AO07 remain backlog. No live LLM is used.')]),
+          line('Business context', ready ? 'Current and confirmed' : 'Held'),
+          line('Permanent objectives', permanentCount),
+          line('Additional objectives', suggestedCount),
+          line('Total objectives', totalCount),
+          if (canSummarizeDecisions) ...[
+            line('Approved additional objectives', approved),
+            line('Rejected additional objectives', rejected),
+            line('Pending additional objectives', pendingObjectives),
+          ] else if (ready && pendingObjectives > 0)
+            line('Additional objectives awaiting review', pendingObjectives),
+          if (ready &&
+              pendingObjectives == 0 &&
+              !reviewNeedsChecking &&
+              (suggestedCount == 0 || data['history_available'] == true))
+            p([Component.text('No additional objectives require review.')]),
+          if (ready && reviewNeedsChecking)
+            p([
+              Component.text(
+                'Some additional objective reviews need checking.',
+              ),
+            ]),
         ]),
         if (rows('history').isNotEmpty)
           details(classes: 's3e-card', [

@@ -226,8 +226,7 @@ class _OwnerPropertyWorkflowMobilePageState
           builder: (context, snapshot) {
             if (snapshot.hasData) _lastData = snapshot.data;
             final refreshing =
-                snapshot.connectionState != ConnectionState.done ||
-                !snapshot.hasData;
+                snapshot.connectionState != ConnectionState.done;
             if (refreshing && _lastData == null) {
               return widget.screen == OwnerWorkflowScreen.status
                   ? const PropertyVerificationProgressSkeleton()
@@ -247,7 +246,7 @@ class _OwnerPropertyWorkflowMobilePageState
                 ],
               );
             }
-            final data = refreshing ? _lastData! : snapshot.data!;
+            final data = snapshot.data ?? _lastData!;
             return Stack(
               children: <Widget>[
                 _content(data),

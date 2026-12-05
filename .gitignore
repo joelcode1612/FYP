@@ -240,6 +240,14 @@ key.properties
 !/backend/tests/project1/test_bcb_qg_consumption.py
 !/backend/tests/project1/test_ic01_pool_subset.py
 !/backend/tests/project1/test_egd_ready_set.py
+# Questionnaire delivery accounting and integration regressions.
+!/backend/tests/test_qg_budget_reservations.py
+!/backend/tests/test_compact_qg_citations.py
+!/backend/tests/test_qg_generation_status_unknown.py
+!/backend/tests/test_adaptive_journey_plan.py
+!/backend/tests/test_cp_qg_recovery_generation.py
+!/backend/tests/test_qg_recovery.py
+!/backend/tests/project1/test_adaptive_customer_service_paths.py
 
 # ---------------------------------------------------------------------------
 # Residue rules, 2026-12-03.

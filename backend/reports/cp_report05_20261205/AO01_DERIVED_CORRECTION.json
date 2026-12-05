@@ -1,0 +1,10 @@
+{
+  "question_row_id": "fff75dd7-f18f-5348-a4d5-5f5c248d1211",
+  "parent_question_id": "e9fccf67-adf1-50e2-8411-744f79a277ce",
+  "question_sha256": "267482e0ae096e5b9cb0656b20667a563a683d44347fce778a219c70b1be31ee",
+  "state": "UNDER_REVIEW",
+  "origin": "MANUAL_CORRECTION_OF_LIVE",
+  "already_existed": false,
+  "approval_inherited": false,
+  "selection_inherited": false
+}

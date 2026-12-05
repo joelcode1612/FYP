@@ -652,3 +652,9 @@
   .dialog.dialog--sa-event-details > .btn-row .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .app-shell.app-shell--admin .sa-page :is(.sa-tab,.btn) { transition: none; } }
+
+/* Login History — three full-source summary cards and a compact loading row. */
+.app-shell.app-shell--admin .lh-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-inline: 20px; }
+.app-shell.app-shell--admin .lh-inline-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 96px; color: var(--admin-muted, #52627c); font-size: var(--admin-label, 14px); }
+@media (max-width: 760px) { .app-shell.app-shell--admin .lh-summary { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; } }
+@media (max-width: 600px) { .app-shell.app-shell--admin .lh-summary { padding-inline: 12px; } }

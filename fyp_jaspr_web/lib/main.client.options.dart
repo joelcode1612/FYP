@@ -118,7 +118,7 @@ ClientOptions get defaultClientOptions => ClientOptions(
       loader: _agent_assignment_control.loadLibrary,
     ),
     'activity_page': ClientLoader(
-      (p) => _activity_page.AdminActivityPage(),
+      (p) => _activity_page.AdminLoginHistoryPage(),
       loader: _activity_page.loadLibrary,
     ),
     'campaigns_page': ClientLoader(
@@ -146,7 +146,11 @@ ClientOptions get defaultClientOptions => ClientOptions(
       loader: _user_detail_page.loadLibrary,
     ),
     'users_page': ClientLoader(
-      (p) => _users_page.UsersPage(),
+      (p) => _users_page.UsersPage(
+        initialRole: p['initialRole'] as String,
+        openInvitations: p['openInvitations'] as bool,
+        openAgentInvitation: p['openAgentInvitation'] as bool,
+      ),
       loader: _users_page.loadLibrary,
     ),
     'm2_activity_panel': ClientLoader(

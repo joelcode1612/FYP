@@ -1,0 +1,36 @@
+{
+  "configuration": {
+    "primary": {
+      "configured": true,
+      "host": "localhost",
+      "port": 5432,
+      "database": "Final_Location_Analysis",
+      "role": "postgres"
+    },
+    "m2": {
+      "configured": true,
+      "host": "localhost",
+      "port": 5432,
+      "database": "Final_Location_Analysis",
+      "role": "postgres"
+    },
+    "ee01": {
+      "configured": false
+    },
+    "ee01_expected_database": "",
+    "explanations_enabled": false,
+    "explanation_store": {
+      "configured": false
+    },
+    "explanation_expected_database": "",
+    "explanation_expected_port": 0
+  },
+  "assessments": [],
+  "changes_performed": false,
+  "administrative_metadata_only": {
+    "status": "BLOCKED",
+    "category": "LOCAL_SOCKET_ACCESS_DENIED",
+    "sqlstate": null,
+    "exception": "OperationalError"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "routing_sql": {
+    "20261129_02_routing_design_candidates.sql": "259f1bc7a1ce27b087a8a4748ae8039d92c899481ae3177f64e207281cc664f4",
+    "20261204_01_additional_qg_execution.sql": "91c5a3d1b32c39a44f2802297a274f800d6984250dba06a40a2c10c3aad91093",
+    "20261204_01_additional_qg_execution_rollback.sql": "4b675eba94eefd6246971c7196eb7b91513aab42bf2088941ca3874e66ceea91"
+  },
+  "routing_runtime_access_proposal": "426c87417413f81f0bf26a274b8db3b5a3ff327591bf6ef880a5f983d66ba8f8",
+  "qg_review_proposal_sha256": "e870aabee685a08035da08ffec2a654f5438ae6ef7cf7b0fd264b443393588a5",
+  "all_unapplied": true
+}

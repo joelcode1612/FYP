@@ -81,7 +81,7 @@ def verify_workflow_database(session, *, private_only=False):
         raise WorkflowHeld('SYNTHETIC_PRIVATE_INSTANCE_UNVERIFIED')
     try:
         configured = make_url(
-            settings.m2_database_url.get_secret_value() or settings.database_url
+            settings.database_url
         )
     except (ArgumentError, ValueError, TypeError):
         # A malformed or absent target is a configuration failure, not evidence

@@ -1,0 +1,138 @@
+# SiteWise — Final Integration, EDS, Adaptive Routing and Evidence Verification
+
+## Owner direction
+
+The teammate's modules have been merged into the existing FYP repository.
+
+Discontinue further unrelated module redesign. Focus on completing the AI-DSS questionnaire execution, adaptive routing, evidence sufficiency, EE-01, Explanation LLM and report integration.
+
+Adopt `C:\Users\HP\Downloads\sitewise-report-design.zip` as the frozen report presentation reference.
+
+Use the existing configured development environment and dynamically resolve its latest authoritative assessment revision.
+
+## CP01 — Establish integrated baseline
+
+Inspect the merged repository, running application, database schema and actual configuration.
+
+Verify teammate module integration without rewriting existing property, geospatial, verification or virtual-tour functionality.
+
+Identify remaining migration requirements, incompatible API contracts and integration failures.
+
+## CP02 — Question-generation readiness
+
+Verify M2V3, deterministic BCB, predefined research objectives and CP-QG-13B.
+
+Confirm that all applicable and approved additional research objectives can enter governed question generation.
+
+Verify measurement-intent coverage, question review, intended answers and confirmed-pool persistence.
+
+Resolve actual implementation defects without fabricating objective approval or measurement readiness.
+
+## CP03 — Adaptive Routing LLM and EDS runtime
+
+Inspect the current routing prompt, input/output contract, validator, adoption service, questionnaire publication and mobile execution.
+
+Identify whether EDS, EGD-CS or the existing TransitionDesign implementation is the actual deterministic execution mechanism.
+
+Do not implement a duplicate routing engine.
+
+Demonstrate and verify all five adaptive behaviors:
+
+1. Screen-out.
+2. Conditional branching.
+3. Question skipping.
+4. Early completion.
+5. Normal completion.
+
+Use actual question versions, response option codes and adopted routing relationships.
+
+Verify session resumption, answer revisions, routing recalculation, exposure records and completion receipts.
+
+Prepare a reproducible demonstration configuration with respondent paths and expected versus actual transitions.
+
+Do not force scientifically unjustified adaptive relationships merely to demonstrate a feature.
+
+## CP04 — Evidence sufficiency
+
+Inspect questionnaire coverage, routing exposure, respondent qualification, accepted-effective answers and EE-01 measurement prerequisites.
+
+Distinguish design sufficiency, routing sufficiency and measurement sufficiency.
+
+Trace every current insufficient-evidence blocker to its exact function, API, database record and missing dependency.
+
+Correct false blockers without weakening legitimate evidence requirements.
+
+Prepare reproducible synthetic cohorts of 30, 60 and 100 respondents for technical verification.
+
+Keep synthetic provenance explicit. Do not insert fabricated customer evidence into production assessments.
+
+Do not introduce arbitrary evidence sufficiency thresholds. Identify the currently implemented threshold policy and report whether it is justified.
+
+## CP05 — EE-01 measurement
+
+Verify actual Q/S/A/V derivation and denominator policies.
+
+Test screened-out respondents, skipped questions, incomplete sessions, invalid answers, non-substantive answers, answer revisions and completed submissions.
+
+Verify question-specific distributions against persisted database records.
+
+Verify permanent and additional-objective measurement bindings and dynamic ChartSpec generation.
+
+Ensure skipped questions do not become negative responses or missing-answer penalties.
+
+## CP06 — Explanation LLM
+
+Inspect the active explanation execution, authorization, prompt, validation, persistence and readback pathways.
+
+Resolve context identity mismatches, invalid numerical narratives, incomplete provider outputs and missing evidence bindings.
+
+Use deterministic EE-01 measurements as the sole source of numerical findings.
+
+Verify persisted explanations are bound to the exact question version and measurement snapshot.
+
+Preserve deterministic fallback and separate it from genuine LLM-generated explanations.
+
+Do not execute paid requests without the applicable fresh consent.
+
+## CP07 — Final report
+
+Restore the approved seven-section HTML/CSS reference within the existing Jaspr implementation.
+
+Reconcile frontend report presentation and backend composition.
+
+Retain R01–R12 requirements, existing ReportAdmission, source references and historical records.
+
+Display actual property and geospatial information from the teammate's integrated module.
+
+Display objective-grouped questionnaire results, question-specific charts, evidence-bound explanations, research recommendations and limitations.
+
+Do not display synthetic findings as real customer research.
+
+Do not suppress valid authorized charts simply because an explanation is unavailable.
+
+## CP08 — Final demonstration and acceptance
+
+Verify the existing integrated application, not a disconnected prototype.
+
+Prepare a complete demonstration covering:
+
+- Entrepreneur business declaration.
+- Research-objective selection.
+- Question generation and confirmation.
+- Adaptive Routing LLM preparation and adoption.
+- Questionnaire publication.
+- Five distinct respondent routing behaviors.
+- Evidence collection and sufficiency.
+- EE-01 calculations.
+- Explanation LLM.
+- Seven-section final report.
+
+For every demonstration, record the assessment, revision, question pool, release, routing design, expected outcome, actual outcome and supporting evidence.
+
+Capture screenshots and test evidence for the FYP implementation and testing chapter.
+
+Do not claim completion based solely on isolated tests, mocked LLM responses or successful compilation.
+
+Return a checkpoint register with PASS, FAIL, BLOCKED or NOT_TESTED for each acceptance criterion.
+
+Preserve existing data and obtain separate authorization for any database migration, paid model execution, production fielding or report admission.

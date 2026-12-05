@@ -1,0 +1,53 @@
+{
+  "source_sha256": "45543c2bc7a85e38db26b4608b570ac81d68e605ea7ebeec6edd86b71f36f806",
+  "source_bytes": 12282,
+  "fabricated_bytes": 0,
+  "complete_content_recovered": true,
+  "candidate": {
+    "decision": "DRAFT",
+    "question": "For a social visit, which of the following would you normally use as your main alternative, if any? Select one.",
+    "justification": "Draft support item for AO01-I01: classifies the usual existing alternative for the confirmed social-visit occasion among office workers. It does not measure switching intention or assert respondent membership. Counterargument: broad outlet categories may under-capture specific alternatives; this narrowing is disclosed in limitations. Proposal only; no approval, fielding or viability claim.",
+    "denominator_specification": "Codes EXISTING_CAFE, OTHER_EXISTING_FNB_OUTLET and NO_USUAL_ALTERNATIVE are in the substantive denominator; code PREFER_NOT_TO_ANSWER is excluded from the substantive denominator and reported separately as nonresponse.",
+    "used_confirmed_facts": [
+      "bcb:F2@865a6eaa-5e5d-4099-a0e5-62357343cf8b",
+      "bcb:F3@47a1b138-e031-4f2b-82bf-f7169d237bb0",
+      "bcb:V3_DETAILS@778212dd-ac15-4518-8cf5-1be49ba0076c",
+      "bcb:restored_v3@0c4eb072db002727557156e7a8a11d4548220ecd5bd0af1da693ed7f9467ec0a"
+    ],
+    "abstention_code": null,
+    "fixed_measurement": {
+      "contract_version": "P1-QG-FIXED-OPTION-1.0",
+      "response_format": "SINGLE_CHOICE",
+      "construct": "Usual alternative source for a social visit (classification only; not switching intention).",
+      "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are not verified here and are confirmed at sampling.",
+      "reference_period": "No fixed recall period; asks current usual practice.",
+      "options": [
+        {
+          "code": "EXISTING_CAFE",
+          "label": "An existing caf\u00e9",
+          "order": 0
+        },
+        {
+          "code": "OTHER_EXISTING_FNB_OUTLET",
+          "label": "Another existing food or drink outlet",
+          "order": 1
+        },
+        {
+          "code": "NO_USUAL_ALTERNATIVE",
+          "label": "I do not have a usual alternative for this occasion",
+          "order": 2
+        },
+        {
+          "code": "PREFER_NOT_TO_ANSWER",
+          "label": "Prefer not to answer",
+          "order": 3
+        }
+      ],
+      "min_selections": 1,
+      "max_selections": 1,
+      "exclusive_codes": [],
+      "interpretation": "Classifies the respondent's usual alternative for the confirmed social-visit occasion as an existing caf\u00e9, another existing food/drink outlet, or no usual alternative; prefer-not-to-answer is nonresponse. It is a supporting screen and does not measure intention to switch, visit interest, or preference for the proposed caf\u00e9.",
+      "limitations": "Broad alternative categories are used because no named competitors or additional outlet types are confirmed. The item does not measure switching intention, competitor strength, or market share. Office-worker membership is not verified here and is confirmed only at sampling. 'Another existing food or drink outlet' is a generic classification, not a confirmed offering. No fixed recall window is required for usual-practice classification."
+    }
+  }
+}

@@ -346,9 +346,8 @@
   color: var(--s5-text);
   line-height: 1.35;
 }
-.cq5 .cq-candidate__range { width: 100%; accent-color: var(--s5-blue); margin: 4px 0; }
-.cq5 .cq-candidate__row { display: flex; align-items: center; gap: 8px; }
-.cq5 .cq-candidate__row .cq-candidate__num { width: 94px; margin: 0; font-size: 20px; text-align: center; }
+.cq5 .cq-candidate__row { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 8px 0; }
+.cq5 .cq-candidate__row .cq-candidate__num { width: 100%; min-width: 0; flex: 1; margin: 0; font-size: 18px; text-align: left; padding: 10px 12px; box-sizing: border-box; }
 .cq5 .cq-candidate__unit { color: var(--s5-muted); font-size: 12px; }
 .cq5 .cq-candidate__set,
 .cq5 .cq-secondary {
@@ -391,16 +390,21 @@
 /* publication checklist --------------------------------------------------- */
 
 .cq5 .cqr-ready { list-style: none; padding: 0; margin: 17px 0 16px; }
-.cq5 .cqr-ready__row { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.cq5 .cqr-ready__row { display: flex; flex-direction: column; gap: 6px; align-items: stretch; margin: 12px 0; min-width: 0; }
 .cq5 .cqr-ready__status {
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid #a3b1c5;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  flex: none;
-  font-size: 11px;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 7px;
+  background: #fff0ce;
+  color: #86520c;
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .cq5 .cqr-ready__status.is-satisfied {
   background: #20a76c;
@@ -602,4 +606,81 @@
 .cq5 .cq-blocked.is-error {
   border-left-color: var(--s5-red);
   background: #fce0e2;
+}
+
+/* Target drafts and publication diagnostics stay within their rail card. */
+.cq5 .cq-candidate { display: grid; gap: 10px; min-width: 0; }
+.cq5 .cq-candidate__set,
+.cq5 .cqr-status-refresh,
+.cq5 .cqr-ready--code .cq-secondary { width: 100%; box-sizing: border-box; min-height: 42px; }
+.cq5 .cq-candidate__meta { display: block; overflow-wrap: anywhere; margin: 0; }
+.cq5 .cq-candidate__note { margin: 0; white-space: normal; overflow-wrap: anywhere; }
+.cq5 .cq-candidate__num[aria-invalid='true'] { border-color: #ad2635; }
+.cq5 .cq-candidate__presets { margin: 0; min-width: 0; }
+.cq5 .cqr-rail .cqr-card__head { flex-direction: column; align-items: flex-start; gap: 8px; }
+.cq5 .cqr-card__state { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.cq5 .cqr-ready__copy { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.cq5 .cqr-ready__summary { gap: 8px; flex-wrap: wrap; }
+.cq5 .cqr-gate__cap { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.cq5 .cqr-diagnostics { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; font-size: 12px; }
+.cq5 .cqr-status-refresh { margin-top: 12px; }
+.cq5 .cq-candidate button:disabled { cursor: not-allowed; opacity: .65; }
+@media (max-width: 380px) {
+  .cq5 .cq-candidate__presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   Review & Publish replacement (Stage 5)
+   New surfaces reuse the .cq5 tokens above; no independent palette or second
+   framework. The layout stacks on narrow screens.
+   -------------------------------------------------------------------------- */
+.cq5 .cqr-prep {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cq-line);
+  color: var(--cq-ink);
+}
+.cq5 .cqr-prep small { color: var(--cq-muted); }
+.cq5 .cqr-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cq-line);
+}
+.cq5 .cqr-filter .is-active {
+  border-color: var(--cq-blue);
+  color: var(--cq-blue-dark);
+  font-weight: 600;
+}
+.cq5 .cqr-qmeta { color: var(--cq-muted); font-size: 12px; }
+.cq5 .cqr-flow > summary { cursor: pointer; }
+.cq5 .cqr-preview { white-space: nowrap; }
+@media (max-width: 900px) {
+  .cq5 .cqr-layout { display: block; }
+  .cq5 .cqr-rail { margin-top: 16px; }
+}
+
+/* Compact inline actions: the base .cq-secondary is full-width for the old
+   stacked cards, but these are inline controls in the review header, filter,
+   footer and rail. */
+.cq5 .cqr-card__head { justify-content: space-between; }
+.cq5 .cqr-card__head > button.cq-secondary,
+.cq5 .cqr-filter button,
+.cq5 .cqr-foot button,
+.cq5 .cqr-status-refresh {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 12px;
+}
+.cq5 .cqr-meta__cell { flex: 1 1 0; }
+.cq5 .cqr-meta__k {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.35;
 }

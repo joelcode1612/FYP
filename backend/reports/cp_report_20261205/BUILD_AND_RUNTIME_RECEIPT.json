@@ -1,0 +1,24 @@
+{
+  "build_status": "PASS",
+  "build_seconds": 72,
+  "compiler_seconds": 34.5,
+  "bundle_path": "C:\\Users\\Lenovo\\AndroidStudioProjects\\FYP\\fyp_jaspr_web\\build\\jaspr\\main.client.dart.js",
+  "bundle_bytes": 1968773,
+  "bundle_sha256": "63cf640f5d9d0c7d9ee1d04fc4bcb72ae68e6593a2b4004f2e78e8dc71cf166d",
+  "labels_present": {
+    "not_zero_demand": true,
+    "per_question_explanation_source": true
+  },
+  "socket_hash_verification": "BLOCKED_EXECUTION_HOST_SOCKET_ACCESS_DENIED",
+  "browser_health": "ok",
+  "openapi_path_count": 342,
+  "database_target": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "Final_Location_Analysis"
+  },
+  "mobile_acceptance": "OUT_OF_SCOPE_BY_OWNER",
+  "report_assessment_id": "8a1b24f8-68fd-4113-aca2-7fc5542c52d2",
+  "latest_browser_business_state": "NO_M2_LINK",
+  "historical_handoff_counts_reused": false
+}

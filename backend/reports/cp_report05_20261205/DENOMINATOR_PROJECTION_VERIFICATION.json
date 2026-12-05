@@ -1,0 +1,25 @@
+{
+  "original_stem_unchanged": true,
+  "original_options_unchanged": true,
+  "original_specification": "Codes VERY_UNAPPEALING, SOMEWHAT_UNAPPEALING, NEITHER, SOMEWHAT_APPEALING and VERY_APPEALING are in the scale denominator; codes CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are excluded and reported separately.",
+  "corrected_projection": {
+    "construct": "Stated overall appeal of the described caf\u00c3\u00a9 concept for a social visit among office workers, on a five-point unipolar appeal scale with separate non-substantive responses.",
+    "population": "Office workers in Kota Damansara, Selangor (confirmed target segment and selected property location); operational catchment and individual eligibility are not defined in supplied facts.",
+    "reference_period": "",
+    "denominator_codes": [
+      "VERY_UNAPPEALING",
+      "SOMEWHAT_UNAPPEALING",
+      "NEITHER",
+      "SOMEWHAT_APPEALING",
+      "VERY_APPEALING"
+    ],
+    "non_substantive_codes": [
+      "CANNOT_JUDGE",
+      "PREFER_NOT_TO_ANSWER"
+    ],
+    "interpretation": "Higher scale codes indicate greater stated appeal for a social visit; the midpoint is neutral. CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are non-substantive and excluded from the scale denominator. This is a concept-appeal judgement, not a likelihood-to-visit, demand or purchase measure."
+  },
+  "historical_row_not_modified": true,
+  "historical_candidate_review": "REJECTED",
+  "revision_write_attempt": "ROLLED_BACK_BY_EXISTING_DATABASE_GUARD_NO_SCHEMA_CHANGE"
+}

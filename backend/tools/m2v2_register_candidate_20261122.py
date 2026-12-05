@@ -157,7 +157,7 @@ def main():
         from sqlalchemy.engine import make_url
 
         settings = Settings(_env_file=str(ROOT / ".env"))
-        raw = (settings.m2_database_url.get_secret_value()
+        raw = (settings.database_url
                or settings.database_url)
         url = make_url(raw)
         if url.database in FORBIDDEN_DATABASES or url.port in FORBIDDEN_PORTS:

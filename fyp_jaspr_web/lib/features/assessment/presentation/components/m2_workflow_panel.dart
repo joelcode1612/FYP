@@ -19,7 +19,7 @@ import 'package:sitewise_jaspr_web/features/assessment/presentation/components/g
 // above. The files themselves are untouched: ``research_workflow_panel.dart``
 // keeps its own tests, and the other three are still mounted by the stage pages.
 import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart'
-    show ActionButton;
+    show ActionButton, Skeleton;
 import 'package:sitewise_jaspr_web/shared/presentation/components/map_dom.dart'
     show scrollDomIntoView;
 
@@ -189,8 +189,22 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   /// Which instrument item the question card shows. The instrument decides how
   /// many there are; this index is only the position on screen.
   int _itemIndex = 0;
-  int _guidedIndex = 0;
+
+  /// The guided questionnaire holds the *identity* of the question on screen,
+  /// not its position.
+  ///
+  /// Deterministic adaptive routing can add or drop questions between two
+  /// answers, so an index would silently slide onto a different question.
+  /// Keeping the item key means the same question stays on screen, and a key
+  /// that is no longer applicable falls back to the first question.
+  String? _guidedKey;
   bool _guidedReviewing = false;
+
+  /// Supporting-details disclosure. `null` follows the default (closed on a
+  /// question, open on the answer review); a value records what the owner did.
+  bool? _supportOpen;
+  final Set<String> _openSupportSections = {};
+
   final Set<String> _openM2Groups = {'location'};
 
   Map<String, dynamic>? _worksheet;
@@ -225,84 +239,184 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   /// Guided Stage 2 — one authoritative question at a time.
   ///
-  /// The.question sequence is the backend's own `M2Draft.items` order; this
-  /// method does not decide applicability or routing. Supplementary composite
-  /// fields stay reachable in contextual sections, and the last screen is the
-  /// answer review with the existing Restored V3 submit control.
+  /// The question sequence is the backend's own `M2Draft.items` order, narrowed
+  /// to the questions the server currently reports as applicable. Nothing here
+  /// decides applicability or routing: `applicable` and `effective_required` are
+  /// read from the response, so when deterministic adaptive routing changes the
+  /// sequence the count on screen changes with it.
+  ///
+  /// Supplementary composite fields are grouped into collapsible sections below
+  /// the question instead of being rendered beside the first question, and the
+  /// last screen is the answer review with the single Stage 2 submission action.
   Component _guidedDeclaration() {
     final draft = _draft!;
     final all = _items;
-    final main = [
+    final declared = [
       for (final item in all)
         if (guidedIsMainQuestion('${item['item_key']}')) item,
     ];
     // A payload without main questions keeps its previous grouped presentation
     // rather than an empty guided shell.
-    if (main.isEmpty) return _groupedDeclaration();
-    if (_guidedIndex >= main.length) _guidedIndex = main.length - 1;
-    if (_guidedIndex < 0) _guidedIndex = 0;
+    if (declared.isEmpty) return _groupedDeclaration();
 
-    bool saved(Map<String, dynamic> item) =>
-        !_isDirty(item) &&
-        draft.answers['${item['item_key']}']?['answer_state'] == 'ANSWERED';
-    final answered = main.where(saved).length;
-    final item = main[_guidedIndex];
-    final key = '${item['item_key']}';
-    const canContinue = true;
-
-    // Keep every supplementary server field reachable, including future keys.
-    final extras = <Map<String, dynamic>>[
-      if (_guidedIndex == 0)
-        for (final extra in all)
-          if (!guidedIsMainQuestion('${extra['item_key']}')) extra,
+    final sequence = [
+      for (final item in declared)
+        if (_guidedInSequence(item)) item,
     ];
-    final required = all.where((item) => item['effective_required'] == true);
+    final questions = sequence.isEmpty ? declared : sequence;
+
+    bool answered(Map<String, dynamic> entry) =>
+        !_isDirty(entry) &&
+        draft.answers['${entry['item_key']}']?['answer_state'] == 'ANSWERED';
+
+    final index = _guidedIndexOf(questions);
+    final item = questions[index];
+    final key = '${item['item_key']}';
+    // Hold the question that is actually on screen. Without this the pointer
+    // would stay unset, and a rebuild triggered by the autosave that stored the
+    // answer would re-resolve the sequence and move the respondent off the
+    // question they were reading. Moving on is an explicit Continue press,
+    // never a side effect of persistence. Re-pinning is a no-op once the key is
+    // held, and it repairs the pointer if adaptive routing dropped the question
+    // that was previously shown.
+    _guidedKey = key;
+
+    final answeredCount = questions.where(answered).length;
+    final outstanding = questions
+        .where(
+          (entry) => entry['effective_required'] == true && !answered(entry),
+        )
+        .length;
+    final adaptive = [
+      for (final entry in questions)
+        if (_guidedGroupId('${entry['item_key']}') == 'adaptive') entry,
+    ];
+    final adaptiveAnswered = adaptive.where(answered).length;
     final confirmed = _m2StatusLabel() == 'Confirmed' && _dirtyCount() == 0;
-    final ready = required.every(saved) && !busy && !_autoSaveInFlight;
+
+    // CP-02: forward navigation is a function of persisted state, never a
+    // constant. A required question must be answered *and* saved; an answer
+    // still being written keeps the control disabled so a Continue press can
+    // never race the request that stores it.
+    final saving = busy || _autoSaveInFlight;
+    final required = item['effective_required'] == true;
+    final mode = _cardMode(item);
+    final canContinue = _guidedReviewing ||
+        (!saving &&
+            !_isDirty(item) &&
+            (answered(item) || !required || mode == 'no_input'));
 
     return div(classes: 'guided-m2', [
       div(classes: 'guided-m2__main stack stack--md', [
-        p(classes: 'small asw-muted', [
-          Component.text('V3 presentation · Questionnaire ${_instrumentVersion ?? '—'} · saved revision ${draft.revision}'),
-        ]),
+        if (error != null)
+          div(
+            classes: 'guided-m2__alert',
+            attributes: const {'role': 'alert'},
+            [Component.text(error!)],
+          ),
+        if (notice.isNotEmpty)
+          p(classes: 'guided-m2__note', [Component.text(notice)]),
         if (_instrumentVersion == 'M2V2-20261122-1' &&
             component.marketplaceAssessmentId != null)
-          ActionButton('Switch to Restored V3',
-            onClick: busy || _dirtyCount() > 0 ? null : _switchToRestoredV3),
+          ActionButton(
+            'Switch to Restored V3',
+            onClick: busy || _dirtyCount() > 0 ? null : _switchToRestoredV3,
+          ),
         div(classes: 'guided-m2__card guided-card', [
-          _guidedTop(key, answered, main.length),
-          _guidedSegments(main.length, answered),
+          _guidedTop(key, index, answeredCount, questions.length),
+          _guidedSegments(questions.length, answeredCount),
           if (_guidedReviewing)
-            _guidedReview(main, saved)
-          else ...[
+            _guidedReview(questions, outstanding)
+          else
             _itemEditor(
               draft,
               item,
-              _guidedIndex,
-              main.length,
+              index,
+              questions.length,
               showNavigation: false,
               guided: true,
+              showHeader: false,
             ),
-            for (final extra in extras)
-              div(classes: 'guided-m2__extras', [
-                h3([Component.text('${extra['title'] ?? 'Supporting details'}')]),
-                _itemEditor(draft, extra, _guidedIndex, main.length,
-                    showNavigation: false),
-              ]),
-            _guidedFooter(item, canContinue, saved(item), main.length),
-          ],
+          _guidedFooter(
+            item,
+            canContinue,
+            answered(item),
+            index,
+            questions.length,
+            questions,
+          ),
+          _guidedSupportingDetails(expanded: _guidedReviewing),
+          // Technical provenance stays available, collapsed, instead of being
+          // the first line of the questionnaire.
+          details(classes: 'guided-m2__provenance', [
+            summary([Component.text('Questionnaire details')]),
+            p([
+              Component.text(
+                'Instrument ${_instrumentVersion ?? '—'} · saved revision '
+                '${draft.revision}',
+              ),
+            ]),
+          ]),
         ]),
-        // Preserve the existing action availability and all submission handlers.
-        if (_isRestoredV3) _stage2ActionSection(),
-        if (!_isRestoredV3 && (ready || confirmed)) _reviewSection(),
-        if (!_isRestoredV3 && confirmed) _bdj(),
+        // Autosave state and Pause live with the questionnaire, not in a
+        // separate branch that only the non-presentation layout reached.
+        _saveBar(),
+        // Exactly one Stage 2 action, offered on the final review screen only.
+        if (_isRestoredV3 && _guidedReviewing) _stage2ActionSection(),
       ]),
       aside(classes: 'guided-m2__rail', [
-        _guidedProgressCard(answered, main.length),
+        _guidedProgressCard(
+          answered: answeredCount,
+          total: questions.length,
+          outstanding: outstanding,
+          adaptiveAnswered: adaptiveAnswered,
+          adaptiveTotal: adaptive.length,
+          confirmed: confirmed,
+          firstKey: questions.isEmpty ? null : '${questions.first['item_key']}',
+        ),
         _guidedPropertyCard(),
         _guidedAnswerCard(draft),
       ]),
     ]);
+  }
+
+  /// Whether the server currently places this main question in the sequence.
+  ///
+  /// `answerable` covers the normal case; `no_input` is kept so an instrument
+  /// that declares a question without a control is still visible with its
+  /// explanation instead of silently disappearing. `inapplicable` and
+  /// `waiting` are excluded: one is excluded by routing, the other cannot be
+  /// answered yet, and neither may block or lengthen the questionnaire.
+  bool _guidedInSequence(Map<String, dynamic> item) {
+    final mode = _cardMode(item);
+    return mode == 'answerable' || mode == 'no_input';
+  }
+
+  /// Position of the held question inside the current sequence.
+  ///
+  /// The held key always wins while it is still part of the sequence, so an
+  /// adaptive change never yanks the respondent off the question they are
+  /// reading, and answering a question never advances by itself — only an
+  /// explicit Continue or Previous press moves the pointer. A sequence that no
+  /// longer contains the held question falls back to the first question.
+  int _guidedIndexOf(List<Map<String, dynamic>> sequence) {
+    final key = _guidedKey;
+    if (key == null) return 0;
+    final found = sequence.indexWhere((it) => '${it['item_key']}' == key);
+    return found < 0 ? 0 : found;
+  }
+
+  void _goToQuestion(List<Map<String, dynamic>> sequence, int index) {
+    if (index < 0 || index >= sequence.length) return;
+    _guidedKey = '${sequence[index]['item_key']}';
+  }
+
+  /// The presentation group id the instrument places this key in, or null.
+  String? _guidedGroupId(String key) {
+    for (final group in _presentationGroups) {
+      if (group.itemKeys.contains(key)) return group.id;
+    }
+    return null;
   }
 
   /// The compact category label comes from the instrument's own presentation
@@ -315,12 +429,18 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     return guidedCategory(key);
   }
 
-  Component _guidedTop(String key, int answered, int total) => div(
+  Component _guidedTop(String key, int index, int answered, int total) => div(
         classes: 'guided-m2__top',
         [
           span(
             classes: 'guided-m2__kicker',
-            [Component.text(_guidedGroupCategory(key))],
+            [
+              Component.text(
+                _guidedReviewing
+                    ? 'Review'
+                    : _guidedGroupCategory(key),
+              ),
+            ],
           ),
           span(
             classes: 'guided-m2__count',
@@ -328,7 +448,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
               Component.text(
                 _guidedReviewing
                     ? 'Review · $answered of $total answered'
-                    : 'Question ${_guidedIndex + 1} of $total',
+                    : 'Question ${index + 1} of $total',
               ),
             ],
           ),
@@ -357,50 +477,72 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     Map<String, dynamic> item,
     bool canContinue,
     bool isSaved,
+    int index,
     int total,
+    List<Map<String, dynamic>> sequence,
   ) {
-    final busyNow = busy || _autoSaveInFlight || _isDirty(item);
-    final status = busyNow
+    final savingNow = busy || _autoSaveInFlight;
+    final mode = _cardMode(item);
+    final required = item['effective_required'] == true;
+    final status = savingNow || _isDirty(item)
         ? 'Saving answer…'
         : isSaved
             ? '✓ Answer saved'
-            : 'Select an answer to continue';
+            : mode == 'no_input'
+                ? 'This question has no input in this instrument'
+                : !required
+                    ? 'Optional — you can continue'
+                    : 'Select an answer to continue';
+    final onLast = index == total - 1;
     return div(classes: 'guided-m2__footer', [
-      ActionButton(
-        'Previous',
-        variant: 'secondary',
-        icon: 'arrow_back',
-        onClick: _guidedReviewing
-            ? () => setState(() => _guidedReviewing = false)
-            : _guidedIndex == 0
-                ? null
-                : () => setState(() => _guidedIndex--),
-      ),
+      // On the review screen the forward control already returns to the
+      // questions, so a second "Previous" beside it would be the same action
+      // twice with two different labels.
+      if (!_guidedReviewing)
+        ActionButton(
+          'Previous',
+          variant: 'secondary',
+          icon: 'arrow_back',
+          onClick: index == 0
+              ? null
+              : () => setState(() => _goToQuestion(sequence, index - 1)),
+        ),
       span(
-        classes: 'guided-m2__status${isSaved && !busyNow ? ' is-saved' : ''}',
+        classes: 'guided-m2__status${isSaved && !savingNow ? ' is-saved' : ''}',
         [Component.text(status)],
       ),
       ActionButton(
         _guidedReviewing
             ? 'Back to questions'
-            : _guidedIndex == total - 1
+            : onLast
                 ? 'Review answers'
                 : 'Continue',
         icon: 'arrow_forward',
         onClick: canContinue
             ? () => setState(() {
-                if (_guidedIndex == total - 1) {
-                  _guidedReviewing = true;
-                } else {
-                  _guidedIndex++;
-                }
-              })
+                  if (_guidedReviewing) {
+                    _guidedReviewing = false;
+                  } else if (onLast) {
+                    _guidedReviewing = true;
+                  } else {
+                    _goToQuestion(sequence, index + 1);
+                  }
+                })
             : null,
       ),
     ]);
   }
 
-  Component _guidedProgressCard(int answered, int total) => div(
+  Component _guidedProgressCard({
+    required int answered,
+    required int total,
+    required int outstanding,
+    required int adaptiveAnswered,
+    required int adaptiveTotal,
+    required bool confirmed,
+    required String? firstKey,
+  }) =>
+      div(
         classes: 'guided-m2__panel',
         [
           h3([Component.text('Your progress')]),
@@ -411,15 +553,40 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
             Component.text('Main questions answered'),
           ]),
           _guidedSegments(total, answered),
-          p(classes: 'small asw-muted', [
-            Component.text(_m2StatusLabel()),
+          div(classes: 'guided-m2__row', [
+            span([Component.text('Required outstanding')]),
+            span([
+              Component.text(
+                outstanding == 0 ? 'None' : '$outstanding answer(s)',
+              ),
+            ]),
           ]),
+          div(classes: 'guided-m2__row', [
+            span([Component.text('Questions')]),
+            span([Component.text('$answered of $total answered')]),
+          ]),
+          // Question completion is not declaration confirmation: the first is
+          // about answers, the second about a persisted snapshot the server
+          // produced. They are shown as two separate facts.
+          div(classes: 'guided-m2__row', [
+            span([Component.text('Declaration')]),
+            span([
+              Component.text(confirmed ? 'Confirmed' : 'Not confirmed'),
+            ]),
+          ]),
+          if (adaptiveTotal > 0)
+            div(classes: 'guided-m2__row', [
+              span([Component.text('Adaptive follow-up')]),
+              span([
+                Component.text('$adaptiveAnswered of $adaptiveTotal answered'),
+              ]),
+            ]),
           ActionButton(
             'Review from first question',
             variant: 'secondary',
             onClick: () => setState(() {
               // Navigation only: no answer, revision or confirmation changes.
-              _guidedIndex = 0;
+              _guidedKey = firstKey;
               _guidedReviewing = false;
             }),
           ),
@@ -447,50 +614,267 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   }
 
   Component _guidedAnswerCard(M2Draft draft) {
+    // The three declarations the rest of the workspace reads back: what the
+    // business is, who it serves and what a customer is expected to spend.
+    const labelled = <(String, String)>[
+      ('Business concept', 'F2'),
+      ('Target customers', 'F3'),
+      ('Expected spending', 'F4'),
+    ];
     final rows = <Component>[];
-    for (final key in const ['F2', 'F3', 'F4']) {
-      final item = _items.where((i) => '${i['item_key']}' == key).firstOrNull;
+    for (final (label, key) in labelled) {
+      final item = _items
+          .where((entry) => '${entry['item_key']}' == key)
+          .firstOrNull;
       if (item == null) continue;
       rows.add(div(classes: 'guided-m2__row', [
-        span([Component.text(guidedCategory(key))]),
+        span([Component.text(label)]),
         span([Component.text(_answerDisplay(item))]),
       ]));
     }
     return div(classes: 'guided-m2__panel', [
       h3([Component.text('Your answers')]),
-      ...rows,
+      if (rows.isEmpty)
+        p(classes: 'small asw-muted', [
+          Component.text('No business concept has been saved yet.'),
+        ])
+      else
+        ...rows,
       p(classes: 'small asw-muted', [
         Component.text('Return to a previous question to change it.'),
       ]),
     ]);
   }
 
-  /// A compact review of the equivalent sections, with an Edit action that
-  /// returns to the actual server-provided question rather than a mock card.
+  /// Supporting business details as collapsible sections.
+  ///
+  /// These are the instrument's own supplementary composite items, grouped into
+  /// the six declarations the entrepreneur recognises. They are optional, they
+  /// never gate a main question, and they stay reachable from the answer review
+  /// — which is why the card is open on the review screen.
+  Component _guidedSupportingDetails({required bool expanded}) {
+    final sections = _guidedSupportSections();
+    if (sections.isEmpty) return div(const []);
+    final open = _supportOpen ?? expanded;
+    return div(classes: 'guided-m2__support', [
+      button(
+        classes: 'guided-m2__support-head',
+        attributes: {'type': 'button', 'aria-expanded': '$open'},
+        onClick: () => setState(() => _supportOpen = !open),
+        [
+          span(
+            classes: 'material-symbols-outlined',
+            [Component.text('tune')],
+          ),
+          span(classes: 'guided-m2__support-title', [
+            Component.text('Supporting business details'),
+          ]),
+          span(classes: 'guided-m2__support-note', [
+            Component.text('Optional · add only what you already know'),
+          ]),
+          span(
+            classes: 'material-symbols-outlined guided-m2__support-caret',
+            [Component.text(open ? 'expand_less' : 'expand_more')],
+          ),
+        ],
+      ),
+      if (open)
+        div(classes: 'guided-m2__support-body', [
+          p(classes: 'guided-m2__hint', [
+            Component.text(
+              'These details add context to your declaration. They are not '
+              'additional questions and nothing here blocks submission.',
+            ),
+          ]),
+          for (final section in sections) _guidedSupportSection(section),
+        ]),
+    ]);
+  }
+
+  List<_GuidedSupport> _guidedSupportSections() {
+    final out = <_GuidedSupport>[];
+    Map<String, dynamic>? find(String key) {
+      for (final item in _items) {
+        if ('${item['item_key']}' == key) return item;
+      }
+      return null;
+    }
+
+    final details = find('V3_DETAILS');
+    if (details != null && _applicable(details)) {
+      final names = {
+        for (final field in _compositeFields(details)) '${field['name']}',
+      };
+      void add(String title, List<String> fields, String hint) {
+        final present = [
+          for (final name in fields)
+            if (names.contains(name)) name,
+        ];
+        if (present.isEmpty) return;
+        out.add(_GuidedSupport(title, hint, details, present));
+      }
+
+      add(
+        'Planned products',
+        const ['products'],
+        'The food and drink you plan to sell.',
+      );
+      add(
+        'Service formats',
+        const ['services'],
+        'How customers will receive what you sell.',
+      );
+      add(
+        'Business features',
+        const ['features'],
+        'Anything the outlet will offer customers.',
+      );
+      add(
+        'Intended customer occasions',
+        const ['occasion'],
+        'When customers are most likely to visit.',
+      );
+      // The exact offer keeps its own gate: product, portion, price,
+      // fulfilment and charge appear only once the offer is declared, and
+      // pricing exploration stays a separate declaration.
+      add(
+        'Exact priced offer',
+        const ['exact', 'product', 'portion', 'price', 'fulfil', 'charges'],
+        'Only complete this if you have already decided a specific priced '
+            'offer. Exploring prices does not require it.',
+      );
+    }
+
+    final setup = find('V3_SETUP');
+    if (setup != null && _applicable(setup)) {
+      final fields = [
+        for (final field in _compositeFields(setup)) '${field['name']}',
+      ];
+      if (fields.isNotEmpty)
+        out.add(
+          _GuidedSupport(
+            'Monthly rental limit',
+            'A ceiling for the rent you would commit to. It is not a '
+                'commitment and it does not replace the spending range.',
+            setup,
+            fields,
+          ),
+        );
+    }
+
+    // Any other non-main item stays reachable: it is a field the instrument
+    // added, and this file must not decide it is not worth showing. Its own
+    // question text becomes the section title, and it renders with the same
+    // schema-driven control as everywhere else.
+    for (final item in _items) {
+      final key = '${item['item_key']}';
+      if (guidedIsMainQuestion(key)) continue;
+      if (key == 'V3_DETAILS' || key == 'V3_SETUP') continue;
+      if (!_applicable(item)) continue;
+      out.add(
+        _GuidedSupport(
+          '${item['title'] ?? item['question_text'] ?? key}',
+          '',
+          item,
+          const [],
+        ),
+      );
+    }
+    return out;
+  }
+
+  Component _guidedSupportSection(_GuidedSupport section) {
+    final key = '${section.item['item_key']}';
+    final draft = _draft!;
+    final values = _editorComposite[key] ?? const <String, dynamic>{};
+    final fields = _compositeFields(section.item);
+    final answered = draft.answers[key]?['answer_state'] == 'ANSWERED';
+    final wholeItem = section.fields.isEmpty;
+    final provided = wholeItem
+        ? (answered ? 1 : 0)
+        : section.fields.where((name) {
+            Map<String, dynamic>? field;
+            for (final candidate in fields) {
+              if ('${candidate['name']}' == name) field = candidate;
+            }
+            if (field == null) return false;
+            return _compositeFilled('${field['type']}', values[name]);
+          }).length;
+    final total = wholeItem ? 1 : section.fields.length;
+    final open = _openSupportSections.contains(section.title);
+    return div(classes: 'guided-m2__section', [
+      button(
+        classes: 'guided-m2__section-head',
+        attributes: {'type': 'button', 'aria-expanded': '$open'},
+        onClick: () => setState(() {
+          if (open) {
+            _openSupportSections.remove(section.title);
+          } else {
+            _openSupportSections.add(section.title);
+          }
+        }),
+        [
+          span(classes: 'guided-m2__section-title', [
+            Component.text(section.title),
+          ]),
+          span(
+            classes: 'guided-m2__section-state${provided > 0 ? ' is-set' : ''}',
+            [
+              Component.text(
+                provided == 0
+                    ? 'Not provided'
+                    : '$provided of $total answered',
+              ),
+            ],
+          ),
+          span(
+            classes: 'material-symbols-outlined',
+            [Component.text(open ? 'expand_less' : 'expand_more')],
+          ),
+        ],
+      ),
+      if (open)
+        div(classes: 'guided-m2__section-body', [
+          if (section.hint.isNotEmpty)
+            p(classes: 'guided-m2__hint', [Component.text(section.hint)]),
+          if (wholeItem)
+            _itemEditor(
+              draft,
+              section.item,
+              0,
+              1,
+              showNavigation: false,
+              guided: true,
+              showHeader: false,
+              showPrompt: false,
+            )
+          else
+            _compositeEditor(
+              section.item,
+              only: section.fields,
+              showActions: false,
+            ),
+        ]),
+    ]);
+  }
+
+  /// A compact review of the questions in the current sequence, with an Edit
+  /// action that returns to the actual server-provided question rather than a
+  /// mock card.
   Component _guidedReview(
-    List<Map<String, dynamic>> main,
-    bool Function(Map<String, dynamic>) saved,
+    List<Map<String, dynamic>> questions,
+    int outstanding,
   ) {
     final rows = <Component>[
-      for (final (index, item) in main.indexed)
+      for (final item in questions)
         _guidedReviewRow(
           guidedHeading('${item['item_key']}', '${item['question_text'] ?? ''}'),
           _answerDisplay(item),
           () => setState(() {
-            _guidedIndex = index;
+            _guidedKey = '${item['item_key']}';
             _guidedReviewing = false;
           }),
         ),
-      for (final extra in _items)
-        if (!guidedIsMainQuestion('${extra['item_key']}'))
-          _guidedReviewRow(
-            '${extra['question_text'] ?? extra['item_key']}',
-            _answerDisplay(extra),
-            () => setState(() {
-              _guidedIndex = 0;
-              _guidedReviewing = false;
-            }),
-          ),
     ];
     return div(classes: 'guided-m2__review', [
       h2([Component.text('Review your business description')]),
@@ -500,6 +884,17 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           'prepares the research objectives stage.',
         ),
       ]),
+      if (outstanding > 0)
+        div(
+          classes: 'guided-m2__alert',
+          attributes: const {'role': 'alert'},
+          [
+            Component.text(
+              '$outstanding required answer(s) are still outstanding. Answer '
+              'them before submitting.',
+            ),
+          ],
+        ),
       ...rows,
     ]);
   }
@@ -2540,7 +2935,31 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
 
   // --- rendering -----------------------------------------------------------
 
+  /// True while the very first read is in flight and nothing has been resolved.
+  ///
+  /// Distinct from [busy], which is also raised by saves and switches that have
+  /// content on screen.
+  bool get _bootstrapping =>
+      busy && _draft == null && _assessments.isEmpty && _instruments.isEmpty;
+
+  /// The chooser's shape before anything is known: same containers, skeletons.
+  Component _chooserSkeleton() => div(
+    classes: 'stack',
+    attributes: const {'aria-busy': 'true'},
+    [
+      const Skeleton(variant: 'text'),
+      const Skeleton(variant: 'row', count: 2),
+    ],
+  );
+
   Component _statusLine() {
+    if (_bootstrapping) {
+      return p(
+        classes: 'sr-muted',
+        attributes: const {'role': 'status', 'aria-live': 'polite'},
+        [Component.text('Loading your business declaration…')],
+      );
+    }
     if (busy) {
       return p(classes: 'sr-muted', [Component.text('Working…')]);
     }
@@ -2556,6 +2975,10 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   }
 
   Component _chooser() {
+    // The chooser names what the server returned. While the first read is still
+    // in flight it knows nothing, and its empty branch ("no saved assessment and
+    // no authorized instrument") is a conclusion the page has not earned yet.
+    if (_bootstrapping) return _chooserSkeleton();
     if (_assessments.isNotEmpty) {
       return div(classes: 'stack', [
         p(classes: 'sr-muted', [
@@ -2814,7 +3237,17 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     ],
   );
 
-  Component _compositeEditor(Map<String, dynamic> item) {
+  /// The declared fields of a composite item.
+  ///
+  /// [only] narrows the render to a named subset so one item can be presented
+  /// as several contextual sections without duplicating the schema or the
+  /// controls. [showActions] is false when the surrounding surface owns
+  /// persistence (the guided questionnaire autosaves).
+  Component _compositeEditor(
+    Map<String, dynamic> item, {
+    List<String>? only,
+    bool showActions = true,
+  }) {
     final key = item['item_key'] as String? ?? '';
     final values = _editorComposite[key] ?? const <String, dynamic>{};
     final state = _editorState[key] ?? 'ANSWERED';
@@ -2822,38 +3255,43 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     final problem = _touched.contains(key)
         ? _compositeError(item, values)
         : null;
+    final fields = [
+      for (final field in _compositeFields(item))
+        if (only == null || only.contains('${field['name']}')) field,
+    ];
     return div(classes: 'asw-composite', [
       // Every declared field is rendered. The schema has one conditional idea —
       // `conditional_required` — and it governs requiredness, not existence:
       // hiding an optional field until its trigger fires made "details" (declared,
       // 4000 characters) impossible to write whenever the review was CONFIRMED.
-      for (final field in _compositeFields(item))
+      for (final field in fields)
         _compositeField(item, field, values, state),
-      if (problem != null)
+      if (problem != null && showActions)
         p(
           classes: 'small',
           attributes: {'role': 'alert'},
           [Component.text(problem)],
         ),
-      div(classes: 'row', [
-        button(
-          classes: 'sr-button sr-button--primary',
-          attributes: {'type': 'button', 'id': 'm2-save-$key'},
-          onClick: (busy || state != 'ANSWERED' || problem != null)
-              ? null
-              : () => _saveAnswer(item),
-          [Component.text('Save answer')],
-        ),
-        if (_canSkip(item))
+      if (showActions)
+        div(classes: 'row', [
           button(
-            classes: 'sr-button',
-            attributes: {'type': 'button'},
-            onClick: busy
+            classes: 'sr-button sr-button--primary',
+            attributes: {'type': 'button', 'id': 'm2-save-$key'},
+            onClick: (busy || state != 'ANSWERED' || problem != null)
                 ? null
-                : () => _saveAnswer(item, overrideState: 'NOT_PROVIDED'),
-            [Component.text('Not applicable')],
+                : () => _saveAnswer(item),
+            [Component.text('Save answer')],
           ),
-      ]),
+          if (_canSkip(item))
+            button(
+              classes: 'sr-button',
+              attributes: {'type': 'button'},
+              onClick: busy
+                  ? null
+                  : () => _saveAnswer(item, overrideState: 'NOT_PROVIDED'),
+              [Component.text('Not applicable')],
+            ),
+        ]),
     ]);
   }
 
@@ -2981,8 +3419,12 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           ),
         ]),
       if (type == 'ENUM' || type == 'MULTI')
-        for (final code in _compositeChoices(field))
-          choice(code, type == 'MULTI')
+        // Grouped so a supporting section can lay its choices out in columns
+        // without the field's own label joining the grid.
+        div(classes: 'asw-composite__choices', [
+          for (final code in _compositeChoices(field))
+            choice(code, type == 'MULTI'),
+        ])
       else if (type == 'LIST')
         _compositeList(item, field, values, state)
       else if (type == 'AMOUNT_MYR')
@@ -3110,6 +3552,8 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     int total, {
     bool showNavigation = true,
     bool guided = false,
+    bool showHeader = true,
+    bool showPrompt = true,
   }) {
     final key = item['item_key'] as String? ?? '';
     final kind = item['answer_kind'] as String? ?? '';
@@ -3122,26 +3566,30 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     return div(
       attributes: {'id': 'm2-item-$key'},
       [
-        div(classes: 'asw-qcard__header', [
-          span(classes: 'asw-qcard__code', [Component.text(key)]),
-          span(classes: 'asw-qcard__position', [
-            Component.text('Question ${index + 1} of $total'),
+        // The guided card already states the category and the position, so the
+        // editor's own code/position header would print the same count twice.
+        if (showHeader)
+          div(classes: 'asw-qcard__header', [
+            span(classes: 'asw-qcard__code', [Component.text(key)]),
+            span(classes: 'asw-qcard__position', [
+              Component.text('Question ${index + 1} of $total'),
+            ]),
+            if (_isDirty(item))
+              span(classes: 'small asw-muted', [
+                Component.text(
+                  component.embedded
+                      ? '· saving automatically…'
+                      : '· unsaved changes',
+                ),
+              ]),
           ]),
-          if (_isDirty(item))
-            span(classes: 'small asw-muted', [
+        if (guided) ...[
+          if (showPrompt)
+            h2(classes: 'guided-m2__question', [
               Component.text(
-                component.embedded
-                    ? '· saving automatically…'
-                    : '· unsaved changes',
+                guidedHeading(key, '${item['question_text'] ?? ''}'),
               ),
             ]),
-        ]),
-        if (guided) ...[
-          h2(classes: 'guided-m2__question', [
-            Component.text(
-              guidedHeading(key, '${item['question_text'] ?? ''}'),
-            ),
-          ]),
           if (guidedQuestionHint(key) case final hint?)
             p(classes: 'guided-m2__hint', [Component.text(hint)]),
           if ('${item['selection_reason'] ?? ''}'.trim().isNotEmpty)
@@ -3155,7 +3603,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                 Component.text('${item['selection_reason']}'),
               ]),
             ]),
-        ] else
+        ] else if (showPrompt)
           h2(classes: 'asw-qcard__prompt', [
             Component.text(item['question_text'] as String? ?? ''),
           ]),
@@ -3209,7 +3657,7 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           ),
         div(classes: 'asw-qcard__answers', [
           if (mode == 'answerable' && kind == 'COMPOSITE')
-            _compositeEditor(item)
+            _compositeEditor(item, showActions: !guided)
           else if (mode == 'answerable' && kind == 'TEXT')
             textarea(
               rows: 5,
@@ -3263,12 +3711,13 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
                       },
                     ),
                   ),
-                  if (guided)
+                  if (guided && guidedOptionIcon(key, '${option['code']}') != null)
                     span(
                       classes: 'material-symbols-outlined guided-m2__answer-icon',
+                      attributes: const {'aria-hidden': 'true'},
                       [
                         Component.text(
-                          guidedIcon(key, '${option['code'] ?? ''}'),
+                          guidedOptionIcon(key, '${option['code']}')!,
                         ),
                       ],
                     ),
@@ -3586,8 +4035,18 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     // and test mount site passes ``embedded: true``. The four bodies it used to
     // render (Stage 3 objectives, Stage 4, Stage 5 and the stepper) were removed
     // with it rather than left as dead code (D-M08).
-    _statusLine(),
+    //
+    // The session line is only for the states that have no questionnaire to
+    // report into: once a guided declaration is on screen, its own alert and
+    // autosave status carry the same information in context, and a "no action
+    // taken yet" sentence above the first question is noise.
+    if (_draft == null || _presentationGroups.isEmpty || _unbound) _statusLine(),
     if (_unbound) _unboundNotice(),
+    // The chooser names what the server returned. Before the first read settles
+    // it knows nothing, and its empty branch ("no saved assessment and no
+    // authorized instrument") is a conclusion the page has not earned yet — so
+    // the loading branch renders skeletons instead of that sentence and the
+    // instrument buttons that go with it.
     if (!_unbound && _draft == null) _chooser(),
     if (_draft != null && _presentationGroups.isNotEmpty)
       component.presentationV3 ? _guidedDeclaration() : _groupedDeclaration(),
@@ -4074,8 +4533,14 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
     if (draft == null) return div(const []);
     final action = _stage2Action;
     // The disabled state is the duplicate-submission protection: while a submit
-    // or an autosave is in flight the button cannot be pressed again.
-    final blocked = busy || _autoSaveInFlight;
+    // or an autosave is in flight the button cannot be pressed again. It also
+    // refuses to invite a submission while a required answer the server says
+    // applies is still missing or unsaved — the server would reject it, and the
+    // owner would read that rejection as a failure of their declaration.
+    final blocked = busy ||
+        _autoSaveInFlight ||
+        _dirtyCount() > 0 ||
+        _outstandingRequiredAnswers > 0;
     return ActionButton(
       switch (action) {
         _Stage2Action.confirm => 'Submit & Continue to Stage 3',
@@ -4089,6 +4554,26 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
           ? _continueToObjectives
           : _submitStage2,
     );
+  }
+
+  /// Required answers still missing among the questions the server says apply.
+  ///
+  /// An inapplicable or not-yet-applicable question is never counted: the
+  /// instrument excluded it from this assessment, so requiring an answer would
+  /// make the declaration impossible to complete.
+  int get _outstandingRequiredAnswers {
+    final draft = _draft;
+    if (draft == null) return 0;
+    var missing = 0;
+    for (final item in _items) {
+      if (item['effective_required'] != true) continue;
+      if (!_guidedInSequence(item)) continue;
+      final stored = draft.answers['${item['item_key']}'];
+      final answered =
+          !_isDirty(item) && stored?['answer_state'] == 'ANSWERED';
+      if (!answered) missing++;
+    }
+    return missing;
   }
 
   /// The M2 record's own status, independent of the five marketplace stages.
@@ -4119,31 +4604,51 @@ class _M2WorkflowState extends State<M2WorkflowPanel> {
   ///
   /// Saving here writes every changed answer through the existing revision API.
   /// It is explicitly **not** confirmation: no review event, no snapshot, no
-  /// downstream stage is started.
-  Component _saveBar() => div(classes: 'actions-row', [
-    // Automatic persistence is the default in the embedded assessment flow.
-    // This status never claims success while a request is pending or failed.
-    p(classes: 'small asw-muted', [
+  /// downstream stage is started. Pausing stores the draft and offers the way
+  /// back; it never confirms, never builds a BCB and never calls a model.
+  Component _saveBar() => div(classes: 'guided-m2__savebar', [
+    div(classes: 'guided-m2__savebar-state', [
+      span(
+        classes: 'guided-m2__savebar-dot'
+            '${error != null
+                ? ' is-error'
+                : busy || _autoSaveInFlight
+                    ? ' is-saving'
+                    : _dirtyCount() > 0
+                        ? ' is-pending'
+                        : ' is-clean'}',
+        const [],
+      ),
+      span([
+        Component.text(
+          error != null
+              ? 'Save failed — action required'
+              : busy || _autoSaveInFlight
+                  ? 'Saving answers…'
+                  : _dirtyCount() > 0
+                      ? 'Changes waiting to save'
+                      : 'Draft up to date',
+        ),
+      ]),
+    ]),
+    div(classes: 'guided-m2__savebar-actions', [
+      ActionButton(
+        'Pause for now',
+        icon: 'save',
+        variant: 'secondary',
+        onClick: busy || _autoSaveInFlight ? null : _pauseForNow,
+      ),
+      if (_pauseReady)
+        a(href: '/entrepreneur/assessments', classes: 'sr-button', [
+          Component.text('Return to assessments'),
+        ]),
+    ]),
+    p(classes: 'guided-m2__savebar-note', [
       Component.text(
-        error != null
-            ? 'Autosave needs attention — see the error below.'
-            : busy || _autoSaveInFlight
-            ? 'Saving answers…'
-            : _dirtyCount() > 0
-            ? 'Changes waiting to save…'
-            : 'Draft up to date',
+        'You can save your answers and return later. Pausing does not confirm '
+        'your business declaration or start the next stage.',
       ),
     ]),
-    ActionButton(
-      'Pause for now',
-      icon: 'save',
-      variant: 'secondary',
-      onClick: busy || _autoSaveInFlight ? null : _pauseForNow,
-    ),
-    if (_pauseReady)
-      a(href: '/entrepreneur/assessments', classes: 'sr-button', [
-        Component.text('Return to assessments'),
-      ]),
   ]);
 
   int _dirtyCount() {
@@ -4343,8 +4848,7 @@ Map<String, dynamic> reconcileV3OfferAfterServiceChange(
 /// The label is derived from this, never stored: the state is a function of the
 /// saved revision, the persisted confirmation and whether any answer is dirty,
 /// so the button cannot drift out of step with the declaration it describes.
-enum _Stage2Action {
-  /// No confirmation exists for this assessment at all.
+enum _Stage2Action {  /// No confirmation exists for this assessment at all.
   confirm,
 
   /// A confirmation exists but does not cover the saved answers — it was made
@@ -4355,4 +4859,18 @@ enum _Stage2Action {
   /// only re-verifies the persisted context and opens Stage 3; it writes
   /// nothing, so it is safe to press twice.
   continueToObjectives,
+}
+
+/// One collapsible section of the supporting business details.
+///
+/// The section names a subset of one composite item's declared fields. It never
+/// declares a field itself: `fields` only selects which of the server's fields
+/// are shown together, so the schema stays the single source of truth.
+class _GuidedSupport {
+  final String title;
+  final String hint;
+  final Map<String, dynamic> item;
+  final List<String> fields;
+
+  const _GuidedSupport(this.title, this.hint, this.item, this.fields);
 }

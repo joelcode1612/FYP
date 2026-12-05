@@ -1,0 +1,374 @@
+{
+  "provenance": "REPOSITORY_CATALOGUE_NOT_RELEASE_OR_CURRENT_ASSESSMENT_AUTHORITY",
+  "permanent_objectives": {
+    "O01": {
+      "id": "O01",
+      "name": "Concept Interest",
+      "scope": "Permanent",
+      "definition": "Stated likelihood of visiting the proposed concept.",
+      "overlap": "Q05",
+      "ref": [
+        "R1",
+        "R2"
+      ],
+      "needs": "Defined concept and location",
+      "boundary": "Not actual visits or demand."
+    },
+    "O02": {
+      "id": "O02",
+      "name": "Product Preference",
+      "scope": "Permanent",
+      "definition": "Interest in proposed menu categories; comparative preference requires an actual comparison.",
+      "overlap": "Q06",
+      "ref": [
+        "R2",
+        "R3"
+      ],
+      "needs": "Planned product categories",
+      "boundary": "Not actual purchases."
+    },
+    "O03": {
+      "id": "O03",
+      "name": "Price Acceptability",
+      "scope": "Permanent",
+      "definition": "Stated acceptance of an exact named product, quantity, price and service/charge conditions.",
+      "overlap": "Q07",
+      "ref": [
+        "R2",
+        "R4"
+      ],
+      "needs": "Complete exact offer",
+      "boundary": "Not spending range, price fairness or willingness to pay."
+    },
+    "O04": {
+      "id": "O04",
+      "name": "Service Preference",
+      "scope": "Permanent",
+      "definition": "Preference among specified service fulfillment formats.",
+      "overlap": "Q11",
+      "ref": [
+        "R3",
+        "R5"
+      ],
+      "needs": "Planned or feasible formats",
+      "boundary": "Not actual channel use."
+    },
+    "O05": {
+      "id": "O05",
+      "name": "Experience Preference",
+      "scope": "Permanent",
+      "definition": "Importance of proposed customer-facing features.",
+      "overlap": "Q10",
+      "ref": [
+        "R2",
+        "R3"
+      ],
+      "needs": "Defined customer-facing features",
+      "boundary": "Not observed satisfaction."
+    },
+    "O06": {
+      "id": "O06",
+      "name": "Segment Interest",
+      "scope": "Permanent",
+      "definition": "Compare concept interest across meaningful respondent segments.",
+      "overlap": "Classifier + Q05 (classifier unverified)",
+      "ref": [
+        "R1",
+        "R2",
+        "R13"
+      ],
+      "needs": "Defined concept, location and compatible segment classifier",
+      "boundary": "Classification alone is insufficient."
+    }
+  },
+  "fixed_questions": [
+    {
+      "question_id": "Q01",
+      "wording": "Which of the following describe your connection to [named area]? Select all that apply. If none apply, select one of: Rarely, Never, Not sure.",
+      "options": [],
+      "codes": [
+        "LIVE",
+        "WORK",
+        "STUDY",
+        "RUN_BUSINESS",
+        "VISIT_PURPOSE",
+        "PASS_THROUGH",
+        "RARELY",
+        "NEVER",
+        "NOT_SURE"
+      ],
+      "construct": "G01_AREA_AFFILIATION",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q02",
+      "wording": "In the last four weeks, on how many days were you physically present in [named area]? Please count each day once, even if you were there more than once that day.",
+      "options": [],
+      "codes": [
+        "NONE",
+        "DAYS_1_3",
+        "DAYS_4_10",
+        "DAYS_11_20",
+        "DAYS_GT_20",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "G01_AREA_PRESENCE_FREQUENCY",
+      "measurement_status": "SCIENTIFIC_APPROVAL_PENDING",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q03",
+      "wording": "If you decided to visit the caf\u00e9 described above, where would you most likely begin that journey?",
+      "options": [],
+      "codes": [
+        "HOME",
+        "WORKPLACE",
+        "STUDY_LOCATION",
+        "OTHER_ACTIVITY",
+        "VARIES",
+        "DECLINE",
+        "NOT_SURE"
+      ],
+      "construct": "GEO_ORIGIN_TYPE_01",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q04",
+      "wording": "In the past 30 days, on how many occasions have you bought food or a drink from an existing caf\u00e9?",
+      "options": [],
+      "codes": [
+        "ZERO",
+        "ONE",
+        "TWO_THREE",
+        "FOUR_SEVEN",
+        "EIGHT_PLUS",
+        "CANNOT_REMEMBER",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D04_EXISTING_USE",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q05",
+      "wording": "If the caf\u00e9 described in [concept_card_version] opened in [named area], how likely would you be to visit it at least once during its first three months?",
+      "options": [],
+      "codes": [
+        "DEF_NO",
+        "PROB_NO",
+        "UNSURE",
+        "PROB_YES",
+        "DEF_YES",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D01_CONCEPT_INTENT",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O01",
+        "O06"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q06",
+      "wording": "Which of the following categories from this proposed caf\u00e9 menu would you be interested in? Select up to three.",
+      "options": [],
+      "codes": [
+        "COFFEE_ESPRESSO",
+        "NON_COFFEE",
+        "BAKED_PASTRY",
+        "LIGHT_MEALS",
+        "DESSERTS",
+        "RETAIL",
+        "UNLISTED_CATEGORY_REPORTED",
+        "NONE",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D02_PRODUCT_INTEREST",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O02"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q07",
+      "wording": "How acceptable would paying [exact_rm_price] for [one_exact_product_size_quantity_fulfilment_and_charges] at the proposed caf\u00e9 be to you?",
+      "options": [],
+      "codes": [
+        "VERY_UNACCEPTABLE",
+        "SOMEWHAT_UNACCEPTABLE",
+        "NEITHER",
+        "SOMEWHAT_ACCEPTABLE",
+        "VERY_ACCEPTABLE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D03A_PRICE_ACCEPT",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O03"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q08",
+      "wording": "Thinking only about the existing-caf\u00e9 visits you reported in the past 30 days, on which occasions did you visit a caf\u00e9? Select all that apply.",
+      "options": [],
+      "codes": [
+        "WORK_BREAK",
+        "STUDY",
+        "SOCIAL",
+        "ON_THE_GO",
+        "UNLISTED_OCCASION_REPORTED",
+        "CANNOT_REMEMBER",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D05A_PAST_OCCASION",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q09",
+      "wording": "If you visited this proposed caf\u00e9, on which occasions might you choose to visit? Select all that apply.",
+      "options": [],
+      "codes": [
+        "WORK_BREAK",
+        "STUDY",
+        "SOCIAL",
+        "ON_THE_GO",
+        "UNLISTED_OCCASION_REPORTED",
+        "NONE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D05B_PLANNED_OCCASION",
+      "measurement_status": "BLOCKED_SOURCE",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q10",
+      "wording": "For each feature of the described caf\u00e9, how important would that feature be to you if you chose to visit?",
+      "options": [],
+      "codes": [
+        "NOT_AT_ALL_IMPORTANT",
+        "SLIGHTLY_IMPORTANT",
+        "MODERATELY_IMPORTANT",
+        "VERY_IMPORTANT",
+        "EXTREMELY_IMPORTANT",
+        "NOT_APPLICABLE",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "D06_EXPERIENCE_PRIORITY",
+      "measurement_status": "G06_APPROVAL_PENDING",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O05"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q11",
+      "wording": "For the proposed caf\u00e9 offer, which service format would you mainly choose?",
+      "options": [],
+      "codes": [
+        "DINE_IN",
+        "TAKEAWAY",
+        "EITHER_EQUALLY",
+        "CANNOT_JUDGE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "FMT01_FORMAT_CHOICE",
+      "measurement_status": "BLOCKED_OWNER",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [
+        "O04"
+      ],
+      "coverage_contribution": "ELIGIBLE_AFTER_AUTHORIZATION"
+    },
+    {
+      "question_id": "Q12",
+      "wording": "What is your usual way of travelling to [named area]?",
+      "options": [],
+      "codes": [
+        "WALK",
+        "MOTORCYCLE",
+        "CAR",
+        "PUBLIC_TRANSPORT",
+        "OTHER",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "GEO_TRANSPORT_TO_AREA_01",
+      "measurement_status": "BLOCKED_MEASUREMENT",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    },
+    {
+      "question_id": "Q13",
+      "wording": "What would you expect to pay for [defined item: medium latte, dine-in]?",
+      "options": [],
+      "codes": [
+        "LT_RM8",
+        "RM8_TO_1199",
+        "RM12_TO_1499",
+        "RM15_TO_1799",
+        "GE_RM18",
+        "NOT_SURE",
+        "PREFER_NOT_TO_ANSWER"
+      ],
+      "construct": "EXP01_PRICE_EXPECTATION",
+      "measurement_status": "BLOCKED_OWNER",
+      "approval_state": "NOT_APPROVED",
+      "authority_to_activate": "NONE_GRANTED_BY_THIS_DOCUMENT",
+      "authorized": false,
+      "possible_objective_ids": [],
+      "coverage_contribution": "NO_MAPPED_OBJECTIVE"
+    }
+  ]
+}

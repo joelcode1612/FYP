@@ -109,6 +109,17 @@ String guidedIcon(String key, [String? code]) {
   return _optionIcons[key] ?? 'help_outline';
 }
 
+/// The icon for one specific choice, or null when the choice has none.
+///
+/// A question-level icon (`F1` → `work_history`) repeats identically beside
+/// every option, so it carries no information and only adds noise to a list the
+/// respondent is trying to read. Icons are therefore drawn per choice and only
+/// where the mapping actually distinguishes one choice from another.
+String? guidedOptionIcon(String key, String? code) {
+  if (code == null) return null;
+  return _optionIcons['$key:$code'];
+}
+
 /// A short neutral description where it helps; null means show none.
 String? guidedOptionHint(String key, String code) =>
     _optionHints['$key:$code'];

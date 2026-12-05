@@ -84,7 +84,7 @@ def main() -> int:
         from sqlalchemy import create_engine, text
 
         from sitewise.core.config import settings
-        eng = create_engine(settings.m2_database_url.get_secret_value())
+        eng = create_engine(settings.database_url)
 
         def with_actor():
             c = eng.connect()

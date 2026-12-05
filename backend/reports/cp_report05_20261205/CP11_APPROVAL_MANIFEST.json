@@ -1,0 +1,32 @@
+{
+  "status": "AWAITING_SEPARATE_OWNER_APPROVAL",
+  "applied": false,
+  "target": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "Final_Location_Analysis"
+  },
+  "migration_file": "backend\\migrations\\proposed\\20261129_02_routing_design_candidates.sql",
+  "sha256": "259f1bc7a1ce27b087a8a4748ae8039d92c899481ae3177f64e207281cc664f4",
+  "routing_tables": [
+    "project1.routing_design_candidates",
+    "project1.routing_design_rules",
+    "project1.routing_design_events"
+  ],
+  "conditional_grantee": "sitewise_e2e",
+  "preserves_existing_assessment_and_evidence_rows": true,
+  "does_not_authorize": [
+    "paid_execution",
+    "policy_adoption",
+    "synthetic_persistence",
+    "production_fielding",
+    "report_admission"
+  ],
+  "proposal_revision": "Preserve complete adoption receipts on SUPERSEDED/WITHDRAWN/STALE; no database changes",
+  "preflight": {
+    "project1_schema_exists": false,
+    "sitewise_e2e_exists": false,
+    "uuid_generator_exists": true,
+    "restricted_routing_runtime_ready": false
+  }
+}

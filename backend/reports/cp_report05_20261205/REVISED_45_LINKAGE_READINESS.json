@@ -1,0 +1,20 @@
+{
+  "O06": {
+    "state": "QUESTION_VERSIONS_LINKED_EVIDENCE_PENDING",
+    "identification_question": {
+      "id": "v7:f32d2f67-da5e-5236-84b6-5917abe58578",
+      "version": "d6c957f193aceb95ef131cffecdfa4b80d7047b39b127ad5916192d17604efce"
+    },
+    "interest_question": {
+      "id": "v7:86ff52ce-581b-563c-8362-0b6881ac7159",
+      "version": "54c772cd392d19a02f416caff68e7ba6f1edc93aa641f088ec82c44698bc725d"
+    },
+    "join_scope": "SAME_PINNED_RESPONDENT_SESSION",
+    "membership_basis": "SELF_REPORTED",
+    "nonresponse_code": "PREFER_NOT_TO_SAY",
+    "overlap_code": null,
+    "overlap_policy": "Use the exact reviewed membership codebook; no external membership inference.",
+    "verified_segment_claim_authorized": false,
+    "measurements_authorized": false
+  }
+}

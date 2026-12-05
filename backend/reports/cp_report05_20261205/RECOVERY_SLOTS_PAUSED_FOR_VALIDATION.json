@@ -1,0 +1,18 @@
+{
+  "revoked_unused_recovery_consents": [
+    "566d70c2-bc5f-442a-b1af-78c1a0fc2c92",
+    "2bdc6a3c-fdea-42b0-a320-a786202c449c",
+    "b6518f6b-5cf1-45db-8267-ab377dfd5e43",
+    "187ca388-11ce-4320-a6b1-dafb02357987",
+    "b4010ee4-17c7-41e0-b0ad-273a7e706b35",
+    "a496dd10-6fcb-482d-b9b3-48d1bb0652ff",
+    "8f7f5b96-b152-4c5c-a260-f4f2dd823e3d",
+    "83275969-cb9d-4d4c-8b9a-8f73fcf96d00",
+    "a766fe35-5dbc-4fab-81c6-b81b270020e1",
+    "35376312-f0e3-42ab-93a8-e897f0b3140a",
+    "5a534f76-b3d0-4dac-82f1-5a8e77345398",
+    "6ac97576-b47c-44ea-9347-b7353b81d039"
+  ],
+  "reason": "CRITICAL_DENOMINATOR_SCHEMA_AND_ADAPTER_DEFECT",
+  "consumed_attempts_unchanged": true
+}

@@ -63,7 +63,6 @@ import 'package:sitewise_jaspr_web/features/listing/presentation/pages/saved_pag
     as e_saved;
 import 'package:sitewise_jaspr_web/features/panorama_viewer/presentation/pages/tour_page.dart'
     as e_tour;
-import 'package:sitewise_jaspr_web/features/administration/presentation/pages/agents_page.dart';
 import 'package:sitewise_jaspr_web/features/property_management/presentation/pages/agent_retired_page.dart';
 import 'package:sitewise_jaspr_web/features/property_management/presentation/pages/owner_retired_page.dart';
 import 'package:sitewise_jaspr_web/features/administration/presentation/pages/campaigns_page.dart'
@@ -142,6 +141,19 @@ class SitewiseApp extends StatelessComponent {
           if (path == '/' || path == '/landing') {
             final uri = Uri.parse(state.location);
             return uri.replace(path: LandingRoutes.home).toString();
+          }
+          // The agent roster is now part of User Management. Preserve old links.
+          if (path == '/admin/agents' || path == '/admin/agents/') {
+            final invite = Uri.parse(state.location).queryParameters['invite'];
+            return invite == '1'
+                ? '/admin/users?role=agent&tab=invitations&invite=1'
+                : '/admin/users?role=agent';
+          }
+          if (path == '/admin/agent-detail') {
+            final id = Uri.parse(state.location).queryParameters['id'];
+            return id == null || id.isEmpty
+                ? '/admin/users?role=agent'
+                : '/admin/user-detail?id=${Uri.encodeComponent(id)}';
           }
           // Retired verification pages (consolidated into Admin Listings and
           // its detail): old links land on the unified review queue, keeping
@@ -313,20 +325,13 @@ class SitewiseApp extends StatelessComponent {
           Route(
             path: '/admin/users',
             builder: (context, state) => _page(
-              const a_users.UsersPage(),
+              a_users.UsersPage(
+                initialRole: state.queryParams['role'] ?? 'all',
+                openInvitations: state.queryParams['tab'] == 'invitations',
+                openAgentInvitation: state.queryParams['invite'] == '1',
+              ),
               title: 'Users — Sitewise admin',
               description: 'Every registered account, its role and its status.',
-            ),
-          ),
-          Route(
-            path: '/admin/agents',
-            builder: (context, state) => _page(
-              AdminAgentsPage(
-                openInvitation:
-                    Uri.parse(state.location).queryParameters['invite'] == '1',
-              ),
-              title: 'Agents — Sitewise admin',
-              description: 'Issue agent accounts and manage staff access.',
             ),
           ),
           Route(
@@ -388,8 +393,8 @@ class SitewiseApp extends StatelessComponent {
           Route(
             path: '/admin/activity',
             builder: (context, state) => _page(
-              const AdminActivityPage(),
-              title: 'System activity — Sitewise admin',
+              const AdminLoginHistoryPage(),
+              title: 'Login history — Sitewise admin',
             ),
           ),
           Route(

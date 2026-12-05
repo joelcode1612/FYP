@@ -19,9 +19,9 @@ M2Draft draft({String version = 'M2V2-20261122-1'}) => M2Draft.fromJson({
       'id': 'item',
       'instrument_id': 'instrument',
       'item_key': 'M2V2-06',
-    'option_labels': {'AFFORDABILITY': 'Affordable pricing'},
-    'effective_options': ['AFFORDABILITY'],
-    'option_values': {
+      'option_labels': {'AFFORDABILITY': 'Affordable pricing'},
+      'effective_options': ['AFFORDABILITY'],
+      'option_values': {
         'options': [
           {'code': 'AFFORDABILITY', 'label': 'Affordable pricing'},
         ],
@@ -147,6 +147,14 @@ void main() {
       );
       await tester.pump();
       expect(css('s3e-fixed-item'), findsNComponents(6));
+      expect(
+        find.text(
+          'Review the research objectives for your business before developing your customer questionnaire.',
+        ),
+        findsOneComponent,
+      );
+      expect(find.text('Step 3 of 5'), findsOneComponent);
+      expect(find.text('Research Objectives'), findsOneComponent);
       expect(css('s3e-concern'), findsNComponents(7));
       expect(css('s3e-rail'), findsOneComponent);
       expect(
@@ -154,10 +162,7 @@ void main() {
         findsOneComponent,
       );
       expect(find.text('Proposed method: '), findsNComponents(7));
-      expect(
-        find.text('More details'),
-        findsNComponents(7),
-      );
+      expect(find.text('More details'), findsNComponents(7));
       expect(find.text('Affordable pricing'), findsOneComponent);
       expect(
         find.text('An existing owner-confirmed objective'),

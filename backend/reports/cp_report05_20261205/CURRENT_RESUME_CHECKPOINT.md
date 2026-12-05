@@ -1,0 +1,85 @@
+## LATEST OWNER DIRECTIVES — architecture freeze and existing recovery reuse
+
+LATEST REVISED AUTHORIZATION/RESULT: cumulative QG ceiling explicitly raised to45, original30consumed retained; named AO03 timeout acknowledged using existing mechanism (8 earlier unknown receipts acknowledged total). Ten old candidates reviewed before calls; O02 preserved, nine rejected. Next ten calls saved seven versions; three further calls produced O03 schema rejection and two new local unknown outcomes. Current totals **43 consumed /45; 2 calls at most remain;17 candidate versions;6 development-approved;11 rejected;5 slots outstanding**. The latest AO01 complete content recovered verbatim from a truncated envelope and provider execution verified read-only, but no existing admission path can revalidate it against an immutable failed receipt. New O05 outcome remains provider-unknown. Both new local holds are outside named acknowledgements. Full exact constraint/required owner decision in REVISED_45_DELIVERY_STATUS.md: existing interpretation-only revision guard cannot admit corrected denominator/codebook metadata or recovered failed-run output; an explicit bounded append-only correction/revalidation exception is needed to use captured outputs within2 calls. No guard/schema/security change performed.39 focused tests pass. Source runtime /5 supports existing33 and revised45 scopes. Six approved actual question stems/options: REVISED_45_APPROVED_QUESTIONS.md. No complete confirmed/released adaptive questionnaire yet. DO NOT rerun execution harnesses, blindly spend remaining2 calls or acknowledge future unknown outcomes.
+
+LATEST AUTHORIZED EXECUTION: owner authorized abandonment of the original seven missing outputs; recorded in existing consent-v2 JSON with exact bindings and cumulative ceiling 33. First capped preview 23 / 11 question slots; actual first new campaign 11 calls and 3 saved versions. Validation/denominator defects paused unused recovery grants, original O01 version rejected; guarded revision attempt rolled back and extension removed. Second capped preview 12 / 9 outstanding slots; actual second campaign 9 calls and 7 saved versions. Final counts **30 consumed attempts, 10 question versions (1 rejected, 9 under review), no confirmed pool**. One NEW AO03 VALIDATION timeout (authorization 1b70c4f7-22f9-4734-912f-d84e16e1ee0f) is not covered by original seven-output acknowledgement. Hold is active; at most 3 further dispatches remain, no fresh 33-call grant. See AUTHORIZED_RESUME_OUTCOME.md and AUTHORIZED_RESUME_FINAL_READBACK.json. Actual questions/options: ACTUAL_GENERATED_QUESTIONNAIRE_CANDIDATES.md. Backend /4 contains acknowledgement and cumulative-cap corrections. 37 focused tests pass. Do not rerun either execution harness or clear the new unknown outcome. CP12 IN_PROGRESS, final customer questionnaire still unavailable.
+
+Architecture/schema/research scope frozen by the attached final-delivery directive. Preserve the existing fixed catalogue, governed workflow, QG V7 surfaces, legacy active generator, existing recovery, EGD-CS, routing, EE-01 and report architecture. No new recovery service, coverage/classification architecture, consent system or campaign manager. New generation remains paused pending provider reconciliation; no resets or fresh 33-call budget.
+
+Latest reuse audit: RECOVERY_REUSE_RECONCILIATION.md contains the required 11-file inventory/history and responsibility matrix. Existing recovery loop/classifier/consent/report are reused. Two real defects reproduced and minimally fixed: recovery could repeat an already successful purpose due to accumulated failed_purposes; status restoration discarded nested yield/recovery metadata. 34 targeted backend tests and 10 Dart tests passed. Existing backend :8090 restarted only to load those fixes; HTTP proof RECOVERY_REUSE_RUNNING_BACKEND.json reports active legacy generator, maximum recovery rounds 2 and status implementation /3. Earlier /2 proofs remain historical.
+
+Provider evidence: slot 2's ID recovered from a truncated envelope. Documented read-only provider verification confirms it executed on deepseek-v4.1-flash-1017 with 4000 output tokens, but no complete question recovered. Six other attempts lack recorded provider IDs. Original seven local UNKNOWN receipts remain unchanged/held; ten attempts consumed, zero questions. UNKNOWN_PROVIDER_LOOKUP_MANIFEST.json binds exact attempts/timestamps. No generation endpoint called during audit.
+
+Existing legacy recovery_of and deployed recovery-exception table do not provide V7 abandonment: all ten current attempts are V7-consent-bound and lack legacy objective_decision_id. If provider history is unavailable, an explicit owner decision is required for a minimal in-place acknowledgement of missing outputs plus cumulative-limit compatibility correction using existing schema. Keep original outcomes/consumption; at most 23 future dispatches within 33 total and no more than 11 question slots. No acknowledgement/new consent/grant created. CP12 IN_PROGRESS; actual questionnaire and CP13–CP16 remain pending.
+
+## EARLIER OWNER DIRECTIVE — continuous development execution
+
+This directive supersedes conflicting authorization holds below. Use existing Final_Location_Analysis:5432 and postgres for local development execution; preserve all existing security policies. Remaining RLS/restricted-role acceptance is DEFERRED_BY_OWNER. Target confirmed Kota Damansara revision 14; stop on a binding mismatch rather than mutate history.
+
+Owner authorizes required development consent records, genuine QG (11 slots / maximum 33 dispatches including recovery), bounded subsequent adaptive-routing cloud execution, validated question-pool confirmation, Adaptive Design Selection, EGD-CS preparation and development policy adoption, adaptive questionnaire persistence, synthetic respondent testing, necessary implementation corrections and integrated verification. Record each authority through existing application mechanisms; no renewed approval for these same activities. Record finite operational limits for subsequent campaigns. No USD 1 cap or new budget infrastructure. No automatic new backup.
+
+Execution target: continue CP11–CP16 to an actual generated, validated, persisted adaptive questionnaire demonstrated through the existing application. Perform applicable RD-01–RD-14 work as prerequisites become satisfied. Production fielding, customer recruitment and production report admission remain unauthorized. Historical evidence below remains historical, not current permission.
+
+Current execution status: CP11 infrastructure PASS with prior live restricted checks; CP12 IN_PROGRESS (QG dispatch not yet verified); CP13–CP16 PENDING; deferred security acceptance DEFERRED_BY_OWNER. Browser extension access verified; terminal sockets blocked. Do not mark any research checkpoint PASS without actual integrated evidence.
+# SiteWise resume checkpoint - 5 December 2026
+
+LATEST INDEPENDENT WORK: owner explicitly paused all additional cloud calls. Provider accounting now reserves before consent spend and reconciles failure paths; cumulative durable readback shows 10 attempted calls / 0 questions / 7 unknown usage/outcomes. Compact citations now required by schema; contradictory hardcoded Students membership instruction removed. All 13 fixed items inspected against actual revision 14; zero authorized substitutions and concrete menu/format/stimulus mismatches, so quantities remain provisional. Five real customer-service routing-hook behaviours and persisted-case runner prepared. 173 hermetic tests pass. Same backend :8090 restarted and HTTP loaded-code proof confirms unknown guard and budget reservations loaded; protected status still 401 unauthenticated. See INDEPENDENT_CORRECTIONS_REVIEW.md, FIXED_13_ACTUAL_COVERAGE_REVIEW.md and RUNNING_BACKEND_CORRECTION_PROOF.json. Actual persisted questionnaire remains unavailable; CP12 IN_PROGRESS, CP13–CP16 pending. Do not rerun generation or clear unknown receipts.
+
+LATEST RECONCILIATION supersedes earlier 'not dispatched' assumptions: existing campaign 74918940-b4c5-4b67-968b-ce0f94d7b06a performed ten attempts at 13:56 on 5 December, zero persisted questions, seven unknown provider outcomes. Owner-run fallback authenticated and correctly stopped on existing history; it issued no new consent/call. Status source corrected to UNKNOWN/unresolved=true despite terminal failure receipts (56 hermetic checks pass). Read ADAPTIVE_DELIVERY_PROGRESS.md and ADAPTIVE_GENERATION_STATUS_CORRECTED.json. No new campaign or 33-call envelope: conservatively ten of the authorized 33 attempts are already consumed. Provider-side reconciliation and failure-path budget correction are prerequisites to recovery. Existing records and policies preserved.
+
+Fresh execution update: terminal HTTP and PostgreSQL access now work; revision 14 / current BCB reverified, exact 11-slot / 33-dispatch QG preview ready without holds. Native browser control fails with missing native pipe and no browser-extension tool is exposed. Authenticated execution remains pending. Workspace writes work; saved real-session fallback: backend/tools/adaptive_delivery_browser.js. See ADAPTIVE_DELIVERY_PROGRESS.md and ADAPTIVE_DELIVERY_PREFLIGHT.json. No cloud dispatch or consent performed; do not infer completion from this preflight.
+
+Read this before older proposals. Existing repo C:\Users\Lenovo\AndroidStudioProjects\FYP; app http://127.0.0.1:8090; PostgreSQL Final_Location_Analysis:5432. Preserve current dirty changes. No new environments.
+
+## Where we stopped
+
+A/B/C migrations installed. Final owner-run ABC_INFRASTRUCTURE_RESULT.json reports DATABASE_APPLIED_AND_RESTRICTED_CHECKS_PASSED: routing connector assumes sitewise_e2e, correct actor, no privileged flags, RLS enabled, no routing DELETE/TRUNCATE, transaction rebinding/pool reset PASS, consent-v2 blockers empty. Do not repeat migrations. C initially self-blocked on the runner's preflight transaction; fixed by rollback before separate DDL connection, then resumed C only.
+
+Original backup hashing caused MemoryError before migrations; streaming hashing and operation logging were fixed. Owner explicitly ordered deletion of the 10.95 GB dump and skipping further backup creation. Exact dump deleted, --skip-backup used. Do not reintroduce backup creation automatically. Keep credentials private in ignored configuration. Comprehensive least-privilege/populated RLS isolation acceptance remains deferred, not PASS.
+
+Terminal HTTP still fails with socket-access denial. Chrome browser extension control WORKS and successfully reads the authenticated application. Browser ID 1, previously tab 2082237510; recheck inventory because IDs can change. Existing tab URL http://127.0.0.1:8090/entrepreneur/assessments?stage=ai_explanation&id=MD-01755. Use supported browser controls rather than asking for another restart solely because terminal sockets fail. Backend process reload has not been independently established by page readback.
+
+Latest visible Stage 4: Kota Damansara; O01-O06 plus approved AO01 and AO03, eight selected objectives. O03 exploration-ready only. Generated questions 0, selected 0, confirmed pool 0; AI consent pending. Quantity control currently 10. No Generate action clicked, no cloud dispatch performed. Page readback is not comprehensive authenticated routing API acceptance.
+
+## Binding - recheck latest confirmation before generation
+
+Property MD-01755; marketplace assessment 25f6e217-4b00-476c-85ef-69ac2eb5c523; M2 assessment 5d961aa4-a1af-4425-b21e-7c7b7cbdf60a; owner f56fa3fa-6dde-4176-92e5-d8a460aafd01. Last verified current/confirmed revision 14; confirmation 233b6055-9713-4ba2-b39c-4103fe4a9776; BCB e734416b-728f-565b-a487-4012a1303bfc. Use newer confirmed revision if it exists, not an outdated hardcoded binding.
+
+## Current authorization
+
+Owner explicitly authorized genuine cloud QG: maximum 11 question slots and 33 provider dispatches including recovery. Use existing configured provider/model. USD 1 cap is waived; defer new campaign-wide monetary enforcement. Retain existing token, timeout, concurrency, request-count and recovery limits. Preserve exact execution consent, validation and persistence mechanisms. Record actual outputs/usage/duration/validation/costs where available; never fabricate billing values.
+
+Reviewed measurement allocation: O01-O05 one each; O06 two; AO01 two; AO03 two. Recheck actual intents/purposes/readiness. O03 exploration does not establish exact-offer price acceptability. Do not assume setting UI total 11 guarantees this allocation: inspect the exact execution-preview/consent manifest first. Existing QG authorization need not be requested again within unchanged scope; application consent still must be recorded through the established workflow.
+
+## Next actions
+
+1. Resume existing authenticated Chrome application. Verify latest confirmed context and authenticated readiness before dispatch.
+2. Prepare exact 11-slot allocation using existing workflow and inspect fresh preview/consent manifest and configured model. Do not bypass authorization through browser scripts or replace existing architecture.
+3. Record authorized consent, dispatch genuine QG within 33 total calls, and monitor authoritative status. No mocked live evidence, duplicate campaign on reload, or unknown-outcome retry.
+4. Retrieve actual persisted questions/options/objective and measurement bindings; present to owner for review and confirmation. Do not automatically approve or confirm.
+5. Then prioritize Adaptive Design Selection, exact question-bound EGD-CS catalogue, explicit policy adoption, five routing behaviours, EE-01 and question-level Explanation LLM evidence sufficiency.
+
+## Checkpoint register
+
+| Checkpoint | Current status |
+| --- | --- |
+| CP11 | Installed; restricted database checks PASS; full integrated routing API acceptance pending |
+| CP12 | Investigation complete; QG authorized but not dispatched; confirmed pool empty |
+| CP13 | Adaptive Design Selection blocked by confirmed pool |
+| CP14 | EGD-CS catalogue and adoption pending exact question versions |
+| CP15 | Actual integrated five-behaviour demonstration pending; source tests are not live acceptance |
+| CP16 | Released measurements/explanations and evidence sufficiency pending |
+| RD-01-RD-14 | PENDING_PREREQUISITES; full Stage 4/5 reassignment not started |
+
+Separate authorization remains required for subsequent routing/Explanation LLM campaigns, policy adoption, synthetic questionnaire persistence, publication, production fielding and report admission. Preserve questionnaire-based seven-section report, historical evidence, provenance and RLS. No report UI refinement. Mobile answering/routing stays in scope; only mobile report-layout testing excluded.
+
+Evidence: ABC_INFRASTRUCTURE_RESULT.json is latest install result; ABC_READONLY_VERIFICATION.json is historical pre-install evidence. Older QG_REVISED_EXECUTION_PROPOSAL.json monetary-cap/hold wording is superseded by current QG authorization. See RD_STAGE4_STAGE5_MILESTONE.md and CP11_CP16_OWNER_CHECKLIST.md for detailed requirements.
+
+
+## Owner visibility directive — OR-01 through OR-06
+
+Continuous execution remains authorized, with mandatory visible review milestones: OR-01 infrastructure; OR-02 actual generated questions/options/objectives/purpose/justification/duplicate and rejection findings/cloud usage; OR-03 selected and alternative adaptive designs/dependencies/risks; OR-04 actual EGD-CS/routing rules/conditions/diagram/validation/adoption; OR-05 persisted customer questionnaire URL/IDs/screenshots/journeys for manual interaction; OR-06 actual integrated behaviours, persistence, mobile, measurement, EE-01, explanations and sufficiency.
+
+Classify updates INFORMATIONAL, REVIEW_AVAILABLE, OWNER_DECISION_REQUIRED, BLOCKED or CRITICAL_FAILURE. Continue authorized reversible work during owner review. Pause only affected work for changed research constructs/architecture, destructive operations, exceeded cloud scope, critical validation defects or activity beyond authorization. Each milestone records previous/current checkpoint status, actual versus expected result, evidence, V&V, limitations, affected entities/files, decision if any and next work. Historical authorization is superseded only as explicitly recorded; evidence is never rewritten.
+
+Current OR-01: BLOCKED for fresh authenticated execution verification. Latest CUA inventory returned no browser-extension connections although Chrome is running; native fallback returned minimized-window failure. Earlier successful extension readback is historical, not proof of current control availability. Terminal socket restriction remains previously observed. No QG dispatch, confirmation, routing campaign or synthetic write was performed during this attempt. CP12 remains IN_PROGRESS; no new PASS. Reconnect browser extension to continue actual authenticated workflow. Preserve installed A/B/C and existing policies; do not repeat migrations.

@@ -1,0 +1,329 @@
+{
+  "status": "UNKNOWN",
+  "unresolved": true,
+  "reserved_attempts": 10,
+  "unknown_provider_outcomes": 7,
+  "processing_confirmed": false,
+  "status_basis": "OWNER_BOUND_CAMPAIGN_AND_COMMITTED_ROWS",
+  "persisted_questions": 0,
+  "attempts": [
+    {
+      "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+      "objective_id": "AO01",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:45.200263+08:00",
+      "run_id": "f33ff039-6071-543a-a685-33d1ff0cfcbb",
+      "result": "EXECUTION_FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+      "objective_id": "O06",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.910313+08:00",
+      "run_id": "19e2d608-a61f-54ba-a88a-1784d1edc602",
+      "result": "EXECUTION_FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "2c686fda-b187-436a-979a-e5b0559a56b7",
+      "objective_id": "O02",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.748959+08:00",
+      "run_id": "4e78cc7b-4f45-56c8-aa66-aabe0321b73a",
+      "result": "EXECUTION_FAILED",
+      "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "496bb63e-3446-422d-ac77-a0c66e1ab0b9",
+      "objective_id": "O02",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.724429+08:00",
+      "run_id": "efe438d9-076e-552d-bf39-0fb691b17a60",
+      "result": "EXECUTION_FAILED",
+      "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+      "objective_id": "O03",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.778511+08:00",
+      "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+      "result": "EXECUTION_FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "667ed0fa-7e41-41c5-a85f-e2514dd12444",
+      "objective_id": "O01",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.746969+08:00",
+      "run_id": "c525937e-ad34-5d6c-a14d-daec53dcb4bf",
+      "result": "REJECTED",
+      "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+      "objective_id": "O01",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.722972+08:00",
+      "run_id": "732888de-b568-5833-9b09-c68905a558fe",
+      "result": "EXECUTION_FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+      "objective_id": "O04",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.721156+08:00",
+      "run_id": "b1e092de-5383-50bd-9db7-a1a2a68f2168",
+      "result": "EXECUTION_FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+      "objective_id": "AO03",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:45.190450+08:00",
+      "run_id": "a7dd8a00-62fc-5e58-923f-39aa20670343",
+      "result": "EXECUTION_FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "question_count": 0
+    },
+    {
+      "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+      "objective_id": "O05",
+      "issued_at": "2026-12-05 13:56:43.945879+08:00",
+      "consumed_at": "2026-12-05 13:56:44.888855+08:00",
+      "run_id": "b82c92bf-e439-593b-a36c-613ba1d1fdb4",
+      "result": "EXECUTION_FAILED",
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "question_count": 0
+    }
+  ],
+  "automatic_retry_allowed": false,
+  "campaign_id": "74918940-b4c5-4b67-968b-ce0f94d7b06a",
+  "accounting": {
+    "requested_count": 10,
+    "planned_executable": 10,
+    "terminal_executable": 10,
+    "persisted_count": 0,
+    "shortfall": 10,
+    "over_delivered": 0,
+    "outcomes": [
+      {
+        "request_number": 1,
+        "outcome": "VALIDATION_REJECTED",
+        "objective_id": "O01",
+        "purpose": "VALIDATION",
+        "reason": "QG_CONFIRMED_FACTS_NOT_CITED",
+        "authorization_id": "667ed0fa-7e41-41c5-a85f-e2514dd12444",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 2,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "O01",
+        "purpose": "EXPLORATION",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "authorization_id": "67f8d3f9-ff0c-4f08-be40-af2c357ed236",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 3,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "O02",
+        "purpose": "VALIDATION",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "authorization_id": "2c686fda-b187-436a-979a-e5b0559a56b7",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 4,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "O02",
+        "purpose": "EXPLORATION",
+        "reason": "PROVIDER_INCOMPLETE_RESPONSE",
+        "authorization_id": "496bb63e-3446-422d-ac77-a0c66e1ab0b9",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 5,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "O03",
+        "purpose": "EXPLORATION",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 6,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "O04",
+        "purpose": "VALIDATION",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "authorization_id": "7a392efd-61c9-4e8c-a047-d78498a92bc4",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 7,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "O05",
+        "purpose": "VALIDATION",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "authorization_id": "ef93f550-a189-45ec-8d71-eb9915706d0d",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 8,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "O06",
+        "purpose": "VALIDATION",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "authorization_id": "125789ba-d200-41f8-a094-98e7c0861184",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 9,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "AO01",
+        "purpose": "EXPLORATION",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "authorization_id": "10940de7-764f-4d40-bbc3-ccc0c73c4702",
+        "question_ids": [],
+        "round": 0
+      },
+      {
+        "request_number": 10,
+        "outcome": "PROVIDER_EXECUTION_FAILED",
+        "objective_id": "AO03",
+        "purpose": "VALIDATION",
+        "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "authorization_id": "c4f88218-bf32-446d-ba2d-5d1dfeca2f68",
+        "question_ids": [],
+        "round": 0
+      }
+    ],
+    "outcome_counts": {
+      "HELD_BEFORE_DISPATCH": 0,
+      "PENDING": 0,
+      "RUNNING": 0,
+      "SUCCESSFULLY_PERSISTED": 0,
+      "ALREADY_EXISTED": 0,
+      "PROVIDER_EXECUTION_FAILED": 9,
+      "VALIDATION_REJECTED": 1,
+      "DUPLICATE_REJECTED": 0,
+      "ABSTAINED": 0,
+      "PERSISTENCE_FAILED": 0,
+      "CANCELLED_OR_INTERRUPTED": 0
+    },
+    "rounds_completed": 1,
+    "provider_calls_planned": 10,
+    "failure_categories": {
+      "CORRECTABLE_VALIDATION": 3,
+      "UNKNOWN_OUTCOME": 7
+    },
+    "execution_percent": 100,
+    "yield_percent": 0,
+    "rounds": [
+      {
+        "round": 0,
+        "label": "Initial",
+        "dispatched": 10,
+        "persisted": 0,
+        "requested": 10,
+        "outcome_counts": {
+          "HELD_BEFORE_DISPATCH": 0,
+          "PENDING": 0,
+          "RUNNING": 0,
+          "SUCCESSFULLY_PERSISTED": 0,
+          "ALREADY_EXISTED": 0,
+          "PROVIDER_EXECUTION_FAILED": 9,
+          "VALIDATION_REJECTED": 1,
+          "DUPLICATE_REJECTED": 0,
+          "ABSTAINED": 0,
+          "PERSISTENCE_FAILED": 0,
+          "CANCELLED_OR_INTERRUPTED": 0
+        }
+      }
+    ],
+    "maximum_recovery_rounds": 2,
+    "recovery_rounds_used": 0,
+    "yield": {
+      "requested": 10,
+      "persisted": 0,
+      "shortfall": 10,
+      "over_delivered": 0,
+      "percent": 0,
+      "outcome": "NONE",
+      "by_objective": [
+        {
+          "objective_id": "O01",
+          "requested": 2,
+          "persisted": 0,
+          "shortfall": 2
+        },
+        {
+          "objective_id": "O02",
+          "requested": 2,
+          "persisted": 0,
+          "shortfall": 2
+        },
+        {
+          "objective_id": "O03",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O04",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O05",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "O06",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "AO01",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        },
+        {
+          "objective_id": "AO03",
+          "requested": 1,
+          "persisted": 0,
+          "shortfall": 1
+        }
+      ]
+    }
+  },
+  "automatic_recovery_rounds": 0,
+  "recovery_rounds_used": 0,
+  "yield": null
+}

@@ -11,16 +11,41 @@ import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
 import 'package:universal_web/web.dart' as web;
 import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/features/administration/data/admin_api.dart';
+import 'package:sitewise_jaspr_web/features/administration/presentation/pages/agents_page.dart';
 
 @client
 class UsersPage extends StatefulComponent {
-  const UsersPage({super.key});
+  const UsersPage({super.key, this.initialRole = 'all',
+    this.openInvitations = false, this.openAgentInvitation = false});
+
+  final String initialRole;
+  final bool openInvitations;
+  final bool openAgentInvitation;
 
   @override
   State<UsersPage> createState() => _UsersPageState();
 }
 
 class _UsersPageState extends State<UsersPage> {
+  bool _showInvitations = false;
+  bool _startAgentInvite = false;
+
+  void _selectDirectory() => setState(() {
+    _showInvitations = false;
+    _startAgentInvite = false;
+  });
+
+  void _selectInvitations({bool invite = false}) => setState(() {
+    _showInvitations = true;
+    _startAgentInvite = invite;
+  });
+
+  void _reloadUsers() {
+    if (mounted) {
+      unawaited(context.read(adminNotifierProvider.notifier).loadUsers());
+    }
+  }
+
   // SITEWISE_OWNER_INVITE_UI_V1
   bool _ownerInviteOpen = false;
   bool _ownerInviteBusy = false;
@@ -264,6 +289,8 @@ class _UsersPageState extends State<UsersPage> {
   @override
   void initState() {
     super.initState();
+    _showInvitations = component.openInvitations || component.openAgentInvitation;
+    _startAgentInvite = component.openAgentInvitation;
     Future.microtask(() {
       if (!mounted) return;
       unawaited(context.read(adminNotifierProvider.notifier).loadUsers());
@@ -277,11 +304,12 @@ class _UsersPageState extends State<UsersPage> {
       currentRoute: '/admin/users',
       title: 'User management',
       actions: [
-        const ActionLink(
-          'Invite agent',
-          href: '/admin/agents?invite=1',
-          icon: 'person_add',
-        ),
+        if (!_showInvitations)
+          ActionButton(
+            'Invite agent',
+            icon: 'person_add',
+            onClick: () => _selectInvitations(invite: true),
+          ),
         ActionButton(
           'Invite property owner',
           icon: 'person_add',
@@ -298,7 +326,19 @@ class _UsersPageState extends State<UsersPage> {
             attributes: const {'role': 'status'},
             [ActionNotice(_ownerInviteNotice!)],
           ),
-        const _Shells(),
+        div(classes: 'row', [
+          ActionButton('User directory',
+            variant: _showInvitations ? 'secondary' : 'primary',
+            onClick: _showInvitations ? _selectDirectory : null),
+          ActionButton('Invitations',
+            variant: _showInvitations ? 'primary' : 'secondary',
+            onClick: _showInvitations ? null : () => _selectInvitations()),
+        ]),
+        if (_showInvitations)
+          AdminAgentsPage(embedded: true, openInvitation: _startAgentInvite,
+            onInvitationChanged: _reloadUsers)
+        else
+          _Shells(initialRole: component.initialRole),
         if (_ownerInviteOpen) _ownerInviteDialog(),
       ]),
     );
@@ -306,7 +346,8 @@ class _UsersPageState extends State<UsersPage> {
 }
 
 class _Shells extends StatelessComponent {
-  const _Shells();
+  const _Shells({required this.initialRole});
+  final String initialRole;
 
   @override
   Component build(BuildContext context) {
@@ -337,10 +378,10 @@ class _Shells extends StatelessComponent {
           tone: 'warning',
           icon: 'error',
         ),
-        const _Directory(),
+        _Directory(initialRole: initialRole),
       ]);
     }
-    return const _Directory();
+    return _Directory(initialRole: initialRole);
   }
 }
 
@@ -367,7 +408,8 @@ class _Error extends StatelessComponent {
 /// chrome — and watches only the users/listings slice, so unrelated
 /// notifications do not re-render it either.
 class _Directory extends StatefulComponent {
-  const _Directory();
+  const _Directory({required this.initialRole});
+  final String initialRole;
 
   @override
   State<_Directory> createState() => _DirectoryState();
@@ -383,6 +425,14 @@ class _DirectoryState extends State<_Directory> {
   /// The selected `<option>` value, not its display label — comparing a label
   /// against option values silently reset the selection on every rebuild.
   String roleFilter = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    if (_roleOptions.any((entry) => entry.$2 == component.initialRole)) {
+      roleFilter = component.initialRole;
+    }
+  }
 
   /// Exactly `rbac.ALL_ROLES`. `owner` is a stored role now, so it is both
   /// assignable and filterable — leaving it out would hide every Property Owner

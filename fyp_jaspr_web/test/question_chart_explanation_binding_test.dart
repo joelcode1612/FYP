@@ -87,13 +87,14 @@ Map<String, dynamic> _row({
       {
         'snapshot_id': '669c440c-0000-0000-0000-000000000000',
         'cutoff': '2026-11-25T18:00:00+00:00',
-        'question_version': 'CUST03-1',
+        'question_version': spec?['question_version'] ?? 'CUST03-1',
         'admission_state': 'HELD',
         'candidates': 1,
         'selection': 'LATEST_CUTOFF_PER_SLOT_THEN_SNAPSHOT_ID/1',
       },
   'denominator': {'q': 142, 's': 142, 'a': 142, 'v': 142},
-  'spec': spec,
+  'spec': spec == null ? null : {...spec, 'question_id': questionId,
+    'campaign_id': 'de3121ff-8e96-46dc-9330-1cc438b143a5'},
   'admission': {'status': 'HELD', 'real_reportable': false},
   'explanation': explanation,
 };
@@ -184,7 +185,8 @@ void main() {
       final row=_row(questionId:'Q01',spec:syntheticPreviewChartPayload());
       row['offline_explanation']={
         'validation_status':'valid','context_hash':matching ? _chartHash : _otherHash,
-        'origin':'AUTHORIZED_OFFLINE_FIXTURE','admitted':false,'snapshot_id':'fixture-snapshot',
+        'origin':'AUTHORIZED_OFFLINE_FIXTURE','admitted':false,
+        'snapshot_id':(row['snapshot'] as Map)['snapshot_id'],
         'source_fingerprint':'fixture-source','candidate':{
           'observation_interpretation':'Source-bound offline observation.',
           'research_interpretation':'Offline research meaning.',
@@ -356,6 +358,17 @@ void main() {
       );
 
       expect(row.explanationLine, contains('bound to a different measurement'));
+    });
+
+    test('an unshown item with no result is not labelled measured', () {
+      final row = _single(_row(
+        questionId: 'Q09',
+        state: 'NOT_SHOWN',
+        explanation: _explanation(state: 'NO_RESULT'),
+      ));
+      expect(row.explanationLine, contains('was not shown'));
+      expect(row.explanationLine, contains('not zero demand'));
+      expect(row.explanationLine, isNot(contains('Measured,')));
     });
 
     test('no measurement is not "no explanation"', () {

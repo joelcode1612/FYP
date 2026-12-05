@@ -279,7 +279,7 @@ final class AssessmentReportView extends StatelessComponent {
       'asw-rpt-customer-research',
       '04',
       'Customer Research Overview',
-      'Who was asked, how many answered, and how stated interest divides.',
+      'Questionnaire scope, research objectives and participation evidence.',
     ),
     (
       'asw-rpt-questionnaire',
@@ -638,7 +638,8 @@ final class AssessmentReportView extends StatelessComponent {
         !spec.admission.realReportable ||
         spec.questionId != row.questionId ||
         spec.constructId != row.constructId ||
-        spec.campaignId != charts.campaignId) {
+        spec.campaignId != charts.campaignId ||
+        (row.questionVersion != null && row.questionVersion != spec.questionVersion)) {
       return false;
     }
     final snapshot = row.snapshot;
@@ -658,7 +659,70 @@ final class AssessmentReportView extends StatelessComponent {
   bool _isPreviewQuestion(QuestionChartRow row) =>
       questionCharts?.previewEnabled == true &&
       row.isDrawable &&
-      row.spec?.isSyntheticPreview == true;
+      row.spec?.isSyntheticPreview == true &&
+      questionCharts?.assessmentId == record.assessmentId &&
+      questionCharts?.bindingStatus == 'READ' &&
+      row.spec?.campaignId == questionCharts?.campaignId &&
+      row.spec?.questionId == row.questionId &&
+      (row.questionVersion == null || row.questionVersion == row.spec?.questionVersion) &&
+      (row.snapshot?.questionVersion == null || row.snapshot?.questionVersion == row.spec?.questionVersion);
+
+  List<Component> _questionnaireScope() {
+    final charts = questionCharts;
+    final rows = charts?.questions ?? const <QuestionChartRow>[];
+    final objectives = <String>{};
+    for (final row in rows) {
+      final identity = row.objectiveId ?? row.researchObjective;
+      if (identity.trim().isNotEmpty) objectives.add(identity);
+    }
+    return [
+      _card(icon: 'checklist', title: 'Research objectives and questionnaire scope', children: [
+        if (charts == null || rows.isEmpty)
+          p(classes: 'asw-rpt__note', [Component.text(
+            'The released questionnaire inventory is unavailable. No question count or objective coverage is inferred.',
+          )])
+        else ...[
+          dl(classes: 'asw-rpt__defs', [
+            _def('Released questions', '${rows.length}'),
+            _def('Question order', 'Canonical published questionnaire order; one report card per question.'),
+            _def('Release', charts.releaseId ?? 'Not reported by the server'),
+            _def('Response formats', rows.map((row) => _responseKindText(row.responseKind)).toSet().join(', ')),
+          ]),
+          if (objectives.isNotEmpty)
+            ul([for (final objective in objectives) li([Component.text(objective)])]),
+          p(classes: 'asw-rpt__note', [Component.text(
+            'These objective references describe questionnaire design and measurement purpose. '
+            'A listed question does not establish research coverage or evidence sufficiency. '
+            'Results remain question-specific; no objective score, weighting or pooled percentage is calculated.',
+          )]),
+        ],
+      ]),
+    ];
+  }
+
+  String _questionFinding(QuestionChartRow row, ChartSpecModel? spec) {
+    if (spec == null) return 'No key finding is disclosed. See the question-specific evidence state above.';
+    if (spec.measurement.substantive <= 0) {
+      return 'No substantive response denominator is available; no ranking or customer-demand conclusion is reported.';
+    }
+    final leaders = spec.options.where((entry) => spec.highestOptions.contains(entry.code));
+    if (leaders.isEmpty) return 'No option ranking is reported. Read the stored question-specific distribution.';
+    return 'Largest recorded option count: ${leaders.map((entry) =>
+      '${entry.displayLabel}: ${entry.count}${entry.percentageText == null ? '' : ' (${entry.percentageText}%)'}').join('; ')}. '
+      'Denominator V = ${spec.measurement.substantive}. These are stated responses, not predicted demand.';
+  }
+
+  Component _fixedQuestionLimitations(QuestionChartRow row, ChartSpecModel? spec) {
+    final limits = <String>[
+      if (row.coverageLimitation.isNotEmpty) row.coverageLimitation,
+      if (spec != null) ...spec.limitations,
+      if (row.explanation?.insufficientEvidence == true)
+        'The stored explanation marks this question as insufficient evidence.',
+    ];
+    return _copySlot('Evidence limitations', limits.isEmpty
+        ? 'No further question-specific limitations were supplied. Report admission and questionnaire-wide limitations still apply.'
+        : limits.toSet().join(' '));
+  }
 
   /// Section 04 — who was asked, and how their stated interest divides.
   ///
@@ -670,7 +734,12 @@ final class AssessmentReportView extends StatelessComponent {
   ///
   /// The unclassified remainder belongs to V (substantive answers), not to
   /// skipped or refused states outside that denominator.
-  List<Component> _customerResearchOverview() {
+  List<Component> _customerResearchOverview() => [
+    ..._questionnaireScope(),
+    ..._customerResearchParticipation(),
+  ];
+
+  List<Component> _customerResearchParticipation() {
     final technical=questionCharts?.technicalSummary ?? const <String,dynamic>{};
     if(technical['source']=='PERSISTED_SYNTHETIC_RUNTIME' && technical['production_admitted']==false){
       return [
@@ -909,7 +978,7 @@ final class AssessmentReportView extends StatelessComponent {
       return [
         _card(icon:'insights',title:'Technical research summary',trailing:const Pill('Synthetic evidence',tone:'neutral'),children:[
           p(classes:'asw-rpt__note',[Component.text('${charts!.technicalSummary['submitted']} submitted synthetic questionnaires are attached to this campaign. ${charts.questions.where((row)=>row.isDrawable).length} question distributions remain independently measured; no objective score or pooled percentage is calculated.')]),
-          p(classes:'asw-rpt__note',[Component.text('Question-level explanations are authorized offline fixtures, not cloud-generated market findings. Read each distribution with its original wording, population, denominator and version.')]),
+          p(classes:'asw-rpt__note',[Component.text('Each question identifies its explanation source: a validated LLM result, an authorized offline fixture, or an availability message. Synthetic technical interpretations are not market findings. Read each distribution with its original wording, population, denominator and version.')]),
           for(final limitation in charts.researchLimitations) p(classes:'asw-rpt__note',[Component.text(limitation)]),
           _copySlot('Next evidence steps','Resolve the declared measurement gaps and obtain the required production measurement and report-admission authority before drawing business conclusions. Preserve alternative-question measurements separately.'),
         ]),
@@ -1518,6 +1587,7 @@ final class AssessmentReportView extends StatelessComponent {
     // charts would show one question's narrative above another question's bars.
     // It survives only as the fallback for a payload whose register failed.
     final register = questionCharts;
+    if (register != null) return _fixedQuestionRegister(register);
     final panel = explanation;
     final explanationCards =
         register == null && panel != null && panel.isRenderable
@@ -1850,16 +1920,6 @@ final class AssessmentReportView extends StatelessComponent {
     final unchartable = charts.notChartableCount;
     final unknownState = charts.unknownStateCount;
     final campaign = charts.campaignId;
-    final groups = <String, List<QuestionChartRow>>{};
-    for (final row in rows) {
-      final objective = row.researchObjective.trim();
-      groups
-          .putIfAbsent(
-            objective.isEmpty ? 'Research objective not supplied' : objective,
-            () => <QuestionChartRow>[],
-          )
-          .add(row);
-    }
 
     return [
       _card(
@@ -1881,13 +1941,11 @@ final class AssessmentReportView extends StatelessComponent {
               if(onRefreshReport != null)
                 button(events:events(onClick:onRefreshReport),[Component.text('Refresh report evidence')]),
             ]),
-          if(objectiveExecutionMessage != null) p(classes:'asw-rpt__note',[Component.text(objectiveExecutionMessage!)]),
           p(classes: 'asw-rpt__note', [
             Component.text(
               total == 0
-                  ? 'The released questionnaire carried no question this '
-                        'report can render, so there is nothing to list. That is '
-                        'an absent manifest, not an empty questionnaire.'
+                  ? 'No verified released questionnaire inventory is available. '
+                        'No question count or customer finding is inferred.'
                   : 'This report lists every question in the questionnaire '
                         'released for this assessment — $total in this release. '
                         'A question with no evidence says so rather than '
@@ -1966,19 +2024,10 @@ final class AssessmentReportView extends StatelessComponent {
                 'about the assessment, not a measured zero.',
               ),
             ]),
-          if ((charts.objectiveExplanations['objectives'] as List? ?? const []).isNotEmpty)
-            for(final raw in charts.objectiveExplanations['objectives'] as List)
-              _objectiveFindingsPanel(Map<String,dynamic>.from(raw as Map),groups)
-          else for (final group in groups.entries)
-            div(classes: 'asw-rpt__questiongroup', [
-              div(classes: 'asw-rpt__grouphead', [
-                h3([Component.text(group.key)]),
-                span([Component.text('${group.value.length} question(s)')]),
-              ]),
-              div(classes: 'asw-rpt__questiongrid', [
-                for (final row in group.value) _fixedQuestionPanel(row),
-              ]),
-            ]),
+          div(classes: 'asw-rpt__questiongrid', [
+            for (final entry in rows.indexed)
+              _fixedQuestionPanel(entry.$2, number: entry.$1 + 1),
+          ]),
         ],
       ),
     ];
@@ -1989,42 +2038,18 @@ final class AssessmentReportView extends StatelessComponent {
   /// The eight blocks the specification requires are all present and always in
   /// the same order, so two panels can be compared by reading down rather than
   /// by hunting for a field that one of them happens to carry.
-  Component _objectiveFindingsPanel(Map<String,dynamic> objective,Map<String,List<QuestionChartRow>> groups) {
-    final id='${objective['objective_id']}';
-    final rows=groups[id] ?? const <QuestionChartRow>[];
-    final candidate=objective['candidate'] is Map ? objective['candidate'] as Map : const {};
-    final available=objective['state']=='AVAILABLE';
-    final labels=<String,String>{'NOT_GENERATED':'Not generated','AWAITING_CONSENT':'Awaiting consent',
-      'GENERATING':'Generating','AVAILABLE':'Available','OUTDATED':'Outdated','FAILED':'Generation failed','UNAVAILABLE':'Measurement unavailable'};
-    return _card(icon:'insights',title:'$id — ${objective['title']}',
-      trailing:Pill('${objective['measurement_status']} · ${labels[objective['state']] ?? 'Unavailable'}',tone:available?'success':'neutral'),
-      children:[
-        if(!available) p(classes:'asw-rpt__note',[Component.text('${objective['message'] ?? 'Explanation not generated. Charts remain available.'}')]),
-        if(available) ...[
-          _copySlot('Key findings','${candidate['observation_interpretation']}'),
-          _copySlot('Research meaning and contradictory findings','${candidate['research_interpretation']}'),
-          _copySlot('Technical implications and recommended evidence collection','${candidate['planning_implication']}'),
-          _copySlot('Summary','${candidate['summary']}'),
-        ],
-        _copySlot('Research limitations',(objective['limitations'] as List? ?? const []).join(' ')),
-        details(classes:'asw-rpt__qdetail',[
-          summary([Component.text('Supporting questionnaire evidence · ${rows.length} questions')]),
-          div(classes:'asw-rpt__questiongrid',[for(final row in rows) _fixedQuestionPanel(row,objectivePresentation:true)]),
-          p(classes:'asw-rpt__provenance',[Component.text('Evidence binding: ${objective['fingerprint']} · ${objective['evidence_references']}')]),
-        ]),
-      ]);
-  }
-
-  Component _fixedQuestionPanel(QuestionChartRow row,{bool objectivePresentation=false}) {
+  Component _fixedQuestionPanel(QuestionChartRow row, {required int number}) {
     final snapshot = row.snapshot;
     final admitted = _isAdmittedQuestion(row);
     final preview = _isPreviewQuestion(row);
     final drawn = admitted || preview;
     final spec = drawn ? row.spec : null;
 
-    return div(classes: 'asw-rpt__q', [
+    return div(classes: 'asw-rpt__q', attributes: {
+      'data-question-id': row.questionId, 'data-question-number': '$number',
+    }, [
       div(classes: 'asw-rpt__qhead', [
-        span(classes: 'asw-rpt__qid', [Component.text(row.questionId)]),
+        span(classes: 'asw-rpt__qid', [Component.text('Question $number')]),
         h4(classes: 'asw-rpt__qtitle', [
           Component.text(
             row.title.isEmpty
@@ -2044,6 +2069,10 @@ final class AssessmentReportView extends StatelessComponent {
         ),
       ]),
       dl(classes: 'asw-rpt__defs', [
+        _def('Question identity', row.questionId),
+        _def('Published question version', row.questionVersion ?? snapshot?.questionVersion ?? 'Not reported'),
+        _def('Measurement intent', row.measurementIntentId ?? 'Not recorded in the released metadata'),
+        if (row.questionPurpose != null) _def('Question purpose', row.questionPurpose!),
         _def(
           'Research objective',
           row.researchObjective.isEmpty
@@ -2067,6 +2096,9 @@ final class AssessmentReportView extends StatelessComponent {
         // Only when the server sent a denominator. Printing "V 0" for a
         // question that was never measured would be the measured zero the whole
         // section is built to avoid.
+        _def('Valid responses', spec == null
+            ? 'Unavailable: no authorized question-specific denominator.'
+            : '${spec.measurement.substantive}'),
         if (spec != null)
           _def(
             'Denominator',
@@ -2118,12 +2150,9 @@ final class AssessmentReportView extends StatelessComponent {
                 : row.stateLine,
           ),
         ]),
-      if(objectivePresentation)
-        details(classes:'asw-rpt__qdetail',[
-          summary([Component.text('Historical question explanation details')]),
-          ..._fixedQuestionCopy(row,discloseNarrative:drawn),
-        ])
-      else ..._fixedQuestionCopy(row, discloseNarrative: drawn),
+      _copySlot('Key measured finding', _questionFinding(row, spec)),
+      _fixedQuestionLimitations(row, spec),
+      ..._fixedQuestionCopy(row, discloseNarrative: drawn),
     ]);
   }
 
@@ -2150,8 +2179,11 @@ final class AssessmentReportView extends StatelessComponent {
     div(classes: 'asw-rpt__qcopy', [
       if (discloseNarrative &&
           row.explanation?.boundToChart(row.spec?.evidenceContextHash) != true &&
+          row.offlineExplanation['candidate'] is Map &&
           row.offlineExplanation['validation_status']=='valid' &&
           row.offlineExplanation['context_hash']==row.spec?.evidenceContextHash &&
+          row.snapshot?.snapshotId != null &&
+          row.offlineExplanation['snapshot_id']==row.snapshot?.snapshotId &&
           row.offlineExplanation['origin']=='AUTHORIZED_OFFLINE_FIXTURE' &&
           row.offlineExplanation['admitted']==false) ...[
         _copySlot('Offline explanation · synthetic technical evidence',
@@ -2185,7 +2217,7 @@ final class AssessmentReportView extends StatelessComponent {
           _copySlot(
             row.spec?.isSyntheticPreview == true
                 ? 'Technical implications'
-                : 'Planning implications',
+                : 'Business implications',
             text,
           ),
         if (row.explanation?.limitations case final text?
@@ -2202,7 +2234,7 @@ final class AssessmentReportView extends StatelessComponent {
                 'model ${row.explanation?.modelReturned ?? 'not supplied'} · '
                 '${row.explanation?.interpretationScope ?? row.explanation?.executionKind ?? 'candidate'}',
           ),
-      ] else
+      ] else ...[
         _copySlot(
           row.spec?.isSyntheticPreview == true
               ? 'LLM explanation · synthetic technical test'
@@ -2213,6 +2245,9 @@ final class AssessmentReportView extends StatelessComponent {
                     'does not match this question. No substantive narrative is shown.'
               : row.explanationLine,
         ),
+        _copySlot('Business implications',
+          'No matching validated question-specific interpretation is available. Chart availability is independent of explanation availability.'),
+      ],
     ]),
     // The frozen contract's own limits, collapsed by default so the register
     // stays scannable. They are shown, not hidden: this is where a reader learns

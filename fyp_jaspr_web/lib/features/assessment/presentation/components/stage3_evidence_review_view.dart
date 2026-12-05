@@ -8,9 +8,19 @@ import 'restored_v3_diagnosis_view.dart';
 class Stage3EvidenceReviewView extends StatefulComponent {
   final String assessmentId;
   final Future<Stage3EvidenceReview> Function(String) load;
+
+  /// Reports whether the objectives have actually resolved.
+  ///
+  /// The parent owns the "Continue to Stage 4" control, but only this view knows
+  /// when its own read settled. Without the signal the parent rendered Continue
+  /// while the objective list was still in flight — a transition offered before
+  /// the stage it leaves had loaded anything.
+  final void Function(bool ready)? onReadyChanged;
+
   const Stage3EvidenceReviewView({
     required this.assessmentId,
     required this.load,
+    this.onReadyChanged,
     super.key,
   });
   @override
@@ -24,7 +34,26 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
   @override
   void initState() {
     super.initState();
-    _future = component.load(component.assessmentId);
+    _start();
+  }
+
+  /// Starts the read and reports its settlement once.
+  void _start() {
+    final future = component.load(component.assessmentId);
+    _future = future;
+    _reportWhenSettled(future);
+  }
+
+  void _reportWhenSettled(Future<Stage3EvidenceReview> future) {
+    future.then<void>(
+      (_) => _reportReady(),
+      onError: (Object _) => _reportReady(),
+    );
+  }
+
+  void _reportReady() {
+    if (!mounted) return;
+    component.onReadyChanged?.call(true);
   }
 
   @override
@@ -33,12 +62,16 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
     if (oldComponent.assessmentId != component.assessmentId) {
       _search = '';
       _savedOnly = false;
-      _future = component.load(component.assessmentId);
+      // A new assessment is a new read: report "not ready" until it settles.
+      component.onReadyChanged?.call(false);
+      _start();
     }
   }
 
-  void _reload() =>
-      setState(() => _future = component.load(component.assessmentId));
+  void _reload() {
+    component.onReadyChanged?.call(false);
+    setState(_start);
+  }
 
   @override
   Component build(BuildContext context) => section(
@@ -57,7 +90,7 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
           ]),
           p(classes: 'asw-stephead__desc', [
             Component.text(
-              'Review the suggested research topics and why they may be useful for your business.',
+              'Review the research objectives for your business before developing your customer questionnaire.',
             ),
           ]),
         ]),
@@ -80,7 +113,9 @@ class _EvidenceReviewState extends State<Stage3EvidenceReviewView> {
               data == null ||
               data.assessmentId != component.assessmentId) {
             return div(classes: 's3e-card', [
-              h3([Component.text('Unable to verify your research information')]),
+              h3([
+                Component.text('Unable to verify your research information'),
+              ]),
               p(
                 attributes: const {'role': 'alert'},
                 [

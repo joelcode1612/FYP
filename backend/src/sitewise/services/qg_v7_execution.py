@@ -2,6 +2,29 @@
 
 Existing registry consent tables and guards remain unchanged. Each request
 has its own input/intent binding, authorization and one-way consumption.
+
+Bounded recovery and what it changes here
+-----------------------------------------
+A campaign that recovers from a shortfall dispatches *more* provider calls than
+the first round planned. Consent may not be created at generation time — that
+would let the generator widen its own authority — so the envelope has to be
+disclosed and granted up front.
+
+``prepare`` therefore enumerates every slot the campaign could ever consume:
+the initial round plus ``MAX_RECOVERY_ROUNDS`` recovery rounds, one slot per
+planned request per round. ``grant`` writes **one consent row per slot**, each
+single-use, each bound to its own slot descriptor. A recovery dispatch consumes
+the row that was already granted for its slot; it never reuses a consumed one
+and never mints a new one.
+
+The slot descriptor replaces the old "digest of the whole source payload" as the
+consent key. The payload contains ``prior_question_measurements`` and the
+request's ordinal, which necessarily change between rounds — binding to them
+made a pre-granted recovery slot impossible to describe in advance. The
+descriptor still binds everything the owner is actually consenting to: owner,
+assessment, confirmation, revision, context, BCB fingerprint, objective,
+purpose, prompt version and hash, endpoint and model. What it no longer binds is
+the duplicate-avoidance reference list, which is not part of the disclosure.
 """
 import json
 from datetime import datetime, timedelta, timezone
@@ -13,10 +36,11 @@ from sitewise.project1 import ai_processing_consent, provider, qg_authorization
 from sitewise.project1.contracts import WorkflowHeld, digest
 from sitewise.project1.prompts import PROMPTS
 from sitewise.project1.qg_v7 import PERMANENT
+from sitewise.services.qg_recovery import MAX_RECOVERY_ROUNDS
 PROMPT_KEY = 'QG_FIXED_OPTION_COMPACT'
 
 TABLE = 'public.m2_qg_v7_execution_consents'
-CONTRACT = 'qg-v7-execution-consent/1'
+CONTRACT = 'qg-v7-execution-consent/2'
 DATA_SHARED = ['objective_relevant_confirmed_bcb_projection', 'research_objective_definitions',
                'legacy_candidate_measurement_contract', 'individual_measurement_intent',
                'source_refs_and_binding_metadata', 'measurement_applicable_uncertainties']
@@ -36,10 +60,38 @@ def _require_schema(conn):
         raise WorkflowHeld('QG_V7_REGISTRY_EXECUTION_SCHEMA_NOT_ADOPTED')
 
 
+def execution_contract_blockers(conn):
+    """Read deployed consent shape before describing a slot as executable.
+
+    Table existence and objective membership are insufficient when a backend
+    emits v2 slots against v1-only CHECKs or an older authority trigger.
+    No schema is changed by this guard.
+    """
+    if not adopted(conn):
+        return ['QG_V7_REGISTRY_EXECUTION_SCHEMA_NOT_ADOPTED']
+    checks = {r['conname']:str(r['definition']) for r in conn.execute(text('''
+        SELECT conname,pg_get_constraintdef(oid) AS definition FROM pg_constraint
+        WHERE conrelid=to_regclass(:table) AND contype='c'
+    '''), {'table':TABLE}).mappings()}
+    out=[]
+    if CONTRACT not in checks.get('m2_qg_v7_execution_consents_consent_block_check1',''):
+        out.append('QG_EXECUTION_CONSENT_VERSION_UNSUPPORTED')
+    shape=checks.get('m2_qg_v7_execution_consents_check4','')
+    if any("'"+key+"'" not in shape for key in ('round','purpose','ordinal')):
+        out.append('QG_EXECUTION_SLOT_BINDING_SCHEMA_UNSUPPORTED')
+    guard=conn.execute(text("SELECT pg_get_functiondef(to_regprocedure('public.m2_qg_v7_authority_guard()'))")).scalar()
+    if not guard or CONTRACT not in guard or 'consent_block' not in guard:
+        out.append('QG_EXECUTION_AUTHORITY_VERSION_UNSUPPORTED')
+    return out
+
+
 def objective_execution_blockers(conn, objective_id):
     """Report deployed consent/authority limitations separately from relevance."""
+    common=execution_contract_blockers(conn)
     if objective_id in PERMANENT:
-        return []
+        return common
+    if 'QG_V7_REGISTRY_EXECUTION_SCHEMA_NOT_ADOPTED' in common:
+        return common
     definitions=conn.execute(text("""
         SELECT conname,pg_get_constraintdef(oid) AS definition FROM pg_constraint
         WHERE conrelid IN ('public.m2_qg_v7_execution_consents'::regclass,
@@ -52,7 +104,7 @@ def objective_execution_blockers(conn, objective_id):
     nullable=conn.execute(text("""SELECT is_nullable FROM information_schema.columns
         WHERE table_schema='public' AND table_name='m2_qg_v7_execution_consents'
           AND column_name='registry_authority_id'""")).scalar()
-    blockers=[]
+    blockers=list(common)
     if not ("'"+objective_id+"'") in consent and 'AO0[1-7]' not in consent:
         blockers.append('QG_ADDITIONAL_EXECUTION_CONSENT_SCHEMA_UNSUPPORTED')
     if 'ADDITIONAL_ASSESSMENT_OBJECTIVE' not in authority or nullable!='YES':
@@ -67,10 +119,44 @@ def execution_limits(output_token_limit=4000):
     return {'maximum_output_tokens':output_token_limit,
             'maximum_input_bytes':provider.MAX_INPUT_BYTES,
             'timeout_seconds':config.provider_timeout_seconds(),
-            'maximum_concurrency':10,'automatic_retries':False}
+            'maximum_concurrency':10,
+            'maximum_recovery_rounds':MAX_RECOVERY_ROUNDS,
+            'automatic_retries':False}
 
 
-def call_binding(source, provenance, authority, model, objective_id=None):
+def envelope_limits(*, initial_calls, output_token_limit=4000):
+    """The ceilings one campaign may consume, derived from its own plan.
+
+    Every number is a hard limit the generator checks before dispatching, not a
+    description: ``maximum_provider_calls`` is the number of slot rows that were
+    granted, and ``maximum_total_tokens`` is what those calls can emit at the
+    adopted output ceiling. Cost is deliberately absent — this deployment has no
+    price table, so a cost ceiling would be a number nobody enforces.
+    """
+    limits = execution_limits(output_token_limit)
+    rounds = 1 + MAX_RECOVERY_ROUNDS
+    calls = int(initial_calls) * rounds
+    return {**limits,
+            'initial_provider_calls': int(initial_calls),
+            'maximum_recovery_rounds': MAX_RECOVERY_ROUNDS,
+            'maximum_provider_calls': calls,
+            'maximum_total_tokens': calls * int(output_token_limit),
+            # One question per call is the adopted ceiling, so the most this
+            # campaign can ever save is its initial slot count. Recovery rounds
+            # re-spend calls against that same ceiling; they do not raise it.
+            'maximum_questions': int(initial_calls),
+            'budget_basis': 'PROVIDER_CALLS_AND_OUTPUT_TOKENS',
+            'spending_limit_enforced': True}
+
+
+def call_binding(source, provenance, authority, model, objective_id=None, *,
+                 round_index=0, purpose=None, ordinal=0):
+    """The descriptor one granted slot authorizes.
+
+    ``round_index``/``purpose``/``ordinal`` are part of the descriptor, not
+    metadata: they are what makes each pre-granted recovery slot distinct, so a
+    dispatch can only consume the row that was granted for exactly that slot.
+    """
     prompt = PROMPTS[PROMPT_KEY]
     call = {'assessment_id':source.binding.assessment_id,
             'confirmation_id':source.binding.confirmation_id,
@@ -78,17 +164,22 @@ def call_binding(source, provenance, authority, model, objective_id=None):
             'bcb_fingerprint':source.binding.bcb_fingerprint,
             'objective_id':objective_id or source.policy.selected_objective_ids[0],
             'registry_authority_id':authority['registry_authority_id'],
-            'input_sha256':digest({'source':source.model_dump(mode='json', by_alias=True),'execution_limits':getattr(source,'execution_limits',execution_limits())}),
             'prompt_version':prompt.version, 'prompt_sha256':prompt.fingerprint,
             'endpoint':provider.ENDPOINT,'model':model,
-            'quantity':source.policy.requested_count}
+            # One question per provider call is the architecture this envelope
+            # was granted for, so the slot quantity is 1 rather than the batch.
+            'quantity':1,
+            'round':int(round_index),
+            'purpose':purpose,
+            'ordinal':int(ordinal)}
+    call['input_sha256'] = digest({'call_descriptor': call})
     if call['objective_id'] not in PERMANENT:
         call['restored_decision_id'] = authority['decision_id']
         call['measurement_intent_id'] = source.payload['individual_request']['measurement_intent_id']
     return call
 
 
-def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model=None, question_counts=None, request_purposes=None, output_token_limit=4000):
+def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model=None, question_counts=None, request_purposes=None, output_token_limit=4000, recovery_acknowledgement=None):
     """Read-only manifest. Missing stimulus holds only its own objective."""
     from sitewise.services.qg_v7_generation import _authority, ALLOWED_MODELS
     model = model or provider.MODEL
@@ -112,41 +203,120 @@ def prepare(engine, *, actor_id, assessment_id, objective_ids, quantity=5, model
     from sitewise.services.legacy_qg_generation import prepare_requests
     requests,held=prepare_requests(engine,actor_id=actor_id,assessment_id=assessment_id,
         objective_ids=objective_ids,quantity=quantity,question_counts=question_counts,request_purposes=request_purposes)
+    inherited_acknowledgement=False
+    if recovery_acknowledgement is None:
+        from sitewise.services.qg_generation_status import read
+        current=read(engine,actor_id=actor_id,assessment_id=assessment_id,
+            confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
+        if current['unresolved']:raise WorkflowHeld('QG_EXECUTION_UNRESOLVED_CHECK_STATUS')
+        recovery_acknowledgement=current.get('active_recovery_acknowledgement')
+        inherited_acknowledgement=recovery_acknowledgement is not None
+    if recovery_acknowledgement is not None:
+        from sitewise.services.qg_generation_status import read
+        prior=read(engine,actor_id=actor_id,assessment_id=assessment_id,
+            confirmation_id=_provenance['confirmation_id'],context_id=_provenance['context_id'])
+        expected=sorted(a['authorization_id'] for a in prior['attempts']
+            if a.get('reason') in ('E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN','E_PROVIDER_RESPONSE_DECODE_OUTCOME_UNKNOWN','PROVIDER_TIMEOUT'))
+        ack=recovery_acknowledgement
+        if (ack.get('decision')!='ABANDON_UNAVAILABLE_OUTPUTS_KEEP_CONSUMED_AUTHORITY'
+            or ack.get('owner_user_id')!=str(actor_id)
+            or ack.get('assessment_id')!=str(assessment_id)
+            or ack.get('confirmation_id')!=str(_provenance['confirmation_id'])
+            or ack.get('context_id')!=str(_provenance['context_id'])
+            or ack.get('revision')!=_provenance['revision']
+            or not ack.get('authorization_ids')
+            or not set(ack.get('authorization_ids') or []).issubset(expected) or not expected
+            or ack.get('cumulative_dispatch_ceiling') not in (33,45) or quantity>11):
+            raise WorkflowHeld('QG_RECOVERY_ACKNOWLEDGEMENT_BINDING_MISMATCH')
+        remaining=max(0,ack['cumulative_dispatch_ceiling']-prior['dispatch_accounting']['reserved_dispatches'])
+    else:
+        remaining=None
     calls=[];request_details=[]
+    # Ordinal within (objective, purpose): the third part of a slot descriptor,
+    # and the reason two requests for the same purpose in the same round are
+    # still separately authorized.
+    ordinals={}
+    planned=[]
+    for source,p,info in requests:
+        key=(info['objective_id'],info['purpose'])
+        planned.append((source,p,info,ordinals.get(key,0)))
+        ordinals[key]=ordinals.get(key,0)+1
     with engine.connect() as conn:
         _bind(conn,actor_id)
         schema=adopted(conn)
-        for source,p,info in requests:
+        for source,p,info,ordinal in planned:
             blockers=objective_execution_blockers(conn,info['objective_id'])
             if blockers:
                 held.append({**info,'scope':'EXECUTION_SCHEMA','reason':blockers[0],
                     'blockers':blockers})
                 continue
-            source.execution_limits={**execution_limits(output_token_limit),'maximum_concurrency':min(10,len(requests))}
+            source.execution_limits={**execution_limits(output_token_limit),'maximum_concurrency':max(1,min(10,len(requests)))}
             authority=_authority(conn,assessment_id=assessment_id,confirmation_id=p['confirmation_id'],
                                  revision=p['revision'],objective_id=info['objective_id'],
                                  restored_decisions=p.get('restored_decisions'))
-            calls.append(call_binding(source,p,authority,model))
+            # One slot per round the envelope authorizes. Round 0 is the request
+            # the owner pressed for; rounds 1..N are the recovery capacity, each
+            # granted now and consumed only if a shortfall actually needs it.
+            for round_index in range(0, 1 + MAX_RECOVERY_ROUNDS):
+                calls.append(call_binding(source,p,authority,model,
+                    round_index=round_index,purpose=info['purpose'],ordinal=ordinal))
             request_details.append(info)
+    if remaining is not None:
+        calls=sorted(calls,key=lambda call:call['round'])[:remaining]
     eligible=list(dict.fromkeys(info['objective_id'] for _,_,info in requests))
+    concurrency=max(1,min(10,len(request_details)))
+    limits={**envelope_limits(initial_calls=len(request_details),
+                              output_token_limit=output_token_limit),
+            'maximum_concurrency':concurrency}
+    if remaining is not None:
+        limits.update(maximum_provider_calls=len(calls),maximum_total_tokens=len(calls)*output_token_limit)
+    rounds=[{'round':0,'label':'Initial','provider_calls':len(request_details),
+             'questions_requested':quantity,
+             'question_capacity':'UP_TO_ONE_PER_CALL'}]
+    for round_index in range(1, 1 + MAX_RECOVERY_ROUNDS):
+        rounds.append({'round':round_index,'label':f'Recovery {round_index}',
+                       'provider_calls':len(request_details),
+                       'questions_requested':'UP_TO_REMAINING',
+                       'question_capacity':'UP_TO_ONE_PER_CALL'})
     manifest = {'contract_version':CONTRACT,'owner_user_id':str(actor_id),
         'assessment_id':str(assessment_id),'calls':calls,'held':held,
         'data_shared':DATA_SHARED,'entire_context_packet':False,
-        'execution_limits':{**execution_limits(output_token_limit),'maximum_concurrency':min(10,len(requests))},'spending_limit_enforced':False,
-        'maximum_cost':None,'authorization_bindings_are_per_objective':True,
-        'max_calls':len(calls),'requests':request_details,'execution_mode':'CONCURRENT_INDIVIDUAL','maximum_concurrency':min(10,len(requests)),'selected_objective_ids':eligible,'maximum_questions':len(calls),'requested_question_count':quantity,'maximum_questions_per_call':1,'max_attempts_per_call':1,'automatic_retries':False,
+        'execution_limits':limits,
+        # Named so the disclosure cannot be read as "this pass only".
+        'maximum_recovery_rounds':MAX_RECOVERY_ROUNDS,
+        'rounds':rounds,
+        'automatic_recovery':True,
+        'recovery_policy':('A shortfall is recovered automatically for a bounded number of '
+                           'rounds. Each recovery dispatch consumes one of the slots granted '
+                           'below; no further consent is created at generation time.'),
+        'spending_limit_enforced':True,
+        'budget_basis':limits['budget_basis'],
+        'maximum_cost':None,
+        'cost_basis':'NO_PRICE_TABLE_DEPLOYMENT_BUDGET_IS_CALLS_AND_TOKENS',
+        'authorization_bindings_are_per_objective':True,
+        # ``max_calls`` is the dispatch ceiling across the initial round and every
+        # granted recovery round. ``maximum_questions`` is not that number: the
+        # campaign may never persist more questions than the owner asked for, so
+        # recovery rounds re-spend calls on the same shortfall, they do not buy
+        # extra questions. Disclosing len(calls) here would overstate the result.
+        'max_calls':len(calls),'requests':request_details,'execution_mode':'CONCURRENT_INDIVIDUAL','maximum_concurrency':concurrency,'selected_objective_ids':eligible,'maximum_questions':limits['maximum_questions'],'requested_question_count':quantity,'maximum_questions_per_call':1,'max_attempts_per_call':1,'automatic_retries':False,
         'fielding_authorized':False,'question_approval':False}
+    if recovery_acknowledgement is not None:
+        manifest['recovery_acknowledgement']=recovery_acknowledgement
+        manifest['cumulative_dispatch_ceiling']=recovery_acknowledgement['cumulative_dispatch_ceiling']
+        manifest['prior_reserved_dispatches']=recovery_acknowledgement['cumulative_dispatch_ceiling']-remaining
     return {'manifest':manifest,'manifest_sha256':digest(manifest),
             'schema_adopted':schema,'ready_for_consent':schema and bool(calls)}
 
 
 def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
-          manifest_sha256, granted, request_id, question_counts=None, request_purposes=None, output_token_limit=4000):
+          manifest_sha256, granted, request_id, question_counts=None, request_purposes=None, output_token_limit=4000, recovery_acknowledgement=None):
     """Persist only an explicit consent to the exact current manifest."""
     if granted is not True:
         return {'granted':False,'consent_ids':[]}
     preview = prepare(engine,actor_id=actor_id,assessment_id=assessment_id,
-                      objective_ids=objective_ids,quantity=quantity,model=model,question_counts=question_counts,request_purposes=request_purposes,output_token_limit=output_token_limit)
+                      objective_ids=objective_ids,quantity=quantity,model=model,question_counts=question_counts,request_purposes=request_purposes,output_token_limit=output_token_limit,recovery_acknowledgement=recovery_acknowledgement)
+    recovery_acknowledgement=preview['manifest'].get('recovery_acknowledgement')
     if preview['manifest_sha256'] != manifest_sha256:
         raise WorkflowHeld('QG_V7_CONSENT_MANIFEST_CHANGED')
     if not preview['manifest']['calls']:
@@ -161,14 +331,26 @@ def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
             block={'contract_version':CONTRACT,'granted':True,
                    'granted_by':str(actor_id),'manifest_sha256':manifest_sha256,
                    'data_shared':DATA_SHARED,'entire_context_packet':False,
-                   'max_attempts':1,'automatic_retries':False,'call':call}
+                   'max_attempts':1,'automatic_retries':False,
+                   # A granted slot is one dispatch: round 0 is the pass the
+                   # owner asked for, rounds 1..N are recovery capacity. The
+                   # disclosure names which one, so a later dispatch cannot be
+                   # mistaken for part of the initial pass.
+                   'round':call['round'],
+                   'recovery_round':call['round'] > 0,
+                   'maximum_recovery_rounds':MAX_RECOVERY_ROUNDS,
+                   'call':call}
+            if recovery_acknowledgement is not None:
+                block['recovery_acknowledgement']=recovery_acknowledgement
             block['consent_digest']=ai_processing_consent.consent_digest(block)
+            restored_column = ',restored_decision_id' if call.get('restored_decision_id') else ''
+            restored_value = ',:restored' if restored_column else ''
             conn.execute(text(f"""INSERT INTO {TABLE}
                 (consent_id,owner_user_id,assessment_id,confirmation_id,assessment_revision,
-                 context_id,context_packet_hash,objective_id,registry_authority_id,restored_decision_id,input_sha256,
+                 context_id,context_packet_hash,objective_id,registry_authority_id{restored_column},input_sha256,
                  prompt_version,prompt_sha256,model,endpoint,quantity,manifest_sha256,
                  consent_digest,consent_block,request_id,expires_at)
-                VALUES (:id,:u,:a,:c,:r,:ctx,:h,:o,:reg,:restored,:input,:pv,:ph,:model,:endpoint,:q,
+                VALUES (:id,:u,:a,:c,:r,:ctx,:h,:o,:reg{restored_value},:input,:pv,:ph,:model,:endpoint,:q,
                         :manifest,:digest,CAST(:block AS jsonb),:request,:expires)"""),
                 {'id':consent_id,'u':str(actor_id),'a':str(assessment_id),
                  'c':call['confirmation_id'],'r':call['revision'],'ctx':call['context_id'],
@@ -177,15 +359,22 @@ def grant(engine, *, actor_id, assessment_id, objective_ids, quantity, model,
                  'model':call['model'],'endpoint':call['endpoint'],'q':call['quantity'],
                  'manifest':manifest_sha256,'digest':block['consent_digest'],
                  'block':json.dumps(block),'request':str(uuid5(UUID(str(request_id)),str(index))),'expires':now+timedelta(hours=1)})
-            consent_ids.append({'request_number':preview['manifest']['requests'][index]['request_number'],
-                                'objective_id':call['objective_id'],'consent_id':consent_id})
+            consent_ids.append({'objective_id':call['objective_id'],
+                                'round':call['round'],
+                                'purpose':call.get('purpose'),
+                                'ordinal':call.get('ordinal'),
+                                'consent_id':consent_id})
     return {'granted':True,'consent_ids':consent_ids,'manifest_sha256':manifest_sha256,
+            'maximum_provider_calls':preview['manifest']['execution_limits']['maximum_provider_calls'],
+            'maximum_recovery_rounds':MAX_RECOVERY_ROUNDS,
             'dispatched':False,'fielding_authorized':False}
 
 
-def issue(engine, *, actor_id, source, provenance, authority, model, consent_id, objective_id=None):
-    """Issue through the existing ledger only after exact consent verification."""
-    call=call_binding(source,provenance,authority,model,objective_id=objective_id)
+def issue(engine, *, actor_id, source, provenance, authority, model, consent_id, objective_id=None,
+          round_index=0, purpose=None, ordinal=0):
+    """Issue through the existing ledger only after exact slot-consent verification."""
+    call=call_binding(source,provenance,authority,model,objective_id=objective_id,
+                      round_index=round_index,purpose=purpose,ordinal=ordinal)
     with engine.begin() as conn:
         _bind(conn,actor_id)
         _require_schema(conn)
@@ -227,17 +416,19 @@ def issue(engine, *, actor_id, source, provenance, authority, model, consent_id,
         if existing:
             if existing['consumed_at']:
                 raise WorkflowHeld('QG_AUTHORIZATION_CONSUMED')
-            return {'authorization_id':str(existing['authorization_id']),'v7_consent_id':str(consent_id)}
+            return {'authorization_id':str(existing['authorization_id']),'v7_consent_id':str(consent_id),'restored_decision_id':call.get('restored_decision_id')}
         aid=str(uuid4())
         objective=next(o for o in source.objectives if o.objective_id==call['objective_id'])
         spec=objective.approved_measurement or {}
-        conn.execute(text("""INSERT INTO public.m2_qg_authorizations
+        restored_column = ',restored_decision_id' if call.get('restored_decision_id') else ''
+        restored_value = ',:restored' if restored_column else ''
+        conn.execute(text(f"""INSERT INTO public.m2_qg_authorizations
             (authorization_id,assessment_id,confirmation_id,assessment_revision,source_fingerprint,
              context_id,context_packet_hash,objective_id,objective_kind,measurement_basis,
              measurement_id,measurement_version,prompt_version,prompt_sha256,issued_by,expires_at,
-             request_id,purpose,scope,consent_version,consent_digest,v7_consent_id,restored_decision_id)
+             request_id,purpose,scope,consent_version,consent_digest,v7_consent_id{restored_column})
              VALUES (:id,:a,:c,:r,:source,:ctx,:h,:o,:kind,:basis,:mid,:mv,:pv,:ph,:u,:expires,
-                     :request,:purpose,:scope,:cv,:digest,:consent,:restored)"""),
+                     :request,:purpose,:scope,:cv,:digest,:consent{restored_value})"""),
              {'id':aid,'a':call['assessment_id'],'c':call['confirmation_id'],'r':call['revision'],
               'source':authority['source_fingerprint'],'ctx':call['context_id'],'h':call['bcb_fingerprint'],
               'o':call['objective_id'],'kind':authority['objective_kind'],'basis':objective.measurement_basis,

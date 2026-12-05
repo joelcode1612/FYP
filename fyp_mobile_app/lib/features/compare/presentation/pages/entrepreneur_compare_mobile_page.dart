@@ -15,6 +15,62 @@ import 'package:fyp/shared/presentation/widgets/sitewise_empty_state.dart';
 /// The data comes from the SAME batch comparison endpoint as the web page.
 /// This screen owns no filtering, ranking or scoring logic; missing values are
 /// rendered as "Data not available" exactly as the backend reports them.
+/// CP-06: plain-language captions for the measurement keys this screen shows.
+/// The server caption is used when a key is not listed, so a new measurement is
+/// never hidden — it just keeps the backend wording until it is reviewed.
+const Map<String, String> _plainCaptions = {
+  'monthly_rent_rm': 'Monthly rent',
+  'size_sqft': 'Floor area (sq ft)',
+  'rent_per_sqft': 'Rent per sq ft',
+  'floor_level_text': 'Floor level',
+  'has_parking': 'Parking available',
+  'nearest_transit_walk_m': 'Walk to public transport (m)',
+  'bus_stops_500m_walk': 'Bus stops within 500 m',
+  'walk_isochrone_area_10min_km2': 'Area reachable in a 10-minute walk (km²)',
+  'parking_facilities_500m': 'Parking facilities within 500 m',
+  'office_pois_500m': 'Offices within 500 m',
+  'universities_count_500m': 'Universities within 500 m',
+  'malls_count_500m': 'Shopping malls within 500 m',
+  'population_500m': 'Residents within 500 m',
+  'population_1000m': 'Residents within 1 km',
+  'fnb_competitors_500m': 'F&B outlets within 500 m',
+  'fnb_competitors_1000m': 'F&B outlets within 1 km',
+  'cafe_count_500m': 'Cafés within 500 m',
+  'restaurant_count_500m': 'Restaurants within 500 m',
+  'nearest_competitor_distance_m': 'Distance to nearest competitor (m)',
+};
+
+String compareCaption(String key, String fallback) =>
+    _plainCaptions[key] ?? fallback;
+
+/// CP-06: entrepreneur-facing labels. Missing measurements are named, never
+/// rendered as a zero, and the rent is always "RM n / month".
+String _ringgit(num value) {
+  final whole = value.round().toString();
+  final buffer = StringBuffer();
+  for (var i = 0; i < whole.length; i++) {
+    if (i > 0 && (whole.length - i) % 3 == 0) buffer.write(',');
+    buffer.write(whole[i]);
+  }
+  return 'RM ${buffer.toString()}';
+}
+
+String compareRentLabel(CompareProperty property) {
+  final metric = property.metric('monthly_rent_rm');
+  final value = metric.value?.toDouble();
+  if (!metric.available || value == null) return 'Rent not available';
+  return '${_ringgit(value)} / month';
+}
+
+String compareMetricLabel(String key, CompareMetric metric) {
+  if (!metric.available) return 'Not available';
+  if (key == 'monthly_rent_rm') {
+    final value = metric.value?.toDouble();
+    if (value != null) return '${_ringgit(value)} / month';
+  }
+  return metric.display;
+}
+
 class EntrepreneurCompareMobilePage extends ConsumerStatefulWidget {
   const EntrepreneurCompareMobilePage({super.key});
 
@@ -28,7 +84,6 @@ class _EntrepreneurCompareMobilePageState
   /// Signature of the selection we last sent, so an ordinary rebuild never
   /// queues a duplicate request.
   String _requestedIds = '';
-  bool _detailsExpanded = false;
 
   List<String> _ids() =>
       ref.read(appNotifierProvider).compared.toList();
@@ -69,7 +124,11 @@ class _EntrepreneurCompareMobilePageState
     );
 
     return MobileAppShell(
-      title: 'Compare',
+      // CP-01: this screen names itself in the top bar instead of showing the
+      // SiteWise wordmark. Back button, notifications and the bottom dock are
+      // the shell's own behaviour and are untouched.
+      title: 'Compare Properties',
+      brandTitle: false,
       currentRoute: '/entrepreneur/compare',
       body: RefreshIndicator(
         color: SitewiseColors.action,
@@ -82,16 +141,25 @@ class _EntrepreneurCompareMobilePageState
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           children: [
-            const MobileSectionHeader(
-              title: 'Compare your shortlisted properties',
-              subtitle: 'See the most important differences at a glance.',
-            ),
-            const SizedBox(height: 8),
+            // CP-02: one heading only. The old section header repeated the
+            // page title and pushed the cards below the fold.
             Text(
-              '${compared.length} properties selected',
+              compared.isEmpty
+                  ? 'No properties selected'
+                  : 'Comparing ${compared.length} properties',
               style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: SitewiseColors.ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Swipe sideways to see every selected property. Numbers identify '
+              'your selection, not a ranking.',
+              style: TextStyle(
                 fontSize: 13,
-                fontWeight: FontWeight.w700,
+                height: 1.4,
                 color: SitewiseColors.muted,
               ),
             ),
@@ -177,83 +245,86 @@ class _EntrepreneurCompareMobilePageState
           ),
         ),
         const SizedBox(height: 20),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: () => setState(() => _detailsExpanded = !_detailsExpanded),
-            icon: Icon(_detailsExpanded
-                ? Icons.expand_less_rounded
-                : Icons.format_list_bulleted_rounded),
-            label: Text(_detailsExpanded ? 'Hide full details' : 'View full details'),
-            style: FilledButton.styleFrom(
-              backgroundColor: SitewiseColors.action,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(52),
-              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
-        ),
-        if (_detailsExpanded) ...[
-          const SizedBox(height: 22),
-          _KeyDifferences(data: data),
-          const SizedBox(height: 18),
-          _PreferenceFit(data: data),
-          const SizedBox(height: 18),
-          _Category(
-            title: 'Cost & space',
+        const SizedBox(height: 16),
+        // CP-05: each category expands on its own. There is no single
+        // "View full details" switch and no repeated heading for a section
+        // whose content already states it.
+        _ExpandableSection(
+          title: 'Rental & Property Size',
+          initiallyExpanded: true,
+          child: _Category(
+            title: 'Rental & Property Size',
+            showHeader: false,
             properties: properties,
             keys: const [
               'monthly_rent_rm', 'size_sqft', 'rent_per_sqft',
               'floor_level_text', 'has_parking',
             ],
           ),
-          const SizedBox(height: 18),
-          _Category(
-            title: 'Location & accessibility',
+        ),
+        _ExpandableSection(
+          title: 'Location & Accessibility',
+          child: _Category(
+            title: 'Location & Accessibility',
+            showHeader: false,
             properties: properties,
             keys: const [
-              'population_500m', 'population_1000m',
               'nearest_transit_walk_m', 'bus_stops_500m_walk',
               'walk_isochrone_area_10min_km2', 'parking_facilities_500m',
               'office_pois_500m', 'universities_count_500m',
               'malls_count_500m',
             ],
           ),
-          const SizedBox(height: 18),
-          _Category(
-            title: 'Nearby F&B competition',
+        ),
+        _ExpandableSection(
+          title: 'Nearby Population',
+          child: _Category(
+            title: 'Nearby Population',
+            showHeader: false,
+            properties: properties,
+            keys: const ['population_500m', 'population_1000m'],
+          ),
+        ),
+        _ExpandableSection(
+          title: 'Nearby F&B Competition',
+          child: _Category(
+            title: 'Nearby F&B Competition',
+            showHeader: false,
             properties: properties,
             keys: const [
               'fnb_competitors_500m', 'fnb_competitors_1000m',
               'cafe_count_500m', 'restaurant_count_500m',
               'nearest_competitor_distance_m',
             ],
-            hint: 'Counts use recorded F&B outlets. Fewer competitors '
-                'does not necessarily mean stronger demand.',
+            hint: 'Counts are recorded F&B outlets. Fewer competitors is not '
+                'evidence of stronger demand or better suitability.',
           ),
-          const SizedBox(height: 18),
-          _Tradeoffs(tradeoffs: data.tradeoffs),
-          const SizedBox(height: 18),
-          _ResearchContext(properties: properties),
-          for (final note in data.notes)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(note,
-                  style: const TextStyle(
-                    fontSize: 13, height: 1.45, color: SitewiseColors.muted,
-                  )),
-            ),
-        ],
+        ),
+        _ExpandableSection(
+          title: 'Your Business Requirements',
+          child: _PreferenceFit(data: data, showHeader: false),
+        ),
+        _ExpandableSection(
+          title: 'What to Consider',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Tradeoffs(tradeoffs: data.tradeoffs, showHeader: false),
+              const SizedBox(height: 8),
+              _KeyDifferences(data: data, showHeader: false),
+            ],
+          ),
+        ),
+        _ExpandableSection(
+          title: 'Location Evaluation Details',
+          child: _ResearchContext(properties: properties, showHeader: false),
+        ),
         const SizedBox(height: 12),
         Center(
           child: TextButton.icon(
             onPressed: () {
               ref.read(appNotifierProvider.notifier).clearCompared();
               ref.read(propertyCompareProvider.notifier).reset();
-              if (mounted) setState(() => _detailsExpanded = false);
             },
             icon: const Icon(Icons.close_rounded, size: 18),
             label: const Text('Clear comparison'),
@@ -267,7 +338,7 @@ class _EntrepreneurCompareMobilePageState
   /// property order. Numeric chips identify cards, NOT recommendation ranks.
   Widget _selector(BuildContext context, List<CompareProperty> properties) =>
       SizedBox(
-        height: 205,
+        height: 198,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: properties.length,
@@ -341,7 +412,7 @@ class _EntrepreneurCompareMobilePageState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(property.title,
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: SitewiseColors.ink,
@@ -351,7 +422,7 @@ class _EntrepreneurCompareMobilePageState
                             const SizedBox(height: 6),
                             _CompareCardMetric(
                               icon: Icons.payments_outlined,
-                              text: property.metric('monthly_rent_rm').display,
+                              text: compareRentLabel(properties[index]),
                               emphasized: true,
                             ),
                             const SizedBox(height: 4),
@@ -446,100 +517,92 @@ class _CompareHighlights extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final highlights = <int, List<String>>{
-      for (var i = 0; i < properties.length; i++) i: <String>[],
-    };
+    final rows = <Widget>[];
     for (final spec in _CompareFacts.specs) {
       final index = _CompareFacts.uniqueExtreme(properties, spec.$1, spec.$4);
-      if (index != null) highlights[index]!.add(spec.$3);
+      if (index == null) continue;
+      final property = properties[index];
+      final metric = property.metric(spec.$1);
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text(
+                spec.$2,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  height: 1.35,
+                  color: SitewiseColors.text,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${index + 1}. ${property.title}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.3,
+                      fontWeight: FontWeight.w700,
+                      color: SitewiseColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    compareMetricLabel(spec.$1, metric),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: SitewiseColors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Quick highlights',
-            style: TextStyle(
-              fontSize: 19, fontWeight: FontWeight.w700,
-              color: SitewiseColors.ink,
-            )),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 167,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: properties.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (context, index) {
-              final highlightsForProperty = highlights[index]!;
-              return Container(
-                width: 184,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: SitewiseColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: SitewiseColors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 14,
-                          backgroundColor: SitewiseColors.action,
-                          child: Text('${index + 1}',
-                              style: const TextStyle(
-                                color: Colors.white, fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              )),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(properties[index].title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: SitewiseColors.ink,
-                                fontSize: 13, fontWeight: FontWeight.w700,
-                              )),
-                        ),
-                      ],
-                    ),
-                    const Divider(height: 18),
-                    if (highlightsForProperty.isEmpty)
-                      const Text('No unique difference in the main measures.',
-                          maxLines: 3,
-                          style: TextStyle(
-                            color: SitewiseColors.muted,
-                            fontSize: 13, height: 1.35,
-                          ))
-                    else
-                      for (final text in highlightsForProperty.take(3))
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.check_rounded,
-                                  color: SitewiseColors.action, size: 16),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(text,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 12.5, height: 1.25,
-                                      color: SitewiseColors.text,
-                                    )),
-                              ),
-                            ],
-                          ),
-                        ),
-                  ],
-                ),
-              );
-            },
-          ),
+        const MobileSectionHeader(
+          title: 'Key Differences',
+          subtitle: 'Only where one property has a clearly distinct measured '
+              'value. This is not a ranking.',
         ),
+        const SizedBox(height: 4),
+        if (rows.isEmpty)
+          const Text(
+            'No single property stands out on the main measurements.',
+            style: TextStyle(fontSize: 13, color: SitewiseColors.muted),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(
+              color: SitewiseColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: SitewiseColors.border),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < rows.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: SitewiseColors.border),
+                  rows[i],
+                ],
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -549,146 +612,189 @@ class _CompareAtAGlance extends StatelessWidget {
   final List<CompareProperty> properties;
   const _CompareAtAGlance({required this.properties});
 
+  static const double _rowHeight = 54;
+
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('At a glance',
-              style: TextStyle(
-                fontSize: 19, fontWeight: FontWeight.w700,
-                color: SitewiseColors.ink,
-              )),
-          const SizedBox(height: 10),
+          const MobileSectionHeader(
+            title: 'Comparison Summary',
+            subtitle: 'Criteria stay visible while the property columns scroll.',
+          ),
+          const SizedBox(height: 8),
           Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: SitewiseColors.surface,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: SitewiseColors.border),
             ),
-            child: Scrollbar(
-              thumbVisibility: false,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      color: SitewiseColors.infoWash.withValues(alpha: 0.45),
-                      child: Row(
-                        children: [
-                          const SizedBox(
-                            width: 146,
-                            child: Padding(
-                              padding: EdgeInsets.all(12),
-                              child: Text('Metric',
-                                  style: TextStyle(
-                                    fontSize: 13, fontWeight: FontWeight.w700,
-                                    color: SitewiseColors.muted,
-                                  )),
-                            ),
-                          ),
-                          for (var i = 0; i < properties.length; i++)
-                            SizedBox(
-                              width: 150,
-                              child: Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 12,
-                                      backgroundColor: SitewiseColors.action,
-                                      child: Text('${i + 1}',
-                                          style: const TextStyle(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Sticky criteria column.
+                SizedBox(
+                  width: 128,
+                  child: Column(
+                    children: [
+                      _cell(
+                        const Text('Comparison criteria',
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: SitewiseColors.muted)),
+                        height: 46,
+                        wash: true,
+                      ),
+                      for (final spec in _CompareFacts.specs)
+                        _cell(
+                          Text(spec.$2,
+                              style: const TextStyle(
+                                  fontSize: 12.5,
+                                  height: 1.3,
+                                  fontWeight: FontWeight.w600,
+                                  color: SitewiseColors.text)),
+                        ),
+                    ],
+                  ),
+                ),
+                const VerticalDivider(width: 1, color: SitewiseColors.border),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            for (var i = 0; i < properties.length; i++)
+                              _cell(
+                                Row(children: [
+                                  CircleAvatar(
+                                    radius: 11,
+                                    backgroundColor: SitewiseColors.action,
+                                    child: Text('${i + 1}',
+                                        style: const TextStyle(
                                             fontSize: 11,
                                             color: Colors.white,
-                                            fontWeight: FontWeight.w700,
-                                          )),
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Expanded(
-                                      child: Text(properties[i].title,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700)),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(properties[i].title,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w700,
-                                            color: SitewiseColors.ink,
-                                          )),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    for (final spec in _CompareFacts.specs) ...[
-                      const Divider(height: 1, color: SitewiseColors.border),
-                      Builder(builder: (context) {
-                        final highlight = _CompareFacts.uniqueExtreme(
-                            properties, spec.$1, spec.$4);
-                        return Row(
-                          children: [
-                            SizedBox(
-                              width: 146,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Text(spec.$2,
-                                    style: const TextStyle(
-                                      color: SitewiseColors.text,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    )),
-                              ),
-                            ),
-                            for (var i = 0; i < properties.length; i++)
-                              SizedBox(
-                                width: 150,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 8),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 5, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: highlight == i
-                                          ? SitewiseColors.infoWash
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      properties[i].metric(spec.$1).available
-                                          ? properties[i].metric(spec.$1).display
-                                          : 'Not available',
-                                      textAlign: TextAlign.center,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: highlight == i
-                                            ? SitewiseColors.action
-                                            : SitewiseColors.text,
-                                        fontSize: 13,
-                                        fontWeight: highlight == i
-                                            ? FontWeight.w700 : FontWeight.w500,
-                                      ),
-                                    ),
+                                            color: SitewiseColors.ink)),
                                   ),
-                                ),
+                                ]),
+                                width: 148,
+                                height: 46,
+                                wash: true,
                               ),
                           ],
-                        );
-                      }),
-                    ],
-                  ],
+                        ),
+                        for (final spec in _CompareFacts.specs)
+                          Row(
+                            children: [
+                              for (var i = 0; i < properties.length; i++)
+                                _cell(
+                                  Text(
+                                    compareMetricLabel(
+                                        spec.$1, properties[i].metric(spec.$1)),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight:
+                                          _CompareFacts.uniqueExtreme(
+                                                      properties, spec.$1,
+                                                      spec.$4) ==
+                                                  i
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                      color: SitewiseColors.text,
+                                    ),
+                                  ),
+                                  width: 148,
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           const SizedBox(height: 6),
-          const Text('Swipe the table sideways to view all selected properties.',
-              style: TextStyle(color: SitewiseColors.muted, fontSize: 12)),
+          const Text(
+            '“Not available” means the measurement was not reported — it is not '
+            'a zero.',
+            style: TextStyle(color: SitewiseColors.muted, fontSize: 12),
+          ),
         ],
+      );
+
+  Widget _cell(Widget child,
+          {double? width, double height = _rowHeight, bool wash = false}) =>
+      Container(
+        width: width,
+        height: height,
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        color: wash ? SitewiseColors.infoWash.withValues(alpha: 0.45) : null,
+        child: child,
+      );
+}
+
+/// CP-05: one independently expandable category. Collapsed by default except
+/// the first, so the page is scannable without a single giant toggle.
+class _ExpandableSection extends StatefulWidget {
+  final String title;
+  final Widget child;
+  final bool initiallyExpanded;
+  const _ExpandableSection({
+    required this.title,
+    required this.child,
+    this.initiallyExpanded = false,
+  });
+
+  @override
+  State<_ExpandableSection> createState() => _ExpandableSectionState();
+}
+
+class _ExpandableSectionState extends State<_ExpandableSection> {
+  late bool _open = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          color: SitewiseColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: SitewiseColors.border),
+        ),
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            initiallyExpanded: _open,
+            onExpansionChanged: (value) => setState(() => _open = value),
+            tilePadding: const EdgeInsets.symmetric(horizontal: 14),
+            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+            title: Text(
+              widget.title,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: SitewiseColors.ink,
+              ),
+            ),
+            children: [widget.child],
+          ),
+        ),
       );
 }
 
@@ -733,8 +839,9 @@ class _Notice extends StatelessWidget {
 /// no score, no weighting, and kept visibly separate from the research index.
 class _PreferenceFit extends StatelessWidget {
   final PropertyCompareResult data;
+  final bool showHeader;
 
-  const _PreferenceFit({required this.data});
+  const _PreferenceFit({required this.data, this.showHeader = true});
 
   static IconData _icon(CompareFitRow row) => switch (row.status) {
     'meets' => Icons.check_circle_outline_rounded,
@@ -861,14 +968,16 @@ class _PreferenceFit extends StatelessWidget {
 
 class _KeyDifferences extends StatelessWidget {
   final PropertyCompareResult data;
+  final bool showHeader;
 
-  const _KeyDifferences({required this.data});
+  const _KeyDifferences({required this.data, this.showHeader = true});
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const MobileSectionHeader(title: 'Key differences'),
+      if (showHeader)
+        const MobileSectionHeader(title: 'What the evidence shows'),
       const SizedBox(height: 8),
       if (data.insights.isEmpty)
         const Text(
@@ -946,20 +1055,22 @@ class _Category extends StatelessWidget {
   final List<CompareProperty> properties;
   final List<String> keys;
   final String? hint;
+  final bool showHeader;
 
   const _Category({
     required this.title,
     required this.properties,
     required this.keys,
     this.hint,
+    this.showHeader = true,
   });
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      MobileSectionHeader(title: title),
-      const SizedBox(height: 8),
+      if (showHeader) MobileSectionHeader(title: title),
+      if (showHeader) const SizedBox(height: 8),
       Container(
         decoration: BoxDecoration(
           color: SitewiseColors.surface,
@@ -975,7 +1086,8 @@ class _Category extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      properties.first.metric(key).caption,
+                      compareCaption(
+                          key, properties.first.metric(key).caption),
                       style: const TextStyle(
                         fontSize: 12,
                         color: SitewiseColors.muted,
@@ -1035,14 +1147,15 @@ class _Category extends StatelessWidget {
 
 class _Tradeoffs extends StatelessWidget {
   final List<CompareTradeoff> tradeoffs;
+  final bool showHeader;
 
-  const _Tradeoffs({required this.tradeoffs});
+  const _Tradeoffs({required this.tradeoffs, this.showHeader = true});
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const MobileSectionHeader(title: 'Key trade-offs'),
+      if (showHeader) const MobileSectionHeader(title: 'Trade-offs'),
       for (final tradeoff in tradeoffs)
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
@@ -1071,14 +1184,19 @@ class _Tradeoffs extends StatelessWidget {
 
 class _ResearchContext extends StatelessWidget {
   final List<CompareProperty> properties;
+  final bool showHeader;
 
-  const _ResearchContext({required this.properties});
+  const _ResearchContext({required this.properties, this.showHeader = true});
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const MobileSectionHeader(title: 'Research context'),
+      if (showHeader)
+        const MobileSectionHeader(
+          title: 'How these values were measured',
+          subtitle: 'Reference indices are not a validated suitability score.',
+        ),
       for (final property in properties)
         Padding(
           padding: const EdgeInsets.only(bottom: 4),

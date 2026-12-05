@@ -80,7 +80,7 @@ def main() -> int:
         print(f"append_only={'PASS' if append_only_ok else 'FAIL'} ({type(exc).__name__}: {msg[:120]})")
 
     # Fail-closed: ordinary app role.
-    app_engine = create_engine(settings.m2_database_url.get_secret_value(), hide_parameters=True)
+    app_engine = create_engine(settings.database_url, hide_parameters=True)
     try:
         PostgresAttemptLedger(app_engine, ACTOR, run_id).reserve("QJ", "x", "c" * 64, "d" * 64)
         print("app_role=FAIL (reserved)")

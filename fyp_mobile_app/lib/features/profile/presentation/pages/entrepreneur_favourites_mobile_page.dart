@@ -78,13 +78,8 @@ class _EntrepreneurFavouritesMobilePageState
     arguments: id,
   );
 
-  Widget _loading() => Column(
-    children: [
-      for (var i = 0; i < 3; i++) ...[
-        const MobilePropertyCardSkeleton(),
-        const SizedBox(height: 12),
-      ],
-    ],
+  Widget _loading() => const MobilePropertyListSkeleton(
+    padding: EdgeInsets.zero,
   );
 
   @override

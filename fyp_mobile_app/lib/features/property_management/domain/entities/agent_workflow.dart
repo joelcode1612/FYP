@@ -73,7 +73,8 @@ enum AgentLifecycle {
       'You accepted the assignment. Arrange access with the Owner, then start '
           'the inspection.',
     draft => 'This property has no inspection request behind it yet.',
-    inspecting => 'On-site evidence is recorded; the inspection is not complete.',
+    inspecting =>
+      'On-site evidence is recorded; the inspection is not complete.',
     awaitingOwnerProof =>
       'The Owner must upload readable ownership proof. You cannot supply it.',
     awaitingOwnerCorrection =>
@@ -83,7 +84,8 @@ enum AgentLifecycle {
       'Geospatial processing is still running. Submission stays blocked until '
           'it finishes.',
     readyToSubmit => 'Every requirement is satisfied. Review and submit.',
-    pendingReview => 'Submitted. An administrator is reviewing it; it is locked.',
+    pendingReview =>
+      'Submitted. An administrator is reviewing it; it is locked.',
     corrections => 'An administrator requires corrections before approval.',
     declined => 'You declined this assignment. It is read-only history.',
     rejected => 'An administrator rejected this submission.',
@@ -98,8 +100,7 @@ enum AgentLifecycle {
 
   /// Approved by an administrator, whether or not it is live. This — never
   /// "pending review" — is what the Completed count reports.
-  bool get isApproved =>
-      this == published || this == approvedUnpublished;
+  bool get isApproved => this == published || this == approvedUnpublished;
 
   /// Work the Agent may still act on.
   bool get isActiveWork => switch (this) {
@@ -114,6 +115,15 @@ enum AgentLifecycle {
     corrections => true,
     _ => false,
   };
+
+  /// Still inside the verification workflow, from either side.
+  ///
+  /// This is the single eligibility predicate for the Verification navigation:
+  /// active Agent work plus a submission the administrator currently holds.
+  /// Approved, declined and finally rejected properties are closed and are
+  /// reachable through Listings instead; [unknown] is excluded because an
+  /// unclassifiable record must not be presented as outstanding work.
+  bool get isOutstanding => isActiveWork || this == pendingReview;
 
   /// Whether the inspection workspace may offer editing controls.
   bool get allowsInspectionEditing =>
@@ -346,7 +356,9 @@ class AgentWorkflow {
           );
         case 'capture_panorama':
           return AgentWorkflow._(
-            lifecycle: started ? AgentLifecycle.inspecting : AgentLifecycle.accepted,
+            lifecycle: started
+                ? AgentLifecycle.inspecting
+                : AgentLifecycle.accepted,
             action: started
                 ? AgentAction.continueInspection
                 : AgentAction.startInspection,
@@ -355,7 +367,9 @@ class AgentWorkflow {
         case 'complete_details':
         case 'continue_inspection':
           return AgentWorkflow._(
-            lifecycle: started ? AgentLifecycle.inspecting : AgentLifecycle.accepted,
+            lifecycle: started
+                ? AgentLifecycle.inspecting
+                : AgentLifecycle.accepted,
             action: started
                 ? AgentAction.continueInspection
                 : AgentAction.startInspection,
@@ -364,7 +378,9 @@ class AgentWorkflow {
           // No readiness was reported (payload predates the enrichment). The
           // evidence is the only honest discriminator left.
           return AgentWorkflow._(
-            lifecycle: started ? AgentLifecycle.inspecting : AgentLifecycle.accepted,
+            lifecycle: started
+                ? AgentLifecycle.inspecting
+                : AgentLifecycle.accepted,
             action: started
                 ? AgentAction.continueInspection
                 : AgentAction.arrangeAccess,
@@ -372,7 +388,9 @@ class AgentWorkflow {
         default:
           // An unrecognised step is reported, never reinterpreted.
           return AgentWorkflow._(
-            lifecycle: started ? AgentLifecycle.inspecting : AgentLifecycle.accepted,
+            lifecycle: started
+                ? AgentLifecycle.inspecting
+                : AgentLifecycle.accepted,
             action: AgentAction.viewStatus,
             statusOverride: listing.nextActionDisplay,
           );

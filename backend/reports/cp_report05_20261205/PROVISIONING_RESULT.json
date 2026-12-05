@@ -1,0 +1,3448 @@
+{
+  "status": "PROVISIONED_AND_READER_CHECKS_PASSED",
+  "provisioning_committed": true,
+  "private_configuration_written": true,
+  "paid_requests": 0,
+  "schema_or_evidence_changes": false,
+  "preexisting_group_permissions": {
+    "p1_ee01_runtime": {
+      "attributes": {
+        "rolname": "p1_ee01_runtime",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolinherit": true,
+        "rolreplication": false
+      },
+      "table_privileges": [
+        {
+          "nspname": "public",
+          "relname": "assessment",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 332187,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "assessment_workflow_projection",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489031,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_answer_revisions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489051,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_bank_versions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489069,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_campaigns",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489080,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_collection_state",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489089,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT",
+            "UPDATE"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_consent_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489109,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_effective_answers",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489121,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT",
+            "UPDATE"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_lifecycle_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489133,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_manifest_releases",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489145,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_participants",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489160,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_presentations",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489167,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_question_assignments",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489178,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_rejected_answer_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489190,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_release_authority_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489205,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_render_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489231,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_routing_decisions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489241,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_schema_migrations",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 489253,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_session_controls",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489263,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_sessions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489279,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_stimulus_deliveries",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489297,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_submission_receipts",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489307,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_cases",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489322,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_execution_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489342,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_execution_grants",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489366,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_import_records",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489376,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_import_retirements",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489401,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_import_runs",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489411,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "cq_synthetic_preview_grants",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489437,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_category_cells",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489452,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_measurement_snapshots",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489466,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_report_readbacks",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489495,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "ee01_source_units",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489508,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "geography_columns",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 64277,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "geometry_columns",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 64428,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_answer_revisions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489517,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_assessment_links",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 489530,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_assessments",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489545,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_evaluations",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489555,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_findings",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489565,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_objective_admissions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489584,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_objective_decisions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489604,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_bdj_objective_proposals",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489619,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_business_context_builds",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489657,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_business_contexts",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489675,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_candidate_owner_reviews",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489705,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_candidate_review_assignments",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489718,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_clarification_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489727,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_confirmation_snapshots",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489743,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_confirmed_uncertainties",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489758,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_desired_options",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489770,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_instrument_versions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489778,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_item_versions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489788,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_measurement_decisions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489803,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_measurement_specs",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489824,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_authorizations",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489882,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_candidate_reviews",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489920,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_qg_candidates",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 489940,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_research_clarifications",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 490209,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_research_objective_sources",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 490218,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_research_revisions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 490226,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_review_events",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 490257,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_review_question_versions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 490267,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_workflow_campaigns",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 490277,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "m2_workflow_summary",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 490282,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "raster_columns",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65167,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "raster_overviews",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65176,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "spatial_ref_sys",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 63868,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "topology",
+          "relname": "layer",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65222,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "topology",
+          "relname": "topology",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65203,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        }
+      ],
+      "schema_privileges": [
+        {
+          "nspname": "public",
+          "usage": true,
+          "create_objects": false
+        },
+        {
+          "nspname": "topology",
+          "usage": true,
+          "create_objects": false
+        },
+        {
+          "nspname": "fyp",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "fnb_a",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "popfeat",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "fyp_features",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "demand_gen",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "sitewise_analytics",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "cp12",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "project1_ai",
+          "usage": false,
+          "create_objects": false
+        }
+      ],
+      "transitive_memberships": [],
+      "executable_security_definer_functions": [
+        {
+          "nspname": "public",
+          "proname": "cq_synthetic_can_read",
+          "arguments": "target_table text, target_id uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_actor_is_participant",
+          "arguments": "cid uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_bdj_proposal_source_binding",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_qg_consent_consumption_guard",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_qg_consent_guard",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_qg_objective_authority_guard",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_workflow_change",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_assessment_owned_by_actor",
+          "arguments": "aid uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_campaign_owned_by_actor",
+          "arguments": "cid uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_collection_closed",
+          "arguments": "p_campaign_id uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_is_synthetic_campaign",
+          "arguments": "cid uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_participant_campaign_release",
+          "arguments": "cid uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_session_respondent",
+          "arguments": "sid uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "cq_synthetic_can_execute",
+          "arguments": "sid uuid",
+          "owner": "postgres"
+        }
+      ],
+      "has_table_write_privileges": true,
+      "note": "Existing group privileges are unchanged; read-only connection mode is defense in depth, not an ACL revocation."
+    },
+    "p1ai_runtime": {
+      "attributes": {
+        "rolname": "p1ai_runtime",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolinherit": true,
+        "rolreplication": false
+      },
+      "table_privileges": [
+        {
+          "nspname": "project1_ai",
+          "relname": "attempt_receipts",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488641,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "attempts",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488654,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_authorization_consumptions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488675,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_objective_dispositions",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 488689,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_raw_responses",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488709,
+          "owner": "postgres",
+          "privileges": [
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_result_findings",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488753,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_result_sources",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488763,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_result_validations",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488779,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_results",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488794,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "bdj_validation_diagnostics",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 488843,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "explanation_result_validations",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488862,
+          "owner": "p1ai_owner",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "explanation_results",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488874,
+          "owner": "p1ai_owner",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "m2_objective_autogeneration",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "oid": 488965,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT",
+            "UPDATE"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "qg_dispatch_outcomes",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488979,
+          "owner": "p1ai_owner",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "runs",
+          "relkind": "r",
+          "relrowsecurity": true,
+          "relforcerowsecurity": true,
+          "oid": 488996,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT",
+            "INSERT"
+          ]
+        },
+        {
+          "nspname": "project1_ai",
+          "relname": "synthetic_trial_authority",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 489023,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "geography_columns",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 64277,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "geometry_columns",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 64428,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "raster_columns",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65167,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "raster_overviews",
+          "relkind": "v",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65176,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "public",
+          "relname": "spatial_ref_sys",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 63868,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "topology",
+          "relname": "layer",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65222,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        },
+        {
+          "nspname": "topology",
+          "relname": "topology",
+          "relkind": "r",
+          "relrowsecurity": false,
+          "relforcerowsecurity": false,
+          "oid": 65203,
+          "owner": "postgres",
+          "privileges": [
+            "SELECT"
+          ]
+        }
+      ],
+      "schema_privileges": [
+        {
+          "nspname": "public",
+          "usage": true,
+          "create_objects": false
+        },
+        {
+          "nspname": "topology",
+          "usage": true,
+          "create_objects": false
+        },
+        {
+          "nspname": "fyp",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "fnb_a",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "popfeat",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "fyp_features",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "demand_gen",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "mrf_2026_11_06",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "sitewise_analytics",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "rcv_2026_11_09",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "cp12",
+          "usage": false,
+          "create_objects": false
+        },
+        {
+          "nspname": "project1_ai",
+          "usage": true,
+          "create_objects": false
+        }
+      ],
+      "transitive_memberships": [],
+      "executable_security_definer_functions": [
+        {
+          "nspname": "public",
+          "proname": "cq_synthetic_can_read",
+          "arguments": "target_table text, target_id uuid",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_bdj_proposal_source_binding",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_qg_consent_consumption_guard",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_qg_consent_guard",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_qg_objective_authority_guard",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "cp12",
+          "proname": "market_barrier",
+          "arguments": "",
+          "owner": "postgres"
+        },
+        {
+          "nspname": "public",
+          "proname": "m2_workflow_change",
+          "arguments": "",
+          "owner": "postgres"
+        }
+      ],
+      "has_table_write_privileges": true,
+      "note": "Existing group privileges are unchanged; read-only connection mode is defense in depth, not an ACL revocation."
+    }
+  },
+  "connector_names": [
+    "sitewise_ee01_reader",
+    "sitewise_explanation_reader"
+  ],
+  "assessment_binding": {
+    "status": "READ",
+    "identity": {
+      "database": "Final_Location_Analysis",
+      "port": 5432,
+      "effective_role": "p1_m2_runtime",
+      "login_role": "postgres",
+      "superuser": false,
+      "bypassrls": false,
+      "read_only": "on"
+    },
+    "links": [
+      {
+        "marketplace_assessment_id": "25f6e217-4b00-476c-85ef-69ac2eb5c523",
+        "m2_assessment_id": "5d961aa4-a1af-4425-b21e-7c7b7cbdf60a",
+        "user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "revoked_at": null,
+        "owner_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+        "revision": 14,
+        "confirmed_revision": 14,
+        "confirmations": [
+          {
+            "id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+            "assessment_revision": 14,
+            "actor_user_id": "f56fa3fa-6dde-4176-92e5-d8a460aafd01",
+            "created_at": "2026-12-04 18:15:42.625207+08:00"
+          }
+        ],
+        "contexts": [
+          {
+            "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+            "id": null,
+            "assessment_revision": "14",
+            "confirmation_id": "233b6055-9713-4ba2-b39c-4103fe4a9776",
+            "lifecycle_status": "PERSISTED"
+          }
+        ]
+      }
+    ]
+  },
+  "readers": {
+    "sitewise_ee01_reader": {
+      "status": "VERIFIED",
+      "login": {
+        "database": "Final_Location_Analysis",
+        "port": 5432,
+        "effective_role": "sitewise_ee01_reader",
+        "login_role": "sitewise_ee01_reader",
+        "superuser": false,
+        "bypassrls": false,
+        "read_only": "on"
+      },
+      "effective": {
+        "database": "Final_Location_Analysis",
+        "port": 5432,
+        "effective_role": "p1_ee01_runtime",
+        "login_role": "sitewise_ee01_reader",
+        "superuser": false,
+        "bypassrls": false,
+        "read_only": "on"
+      },
+      "connector_permissions": {
+        "attributes": {
+          "rolname": "sitewise_ee01_reader",
+          "rolcanlogin": true,
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcreatedb": false,
+          "rolcreaterole": false,
+          "rolinherit": false,
+          "rolreplication": false
+        },
+        "table_privileges": [
+          {
+            "nspname": "public",
+            "relname": "geography_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64277,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "geometry_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64428,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65167,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_overviews",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65176,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "spatial_ref_sys",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 63868,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "layer",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65222,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "topology",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65203,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          }
+        ],
+        "schema_privileges": [
+          {
+            "nspname": "public",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "topology",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fnb_a",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "popfeat",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp_features",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "demand_gen",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "mrf_2026_11_06",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "sitewise_analytics",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "rcv_2026_11_09",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "cp12",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "project1_ai",
+            "usage": false,
+            "create_objects": false
+          }
+        ],
+        "transitive_memberships": [
+          "p1_ee01_runtime"
+        ],
+        "executable_security_definer_functions": [
+          {
+            "nspname": "public",
+            "proname": "cq_synthetic_can_read",
+            "arguments": "target_table text, target_id uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_bdj_proposal_source_binding",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_consumption_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_objective_authority_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_workflow_change",
+            "arguments": "",
+            "owner": "postgres"
+          }
+        ],
+        "has_table_write_privileges": false,
+        "note": "Existing group privileges are unchanged; read-only connection mode is defense in depth, not an ACL revocation."
+      },
+      "missing_actor": {
+        "visible_rows": 0
+      },
+      "owner_isolation_counts": {
+        "owner": 0,
+        "wrong_owner": 0
+      },
+      "pool_commit_reset": true,
+      "pool_rollback_reset": true,
+      "effective_group_permissions": {
+        "attributes": {
+          "rolname": "p1_ee01_runtime",
+          "rolcanlogin": false,
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcreatedb": false,
+          "rolcreaterole": false,
+          "rolinherit": true,
+          "rolreplication": false
+        },
+        "table_privileges": [
+          {
+            "nspname": "public",
+            "relname": "assessment",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 332187,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "assessment_workflow_projection",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489031,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_answer_revisions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489051,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_bank_versions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489069,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_campaigns",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489080,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_collection_state",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489089,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT",
+              "UPDATE"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_consent_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489109,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_effective_answers",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489121,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT",
+              "UPDATE"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_lifecycle_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489133,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_manifest_releases",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489145,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_participants",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489160,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_presentations",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489167,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_question_assignments",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489178,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_rejected_answer_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489190,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_release_authority_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489205,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_render_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489231,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_routing_decisions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489241,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_schema_migrations",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 489253,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_session_controls",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489263,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_sessions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489279,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_stimulus_deliveries",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489297,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_submission_receipts",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489307,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_synthetic_cases",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489322,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_synthetic_execution_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489342,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_synthetic_execution_grants",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489366,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_synthetic_import_records",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489376,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_synthetic_import_retirements",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489401,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_synthetic_import_runs",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489411,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "cq_synthetic_preview_grants",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489437,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "ee01_category_cells",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489452,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "ee01_measurement_snapshots",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489466,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "ee01_report_readbacks",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489495,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "ee01_source_units",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489508,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "geography_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64277,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "geometry_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64428,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_answer_revisions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489517,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_assessment_links",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 489530,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_assessments",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489545,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_bdj_evaluations",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489555,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_bdj_findings",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489565,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_bdj_objective_admissions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489584,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_bdj_objective_decisions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489604,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_bdj_objective_proposals",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489619,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_business_context_builds",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489657,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_business_contexts",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489675,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_candidate_owner_reviews",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489705,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_candidate_review_assignments",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489718,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_clarification_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489727,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_confirmation_snapshots",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489743,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_confirmed_uncertainties",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489758,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_desired_options",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489770,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_instrument_versions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489778,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_item_versions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489788,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_measurement_decisions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489803,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_measurement_specs",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489824,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_qg_authorizations",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489882,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_qg_candidate_reviews",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489920,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_qg_candidates",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 489940,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_research_clarifications",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 490209,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_research_objective_sources",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 490218,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_research_revisions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 490226,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_review_events",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 490257,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_review_question_versions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 490267,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_workflow_campaigns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 490277,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "m2_workflow_summary",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 490282,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65167,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_overviews",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65176,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "spatial_ref_sys",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 63868,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "layer",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65222,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "topology",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65203,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          }
+        ],
+        "schema_privileges": [
+          {
+            "nspname": "public",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "topology",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fnb_a",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "popfeat",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp_features",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "demand_gen",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "mrf_2026_11_06",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "sitewise_analytics",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "rcv_2026_11_09",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "cp12",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "project1_ai",
+            "usage": false,
+            "create_objects": false
+          }
+        ],
+        "transitive_memberships": [],
+        "executable_security_definer_functions": [
+          {
+            "nspname": "public",
+            "proname": "cq_synthetic_can_read",
+            "arguments": "target_table text, target_id uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_actor_is_participant",
+            "arguments": "cid uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_bdj_proposal_source_binding",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_consumption_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_objective_authority_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_workflow_change",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_assessment_owned_by_actor",
+            "arguments": "aid uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_campaign_owned_by_actor",
+            "arguments": "cid uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_collection_closed",
+            "arguments": "p_campaign_id uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_is_synthetic_campaign",
+            "arguments": "cid uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_participant_campaign_release",
+            "arguments": "cid uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_session_respondent",
+            "arguments": "sid uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "cq_synthetic_can_execute",
+            "arguments": "sid uuid",
+            "owner": "postgres"
+          }
+        ],
+        "has_table_write_privileges": true,
+        "note": "Existing group privileges are unchanged; read-only connection mode is defense in depth, not an ACL revocation."
+      },
+      "isolation_positive_control": false
+    },
+    "sitewise_explanation_reader": {
+      "status": "VERIFIED",
+      "login": {
+        "database": "Final_Location_Analysis",
+        "port": 5432,
+        "effective_role": "sitewise_explanation_reader",
+        "login_role": "sitewise_explanation_reader",
+        "superuser": false,
+        "bypassrls": false,
+        "read_only": "on"
+      },
+      "effective": {
+        "database": "Final_Location_Analysis",
+        "port": 5432,
+        "effective_role": "p1ai_runtime",
+        "login_role": "sitewise_explanation_reader",
+        "superuser": false,
+        "bypassrls": false,
+        "read_only": "on"
+      },
+      "connector_permissions": {
+        "attributes": {
+          "rolname": "sitewise_explanation_reader",
+          "rolcanlogin": true,
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcreatedb": false,
+          "rolcreaterole": false,
+          "rolinherit": false,
+          "rolreplication": false
+        },
+        "table_privileges": [
+          {
+            "nspname": "public",
+            "relname": "geography_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64277,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "geometry_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64428,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65167,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_overviews",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65176,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "spatial_ref_sys",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 63868,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "layer",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65222,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "topology",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65203,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          }
+        ],
+        "schema_privileges": [
+          {
+            "nspname": "public",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "topology",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fnb_a",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "popfeat",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp_features",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "demand_gen",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "mrf_2026_11_06",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "sitewise_analytics",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "rcv_2026_11_09",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "cp12",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "project1_ai",
+            "usage": false,
+            "create_objects": false
+          }
+        ],
+        "transitive_memberships": [
+          "p1ai_runtime"
+        ],
+        "executable_security_definer_functions": [
+          {
+            "nspname": "public",
+            "proname": "cq_synthetic_can_read",
+            "arguments": "target_table text, target_id uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_bdj_proposal_source_binding",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_consumption_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_objective_authority_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_workflow_change",
+            "arguments": "",
+            "owner": "postgres"
+          }
+        ],
+        "has_table_write_privileges": false,
+        "note": "Existing group privileges are unchanged; read-only connection mode is defense in depth, not an ACL revocation."
+      },
+      "missing_actor": {
+        "visible_rows": 0
+      },
+      "owner_isolation_counts": {
+        "owner": 0,
+        "wrong_owner": 0
+      },
+      "pool_commit_reset": true,
+      "pool_rollback_reset": true,
+      "effective_group_permissions": {
+        "attributes": {
+          "rolname": "p1ai_runtime",
+          "rolcanlogin": false,
+          "rolsuper": false,
+          "rolbypassrls": false,
+          "rolcreatedb": false,
+          "rolcreaterole": false,
+          "rolinherit": true,
+          "rolreplication": false
+        },
+        "table_privileges": [
+          {
+            "nspname": "project1_ai",
+            "relname": "attempt_receipts",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488641,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "attempts",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488654,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_authorization_consumptions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488675,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_objective_dispositions",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 488689,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_raw_responses",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488709,
+            "owner": "postgres",
+            "privileges": [
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_result_findings",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488753,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_result_sources",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488763,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_result_validations",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488779,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_results",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488794,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "bdj_validation_diagnostics",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 488843,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "explanation_result_validations",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488862,
+            "owner": "p1ai_owner",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "explanation_results",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488874,
+            "owner": "p1ai_owner",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "m2_objective_autogeneration",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": false,
+            "oid": 488965,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT",
+              "UPDATE"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "qg_dispatch_outcomes",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488979,
+            "owner": "p1ai_owner",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "runs",
+            "relkind": "r",
+            "relrowsecurity": true,
+            "relforcerowsecurity": true,
+            "oid": 488996,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT",
+              "INSERT"
+            ]
+          },
+          {
+            "nspname": "project1_ai",
+            "relname": "synthetic_trial_authority",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 489023,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "geography_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64277,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "geometry_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 64428,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_columns",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65167,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "raster_overviews",
+            "relkind": "v",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65176,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "public",
+            "relname": "spatial_ref_sys",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 63868,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "layer",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65222,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          },
+          {
+            "nspname": "topology",
+            "relname": "topology",
+            "relkind": "r",
+            "relrowsecurity": false,
+            "relforcerowsecurity": false,
+            "oid": 65203,
+            "owner": "postgres",
+            "privileges": [
+              "SELECT"
+            ]
+          }
+        ],
+        "schema_privileges": [
+          {
+            "nspname": "public",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "topology",
+            "usage": true,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fnb_a",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "popfeat",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "fyp_features",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "demand_gen",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "mrf_2026_11_06",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "sitewise_analytics",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "rcv_2026_11_09",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "cp12",
+            "usage": false,
+            "create_objects": false
+          },
+          {
+            "nspname": "project1_ai",
+            "usage": true,
+            "create_objects": false
+          }
+        ],
+        "transitive_memberships": [],
+        "executable_security_definer_functions": [
+          {
+            "nspname": "public",
+            "proname": "cq_synthetic_can_read",
+            "arguments": "target_table text, target_id uuid",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_bdj_proposal_source_binding",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_consumption_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_consent_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_qg_objective_authority_guard",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "cp12",
+            "proname": "market_barrier",
+            "arguments": "",
+            "owner": "postgres"
+          },
+          {
+            "nspname": "public",
+            "proname": "m2_workflow_change",
+            "arguments": "",
+            "owner": "postgres"
+          }
+        ],
+        "has_table_write_privileges": true,
+        "note": "Existing group privileges are unchanged; read-only connection mode is defense in depth, not an ACL revocation."
+      },
+      "isolation_positive_control": false
+    }
+  },
+  "historical_readback": {
+    "sitewise_ee01_reader": {
+      "status": "READ",
+      "identity": {
+        "database": "Final_Location_Analysis",
+        "port": 5432,
+        "effective_role": "p1_ee01_runtime",
+        "login_role": "sitewise_ee01_reader",
+        "superuser": false,
+        "bypassrls": false,
+        "read_only": "on"
+      },
+      "historical_row_count": 0,
+      "rows": [],
+      "reportable_count": null,
+      "note": "Historical identities only; no admission or measurement-context equivalence is inferred."
+    },
+    "sitewise_explanation_reader": {
+      "status": "READ",
+      "identity": {
+        "database": "Final_Location_Analysis",
+        "port": 5432,
+        "effective_role": "p1ai_runtime",
+        "login_role": "sitewise_explanation_reader",
+        "superuser": false,
+        "bypassrls": false,
+        "read_only": "on"
+      },
+      "historical_row_count": 0,
+      "rows": [],
+      "reportable_count": null,
+      "note": "Historical identities only; no admission or measurement-context equivalence is inferred."
+    }
+  },
+  "service_readback": {
+    "measurements": [],
+    "explanations": [],
+    "release_inventory": []
+  },
+  "report_admissible_counts": null,
+  "note": "Historical readback is not proof of released-version/context matching or report admission. No provider or fielding call made."
+}

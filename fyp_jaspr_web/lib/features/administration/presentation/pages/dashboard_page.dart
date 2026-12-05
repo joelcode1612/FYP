@@ -55,12 +55,6 @@ class _DashboardPageState extends State<DashboardPage> {
             icon: 'playlist_add_check',
           ),
           const ActionLink(
-            'Manage agents',
-            href: '/admin/agents',
-            variant: 'secondary',
-            icon: 'support_agent',
-          ),
-          const ActionLink(
             'Manage users',
             href: '/admin/users',
             variant: 'secondary',

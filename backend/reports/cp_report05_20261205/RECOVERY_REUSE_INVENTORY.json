@@ -1,0 +1,147 @@
+{
+  "branch": "merge_jed_branch_2",
+  "HEAD": "c71e53c9c4a37de1a00a645b8b97a14eaca6a3a3",
+  "inventory": [
+    {
+      "path": "backend/src/sitewise/services/qg_recovery.py",
+      "exists": true,
+      "current_sha256": "696107a056d7fa8619b5ef0f0d6e9e264bc9ac99629cc17ef44f4b4eb76ad1f8",
+      "tracked_in_HEAD": false,
+      "HEAD_sha256": null,
+      "current_differs_from_HEAD": null,
+      "history": [],
+      "post_audit_sha256": "696107a056d7fa8619b5ef0f0d6e9e264bc9ac99629cc17ef44f4b4eb76ad1f8"
+    },
+    {
+      "path": "backend/src/sitewise/services/qg_v7_execution.py",
+      "exists": true,
+      "current_sha256": "aaf2d9756d85a69a3cad812ed6f19e16eba237b7480bf04af97e1262bece375a",
+      "tracked_in_HEAD": true,
+      "HEAD_sha256": "18adc0417d7e897be9386e2da30a6c12d9fa5040cb1fb75371b0ba88d63a1723",
+      "current_differs_from_HEAD": true,
+      "history": [
+        "c71e53c9 2026-12-04 19:12:36 +0800 final_stage_V1",
+        "a3628971 2026-12-04 14:02:49 +0800 assessment_latest",
+        "d2f65bfc 2026-12-02 21:31:36 +0800 checkout stage 3 fixed"
+      ],
+      "post_audit_sha256": "aaf2d9756d85a69a3cad812ed6f19e16eba237b7480bf04af97e1262bece375a"
+    },
+    {
+      "path": "backend/src/sitewise/services/legacy_qg_generation.py",
+      "exists": true,
+      "current_sha256": "275d16a44080f9f6a76e16f10c02f3a2bb94e3acd1a1bba7fe6680844cc36e9f",
+      "tracked_in_HEAD": true,
+      "HEAD_sha256": "19a96da9d7cf16211eb54c550aeed80022c7593df385dcaa0b2c3bf40630d9c4",
+      "current_differs_from_HEAD": true,
+      "history": [
+        "c71e53c9 2026-12-04 19:12:36 +0800 final_stage_V1",
+        "a3628971 2026-12-04 14:02:49 +0800 assessment_latest",
+        "d2f65bfc 2026-12-02 21:31:36 +0800 checkout stage 3 fixed"
+      ],
+      "post_audit_sha256": "ef892ee028610690eba08f9b94783bba3bfba1a427f723b0826840522c00bc55"
+    },
+    {
+      "path": "backend/src/sitewise/services/qg_generation_status.py",
+      "exists": true,
+      "current_sha256": "9936499c67ca0a0c054ce750e61bd84d706ea5504c986e9401d3ec43dfa3254f",
+      "tracked_in_HEAD": true,
+      "HEAD_sha256": "b4b90e76395b650aecfd2b52de731c7a4d635089834021091c776b729a7a85d3",
+      "current_differs_from_HEAD": true,
+      "history": [
+        "a3628971 2026-12-04 14:02:49 +0800 assessment_latest"
+      ],
+      "post_audit_sha256": "c775ced4c1d1724be028f18d96c217f7d1fca1f7fa5dbd9e0951d6304738ca5d"
+    },
+    {
+      "path": "backend/tests/test_qg_recovery.py",
+      "exists": true,
+      "current_sha256": "a5adf7f167e7ea16007cf61861199594c500ef9ea997101484ddd352c4a25610",
+      "tracked_in_HEAD": false,
+      "HEAD_sha256": null,
+      "current_differs_from_HEAD": null,
+      "history": [],
+      "post_audit_sha256": "a5adf7f167e7ea16007cf61861199594c500ef9ea997101484ddd352c4a25610"
+    },
+    {
+      "path": "backend/tests/test_cp_qg_recovery_generation.py",
+      "exists": true,
+      "current_sha256": "ec3c7a2a32742167ce0b02227da59fb8e979c109e274cfd1b42fe3de1a02d4d0",
+      "tracked_in_HEAD": false,
+      "HEAD_sha256": null,
+      "current_differs_from_HEAD": null,
+      "history": [],
+      "post_audit_sha256": "274ad7cf80c5b6135161b642421a0a936e5e91cd5a0063c08a6b45c07a3845c4"
+    },
+    {
+      "path": "fyp_jaspr_web/lib/features/assessment/data/qg_generation_api.dart",
+      "exists": true,
+      "current_sha256": "17dbb5ab85a776f02be584de9ec4131bac2cccc18af0ec5d1b034382a4ca9515",
+      "tracked_in_HEAD": true,
+      "HEAD_sha256": "836a1f21aa59b5c416aa98f0cd9fed3b7f413c2f073d4ebc1d11dbf322c84bd6",
+      "current_differs_from_HEAD": true,
+      "history": [
+        "a3628971 2026-12-04 14:02:49 +0800 assessment_latest",
+        "d2f65bfc 2026-12-02 21:31:36 +0800 checkout stage 3 fixed",
+        "abd4cfc7 2026-12-02 02:32:14 +0800 other updates"
+      ],
+      "post_audit_sha256": "17dbb5ab85a776f02be584de9ec4131bac2cccc18af0ec5d1b034382a4ca9515"
+    },
+    {
+      "path": "fyp_jaspr_web/lib/features/assessment/application/stage4_development_notifier.dart",
+      "exists": true,
+      "current_sha256": "2975b76c7794af8c266d47b37666d78f31f28a9e7a0e9bf5bc64e12a73600ae4",
+      "tracked_in_HEAD": true,
+      "HEAD_sha256": "f1a8298fc5ab854e8144510573a2ae36f9c823b8d451e80ffb23e8ec7439e3d0",
+      "current_differs_from_HEAD": true,
+      "history": [
+        "c71e53c9 2026-12-04 19:12:36 +0800 final_stage_V1",
+        "a3628971 2026-12-04 14:02:49 +0800 assessment_latest",
+        "d2f65bfc 2026-12-02 21:31:36 +0800 checkout stage 3 fixed"
+      ],
+      "post_audit_sha256": "2975b76c7794af8c266d47b37666d78f31f28a9e7a0e9bf5bc64e12a73600ae4"
+    },
+    {
+      "path": "fyp_jaspr_web/lib/features/assessment/presentation/components/stage_four_question_development.dart",
+      "exists": true,
+      "current_sha256": "e8ceb05c91e988da50fab1ee8001057c30535478928bd1c0afabf575cc9af4e4",
+      "tracked_in_HEAD": true,
+      "HEAD_sha256": "70019b17efcbe5162a80dc4a60d3beb24f8637c7e294719d5394390b32eca23e",
+      "current_differs_from_HEAD": true,
+      "history": [
+        "c71e53c9 2026-12-04 19:12:36 +0800 final_stage_V1",
+        "a3628971 2026-12-04 14:02:49 +0800 assessment_latest",
+        "d2f65bfc 2026-12-02 21:31:36 +0800 checkout stage 3 fixed"
+      ],
+      "post_audit_sha256": "e8ceb05c91e988da50fab1ee8001057c30535478928bd1c0afabf575cc9af4e4"
+    },
+    {
+      "path": "fyp_jaspr_web/web/sitewise_stage4_question_development.css",
+      "exists": true,
+      "current_sha256": "196c635ec5efb65804d7703d3095ad8df07794251e6ad2fa902c6e1ad0408114",
+      "tracked_in_HEAD": true,
+      "HEAD_sha256": "2507776cfd0ea8445ad80a777bca6be0ab20710644ed8df55bce0bcfdecec6d8",
+      "current_differs_from_HEAD": true,
+      "history": [
+        "a3628971 2026-12-04 14:02:49 +0800 assessment_latest",
+        "abd4cfc7 2026-12-02 02:32:14 +0800 other updates"
+      ],
+      "post_audit_sha256": "196c635ec5efb65804d7703d3095ad8df07794251e6ad2fa902c6e1ad0408114"
+    },
+    {
+      "path": "fyp_jaspr_web/test/stage4_generation_report_test.dart",
+      "exists": true,
+      "current_sha256": "7ecf77b09918fc7515ba74da57cee97a6241899a7ccbed4ba843abae7f16ac34",
+      "tracked_in_HEAD": false,
+      "HEAD_sha256": null,
+      "current_differs_from_HEAD": null,
+      "history": [],
+      "post_audit_sha256": "7ecf77b09918fc7515ba74da57cee97a6241899a7ccbed4ba843abae7f16ac34"
+    }
+  ],
+  "scope": "READ_ONLY_GIT_INVENTORY",
+  "cloud_dispatches": 0,
+  "post_audit_corrections": [
+    "legacy_qg_generation failed-purpose reset",
+    "qg_generation_status nested report fallback and runtime version 3"
+  ]
+}

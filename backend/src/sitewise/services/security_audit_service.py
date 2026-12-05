@@ -10,13 +10,15 @@ Sources
    ``GET /api/v1/staff/audit`` endpoint still serves the same rows to its
    existing consumers; this service adds filtering/pagination on top.
 2. ``auth.audit_log_entries`` (GoTrue) — the authentication/MFA event
-   history, READ ONLY IF the Supabase project exposes the ``auth`` schema
-   through its PostgREST API. Hosted projects do not expose it by default
-   (``db-schemas`` defaults to ``public, storage``), and this deployment has
-   no direct database connection to Supabase, so the probe below detects the
-   real capability and the page renders the honest status. If the project is
-   later configured to expose the schema, the same code path picks the
-   events up with no further change.
+   history, read through GoTrue's documented admin endpoint
+   ``GET /auth/v1/admin/audit`` with the server-only service key. Hosted
+   Supabase PostgREST does not expose the ``auth`` schema (``db-schemas``
+   defaults to ``public, storage``), so a PostgREST ``schema('auth')`` query
+   cannot work here; the admin endpoint is the supported read path and needs
+   no project configuration change. GoTrue supports only coarse ``query``
+   scopes (``author:``, ``action:``, ``type:``) plus page/per_page, so exact
+   action, date and actor filters are applied in this backend over a bounded
+   scan. Reaching the scan cap is reported in ``notes`` — never silent.
 
 Verified GoTrue behaviour (supabase/auth ``internal/models/audit_log_entry.go``
 and ``internal/api/mfa.go``, project master):
@@ -46,6 +48,7 @@ from __future__ import annotations
 import logging
 import time
 import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from sitewise.core.supabase_admin import (
@@ -64,10 +67,15 @@ AUTH_SOURCE = "Supabase Auth"
 #: actually happens — never silently.
 _MERGE_WINDOW = 500
 
-#: Auth-source availability probe cache (seconds). A failed PostgREST read is
-#: retried after this window so a project that later exposes the schema is
-#: picked up without a restart, while a search does not hammer the API.
+#: Auth-source availability probe cache (seconds). A transient provider
+#: failure is retried after this window; a search does not hammer the API.
 _PROBE_TTL_SECONDS = 120.0
+
+#: GoTrue's admin audit API has no exact/date filters. Reads are bounded so an
+#: admin page can never download an unbounded history; hitting the cap is
+#: disclosed in the response notes instead of silently undercounting.
+_AUDIT_SCAN_CAP = 20_000
+_GOTRUE_PAGE_SIZE = 1_000
 
 _probe_cache: dict[str, tuple[float, bool, str]] = {}
 
@@ -701,3 +709,307 @@ def list_security_audit(
         "page_size": page_size,
         "notes": notes,
     }
+
+
+# ---------------------------------------------------------------------------
+# Login history (read-only, additive to the System activity feed)
+# ---------------------------------------------------------------------------
+
+#: GoTrue writes an audit entry for a SUCCESSFUL sign-in under this action.
+#: MFA verification, token refresh, registration and invitations are different
+#: actions and are deliberately excluded here.
+LOGIN_ACTION = "login"
+
+#: Bound for the distinct-user count. PostgREST cannot COUNT(DISTINCT ...), so
+#: today's actor ids are read up to this cap; reaching it marks the figure
+#: approximate instead of silently reporting an undercount.
+_LOGIN_UNIQUE_CAP = 5000
+
+MYT = timezone(timedelta(hours=8))
+
+_PERIOD_DAYS = {"today": 0, "7d": 7, "30d": 30}
+
+
+def _login_profiles(
+    service: SupabaseAdminService, ids: list[str]
+) -> dict[str, dict[str, str]]:
+    """Resolve the recorded actor id to a real profile, best effort.
+
+    A sign-in whose account was removed still appears: the email recorded in
+    the GoTrue payload is the identity we can honestly show.
+    """
+    clean = [value for value in dict.fromkeys(ids) if value]
+    if not clean:
+        return {}
+    try:
+        result = (
+            service.client.table("users")
+            .select("user_id,full_name,email,role")
+            .in_("user_id", clean)
+            .execute()
+        )
+    except Exception as exc:  # noqa: BLE001 — enrichment must not fail the page
+        logger.warning("login profile resolution failed: %s", type(exc).__name__)
+        return {}
+    profiles: dict[str, dict[str, str]] = {}
+    for row in result.data or []:
+        user_id = str(row.get("user_id") or "")
+        if user_id:
+            profiles[user_id] = {
+                "name": str(row.get("full_name") or ""),
+                "email": str(row.get("email") or ""),
+                "role": _prettify_role(str(row.get("role") or "")) or "",
+            }
+    return profiles
+
+
+def _login_query(
+    service: SupabaseAdminService,
+    *,
+    actor_ids: list[str] | None,
+    date_from: str | None,
+    date_to: str | None,
+    offset: int,
+    limit: int,
+    want_count: bool,
+):
+    query = (
+        service.client.schema("auth")
+        .table("audit_log_entries")
+        .select("*", count="exact" if want_count else None)
+        .filter("payload->>action", "eq", LOGIN_ACTION)
+    )
+    if actor_ids is not None:
+        query = query.in_("payload->>actor_id", actor_ids)
+    if date_from:
+        query = query.gte("created_at", date_from)
+    if date_to:
+        query = query.lte("created_at", date_to)
+    return query.order("created_at", desc=True).range(
+        offset, offset + max(limit - 1, 0)
+    )
+
+
+def _login_scope(
+    service: SupabaseAdminService, *, search: str, role: str
+) -> list[str] | None:
+    """Account ids allowed by the search and role filters.
+
+    ``None`` means unrestricted; ``[]`` means genuinely no matching accounts
+    and must yield an empty page, never an unfiltered one.
+    """
+    scoped: list[str] | None = None
+    if role not in ("", "all"):
+        role_ids = _role_ids_for(service, role)
+        if role_ids is not None:
+            scoped = role_ids
+    if search:
+        term = f"*{search}*"
+        try:
+            result = (
+                service.client.table("users")
+                .select("user_id")
+                .or_(f"full_name.ilike.{term},email.ilike.{term}")
+                .limit(_MERGE_WINDOW)
+                .execute()
+            )
+            found = [str(row.get("user_id") or "") for row in result.data or []]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("login name search failed: %s", type(exc).__name__)
+            found = []
+        as_uuid = _maybe_uuid(search)
+        if as_uuid:
+            found.append(as_uuid)
+        found = [value for value in dict.fromkeys(found) if value]
+        scoped = found if scoped is None else [i for i in scoped if i in found]
+    return scoped
+
+
+def list_login_history(
+    service: SupabaseAdminService,
+    *,
+    page: int = 1,
+    page_size: int = 25,
+    search: str = "",
+    role: str = "all",
+    period: str = "all",
+) -> dict[str, Any]:
+    """Successful sign-ins only, filtered and paginated on the server.
+
+    The source is GoTrue's ``auth.audit_log_entries`` through the backend
+    service connection — the same source the security audit page probes.
+    Nothing is synthesised when that source is unavailable, and ``last_login``
+    is never used as a stand-in for historical records.
+    """
+    available, detail = _auth_source_status(service)
+    notes: list[str] = []
+    if not available:
+        return {
+            "available": False,
+            "detail": detail,
+            "events": [],
+            "total": 0,
+            "page": page,
+            "page_size": page_size,
+            "summary": {
+                "available": False,
+                "today": None,
+                "unique_today": None,
+                "last_7_days": None,
+            },
+            "history_from": None,
+            "notes": [detail],
+        }
+
+    search = _sanitize_search(search)
+    actor_ids = _login_scope(service, search=search, role=role)
+    if period == "today":
+        date_from = _myt_day_start_utc().isoformat()
+    elif period in _PERIOD_DAYS:
+        date_from = (
+            datetime.now(timezone.utc) - timedelta(days=_PERIOD_DAYS[period])
+        ).isoformat()
+    else:
+        date_from = None
+
+    if actor_ids is not None and not actor_ids:
+        return {
+            "available": True,
+            "detail": detail,
+            "events": [],
+            "total": 0,
+            "page": page,
+            "page_size": page_size,
+            "summary": _login_summary(service, detail),
+            "history_from": _login_history_floor(service),
+            "notes": [],
+        }
+
+    offset = (page - 1) * page_size
+    try:
+        response = _login_query(
+            service,
+            actor_ids=actor_ids,
+            date_from=date_from,
+            date_to=None,
+            offset=offset,
+            limit=page_size,
+            want_count=True,
+        ).execute()
+    except Exception as exc:  # noqa: BLE001
+        raise SupabaseAdminError(f"Login history read failed: {exc}") from exc
+
+    rows = list(response.data or [])
+    total = int(response.count or 0)
+    profiles = _login_profiles(
+        service, [str((r.get("payload") or {}).get("actor_id") or "") for r in rows]
+    )
+    events: list[dict[str, Any]] = []
+    for row in rows:
+        payload = row.get("payload") if isinstance(row.get("payload"), dict) else {}
+        actor_id = str(payload.get("actor_id") or "")
+        profile = profiles.get(actor_id, {})
+        events.append(
+            {
+                "id": f"login:{row.get('id') or ''}",
+                "user_id": actor_id,
+                "name": profile.get("name", ""),
+                "email": str(payload.get("actor_username") or profile.get("email") or ""),
+                "role": profile.get("role") or None,
+                "created_at": str(row.get("created_at") or ""),
+                "status": "success",
+            }
+        )
+
+    notes.append(
+        "Only successful sign-ins are recorded by Supabase Auth. Failed "
+        "attempts and MFA completions are separate events and are not shown."
+    )
+    return {
+        "available": True,
+        "detail": detail,
+        "events": events,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "summary": _login_summary(service, detail),
+        "history_from": _login_history_floor(service),
+        "notes": notes,
+    }
+
+
+def _login_since(service: SupabaseAdminService, since: str) -> int:
+    query = (
+        service.client.schema("auth")
+        .table("audit_log_entries")
+        .select("id", count="exact")
+        .filter("payload->>action", "eq", LOGIN_ACTION)
+        .gte("created_at", since)
+        .limit(1)
+    )
+    return int(query.execute().count or 0)
+
+
+def _login_summary(
+    service: SupabaseAdminService, detail: str
+) -> dict[str, Any]:
+    """Full-source counts, never derived from the current page."""
+    try:
+        today_from = _myt_day_start_utc().isoformat()
+        seven_from = (
+            datetime.now(timezone.utc) - timedelta(days=7)
+        ).isoformat()
+        today = _login_since(service, today_from)
+        last7 = _login_since(service, seven_from)
+        actor_rows = (
+            service.client.schema("auth")
+            .table("audit_log_entries")
+            .select("payload->>actor_id")
+            .filter("payload->>action", "eq", LOGIN_ACTION)
+            .gte("created_at", today_from)
+            .limit(_LOGIN_UNIQUE_CAP)
+            .execute()
+        ).data or []
+        actors = {
+            str(
+                (row.get("payload") or {}).get("actor_id")
+                or row.get("actor_id")
+                or ""
+            )
+            for row in actor_rows
+        }
+        actors.discard("")
+        exact = len(actor_rows) < _LOGIN_UNIQUE_CAP
+        return {
+            "available": True,
+            "today": today,
+            "unique_today": len(actors) if exact else None,
+            "last_7_days": last7,
+        }
+    except Exception as exc:  # noqa: BLE001 — never fabricate a count
+        logger.warning("login summary unavailable: %s", type(exc).__name__)
+        return {
+            "available": False,
+            "today": None,
+            "unique_today": None,
+            "last_7_days": None,
+            "detail": "Summary counts are unavailable right now.",
+        }
+
+
+def _login_history_floor(service: SupabaseAdminService) -> str | None:
+    """Earliest recorded sign-in — the boundary of available history."""
+    try:
+        result = (
+            service.client.schema("auth")
+            .table("audit_log_entries")
+            .select("created_at")
+            .filter("payload->>action", "eq", LOGIN_ACTION)
+            .order("created_at", desc=False)
+            .limit(1)
+            .execute()
+        )
+        rows = result.data or []
+        return str(rows[0].get("created_at") or "") if rows else None
+    except Exception:  # noqa: BLE001
+        return None

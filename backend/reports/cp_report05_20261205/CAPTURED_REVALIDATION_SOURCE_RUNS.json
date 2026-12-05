@@ -1,0 +1,488 @@
+[
+  {
+    "run_id": "f6d8f8fb-c243-5e0e-98d8-b0730572e7fe",
+    "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+    "qg_authorization_id": "5309f91a-5b13-472a-917a-f017ae2d6586",
+    "receipt_json": {
+      "round": 0,
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "request": {
+        "slot": 5,
+        "round": 0,
+        "ordinal": 0,
+        "purpose": "EXPLORATION",
+        "objective_id": "O03",
+        "request_number": 5,
+        "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+        "measurement_intent_id": null
+      },
+      "execution": {
+        "usage": null,
+        "dispatched": null,
+        "max_tokens": 4000,
+        "http_status": null,
+        "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "cost_currency": null,
+        "finish_reason": null,
+        "execution_mode": "LIVE",
+        "failure_detail": "ReadError",
+        "model_provider": "tokenharbor",
+        "model_returned": null,
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "duration_seconds": 19.478,
+        "identity_verified": false,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatch_attempted": true,
+        "provider_reported_cost": null
+      },
+      "validator": "validate_fixed_candidate",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "validation": "b7c5bad3438e242a449b536ed874119dd760f5bf814f7c112c583b97626fa433",
+      "campaign_id": "74918940-b4c5-4b67-968b-ce0f94d7b06a",
+      "raw_response": null,
+      "input_adapter": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "validation_result": "EXECUTION_FAILED",
+      "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+      "generation_contract": "P1-QG-FIXED-OPTION-1.0",
+      "restored_decision_id": null,
+      "measurement_intent_id": null
+    }
+  },
+  {
+    "run_id": "63d4a949-9e32-5406-a1c4-551eeb3d94ea",
+    "output_sha256": "8a518aa7570aeff9aba4f6b66e19eca5ea36a41e7402e6ae5a5d74f01c185902",
+    "qg_authorization_id": "a7c0fddc-f23c-4b25-b073-5554eae231bb",
+    "receipt_json": {
+      "round": 0,
+      "reason": "QG_ABSTENTION_WITHOUT_MISSING_FACTS",
+      "request": {
+        "slot": 3,
+        "round": 0,
+        "ordinal": 0,
+        "purpose": "EXPLORATION",
+        "objective_id": "O03",
+        "request_number": 3,
+        "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+        "measurement_intent_id": null
+      },
+      "execution": {
+        "usage": {
+          "total_tokens": 6475,
+          "prompt_tokens": 6288,
+          "completion_tokens": 187
+        },
+        "dispatched": true,
+        "max_tokens": 4000,
+        "http_status": 200,
+        "cost_currency": null,
+        "finish_reason": "stop",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "response_sha256": "9d7de9b3eb011a59de70ccc46bab1cb055db00b3c5b9ad5a9d5d7075018b4f15",
+        "duration_seconds": 24.75,
+        "identity_verified": true,
+        "schema_validation": "VALID",
+        "dispatch_attempted": true,
+        "provider_reported_cost": null
+      },
+      "validator": "validate_fixed_candidate",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "validation": "6dbad506edcb6f5b2c1f2e0e3d4ecd31a200c68ffc2e57c655fb9afd57152ab2",
+      "campaign_id": "5a62672a-4c83-4e71-aa6f-fbe3389c1ab6",
+      "raw_response": {
+        "decision": "ABSTAIN_NEEDS_REVIEW",
+        "question": "",
+        "justification": "O03 requires stated acceptability of an exact specified priced offer (named product, quantity, price, service/charge conditions). The exact_offer block is entirely null: no product, portion, price, service or charges are confirmed. The only monetary facts are a RM30\u201349.99 spending band and RM30/RM49.99 tokens, which the boundary rules forbid treating as an exact priced offer. The requested measurement intent (price-information preferences) is a different construct from O03 acceptability and cannot substitute. Without a complete offer, no grounded acceptability item is answerable.",
+        "fixed_measurement": null,
+        "used_confirmed_facts": [
+          "bcb:F4@aa98143c-8d5d-47ed-baab-ca1ada003357",
+          "RM30",
+          "49.99",
+          "30"
+        ]
+      },
+      "input_adapter": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "validation_result": "REJECTED",
+      "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+      "generation_contract": "P1-QG-FIXED-OPTION-1.0",
+      "restored_decision_id": null,
+      "measurement_intent_id": null
+    }
+  },
+  {
+    "run_id": "18a5cc11-6830-530a-829d-7e2eb1015524",
+    "output_sha256": "f9b944ab6059741fbe40dc27d3c9e1ec908e7ca05303ecd587aed061fcb09646",
+    "qg_authorization_id": "f6698a54-74c8-4d35-8231-92c0e23ce4e4",
+    "receipt_json": {
+      "round": 0,
+      "reason": "PROVIDER_SCHEMA_MISMATCH",
+      "request": {
+        "slot": 3,
+        "round": 0,
+        "ordinal": 0,
+        "purpose": "EXPLORATION",
+        "objective_id": "O03",
+        "request_number": 3,
+        "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+        "measurement_intent_id": null
+      },
+      "execution": {
+        "usage": {
+          "total_tokens": 9640,
+          "prompt_tokens": 7065,
+          "completion_tokens": 2575
+        },
+        "dispatched": true,
+        "max_tokens": 4000,
+        "http_status": 200,
+        "failure_code": "PROVIDER_SCHEMA_MISMATCH",
+        "cost_currency": null,
+        "finish_reason": "stop",
+        "execution_mode": "LIVE",
+        "failure_detail": "justification:string_too_long",
+        "model_provider": "tokenharbor",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "response_sha256": "1f5a35e557854e01ccedbdcf826ecea98d0b60c9c1a5971e5d6ce9e61a985e41",
+        "duration_seconds": 16.43,
+        "identity_verified": true,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatch_attempted": true,
+        "provider_reported_cost": null
+      },
+      "validator": "validate_fixed_candidate",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "validation": "b7c5bad3438e242a449b536ed874119dd760f5bf814f7c112c583b97626fa433",
+      "campaign_id": "bf2d5b8e-e673-4c4b-9719-1d976c78e3f1",
+      "raw_response": null,
+      "input_adapter": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "validation_result": "EXECUTION_FAILED",
+      "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+      "generation_contract": "P1-QG-FIXED-OPTION-1.0",
+      "restored_decision_id": null,
+      "measurement_intent_id": null
+    }
+  },
+  {
+    "run_id": "49c831ba-f190-59ad-b86a-2e17e6cc4f0b",
+    "output_sha256": "c011de0fdb6bf600661122c38346fc0a9b03adca2fa42f5f39849a66e1056fe1",
+    "qg_authorization_id": "cd40647a-e5c7-4cdc-b9f6-9e18385fce59",
+    "receipt_json": {
+      "round": 0,
+      "reason": "PROHIBITED_OPTIMUM_PRICE",
+      "request": {
+        "slot": 2,
+        "round": 0,
+        "ordinal": 0,
+        "purpose": "EXPLORATION",
+        "objective_id": "O03",
+        "request_number": 2,
+        "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+        "measurement_intent_id": null
+      },
+      "execution": {
+        "usage": {
+          "total_tokens": 7574,
+          "prompt_tokens": 6751,
+          "completion_tokens": 823
+        },
+        "dispatched": true,
+        "max_tokens": 4000,
+        "http_status": 200,
+        "cost_currency": null,
+        "finish_reason": "stop",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "response_sha256": "3b7196c3a17f5d9ee850585e5f8cbc5805d5ead98af615f193cbdfa2e140e344",
+        "duration_seconds": 26.981,
+        "identity_verified": true,
+        "schema_validation": "VALID",
+        "dispatch_attempted": true,
+        "provider_reported_cost": null
+      },
+      "validator": "validate_fixed_candidate",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "validation": "bbc68af9bd9063b8424117d06d5f5d4c3ab0599b3ea71c1e0b4a975097f9f621",
+      "campaign_id": "5342bd47-7260-41f5-82bc-d8ff90e6c27d",
+      "raw_response": {
+        "decision": "DRAFT",
+        "question": "Before you judge whether the proposed caf\u00e9 offers good value, which price or mandatory-charge information would you need to see? Select all that apply.",
+        "justification": "Exploration slot authorized for price-information needs only; no amounts, exact-offer acceptability or willingness-to-pay inferred. Options are generic information types, not invented prices or products. Prior Q07 measured exact-offer acceptability and Q13 expected price, so this distinct information-need construct is not a duplicate.",
+        "fixed_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "ITEM_PRICE",
+              "label": "The price of each item",
+              "order": 0
+            },
+            {
+              "code": "SIZE_PORTION",
+              "label": "The size or portion each price refers to",
+              "order": 1
+            },
+            {
+              "code": "MANDATORY_CHARGES",
+              "label": "Any mandatory charges added to the bill",
+              "order": 2
+            },
+            {
+              "code": "TAXES_FEES",
+              "label": "Whether taxes or service fees are included",
+              "order": 3
+            },
+            {
+              "code": "DELIVERY_FEE",
+              "label": "The delivery fee, where delivery applies",
+              "order": 4
+            },
+            {
+              "code": "MIN_ORDER",
+              "label": "Any minimum order amount",
+              "order": 5
+            },
+            {
+              "code": "PROMO_CONDITIONS",
+              "label": "Conditions attached to any promotion",
+              "order": 6
+            },
+            {
+              "code": "ALL_LISTED",
+              "label": "All of the above",
+              "order": 7
+            },
+            {
+              "code": "NONE_NEEDED",
+              "label": "None of these; I would not need extra price information",
+              "order": 8
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 9
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 10
+            }
+          ],
+          "construct": "Price and mandatory-charge information needs before judging value of the proposed caf\u00e9 offer (exploratory information preference, not acceptability or willingness to pay).",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara; segment membership and catchment verified at sampling.",
+          "limitations": "Exploratory information-preference item only; does not measure exact-offer acceptability, price fairness, willingness to pay or demand. No price amounts, products or charges are asserted. Delivery fee option is conditional on the confirmed delivery format. Self-reported information needs may not predict actual choice behaviour.",
+          "interpretation": "Each selected code indicates a price or charge information type the respondent reports needing before judging value. ALL_LISTED, NONE_NEEDED, CANNOT_JUDGE and PREFER_NOT_TO_ANSWER are mutually exclusive with other selections. No selection implies acceptability, willingness to pay or an optimal price.",
+          "max_selections": 11,
+          "min_selections": 1,
+          "exclusive_codes": [
+            "ALL_LISTED",
+            "NONE_NEEDED",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "response_format": "MULTIPLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": ""
+        },
+        "used_confirmed_facts": [
+          "bcb:F2@865a6eaa-5e5d-4099-a0e5-62357343cf8b",
+          "bcb:F3@47a1b138-e031-4f2b-82bf-f7169d237bb0",
+          "bcb:V3_DETAILS@778212dd-ac15-4518-8cf5-1be49ba0076c",
+          "bcb:F4@aa98143c-8d5d-47ed-baab-ca1ada003357"
+        ],
+        "denominator_specification": "Codes ITEM_PRICE, SIZE_PORTION, MANDATORY_CHARGES, TAXES_FEES, DELIVERY_FEE, MIN_ORDER, PROMO_CONDITIONS, ALL_LISTED, NONE_NEEDED are in the substantive denominator; codes CANNOT_JUDGE, PREFER_NOT_TO_ANSWER are excluded and reported separately."
+      },
+      "input_adapter": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "validation_result": "REJECTED",
+      "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+      "generation_contract": "P1-QG-FIXED-OPTION-1.0",
+      "restored_decision_id": null,
+      "measurement_intent_id": null
+    }
+  },
+  {
+    "run_id": "36e0762e-7245-5f5e-9652-2f272cf51393",
+    "output_sha256": "3a4050a4dd669f10270f3ece94d599598bc21d4071de64301fa64828f6023c86",
+    "qg_authorization_id": "0ca1be9b-b972-4280-b2e7-d3b57e199ab9",
+    "receipt_json": {
+      "round": 0,
+      "reason": "QG_FIXED_OPTION_SCHEMA_INVALID",
+      "request": {
+        "slot": 1,
+        "round": 0,
+        "ordinal": 0,
+        "purpose": "EXPLORATION",
+        "objective_id": "O03",
+        "request_number": 1,
+        "measurement_intent": "Explore price-decision information preferences: which price or mandatory-charge information customers need before judging value. No invented amounts, no exact-offer acceptability, no willingness-to-pay or optimal-price inference.",
+        "measurement_intent_id": null
+      },
+      "execution": {
+        "usage": {
+          "total_tokens": 12239,
+          "prompt_tokens": 8222,
+          "completion_tokens": 4017
+        },
+        "dispatched": true,
+        "max_tokens": 8000,
+        "http_status": 200,
+        "cost_currency": null,
+        "finish_reason": "stop",
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_returned": "deepseek-v4.1-flash-1017",
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "response_sha256": "bc3e004eab40c5c3e3b2cf72bec52b148272848ec016e5790907648a7194a04d",
+        "duration_seconds": 25.796,
+        "identity_verified": true,
+        "schema_validation": "VALID",
+        "dispatch_attempted": true,
+        "provider_reported_cost": null
+      },
+      "validator": "validate_fixed_candidate",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "validation": "cdbce5056ca6cf9b36f7d8221da8c4db1ad1155ad2a14e620b780696f6e90b47",
+      "campaign_id": "ea029042-25e1-454b-972f-416e5cb377be",
+      "raw_response": {
+        "decision": "DRAFT",
+        "question": "Thinking about a purchase at the proposed caf\u00e9 in Kota Damansara, which price information would you need before you could judge whether it is acceptable? Select all that apply.",
+        "justification": "O03's permanent construct needs a complete exact offer (product, portion, price, charges); all are null, so acceptability itself cannot be asked. The authorised measurement intent admits an exploratory price/mandatory-charge information preference, which is answerable from confirmed facts: caf\u00e9 concept, takeaway and delivery formats, advance ordering and quick collection features, office-worker segment, Kota Damansara location. No amount, product, fee or charge is asserted; options name information types only and comparison wording is hypothetical. Distinct from prior acceptability (Q07) and expected-price (Q13) items. DRAFT rather than abstention because a grounded, answerable nominal item remains.",
+        "fixed_measurement": {
+          "unit": "",
+          "options": [
+            {
+              "code": "EXACT_ITEM_PRICE",
+              "label": "The exact price of the specific item I would buy",
+              "order": 0
+            },
+            {
+              "code": "TOTAL_AMOUNT_PAYABLE",
+              "label": "The total amount payable for my order, not only the item price",
+              "order": 1
+            },
+            {
+              "code": "WHAT_PRICE_INCLUDES",
+              "label": "What the price includes",
+              "order": 2
+            },
+            {
+              "code": "SERVICE_FORMAT_APPLIED",
+              "label": "Which service format the price applies to (takeaway or delivery)",
+              "order": 3
+            },
+            {
+              "code": "COMPARISON_WITH_USUAL",
+              "label": "How the price would compare with what I usually pay at other caf\u00e9s",
+              "order": 4
+            },
+            {
+              "code": "NONE_OF_THESE",
+              "label": "None of these \u2014 no further price information would be needed",
+              "order": 5
+            },
+            {
+              "code": "CANNOT_JUDGE",
+              "label": "Cannot judge",
+              "order": 6
+            },
+            {
+              "code": "PREFER_NOT_TO_ANSWER",
+              "label": "Prefer not to answer",
+              "order": 7
+            }
+          ],
+          "construct": "Stated price/mandatory-charge information a respondent would need before judging whether a price at the proposed caf\u00e9 is acceptable \u2014 an exploratory information-preference construct, not acceptability, value verdict or willingness to pay.",
+          "population": "Office workers, the confirmed target customer group for the proposed caf\u00e9 in Kota Damansara, Selangor; individual segment membership and catchment are verified at sampling and are not asserted by this item.",
+          "limitations": "Exact offer absent, so no acceptability judgement is elicited and this item cannot fulfil the permanent O03 construct. Stated information needs may not predict actual evaluation behaviour. Nominal, unranked options give no intensity or ordering. Comparison wording is hypothetical and does not assert competing caf\u00e9s. No fee or charge is claimed to exist; the amount-payable option is conditional. Segment membership and catchment unverified here. No demand, profit or price-level inference is supported.",
+          "interpretation": "For each code, the share of respondents selecting it indicates stated need for that information before judging value. EXACT_ITEM_PRICE and TOTAL_AMOUNT_PAYABLE are separate because item price and amount payable are different information types. NONE_OF_THESE is a substantive 'no further information needed' answer, not nonresponse. Results describe information preferences only; they are not acceptance of any price, not a value verdict, not willingness to pay and not an optimal price. No amounts are shown, so no price threshold is implied.",
+          "max_selections": 8,
+          "min_selections": 1,
+          "exclusive_codes": [
+            "NONE_OF_THESE",
+            "CANNOT_JUDGE",
+            "PREFER_NOT_TO_ANSWER"
+          ],
+          "response_format": "MULTIPLE_CHOICE",
+          "contract_version": "P1-QG-FIXED-OPTION-1.0",
+          "reference_period": "None \u2014 stated information preference at time of survey; no recall window."
+        },
+        "used_confirmed_facts": [
+          "bcb:F2@865a6eaa-5e5d-4099-a0e5-62357343cf8b",
+          "bcb:F3@47a1b138-e031-4f2b-82bf-f7169d237bb0",
+          "bcb:V3_DETAILS@778212dd-ac15-4518-8cf5-1be49ba0076c",
+          "bcb:restored_v3@0c4eb072db002727557156e7a8a11d4548220ecd5bd0af1da693ed7f9467ec0a"
+        ],
+        "denominator_specification": "Substantive codes EXACT_ITEM_PRICE, TOTAL_AMOUNT_PAYABLE, WHAT_PRICE_INCLUDES, SERVICE_FORMAT_APPLIED, COMPARISON_WITH_USUAL and NONE_OF_THESE are all in the reporting denominator; each is a respondent-level selection proportion, and because selection is multi-code a respondent may appear in several code denominators. Excluded from every substantive denominator: CANNOT_JUDGE and PREFER_NOT_TO_ANSWER, which are reported separately as nonresponse and never combined with substantive codes or with each other in a single figure."
+      },
+      "input_adapter": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "validation_result": "REJECTED",
+      "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+      "generation_contract": "P1-QG-FIXED-OPTION-1.0",
+      "restored_decision_id": null,
+      "measurement_intent_id": null
+    }
+  },
+  {
+    "run_id": "df8fe8bd-8c56-5897-bdca-94d065b22eb7",
+    "output_sha256": "68847a7a91f8963f8a9aed7e2e7be8929b05de36dde051eff9980c94442ae023",
+    "qg_authorization_id": "6085fe71-8f13-4a52-8d02-edf51b7cb29f",
+    "receipt_json": {
+      "round": 0,
+      "reason": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+      "request": {
+        "slot": 3,
+        "round": 0,
+        "ordinal": 0,
+        "purpose": "EXPLORATION",
+        "objective_id": "AO01",
+        "request_number": 3,
+        "measurement_intent": "Identify the alternative normally used for the declared occasion, including none and prefer not to say. Classification only; does not measure switching intention.",
+        "measurement_intent_id": "AO01-I01"
+      },
+      "execution": {
+        "usage": null,
+        "dispatched": true,
+        "max_tokens": 8000,
+        "http_status": 200,
+        "failure_code": "E_PROVIDER_TIMEOUT_OUTCOME_UNKNOWN",
+        "cost_currency": null,
+        "finish_reason": null,
+        "execution_mode": "LIVE",
+        "model_provider": "tokenharbor",
+        "model_returned": null,
+        "model_requested": "deepseek-v4.1-flash-1017",
+        "duration_seconds": 30.028,
+        "identity_verified": false,
+        "schema_validation": "NOT_VALIDATED",
+        "dispatch_attempted": true,
+        "provider_reported_cost": null
+      },
+      "validator": "validate_fixed_candidate",
+      "context_id": "e734416b-728f-565b-a487-4012a1303bfc",
+      "validation": "b7c5bad3438e242a449b536ed874119dd760f5bf814f7c112c583b97626fa433",
+      "campaign_id": "ea029042-25e1-454b-972f-416e5cb377be",
+      "raw_response": null,
+      "input_adapter": "LEGACY-QG-INDIVIDUAL-OBJECTIVE-INTENTS/5",
+      "prompt_sha256": "f423d63676093945564e879a48c2300c7e9bf03c09c6187b3f0a7b4bceeae6c5",
+      "prompt_version": "QG-FIXED-OPTION-4-CAND-COMPACT-BCB-2",
+      "validation_result": "EXECUTION_FAILED",
+      "context_packet_hash": "45995d125cbe3ee12a9db9fcf2344e254c997b68e037a39086465ac7399ee40e",
+      "generation_contract": "P1-QG-FIXED-OPTION-1.0",
+      "restored_decision_id": "a625c5c5-f632-4011-8eb8-c9b6514815e1",
+      "measurement_intent_id": "AO01-I01"
+    }
+  }
+]

@@ -71,7 +71,7 @@ SELECT c.relkind::text AS kind,
 def main() -> int:
     from sqlalchemy import create_engine
 
-    engine = create_engine(settings.m2_database_url.get_secret_value())
+    engine = create_engine(settings.database_url)
     print(f"role under test: {ROLE}\n")
     header = f"{'object':38} {'kind':5} {'sel':4} {'ins':4} {'rls':4} {'frc':4} {'pol':4} {'actor':5} owner"
     print(header)

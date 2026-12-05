@@ -112,6 +112,25 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
 
   late Future<_Load> _future = _open(component.propertyId);
 
+  /// The last load this page resolved, and the property it belongs to.
+  ///
+  /// [_future] is the *initial* read. Once it answers, the page renders from
+  /// this snapshot rather than from a future, so an ordinary refresh — a saved
+  /// answer, an approved objective, a published questionnaire — replaces the
+  /// record without re-running the read.
+  ///
+  /// Replacing the future used to drop the [FutureBuilder] back to `waiting`
+  /// for one frame, which swapped the entire workspace for the page skeleton.
+  /// That was a full-page flash on every save, and it destroyed and rebuilt the
+  /// mounted stage component underneath: scroll position, an open disclosure
+  /// and a half-typed draft all went with it.
+  _Load? _load;
+
+  /// The property [_load] was resolved for. A mismatch means the snapshot
+  /// belongs to a different assessment and must not be rendered under this
+  /// heading.
+  String _loadKey = '';
+
   /// Which in-page stage panel is expanded. Seeded from `?stage=` in
   /// [initState] so a shared link lands on the panel it names.
   String? _openStage;
@@ -208,6 +227,43 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   String? _declarationNotice;
 
   int _readinessRequest = 0;
+
+  /// True while a readiness read is in flight.
+  ///
+  /// The last verified snapshot stays on screen during the read (see
+  /// [_refreshWorkflowReadiness]) so the stepper, the blocker sentence and the
+  /// Continue controls do not collapse and pop back on every write. This flag
+  /// is what keeps that retained snapshot from authorizing anything: a
+  /// transition is only offered once a read has settled.
+  bool _readinessChecking = false;
+
+  /// True when the last readiness read failed while a snapshot was on screen.
+  ///
+  /// The snapshot is still displayed — it is the last thing the server actually
+  /// said, and replacing it with nothing tells the reader less — but it is
+  /// marked stale and cannot be used as current write authorization.
+  bool _readinessStale = false;
+
+  /// The assessment whose Stage 3 objective list has resolved, or empty.
+  ///
+  /// Held as the id rather than a bool so a late callback from an assessment
+  /// the reader has left cannot unlock the Continue control for the one now on
+  /// screen.
+  String _stage3ReadyFor = '';
+
+  /// Reported by [ResearchObjectiveSelectionPage] once its own read settles.
+  void _onStage3Ready(bool ready) {
+    if (!mounted) return;
+    final id = _record?.assessmentId ?? '';
+    if (id.isEmpty) return;
+    if (ready) {
+      if (_stage3ReadyFor == id) return;
+      setState(() => _stage3ReadyFor = id);
+      return;
+    }
+    if (_stage3ReadyFor == id) setState(() => _stage3ReadyFor = '');
+  }
+
   bool _declarationEditing = false;
 
   /// Restored V3 owns its own single submit action inside the M2 panel. The
@@ -233,6 +289,8 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _readinessRequest++;
     _readinessAssessmentId = null;
     _workflowReadiness = null;
+    _readinessChecking = false;
+    _readinessStale = false;
     _readinessError = null;
     _readinessRetrievalFailed = false;
     _declarationNotice = null;
@@ -279,7 +337,13 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       }
       final request = ++_readinessRequest;
       setState(() {
-        _workflowReadiness = null;
+        // Keep the last verified payload on screen while this read is in
+        // flight. Nulling it made every readiness-derived surface — the
+        // stepper's enterability, the Continue controls, the rail — collapse
+        // to its unverified shape and pop back a moment later, which read as
+        // the page forgetting what it knew. `_readinessChecking` is what
+        // blocks a transition meanwhile; the payload is display-only.
+        _readinessChecking = true;
         _readinessError = null;
         _readinessRetrievalFailed = false;
       });
@@ -295,7 +359,16 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
         continue;
       }
       setState(() {
-        _workflowReadiness = result.value;
+        _readinessChecking = false;
+        // Adopt the payload only when the read succeeded. A failure keeps the
+        // previous snapshot for display but marks it stale, so it can never be
+        // used as current authorization.
+        if (result.ok) {
+          _workflowReadiness = result.value;
+          _readinessStale = false;
+        } else {
+          _readinessStale = _workflowReadiness != null;
+        }
         _readinessRetrievalFailed = !result.ok;
         if (!result.ok) {
           _readinessError =
@@ -327,16 +400,27 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     AssessmentRecord record,
     String key,
   ) async {
-    if (canViewAssessmentStage(key, _workflowReadiness)) {
+    if (_stageEnterable(key)) {
       _openCheckpoint(key);
       return;
     }
     await _refreshWorkflowReadiness(record.assessmentId, afterWrite: true);
     if (!mounted || _readinessAssessmentId != record.assessmentId) return;
-    if (canViewAssessmentStage(key, _workflowReadiness)) {
+    if (_stageEnterable(key)) {
       _openCheckpoint(key);
     }
   }
+
+  /// True only when the last readiness read has settled and the server's own
+  /// verdict for [key] is "enterable".
+  ///
+  /// A snapshot retained on screen while a re-read is in flight, or one kept
+  /// after a failed re-read, is display-only: it describes what the server said
+  /// last time, not what it says now, so it never authorizes a transition.
+  bool _stageEnterable(String key) =>
+      !_readinessChecking &&
+      !_readinessStale &&
+      canViewAssessmentStage(key, _workflowReadiness);
 
   Future<void> _continueToBusinessReview(String assessmentId) async {
     // The click usually follows a confirmation, so allow the bounded retry: a
@@ -350,7 +434,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     }
     final readinessM2 =
         (_workflowReadiness?['stage_2'] as Map?)?['m2_assessment_id'];
-    if ((_workflowReadiness?['stage_3'] as Map?)?['enterable'] != true ||
+    // A snapshot kept after a failed re-read describes the previous verdict.
+    // Entering Stage 3 on it would be an authorization decision taken on data
+    // the server has stopped confirming.
+    if (_readinessStale ||
+        (_workflowReadiness?['stage_3'] as Map?)?['enterable'] != true ||
         readinessM2 is! String ||
         readinessM2.isEmpty) {
       setState(() {
@@ -383,6 +471,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           _m2LinkFor = '';
           _m2LinkId = '';
           _workflowReadiness = null;
+          _readinessStale = false;
           _readinessRetrievalFailed = false;
           _readinessError =
               'The M2 link changed. Reload the linked questionnaire before continuing.';
@@ -655,6 +744,10 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _reportRecord = null;
     _selectedAssessmentId = null;
     _listSort = 'recent';
+    // A different property is a different assessment: the previous snapshot
+    // must not be rendered under the new heading while the read is in flight.
+    _load = null;
+    _loadKey = '';
     _future = _open(component.propertyId);
     // Re-point the change subscription at the new assessment. Leaving it on the
     // previous one would refresh this page whenever the assessment it no longer
@@ -683,46 +776,62 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     );
   }
 
-  void _reload(String propertyId) => setState(() {
-    _invalidateWorkflowReadiness();
-    _notice = null;
-    _writeError = null;
-    _draft = null;
-    _reportFuture = null;
-    _future = _open(propertyId);
-  });
+  void _reload(String propertyId) {
+    setState(() {
+      _invalidateWorkflowReadiness();
+      _notice = null;
+      _writeError = null;
+      _draft = null;
+      _reportFuture = null;
+      // A retry must actually re-read: keeping the snapshot would render the
+      // failed attempt's absence of a record for ever.
+      _load = null;
+      _loadKey = '';
+      _future = _open(propertyId);
+    });
+    _trackAssessmentOf(_future);
+  }
 
   /// Opens an assessment IN PLACE from the listing row (user request: row
   /// clicks must swap this page's content, not navigate — the report tab's
   /// gate→content behaviour and the mockup's showDetail/back pattern).
   /// `?id=` deep links keep working through the normal route flow.
-  void _openAssessment(String propertyId, {String? stage}) => setState(() {
-    _invalidateWorkflowReadiness();
-    _openPropertyId = propertyId;
-    replaceStageInUrl(stage ?? '', propertyId: propertyId);
-    _reportRecord = null;
-    _checkpoint = _stageKeys.contains(stage) ? stage : null;
-    _openStage = _inlineStages.contains(stage) ? stage : null;
-    _record = null;
-    _draft = null;
-    _draftErrors = const {};
-    _typesFuture = null;
-    _evidenceFuture = null;
-    _reportFuture = null;
-    _resetReview();
-    _propSearch = '';
-    _evidenceFilter = 'all';
-    _evidenceSearch = '';
-    _notice = null;
-    _writeError = null;
-    _busy = false;
-    _future = _open(propertyId);
-  });
+  void _openAssessment(String propertyId, {String? stage}) {
+    setState(() {
+      _invalidateWorkflowReadiness();
+      _openPropertyId = propertyId;
+      replaceStageInUrl(stage ?? '', propertyId: propertyId);
+      _reportRecord = null;
+      _checkpoint = _stageKeys.contains(stage) ? stage : null;
+      _openStage = _inlineStages.contains(stage) ? stage : null;
+      _record = null;
+      _draft = null;
+      _draftErrors = const {};
+      _typesFuture = null;
+      _evidenceFuture = null;
+      _reportFuture = null;
+      _resetReview();
+      _propSearch = '';
+      _evidenceFilter = 'all';
+      _evidenceSearch = '';
+      _notice = null;
+      _writeError = null;
+      _busy = false;
+      _load = null;
+      _loadKey = '';
+      _future = _open(propertyId);
+    });
+    // Re-point the subscription at the assessment this property resolves to.
+    // Without it an assessment opened in place never announced its own writes,
+    // so the stepper and the counters only moved after a manual reload.
+    _trackAssessmentOf(_future);
+  }
 
   /// Returns from the in-place workspace to the listing without a route
   /// change — the mockup's back-to-list control. The listing is re-read so a
   /// record changed in the workspace shows its new state.
-  void _closeAssessment() => setState(() {
+  void _closeAssessment() {
+    setState(() {
     _invalidateWorkflowReadiness();
     replaceStageInUrl('', propertyId: '');
     _openPropertyId = null;
@@ -742,8 +851,16 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     _notice = null;
     _writeError = null;
     _busy = false;
+    // The listing is a different destination: drop the workspace snapshot and
+    // stop listening to an assessment this page no longer shows.
+    _load = null;
+    _loadKey = '';
     _historyFuture = _loadListing();
-  });
+    });
+    // Detached outside `setState` so the bus is never mutated during a build
+    // phase triggered by the rebuild above.
+    detachChangeSync();
+  }
 
   /// Opens the assembled report IN PLACE.
   ///
@@ -1020,7 +1137,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     setState(() {
       _busy = false;
       _record = started.assessment;
-      _future = Future.value(_Started(started.assessment));
+      _adoptLoad(_Started(started.assessment));
       _notice = started.created
           ? 'Assessment started. Stage 1 is recorded as complete because '
                 'the property is now bound to it.'
@@ -1098,7 +1215,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     setState(() {
       _busy = false;
       _record = updated;
-      _future = Future.value(_Started(updated));
+      _adoptLoad(_Started(updated));
       _notice =
           'Stage 2 — ${stageLabels['business_requirements']} is recorded as '
           'complete. '
@@ -1123,7 +1240,11 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// declaration that is already confirmed.
   Future<void> _refreshAfterStageWrite(String assessmentId) async {
     if (!mounted) return;
-    _invalidateWorkflowReadiness();
+    // No `_invalidateWorkflowReadiness()` here any more. It cleared the M2 link
+    // verdict, the restored-V3 flag and the declaration hold as well as the
+    // readiness payload — none of which a stage write changes — so every save
+    // rebuilt state that had just been verified. The refresh below replaces the
+    // readiness payload on its own.
     await _refreshWorkflowReadiness(assessmentId, afterWrite: true);
   }
 
@@ -1143,7 +1264,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// early while that hold is set, so the refresh simply waits for the save that
   /// the panel itself will publish.
   @override
-  Future<void> onAssessmentChanged() async {
+  Future<void> onAssessmentChanged() => onAssessmentChangedFor('');
+
+  /// Refreshes only what the write's own reason can have moved.
+  ///
+  /// This page derives from two resources: the assessment record (stage
+  /// counters, requirements, progress) and the readiness payload (which
+  /// checkpoints are enterable). It used to re-read both for every write, so
+  /// ticking one question cost two requests and a full record replacement.
+  /// [scopesFor] now decides: a question tick cannot complete a stage, so it
+  /// refreshes readiness only; a pool confirmation or a declaration save can,
+  /// so the record is re-read too. An unrecognised reason keeps the old
+  /// refresh-everything behaviour.
+  @override
+  Future<void> onAssessmentChangedFor(String reason) async {
     if (!mounted) return;
     // The standalone report route is not the workspace flow: its record is
     // resolved by id and has no property to reload through.
@@ -1153,13 +1287,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     }
     final propertyId = _record?.propertyId ?? component.propertyId;
     if (propertyId.isEmpty) return;
-    final updated = await _reloadRecord(propertyId);
-    if (!mounted || updated == null) return;
-    _applyToSharedPreferences(updated);
+    final scopes = scopesFor(reason);
+    var record = _record;
+    if (scopes.contains(ChangeScope.record)) {
+      record = await _reloadRecord(propertyId) ?? _record;
+      if (!mounted) return;
+      if (record != null) _applyToSharedPreferences(record);
+    }
+    if (!mounted || !scopes.contains(ChangeScope.readiness)) return;
+    final assessmentId = record?.assessmentId;
+    if (assessmentId == null || assessmentId.isEmpty) return;
     // No `afterWrite` retry: the panel publishes only after the server has
     // answered, so there is no read-before-write race to absorb — and a retry
     // loop here would multiply requests for every write in a burst.
-    await _refreshWorkflowReadiness(updated.assessmentId);
+    await _refreshWorkflowReadiness(assessmentId);
   }
 
   /// Subscribes to the assessment the resolved record belongs to.
@@ -1167,10 +1308,25 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
   /// The page does not know the assessment id until the first read answers, so
   /// the subscription follows the future rather than being attached up front.
   void _trackAssessmentOf(Future<_Load> future) {
+    final key = _activePropertyId;
     future.then((load) {
-      if (!mounted) return;
+      if (!mounted || key != _activePropertyId) return;
+      // Adopt the resolved read so every later render comes from a snapshot
+      // rather than from a future. Without this the page would re-enter the
+      // FutureBuilder's `waiting` branch on the next refresh and flash the
+      // skeleton over content that is still valid.
+      setState(() => _adoptLoad(load));
       if (load is _Started) attachChangeSyncTo(load.record.assessmentId);
     });
+  }
+
+  /// Records the resolved load as the page's display snapshot.
+  ///
+  /// Never re-runs a read: the caller already holds the payload it is adopting.
+  void _adoptLoad(_Load load) {
+    _load = load;
+    _loadKey = _activePropertyId;
+    if (load is _Started) _record = load.record;
   }
 
   /// Re-reads the persisted record and adopts it as the page's own state.
@@ -1196,16 +1352,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
       do {
         _stageReloadQueued = false;
         final result = await _api.byProperty(propertyId);
-        if (!mounted) return adopted;
+        // The response belongs to the property named at the top of this read.
+        // If the owner switched assessment while it was in flight, adopting it
+        // would put one assessment's record under another's heading — so the
+        // late response is dropped and the switch's own read is left to win.
+        if (!mounted || propertyId != _activePropertyId) return adopted;
         final updated = result.value;
         if (result.ok && updated != null) {
           adopted = updated;
           setState(() {
             _record = updated;
-            _future = Future.value(_Started(updated));
+            _adoptLoad(_Started(updated));
           });
         }
-      } while (_stageReloadQueued && mounted);
+      } while (_stageReloadQueued && mounted && propertyId == _activePropertyId);
     } finally {
       _stageReloadInFlight = false;
     }
@@ -1513,6 +1673,20 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     }
     if (_activePropertyId.isEmpty) {
       return _listing();
+    }
+
+    // Once a read has resolved, the page renders from the snapshot. The
+    // FutureBuilder below is only the *initial* read: keeping it in the tree
+    // meant every refresh replaced the future, which re-entered its `waiting`
+    // branch for one frame and swapped the workspace for the page skeleton.
+    final snapshot = _load;
+    if (snapshot != null && _loadKey == _activePropertyId) {
+      return switch (snapshot) {
+        _Started(:final record) => _workspace(record),
+        _NotStarted(:final propertyId, :final property, :final failure) =>
+          _notStarted(propertyId, property, failure),
+        _Failed(:final failure) => _failure(failure),
+      };
     }
 
     final detail = FutureBuilder<_Load>(
@@ -2730,14 +2904,36 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
           // governed BDJ panel. The panel and its sources are retained for
           // historical assessments and rollback, but they are no longer mounted
           // here, so opening this checkpoint issues no BDJ request of any kind.
-          ResearchObjectiveSelectionPage(assessmentId: record.assessmentId),
-          ActionButton(
-            'Continue to Stage 4 →',
-            onClick: _busy
-                ? null
-                : () => _openStageWhenEnterable(record, 'ai_explanation'),
+          ResearchObjectiveSelectionPage(
+            key: ValueKey('s3e-${record.assessmentId}'),
+            assessmentId: record.assessmentId,
+            onReadyChanged: _onStage3Ready,
           ),
-          if (!canViewAssessmentStage('ai_explanation', _workflowReadiness))
+          // Continue is withheld until the objective list has actually
+          // resolved. It used to render immediately, above an empty frame, so
+          // it offered a transition out of a stage whose content had not
+          // arrived — and a click during that window went straight to the
+          // readiness guard for a stage the reader had not yet seen.
+          if (_stage3ReadyFor == record.assessmentId)
+            ActionButton(
+              'Continue to Stage 4 →',
+              onClick: _busy
+                  ? null
+                  : () => _openStageWhenEnterable(record, 'ai_explanation'),
+            )
+          else
+            div(
+              classes: 'stack stack--md',
+              attributes: const {'aria-busy': 'true'},
+              [
+                const Skeleton(variant: 'row', count: 2),
+                p(classes: 'small asw-muted', [
+                  Component.text('Loading the research objectives…'),
+                ]),
+              ],
+            ),
+          if (_stage3ReadyFor == record.assessmentId &&
+              !_stageEnterable('ai_explanation'))
             p(classes: 'small asw-muted', [
               Component.text(
                 'Continue checks the current server requirements before opening question development.',
@@ -5092,7 +5288,7 @@ class _AssessmentWorkspaceState extends State<AssessmentWorkspacePage>
     setState(() {
       _busy = false;
       _record = updated;
-      _future = Future.value(_Started(updated));
+      _adoptLoad(_Started(updated));
       _notice =
           'Stage 2 is recorded as complete. '
           '${updated.completedStages} of '

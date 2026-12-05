@@ -84,11 +84,10 @@ def get_status_ledger_engine():
     """
     raw = settings.project1_runtime_database_url.get_secret_value() or settings.database_url
     try:
-        url = make_url(raw)
+        from sitewise.db.targets import verified_research_url
+        verified_research_url(raw)
     except (ArgumentError, ValueError, TypeError):
         raise HTTPException(503, detail={'code': 'AI_EXECUTION_LEDGER_UNAVAILABLE'}) from None
-    if url.drivername != 'postgresql+psycopg2' or url.database != settings.m2_expected_database:
-        raise HTTPException(503, detail={'code': 'AI_EXECUTION_LEDGER_UNAVAILABLE'})
     return _status_engine(raw)
 
 

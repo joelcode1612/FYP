@@ -70,7 +70,7 @@ def main():
     def settings_applied():
         if str(settings.project1_bcb_confirmation_validity_days) != "1":
             raise AssertionError("validity override not applied to settings")
-        db = settings.m2_database_url.get_secret_value()
+        db = settings.database_url
         if TARGET_DB not in db or f":{PORT}" not in db:
             raise AssertionError("M2_DATABASE_URL does not target the disposable DB")
         if ROLE not in db:

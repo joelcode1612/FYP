@@ -106,8 +106,9 @@ class StaffAgent {
       invitationStatus: '${row['invitation_status'] ?? ''}',
       invitationId: '${row['invitation_id'] ?? ''}',
       assignedProperties: [
-        for (final property in (row['assigned_properties'] as List? ?? const [])
-            .whereType<Map<String, dynamic>>())
+        for (final property
+            in (row['assigned_properties'] as List? ?? const [])
+                .whereType<Map<String, dynamic>>())
           StaffAssignedProperty(
             '${property['property_id']}',
             '${property['name'] ?? 'Unnamed property'}',
@@ -435,6 +436,128 @@ class SecurityAuditPage {
       );
 }
 
+/// One successful sign-in from `GET /api/v1/staff/audit/login-history`.
+///
+/// The backend sends only the account identity and the recorded timestamp.
+/// Failed attempts, tokens, IPs and raw payloads are never present.
+class LoginHistoryEvent {
+  final String id;
+  final String userId;
+  final String name;
+  final String email;
+  final String? role;
+  final String createdAt;
+  final String status;
+
+  const LoginHistoryEvent({
+    required this.id,
+    required this.userId,
+    required this.name,
+    required this.email,
+    required this.role,
+    required this.createdAt,
+    required this.status,
+  });
+
+  factory LoginHistoryEvent.fromJson(Map<String, dynamic> row) =>
+      LoginHistoryEvent(
+        id: '${row['id'] ?? ''}',
+        userId: '${row['user_id'] ?? ''}',
+        name: '${row['name'] ?? ''}',
+        email: '${row['email'] ?? ''}',
+        role: row['role'] == null ? null : '${row['role']}',
+        createdAt: '${row['created_at'] ?? ''}',
+        status: '${row['status'] ?? ''}',
+      );
+
+  /// A resolved name is preferred; an unresolved account keeps its recorded
+  /// email or identifier instead of being replaced with a placeholder.
+  String get userLabel {
+    if (name.trim().isNotEmpty) return name.trim();
+    if (email.trim().isNotEmpty) return email.trim();
+    if (userId.trim().isNotEmpty) return 'Account $userId';
+    return 'Account not recorded';
+  }
+}
+
+/// Full-source counts. Null means unavailable — the UI renders an em dash,
+/// never a zero that would pretend the audit source returned no sign-ins.
+class LoginHistorySummary {
+  final bool available;
+  final int? today;
+  final int? uniqueToday;
+  final int? last7Days;
+
+  const LoginHistorySummary({
+    required this.available,
+    required this.today,
+    required this.uniqueToday,
+    required this.last7Days,
+  });
+
+  factory LoginHistorySummary.fromJson(dynamic row) {
+    if (row is! Map<String, dynamic>) {
+      return const LoginHistorySummary(
+        available: false,
+        today: null,
+        uniqueToday: null,
+        last7Days: null,
+      );
+    }
+    return LoginHistorySummary(
+      available: row['available'] == true,
+      today: (row['today'] as num?)?.toInt(),
+      uniqueToday: (row['unique_today'] as num?)?.toInt(),
+      last7Days: (row['last_7_days'] as num?)?.toInt(),
+    );
+  }
+}
+
+/// One server page of `GET /api/v1/staff/audit/login-history`.
+class LoginHistoryPage {
+  final bool available;
+  final String detail;
+  final List<LoginHistoryEvent> events;
+  final int total;
+  final int page;
+  final int pageSize;
+  final LoginHistorySummary summary;
+  final String? historyFrom;
+  final List<String> notes;
+
+  const LoginHistoryPage({
+    required this.available,
+    required this.detail,
+    required this.events,
+    required this.total,
+    required this.page,
+    required this.pageSize,
+    required this.summary,
+    required this.historyFrom,
+    required this.notes,
+  });
+
+  factory LoginHistoryPage.fromJson(Map<String, dynamic> body) =>
+      LoginHistoryPage(
+        available: body['available'] == true,
+        detail: '${body['detail'] ?? ''}',
+        events: (body['events'] as List? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(LoginHistoryEvent.fromJson)
+            .toList(growable: false),
+        total: (body['total'] as num?)?.toInt() ?? 0,
+        page: (body['page'] as num?)?.toInt() ?? 1,
+        pageSize: (body['page_size'] as num?)?.toInt() ?? 25,
+        summary: LoginHistorySummary.fromJson(body['summary']),
+        historyFrom: body['history_from'] == null
+            ? null
+            : '${body['history_from']}',
+        notes: (body['notes'] as List? ?? const []).whereType<String>().toList(
+          growable: false,
+        ),
+      );
+}
+
 /// One owner-linked listing from `GET /api/v1/properties/` — the real
 /// ownership-claim signal this backend keeps (`property.user_id` is stamped
 /// from the verified identity and cannot be set by a client).
@@ -566,7 +689,9 @@ class AdminApi {
       ),
     );
     if (result['email_sent'] is! bool) {
-      throw StateError('The Owner invitation response omitted email delivery status.');
+      throw StateError(
+        'The Owner invitation response omitted email delivery status.',
+      );
     }
     return result;
   }
@@ -812,6 +937,31 @@ class AdminApi {
     return SecurityAuditPage.fromJson(_object(payload));
   }
 
+  /// `GET /api/v1/staff/audit/login-history` — successful sign-ins only.
+  /// Search, role and date period are applied by the backend BEFORE paging.
+  Future<LoginHistoryPage> fetchLoginHistory({
+    int page = 1,
+    int pageSize = 25,
+    String search = '',
+    String role = 'all',
+    String period = 'all',
+  }) async {
+    final params = <String>[
+      'page=$page',
+      'page_size=$pageSize',
+      'role=${Uri.encodeQueryComponent(role)}',
+      'period=${Uri.encodeQueryComponent(period)}',
+    ];
+    final term = search.trim();
+    if (term.isNotEmpty) {
+      params.add('search=${Uri.encodeQueryComponent(term)}');
+    }
+    final payload = await WebAuth.request(
+      '/api/v1/staff/audit/login-history?${params.join('&')}',
+    );
+    return LoginHistoryPage.fromJson(_object(payload));
+  }
+
   /// RFC-4180 CSV of the authorized records the server returned for the
   /// current filters (the page fetches a bounded window for export — the
   /// same rows the administrator may already see). Cells that could be
@@ -854,6 +1004,44 @@ class AdminApi {
           event.resultLabel,
           event.source,
           event.summary,
+        ].map(cell).join(','),
+      );
+    }
+    return buffer.toString();
+  }
+
+  /// RFC-4180 CSV of the filtered sign-ins displayed by Login History.
+  /// Date and time are formatted in Malaysia Time by the caller; no raw
+  /// payload, token or identifier is exported.
+  static String loginHistoryCsv(
+    List<LoginHistoryEvent> events, {
+    required String Function(String iso) dateInMyt,
+    required String Function(String iso) timeInMyt,
+  }) {
+    String cell(Object? value) {
+      var text = '${value ?? ''}';
+      if (text.startsWith(RegExp(r'[=+\-@\t\r]'))) text = "'$text";
+      return '"${text.replaceAll('"', '""')}"';
+    }
+
+    const headers = [
+      'User',
+      'Email',
+      'Account role',
+      'Login date (MYT)',
+      'Login time (MYT)',
+      'Status',
+    ];
+    final buffer = StringBuffer('\uFEFF')..writeln(headers.map(cell).join(','));
+    for (final event in events) {
+      buffer.writeln(
+        [
+          event.name,
+          event.email,
+          event.role ?? 'Not recorded',
+          dateInMyt(event.createdAt),
+          timeInMyt(event.createdAt),
+          'Successful',
         ].map(cell).join(','),
       );
     }

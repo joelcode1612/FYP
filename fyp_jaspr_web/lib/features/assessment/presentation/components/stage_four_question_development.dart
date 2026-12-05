@@ -39,6 +39,8 @@ import 'package:sitewise_jaspr_web/features/assessment/application/stage_labels.
 import 'package:sitewise_jaspr_web/features/assessment/application/assessment_change_bus.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage4_question_development.dart';
 import 'package:sitewise_jaspr_web/features/assessment/data/stage_four_five_api.dart';
+import 'package:sitewise_jaspr_web/features/assessment/data/qg_generation_api.dart';
+import 'package:sitewise_jaspr_web/shared/presentation/components/ui.dart';
 
 /// The build that produced the served bundle, shown on the page.
 ///
@@ -90,7 +92,9 @@ class _StageFourQuestionDevelopmentState
     // Reading the objective set is a read, not a generation attempt: it never
     // invokes a model and reserves nothing. Started here so the page is usable
     // without a second click.
-    Future.microtask(() => _notifier.bind(component.marketplaceAssessmentId, refresh: true));
+    Future.microtask(
+      () => _notifier.bind(component.marketplaceAssessmentId, refresh: true),
+    );
   }
 
   @override
@@ -109,6 +113,26 @@ class _StageFourQuestionDevelopmentState
   @override
   Future<void> onAssessmentChanged() async {
     await _notifier.bind(component.marketplaceAssessmentId, refresh: true);
+  }
+
+  /// Refreshes only what the write could have moved.
+  ///
+  /// Every change used to re-resolve the binding and re-read every objective,
+  /// eligibility report and question: ticking one question cost the same six
+  /// reads as a fresh page load, and replaced the objective set under the
+  /// reader. A question decision cannot change the binding or the objectives,
+  /// so it re-reads the question list and the pool only. Anything unrecognised
+  /// keeps the full refresh.
+  @override
+  Future<void> onAssessmentChangedFor(String reason) async {
+    final scopes = scopesFor(reason);
+    final narrow = scopes.contains(ChangeScope.questions) &&
+        !scopes.contains(ChangeScope.record);
+    if (!narrow) {
+      await onAssessmentChanged();
+      return;
+    }
+    await _notifier.refreshQuestions();
   }
 
   @override
@@ -149,11 +173,28 @@ class _StageFourQuestionDevelopmentState
         ),
       ]),
       if (state.loading)
-        p(
-          attributes: const {'role': 'status'},
-          [Component.text('Loading your business details and questions…')],
+        div(
+          classes: 'stack stack--md',
+          attributes: const {'role': 'status', 'aria-busy': 'true'},
+          [
+            const Skeleton(variant: 'title'),
+            const Skeleton(variant: 'text', count: 2),
+            const Skeleton(variant: 'block'),
+            const Skeleton(variant: 'row', count: 3),
+            p(classes: 'small asw-muted', [
+              Component.text('Loading your business details and questions…'),
+            ]),
+          ],
         )
       else ...[
+        // A targeted re-read keeps the verified content in place and says so
+        // here. It must not be confused with the initial skeleton above.
+        if (state.refreshing)
+          p(
+            classes: 'small asw-muted',
+            attributes: const {'role': 'status', 'aria-live': 'polite'},
+            [Component.text('Refreshing your objectives and saved questions…')],
+          ),
         if (state.error != null)
           p(
             classes: 'status-text error',
@@ -163,6 +204,10 @@ class _StageFourQuestionDevelopmentState
         else ...[
           _objectivesPanel(state),
           _settingsPanel(state),
+          // One report, beside the control that produced it. Not a second
+          // generation panel: it has no inputs and starts nothing.
+          if (state.recovery != null || state.generating)
+            _generationReportPanel(state),
         ],
         // Existing-question review is an independent read. A generation-side
         // objective failure must not hide successful question/pool readback.
@@ -275,7 +320,11 @@ class _StageFourQuestionDevelopmentState
           details([
             summary([Component.text('Measurement intents and coverage')]),
             for (final intent in objective.measurementIntents)
-              p([Component.text('${intent['intent_id']} | ${intent['label']} | ${intent['purpose']} | ${intent['role']}: ${intent['ready'] == true ? 'Ready to plan; coverage requires an approved question' : intent['blocker']}')]),
+              p([
+                Component.text(
+                  '${intent['intent_id']} | ${intent['label']} | ${intent['purpose']} | ${intent['role']}: ${intent['ready'] == true ? 'Ready to plan; approved items: ${intent['approved_question_count'] ?? 0}' : intent['blocker']}',
+                ),
+              ]),
           ]),
         // The gate, in the server's own words. A held objective is not a
         // disabled box: it is a box with a reason, so the owner knows which
@@ -433,6 +482,186 @@ class _StageFourQuestionDevelopmentState
       if (state.consentError != null && state.consentRequired == null)
         p(classes: 'status-text error', [Component.text(state.consentError!)]),
     ]);
+  }
+
+  /// What the campaign produced, round by round, including any recovery.
+  ///
+  /// This panel is a report, not a control: it starts nothing, grants nothing
+  /// and approves nothing. Every number is the server's — requested, persisted,
+  /// remaining, yield, per-objective results and failure categories — so the
+  /// page cannot report a shortfall the backend does not agree with.
+  Component _generationReportPanel(Stage4DevelopmentState state) {
+    final report = state.recovery;
+    if (report == null) {
+      // A pass is running and has not reported yet. Say so rather than showing
+      // zeroes, which would read as "nothing was produced".
+      return div(classes: 'subpanel s4d-report', [
+        div(classes: 'section-title', [
+          h3([Component.text('Generation result')]),
+          span(classes: 's4d-report__badge is-running', [
+            Component.text('Running'),
+          ]),
+        ]),
+        p(classes: 'hint', [
+          Component.text(
+            'The first round is running. Recovery rounds, if needed, are '
+            'reported here when the campaign stops.',
+          ),
+        ]),
+      ]);
+    }
+    final outcomeLabel = switch (report.outcome) {
+      'COMPLETE' => 'Complete',
+      'PARTIAL' => 'Partial',
+      _ => 'No questions saved',
+    };
+    final outcomeTone = switch (report.outcome) {
+      'COMPLETE' => 'is-complete',
+      'PARTIAL' => 'is-partial',
+      _ => 'is-none',
+    };
+    final current = report.currentRound;
+    final totalRounds = 1 + report.maximumRecoveryRounds;
+    final roundLine = current == null
+        ? null
+        : current.isRecovery
+        ? '${current.label} of ${report.maximumRecoveryRounds} · round '
+              '${current.round + 1} of $totalRounds'
+        : 'Initial round · round 1 of $totalRounds';
+    return div(classes: 'subpanel s4d-report', [
+      div(classes: 'section-title', [
+        h3([Component.text('Generation result')]),
+        span(classes: 's4d-report__badge $outcomeTone', [
+          Component.text(outcomeLabel),
+        ]),
+      ]),
+      div(classes: 's4d-report__counts', [
+        _reportCount('Requested', '${report.requested}'),
+        _reportCount('Validated and saved', '${report.persisted}'),
+        _reportCount('Remaining', '${report.remaining}'),
+        _reportCount('Generation yield', '${report.percent}%'),
+      ]),
+      if (roundLine != null)
+        div(classes: 's4d-report__round', [
+          span(classes: 's4d-report__round-title', [Component.text(roundLine)]),
+          span(classes: 'muted', [
+            Component.text(
+              '${report.maximumRecoveryRounds == 0 ? 'No automatic recovery was authorized · ' : '${report.recoveryRoundsUsed} of ${report.maximumRecoveryRounds} automatic recovery round(s) used · '}'
+              '${report.providerCallsPlanned} provider call(s)'
+              '${report.providerCallsAuthorized == null ? '' : ' of ${report.providerCallsAuthorized} authorized'}',
+            ),
+          ]),
+        ]),
+      if (report.byObjective.isNotEmpty) ...[
+        p(classes: 's4d-report__heading', [
+          Component.text('Per-objective results'),
+        ]),
+        for (final row in report.byObjective)
+          div(classes: 's4d-report__row', [
+            span(classes: 's4d-report__row-label', [
+              Component.text(_groupTitle(state, row.objectiveId)),
+            ]),
+            span(classes: 's4d-report__row-value', [
+              Component.text(
+                '${row.persisted} of ${row.requested} saved'
+                '${row.shortfall > 0 ? ' · ${row.shortfall} remaining' : ''}',
+              ),
+            ]),
+          ]),
+      ],
+      if (report.failureCategories.isNotEmpty) ...[
+        p(classes: 's4d-report__heading', [
+          Component.text('Why the remaining questions were not saved'),
+        ]),
+        for (final entry in report.failureCategories.entries)
+          div(classes: 's4d-report__failure', [
+            span(classes: 's4d-report__failure-label', [
+              Component.text(
+                '${_failureLabel(entry.key, report)} '
+                '(${entry.value} slot${entry.value == 1 ? '' : 's'})',
+              ),
+            ]),
+            ?_failureReason(entry.key, report),
+          ]),
+      ],
+      p(
+        classes: 's4d-report__outcome',
+        attributes: {'role': 'status'},
+        [Component.text(_outcomeSentence(report))],
+      ),
+      if (report.persisted > 0)
+        p(classes: 'hint', [
+          Component.text(
+            'The saved questions are available for review below. Generating '
+            'them does not approve, publish or authorize them for fielding.',
+          ),
+        ]),
+    ]);
+  }
+
+  Component _reportCount(String label, String value) => div(
+    classes: 's4d-report__count',
+    [
+      span(classes: 's4d-report__value', [Component.text(value)]),
+      span(classes: 's4d-report__label', [Component.text(label)]),
+    ],
+  );
+
+  /// The server's own reason for the first slot in this category, when it gave
+  /// one. A category without a code still names what the owner must change.
+  Component? _failureReason(String category, QgRecoveryReport report) {
+    for (final round in report.rounds.reversed) {
+      for (final verdict in round.verdicts) {
+        if (verdict.category != category) continue;
+        final reason = verdict.reason;
+        if (reason == null || reason.isEmpty) continue;
+        return span(classes: 's4d-report__failure-reason', [
+          Component.text(reason),
+        ]);
+      }
+    }
+    return null;
+  }
+
+  String _failureLabel(String category, QgRecoveryReport report) {
+    for (final round in report.rounds.reversed) {
+      for (final verdict in round.verdicts) {
+        if (verdict.category == category && verdict.label.isNotEmpty) {
+          return verdict.label;
+        }
+      }
+    }
+    return switch (category) {
+      'TRANSIENT_PROVIDER' => 'Provider was temporarily unavailable',
+      'UNKNOWN_OUTCOME' => 'Execution outcome unknown',
+      'CORRECTABLE_VALIDATION' => 'Response did not meet the measurement contract',
+      'DUPLICATE' => 'Measurement already exists',
+      'STIMULUS_HELD' => 'Required business information is missing',
+      'OBJECTIVE_HELD' => 'Objective is not eligible for generation',
+      'AUTHORIZATION' => 'Execution is not authorized',
+      'BUDGET' => 'Execution budget exhausted',
+      'PERSISTENCE' => 'Question could not be stored',
+      'ABSTAINED' => 'Model declined to measure this construct',
+      _ => 'Unclassified failure',
+    };
+  }
+
+  String _outcomeSentence(QgRecoveryReport report) {
+    final recovery = report.recoveryRoundsUsed == 0
+        ? ''
+        : report.recoveryRoundsUsed == 1
+        ? ' One automatic recovery round ran.'
+        : ' ${report.recoveryRoundsUsed} automatic recovery rounds ran.';
+    return switch (report.outcome) {
+      'COMPLETE' =>
+        'Every requested question was validated and saved.$recovery',
+      'PARTIAL' =>
+        '${report.persisted} of ${report.requested} questions were saved; '
+            '${report.remaining} could not be produced.$recovery',
+      _ =>
+        'No question could be produced for this request.$recovery The reasons '
+            'above are what must change before another attempt.',
+    };
   }
 
   /// The owner-facing disclosure for the exact requests a pass would send.
@@ -1419,13 +1648,38 @@ class _StageFourQuestionDevelopmentState
     );
   }
 
+  /// The rail before anything has been read: shell, heading and skeletons.
+  ///
+  /// Same containers and class names as the loaded rail, so the swap keeps the
+  /// column's width, padding and gap instead of collapsing the layout.
+  Component _railLoading() => aside(classes: 'panel sticky', [
+    h2([Component.text('Question development')]),
+    div(attributes: const {'aria-busy': 'true'}, [
+      const Skeleton(variant: 'row', count: 4),
+      const Skeleton(variant: 'block'),
+      const Skeleton(variant: 'row', count: 3),
+    ]),
+    p(classes: 'small asw-muted', [
+      Component.text('Loading your objectives and saved questions…'),
+    ]),
+  ]);
+
   Component _rail(Stage4DevelopmentState state) {
+    // Initial loading renders the rail's own shell and skeletons only. The
+    // populated rail states counters, a checklist of ticked/unticked steps and
+    // a "Continue to Stage 5" control — every one of which is a claim about a
+    // read that has not answered yet. A zero next to "Generated questions" is
+    // not "no questions exist", it is "we have not looked".
+    if (state.loading) return _railLoading();
     final set = state.objectives;
     final batch = state.batch;
     final account = batch?.accounting ?? {};
     final planned = (account['planned_executable'] as num?)?.toInt();
     final terminal = (account['terminal_executable'] as num?)?.toInt();
-    final percent = (account['execution_percent'] as num?)?.round() ?? 0;
+    // Null when the campaign has not reported an execution percentage yet.
+    // Coercing that to 0 printed "0%" above a campaign that was running, which
+    // reads as a stalled run rather than as a figure that does not exist.
+    final percent = (account['execution_percent'] as num?)?.round();
     final complete =
         batch != null &&
         state.consentRequired == null &&
@@ -1491,20 +1745,33 @@ class _StageFourQuestionDevelopmentState
       ),
       hr(),
       if (state.generating) ...[
-        div(classes: 'progress-value', [Component.text('$percent%')]),
-        div(
-          classes: 'meter',
-          attributes: {
-            'role': 'progressbar',
-            'aria-label': 'Executable requests completed',
-            'aria-valuemin': '0',
-            'aria-valuemax': '100',
-            'aria-valuenow': '$percent',
-          },
-          [
-            span(attributes: {'style': 'width: $percent%'}, const []),
-          ],
-        ),
+        if (percent == null)
+          p(
+            classes: 'small asw-muted',
+            attributes: const {'aria-busy': 'true'},
+            [
+              Component.text(
+                'The campaign is running. Its completion percentage appears '
+                'once the first request reports back.',
+              ),
+            ],
+          )
+        else ...[
+          div(classes: 'progress-value', [Component.text('$percent%')]),
+          div(
+            classes: 'meter',
+            attributes: {
+              'role': 'progressbar',
+              'aria-label': 'Executable requests completed',
+              'aria-valuemin': '0',
+              'aria-valuemax': '100',
+              'aria-valuenow': '$percent',
+            },
+            [
+              span(attributes: {'style': 'width: $percent%'}, const []),
+            ],
+          ),
+        ],
         _railRow(
           'Completed executable requests',
           planned == null ? 'Awaiting campaign status' : '$terminal / $planned',
@@ -1534,7 +1801,7 @@ class _StageFourQuestionDevelopmentState
           ),
           _railRow(
             'Execution completion',
-            planned == null ? 'Awaiting status' : '$percent%',
+            percent == null ? 'Awaiting status' : '$percent%',
           ),
           _railRow(
             'Generation yield',

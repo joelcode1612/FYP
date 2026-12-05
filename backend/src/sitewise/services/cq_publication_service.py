@@ -297,7 +297,7 @@ class PublicationService:
         self.rule_reader = rule_reader
 
     def _derive_policy(self, document: dict, policy, assessment_id: str,
-                       revision: int):
+                       revision: int, *, actor_id):
         """The policy this release will carry: the candidate policy plus gates.
 
         Reads the *composed document*, not the candidate list: what matters is
@@ -317,7 +317,7 @@ class PublicationService:
                     for i in items if i.get('item_id')}
         return self.rule_reader(policy=policy, assessment_id=assessment_id,
                                 revision=revision, question_ids=question_ids,
-                                expected_versions=expected)
+                                expected_versions=expected, actor_id=actor_id)
 
     # -- composition ------------------------------------------------------
 
@@ -644,7 +644,7 @@ class PublicationService:
         # the whole of CP-ARD-47: a persisted rule becomes a gate token the
         # runtime already knows how to evaluate.
         policy, gates, skipped = self._derive_policy(
-            document, policy, assessment_id, revision)
+            document, policy, assessment_id, revision, actor_id=actor_id)
         manifest = builder.build_manifest(
             composed, contract=contract, policy=policy, assignment=assignment,
             stimuli=stimuli,

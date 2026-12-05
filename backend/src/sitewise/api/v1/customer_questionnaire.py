@@ -1,5 +1,6 @@
 """Authenticated CQ application API; production fielding is default-held."""
 import logging
+from contextlib import contextmanager
 from datetime import datetime
 from typing import Annotated, Literal
 from functools import lru_cache
@@ -69,7 +70,10 @@ def build_ee01_service(synthetic_preview):
     if not raw:
         raise HTTPException(503,detail={'code':'EE01_DATABASE_TARGET_UNVERIFIED'})
     url=make_url(raw)
-    if url.drivername!='postgresql+psycopg2' or url.database!=settings.ee01_expected_database or url.username!='p1_ee01_runtime':
+    # The configured login may be an existing nonprivileged member of the
+    # NOLOGIN role. Ee01Service establishes and verifies that effective role
+    # inside every transaction; a privileged login is explicitly refused.
+    if url.drivername!='postgresql+psycopg2' or url.database!=settings.ee01_expected_database or not url.username:
         raise HTTPException(503,detail={'code':'EE01_DATABASE_TARGET_UNVERIFIED'})
     return Ee01Service(_ee01_engine(raw),synthetic_preview=synthetic_preview)
 
@@ -83,8 +87,18 @@ def _ee01_engine(raw):
 Ee01=Annotated[object,Depends(get_ee01_service)]
 
 
+@contextmanager
+def _publication_routing_session(actor):
+    from sitewise.db.routing_session import routing_session_for
+    try:
+        with routing_session_for(actor) as session:
+            yield session
+    except WorkflowHeld as exc:
+        raise CqRefused(str(exc),503) from None
+
+
 def _compile_routing_gates(*, policy, assessment_id, revision, question_ids,
-                           expected_versions):
+                           expected_versions, actor_id):
     """Compile adopted routing rules into this release's policy.
 
     Runs on the application principal, in its own short transaction, *before* the
@@ -93,22 +107,25 @@ def _compile_routing_gates(*, policy, assessment_id, revision, question_ids,
     undo the separation DD-096 introduced. The result is frozen into the release,
     so nothing is re-read while a respondent is answering.
     """
-    from sqlmodel import Session
     from sqlalchemy import text
     from sitewise.project1.contracts import WorkflowHeld
-
-    from sitewise.db.session import engine
+    from sitewise.db.m2_session import m2_session_for
     from sitewise.project1 import routing_design_compiler as compiler
-
-    with Session(engine) as session:
+    try:
+        owner=UUID(str(actor_id))
+    except (ValueError,TypeError):
+        raise CqRefused('CQ_PUBLICATION_ACTOR_REQUIRED',401) from None
+    with m2_session_for(owner) as m2:
+        owned=m2.execute(text('SELECT revision,confirmed_revision FROM public.m2_assessments '
+            'WHERE id=:a AND owner_user_id=:u'),{'a':str(assessment_id),'u':str(owner)}).first()
+        if not owned:raise CqRefused('CQ_PUBLICATION_ASSESSMENT_NOT_FOUND',404)
+        if tuple(owned)!=(revision,revision):raise CqRefused('CQ_PUBLICATION_SOURCE_STALE',409)
+    with _publication_routing_session(owner) as session:
         dynamic=[qid for qid in question_ids if qid.startswith('v7:')]
         if dynamic:
             from copy import deepcopy
             from sitewise.db.m2_session import get_m2_engine
             from sitewise.services.confirmed_routing_policy import assemble
-            owner=session.execute(text('SELECT owner_user_id FROM public.m2_assessments WHERE id=:a'),
-                {'a':str(assessment_id)}).scalar_one_or_none()
-            if not owner:raise CqRefused('CQ_PUBLICATION_ASSESSMENT_NOT_FOUND',404)
             try:
                 resolved=assemble(session,get_m2_engine(),actor_id=owner,
                     assessment_id=assessment_id,expected_revision=revision)
@@ -874,38 +891,13 @@ def _row_explanation(user, service, preview_service, *, m2_id, campaign_id,
 
 
 def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
-    """Every fixed question with its measurement state — always thirteen rows.
+    """Read the verified published inventory and question-specific evidence.
 
-    The route lives on the assessments router
-    (``GET /api/v1/assessments/{id}/question-charts``), beside ``/report`` and
-    ``/questionnaire-preview``, because it is a *report* read addressed by the
-    marketplace assessment. It is built here because all the chart machinery —
-    the frozen source, the registry, the spec contract — already lives in this
-    module, and splitting it would put two copies of the state precedence in the
-    tree.
-
-    The questionnaire chain is keyed by the M2 assessment, so ``resolve_m2`` is
-    injected: the caller resolves marketplace → M2 through its own owner-checked
-    path, and a caller never supplies an M2 id, a campaign id or a snapshot id.
-
-    The report's questionnaire section is a fixed structure (Q01–Q13). A
-    question that was never measured is therefore a row that says so, not a
-    missing row: a reader comparing two assessments must see the same thirteen
-    questions, and a section that silently shrank would read as "nothing to
-    report here" instead of "this was not measured".
-
-    Two levels of disclosure, deliberately separated:
-
-    * the **inventory** — wording, response kind, construct, instrument gate,
-      assigned report sections and whether a frozen snapshot exists — is read
-      through the ordinary EE-01 service. It names no count and no distribution.
-    * a **spec** is converted only when the server's synthetic-preview switch is
-      on, and only through the preview-authorized service, exactly as
-      ``chart-previews`` does. With the switch off this cannot produce a chart
-      no matter what the caller asks for.
-
-    Nothing here admits a finding: every row carries ``admission.status=HELD``,
-    and a row that gains a spec keeps ``real_reportable=false``.
+    Marketplace/M2 ownership, release and assignment integrity, snapshot
+    selection, ChartSpec admission and synthetic preview checks remain separate
+    authorities. The registry supplies existing fixed-item chart contracts;
+    it never substitutes its catalogue for the released questionnaire. Final
+    rows follow the persisted manifest order, including additional questions.
     """
     from sitewise.core.exceptions import AssessmentError
     from sitewise.project1 import chart_question_source as cqs
@@ -1224,11 +1216,13 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
                     entry=frozen,question_id=dynamic['question_id'],
                     drawable_hash=(dynamic.get('spec') or {}).get('evidence_context_hash'))
                 questions.append(dynamic)
+            from sitewise.services.report_question_inventory import released_report_rows
+            questions = released_report_rows(released['questions'], questions)
             dynamic_binding={'status':'READ','released_question_count':len(released['questions']),
                              'release_id':str(release['id']),'manifest_hash':release['manifest_hash'],
                              'reason_code':None,'fielding_authorized':False}
-            # Owner deferred objective synthesis: preserve question-driven
-            # measurement/explanation; objective IDs are presentation groups.
+            # Question measurements/explanations stay independent. Objective
+            # identities remain metadata, not report aggregation groups.
             if release['source_class']=='SYNTHETIC_FIXTURE' and preview_enabled:
                 # Same owner-bound EE-01 principal and exact frozen campaign.
                 with (preview_service or service).connection(actor) as connection:
@@ -1248,6 +1242,10 @@ def build_question_charts(service, user, assessment_id, *, resolve_m2) -> dict:
             questions=[]
             dynamic_binding={'status':'UNAVAILABLE','reason_code':getattr(exc,'code',None) or type(exc).__name__}
 
+    # A registry catalogue is not a published questionnaire. Do not present
+    # its fixed inventory as a release when the actual release was unreadable.
+    if dynamic_binding['status'] != 'READ':
+        questions = []
     return {
         'contract_version': QUESTION_CHARTS_VERSION,
         'dynamic_question_binding':dynamic_binding,

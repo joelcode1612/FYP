@@ -29,6 +29,12 @@ import 'package:sitewise_jaspr_web/features/authentication/data/auth_service.dar
 
 const String _base = '/api/v1/cq/assessments';
 
+/// Validates a draft without coercing decimals, blanks or out-of-range values.
+int? parseRespondentTarget(String raw) {
+  final value = int.tryParse(raw.trim());
+  return value != null && value >= 1 && value <= 9999 ? value : null;
+}
+
 /// Refusal codes this client branches on. Wording always comes from the server.
 abstract final class Stage5CollectionCodes {
   /// Not published yet, or published by somebody else. The server deliberately
@@ -97,8 +103,7 @@ class CollectionSnapshot {
 
   bool get isSynthetic => evidenceScope == 'SYNTHETIC_DEVELOPER_PREVIEW';
 
-  Map<String, dynamic>? get closure =>
-      raw['closure'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get closure => raw['closure'] as Map<String, dynamic>?;
 
   bool get closedBelowTarget =>
       (closure?['closed_below_target'] as bool?) ?? false;
@@ -130,9 +135,8 @@ final class Stage5CollectionApi implements Stage5CollectionPort {
   const Stage5CollectionApi();
 
   @override
-  Future<ApiResult<CollectionSnapshot>> read({
-    required String assessmentId,
-  }) => _send(assessmentId, 'GET', null);
+  Future<ApiResult<CollectionSnapshot>> read({required String assessmentId}) =>
+      _send(assessmentId, 'GET', null);
 
   @override
   Future<ApiResult<CollectionSnapshot>> setTarget({

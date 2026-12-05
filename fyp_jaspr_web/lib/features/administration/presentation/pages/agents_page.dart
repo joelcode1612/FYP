@@ -11,9 +11,19 @@ import 'package:sitewise_jaspr_web/core/di/app_locator.dart';
 import 'package:sitewise_jaspr_web/shared/presentation/layouts/app_layout.dart';
 
 class AdminAgentsPage extends StatefulComponent {
-  const AdminAgentsPage({super.key, this.openInvitation = false});
+  const AdminAgentsPage({
+    super.key,
+    this.openInvitation = false,
+    this.embedded = false,
+    this.agentUserId,
+    this.onInvitationChanged,
+  });
 
   final bool openInvitation;
+  final bool embedded;
+  // When set, show only the staff-specific details of this account.
+  final String? agentUserId;
+  final void Function()? onInvitationChanged;
 
   @override
   State<AdminAgentsPage> createState() => _AdminAgentsPageState();
@@ -119,6 +129,7 @@ class _AdminAgentsPageState extends State<AdminAgentsPage> {
         _loading = false;
         _error = null;
       });
+      if (!silent && _inviteOpen) _focusOpenDialog();
     } catch (error) {
       if (!mounted || sequence != _loadSequence) return;
       setState(() {
@@ -162,7 +173,7 @@ class _AdminAgentsPageState extends State<AdminAgentsPage> {
     if (email.isEmpty) return null;
     if (_agents.any((agent) => agent.email.toLowerCase() == email)) {
       return 'An agent account already uses this email. Manage it from the '
-          'agent directory instead of inviting it again.';
+          'user directory instead of inviting it again.';
     }
     if (_invitations.any(
       (invite) => invite.isOpen && invite.email.toLowerCase() == email,
@@ -406,6 +417,7 @@ class _AdminAgentsPageState extends State<AdminAgentsPage> {
       );
       await _load(silent: true);
       if (!mounted) return;
+      component.onInvitationChanged?.call();
       setState(() {
         _result = result;
         _step = 2;
@@ -1330,8 +1342,66 @@ class _AdminAgentsPageState extends State<AdminAgentsPage> {
     );
   }
 
+  // Reuse the existing dialogs and API callbacks without nesting AppLayout.
+  // The main Users directory remains the only account roster.
+  Component _embeddedContent() {
+    final agentId = component.agentUserId;
+    final agent = agentId == null
+        ? null
+        : _agents.where((row) => row.userId == agentId).firstOrNull;
+    return div(classes: 'stack stack--sections ag', [
+      if (_notice != null)
+        ActionNotice(_notice!, tone: _noticeError ? 'danger' : 'info'),
+      if (_error != null)
+        Callout(
+          'Could not refresh staff information: $_error. Use Refresh to retry.',
+          tone: 'warning',
+          icon: 'warning',
+        ),
+      div(classes: 'row', [
+        ActionButton('Refresh', variant: 'secondary',
+            onClick: _loading ? null : _load),
+        if (agentId == null)
+          ActionButton('Invite agent', icon: 'add',
+              onClick: _loading || _error != null ? null : _openInvite),
+      ]),
+      if (_loading)
+        const Skeleton(variant: 'row', count: 3)
+      else if (agentId == null) ...[
+        _invitationsPanel(),
+        if (_inviteOpen && (_error == null || _step == 2 || _submitting))
+          _inviteDialog(),
+        if (_cancelInvitationId != null) _cancelInvitationDialog(),
+      ] else if (agent == null)
+        const InlineEmpty('Agent details are not available for this account.')
+      else ...[
+        SectionCard(
+          title: 'Agent information',
+          child: div(classes: 'stack', [
+            InfoRow(icon: 'forward_to_inbox', label: 'Invitation status',
+              value: agent.invitationStatus.isEmpty
+                  ? 'No invitation record' : _label(agent.invitationStatus)),
+            _workload(agent),
+          ]),
+        ),
+        SectionCard(
+          title: 'Account security',
+          child: div(classes: 'stack', [
+            p([Component.text('Help this agent enroll a replacement authenticator.')]),
+            ActionButton('Reset two-step verification', variant: 'secondary',
+              icon: 'lock_reset',
+              onClick: _error != null || _mfaBusy ? null
+                  : () => _openMfaRecovery(agent.userId)),
+          ]),
+        ),
+        if (_mfaId == agentId) _mfaDialog(),
+      ],
+    ]);
+  }
+
   @override
   Component build(BuildContext context) {
+    if (component.embedded) return _embeddedContent();
     return AppLayout(
       role: AppRole.admin,
       currentRoute: '/admin/agents',

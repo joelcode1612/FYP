@@ -215,12 +215,14 @@ final class Stage4DevelopmentState {
     this.marketplaceAssessmentId,
     this.binding,
     this.loading = false,
+    this.refreshing = false,
     this.error,
     this.objectives = Stage4ObjectiveSet.empty,
     this.selectedObjectiveIds = const {},
     this.quantity = 10,
     this.generating = false,
     this.batch,
+    this.recovery,
     this.generationMessage,
     this.generationFailed = false,
     this.questions = const [],
@@ -250,7 +252,19 @@ final class Stage4DevelopmentState {
   /// resolved.
   final Stage4DevelopmentArgs? binding;
 
+  /// True only while the *initial* read is in flight.
+  ///
+  /// The panel and the rail render skeletons while this is set, so it must not
+  /// be raised for a targeted re-read: doing that replaced verified objectives,
+  /// questions and the confirmed pool with a skeleton every time a decision was
+  /// saved.
   final bool loading;
+
+  /// True while a targeted re-read is in flight over content already on screen.
+  ///
+  /// The previous payload stays rendered; this only drives a quiet "refreshing"
+  /// note, so a refresh never looks like the page losing what it knew.
+  final bool refreshing;
 
   /// A page-level read failure. Distinct from an empty objective set, which is a
   /// real answer.
@@ -270,6 +284,11 @@ final class Stage4DevelopmentState {
 
   /// The last batch that ran, or null before the first one.
   final QgBatchResult? batch;
+
+  /// The campaign report: requested, persisted, remaining, rounds, yield and
+  /// failure categories, all as the server stated them. Survives a reload
+  /// because the status read returns the same shape.
+  final QgRecoveryReport? recovery;
 
   /// The sentence under the Generate control, reporting what came back.
   final String? generationMessage;
@@ -375,6 +394,7 @@ final class Stage4DevelopmentState {
     String? marketplaceAssessmentId,
     Stage4DevelopmentArgs? binding,
     bool? loading,
+    bool? refreshing,
     String? error,
     bool clearError = false,
     Stage4ObjectiveSet? objectives,
@@ -382,9 +402,11 @@ final class Stage4DevelopmentState {
     int? quantity,
     bool? generating,
     QgBatchResult? batch,
+    QgRecoveryReport? recovery,
     String? generationMessage,
     bool clearGenerationMessage = false,
     bool clearBatch = false,
+    bool clearRecovery = false,
     bool? generationFailed,
     List<Stage4Question>? questions,
     bool? questionsRead,
@@ -411,12 +433,14 @@ final class Stage4DevelopmentState {
         marketplaceAssessmentId ?? this.marketplaceAssessmentId,
     binding: binding ?? this.binding,
     loading: loading ?? this.loading,
+    refreshing: refreshing ?? this.refreshing,
     error: clearError ? null : (error ?? this.error),
     objectives: objectives ?? this.objectives,
     selectedObjectiveIds: selectedObjectiveIds ?? this.selectedObjectiveIds,
     quantity: quantity ?? this.quantity,
     generating: generating ?? this.generating,
     batch: clearBatch ? null : (batch ?? this.batch),
+    recovery: clearRecovery ? null : (recovery ?? this.recovery),
     generationMessage: clearGenerationMessage
         ? null
         : (generationMessage ?? this.generationMessage),
@@ -569,22 +593,37 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   /// re-issue every eligibility read on every rebuild. A *different* assessment
   /// resets everything, because carrying a selection across assessments would
   /// let a request name an objective the new assessment does not have.
-  Future<void> bind(String marketplaceAssessmentId, {bool refresh = false}) async {
+  Future<void> bind(
+    String marketplaceAssessmentId, {
+    bool refresh = false,
+  }) async {
     if (state.marketplaceAssessmentId == marketplaceAssessmentId &&
-        (state.loading || state.binding != null || state.objectives.objectives.isNotEmpty)) {
+        (state.loading ||
+            state.binding != null ||
+            state.objectives.objectives.isNotEmpty)) {
       if (refresh && state.binding != null) {
         try {
-          final refreshed = await _ports.binding.resolve(marketplaceAssessmentId);
-          if (!ref.mounted || state.marketplaceAssessmentId != marketplaceAssessmentId) return;
+          final refreshed = await _ports.binding.resolve(
+            marketplaceAssessmentId,
+          );
+          if (!ref.mounted ||
+              state.marketplaceAssessmentId != marketplaceAssessmentId)
+            return;
           if (refreshed != null) {
             state = state.copyWith(binding: refreshed);
             await load();
           } else {
-            state = state.copyWith(error: 'The current confirmed context could not be refreshed. Refresh before generating.');
+            state = state.copyWith(
+              error:
+                  'The current confirmed context could not be refreshed. Refresh before generating.',
+            );
           }
         } catch (error) {
-          if (ref.mounted && state.marketplaceAssessmentId == marketplaceAssessmentId) {
-            state = state.copyWith(error: 'Research objectives could not be refreshed: $error');
+          if (ref.mounted &&
+              state.marketplaceAssessmentId == marketplaceAssessmentId) {
+            state = state.copyWith(
+              error: 'Research objectives could not be refreshed: $error',
+            );
           }
         }
       }
@@ -643,6 +682,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       }
       state = state.copyWith(
         loading: false,
+        refreshing: false,
         error:
             failure ??
             'This assessment has no current confirmed business context, so there '
@@ -679,8 +719,13 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
   Future<void> _loadObjectives() async {
     final args = state.binding;
     if (args == null) return;
+    // Only the *initial* read replaces the page with skeletons. A targeted
+    // re-read keeps the objectives, questions and pool that are already
+    // verified on screen and just marks itself as refreshing.
+    final firstRead = state.objectives.objectives.isEmpty;
     state = state.copyWith(
-      loading: true,
+      loading: firstRead,
+      refreshing: !firstRead,
       clearError: true,
       clearQuestionsError: true,
     );
@@ -805,6 +850,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       // message is the one it produced rather than a generic substitute.
       state = state.copyWith(
         loading: false,
+        refreshing: false,
         error:
             legacy?.failure?.message ??
             'The research objectives could not be read for this assessment.',
@@ -821,6 +867,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
       if (!canonical.ok) {
         state = state.copyWith(
           loading: false,
+          refreshing: false,
           error:
               canonical.failure?.message ?? 'Canonical objective read failed.',
         );
@@ -836,7 +883,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
                 ? Stage4ObjectiveScope.permanent
                 : Stage4ObjectiveScope.additional,
             approved: row['approved'] == true,
-            generatable: row['eligible'] == true && row['execution_ready'] != false,
+            generatable:
+                row['eligible'] == true && row['execution_ready'] != false,
             measurementReady: row['measurement_ready'] == true,
             // Two purposes, two verdicts. `validation_ready` is authoritative
             // when present; the older `measurement_ready` is the same value and
@@ -846,7 +894,11 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
                 row['validation_ready'] == true ||
                 row['measurement_ready'] == true,
             explorationReady: row['exploration_ready'] == true,
-            measurementIntents: [for (final intent in (row['measurement_intents'] as List? ?? const [])) Map<String, dynamic>.from(intent as Map)],
+            measurementIntents: [
+              for (final intent
+                  in (row['measurement_intents'] as List? ?? const []))
+                Map<String, dynamic>.from(intent as Map),
+            ],
             validationHoldReason: '${row['validation_hold_reason'] ?? ''}',
             existingQuestions: counts['${row['objective_id']}'] ?? 0,
             eligibilityRead: true,
@@ -881,6 +933,7 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
 
     state = state.copyWith(
       loading: false,
+      refreshing: false,
       objectives: set,
       selectedObjectiveIds: preselected,
       questions: _project(candidates),
@@ -941,6 +994,9 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
     if (count == 0) return false;
     state = state.copyWith(
       generating: unresolved,
+      // The status read returns the same report shape, so a reload shows the
+      // rounds the campaign actually ran rather than an empty panel.
+      recovery: QgRecoveryReport.fromJson(data),
       batch: QgBatchResult(
         contractVersion: 'generation-status/1',
         accounting: accounting,
@@ -1313,6 +1369,8 @@ class Stage4DevelopmentNotifier extends Notifier<Stage4DevelopmentState> {
         objectivesAttempted: objectiveIds.length,
         dispatchesModel: true,
       ),
+      // The round-by-round report, not a second count computed here.
+      recovery: run.recovery,
       generationMessage:
           '${run.generatedCount} new questions saved. Review them below.',
       generationFailed: false,

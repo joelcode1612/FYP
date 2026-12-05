@@ -22,23 +22,23 @@ def run(name, args, **kw):
 if __name__ == '__main__':
     if not DATA.exists():
         run('initdb', ['-D', str(DATA), '-U', 'postgres', '-A', 'trust', '--encoding=UTF8', '--locale=C'])
-    if subprocess.run([str(BIN/'pg_isready.exe'), '-p', '5549', '-h', '127.0.0.1'], stdout=subprocess.DEVNULL).returncode:
-        run('pg_ctl', ['-D', str(DATA), '-l', str(ROOT/'isolated_pg.log'), '-o', '-p 5549 -h 127.0.0.1', '-w', 'start'])
+    if subprocess.run([str(BIN/'pg_isready.exe'), '-p', '5544', '-h', '127.0.0.1'], stdout=subprocess.DEVNULL).returncode:
+        run('pg_ctl', ['-D', str(DATA), '-l', str(ROOT/'isolated_pg.log'), '-o', '-p 5544 -h 127.0.0.1', '-w', 'start'])
     try:
         url = make_url(resolved_m2_database_url())
         env = dict(os.environ, PGHOST=url.host, PGPORT=str(url.port or 5432),
                    PGDATABASE=url.database, PGUSER=url.username, PGPASSWORD=url.password or '')
-        dump = run('pg_dump', ['--schema-only', '--no-owner', '--no-privileges'], env=env).stdout
+        dump = run('pg_dump', ['--schema-only', '--no-owner', '--no-password'], env=env).stdout
         (ROOT/'source_schema.sql').write_bytes(dump)
         with get_m2_engine().connect() as conn:
             roles = conn.execute(text("select rolname from pg_roles where rolname not like 'pg_%' and rolname<>'postgres' ")).scalars().all()
-        local = dict(os.environ, PGHOST='127.0.0.1', PGPORT='5549', PGUSER='postgres', PGDATABASE='postgres')
+        local = dict(os.environ, PGHOST='127.0.0.1', PGPORT='5544', PGUSER='postgres', PGDATABASE='postgres')
         sql = '\n'.join('CREATE ROLE "'+r.replace('"','""')+'";' for r in roles)
         run('psql', ['-X', '-v', 'ON_ERROR_STOP=1'], env=local, input=sql.encode())
         run('createdb', ['project1_pg18_test_cp13b'], env=local)
         local['PGDATABASE']='project1_pg18_test_cp13b'
         result=run('psql', ['-X', '-v', 'ON_ERROR_STOP=1'], env=local, input=dump)
-        print('Isolated schema clone ready on 127.0.0.1:5549/project1_pg18_test_cp13b. No source data copied.')
+        print('Isolated schema clone ready on 127.0.0.1:5544/project1_pg18_test_cp13b. No source data copied.')
     except Exception as exc:
         if isinstance(exc, subprocess.CalledProcessError):
             print(exc.stderr.decode(errors='replace')[-3000:])

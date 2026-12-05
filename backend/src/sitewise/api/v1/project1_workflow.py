@@ -13,12 +13,8 @@ from sqlmodel import Session
 from sitewise.core.config import settings, tokenharbor_available
 from sitewise.db.m2_session import get_m2_db, m2_session_for
 from sitewise.dependencies import AuthenticatedUser, require_entrepreneur, require_admin_mfa
-from sitewise.project1.bdj import BDJEngine, load_rules
-from sitewise.project1.ruleset_resolver import resolve_ruleset
 from sitewise.project1.contracts import WorkflowHeld, no_authority
-from sitewise.project1.model_assisted import run_model_assisted
 from sitewise.project1.projection import M2SourceProjection
-from sitewise.project1.provider import configured_runner
 from sitewise.project1.key_custody import LocalKeyCustody
 from sitewise.project1.result_store import results_for_assessment
 from sitewise.repositories.m2_repository import SqlModelM2Repository
@@ -60,48 +56,6 @@ def get_workflow_source_db(user: Owner):
 Database = Annotated[Session, Depends(get_workflow_source_db)]
 
 
-def model_assisted_gate():
-    """Second gate: the model-assisted path needs its own configuration.
-
-    ``configuration_gate`` already verifies the research database identity and
-    the M2 principal. This one additionally requires a configured provider
-    credential and a non-empty adopted rules version/hash/receipt. A partial
-    configuration is a hold, not a reason to dispatch under unknown terms.
-    """
-    if settings.project1_synthetic_bdj_trial_enabled:
-        from sitewise.project1.database_identity import configured_target
-        if (configured_target()[1] is None or not settings.m2_protected_identity_enabled
-                or not tokenharbor_available()):
-            raise HTTPException(503, detail={'code': 'BDJ_TRIAL_DISABLED'})
-        return
-    if not (tokenharbor_available() and _any_ruleset_adopted()):
-        raise HTTPException(503, detail={
-            'code': 'MODEL_ASSISTED_NOT_CONFIGURED',
-            'message': 'Model-assisted review is waiting for its required setup.'})
-
-
-def _any_ruleset_adopted() -> bool:
-    """Is *some* instrument family fully adopted?
-
-    The gate has no packet, so it cannot know which instrument is about to be
-    reviewed. It therefore answers only the coarse question; the per-instrument
-    decision is made later by ``resolve_ruleset``, which refuses an unadopted,
-    unsupported or hash-mismatched family *before* the authorization lookup and
-    before any dispatch. Requiring the global M2V1 trio here would refuse every
-    M2V2 assessment on an environment that deliberately pins only M2V2, which is
-    a configuration-shape assumption, not a safety property.
-    """
-    families = (
-        (settings.project1_rules_version, settings.project1_rules_sha256,
-         settings.project1_rules_adoption_receipt),
-        (settings.project1_rules_m2v1_version, settings.project1_rules_m2v1_sha256,
-         settings.project1_rules_m2v1_adoption_receipt),
-        (settings.project1_rules_m2v2_version, settings.project1_rules_m2v2_sha256,
-         settings.project1_rules_m2v2_adoption_receipt),
-    )
-    return any(all(part for part in family) for family in families)
-
-
 def get_packet_source():
     """Indirection so a test can supply a synthetic packet without a Dss name."""
     return source
@@ -120,26 +74,17 @@ def get_runtime_engine():
     # application-role fallback.
     secret = settings.project1_runtime_database_url.get_secret_value() or settings.database_url
     try:
-        url = make_url(secret)
+        from sitewise.db.targets import verified_research_url
+        verified_research_url(secret)
     except (ArgumentError, ValueError, TypeError):
         raise HTTPException(503, detail={
             'code': 'MODEL_ASSISTED_NOT_CONFIGURED',
             'message': 'Model-assisted review is waiting for its required setup.'}) from None
-    if url.drivername != 'postgresql+psycopg2' or url.database != settings.m2_expected_database:
-        raise HTTPException(503, detail={
-            'code': 'MODEL_ASSISTED_NOT_CONFIGURED',
-            'message': 'Model-assisted review is waiting for its required setup.'})
     return runtime_engine(secret)
-
-
-def get_runner_factory():
-    """Server composition only; a web caller cannot choose a provider or key."""
-    return configured_runner
 
 
 PacketSource = Annotated[Callable, Depends(get_packet_source)]
 RuntimeEngine = Annotated[object, Depends(get_runtime_engine)]
-RunnerFactory = Annotated[Callable, Depends(get_runner_factory)]
 
 
 def source(session, user, assessment_id, revision, *, include_inventory=False):
@@ -206,137 +151,12 @@ def read_source(assessment_id: UUID, expected_revision: Annotated[int, Query(ge=
     return source(session, user, assessment_id, expected_revision, include_inventory=include_inventory)
 
 
-class ReviewRequest(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    expected_revision: int = Field(ge=0)
-
-
 @router.get('/setup')
 def setup_status(user: Owner, response: Response):
     response.headers['Cache-Control'] = 'no-store'
     return {'outcome': 'held', 'message':
             'Your questionnaire preview needs a saved M2 record before business review.',
             'workspace_m2_binding_available': False, **no_authority()}
-
-
-@router.post('/assessments/{assessment_id}/business-understanding')
-def business_understanding(assessment_id: UUID, payload: ReviewRequest,
-                           user: Owner, session: Database, response: Response):
-    response.headers['Cache-Control'] = 'no-store'
-    packet = source(session, user, assessment_id, payload.expected_revision)
-    try:
-        # Per instrument, not the global default: the deterministic review must
-        # never evaluate an M2V2 packet against the M2V1 catalogue.
-        rules = resolve_ruleset(packet.get('instrument_version', '')).module
-    except WorkflowHeld:
-        rules = None
-    # Deliberately no cloud runner here until durable storage/disclosure adapters
-    # and the shared status register have an adopted integration contract.
-    result = BDJEngine(rules).review(packet, recheck_current=lambda:
-        source(session, user, assessment_id, payload.expected_revision)['source_fingerprint'])
-    result['message'] = {
-        'held': 'Your business details are available. The consistency review is waiting for its required setup.',
-        'reviewed': 'Your details have been checked. Please review any suggested clarifications.',
-        'rejected': 'The suggested review could not be validated. Your answers are unchanged.',
-        'stale': 'Your business details changed. Review the latest version first.',
-    }[result['outcome']]
-    return result
-
-
-@router.post('/assessments/{assessment_id}/business-understanding/model-assisted',
-             dependencies=[Depends(model_assisted_gate)])
-def business_understanding_model_assisted(
-        assessment_id: UUID, payload: ReviewRequest, user: Owner, session: Database,
-        response: Response, packet_source: PacketSource, runtime: RuntimeEngine,
-        runner_factory: RunnerFactory):
-    """A second, explicitly labelled entry point; the deterministic one is untouched.
-
-    Success is a candidate result, never authority: the response always carries
-    ``finding_authority='CANDIDATE_ONLY'``, ``status_contract`` and the all-false
-    ``no_authority()`` spread.
-    """
-    response.headers['Cache-Control'] = 'no-store'
-    return execute_model_assisted_source(session=session, user=user,
-        assessment_id=assessment_id, revision=payload.expected_revision,
-        packet_source=packet_source, runtime=runtime, runner_factory=runner_factory)
-
-
-def require_ai_processing_consent(session, user, assessment_id, revision):
-    """Refuse BDJ dispatch unless the owner's *current* confirmation grants it.
-
-    The findings route used to dispatch without consulting ``ai_processing`` at
-    all: ``ConsentAuthorization`` / ``verify_consent`` were wired only into the
-    objective route (``project1_objective_proposals.py``), so a confirmation that
-    recorded ``NOT_GRANTED`` still let the worksheet reach the provider. The
-    permission already existed and its purpose already describes this evaluation
-    ("Derive research objectives for this assessment from its confirmed business
-    declarations, using an external AI model"); it was simply never read here.
-
-    Reusing the existing permission means no new consent subsystem, no new table
-    and no change to any source fingerprint.
-
-    Ordering is the point. This runs before ``ensure_run``, before any attempt
-    reservation and before any provider call, so a refusal creates no run row,
-    consumes no attempt and incurs no charge.
-
-    Staleness is enforced by reading through ``get_confirmation``, whose
-    predicate requires ``revision == confirmed_revision == the snapshot's
-    revision``. A permission given for a superseded revision therefore reads
-    exactly like a missing one, which is the fail-closed answer.
-    """
-    from sitewise.project1.ai_processing_consent import verify_consent
-    from sitewise.project1.provider import ENDPOINT, MODEL
-
-    repo = SqlModelM2Repository(session)
-    latest = repo.latest_confirmation(assessment_id, user.user_id)
-    if latest is None:
-        raise ConflictError('Confirm the current M2 declarations before BDJ evaluation.')
-    record = repo.get_confirmation(UUID(str(latest['id'])), user.user_id)
-    if record is None:
-        # Superseded or already moved on: not this revision's permission.
-        raise WorkflowHeld('AI_PROCESSING_CONSENT_REQUIRED')
-    if int(record['assessment_revision']) != int(revision):
-        raise WorkflowHeld('AI_PROCESSING_CONSENT_REQUIRED')
-    verify_consent((record.get('snapshot_json') or {}).get('ai_processing'),
-                   endpoint=ENDPOINT, model=MODEL, owner_id=user.user_id)
-
-
-def execute_model_assisted_source(*, session, user, assessment_id, revision,
-                                  packet_source, runtime, runner_factory):
-    """Shared by both existing BDJ routes; selection is server-only and default-off."""
-    # Every BDJ route funnels through here, so a direct API call cannot reach a
-    # provider without the owner's recorded permission. Checked before the
-    # synthetic-trial branch as well: both dispatch the same declarations.
-    require_ai_processing_consent(session, user, assessment_id, revision)
-    if settings.project1_synthetic_bdj_trial_enabled:
-        from sitewise.services.bdj_synthetic_execution import execute_registered_trial
-        return execute_registered_trial(session=session, user=user,
-            assessment_id=assessment_id, revision=revision, packet_source=packet_source,
-            runtime=runtime, runner_factory=runner_factory)
-    packet = packet_source(session, user, assessment_id, revision)
-    return run_model_assisted(packet=packet, actor_id=user.user_id,
-        runtime_engine=runtime, runner_factory=runner_factory,
-        current_fingerprint=lambda: packet_source(
-            session, user, assessment_id, revision)['source_fingerprint'])
-
-
-def execute_deterministic_source(*, session, user, assessment_id, revision,
-                                 packet_source, runtime):
-    """Evaluate the confirmed source with the pinned catalogue. No provider.
-
-    Deliberately does *not* call ``require_ai_processing_consent``: that consent
-    authorises disclosure of the declarations to a model provider, and this path
-    discloses them to nothing. Requiring it here would make a deterministic
-    evaluation depend on an authorisation for a call it never makes -- and would
-    leave the deterministic path blocked on exactly the consent the owner
-    declined to re-grant.
-    """
-    from sitewise.project1.model_assisted import run_deterministic
-    packet = packet_source(session, user, assessment_id, revision)
-    return run_deterministic(packet=packet, actor_id=user.user_id,
-        runtime_engine=runtime,
-        current_fingerprint=lambda: packet_source(
-            session, user, assessment_id, revision)['source_fingerprint'])
 
 
 @router.get('/assessments/{assessment_id}/results')
@@ -378,7 +198,7 @@ def technical_audit(user: Admin, response: Response):
     return {'status_contract': 'UNRECONCILED_PROPOSAL',
             'source_contract': 'project1-m2-projection/1-candidate',
             'cloud_http_execution': False, 'automatic_migrations': False,
-            'rules_configured': bool(settings.project1_rules_version),
+            'legacy_bdj_execution': 'RETIRED',
             'unresolved': ['shared_status_adoption', 'BCB_live_authority_adapters',
                            'approved_bank_register', 'provider_disclosure',
                            'restricted_database_grants'], **no_authority()}

@@ -2,6 +2,115 @@ import 'dart:async';
 
 import 'package:jaspr/jaspr.dart';
 
+/// The resources a persisted write can actually invalidate.
+///
+/// A change signal used to mean "re-read everything this page derives", so
+/// ticking one question re-read the assessment record, the readiness payload
+/// and the panel's own list — three requests for a write that moved one tick.
+/// [scopesFor] maps the write's own reason to the resources that can have
+/// changed, which is what lets a listener refresh narrowly without inventing a
+/// second event channel.
+///
+/// It is deliberately a *conservative* map: an unrecognised or empty reason
+/// resolves to [ChangeScope.all], because a wrong narrow scope would leave
+/// verified content stale, which is worse than one extra read.
+enum ChangeScope {
+  /// The assessment record: stage counters, requirements, progress percent.
+  record,
+
+  /// `/workflow-readiness`: which checkpoints are enterable.
+  readiness,
+
+  /// The question list, its decisions and the selected count.
+  questions,
+
+  /// The confirmed question pool and Stage 5 preparation readiness.
+  pool,
+
+  /// Adaptive routing / EGD-CS policy in force.
+  routing,
+
+  /// Publication readiness, release identity and fielding authorization.
+  release,
+
+  /// Collection state: respondent target and progress.
+  collection,
+
+  /// A measurement chart and its evidence panel.
+  measurement,
+
+  /// One question's explanation.
+  explanation;
+
+  /// Every scope. Used for an unknown reason, and by listeners that genuinely
+  /// derive from all of them.
+  static const Set<ChangeScope> all = {
+    record,
+    readiness,
+    questions,
+    pool,
+    routing,
+    release,
+    collection,
+    measurement,
+    explanation,
+  };
+}
+
+/// What [reason] can have invalidated.
+///
+/// The mapping follows the write, not the page: a question tick cannot complete
+/// a stage, so it does not scope `record`; confirming the pool can, so it does.
+Set<ChangeScope> scopesFor(String reason) {
+  if (reason.isEmpty) return ChangeScope.all;
+  if (reason.startsWith('stage4-question-')) {
+    // A tick, a decision or a rejection moves the question and the pool count.
+    return const {
+      ChangeScope.questions,
+      ChangeScope.pool,
+      ChangeScope.readiness,
+    };
+  }
+  if (reason.startsWith('qg-') || reason == 'candidate-revised') {
+    return const {
+      ChangeScope.questions,
+      ChangeScope.pool,
+      ChangeScope.readiness,
+    };
+  }
+  if (reason == 'stage4-pool-confirmed') {
+    // The confirmed pool is what completes Stage 4, so the record can move.
+    return const {
+      ChangeScope.pool,
+      ChangeScope.questions,
+      ChangeScope.readiness,
+      ChangeScope.record,
+    };
+  }
+  if (reason.startsWith('m2-') || reason.startsWith('objective-')) {
+    return const {ChangeScope.record, ChangeScope.readiness};
+  }
+  if (reason.startsWith('stage5-') ||
+      reason.startsWith('publication-') ||
+      reason.startsWith('target-') ||
+      reason.startsWith('routing-')) {
+    return const {
+      ChangeScope.release,
+      ChangeScope.collection,
+      ChangeScope.routing,
+      ChangeScope.readiness,
+      ChangeScope.record,
+    };
+  }
+  if (reason.startsWith('measurement-')) {
+    return const {ChangeScope.measurement, ChangeScope.readiness};
+  }
+  if (reason.startsWith('explanation-')) {
+    return const {ChangeScope.explanation};
+  }
+  return ChangeScope.all;
+}
+
 /// A per-assessment change signal.
 ///
 /// Every successful write against an assessment bumps one monotonic counter for
@@ -141,6 +250,14 @@ mixin AssessmentChangeSync<T extends StatefulComponent> on State<T> {
   /// Re-read the authoritative state. Must not write to the server.
   Future<void> onAssessmentChanged();
 
+  /// Reason-scoped variant of [onAssessmentChanged].
+  ///
+  /// A listener that derives from more than one resource overrides this to
+  /// refresh only what [scopesFor] says the write could have moved. The default
+  /// keeps the reason-agnostic behaviour, so existing listeners are unaffected
+  /// and cannot start under-reading.
+  Future<void> onAssessmentChangedFor(String reason) => onAssessmentChanged();
+
   String _attachedKey = '';
   int _seenRevision = 0;
   bool _refreshInFlight = false;
@@ -209,7 +326,9 @@ mixin AssessmentChangeSync<T extends StatefulComponent> on State<T> {
       do {
         _refreshQueued = false;
         if (!mounted) return;
-        await onAssessmentChanged();
+        await onAssessmentChangedFor(
+          AssessmentChangeBus.instance.reasonOf(_attachedKey),
+        );
       } while (_refreshQueued && mounted);
     } finally {
       _refreshInFlight = false;
