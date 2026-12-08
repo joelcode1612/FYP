@@ -245,12 +245,6 @@ class _StageFourQuestionDevelopmentState
           'then select questions and intended responses for the questionnaire pool.',
         ),
       ]),
-      if (state.binding != null)
-        a(
-          href: '#stage4-adaptive-routing',
-          classes: 's4d-ar-jump',
-          [Component.text('Jump to Adaptive Routing design')],
-        ),
       if (state.loading)
         loadingState(
           'Loading your business details and questions…',

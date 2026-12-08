@@ -704,13 +704,6 @@
  * customer routes; the panel only governs how Stage 4 presents the backend's
  * preparation, consent and adoption answers.
  */
-.s4d .s4d-ar-jump {
-  display: inline-flex; align-items: center; min-height: 36px;
-  margin: 2px 0 12px; padding: 5px 10px; border: 1px solid var(--line);
-  border-radius: 6px; background: #f8fafc; color: var(--blue);
-  font-size: 13px; font-weight: 600; text-decoration: none;
-}
-.s4d .s4d-ar-jump:hover { background: #eff6ff; text-decoration: underline; }
 .s4d .s4d-ar { margin-top: 22px; }
 .s4d .s4d-ar__head {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start;
